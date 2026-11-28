@@ -1393,4 +1393,6 @@ int func_8008DB08(int course, int *option, int active);
 
 short func_80092084(short x, short y);
 
+int func_800920FC(DVECTOR *first, DVECTOR *second, DVECTOR *third);
+
 #endif
