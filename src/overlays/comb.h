@@ -1361,4 +1361,6 @@ int func_8007DCE0(int value, int divisor);
 
 int func_8007DD6C(int value, int divisor);
 
+int func_8007F134(short side, short first, short second, VECTOR *position, short reverse);
+
 #endif
