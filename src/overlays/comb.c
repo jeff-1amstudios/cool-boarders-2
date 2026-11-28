@@ -540,6 +540,14 @@ extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
                             int x, int y, Sprite16Texture *texture,
                             unsigned char shade);
 
+extern int func_80015B70(int sample, int volume);
+extern unsigned short D_80047DC0;
+extern PACKET *func_8008DECC(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int offset_x, int offset_y, int first, int last,
+                            int *value, int active, int phase);
+extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int offset_x, int offset_y);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8077,4 +8085,55 @@ DR_TPAGE *func_8008B9DC(unsigned long *ordering_table, SPRT_16 *sprite,
         i++;
     } while (i < 2);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
+}
+
+// FUNCTION: COMB.BIN:0x8008D91C
+PACKET *func_8008D91C(GsOT_TAG *tag, PACKET *packet, int *value,
+                      int *state, int paused, int active)
+{
+    int frame;
+    int bounce;
+    int x = 0;
+    int y = 0;
+
+    frame = *state;
+    if (frame == 0) {
+        func_80015B70(15, 200);
+    }
+    if (frame < 0) {
+        return packet;
+    }
+    if (frame < 9) {
+        x = ((9 - frame) * -256) / 10;
+        y = ((9 - frame) * -240) / 10;
+    } else {
+        frame -= 9;
+        if (frame < 3) {
+            bounce = 1 - frame;
+            bounce = bounce * bounce - 4;
+            y = bounce << 1;
+            x = y;
+        } else {
+            frame -= 3;
+            if (frame <= 0) {
+                bounce = -frame;
+                bounce = bounce * bounce - 1;
+                y = bounce << 1;
+                x = y;
+            } else {
+                *state = -2;
+                paused = 1;
+            }
+        }
+    }
+    if (*state >= 0) {
+        packet = func_8008DECC(tag, packet, x, y, -160, -120, 0, -1,
+                               value, active, D_80047DC0);
+        packet = func_8001DE20(tag, packet, x, y, -160, -120);
+    }
+    if (paused == 0) {
+        *state += 1;
+        D_80047DC0 += 2;
+    }
+    return packet;
 }
