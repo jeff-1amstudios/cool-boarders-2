@@ -538,3 +538,7 @@ func_80080068 = 0x80080068; // type:func
 func_800800B8 = 0x800800B8; // type:func
 func_80080770 = 0x80080770; // type:func
 func_800807B4 = 0x800807B4; // type:func
+
+D_8009C5C4 = 0x8009C5C4; // size:0x2
+D_800A4F40 = 0x800A4F40;
+MoveImage = 0x80029B74; // type:func
