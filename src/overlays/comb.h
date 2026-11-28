@@ -1385,4 +1385,10 @@ typedef struct CombMarkerTextures {
 DR_TPAGE *func_8008B9DC(unsigned long *ordering_table, SPRT_16 *sprite,
                         int x, int y, int spacing);
 
+typedef struct CombMenuResults {
+    int values[4];
+} CombMenuResults;
+
+int func_8008DB08(int course, int *option, int active);
+
 #endif
