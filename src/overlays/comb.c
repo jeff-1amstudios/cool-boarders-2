@@ -7842,3 +7842,15 @@ void func_800800B8(BpModelHeader *model)
         }
     }
 }
+
+// FUNCTION: COMB.BIN:0x80080770
+void func_80080770(BpCoordinateHeader *coordinates)
+{
+    unsigned short count = coordinates->coordinate_count;
+    short i;
+
+    coordinates++;
+    for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+        ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
