@@ -278,6 +278,8 @@ segments:
   - [0x2655c, c, func_800810C4]
   - [0x2661c, c, func_80081184]
   - [0x26708, asm, body_26708]
+  - [0x30e74, c, func_8008B9DC]
+  - [0x30f60, asm, body_30F60]
   - [0x3d520, data, data]
   # Seven-entry switch table owned by func_800608D4.
   - start: 0x3d624

@@ -1378,4 +1378,11 @@ void func_80080938(short mode);
 
 void func_800809F4(short mode);
 
+typedef struct CombMarkerTextures {
+    Sprite16Texture entries[2];
+} CombMarkerTextures;
+
+DR_TPAGE *func_8008B9DC(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int x, int y, int spacing);
+
 #endif

@@ -535,6 +535,11 @@ extern u_long D_800A54B0[];
 extern unsigned int D_800A4DE8;
 extern short D_800A4DEC;
 
+extern CombMarkerTextures D_80099B54;
+extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
+                            int x, int y, Sprite16Texture *texture,
+                            unsigned char shade);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8052,4 +8057,24 @@ void func_80081184(void *data)
         LoadImage(&rect, frame + 16);
         D_800A4DEC = (D_800A4DEC + 1) % 2;
     }
+}
+
+// FUNCTION: COMB.BIN:0x8008B9DC
+DR_TPAGE *func_8008B9DC(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int x, int y, int spacing)
+{
+    CombMarkerTextures textures;
+    int i;
+    int shade;
+
+    textures = D_80099B54;
+    i = 0;
+    shade = 0x80;
+    x = x - spacing / 2 - 8;
+    do {
+        sprite = func_80012AE8(ordering_table, sprite, x, y, &textures.entries[i], shade);
+        x += spacing;
+        i++;
+    } while (i < 2);
+    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
