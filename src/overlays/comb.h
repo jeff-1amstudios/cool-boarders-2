@@ -1374,4 +1374,6 @@ typedef struct CombRelativeVectorHeader {
 
 void func_800807B4(CombRelativeVectorHeader *data);
 
+void func_80080938(short mode);
+
 #endif

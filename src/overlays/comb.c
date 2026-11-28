@@ -205,7 +205,7 @@ extern void func_8006A8A8(int flag);
 extern void func_80074230(void);
 extern void func_80074D0C(int course);
 extern void func_80075A48(void);
-extern void func_80080938(int mode);
+extern void func_80080938(short mode);
 extern void func_80080AB0(void *data, int course, int state, int option);
 extern void func_8007FAB8(short reverse);
 
@@ -7915,4 +7915,30 @@ void func_800808C8(void)
     rect.x = 0x310;
     StoreImage(&rect, D_800A5088 + 16);
     DrawSync(0);
+}
+
+// FUNCTION: COMB.BIN:0x80080938
+void func_80080938(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_800A5088 + 16;
+    } else if (mode == 2) {
+        pixels = D_800A5088;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels + 16);
+        return;
+    } else {
+        pixels = D_800A5088;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_800A5088);
 }
