@@ -1376,4 +1376,6 @@ void func_800807B4(CombRelativeVectorHeader *data);
 
 void func_80080938(short mode);
 
+void func_800809F4(short mode);
+
 #endif

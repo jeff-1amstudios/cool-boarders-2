@@ -401,7 +401,7 @@ extern int func_80069D40(int mode);
 extern unsigned int func_80075A68(void);
 extern unsigned int func_80075AFC(unsigned int buttons);
 extern void func_8007379C(CombPlayer *player, int animation, int update, int mode);
-extern void func_800809F4(int mode);
+extern void func_800809F4(short mode);
 
 extern int D_800A4CA8;
 
@@ -7941,4 +7941,30 @@ void func_80080938(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_800A5088);
+}
+
+// FUNCTION: COMB.BIN:0x800809F4
+void func_800809F4(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_800A5088;
+    } else if (mode == 2) {
+        pixels = D_800A5088 + 16;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels - 16);
+        return;
+    } else {
+        pixels = D_800A5088 + 16;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_800A5088 + 16);
 }
