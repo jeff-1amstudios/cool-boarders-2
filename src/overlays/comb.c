@@ -559,6 +559,11 @@ extern SpriteTexture D_80099D44;
 extern PACKET *func_8008EE7C(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y, int mode, int phase);
 
+extern int D_800A5B20;
+extern int D_800A5B24;
+extern int D_800A5B28;
+extern int D_800A5B2C;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8300,4 +8305,21 @@ PACKET *func_8008EBB0(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
         D_80047DC0 += 2;
     }
     return packet;
+}
+
+// FUNCTION: COMB.BIN:0x80092084
+short func_80092084(short x, short y)
+{
+    short result = x < D_800A5B20;
+
+    if (D_800A5B28 < x) {
+        result |= 2;
+    }
+    if (y < D_800A5B24) {
+        result |= 4;
+    }
+    if (D_800A5B2C < y) {
+        result |= 8;
+    }
+    return result;
 }
