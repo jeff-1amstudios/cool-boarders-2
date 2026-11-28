@@ -519,7 +519,7 @@ extern BpQuadTemplate D_80099404;
 
 extern void func_800800B8(BpModelHeader *model);
 extern void func_80080770(BpCoordinateHeader *coordinates);
-extern void func_800807B4(void *data);
+extern void func_800807B4(CombRelativeVectorHeader *data);
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -7852,5 +7852,25 @@ void func_80080770(BpCoordinateHeader *coordinates)
     coordinates++;
     for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
+
+// FUNCTION: COMB.BIN:0x800807B4
+void func_800807B4(CombRelativeVectorHeader *data)
+{
+    short i = 0;
+    unsigned int offset = data->offset >> 2;
+    short count = data->count;
+    int *cursor;
+    int limit;
+
+    if (count > 0) {
+        limit = count;
+        cursor = (int *)((offset << 2) + (unsigned int)data);
+        do {
+            i++;
+            *cursor = -*cursor;
+            cursor += 2;
+        } while ((short)i < limit);
     }
 }

@@ -1365,4 +1365,13 @@ int func_8007F134(short side, short first, short second, VECTOR *position, short
 
 void func_8007FAB8(short reverse);
 
+typedef struct CombRelativeVectorHeader {
+    unsigned int unknown_00;
+    short count;
+    short unknown_06;
+    unsigned int offset;
+} CombRelativeVectorHeader;
+
+void func_800807B4(CombRelativeVectorHeader *data);
+
 #endif
