@@ -532,6 +532,9 @@ extern u_long D_800A51B0[];
 extern short D_8009C5C8;
 extern u_long D_800A54B0[];
 
+extern unsigned int D_800A4DE8;
+extern short D_800A4DEC;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8023,5 +8026,30 @@ void func_800810C4(void)
         rect.w = 2;
         LoadImage(&rect, D_800A54B0);
         D_8009C5C8 = 0;
+    }
+}
+
+// FUNCTION: COMB.BIN:0x80081184
+void func_80081184(void *data)
+{
+    RECT rect;
+    u_long *frame;
+    u_long *words = data;
+
+    D_800A4DE8++;
+    if (D_800A4DE8 > 3) {
+        D_800A4DE8 = 0;
+        frame = words + words[D_800A4DEC + 1];
+        rect.x = 800;
+        rect.y = 0x1C3;
+        rect.w = 0x10;
+        rect.h = 1;
+        LoadImage(&rect, frame + 5);
+        rect.x = 0x2F0;
+        rect.y = 0x100;
+        rect.w = 0x10;
+        rect.h = 0x40;
+        LoadImage(&rect, frame + 16);
+        D_800A4DEC = (D_800A4DEC + 1) % 2;
     }
 }
