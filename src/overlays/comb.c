@@ -526,6 +526,9 @@ extern u_long D_800A4F40[];
 
 extern u_long D_800A5088[];
 
+extern short D_8009C5C6;
+extern u_long D_800A51B0[];
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -7967,4 +7970,33 @@ void func_800809F4(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_800A5088 + 16);
+}
+
+// FUNCTION: COMB.BIN:0x80080FD8
+void func_80080FD8(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_8009C5C6++;
+    if (D_8009C5C6 > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_800A51B0);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_800A51B0);
+        D_8009C5C6 = 0;
+    }
 }
