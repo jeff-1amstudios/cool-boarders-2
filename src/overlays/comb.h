@@ -1397,4 +1397,6 @@ int func_800920FC(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
 void func_80095448(GsRVIEW2 *view, int distance);
 
+long func_80095530(short x, short z);
+
 #endif

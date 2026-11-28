@@ -154,7 +154,7 @@ extern void func_80061440(CombCameraPlayerView *player, int speed, int update);
 extern void func_8001E468(int bank, int category, int row);
 
 extern void func_800962A0(int *destination, int *source);
-extern int func_80095530(short x, short z);
+extern long func_80095530(short x, short z);
 
 extern int func_800702F4(CombSurfaceState *surface, int heading);
 
@@ -8367,4 +8367,20 @@ void func_80095448(GsRVIEW2 *view, int distance)
     D_800A5B2C = offset_y + D_80058E18 / 2;
     projection = func_8002014C();
     InitClip(D_800A57F0, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
+}
+
+// FUNCTION: COMB.BIN:0x80095530
+long func_80095530(short x, short z)
+{
+    int absolute_x = x;
+    int absolute_z;
+
+    if (absolute_x < 0) {
+        absolute_x = -absolute_x;
+    }
+    absolute_z = z;
+    if (absolute_z < 0) {
+        absolute_z = -absolute_z;
+    }
+    return SquareRoot0(absolute_x * absolute_x + absolute_z * absolute_z);
 }
