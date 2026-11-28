@@ -207,7 +207,7 @@ extern void func_80074D0C(int course);
 extern void func_80075A48(void);
 extern void func_80080938(int mode);
 extern void func_80080AB0(void *data, int course, int state, int option);
-extern void func_8007FAB8(int option);
+extern void func_8007FAB8(short reverse);
 
 extern GsDOBJ2 *D_800A5B04;
 extern GsCOORDINATE2 *D_800A5D18;
@@ -513,6 +513,9 @@ extern int func_8007F280(int x1, int z1, int x2, int z2);
 extern BpScrollingQuad D_800A4DF0[4];
 extern DR_TWIN D_800A4F10[2];
 extern DR_TWIN D_800A4F28[2];
+
+extern BpQuadTemplate D_800993D4;
+extern BpQuadTemplate D_80099404;
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -7469,4 +7472,72 @@ PACKET *func_8007F2D4(GsOT *ot, int index, PACKET *packets, int shift)
         ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin2;
     }
     return packets;
+}
+
+// FUNCTION: COMB.BIN:0x8007FAB8
+void func_8007FAB8(short reverse)
+{
+    BpQuadTemplate vertices;
+    BpQuadTemplate normals;
+    SVECTOR saved;
+    short i, j, side;
+
+    vertices = D_800993D4;
+    normals = D_80099404;
+    D_800A4DF0[0].scroll_step = 4;
+    D_800A4DF0[1].scroll_step = 4;
+    D_800A4DF0[2].scroll_step = 2;
+    D_800A4DF0[3].scroll_step = 2;
+    for (i = 0; i < 4; i++) {
+        D_800A4DF0[i].texture_v = 128;
+        side = i % 2;
+        for (j = 0; j < 4; j++) {
+            D_800A4DF0[i].vertices[j].vx = vertices.vectors[side][j].vx;
+            D_800A4DF0[i].vertices[j].vy = vertices.vectors[side][j].vy;
+            D_800A4DF0[i].vertices[j].vz = vertices.vectors[side][j].vz;
+            D_800A4DF0[i].normals[j].vx = normals.vectors[side][j].vx;
+            D_800A4DF0[i].normals[j].vy = normals.vectors[side][j].vy;
+            D_800A4DF0[i].normals[j].vz = normals.vectors[side][j].vz;
+        }
+    }
+    if (reverse) {
+        for (i = 0; i < 4; i++) {
+            saved.vx = -D_800A4DF0[i].vertices[0].vx;
+            saved.vy = D_800A4DF0[i].vertices[0].vy;
+            saved.vz = D_800A4DF0[i].vertices[0].vz;
+            D_800A4DF0[i].vertices[0].vx = -D_800A4DF0[i].vertices[1].vx;
+            D_800A4DF0[i].vertices[0].vy = D_800A4DF0[i].vertices[1].vy;
+            D_800A4DF0[i].vertices[0].vz = D_800A4DF0[i].vertices[1].vz;
+            D_800A4DF0[i].vertices[1].vx = saved.vx;
+            D_800A4DF0[i].vertices[1].vy = saved.vy;
+            D_800A4DF0[i].vertices[1].vz = saved.vz;
+            saved.vx = -D_800A4DF0[i].vertices[2].vx;
+            saved.vy = D_800A4DF0[i].vertices[2].vy;
+            saved.vz = D_800A4DF0[i].vertices[2].vz;
+            D_800A4DF0[i].vertices[2].vx = -D_800A4DF0[i].vertices[3].vx;
+            D_800A4DF0[i].vertices[2].vy = D_800A4DF0[i].vertices[3].vy;
+            D_800A4DF0[i].vertices[2].vz = D_800A4DF0[i].vertices[3].vz;
+            D_800A4DF0[i].vertices[3].vx = saved.vx;
+            D_800A4DF0[i].vertices[3].vy = saved.vy;
+            D_800A4DF0[i].vertices[3].vz = saved.vz;
+            saved.vx = -D_800A4DF0[i].normals[0].vx;
+            saved.vy = D_800A4DF0[i].normals[0].vy;
+            saved.vz = D_800A4DF0[i].normals[0].vz;
+            D_800A4DF0[i].normals[0].vx = -D_800A4DF0[i].normals[1].vx;
+            D_800A4DF0[i].normals[0].vy = D_800A4DF0[i].normals[1].vy;
+            D_800A4DF0[i].normals[0].vz = D_800A4DF0[i].normals[1].vz;
+            D_800A4DF0[i].normals[1].vx = saved.vx;
+            D_800A4DF0[i].normals[1].vy = saved.vy;
+            D_800A4DF0[i].normals[1].vz = saved.vz;
+            saved.vx = -D_800A4DF0[i].normals[2].vx;
+            saved.vy = D_800A4DF0[i].normals[2].vy;
+            saved.vz = D_800A4DF0[i].normals[2].vz;
+            D_800A4DF0[i].normals[2].vx = -D_800A4DF0[i].normals[3].vx;
+            D_800A4DF0[i].normals[2].vy = D_800A4DF0[i].normals[3].vy;
+            D_800A4DF0[i].normals[2].vz = D_800A4DF0[i].normals[3].vz;
+            D_800A4DF0[i].normals[3].vx = saved.vx;
+            D_800A4DF0[i].normals[3].vy = saved.vy;
+            D_800A4DF0[i].normals[3].vz = saved.vz;
+        }
+    }
 }
