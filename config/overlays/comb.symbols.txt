@@ -580,3 +580,4 @@ InitClip = 0x80020E1C; // type:func
 D_800A57F0 = 0x800A57F0;
 D_800A5AEC = 0x800A5AEC; // size:0x4
 D_800A5ED8 = 0x800A5ED8; // type:s32 size:0x4
+func_80095D20 = 0x80095D20; // type:func
