@@ -41,4 +41,10 @@ typedef struct FreeMotion {
     short mode;
 } FreeMotion;
 
+typedef struct FreeResetView {
+    FreeRenderView render;
+    unsigned char unknown_c58[8];
+    unsigned long reset_c60;
+} FreeResetView;
+
 #endif

@@ -595,6 +595,25 @@ void func_8005E430(GsOT *ot, FreeObject *player, int index)
     ((FreeRenderView *)player)->coordinate.coord = saved;
 }
 
+// FUNCTION: FREE.BIN:0x8005EA10
+void func_8005EA10(FreeObject *player)
+{
+    int scratch[2];
+    GsDOBJ3 *object = ((FreeResetView *)player)->render.objects;
+    int count = ((FreeResetView *)player)->render.object_count;
+    int i = 0;
+    GsCOORDINATE2 *coordinate;
+
+    ((FreeResetView *)player)->render.coordinate.flg = 0;
+    ((FreeResetView *)player)->reset_c60 = 0;
+    if (count > 0) {
+        do {
+            coordinate = (object++)->coord2;
+            coordinate->flg = 0;
+        } while (++i < count);
+    }
+}
+
 // FUNCTION: FREE.BIN:0x8005E66C
 void func_8005E66C(GsOT *ot, int shift, int mode, int value)
 {
