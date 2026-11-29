@@ -215,3 +215,5 @@ GsSetFogParam = 0x8002F4C0; // type:func
 D_80096328 = 0x80096328; // size:0xC0
 D_800A3B90 = 0x800A3B90; // size:0x30
 D_800A3DB8 = 0x800A3DB8; // type:u32 size:0x4
+
+D_800A3DB0 = 0x800A3DB0; // type:u32 size:0x4

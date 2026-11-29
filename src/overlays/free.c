@@ -200,6 +200,8 @@ extern FreeLightingTable D_80096328;
 extern GsF_LIGHT D_800A3B90[3];
 extern int D_800A3DB8;
 
+extern int D_800A3DB0;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2117,4 +2119,15 @@ void func_80063B38(GsOT *ot, GsOT_TAG *tags, unsigned long length)
     ot->tag = tags + (1UL << length) - 1;
     ot->offset = 0;
     ot->point = 0;
+}
+
+// FUNCTION: FREE.BIN:0x80063B60
+void func_80063B60(FreeSpawnPlayerView *player)
+{
+    FreeCameraState *camera = *(FreeCameraState **)((unsigned char *)player + 0x6D8);
+
+    D_800A3DB0 = 0;
+    GsInitCoordinate2(0, &((FreeMotionTransform *)camera)->coordinate);
+    func_80060244((FreeObject *)player, 0);
+    GsSetRefView2(&camera->view);
 }
