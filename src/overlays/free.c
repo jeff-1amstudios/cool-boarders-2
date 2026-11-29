@@ -32,6 +32,8 @@ extern GsOT *D_800A3BC4;
 
 extern unsigned int D_8009827C;
 
+extern int D_8009DE64;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -167,4 +169,12 @@ unsigned int func_8005BA24(unsigned int value, int mode)
         break;
     }
     return D_8009827C;
+}
+
+// FUNCTION: FREE.BIN:0x8005BAC4
+void func_8005BAC4(int value)
+{
+    if (value >= 0 && value != 1) {
+        D_8009DE64 = value;
+    }
 }
