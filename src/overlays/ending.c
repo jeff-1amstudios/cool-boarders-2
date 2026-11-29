@@ -31,6 +31,20 @@ extern char D_80062EB0[14];
 extern char D_80062EC0[18];
 extern char D_80062ED4[13];
 
+extern void func_80012770(int width, int height);
+extern void func_8002EE40(long projection);
+extern void *func_8001F1A0(unsigned int size);
+extern void func_8005B49C(GsF_LIGHT *lights, int mode);
+extern GsCOORDINATE2 D_80075198;
+extern GsOT_TAG *D_80064080[2];
+extern GsF_LIGHT D_800640AC[3];
+extern int D_8006409C;
+extern int D_800640A4;
+extern short D_800751E8;
+extern short D_800751EC;
+extern short D_800751EE;
+extern short D_800751F0;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -150,4 +164,62 @@ void func_8005AEDC(GsOT *ot, short white)
     FntPrint(D_80062EB0, hsync);
     FntPrint(D_80062EC0, D_800640A8);
     FntPrint(D_80062ED4, D_80064090);
+}
+
+// FUNCTION: ENDING.BIN:0x8005B158
+void func_8005B158(void *work)
+{
+    GsOT *ot = work;
+    short i;
+    short buffer;
+
+    func_80012770(320, 240);
+    func_8002EE40(512);
+    GsInitCoordinate2(0, &D_80075198);
+    i = 0;
+    do {
+        D_80064080[i] = func_8001F1A0(0x4180);
+        ot[i].length = 12;
+        ot[i].point = 0;
+        ot[i].offset = 0;
+        ot[i].org = D_80064080[i];
+        ot[i].tag = D_80064080[i] + 0xFFF;
+        i++;
+    } while (i < 2);
+    buffer = GsGetActiveBuff();
+    GsClearOt(0, 0, &ot[buffer]);
+    D_80064088[0] = func_8001F1A0(120000);
+    D_80064088[1] = func_8001F1A0(120000);
+    func_8002F750(D_80064088[buffer]);
+    D_80064090 = 3;
+    D_80064094 = 0;
+    GsSetLightMode(0);
+    D_800640AC[0].vx = 0;
+    D_800640AC[0].vy = 1;
+    D_800640AC[0].vz = -1;
+    D_800640AC[0].r = 64;
+    D_800640AC[0].g = 64;
+    D_800640AC[0].b = 64;
+    D_800640AC[1].vx = 1;
+    D_800640AC[1].vy = 1;
+    D_800640AC[1].vz = 1;
+    D_800640AC[1].r = 64;
+    D_800640AC[1].g = 64;
+    D_800640AC[1].b = 64;
+    D_800640AC[2].vx = -1;
+    D_800640AC[2].vy = 1;
+    D_800640AC[2].vz = 0;
+    D_800640AC[2].r = 64;
+    D_800640AC[2].g = 64;
+    D_800640AC[2].b = 64;
+    func_8005B49C(D_800640AC, 4);
+    D_8006409C = 0;
+    D_800640A4 = 0;
+    D_800640A8 = 0;
+    D_800751F0 = 0;
+    D_800751E8 = 0;
+    D_800751F2 = 0;
+    D_800751EA = 0;
+    D_800751EC = 0;
+    D_800751EE = 0;
 }
