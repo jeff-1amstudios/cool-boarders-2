@@ -603,3 +603,8 @@ func_8009797C = 0x8009797C; // type:func
 func_80097B44 = 0x80097B44; // type:func
 
 func_80097C3C = 0x80097C3C; // type:func
+
+func_8001FF7C = 0x8001FF7C; // type:func
+
+RotMatrix = 0x800206AC; // type:func
+ScaleMatrix = 0x8001FFAC; // type:func

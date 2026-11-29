@@ -587,6 +587,14 @@ extern void *func_800971C0(void *command, BpAnimationState *state,
 extern void *func_80097C3C(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
+extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
+
+extern GsDOBJ3 *func_800977A8(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *func_800978B0(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *func_8009797C(BpAnimationState *state, unsigned long id);
+extern void func_80097A18(BpAnimationState *state, const int *indices,
+                         unsigned long source_id, int target_index);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8803,4 +8811,116 @@ BpAnimationFrame *func_80097B98(unsigned int frame_index, BpAnimationFrame *fram
         }
     }
     return frame;
+}
+
+// FUNCTION: COMB.BIN:0x80097C3C
+void *func_80097C3C(void *command, BpAnimationState *state,
+                    const int *coordinate_indices, unsigned long *pmd, int mode)
+{
+    unsigned int word = *(unsigned int *)command;
+    unsigned int *cursor = (unsigned int *)command + 1;
+    unsigned int id = word & 0xffff;
+    unsigned int opcode = (word >> 16) & 15;
+    unsigned int flags = (word >> 20) & 15;
+    unsigned int length = word >> 24;
+    GsDOBJ3 *found;
+    GsDOBJ3 *object;
+    MATRIX *matrix;
+    GsCOORD2PARAM *parameters;
+    GsDOBJ3 temporary_object;
+    MATRIX temporary_matrix;
+    GsCOORD2PARAM temporary_parameters;
+
+    found = func_800977A8(state, id);
+    object = found;
+    if (found == 0) {
+        object = &temporary_object;
+        matrix = &temporary_matrix;
+        parameters = &temporary_parameters;
+    } else {
+        parameters = found->coord2->param;
+        matrix = &found->coord2->coord;
+        found->coord2->flg = 0;
+    }
+    switch (opcode) {
+    case 0:
+        object->attribute = (object->attribute & cursor[0]) | cursor[1];
+        break;
+    case 1:
+        if (flags & 1) {
+            if (flags & 2) {
+                parameters->rotate.vx -= (int)cursor[0] / 360;
+                parameters->rotate.vy -= (int)cursor[1] / 360;
+                parameters->rotate.vz -= (int)cursor[2] / 360;
+                cursor += 3;
+            }
+            if (flags & 4) {
+                parameters->scale.vx = (parameters->scale.vx * ((short *)cursor)[0]) >> 12;
+                parameters->scale.vy = (parameters->scale.vy * ((short *)cursor)[1]) >> 12;
+                parameters->scale.vz = (parameters->scale.vz * ((short *)cursor)[2]) >> 12;
+                cursor += 2;
+            }
+            if (flags & 8) {
+                parameters->trans.vx -= cursor[0];
+                parameters->trans.vy -= cursor[1];
+                parameters->trans.vz -= cursor[2];
+            }
+            RotMatrix(&parameters->rotate, matrix);
+            ScaleMatrix(matrix, &parameters->scale);
+            func_8001FF7C(matrix, &parameters->trans);
+        } else {
+            if (flags & 2) {
+                parameters->rotate.vx = (int)cursor[0] / 360;
+                parameters->rotate.vy = (int)cursor[1] / 360;
+                parameters->rotate.vz = (int)cursor[2] / 360;
+                cursor += 3;
+                RotMatrix(&parameters->rotate, matrix);
+            }
+            if (flags & 4) {
+                parameters->scale.vx = ((short *)cursor)[0];
+                parameters->scale.vy = ((short *)cursor)[1];
+                parameters->scale.vz = ((short *)cursor)[2];
+                cursor += 2;
+                if (!(flags & 2)) {
+                    RotMatrix(&parameters->rotate, matrix);
+                }
+                ScaleMatrix(matrix, &parameters->scale);
+            }
+            if (flags & 8) {
+                parameters->trans.vx = cursor[0];
+                parameters->trans.vy = cursor[1];
+                parameters->trans.vz = cursor[2];
+                func_8001FF7C(matrix, &parameters->trans);
+            }
+        }
+        break;
+    case 3:
+        if (mode != 2) {
+            unsigned int parent = *cursor;
+            if (parent == 0 || parent == 0xffff) {
+                object->coord2->super = 0;
+            } else {
+                object->coord2->super = func_800977A8(state, parent)->coord2;
+            }
+        }
+        break;
+    case 2:
+        func_80097A18(state, coordinate_indices, id, *(unsigned short *)cursor);
+        break;
+    case 8:
+        switch (flags) {
+        case 0:
+            if (found == 0) {
+                func_800978B0(state, id);
+            }
+            break;
+        case 1:
+            if (found != 0) {
+                func_8009797C(state, id);
+            }
+            break;
+        }
+        break;
+    }
+    return (unsigned int *)command + length;
 }
