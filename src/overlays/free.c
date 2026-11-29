@@ -289,6 +289,8 @@ extern int func_80093604(short x, short z);
 extern int func_800777E4(GsOT_TAG *tag, int value, int x, int y);
 extern void func_80076948(GsOT_TAG *tag, int x, int y);
 
+extern int func_80077628(GsOT_TAG *ot, int value, int x, int y, int digits);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -3245,4 +3247,17 @@ int func_8006B6A8(GsOT *ot, FreePlayerRenderStateView *state, unsigned int draw,
         func_80076948(tag, x + 112, number_y);
     }
     return distance;
+}
+
+// FUNCTION: FREE.BIN:0x8006B7FC
+void func_8006B7FC(GsOT *ot, unsigned int value, int first, int second)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    value /= 1000;
+    second -= 104;
+    if (value > 99) {
+        value = 99;
+    }
+    func_80077628(tag, value, first, second, 2);
 }

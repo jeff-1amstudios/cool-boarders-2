@@ -137,6 +137,7 @@ segments:
   - [0x109c8, c, func_8006B530]
   - [0x109fc, c, func_8006B564]
   - [0x10b40, c, func_8006B6A8]
-  - [0x10c94, asm, body_10c94]
+  - [0x10c94, c, func_8006B7FC]
+  - [0x10ce8, asm, body_10ce8]
   - [0x3b59c, data, data]
 - [0x49258]

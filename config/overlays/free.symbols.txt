@@ -307,3 +307,4 @@ D_800A3BDC = 0x800A3BDC; // size:0x4
 func_80093604 = 0x80093604; // type:func
 func_800777E4 = 0x800777E4; // type:func
 func_80076948 = 0x80076948; // type:func
+func_80077628 = 0x80077628; // type:func
