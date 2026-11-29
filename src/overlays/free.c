@@ -378,6 +378,8 @@ extern BpCourseStartSelection D_800A2B68;
 extern void func_80075720(FreeScoreEntry *entry);
 extern FreePlaybackRecord *D_800A3C04;
 
+extern void func_80076048(FreeFramePlayer *player, int value);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4944,4 +4946,46 @@ void func_80075824(FreeCameraTransitionPlayer *player, int value, VECTOR *saved)
             func_8006AA40(28, sound_mode);
         }
     }
+}
+
+// FUNCTION: FREE.BIN:0x80075E90
+void func_80075E90(FreeFramePlayer *player, int value, int entry)
+{
+    short secondary = player->secondary_view;
+    unsigned char sound_enabled = player->sound_enabled;
+    int frame;
+    int i;
+
+    if (entry >= 0 && D_800A2B68.entries[entry * 6] >= 0) {
+        func_80060244((FreeObject *)player, 0);
+        player->rotation.vx = 0;
+        player->rotation.vz = 0;
+        func_80094724(&player->rotation);
+        if (*((signed char *)D_800A2B68.entries + entry * 12 + 5) != 0) {
+            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+        }
+        if (secondary == 0 && sound_enabled != 0) {
+            func_8006A9FC(15);
+        }
+    } else {
+        func_80076048(player, value);
+    }
+    player->reset_48b8 = 0;
+    if (secondary <= 0) {
+        player->reset_7ac = 0;
+    }
+    func_8007A8A0(player->effects, 0, 0, 0, 1);
+    frame = player->frame_count;
+    if (frame < 7500) {
+        player->frame_count = frame + 1;
+        player->inputs[frame] = player->history[0].kind;
+    }
+    i = 2;
+    do {
+        player->history[i] = player->history[i - 1];
+        i--;
+    } while (i != 0);
 }

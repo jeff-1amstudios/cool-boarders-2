@@ -1057,4 +1057,26 @@ typedef struct FreeCameraTransitionPlayer {
 
 void func_80075824(FreeCameraTransitionPlayer *player, int value, VECTOR *saved);
 
+/* Frame recording and motion-history view of the player allocation. */
+typedef struct FreeFramePlayer {
+    unsigned char unknown_0000[0x28];
+    FreeSurfaceMotionState history[4];
+    unsigned char unknown_0188[0x50];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x5CC];
+    unsigned char reset_7ac;
+    unsigned char unknown_07ad[0x50F];
+    int frame_count;
+    unsigned char unknown_0cc0[0x160];
+    unsigned short inputs[7500];
+    int reset_48b8;
+    unsigned char unknown_48bc[0x58];
+    void *effects;
+    unsigned char unknown_4918[6];
+    signed char secondary_view;
+    unsigned char sound_enabled;
+} FreeFramePlayer;
+
+void func_80075E90(FreeFramePlayer *player, int value, int entry);
+
 #endif
