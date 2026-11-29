@@ -218,6 +218,8 @@ extern BpAnimationFrame *func_80095198(unsigned int frame_index, BpAnimationFram
 extern GsCOORDINATE2 *func_80065038(BpAnimationState *state, GsCOORDINATE2 *parent,
                                     int offset, int extent);
 
+extern void func_800651EC(GsDOBJ3 *object, int value);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2427,4 +2429,29 @@ check_index:
     D_800A399C = flags;
 done:
     return root;
+}
+
+// FUNCTION: FREE.BIN:0x8006514C
+void func_8006514C(FreeAnimationPlayerView *player, int alternate, int special)
+{
+    int i = 3;
+    BpAnimationState *state = &player->animation;
+    register int value = 0x999;
+    GsDOBJ3 *entry;
+    unsigned long address;
+
+    if (alternate == 0) {
+        i = 2;
+    }
+    func_80064D78(state, &player->reset_c60, i, special);
+    i = 0;
+    do {
+        address = i * sizeof(*entry);
+        address += (unsigned long)state->object_buffer;
+        entry = (GsDOBJ3 *)address;
+        if (entry->pmd != 0) {
+            func_800651EC(entry, value);
+        }
+        i++;
+    } while (i < 32);
 }

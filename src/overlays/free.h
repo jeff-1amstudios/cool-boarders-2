@@ -639,4 +639,13 @@ typedef struct BpAnimationPlayback {
 void func_80064F70(BpAnimationState *state, void *parent, int animation,
                    int offset, int extent);
 
+typedef struct FreeAnimationPlayerView {
+    unsigned char unknown_000[0x1E4];
+    BpAnimationState animation;
+    unsigned char unknown_6d0[0x590];
+    int reset_c60;
+} FreeAnimationPlayerView;
+
+void func_8006514C(FreeAnimationPlayerView *player, int alternate, int special);
+
 #endif
