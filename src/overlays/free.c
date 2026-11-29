@@ -5065,3 +5065,9 @@ unsigned int func_8007621C(void)
     first.value = first.buttons;
     return D_800A2B70 = first.buttons | second;
 }
+
+// FUNCTION: FREE.BIN:0x800762D0
+unsigned int func_800762D0(unsigned int buttons)
+{
+    return 0;
+}
