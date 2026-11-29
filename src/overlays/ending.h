@@ -90,4 +90,8 @@ typedef struct EndingAnimationFrame {
     unsigned int start;
 } EndingAnimationFrame;
 
+typedef struct EndingFileChoices {
+    int values[3];
+} EndingFileChoices;
+
 #endif

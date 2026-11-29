@@ -100,3 +100,8 @@ func_80060FC4 = 0x80060FC4; // type:func
 func_8006119C = 0x8006119C; // type:func
 
 func_80061350 = 0x80061350; // type:func
+
+D_80063028 = 0x80063028; // size:0xC
+D_80063034 = 0x80063034; // size:0xC
+disc_file_records = 0x800580A8;
+func_800619D8 = 0x800619D8; // type:func

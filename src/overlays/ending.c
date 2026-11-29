@@ -87,6 +87,11 @@ extern void *func_80061350(void *command, void *state,
                               const unsigned long *coordinate_indices,
                               unsigned long *pmd, int mode);
 
+extern EndingFileChoices D_80063028;
+extern EndingFileChoices D_80063034;
+extern DiscFileRecord disc_file_records[];
+extern void func_800619D8(DiscFileRecord *file, int count);
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1629,4 +1634,15 @@ EndingAnimationFrame *func_800612AC(unsigned int frame_index, EndingAnimationFra
         }
     }
     return frame;
+}
+
+// FUNCTION: ENDING.BIN:0x80061958
+void func_80061958(int mode)
+{
+    EndingFileChoices files;
+    EndingFileChoices counts;
+
+    files = D_80063028;
+    counts = D_80063034;
+    func_800619D8(&disc_file_records[files.values[mode]], counts.values[mode]);
 }
