@@ -569,6 +569,9 @@ extern int D_800A5ED8;
 extern EVECTOR D_800A57F0[];
 extern long func_8002014C(void);
 
+extern short D_800A5B58;
+extern short D_800A5B5A;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8446,4 +8449,21 @@ int func_80095D20(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
         } while (*cursor != 0);
     }
     return count;
+}
+
+// FUNCTION: COMB.BIN:0x80095E90
+void func_80095E90(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite;
+    DR_MODE *mode;
+    int width;
+    int height;
+
+    index *= sizeof(CombHudFontInit);
+    sprite = (SPRT *)((char *)D_800A5B38 + index);
+    width = *(short *)((char *)&D_800A5B58 + index);
+    height = *(short *)((char *)&D_800A5B5A + index);
+    mode = (DR_MODE *)((char *)&((CombHudFontInit *)D_800A5B38)->mode + index);
+    func_80095D20(tag, sprite, (unsigned char *)text, x, y, width, height, wrap);
+    func_80096D78(tag, mode);
 }

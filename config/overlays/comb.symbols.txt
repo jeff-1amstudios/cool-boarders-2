@@ -581,3 +581,6 @@ D_800A57F0 = 0x800A57F0;
 D_800A5AEC = 0x800A5AEC; // size:0x4
 D_800A5ED8 = 0x800A5ED8; // type:s32 size:0x4
 func_80095D20 = 0x80095D20; // type:func
+
+D_800A5B58 = 0x800A5B58; // type:s16 size:0x2
+D_800A5B5A = 0x800A5B5A; // type:s16 size:0x2
