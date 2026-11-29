@@ -73,3 +73,40 @@ Recipe: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
 maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
 `--aspsx-version 2.56 --expand-div -G0`; GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## SCHED-003 — Verified: lvalue views can change scheduling and reloads
+
+Scope: `COMB.BIN:0x8005B568`, accepted `dbfe1a330db5eeddc6ded03d0a9ffabdccb4fc16`,
+and `COMB.BIN:0x800605A8`, accepted `850fcfb40092af5dc2fee157e627a9457e466fc3`.
+Reviewed 2026-11-28: [first review](reviews/1795552368324638000.md),
+[second review](reviews/1795580105432001000.md). Each archived candidate agrees
+with its acceptance commit; each full 308128-byte COMB.BIN comparison is exact,
+SHA-256 `f0ca82e2b50e12013001893d481df64e8037d97f9461b0361b1e3d110ceeb0b4`.
+
+The first function retains `CombSettings.option` but reads its offset through a
+signed-halfword view. Simplified source change:
+
+```c
+/* Worker-reported predecessor: */
+state = settings->option;
+/* Accepted representation of the same +0x1C field: */
+state = *(short *)((unsigned char *)settings + 0x1C);
+/* Both followed by independent zero and state stores. */
+```
+
+Target/accepted code at `0x8005B7AC` has `lw; nop; lh`, then the zero store.
+The worker reports the member-access trial moved that store between `lw` and
+`lh`, removing the nop. Its intermediate diagnostic was overwritten; this is
+not an independently preserved before/after experiment.
+
+In the second function, `*(long *)&D_8009FF94 = -1` instead of direct int
+assignment retains the settings-pointer reload at `0x800605F0/0x800605F4`.
+Both lvalues are four bytes on this target. The accepted code verifies these
+source representations; the worker's alias-dependence explanation remains an
+inference. Preserve established layouts and extents. Neither case proves the
+original declarations or justifies adding volatility.
+
+Recipe for both: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
+maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
+`--aspsx-version 2.56 --expand-div -G0`; GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

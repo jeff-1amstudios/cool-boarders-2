@@ -6,9 +6,9 @@ viable matching C, not proof of the original source or a universal compiler reci
 
 | Topic | Search terms / entries |
 | --- | --- |
-| [Scheduling and C constructs](scheduling.md) | inline, return cursor, delay slot, constant load, store order, short reload; SCHED-001, SCHED-002 |
+| [Scheduling and C constructs](scheduling.md) | inline, return cursor, delay slot, constant load, store order, short reload, lvalue view, pointer reload; SCHED-001, SCHED-002, SCHED-003 |
 | [Types and pointer arithmetic](types-and-pointers.md) | CdlLOC, alignment, struct copy, lw/sw, stride, narrow field, widened local; TYPE-001, TYPE-002 |
-| [Registers and stack layout](registers-and-stack.md) | lifetime, buffer scopes, frame size, saved registers, allocation priority, scratch reuse, cursor/integer reuse, indexed traversal, RTL/LLDB workflow; STACK-H001, REG-H001, REG-H002, REG-002, REG-003, REG-W001 |
+| [Registers and stack layout](registers-and-stack.md) | lifetime, buffer scopes, frame size, saved registers, allocation priority, scratch reuse, cursor/integer reuse, indexed traversal, RTL/LLDB workflow; STACK-H001, STACK-001, REG-H001, REG-H002, REG-002, REG-003, REG-W001 |
 | [Optimization and toolchain](optimization.md) | division, traps, maspsx, provisional flags; OPT-001 |
 | [Layout and generated tables](layout-and-tables.md) | Splat, section order, switch table, rodata, missing reference source; LAYOUT-001 |
 
@@ -101,3 +101,9 @@ references and useful function-specific failed approaches. The 2026-11-25 review
 covered 27 notes, followed by four notes from the interrupted batch
 `1795560864174034000`. Attempts without notes are valid and are silently
 skipped; they do not create pending review work.
+
+The [2026-11-28 backlog review](reviews/README.md#backlog-review--2026-11-28)
+covers 304 further attempt notes across 27 sessions and 20 archived note copies.
+New SCHED-003 and STACK-001 entries preserve accepted lvalue-view and scoped-local
+examples; REG-002 and TYPE-001 gain independent accepted evidence. Historical
+rejections and interrupted results remain distinct from later acceptances.

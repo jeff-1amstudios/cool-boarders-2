@@ -45,6 +45,16 @@ These first-candidate successes qualify the technique: retain direct typed
 copies when they already reproduce the reference; scalar views are a targeted
 response to evidenced alignment differences, not a prerequisite for matching.
 
+Further aggregate evidence, reviewed 2026-11-28: `COMB.BIN:0x8006457C`,
+accepted `51c0bb65658ea20134dc1f0b8d3c64d15ac40d7e`, uses typed local table
+wrappers for aligned, unaligned and runtime-alignment-selected copies
+([review](reviews/1795661798939646000.md)). `ENDING.BIN:0x8005DB70`, accepted
+`9f782fadf8e6b03fa46afa9be91a6f81fef018f1`, uses an 18-byte halfword-aligned aggregate with unaligned word pairs
+and a trailing halfword ([review](reviews/1795926526414262000.md)). Both
+acceptance records compare their complete pinned images exactly under the
+recipe and maspsx pin above. These successes support keeping typed aggregate
+copies, including tails and runtime alignment branches omitted by pseudocode.
+
 ## TYPE-002 — Verified: widen a local without changing its stored field
 
 Scope: `BP.BIN:0x80094910`, accepted commit

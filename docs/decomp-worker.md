@@ -54,7 +54,7 @@ history and updates to main while still on a function branch require inspection.
 Pinned-reference checks and the full-file acceptance gate remain enforced.
 
 When Codex reports a usage limit, the supervisor archives the attempt and
-restores main. Every 30 minutes it retries the same function with a fresh
+restores main. Every 15 minutes it retries the same function with a fresh
 Ghidra export. The retry doubles as the availability check. The new worker
 must resume its existing branch candidate (or archived edits when the branch has none), and the batch keeps its completed and
 deferred counts. Ctrl-C during the wait leaves the batch available for `start`

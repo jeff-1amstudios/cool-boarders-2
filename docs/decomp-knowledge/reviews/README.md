@@ -25,3 +25,46 @@ Reviewed 2026-11-26: [session 1795595998382409000](1795595998382409000.md), four
 Reviewed 2026-11-26: [session 1795625601628029000](1795625601628029000.md), two accepted notes following automatic merge repair. Duplicate LAYOUT-001; all three switch-table candidates are now integrated, and all 15 pinned files match.
 
 Reviewed 2026-11-26: [manual COMB.BIN:0x80060328 retry](manual-20261126-comb-80060328.md), the supplied deferred note and its accepted continuation. Extended REG-002 with cursor/integer scratch reuse; all 15 pinned files match.
+
+## Backlog review — 2026-11-28
+
+Reviewed 304 previously unreviewed attempts across 27 sessions: 245 accepted,
+58 deferred and one interrupted. Also reviewed 20 archived before-note copies
+with their parent attempts (four belong to the previously reviewed layout session).
+Existing completed reviews were preserved. No active writer or pending note
+review remains. Deferred matching work is not reclassified as accepted.
+
+Added SCHED-003 and STACK-001. Extended REG-002 with scalar scratch reuse and
+TYPE-001 with alignment-selected/table-tail aggregate copies. All promoted
+matching examples have correlated acceptance commits and exact full-file records.
+Historical intermediate trials remain explicitly worker-reported where overwritten.
+
+| Session | Attempt notes reviewed |
+| --- | ---: |
+| [1795552368324638000](1795552368324638000.md) | 18 |
+| [1795565013107092000](1795565013107092000.md) | 13 |
+| [1795580105432001000](1795580105432001000.md) | 18 |
+| [1795594469183483000](1795594469183483000.md) | 1 |
+| [1795628022112152000](1795628022112152000.md) | 1 |
+| [1795628911336735000](1795628911336735000.md) | 1 |
+| [1795631938043007000](1795631938043007000.md) | 1 |
+| [1795632917790280000](1795632917790280000.md) | 1 |
+| [1795637113670854000](1795637113670854000.md) | 1 |
+| [1795640131493711000](1795640131493711000.md) | 6 |
+| [1795660701118764000](1795660701118764000.md) | 1 |
+| [1795661165888940000](1795661165888940000.md) | 1 |
+| [1795661798939646000](1795661798939646000.md) | 8 |
+| [1795663665627983000](1795663665627983000.md) | 2 |
+| [1795664166212356000](1795664166212356000.md) | 19 |
+| [1795673265164914000](1795673265164914000.md) | 20 |
+| [1795714054902232000](1795714054902232000.md) | 16 |
+| [1795732113772940000](1795732113772940000.md) | 17 |
+| [1795762474196239000](1795762474196239000.md) | 38 |
+| [1795814269611506000](1795814269611506000.md) | 20 |
+| [1795837500007527000](1795837500007527000.md) | 19 |
+| [1795843369300594000](1795843369300594000.md) | 4 |
+| [1795895142318818000](1795895142318818000.md) | 15 |
+| [1795915661137294000](1795915661137294000.md) | 19 |
+| [1795921870366914000](1795921870366914000.md) | 11 |
+| [1795926526414262000](1795926526414262000.md) | 20 |
+| [1795929953125037000](1795929953125037000.md) | 13 |

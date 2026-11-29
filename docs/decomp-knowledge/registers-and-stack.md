@@ -103,6 +103,15 @@ The entire COMB.BIN is exact under the same recipe. The
 [review](reviews/manual-20261126-comb-80060328.md) preserves the controlled
 before/after C and RTL. This is implementation scratch, not a recovered game layout.
 
+Further evidence, reviewed 2026-11-28: `COMB.BIN:0x80060E14`, accepted
+`d9155e280f338372981a74db9fd9de367ab7d37d`, reuses a completed integer history
+sample for the final rotation conversion. Separate sample/rotation locals gave
+1588 bytes; the minimal reuse candidate gives the target 1580 bytes, including
+filled clamp-loop delay slots at `0x80061038/0x80061094`. The
+[review](reviews/1795628911336735000.md) cites preserved baseline/trial C and
+exact full COMB validation under the recipe below. Scalar reuse can suffice;
+this case does not independently establish the allocator mechanism traced above.
+
 Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`; maspsx pin
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
@@ -165,6 +174,46 @@ loop changed its instruction shape. Vary the source representation of the
 specific problematic traversal, preserving unaffected loops and SDK field types.
 Use REG-W001 to inspect lifetime/priority differences; indexing does not prescribe
 which register another function will receive.
+
+Recipe: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
+maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
+`--aspsx-version 2.56 --expand-div -G0`; GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## STACK-001 — Verified: branch scope can change address-taken local placement
+
+Scope: `ENDING.BIN:0x80062134`, accepted
+`f1353114c1c9f794b2da8e7c41268afe814a049c`. Reviewed 2026-11-28 in the
+[session record](reviews/1795929953125037000.md). Archived C equals the accepted
+block; full 108172-byte ENDING.BIN is exact, SHA-256
+`4aebf02df55c2a9cfb4bd1d86c297e4bddb705f6823377b3f056cb2c66404312`.
+
+The worker reports that moving the address-taken SDK RECT into the
+size-change branch exchanged its stack position with the two stream-output
+pointers. Simplified shape:
+
+```c
+/* Before: RECT clear at function scope. */
+/* Accepted: */
+StGetNext(&bitstream, (unsigned long **)&header);
+/* ... */
+if (dimensions_changed) {
+    RECT clear;
+    /* assign clear's fields */
+    ClearImage(&clear, 0, 0, 0);
+}
+```
+
+Target/accepted `0x8006214C` passes `sp+0x10` for the output pointer area;
+`0x800621B8` passes `sp+0x18` for the RECT. The outer-scope trial reportedly
+reversed them; merely reordering outer declarations had no effect. Intermediate
+trial diagnostics were overwritten, so the exact accepted offsets are verified
+but the causal scope comparison remains worker-reported. Reversing the chained
+display width/height assignments was also needed for final instruction order.
+
+Use lexical scope as a focused experiment for an address-taken local, preserving
+its SDK type and accesses. This does not resolve STACK-H001's separate resident
+function, establish a general stack allocator rule, or justify padding locals.
 
 Recipe: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
 maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,

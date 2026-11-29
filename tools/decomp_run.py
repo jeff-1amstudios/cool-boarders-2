@@ -34,7 +34,7 @@ class AgentUsageLimited(AgentUnavailable):
 USAGE_LIMIT = re.compile(
     r'usage[ _-]limit|quota exceeded|insufficient_quota|rate[ _-]limit[ _-]exceeded', re.I
 )
-USAGE_RETRY_SECONDS = 30 * 60
+USAGE_RETRY_SECONDS = 15 * 60
 
 
 def resume_candidate(root, active):
@@ -1336,7 +1336,7 @@ class Runner:
                 raise
             except AgentUsageLimited as error:
                 self.reject(session, tracked, str(error), retryable=True)
-                print(f"Codex usage limit reached for {key(active)}. Retrying in 30 minutes.", flush=True)
+                print(f"Codex usage limit reached for {key(active)}. Retrying in 15 minutes.", flush=True)
                 time.sleep(USAGE_RETRY_SECONDS)
                 self.resume(session)
                 continue
