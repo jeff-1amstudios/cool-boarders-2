@@ -103,6 +103,8 @@ extern void *D_800A3BE4;
 extern void func_80081400(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
+extern void func_8007E820(int value, short angle, int active, int mode, int extra);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -715,4 +717,29 @@ int func_8005E8E4(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
         return -1;
     }
     return 0;
+}
+
+// FUNCTION: FREE.BIN:0x8005EA50
+void func_8005EA50(FreePlayerHeadingView *view, int value)
+{
+    int mode = view->mode;
+    int extra = view->value_724;
+    int active = -(unsigned int)(view->state_96 == 0);
+    int angle;
+
+    angle = ratan2(-view->motion_x, -view->motion_z) - view->heading;
+    angle = (angle << 20) >> 20;
+    switch (D_800A3C14[10]) {
+    case 3:
+    case 5:
+    case 9:
+        if (view->state_148 == -1 && active == -1) {
+            mode = 4;
+        }
+        break;
+    }
+    if ((unsigned int)(*view->surface - 3) < 2) {
+        active = 0;
+    }
+    func_8007E820(value, (short)angle, active, mode, extra);
 }
