@@ -1051,3 +1051,38 @@ PACKET *func_8005EA38(GsOT *ot, PACKET *cursor, short x, short y, short total)
     ot->org[3].p = (unsigned long)poly;
     return cursor;
 }
+
+// FUNCTION: ENDING.BIN:0x8005F0F4
+PACKET *func_8005F0F4(GsOT *ot, PACKET *cursor, short x, short y)
+{
+    POLY_FT4 *poly;
+
+    poly = (POLY_FT4 *)cursor;
+    cursor += sizeof(POLY_FT4);
+    ((unsigned char *)poly)[3] = 9;
+    poly->code = 0x2C;
+    poly->r0 = 0x80;
+    poly->g0 = 0x80;
+    poly->b0 = 0x80;
+    poly->tpage = GetTPage(0, 0, 0x140, 0x100);
+    poly->clut = GetClut(0x380, 0x1CC);
+    poly->u0 = 0;
+    poly->v0 = 0x48;
+    poly->u1 = 0xC0;
+    poly->v1 = 0x48;
+    poly->u2 = 0;
+    poly->v2 = 0x60;
+    poly->u3 = 0xC0;
+    poly->v3 = 0x60;
+    poly->x0 = x - 0x60;
+    poly->y0 = y + 0x1C8;
+    poly->x1 = x + 0x60;
+    poly->y1 = y + 0x1C8;
+    poly->x2 = x - 0x60;
+    poly->y2 = y + 0x1E0;
+    poly->x3 = x + 0x60;
+    poly->y3 = y + 0x1E0;
+    ((PrimitiveTag *)poly)->address = ot->org[3].p;
+    ot->org[3].p = (unsigned long)poly;
+    return cursor;
+}
