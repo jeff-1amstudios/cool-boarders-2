@@ -907,4 +907,29 @@ typedef struct FreeTransitionPlayer {
 
 void func_80073B68(FreeTransitionPlayer *first, FreeTransitionPlayer *second, int mode);
 
+/* Animation-reset view of the larger player allocation. */
+typedef struct FreeAnimationResetPlayer {
+    unsigned char unknown_0000[0x28];
+    FreeSurfaceMotionState history[4];
+    int transform_dirty;
+    MATRIX transform;
+    unsigned char unknown_01ac[0x2C];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[4];
+    BpAnimationPlayback playback;
+    FreeSurfaceResetView *motion;
+    unsigned char unknown_06dc[0x584];
+    int alternate_dirty;
+    MATRIX alternate_transform;
+    unsigned char unknown_0c84[0x2C];
+    SVECTOR alternate_rotation;
+    unsigned char unknown_0cb8[0x3C20];
+    int motion_x, motion_y, motion_z;
+    unsigned char unknown_48e4[4];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48fc[0x18];
+    void *effects;
+} FreeAnimationResetPlayer;
+
 #endif

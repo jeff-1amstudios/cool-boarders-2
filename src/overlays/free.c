@@ -364,6 +364,9 @@ extern void func_8008107C(int value);
 extern void func_80094724(SVECTOR *rotation);
 extern void func_800761FC(void);
 
+extern void func_8006D294(FreeSurfaceMotionPlayer *player);
+extern void func_8007A8A0(void *effects, int x, int y, int z, int active);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4643,4 +4646,79 @@ void func_80073B68(FreeTransitionPlayer *first, FreeTransitionPlayer *second, in
         func_8005D4BC(mode, mode, 0);
     } while (frame < 30);
     func_800761FC();
+}
+
+// FUNCTION: FREE.BIN:0x8007403C
+void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int extent)
+{
+    FreeSurfaceMotionState query;
+    FreeSurfaceResetView *motion = ((FreeAnimationResetPlayer *)player)->motion;
+    VECTOR *position;
+    int *surface_position;
+    int alternate_height;
+    int z;
+    int value;
+
+    ((FreeAnimationResetPlayer *)player)->motion_x = 0;
+    ((FreeAnimationResetPlayer *)player)->motion_y = 0;
+    ((FreeAnimationResetPlayer *)player)->motion_z = 0;
+    query.x = 0;
+    query.y = 0x800;
+    query.z = 0;
+    query.surface = -1;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    func_80094724(&((FreeAnimationResetPlayer *)player)->rotation);
+    func_80070234((FreeSurfacePlayer *)player);
+    position = (VECTOR *)&((FreeAnimationResetPlayer *)player)->history[0].x;
+    surface_position = &((FreeAnimationResetPlayer *)player)->history[1].x;
+    if (extent == -1) {
+        alternate_height = (((FreeAnimationResetPlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+        z = (((FreeAnimationResetPlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        value = alternate_height * alternate_height;
+        alternate_height = z;
+        ((FreeAnimationResetPlayer *)player)->speed = SquareRoot12(value + alternate_height * alternate_height);
+        func_80061BF0((FreeSurfaceMotionPlayer *)player);
+        func_8006D294((FreeSurfaceMotionPlayer *)player);
+    } else {
+        value = func_8006E9B8(position, ((FreeAnimationResetPlayer *)player)->history[0].surface, &query, 0);
+        query.x = 0;
+        query.y = 0x800;
+        query.z = 0;
+        query.surface = -1;
+        query.mode = 2;
+        query.height = 0;
+        query.word_18 = 0;
+        query.word_54 = 0;
+        query.word_50 = 0;
+        alternate_height = func_8006E9B8(position, ((FreeAnimationResetPlayer *)player)->history[0].surface, &query, 1);
+        if (query.surface >= 0 && alternate_height < value && position->vy <= alternate_height)
+            value = alternate_height;
+        position->vy = value;
+    }
+    func_800604DC(motion, (int *)position);
+    func_800667FC(&((FreeAnimationResetPlayer *)player)->playback, animation, mode, 0);
+    value = ((FreeAnimationResetPlayer *)player)->alternate_transform.t[1];
+    ((FreeAnimationResetPlayer *)player)->playback.animation.word_4e0 = animation;
+    ((FreeAnimationResetPlayer *)player)->transform = D_80058E20;
+    ((FreeAnimationResetPlayer *)player)->alternate_transform = D_80058E20;
+    RotMatrixY(((FreeAnimationResetPlayer *)player)->rotation.vy, &((FreeAnimationResetPlayer *)player)->transform);
+    RotMatrixX(((FreeAnimationResetPlayer *)player)->alternate_rotation.vx, &((FreeAnimationResetPlayer *)player)->alternate_transform);
+    ((FreeAnimationResetPlayer *)player)->alternate_transform.t[1] = value;
+    ((FreeAnimationResetPlayer *)player)->transform_dirty = 0;
+    ((FreeAnimationResetPlayer *)player)->alternate_dirty = 0;
+    if (((FreeAnimationResetPlayer *)player)->history[0].mode == 0) {
+        value = 1;
+    } else {
+        value = 1;
+        if (((FreeAnimationResetPlayer *)player)->history[0].mode >= 0)
+            value = ((FreeAnimationResetPlayer *)player)->history[0].mode > 2;
+    }
+    func_8007A8A0(((FreeAnimationResetPlayer *)player)->effects, position->vx - surface_position[0],
+                  position->vy - surface_position[1], position->vz - surface_position[2], value);
+    for (value = 2; value != 0; value--)
+        ((FreeAnimationResetPlayer *)player)->history[value] = ((FreeAnimationResetPlayer *)player)->history[value - 1];
 }
