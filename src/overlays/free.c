@@ -136,7 +136,7 @@ extern void func_80063B60(FreeSpawnPlayerView *player);
 extern void func_800600B8(FreeSurfaceState *surface, short mode, int value, int x, int y, int z);
 extern void func_8005FA9C(void *render, FreeSpawn *spawn, int *reset);
 extern int func_8007F7BC(int variant, int entry, short related, VECTOR *position, short frame);
-extern void func_8006A788(FreeSpawnPlayerView *player, int entry, short x, short y, short z);
+extern int func_8006A788(FreeSpawnPlayerView *player, int entry, short x, short y, short z);
 extern void func_80063EE4(FreeSpawnPlayerView *player, int mode, int direction);
 extern void func_80064484(void *player, int forward_order);
 
@@ -253,6 +253,8 @@ extern unsigned char D_800984DE[];
 extern unsigned char D_800984DF[];
 extern unsigned char D_800984E0[];
 extern signed char D_800984E1[];
+
+extern int func_80070320(VECTOR *position, int start, FreeSurfaceMotionState *surface, int mode);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -2719,4 +2721,53 @@ void func_8006A65C(FreePlayerCoordinates *player)
     player->secondary_coordinate.coord.t[1] = saved_y;
     player->secondary_coordinate.flg = 0;
     player->body_coordinate.flg = 0;
+}
+
+// FUNCTION: FREE.BIN:0x8006A788
+int func_8006A788(FreeSpawnPlayerView *player, int start, short x, short y, short z)
+{
+    FreeSurfaceMotionState query;
+    VECTOR position;
+    VECTOR offset_position;
+    FreeSurfaceMotionState *surface;
+    FreeStartLocation *location;
+    FreeRenderEntry *entry;
+    int result;
+    int height;
+
+    entry = &D_800A39A0[start];
+    memset_800449E8((unsigned char *)&offset_position, 0, sizeof(offset_position));
+    result = 0;
+    offset_position.vx = ((int *)entry->unknown_00)[0] + x;
+    offset_position.vy = ((int *)entry->unknown_00)[1] + y;
+    offset_position.vz = ((int *)entry->unknown_00)[2] + z;
+    position = offset_position;
+    query.y = 0x800;
+    query.surface = -1;
+    query.kind = 0;
+    query.x = 0;
+    query.z = 0;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    surface = &((FreeStartPlayer *)player)->surface;
+    height = func_80070320(&position, start, &query, 0);
+    if (query.surface >= 0) {
+        *surface = query;
+        ((FreeStartPlayer *)player)->surface.surface = surface->surface;
+        location = (FreeStartLocation *)player->unknown_000;
+        location->entry = &D_800A39A0[surface->surface];
+        location->related[0] = location->entry->related[0];
+        location->related[1] = location->entry->related[1];
+        location->related[2] = location->entry->related[2];
+        location->x = ((int *)location->entry->unknown_00)[0];
+        location->y = ((int *)location->entry->unknown_00)[1];
+        result = -1;
+        location->z = ((int *)location->entry->unknown_00)[2];
+        surface->y = height;
+        surface->mode = 0;
+    }
+    return result;
 }

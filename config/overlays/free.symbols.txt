@@ -274,3 +274,5 @@ D_800984E1 = 0x800984E1;
 func_8006A65C = 0x8006A65C; // type:func
 
 RotMatrixZ = 0x80020C7C; // type:func
+
+func_80070320 = 0x80070320; // type:func

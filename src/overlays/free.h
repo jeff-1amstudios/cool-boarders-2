@@ -669,4 +669,18 @@ typedef struct FreePlayerCoordinates {
 
 void func_8006A65C(FreePlayerCoordinates *player);
 
+/* Start-location prefix at byte zero of the larger player allocation. */
+typedef struct FreeStartLocation {
+    FreeRenderEntry *entry;
+    int x, y, z;
+    unsigned char unknown_10[4];
+    short related[3];
+} FreeStartLocation;
+
+typedef struct FreeStartPlayer {
+    unsigned char unknown_00[0x28];
+    FreeSurfaceMotionState surface;
+    FreeSurfaceMotionState initial_surface;
+} FreeStartPlayer;
+
 #endif
