@@ -439,4 +439,6 @@ typedef struct FreePlayerDirectionalImpulseView {
 
 void func_8006259C(FreePlayerDirectionalImpulseView *player, int mode);
 
+void func_80062730(FreePlayerDirectionalImpulseView *player, int mode);
+
 #endif

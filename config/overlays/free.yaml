@@ -99,6 +99,7 @@ segments:
   - [0x7868, c, func_800623D0]
   - [0x79d0, c, func_80062538]
   - [0x7a34, c, func_8006259C]
-  - [0x7bc8, asm, body_7bc8]
+  - [0x7bc8, c, func_80062730]
+  - [0x7d5c, asm, body_7d5c]
   - [0x3b59c, data, data]
 - [0x49258]
