@@ -94,4 +94,15 @@ typedef struct EndingFileChoices {
     int values[3];
 } EndingFileChoices;
 
+typedef struct EndingMovieState {
+    unsigned long *input[2];
+    int input_index;
+    unsigned long *output[2];
+    int output_index;
+    RECT display[2];
+    int display_index;
+    RECT slice;
+    int complete;
+} EndingMovieState;
+
 #endif

@@ -90,7 +90,23 @@ extern void *func_80061350(void *command, void *state,
 extern EndingFileChoices D_80063028;
 extern EndingFileChoices D_80063034;
 extern DiscFileRecord disc_file_records[];
-extern void func_800619D8(DiscFileRecord *file, int count);
+extern int func_800619D8(DiscFileRecord *file, int count);
+extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
+extern void func_80061D50(EndingMovieState *state);
+extern void *func_80061DF4(DiscFileRecord *file, void (*callback)(void));
+extern void func_80061F30(void);
+extern int func_800620A4(EndingMovieState *state);
+extern void func_80061EB0(DiscFileRecord *file);
+extern void func_8006225C(EndingMovieState *state);
+extern void func_8004392C(unsigned long mask, unsigned long start_frame, unsigned long end_frame);
+extern void func_800435A4(void);
+extern int D_8007518C;
+extern int D_80075188;
+extern int D_80064148;
+extern int D_8006414C;
+extern EndingMovieState D_80064150;
+extern DECDCTTAB D_80064188;
+extern CardAudioSettings card_audio_settings;
 
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1645,4 +1661,82 @@ void func_80061958(int mode)
     files = D_80063028;
     counts = D_80063034;
     func_800619D8(&disc_file_records[files.values[mode]], counts.values[mode]);
+}
+
+// FUNCTION: ENDING.BIN:0x800619D8
+int func_800619D8(DiscFileRecord *file, int count)
+{
+    void *allocation;
+    CdlATV volume[2];
+    DISPENV display;
+    RECT clear;
+
+    D_8007518C = 0;
+    D_80075188 = 0;
+    D_8006414C = count;
+    D_80064148 = count;
+    SetDispMask(0);
+    func_80015EC8(-1, -1, -1);
+    func_80061D50(&D_80064150);
+    allocation = func_80061DF4(file, func_80061F30);
+    DecDCTvlcBuild(D_80064188);
+    while (func_800620A4(&D_80064150) == -1) {
+        func_80061EB0(file);
+    }
+    if (D_80064148 > 0) {
+        do {
+            DecDCTin(D_80064150.input[D_80064150.input_index], 3);
+            DecDCTout(D_80064150.output[D_80064150.output_index],
+                      D_80064150.slice.w * D_80064150.slice.h / 2);
+            while (func_800620A4(&D_80064150) == -1) {
+                func_80061EB0(file);
+            }
+            func_8006225C(&D_80064150);
+            if (D_80064148 < 16) {
+                volume[0].val0 = volume[0].val2 =
+                    (short)card_audio_settings.cd_volume / 2 * D_80064148 / 16;
+                volume[0].val1 = volume[0].val3 = 0;
+                CdMix(volume);
+            }
+            SetDefDispEnv(&display,
+                          D_80064150.display[!D_80064150.display_index].x,
+                          D_80064150.display[!D_80064150.display_index].y,
+                          320, 240);
+            display.screen.h = 239;
+            display.screen.x = 0;
+            display.screen.y = 0;
+            display.screen.w = 0;
+            display.isrgb24 = 1;
+            VSync(0);
+            PutDispEnv(&display);
+            SetDispMask(1);
+            if (func_8001B320(0, 0) & 0x800) {
+                break;
+            }
+        } while (D_80064148 > 0);
+    }
+    ResetGraph(1);
+    func_8004392C(1, 0, 0);
+    DecDCToutCallback(0);
+    func_800435A4();
+    volume[0].val0 = volume[0].val2 = 0;
+    volume[0].val1 = volume[0].val3 = 0;
+    CdMix(volume);
+    CdDataCallback(0);
+    CdReadyCallback(0);
+    CdControlB(9, 0, 0);
+    DrawSync(0);
+    func_8001F378(D_80064150.input[0]);
+    func_8001F378(D_80064150.input[1]);
+    func_8001F378(D_80064150.output[0]);
+    func_8001F378(D_80064150.output[1]);
+    func_8001F378(allocation);
+    clear.w = 480;
+    clear.x = 0;
+    clear.y = 0;
+    clear.h = 512;
+    ClearImage(&clear, 0, 0, 0);
+    DrawSync(0);
+    CdControlB(9, 0, 0);
+    return 0;
 }
