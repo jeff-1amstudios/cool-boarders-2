@@ -91,6 +91,15 @@ extern long D_8009DE50;
 extern void func_8005EA10(FreeObject *player);
 extern void func_8006B938(GsOT *ot, FreeObject *player, unsigned int shift);
 
+extern PACKET *func_8007F95C(GsOT *ot, int value, PACKET *cursor, int shift);
+extern void func_80081660(void);
+extern void func_8008174C(void);
+extern void func_8008180C(void *data);
+extern short D_80096158;
+extern short D_8009615A;
+extern unsigned int D_800983E0;
+extern void *D_800A3BE4;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -581,4 +590,32 @@ void func_8005E430(GsOT *ot, FreeObject *player, int index)
     func_8006B938(ot, player, shift);
     ot->org -= 4;
     ((FreeRenderView *)player)->coordinate.coord = saved;
+}
+
+// FUNCTION: FREE.BIN:0x8005E66C
+void func_8005E66C(GsOT *ot, int shift, int mode, int value)
+{
+    int offset = 0;
+
+    do {
+        if (mode == *(short *)((unsigned char *)&D_80096158 + offset) &&
+            value == *(short *)((unsigned char *)&D_8009615A + offset)) {
+            switch (mode) {
+            case 2:
+                D_80058ACC = func_8007F95C(ot, (short)D_800983E0, D_80058ACC, shift);
+                break;
+            case 7:
+                func_80081660();
+                break;
+            case 9:
+                func_8008174C();
+                break;
+            }
+        }
+        offset += 4;
+    } while (offset < 16);
+    if (mode == 9 && ((unsigned int)(value - 142) < 3 ||
+                      (unsigned int)(value - 180) < 5)) {
+        func_8008180C(D_800A3BE4);
+    }
 }
