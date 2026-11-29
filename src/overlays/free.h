@@ -464,4 +464,8 @@ typedef struct FreeLightingTable {
     FreeLightColor colors[16][3];
 } FreeLightingTable;
 
+typedef struct FreeStartOffsets {
+    int course[16][3];
+} FreeStartOffsets;
+
 #endif

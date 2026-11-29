@@ -202,6 +202,9 @@ extern int D_800A3DB8;
 
 extern int D_800A3DB0;
 
+extern FreeStartOffsets D_80096400;
+extern FreeStartOffsets D_800964C0;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2130,4 +2133,30 @@ void func_80063B60(FreeSpawnPlayerView *player)
     GsInitCoordinate2(0, &((FreeMotionTransform *)camera)->coordinate);
     func_80060244((FreeObject *)player, 0);
     GsSetRefView2(&camera->view);
+}
+
+// FUNCTION: FREE.BIN:0x80063EE4
+void func_80063EE4(FreeSpawnPlayerView *player, int course, int side)
+{
+    FreeStartOffsets x_offsets;
+    FreeStartOffsets z_offsets;
+    int column;
+    int x;
+    short z;
+
+    x_offsets = D_80096400;
+    z_offsets = D_800964C0;
+
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_800983E0 == -1)
+        x = -x;
+
+    func_8006A788(player, 1, x, 0, z);
+    player->motion[1] = player->motion[0];
 }
