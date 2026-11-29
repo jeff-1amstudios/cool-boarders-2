@@ -860,4 +860,12 @@ typedef struct FreeGeometryHeader {
 
 void func_80071400(unsigned char *scene, FreeGeometryHeader *geometry);
 
+typedef struct FreeCourseRecord {
+    short value;
+    short unknown_02;
+    short active;
+} FreeCourseRecord;
+
+void func_8007144C(void);
+
 #endif

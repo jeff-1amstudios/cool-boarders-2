@@ -341,6 +341,17 @@ extern unsigned char *D_800A2A3C;
 extern unsigned short D_800A2A40;
 extern unsigned short D_800A2A44;
 
+extern FreeCourseRecord D_80098774[][2];
+extern int D_800A2A48;
+extern int D_800A2A4C;
+extern int D_800A2A50;
+extern int D_800A2A54;
+extern FreeCourseRecord *D_800A2A58;
+extern int D_800A3BC8;
+extern int D_800A3BD8;
+extern int D_800A3BE8;
+extern void func_80072918(void);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4053,4 +4064,48 @@ void func_80071400(unsigned char *scene, FreeGeometryHeader *geometry)
     D_800A2A3C = (unsigned char *)geometry + geometry->offset_0c;
     D_800A2A40 = geometry->count_04;
     D_800A2A44 = geometry->count_06;
+}
+
+// FUNCTION: FREE.BIN:0x8007144C
+void func_8007144C(void)
+{
+    int i;
+    FreeCourseRecord *record;
+
+    i = 0;
+    D_800A2A48 = 0;
+    D_800A2A58 = D_80098774[D_800A3C14[10]];
+    record = D_800A2A58;
+    do {
+        i++;
+        record->active = ~record->value >> 31;
+        record++;
+    } while (i < 2);
+    D_800A2A4C = 0;
+    D_800A2A50 = -1;
+    D_800A2A54 = 0;
+    D_800A3BC8 = 0;
+    switch (D_800A3C14[10]) {
+    case 0:
+        D_800A3BD8 = 1;
+        D_800A3BE8 = 1;
+        break;
+    case 1:
+        D_800A3BD8 = 1;
+        D_800A3BE8 = 4;
+        break;
+    case 10:
+        D_800A3BD8 = 3;
+        D_800A3BE8 = 3;
+        break;
+    case 14:
+        D_800A3BD8 = 76;
+        D_800A3BE8 = 76;
+        break;
+    default:
+        D_800A3BD8 = 1;
+        D_800A3BE8 = 4;
+        break;
+    }
+    func_80072918();
 }
