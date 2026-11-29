@@ -822,4 +822,20 @@ void func_8006D080(int course, int direction);
 int func_8006DB88(FreeObject *player, BpCoursePoint *points, VECTOR *position,
                   int list, int index);
 
+typedef struct FreeCollisionGeometry FreeCollisionGeometry;
+
+typedef struct FreeCollisionModel {
+    unsigned char unknown_00[8];
+    FreeCollisionGeometry *geometry;
+} FreeCollisionModel;
+
+typedef struct FreeCollisionEntries {
+    int first;
+    int second;
+    int third;
+    int fourth;
+} FreeCollisionEntries;
+
+int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+
 #endif

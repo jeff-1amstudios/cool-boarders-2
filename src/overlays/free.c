@@ -329,6 +329,11 @@ extern BpCoursePoint D_8009874C[2];
 
 extern int func_80070EE8(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
 
+extern int func_8006FC1C(FreeCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                         SVECTOR *hit_start, SVECTOR *hit_end, int mode);
+extern void func_80073A08(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
+extern void func_800730A0(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -3578,4 +3583,96 @@ int func_8006DB88(FreeObject *player, BpCoursePoint *points, VECTOR *position,
         segment = -1;
     }
     return segment;
+}
+
+// FUNCTION: FREE.BIN:0x8006F8C4
+int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_index, int mode)
+{
+    FreeRenderEntry *entry = &D_800A39A0[entry_index];
+    FreeCollisionEntries entries = {entry_index, entry->related[0], entry->related[1],
+                                 entry->related[2]};
+    SVECTOR local_start;
+    SVECTOR local_end;
+    SVECTOR hit_starts[4];
+    SVECTOR hit_ends[4];
+    SVECTOR movement;
+    SVECTOR edge;
+    int surface;
+    int best;
+    int selected;
+    int i;
+    int distance;
+    FreeCollisionModel *model;
+    FreeCollisionGeometry *geometry;
+
+    best = -1;
+    selected = -1;
+    surface = 0;
+    i = 0;
+    do {
+        int candidate_index = *(int *)((char *)&entries + i * sizeof(int));
+
+        if (candidate_index >= 0) {
+            entry = &D_800A39A0[candidate_index];
+            local_start.vx = start->vx - ((int *)entry->unknown_00)[0];
+            local_start.vy = start->vy - ((int *)entry->unknown_00)[1];
+            local_start.vz = start->vz - ((int *)entry->unknown_00)[2];
+            local_end.vx = end->vx - ((int *)entry->unknown_00)[0];
+            local_end.vy = end->vy - ((int *)entry->unknown_00)[1];
+            local_end.vz = end->vz - ((int *)entry->unknown_00)[2];
+            switch (mode) {
+            case 0: {
+                SVECTOR *segment_start = &local_start;
+
+                geometry = (*(FreeCollisionModel **)(entry->unknown_12 + 0xE))->geometry;
+                distance = func_8006FC1C(geometry, segment_start, &local_end,
+                                         &hit_starts[i], &hit_ends[i], 1);
+                if (distance >= 0 && best < distance) {
+                    best = distance;
+                    selected = i;
+                }
+                surface = *(short *)((char *)player + 0x730);
+                break;
+            }
+            case 1:
+                geometry = 0;
+                model = *(FreeCollisionModel **)(entry->unknown_12 + 0x1A);
+                if (model != 0) {
+                    geometry = model->geometry;
+                }
+                if (geometry != 0) {
+                    distance = func_8006FC1C(geometry, &local_start, &local_end,
+                                             &hit_starts[i], &hit_ends[i], 0);
+                    if (distance >= 0 && (best < 0 || distance < best)) {
+                        best = distance;
+                        selected = i;
+                    }
+                    surface = *(short *)((char *)player + 0x732);
+                }
+                break;
+            }
+        }
+        i++;
+    } while (i < 4);
+    if (selected >= 0) {
+        movement.vx = end->vx - start->vx;
+        movement.vy = end->vy - start->vy;
+        movement.vz = end->vz - start->vz;
+        edge.vx = hit_ends[selected].vx - hit_starts[selected].vx;
+        edge.vy = hit_ends[selected].vy - hit_starts[selected].vy;
+        edge.vz = hit_ends[selected].vz - hit_starts[selected].vz;
+        switch (surface) {
+        case 6:
+        case 30:
+        case 76:
+            func_80073A08(player, &movement, &edge, surface);
+            break;
+        default:
+            func_800730A0(player, &movement, &edge, surface);
+            break;
+        }
+    } else {
+        surface = 0;
+    }
+    return surface;
 }
