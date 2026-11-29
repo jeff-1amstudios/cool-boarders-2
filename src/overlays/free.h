@@ -338,4 +338,6 @@ typedef struct FreeMotionTransform {
 
 void func_80061368(FreePitchMotionPlayer *player, int *position);
 
+void func_800613B4(FreePitchMotionPlayer *player, int *position);
+
 #endif
