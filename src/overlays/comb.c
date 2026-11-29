@@ -8567,3 +8567,12 @@ void func_800966A8(SVECTOR *rotation)
     D_800A5D98.vy = (D_800A5D98.vy << 20) >> 20;
     D_800A5D98.vz = (D_800A5D98.vz << 20) >> 20;
 }
+
+// FUNCTION: COMB.BIN:0x80096CF4
+void func_80096CF4(GsOT_TAG *tag, SPRT *sprite)
+{
+    *(SPRT *)D_80058ACC = *sprite;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(SPRT);
+}
