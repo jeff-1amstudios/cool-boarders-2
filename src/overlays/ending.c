@@ -1542,3 +1542,29 @@ EndingCoordinateEntry *func_80060FC4(EndingCoordinateTable *table, int id)
     }
     return entry;
 }
+
+// FUNCTION: ENDING.BIN:0x800610B4
+EndingCoordinateEntry *func_800610B4(EndingCoordinateTable *table, int id)
+{
+    EndingCoordinateEntry *entry;
+    int index;
+
+    entry = table->entries;
+    for (index = 0; index < table->count; index++, entry++) {
+        if (entry->id == id) {
+            break;
+        }
+    }
+    if (index < table->count) {
+        entry->id = -1;
+        if (index == table->count - 1) {
+            do {
+                table->count--;
+                entry--;
+            } while (entry->id == -1);
+        }
+    } else {
+        entry = 0;
+    }
+    return entry;
+}
