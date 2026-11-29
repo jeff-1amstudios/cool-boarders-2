@@ -107,6 +107,7 @@ extern int D_8006414C;
 extern EndingMovieState D_80064150;
 extern DECDCTTAB D_80064188;
 extern CardAudioSettings card_audio_settings;
+extern unsigned long *func_80062134(EndingMovieState *state);
 
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1801,4 +1802,22 @@ void func_80061EB0(DiscFileRecord *file)
         }
         VSync(3);
     } while (CdRead2(read_mode) == 0);
+}
+
+// FUNCTION: ENDING.BIN:0x800620A4
+int func_800620A4(EndingMovieState *state)
+{
+    unsigned long *bitstream;
+    int retries = 2000;
+
+    for (; retries != 0; retries--) {
+        bitstream = func_80062134(state);
+        if (bitstream != 0) {
+            state->input_index = !state->input_index;
+            DecDCTvlc2(bitstream, state->input[state->input_index], D_80064188);
+            StFreeRing(bitstream);
+            return 0;
+        }
+    }
+    return -1;
 }

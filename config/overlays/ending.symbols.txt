@@ -122,3 +122,4 @@ D_8006414C = 0x8006414C; // size:0x4
 D_80064150 = 0x80064150; // size:0x38
 D_80064188 = 0x80064188; // size:0x11000
 card_audio_settings = 0x80057FB8; // size:0xA
+func_80062134 = 0x80062134; // type:func
