@@ -50,6 +50,7 @@ segments:
   - [0xebc, c, func_8005BA24]
   - [0xf14, asm, body_f14]
   - [0xf5c, c, func_8005BAC4]
-  - [0xf7c, asm, body_f7c]
+  - [0xf7c, c, func_8005BAE4]
+  - [0x1054, asm, body_1054]
   - [0x3b59c, data, data]
 - [0x49258]
