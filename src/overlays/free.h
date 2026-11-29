@@ -850,4 +850,14 @@ typedef struct FreeSurfacePlayer {
 
 int func_80070234(FreeSurfacePlayer *player);
 
+typedef struct FreeGeometryHeader {
+    unsigned int unknown_00;
+    short count_04;
+    short count_06;
+    int offset_08;
+    int offset_0c;
+} FreeGeometryHeader;
+
+void func_80071400(unsigned char *scene, FreeGeometryHeader *geometry);
+
 #endif

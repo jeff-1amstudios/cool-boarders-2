@@ -336,6 +336,11 @@ extern void func_800730A0(FreeObject *player, SVECTOR *movement, SVECTOR *edge, 
 
 extern int func_8006E9B8(VECTOR *position, int entry, FreeSurfaceMotionState *surface, int mode);
 
+extern unsigned char *D_800A2A38;
+extern unsigned char *D_800A2A3C;
+extern unsigned short D_800A2A40;
+extern unsigned short D_800A2A44;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4038,4 +4043,14 @@ int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: FREE.BIN:0x80071400
+void func_80071400(unsigned char *scene, FreeGeometryHeader *geometry)
+{
+    D_800A39A0 = (FreeRenderEntry *)(scene + 8);
+    D_800A2A38 = (unsigned char *)geometry + geometry->offset_08;
+    D_800A2A3C = (unsigned char *)geometry + geometry->offset_0c;
+    D_800A2A40 = geometry->count_04;
+    D_800A2A44 = geometry->count_06;
 }

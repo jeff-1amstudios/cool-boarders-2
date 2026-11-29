@@ -355,3 +355,8 @@ func_8006E9B8 = 0x8006E9B8; // type:func
 func_80071144 = 0x80071144; // type:func
 SquareRoot0 = 0x8001F8AC; // type:func
 memset_800449E8 = 0x800449E8; // type:func
+
+D_800A2A38 = 0x800A2A38; // size:0x4
+D_800A2A3C = 0x800A2A3C; // size:0x4
+D_800A2A40 = 0x800A2A40; // size:0x2
+D_800A2A44 = 0x800A2A44; // size:0x2
