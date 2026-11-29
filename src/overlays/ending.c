@@ -1240,3 +1240,48 @@ void func_8005F7E0(GsF_LIGHT *lights, short ambient_divisor)
     ambient = 0x1000 / ambient_divisor;
     GsSetAmbient(ambient, ambient, ambient);
 }
+
+// FUNCTION: ENDING.BIN:0x8005F894
+PACKET *func_8005F894(GsOT *ot, PACKET *cursor, short intensity, short blend)
+{
+    short i;
+    POLY_F4 *poly;
+    DR_TPAGE *page;
+
+    if (intensity > 255) {
+        intensity = 255;
+    }
+    i = 0;
+    if (intensity < 0) {
+        intensity = 0;
+    }
+    do {
+        poly = (POLY_F4 *)cursor;
+        cursor += sizeof(POLY_F4);
+        ((unsigned char *)poly)[3] = 5;
+        poly->code = 0x2A;
+        poly->r0 = intensity;
+        poly->g0 = intensity;
+        poly->b0 = intensity;
+        poly->x0 = i * 160 - 160;
+        poly->y0 = -120;
+        poly->x1 = i * 160;
+        poly->y1 = -120;
+        poly->x2 = i * 160 - 160;
+        poly->y2 = 120;
+        poly->x3 = i * 160;
+        poly->y3 = 120;
+        ((PrimitiveTag *)poly)->address = ot->org[2].p;
+        ot->org[2].p = (unsigned long)poly;
+        i++;
+    } while (i < 2);
+    page = (DR_TPAGE *)cursor;
+    cursor += sizeof(DR_TPAGE);
+    ((unsigned char *)page)[3] = 1;
+    page->code[0] = 0xE1000000 | ((GetGraphType() == 1 || GetGraphType() == 2)
+        ? (GetTPage(0, blend, 320, 240) & 0x27FF)
+        : (GetTPage(0, blend, 320, 240) & 0x09FF));
+    ((PrimitiveTag *)page)->address = ot->org[2].p;
+    ot->org[2].p = (unsigned long)page;
+    return cursor;
+}
