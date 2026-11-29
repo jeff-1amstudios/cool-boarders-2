@@ -76,6 +76,11 @@ extern PACKET *func_8005F234(GsOT *ot, PACKET *cursor, short x, short y);
 extern EndingLabelGlyphs D_80062FE4;
 extern EndingLabelCounts D_80062FF8;
 
+extern SVECTOR *D_80064110;
+extern unsigned char D_80064114;
+extern unsigned char D_80064115;
+extern unsigned char D_80064116;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1435,4 +1440,53 @@ PACKET *func_8005FCF0(unsigned long *ordering_table, PACKET *cursor,
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)page;
     return cursor;
+}
+
+// FUNCTION: ENDING.BIN:0x80060134
+void func_80060134(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+{
+    int ring;
+    int angle;
+    int column;
+    int latitude;
+    int second_latitude;
+    int step;
+    int accumulated;
+    int outer_latitude;
+
+    D_80064110 = func_8001F1A0(0x500);
+    ring = 0;
+    D_80064114 = red;
+    D_80064115 = green;
+    D_80064116 = blue;
+    outer_latitude = pitch + 0xE80;
+    step = pitch + 0x280;
+    accumulated = step;
+    do {
+        latitude = accumulated / 4 + 0xC00;
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_80064110[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            D_80064110[ring * 16 + column].vy = rsin(latitude);
+            D_80064110[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        accumulated += step;
+    } while (ring < 3);
+    ring = 0;
+    second_latitude = outer_latitude;
+    do {
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_80064110[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            D_80064110[ring * 16 + column + 48].vy = rsin(second_latitude);
+            D_80064110[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        second_latitude += 0x80;
+    } while (ring < 7);
 }
