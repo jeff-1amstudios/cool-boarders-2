@@ -8467,3 +8467,36 @@ void func_80095E90(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap)
     func_80095D20(tag, sprite, (unsigned char *)text, x, y, width, height, wrap);
     func_80096D78(tag, mode);
 }
+
+// FUNCTION: COMB.BIN:0x80095F24
+void func_80095F24(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite;
+    DR_MODE *mode;
+    int width;
+    int height;
+    int screen_x;
+    int screen_y;
+    int offset;
+
+
+    offset = index * sizeof(CombHudFontInit);
+    sprite = (SPRT *)((char *)D_800A5B38 + offset);
+    mode = (DR_MODE *)((char *)&((CombHudFontInit *)D_800A5B38)->mode + offset);
+    width = *(short *)((char *)&D_800A5B58 + offset);
+    height = *(short *)((char *)&D_800A5B5A + offset);
+    if (x < 0) {
+        screen_x = strlen(text);
+        screen_x = -(screen_x >> 1) * sprite->w;
+    } else {
+        screen_x = x * sprite->w - (D_80058E10 >> 1);
+    }
+    screen_y = 0;
+    do {
+        if (y >= 0) {
+            screen_y = y * sprite->h - (D_80058E18 >> 1);
+        }
+    } while (0);
+    func_80095D20(tag, sprite, (unsigned char *)text, screen_x, screen_y, width, height, wrap);
+    func_80096D78(tag, mode);
+}
