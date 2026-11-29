@@ -152,6 +152,9 @@ extern int func_80089B44(int event, int first, int second, int time,
 
 extern int func_8008D0F4(int mode);
 
+extern int func_80015F68(void);
+extern void func_800172B8(void);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1170,4 +1173,12 @@ int func_8005FF98(FreeMenuPlayerView *player)
         }
     }
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x8005FFF4
+void func_8005FFF4(void)
+{
+    func_80015F68();
+    func_800172B8();
+    SpuSetKey(0, 0x780FF);
 }
