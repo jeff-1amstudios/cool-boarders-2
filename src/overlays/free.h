@@ -948,4 +948,11 @@ typedef struct FreeCompletionPlayer {
 
 void func_8007483C(FreeCompletionPlayer *first, FreeCompletionPlayer *second);
 
+typedef struct BpCourseStartSelection {
+    short *entries;
+    unsigned int unknown_04;
+} BpCourseStartSelection;
+
+void func_800754C0(int course);
+
 #endif

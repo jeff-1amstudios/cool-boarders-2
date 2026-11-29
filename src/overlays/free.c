@@ -371,6 +371,10 @@ extern unsigned char D_800A3C10;
 
 extern int D_800A2B60;
 
+extern short D_800987F4[10][348];
+extern int D_8009A324[16][3];
+extern BpCourseStartSelection D_800A2B68;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4780,4 +4784,11 @@ void func_8007483C(FreeCompletionPlayer *first, FreeCompletionPlayer *second)
 void func_800749E4(void)
 {
     D_800A2B60 = 0;
+}
+
+// FUNCTION: FREE.BIN:0x800754C0
+void func_800754C0(int course)
+{
+    D_800A2B68.entries = D_800987F4[course];
+    D_800A3998 = D_8009A324[course];
 }
