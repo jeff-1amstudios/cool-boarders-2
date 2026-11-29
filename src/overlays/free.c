@@ -256,6 +256,8 @@ extern signed char D_800984E1[];
 
 extern int func_80070320(VECTOR *position, int start, FreeSurfaceMotionState *surface, int mode);
 
+extern int func_80016A24(unsigned long voice_bit, int sample_index);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2768,6 +2770,21 @@ int func_8006A788(FreeSpawnPlayerView *player, int start, short x, short y, shor
         location->z = ((int *)location->entry->unknown_00)[2];
         surface->y = height;
         surface->mode = 0;
+    }
+    return result;
+}
+
+// FUNCTION: FREE.BIN:0x8006A9FC
+int func_8006A9FC(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
     }
     return result;
 }
