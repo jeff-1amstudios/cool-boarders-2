@@ -1012,4 +1012,49 @@ typedef struct BpRunScore {
     short unknown_32;
 } BpRunScore;
 
+
+typedef struct FreeCameraModeView {
+    short camera_mode;
+    unsigned char unknown_002[8];
+    unsigned short projection;
+    GsRVIEW2 view;
+    SVECTOR rotation;
+    GsCOORDINATE2 camera_coordinate;
+    short height;
+    short unknown_086;
+} FreeCameraModeView;
+
+typedef struct FreeTransitionSettings {
+    unsigned char unknown_00[3];
+    unsigned char sound_mode;
+} FreeTransitionSettings;
+
+typedef struct FreeCameraTransitionPlayer {
+    unsigned char unknown_0000[0x3C];
+    short surface;
+    unsigned char unknown_003e[0x69A];
+    FreeCameraModeView *camera;
+    unsigned char unknown_06dc[0xE6];
+    short reset_7c2;
+    unsigned char unknown_07c4[0x4EC];
+    short reset_cb0;
+    unsigned char unknown_0cb2[0x24];
+    unsigned short count_cd6;
+    unsigned char unknown_0cd8[0x3BE4];
+    int value_48bc;
+    unsigned char unknown_48c0[4];
+    VECTOR saved_value;
+    int saved_surface;
+    unsigned char unknown_48d8[0x10];
+    VECTOR motion;
+    unsigned char unknown_48f8[0x20];
+    short active_4918;
+    unsigned char unknown_491a[4];
+    signed char secondary_view;
+    unsigned char sound_enabled;
+    FreeTransitionSettings *settings;
+} FreeCameraTransitionPlayer;
+
+void func_80075824(FreeCameraTransitionPlayer *player, int value, VECTOR *saved);
+
 #endif
