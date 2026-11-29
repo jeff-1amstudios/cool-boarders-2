@@ -788,4 +788,6 @@ typedef struct FreeAxisInputResults {
 
 void func_8006B1B4(FreeAxisInputPlayer *player, unsigned int side);
 
+void func_8006B530(FreePlayerMotionView *player);
+
 #endif
