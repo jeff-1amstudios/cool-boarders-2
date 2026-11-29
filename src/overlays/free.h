@@ -868,4 +868,7 @@ typedef struct FreeCourseRecord {
 
 void func_8007144C(void);
 
+int func_80072AAC(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+                  VECTOR *edge_end, VECTOR *intersection);
+
 #endif
