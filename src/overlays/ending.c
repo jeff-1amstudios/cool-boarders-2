@@ -93,7 +93,7 @@ extern DiscFileRecord disc_file_records[];
 extern int func_800619D8(DiscFileRecord *file, int count);
 extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
 extern void func_80061D50(EndingMovieState *state);
-extern void *func_80061DF4(DiscFileRecord *file, void (*callback)(void));
+extern unsigned long *func_80061DF4(DiscFileRecord *file, void (*callback)(void));
 extern void func_80061F30(void);
 extern int func_800620A4(EndingMovieState *state);
 extern void func_80061EB0(DiscFileRecord *file);
@@ -1764,4 +1764,25 @@ void func_80061D50(EndingMovieState *state)
     state->slice.y = 0;
     state->slice.w = 24;
     state->slice.h = 240;
+}
+
+// FUNCTION: ENDING.BIN:0x80061DF4
+unsigned long *func_80061DF4(DiscFileRecord *file, void (*callback)(void))
+{
+    unsigned long *ring;
+    RECT clear;
+
+    clear.w = 480;
+    clear.x = 0;
+    clear.y = 0;
+    clear.h = 512;
+    ClearImage(&clear, 32, 32, 255);
+    DrawSync(0);
+    ring = func_8001F1A0(0x18000);
+    DecDCTReset(0);
+    DecDCToutCallback(callback);
+    StSetRing(ring, 48);
+    StSetStream(1, 1, 0xFFFFFFFF, 0, 0);
+    func_80061EB0(file);
+    return ring;
 }
