@@ -369,4 +369,37 @@ typedef struct FreePoseState {
 
 void func_80061524(FreePosePlayer *player);
 
+typedef struct FreeSurfaceMotionState {
+    int kind;
+    int x, y, z;
+    int word_10;
+    short surface;
+    short mode;
+    int word_18;
+    SVECTOR offset;
+    unsigned char unknown_24[0x18];
+    int normal[3];
+    int word_48;
+    int height;
+    int word_50;
+    int word_54;
+} FreeSurfaceMotionState;
+
+typedef struct FreeSurfaceMotionPlayer {
+    unsigned char unknown_0000[0x80];
+    FreeSurfaceMotionState surface;
+    unsigned char unknown_00d8[0x58];
+    FreeSurfaceMotionState alternate_surface;
+    unsigned char unknown_0188[0xAD4];
+    int slow;
+    unsigned char unknown_0c60[0x3C78];
+    int motion_x;
+    int motion_y;
+    int motion_z;
+    unsigned char unknown_48e4[8];
+    int vertical_speed;
+} FreeSurfaceMotionPlayer;
+
+void func_80061BF0(FreeSurfaceMotionPlayer *player);
+
 #endif

@@ -166,6 +166,11 @@ extern long func_800935AC(short x, short z);
 
 extern VECTOR D_80096254;
 
+extern int D_80096284;
+extern int D_80096288;
+extern int D_8009628C;
+extern void func_80070414(FreeSurfaceMotionState *surface, VECTOR *position);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1721,4 +1726,82 @@ void func_80061524(FreePosePlayer *player)
     state->transform.rotation.vz = rotation.vz;
     *(int *)((unsigned char *)state + 0x24) = 0;
     state->saved_height = *height;
+}
+
+// FUNCTION: FREE.BIN:0x80061BF0
+void func_80061BF0(FreeSurfaceMotionPlayer *player)
+{
+    VECTOR projected;
+    FreeSurfaceMotionState original;
+    FreeSurfaceMotionState moved;
+    VECTOR delta;
+    int slow = player->slow;
+    int mode = player->surface.mode;
+    int alternate = player->alternate_surface.word_18;
+
+    switch (mode) {
+    case 1:
+    case 2:
+        delta.vx = 0;
+        delta.vy = D_8009628C;
+        delta.vz = 0;
+        break;
+    case 0:
+    default:
+        delta.vx = 0;
+        if (player->vertical_speed > 0xA000)
+            delta.vy = D_80096284;
+        else
+            delta.vy = D_80096288;
+        delta.vz = 0;
+    }
+    delta.vx = ((delta.vx << 4) >> 4) / 900;
+    delta.vy = ((delta.vy << 4) >> 4) / 900;
+    delta.vz = ((delta.vz << 4) >> 4) / 900;
+    if (mode == 0) {
+        original.kind = 0;
+        original.x = 0;
+        original.y = 0x800;
+        original.z = 0;
+        original.surface = -1;
+        original.mode = 2;
+        original.height = 0;
+        original.word_18 = 0;
+        original.word_54 = 0;
+        original.word_50 = 0;
+        moved.kind = 0;
+        moved.x = 0;
+        moved.y = 0x800;
+        moved.z = 0;
+        moved.surface = -1;
+        moved.mode = 2;
+        moved.height = 0;
+        moved.word_18 = 0;
+        moved.word_54 = 0;
+        moved.word_50 = 0;
+        if (alternate == 0)
+            original = player->surface;
+        else
+            original = player->alternate_surface;
+        moved = original;
+        moved.x += delta.vx;
+        moved.y += delta.vy;
+        moved.z += delta.vz;
+        if (original.height - moved.y < 0) {
+            func_80070414(&moved, &projected);
+            delta.vx = projected.vx - original.x;
+            delta.vy = projected.vy - original.y;
+            delta.vz = projected.vz - original.z;
+        }
+    }
+    delta.vx = delta.vx * 0x3840 >> 4;
+    delta.vy = delta.vy * 0x3840 >> 4;
+    delta.vz = delta.vz * 0x3840 >> 4;
+    if (slow > 0) {
+        delta.vx = delta.vx * 3 / 10;
+        delta.vz = delta.vz * 3 / 10;
+    }
+    player->motion_x += delta.vx;
+    player->motion_y += delta.vy;
+    player->motion_z += delta.vz;
 }
