@@ -5162,3 +5162,41 @@ void func_80076948(GsOT_TAG *tag, int x, int y)
     func_80094D70(tag, sprite);
     func_80094DF4(tag, D_800A2BC4);
 }
+
+// FUNCTION: FREE.BIN:0x80076C9C
+void func_80076C9C(GsOT *ot, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int index;
+    SPRT *sprite;
+    int x, y;
+
+    func_80094D70(tag, D_800A2BC0 + 3);
+    func_80094DF4(tag, D_800A2BC4 + 3);
+    func_80094D70(tag, D_800A2BC0 + 4);
+    func_80094DF4(tag, D_800A2BC4 + 4);
+    switch (mode) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_800A2BC0 + index;
+    x = sprite->x0;
+    y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_80094D70(tag, sprite);
+    func_80094DF4(tag, D_800A2BC4 + index);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80094D70(tag, D_800A2BC0 + 8);
+    func_80094DF4(tag, D_800A2BC4 + 8);
+}
