@@ -76,4 +76,73 @@ typedef struct FreePlayerRenderStateView {
     short *surface;
 } FreePlayerRenderStateView;
 
+typedef struct FreeSpawn {
+    short entry;
+    unsigned char unknown_02;
+    unsigned char variant;
+    int track_position;
+    unsigned char unknown_08[0x4c];
+    int value_54;
+    short index;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char unknown_5c[8];
+    short placement;
+} FreeSpawn;
+
+typedef struct FreeMotionState {
+    int unknown_00;
+    VECTOR position;
+    short mode;
+    short state;
+    int value_18;
+    unsigned char unknown_1c[0x30];
+    int value_4c;
+    int value_50;
+    int value_54;
+} FreeMotionState;
+
+typedef struct FreeSurfaceState {
+    short unknown_00;
+    short value_02, value_04, value_06, value_08;
+    unsigned char unknown_0a[0x19a];
+    int entry;
+    int value_1a8, value_1ac, value_1b0;
+} FreeSurfaceState;
+
+/* Field view of the full player allocation, through the saved spawn pointer. */
+typedef struct FreeSpawnPlayerView {
+    unsigned char unknown_000[0x28];
+    FreeMotionState motion[4];
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[8];
+    unsigned char render_data[0x4e0];
+    int active;
+    unsigned char unknown_6c8[0x10];
+    FreeSurfaceState *surface;
+    int track_position;
+    unsigned char unknown_6e0[0x1c];
+    int speed;
+    unsigned char unknown_700[0x20];
+    int value_720, value_724;
+    unsigned char unknown_728[4];
+    short value_72c, mode;
+    unsigned char unknown_730[0x508];
+    int value_c38;
+    unsigned char unknown_c3c[0x18];
+    short forward_order;
+    unsigned char unknown_c56[0xa];
+    int reset_c60;
+    unsigned char unknown_c64[0x3c84];
+    VECTOR velocity;
+    int saved_speed;
+    unsigned char unknown_48fc[0x18];
+    void *effects;
+    unsigned char unknown_4918[4];
+    short spawn_index;
+    unsigned char spawn_kind, spawn_flags;
+    FreeSpawn *spawn;
+} FreeSpawnPlayerView;
+
 #endif
