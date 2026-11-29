@@ -34,7 +34,7 @@ extern char D_80062ED4[13];
 extern void func_80012770(int width, int height);
 extern void func_8002EE40(long projection);
 extern void *func_8001F1A0(unsigned int size);
-extern void func_8005B49C(GsF_LIGHT *lights, int mode);
+extern void func_8005B49C(GsF_LIGHT *lights, short ambient_divisor);
 extern GsCOORDINATE2 D_80075198;
 extern GsOT_TAG *D_80064080[2];
 extern GsF_LIGHT D_800640AC[3];
@@ -252,4 +252,19 @@ void func_8005B398(void)
     D_800751F2 = (unsigned int)D_8006409C >> 16;
     D_800751EC = D_800640A0;
     D_800751EE = (unsigned int)D_800640A0 >> 16;
+}
+
+// FUNCTION: ENDING.BIN:0x8005B49C
+void func_8005B49C(GsF_LIGHT *lights, short ambient_divisor)
+{
+    short i;
+    int ambient;
+
+    i = 0;
+    do {
+        GsSetFlatLight(i, &lights[i]);
+        i++;
+    } while (i < 3);
+    ambient = 0x1000 / ambient_divisor;
+    GsSetAmbient(ambient, ambient, ambient);
 }

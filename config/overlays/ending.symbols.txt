@@ -45,3 +45,5 @@ D_800751F0 = 0x800751F0; // size:0x2
 func_8001B320 = 0x8001B320; // type:func
 D_80064098 = 0x80064098; // size:0x2
 D_800640A0 = 0x800640A0; // type:u32 size:0x4
+GsSetFlatLight = 0x8002EE70; // type:func
+GsSetAmbient = 0x8002F640; // type:func
