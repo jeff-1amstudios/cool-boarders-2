@@ -279,6 +279,12 @@ extern unsigned short D_8009DE26;
 extern int func_8006B3FC(FreeResetEntry *entry, int amount,
                         unsigned int positive, unsigned int negative, unsigned int held);
 
+extern POLY_FT4 D_800A29E0;
+extern char D_80096A7C[9];
+extern char D_800A2A08[9];
+extern int D_800A2A18;
+extern int D_800A3BDC;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -3177,4 +3183,40 @@ void func_8006B530(FreePlayerMotionView *player)
         i++;
         history_a++;
     } while (i < 16);
+}
+
+// FUNCTION: FREE.BIN:0x8006B564
+void func_8006B564(int mode)
+{
+    int texture_index = 4;
+    int texture_stride;
+    int u;
+
+    if (mode != 0) {
+        D_800A2A18 = -1;
+    } else {
+        D_800A2A18 = 0;
+    }
+
+    __builtin_memcpy(D_800A2A08, D_80096A7C, sizeof(D_80096A7C));
+    D_800A3BDC = 0;
+    D_800A2A08[4] = '"';
+
+    SetPolyFT4(&D_800A29E0);
+    D_800A29E0.r0 = 128;
+    D_800A29E0.g0 = 128;
+    D_800A29E0.b0 = 128;
+    D_800A29E0.clut = GetClut(816, 464);
+    D_800A29E0.tpage = GetTPage(0, 2, 384, 256);
+
+    texture_stride = 24;
+    D_800A29E0.v0 = 0;
+    D_800A29E0.v1 = 0;
+    D_800A29E0.v2 = 47;
+    D_800A29E0.v3 = 47;
+    u = texture_index * texture_stride;
+    D_800A29E0.u0 = u;
+    D_800A29E0.u1 = u + 47;
+    D_800A29E0.u2 = u;
+    D_800A29E0.u3 = u + 47;
 }
