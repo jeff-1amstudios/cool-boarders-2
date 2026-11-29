@@ -129,6 +129,8 @@ extern int D_8009DE58;
 extern int func_8006B6A8(GsOT *ot, FreePlayerRenderStateView *player,
                          unsigned int mask, int first, int second);
 
+extern int D_80098280[10];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -865,4 +867,22 @@ void func_8005F548(int mode, unsigned int mask)
         player->result = func_8006B6A8(*current, player, active_mask, zero, zero);
         index++;
     } while (index < 2);
+}
+
+// FUNCTION: FREE.BIN:0x8005F61C
+int func_8005F61C(int index, int value, int baseline, int penalty)
+{
+    int result;
+
+    value += 2500;
+    value += (D_80098280[index] - baseline) / 20;
+    if (penalty != 0) {
+        result = value - penalty * 10;
+    } else {
+        result = value + 500;
+    }
+    if (result < 0) {
+        result = 0;
+    }
+    return result;
 }

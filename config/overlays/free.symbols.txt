@@ -34,6 +34,7 @@ D_800A28D0 = 0x800A28D0;
 D_800A3BC4 = 0x800A3BC4;
 func_8005BA24 = 0x8005BA24; // type:func
 D_8009827C = 0x8009827C; // type:u32 size:0x4
+D_80098280 = 0x80098280; // size:0x28
 func_8005BAC4 = 0x8005BAC4; // type:func
 D_8009DE64 = 0x8009DE64; // type:s32 size:0x4
 func_8005BAE4 = 0x8005BAE4; // type:func
