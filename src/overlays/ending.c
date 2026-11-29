@@ -45,6 +45,10 @@ extern short D_800751EC;
 extern short D_800751EE;
 extern short D_800751F0;
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern short D_80064098;
+extern int D_800640A0;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -222,4 +226,30 @@ void func_8005B158(void *work)
     D_800751EA = 0;
     D_800751EC = 0;
     D_800751EE = 0;
+}
+
+// FUNCTION: ENDING.BIN:0x8005B398
+void func_8005B398(void)
+{
+    unsigned int buttons;
+
+    buttons = func_8001B320(0, 0);
+    buttons += func_8001B320(1, 0) << 16;
+    D_8006409C = (buttons ^ D_800640A4) & buttons;
+    D_800640A0 = D_8006409C;
+    if (D_80064098 > 8) {
+        D_800640A0 = buttons;
+    } else {
+        D_80064098++;
+    }
+    if (D_800640A4 != buttons) {
+        D_80064098 = 0;
+    }
+    D_800640A4 = buttons;
+    D_800751E8 = buttons;
+    D_800751EA = buttons >> 16;
+    D_800751F0 = D_8006409C;
+    D_800751F2 = (unsigned int)D_8006409C >> 16;
+    D_800751EC = D_800640A0;
+    D_800751EE = (unsigned int)D_800640A0 >> 16;
 }
