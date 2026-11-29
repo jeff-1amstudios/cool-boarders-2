@@ -581,6 +581,9 @@ extern void func_800968B4(GsDOBJ3 *object);
 
 extern GsF_LIGHT D_800A5AB0[3];
 
+extern void *func_800971C0(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8635,4 +8638,21 @@ void func_80097074(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
     if (third != 0) {
         D_800A5AB0[2] = *third;
     }
+}
+
+// FUNCTION: COMB.BIN:0x8009711C
+BpAnimationFrame *func_8009711C(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_800971C0(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }
