@@ -441,4 +441,18 @@ void func_8006259C(FreePlayerDirectionalImpulseView *player, int mode);
 
 void func_80062730(FreePlayerDirectionalImpulseView *player, int mode);
 
+typedef struct FreeAllocationCounts {
+    int unknown_00, unknown_04;
+    int count;
+} FreeAllocationCounts;
+
+typedef struct FreeAllocationEntries {
+    int unknown_00;
+    unsigned short count;
+} FreeAllocationEntries;
+
+typedef struct FreeSnapshot {
+    unsigned int words[11000];
+} FreeSnapshot;
+
 #endif

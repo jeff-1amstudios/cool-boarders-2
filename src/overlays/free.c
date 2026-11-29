@@ -178,6 +178,15 @@ extern int D_80096294;
 
 extern void func_800945FC(SVECTOR *source, SVECTOR *destination);
 
+extern FreeAllocationCounts *D_800A2954;
+extern FreeAllocationEntries *D_800A2958;
+extern void *D_800A39BC;
+extern void *D_800A3BD0;
+extern FreeSnapshot *D_800A2960;
+extern FreeSnapshot *D_800A2968;
+extern FreeSnapshot *D_800A296C;
+extern FreeSnapshot *D_800A2970;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1993,4 +2002,19 @@ void func_80062730(FreePlayerDirectionalImpulseView *player, int mode)
     player->acceleration_x += offset.vx * 0x3840;
     player->acceleration_y += offset.vy * 0x3840;
     player->acceleration_z += offset.vz * 0x3840;
+}
+
+// FUNCTION: FREE.BIN:0x8006372C
+int func_8006372C(void)
+{
+    unsigned short count = D_800A2958->count;
+    D_800A39BC = func_8001F1A0(D_800A2954->count << 4);
+    if (D_800A39BC == 0) return 0;
+    D_800A3BD0 = func_8001F1A0(count * 80);
+    if (D_800A3BD0 == 0) return 0;
+    D_800A296C = func_8001F1A0(44000);
+    D_800A2970 = func_8001F1A0(44000);
+    *D_800A296C = *D_800A2960;
+    *D_800A2970 = *D_800A2968;
+    return -1;
 }
