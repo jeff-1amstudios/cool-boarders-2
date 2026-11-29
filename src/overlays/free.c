@@ -5142,3 +5142,10 @@ int func_80076840(void)
     D_800A2BC4 = func_8001F1A0(18 * sizeof(DR_MODE));
     return -(D_800A2BC4 != 0);
 }
+
+// FUNCTION: FREE.BIN:0x80076888
+void func_80076888(void)
+{
+    func_8001F378(D_800A2BC0);
+    func_8001F378(D_800A2BC4);
+}
