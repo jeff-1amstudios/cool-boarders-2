@@ -2,6 +2,8 @@
 
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
+extern void func_8007B2D8(void *effects);
+extern void func_8007A218(void);
 
 extern void *func_8001F1A0(int size);
 extern void *func_8007A78C(int count, CVECTOR *color);
@@ -99,4 +101,25 @@ int func_8005B644(void)
     return -1;
 fail:
     return 0;
+}
+
+// FUNCTION: FREE.BIN:0x8005B8C4
+void func_8005B8C4(void)
+{
+    int i;
+    int offset;
+
+    for (i = 0; i < 2; i++) {
+        func_8007B2D8(D_800A39C8[i]->effects);
+        func_8001F378(D_8009DE68[i]);
+        func_8001F378(D_800A39C8[i]);
+    }
+    offset = 0;
+    do {
+        func_8001F378(*(void **)((unsigned char *)&D_800A28BC + offset));
+        func_8001F378(*(void **)((unsigned char *)&D_800A28C0 + offset));
+        offset += 8;
+    } while (offset < 1);
+    func_8001F378(D_800A28DC);
+    func_8007A218();
 }
