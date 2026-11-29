@@ -187,6 +187,15 @@ extern FreeSnapshot *D_800A2968;
 extern FreeSnapshot *D_800A296C;
 extern FreeSnapshot *D_800A2970;
 
+extern unsigned int D_800A399C;
+extern unsigned int D_800A3BF8;
+extern unsigned int D_800A3C00;
+extern unsigned int D_800A3C58;
+extern unsigned int D_800A3BF0;
+extern unsigned int D_800A3BF4;
+extern char *D_800A3BD4;
+extern char D_80096308[30];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2026,4 +2035,18 @@ void func_80063850(void)
     func_8001F378(D_800A3BD0);
     func_8001F378(D_800A296C);
     func_8001F378(D_800A2970);
+}
+
+// FUNCTION: FREE.BIN:0x800638A8
+void func_800638A8(void)
+{
+    char *record_path = D_80096308;
+
+    D_800A399C = 0;
+    D_800A3BF8 = 0;
+    D_800A3C00 = 0;
+    D_800A3C58 = 0;
+    D_800A3BF0 = 0;
+    D_800A3BF4 = 0;
+    D_800A3BD4 = record_path;
 }
