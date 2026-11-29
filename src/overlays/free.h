@@ -819,4 +819,7 @@ typedef struct BpCoursePoint {
 
 void func_8006D080(int course, int direction);
 
+int func_8006DB88(FreeObject *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int index);
+
 #endif
