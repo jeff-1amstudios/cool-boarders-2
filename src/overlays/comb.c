@@ -8656,3 +8656,20 @@ BpAnimationFrame *func_8009711C(unsigned int frame_index, BpAnimationFrame *fram
     }
     return frame;
 }
+
+// FUNCTION: COMB.BIN:0x800977A8
+GsDOBJ3 *func_800977A8(BpAnimationState *state, unsigned long id)
+{
+    GsDOBJ3 *object = state->objects;
+    int index;
+
+    for (index = 0; index < state->active_count; index++, object++) {
+        if (id == object->id) {
+            break;
+        }
+    }
+    if (index == state->active_count) {
+        object = 0;
+    }
+    return object;
+}
