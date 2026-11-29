@@ -1,0 +1,90 @@
+#include "ending.h"
+
+extern void func_80015948(unsigned char *first_data, int first_bank,
+                          unsigned char *second_data, int second_bank);
+extern int func_8001F378(void *allocation);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern void func_8005B158(void *work);
+extern void *func_8005C7BC(void *data);
+extern void func_8005CCA8(void *work, void *data);
+extern void func_8005B550(void *data);
+extern void func_8005B644(void);
+extern void func_8005B780(void *work, void *model, void *objects);
+extern void func_80061958(int mode);
+extern void func_8005CECC(void *work);
+/* Overlapping resident save-data view; accepted scalar symbols retain their types. */
+extern EndingSaveView ending_save_view;
+extern volatile unsigned short card_extra_setting_3;
+extern volatile int card_extra_selected_record;
+extern int D_8005711C;
+extern int D_80057120;
+
+// FUNCTION: ENDING.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    unsigned char work[40];
+    unsigned char objects[3][0x11A0];
+    int *first[4];
+    int *second[4];
+    void *model;
+    int *data;
+    short i, j, k;
+    short *settings;
+
+    func_80015948((unsigned char *)state->file_18, 0x29,
+                  (unsigned char *)state->unknown_20[0], 0x2A);
+    i = 0;
+    func_8001F378(state->file_18);
+    func_8001F378((void *)state->unknown_20[0]);
+    func_8005B158(work);
+    model = func_8005C7BC(state->file_5c);
+    do {
+        func_8005CCA8(objects[i], ((void **)state)[i + 4]);
+        i++;
+    } while (i < 3);
+    data = (int *)state->file_13;
+    first[0] = data + data[1];
+    first[1] = data + data[3];
+    first[2] = data + data[5];
+    second[0] = data + data[2];
+    second[1] = data + data[4];
+    second[2] = data + data[6];
+    settings = ending_save_view.selection;
+    func_8005B550(first[settings[0]]);
+    func_8005B550(second[*(short *)&card_extra_setting_3]);
+    func_8005B644();
+    if (D_80057120 < 3) {
+        func_8005B780(work, model, objects);
+    }
+    func_80061958(2);
+    if (D_80057120 < 3) {
+        func_8005CECC(work);
+    }
+    i = 0;
+    card_extra_selected_record = 0;
+    D_8005711C = 0;
+    D_80057120 = 0;
+    do {
+        ending_save_view.records[i].value = 0;
+        ending_save_view.records[i].flag = -1;
+        j = 0;
+        do {
+            k = 0;
+            do {
+                ending_save_view.records[i].data[j / 2][(short)(j % 2)][k] = 0;
+                k++;
+            } while (k < 0x22);
+            j++;
+        } while (j < 4);
+        ending_save_view.records[i].state = 0;
+        ending_save_view.records[i].word_90 = 0;
+        j = 0;
+        do {
+            ending_save_view.records[i].values[j] = -1;
+            j++;
+        } while (j < 10);
+        i++;
+    } while (i < 8);
+    func_8001C130(state, 1);
+    return 3;
+}
