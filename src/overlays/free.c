@@ -1016,3 +1016,17 @@ void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_moti
     player->saved_speed = speed;
     player->velocity = velocity;
 }
+
+// FUNCTION: FREE.BIN:0x8005FA9C
+void func_8005FA9C(void *render, FreeSpawn *spawn, int *progress)
+{
+    FreeSetupState *state = render;
+    FreeSetupSource *source = (FreeSetupSource *)spawn;
+
+    state->values = source->values;
+    state->word_0c = source->word_0c;
+    state->value = source->value;
+    state->link = source->link;
+    state->link->value = state->value;
+    state->link->progress = progress;
+}

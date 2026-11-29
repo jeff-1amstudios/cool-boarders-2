@@ -145,4 +145,33 @@ typedef struct FreeSpawnPlayerView {
     FreeSpawn *spawn;
 } FreeSpawnPlayerView;
 
+typedef struct FreeSetupValues {
+    unsigned int word_00, word_04, word_08;
+} FreeSetupValues;
+
+typedef struct FreeSetupLink {
+    unsigned char unknown_00[0x1C];
+    int value;
+    unsigned char unknown_20[0x28];
+    int *progress;
+} FreeSetupLink;
+
+typedef struct FreeSetupSource {
+    unsigned char unknown_0000[0x70];
+    FreeSetupValues values;
+    unsigned int word_0c;
+    unsigned char unknown_0080[0x1200];
+    FreeSetupLink *link;
+    short value;
+} FreeSetupSource;
+
+typedef struct FreeSetupState {
+    FreeSetupValues values;
+    unsigned int word_0c;
+    unsigned char unknown_0010[0x4DC];
+    short value;
+    unsigned char unknown_04ee[2];
+    FreeSetupLink *link;
+} FreeSetupState;
+
 #endif
