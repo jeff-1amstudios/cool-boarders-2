@@ -4989,3 +4989,41 @@ void func_80075E90(FreeFramePlayer *player, int value, int entry)
         i--;
     } while (i != 0);
 }
+
+// FUNCTION: FREE.BIN:0x80076048
+void func_80076048(FreeFramePlayer *frame_player, int side)
+{
+    FreeManualControlPlayer *player = (FreeManualControlPlayer *)frame_player;
+    FreeManualControlMotion *motion = player->motion;
+    unsigned int buttons = player->buttons;
+    unsigned int previous_buttons = player->previous_buttons;
+    int shift;
+    int animation;
+
+    player->rotation.vx = 0;
+    player->rotation.vz = 0;
+    func_80094724(&player->rotation);
+    shift = side << 4;
+    if (buttons & ((unsigned int)D_8009DE22 << shift)) {
+        player->rotation.vy += 40;
+    }
+    if (buttons & ((unsigned int)D_8009DE20 << shift)) {
+        player->rotation.vy -= 40;
+    }
+    player->matrix = D_80058E20;
+    RotMatrixY(player->rotation.vy, &player->matrix);
+    animation = player->direction + 7;
+    player->reset_188 = 0;
+    player->playback.animation.word_4e0 = animation;
+    func_800623D0((FreePlayerSlopeView *)player);
+    func_800667FC(&player->playback, animation, 2, 0);
+    func_80060D44((FreeObject *)player, 0, 0);
+    *motion->reset_value = 0;
+    if ((buttons ^ previous_buttons) & buttons & ((unsigned int)D_8009DE26 << shift)) {
+        func_80060244((FreeObject *)player, 0);
+        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+    }
+}
