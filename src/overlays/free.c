@@ -2921,3 +2921,13 @@ void func_8006AE5C(FreeTelemetry *score)
     score->contact_index[1] = -1;
     score->value_26 = 0;
 }
+
+// FUNCTION: FREE.BIN:0x8006AEEC
+int func_8006AEEC(FreeTelemetry *score)
+{
+    return score->speed + score->direction + score->turn
+         + score->contact[0] + score->contact[1]
+         + score->duration + score->angle
+         + score->longitudinal + score->lateral
+         + score->combined + score->distance;
+}
