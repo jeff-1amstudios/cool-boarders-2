@@ -2018,3 +2018,12 @@ int func_8006372C(void)
     *D_800A2970 = *D_800A2968;
     return -1;
 }
+
+// FUNCTION: FREE.BIN:0x80063850
+void func_80063850(void)
+{
+    func_8001F378(D_800A39BC);
+    func_8001F378(D_800A3BD0);
+    func_8001F378(D_800A296C);
+    func_8001F378(D_800A2970);
+}
