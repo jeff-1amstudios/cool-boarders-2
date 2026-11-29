@@ -196,6 +196,10 @@ extern unsigned int D_800A3BF4;
 extern char *D_800A3BD4;
 extern char D_80096308[30];
 
+extern FreeLightingTable D_80096328;
+extern GsF_LIGHT D_800A3B90[3];
+extern int D_800A3DB8;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2049,4 +2053,58 @@ void func_800638A8(void)
     D_800A3BF0 = 0;
     D_800A3BF4 = 0;
     D_800A3BD4 = record_path;
+}
+
+// FUNCTION: FREE.BIN:0x800638F0
+void func_800638F0(int course)
+{
+    GsFOGPARAM fog;
+    FreeLightingTable table;
+    FreeLightColor *colors;
+    int offset;
+
+    table = D_80096328;
+
+    D_800A3B90[0].vx = 0;
+    D_800A3B90[0].vy = 1;
+    D_800A3B90[0].vz = -1;
+    offset = course * sizeof(table.colors[0]);
+    colors = (FreeLightColor *)((unsigned char *)&table + offset);
+    D_800A3B90[0].r = colors[0].r;
+    D_800A3B90[0].g = colors[0].g;
+    D_800A3B90[0].b = colors[0].b;
+    GsSetFlatLight(0, &D_800A3B90[0]);
+
+    D_800A3B90[1].vx = -2;
+    D_800A3B90[1].vy = 1;
+    D_800A3B90[1].vz = 1;
+    D_800A3B90[1].r = colors[1].r;
+    D_800A3B90[1].g = colors[1].g;
+    D_800A3B90[1].b = colors[1].b;
+    GsSetFlatLight(1, &D_800A3B90[1]);
+
+    D_800A3B90[2].vx = 1;
+    D_800A3B90[2].vy = 1;
+    D_800A3B90[2].vz = 1;
+    D_800A3B90[2].r = colors[2].r;
+    D_800A3B90[2].g = colors[2].g;
+    D_800A3B90[2].b = colors[2].b;
+    GsSetFlatLight(2, &D_800A3B90[2]);
+
+    GsSetAmbient(colors[0].ambient | 0x400, colors[1].ambient | 0x400,
+                 colors[2].ambient | 0x400);
+
+    if (course == 6) {
+        D_800A3DB8 = 1;
+        GsSetLightMode(1);
+        fog.dqa = -0x1C00;
+        fog.dqb = 0x147AE14;
+        fog.rfc = 0;
+        fog.gfc = 0;
+        fog.bfc = 0;
+        GsSetFogParam(&fog);
+    } else {
+        D_800A3DB8 = 0;
+        GsSetLightMode(0);
+    }
 }

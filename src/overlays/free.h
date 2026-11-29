@@ -455,4 +455,13 @@ typedef struct FreeSnapshot {
     unsigned int words[11000];
 } FreeSnapshot;
 
+typedef struct FreeLightColor {
+    unsigned char r, g, b;
+    unsigned char ambient;
+} FreeLightColor;
+
+typedef struct FreeLightingTable {
+    FreeLightColor colors[16][3];
+} FreeLightingTable;
+
 #endif
