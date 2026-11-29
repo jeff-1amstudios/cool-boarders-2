@@ -1568,3 +1568,20 @@ EndingCoordinateEntry *func_800610B4(EndingCoordinateTable *table, int id)
     }
     return entry;
 }
+
+// FUNCTION: ENDING.BIN:0x80061154
+unsigned long *func_80061154(unsigned long *model, int *ids, int id)
+{
+    int remaining;
+
+    model++;
+    remaining = *model++;
+    for (; remaining > 0 && id != *ids; ids++) {
+        model += 7;
+        remaining--;
+    }
+    if (remaining == 0) {
+        model = 0;
+    }
+    return model;
+}
