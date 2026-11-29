@@ -19,6 +19,18 @@ extern volatile int card_extra_selected_record;
 extern int D_8005711C;
 extern int D_80057120;
 
+extern void func_8005B398(void);
+extern void func_8002F750(PACKET *work_base);
+extern PACKET *D_80064088[2];
+extern short D_80064090;
+extern short D_80064094;
+extern unsigned int D_800640A8;
+extern unsigned short D_800751EA;
+extern unsigned short D_800751F2;
+extern char D_80062EB0[14];
+extern char D_80062EC0[18];
+extern char D_80062ED4[13];
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -87,4 +99,55 @@ int func_8005AB6C(FileLoadState *state)
     } while (i < 8);
     func_8001C130(state, 1);
     return 3;
+}
+
+// FUNCTION: ENDING.BIN:0x8005AEDC
+void func_8005AEDC(GsOT *ot, short white)
+{
+    short buffer;
+    unsigned int hsync;
+
+    buffer = GsGetActiveBuff();
+    func_8005B398();
+    if (D_80064094 != 0) {
+        FntFlush(-1);
+    }
+    DrawSync(0);
+    hsync = VSync(D_80064090);
+    GsSwapDispBuff();
+    if (white != 0) {
+        GsSortClear(255, 255, 255, &ot[buffer]);
+    } else {
+        GsSortClear(0, 0, 0, &ot[buffer]);
+    }
+    GsDrawOt(&ot[buffer]);
+    buffer = GsGetActiveBuff();
+    GsClearOt(0, 0, &ot[buffer]);
+    func_8002F750(D_80064088[buffer]);
+    if (D_800751F2 & 0x100) {
+        D_80064094 = (D_80064094 + 1) % 2;
+    }
+    if (D_800751F2 & 0x800) {
+        D_800640A8 = 0;
+    }
+    if (D_800751EA & 4) {
+        if (D_800751F2 & 0x1000) {
+            D_80064090++;
+            if (D_80064090 > 30) {
+                D_80064090 = 30;
+            }
+        }
+        if (D_800751F2 & 0x4000) {
+            D_80064090--;
+            if (D_80064090 < 0) {
+                D_80064090 = 0;
+            }
+        }
+    }
+    if (D_800640A8 < hsync) {
+        D_800640A8 = hsync;
+    }
+    FntPrint(D_80062EB0, hsync);
+    FntPrint(D_80062EC0, D_800640A8);
+    FntPrint(D_80062ED4, D_80064090);
 }
