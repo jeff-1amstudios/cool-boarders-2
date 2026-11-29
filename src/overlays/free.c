@@ -2898,3 +2898,26 @@ int func_8006AABC(FreeTelemetryPlayer *player, FreeTelemetry *state)
     if (controls->disabled) func_8006AE5C(state);
     return func_8006AEEC(state);
 }
+
+// FUNCTION: FREE.BIN:0x8006AE5C
+void func_8006AE5C(FreeTelemetry *score)
+{
+    int move;
+
+    score->combined = 0;
+    score->longitudinal = score->longitudinal / 3;
+    move = score->contact[1] != 0;
+    score->lateral = score->lateral / 3;
+    ((unsigned char *)score + move)[4] = 0;
+    score->duration = 0;
+    score->angle = 0;
+    score->byte_07 = 0;
+    score->direction = 0;
+    score->byte_08 = 0;
+    score->turn = 0;
+    score->longitudinal_value = 0;
+    score->lateral_value = 0;
+    score->contact_index[0] = -1;
+    score->contact_index[1] = -1;
+    score->value_26 = 0;
+}

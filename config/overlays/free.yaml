@@ -129,6 +129,7 @@ segments:
   - [0xfe94, c, func_8006A9FC]
   - [0xfed8, c, func_8006AA40]
   - [0xff54, c, func_8006AABC]
-  - [0x102f4, asm, body_102f4]
+  - [0x102f4, c, func_8006AE5C]
+  - [0x10384, asm, body_10384]
   - [0x3b59c, data, data]
 - [0x49258]
