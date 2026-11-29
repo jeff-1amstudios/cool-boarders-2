@@ -78,3 +78,5 @@ func_8005F234 = 0x8005F234; // type:func
 D_80062FD0 = 0x80062FD0; // size:0x12
 ending_selection_view = 0x800570C8;
 card_extra_mode = 0x800570F2; // size:0x2
+
+GetGraphType = 0x800296D0; // type:func
