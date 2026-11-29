@@ -145,6 +145,11 @@ extern int *D_800A39B8;
 extern int *D_800A3998;
 extern int D_8009DE5C;
 
+extern void func_8006C5DC(FreeScoreEntry *entry, char *text, int mode);
+extern int func_80089B44(int event, int first, int second, int time,
+                          int total, int score, int *splits, unsigned int best,
+                          char *text_a, char *text_b);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1073,4 +1078,73 @@ int func_8005FAE8(int value, int time)
         player_index++;
     } while (player_index < 2);
     return value;
+}
+
+// FUNCTION: FREE.BIN:0x8005FD7C
+int func_8005FD7C(FreeResultPlayerView *player)
+{
+    int splits[4];
+    char text_a[64];
+    char text_b[64];
+    int total = 0;
+    unsigned int best = 0;
+    int best_index = 0;
+    int time = player->checkpoint_times[3];
+    FreeScoreEntry *entry = player->entries;
+    int event = D_800A3C14[10];
+    int first = D_800A3C14[0];
+    int second = D_800A3C14[1];
+    int i;
+    int score;
+    int result;
+    char *text;
+    int *split;
+    int adjusted_score;
+    int entry_offset;
+
+    for (i = 0; i < 6; i++) {
+        unsigned int value = entry[i].score;
+        total += value;
+        if (best < value) {
+            best_index = i;
+            best = value;
+        }
+    }
+    i = 0;
+    entry_offset = best_index * sizeof(FreeScoreEntry);
+    text = text_a;
+    do {
+        func_8006C5DC((FreeScoreEntry *)((unsigned char *)player->entries + entry_offset), text, i);
+        text += 64;
+        i++;
+    } while (i < 2);
+    score = total + 2500;
+    score += (D_80098280[D_800A3C14[10]] - time) / 20;
+    if (player->penalty != 0) {
+        score -= player->penalty * 10;
+    } else {
+        score += 500;
+    }
+    if (score < 0) {
+        score = 0;
+    }
+    adjusted_score = score;
+    for (i = 0; i < 3; i++) {
+        splits[i] = player->checkpoint_times[i + 1] - player->checkpoint_times[i];
+    }
+    result = func_80089B44(event, first, second, time, total, adjusted_score, splits, best, text_a, text_b);
+    if (result < 3) {
+        if (result < 1) {
+            if (result == 0) {
+                result = 2;
+            } else {
+                result = 0;
+            }
+        } else {
+            result = 1;
+        }
+    } else {
+        result = 0;
+    }
+    return result;
 }

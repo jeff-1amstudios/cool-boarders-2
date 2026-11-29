@@ -190,4 +190,20 @@ typedef struct FreeCheckpointView {
     unsigned char unknown_491e[6];
 } FreeCheckpointView;
 
+typedef struct FreeScoreEntry {
+    unsigned char unknown_00[0x14];
+    unsigned int score;
+    unsigned char unknown_18[0x1c];
+} FreeScoreEntry;
+
+/* Result fields in the complete player allocation. */
+typedef struct FreeResultPlayerView {
+    unsigned char unknown_000[0x850];
+    FreeScoreEntry *entries;
+    unsigned char unknown_854[0x482];
+    short penalty;
+    unsigned char unknown_cd8[0x138];
+    int checkpoint_times[4];
+} FreeResultPlayerView;
+
 #endif
