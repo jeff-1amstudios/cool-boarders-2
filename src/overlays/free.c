@@ -131,7 +131,7 @@ extern int func_8006B6A8(GsOT *ot, FreePlayerRenderStateView *player,
 
 extern int D_80098280[10];
 
-extern short func_80066A3C(int *position, int mode);
+extern int func_80066A3C(int *position, int mode);
 extern void func_80063B60(FreeSpawnPlayerView *player);
 extern void func_800600B8(FreeSurfaceState *surface, short mode, int value, int x, int y, int z);
 extern void func_8005FA9C(void *render, FreeSpawn *spawn, int *reset);
@@ -242,6 +242,17 @@ extern int func_80016220(void);
 extern BpAnimationFrame *func_80095C14(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
+
+extern unsigned char D_800984D8[];
+extern unsigned char D_800984D9[];
+extern unsigned char D_800984DA[];
+extern unsigned char D_800984DB[];
+extern unsigned char D_800984DC[];
+extern unsigned char D_800984DD[];
+extern unsigned char D_800984DE[];
+extern unsigned char D_800984DF[];
+extern unsigned char D_800984E0[];
+extern signed char D_800984E1[];
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -2636,4 +2647,55 @@ inactive:
 void func_80066A34(void)
 {
     return;
+}
+
+// FUNCTION: FREE.BIN:0x80066A3C
+int func_80066A3C(int *parameters, int mode)
+{
+    int kind;
+    int speed;
+    int handling;
+    int selected;
+    int fixed_a = 0xC94E;
+    int fixed_b = 0x7308;
+
+    kind = parameters[0];
+    if (mode == 1) {
+        handling = D_800984DD[kind * 10];
+        parameters[15] = D_800984E0[kind * 10] * 4096 / 360;
+        speed = (D_800984DA[kind * 10] * 40960 / 36) * 11 / 17;
+        selected = 1;
+    } else {
+        if (mode < 2) goto standard;
+        if (mode < 4) {
+            handling = D_800984DC[kind * 10];
+            parameters[15] = D_800984DF[kind * 10] * 4096 / 360;
+            speed = (D_800984D9[kind * 10] * 40960 / 36) * 11 / 17;
+            selected = 2;
+        } else {
+standard:
+            handling = D_800984DB[kind * 10];
+            parameters[15] = D_800984DE[kind * 10] * 4096 / 360;
+            speed = (D_800984D8[kind * 10] * 40960 / 36) * 11 / 17;
+            selected = 0;
+        }
+    }
+    parameters[9] = fixed_a;
+    parameters[10] = fixed_b;
+    parameters[12] = 0x10000;
+    parameters[14] = 4;
+    parameters[11] = (handling + 4) * 0xF000 / 0x4F1A0;
+    speed = speed * 110 / 100;
+    parameters[8] = speed;
+    parameters[13] = handling * 0x19000 / 0x4F1A0;
+    parameters[4] = speed / 2;
+    parameters[1] = speed / 12;
+    parameters[2] = speed / 6;
+    parameters[3] = speed / 3;
+    parameters[5] = speed * 2 / 3;
+    parameters[6] = speed * 5 / 6;
+    parameters[7] = speed * 11 / 12;
+    parameters[16] = D_800984E1[kind * 10];
+    parameters[19] = selected;
+    return mode;
 }
