@@ -656,4 +656,17 @@ typedef struct BpModeSoundBanks {
     short banks[16];
 } BpModeSoundBanks;
 
+typedef struct FreePlayerCoordinates {
+    unsigned char unknown_0000[0x188];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR body_rotation;
+    unsigned char unknown_01e0[0xA80];
+    GsCOORDINATE2 secondary_coordinate;
+    short secondary_pitch;
+    short unknown_0cb2;
+    short secondary_heading;
+} FreePlayerCoordinates;
+
+void func_8006A65C(FreePlayerCoordinates *player);
+
 #endif
