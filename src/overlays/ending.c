@@ -1086,3 +1086,142 @@ PACKET *func_8005F0F4(GsOT *ot, PACKET *cursor, short x, short y)
     ot->org[3].p = (unsigned long)poly;
     return cursor;
 }
+
+// FUNCTION: ENDING.BIN:0x8005F234
+PACKET *func_8005F234(GsOT *ot, PACKET *cursor, short x, short y)
+{
+    short texture_x[4];
+    short texture_y[4];
+    short clut_x[4];
+    short clut_y[4];
+    short u[4];
+    short v[4];
+    short offset_x[4];
+    short offset_y[4];
+    short width[4];
+    short height[4];
+    POLY_FT4 *poly;
+    short i;
+    short selection;
+
+    i = 0;
+    selection = *(short *)&D_80057120;
+    texture_x[0] = 320;
+    texture_y[0] = 256;
+    clut_x[0] = 832;
+    clut_y[0] = 460;
+    u[0] = 104;
+    v[0] = 112;
+    offset_x[0] = -92;
+    offset_y[0] = 488;
+    width[0] = 88;
+    height[0] = 16;
+    texture_x[1] = 320;
+    texture_y[1] = 256;
+    clut_x[1] = 880;
+    clut_y[1] = 461;
+    u[1] = 224;
+    v[1] = 96;
+    offset_x[1] = -20;
+    offset_y[1] = 488;
+    width[1] = 24;
+    height[1] = 16;
+    texture_x[2] = 320;
+    texture_y[2] = 256;
+    clut_x[2] = 832;
+    clut_y[2] = 460;
+    u[2] = 208;
+    v[2] = 56;
+    offset_x[2] = 52;
+    offset_y[2] = 488;
+    width[2] = 40;
+    height[2] = 16;
+    texture_x[3] = 320;
+    texture_y[3] = 256;
+    clut_x[3] = 848;
+    clut_y[3] = 460;
+    u[3] = 0;
+    v[3] = 0;
+    offset_x[3] = 12;
+    offset_y[3] = 488;
+    width[3] = 32;
+    height[3] = 24;
+    for (i = 0; i < 4; i++) {
+        if (i != 1) {
+            poly = (POLY_FT4 *)cursor;
+            cursor += sizeof(POLY_FT4);
+            ((unsigned char *)poly)[3] = 9;
+            poly->code = 0x2C;
+            poly->tpage = GetTPage(0, 0, texture_x[i], texture_y[i]);
+            poly->clut = GetClut(clut_x[i], clut_y[i]);
+            poly->r0 = 0x80;
+            poly->g0 = 0x80;
+            poly->b0 = 0x80;
+            if (i != 3) {
+                poly->u0 = u[i];
+                poly->v0 = v[i];
+                poly->u1 = u[i] + width[i] - 1;
+                poly->v1 = v[i];
+                poly->u2 = u[i];
+                poly->v2 = v[i] + height[i] - 1;
+                poly->u3 = u[i] + width[i] - 1;
+                poly->v3 = v[i] + height[i] - 1;
+                poly->x0 = x + offset_x[i];
+                poly->y0 = y + offset_y[i];
+                poly->x1 = width[i] + (x + offset_x[i]);
+                poly->y1 = y + offset_y[i];
+                poly->x2 = x + offset_x[i];
+                poly->y2 = height[i] + (y + offset_y[i]);
+                poly->x3 = width[i] + (x + offset_x[i]);
+                poly->y3 = height[i] + (y + offset_y[i]);
+            } else {
+                poly->u0 = u[3] + selection * 32;
+                poly->v0 = v[3];
+                poly->u1 = u[3] + selection * 32 + width[3];
+                poly->v1 = v[3];
+                poly->u2 = u[3] + selection * 32;
+                poly->v2 = v[3] + height[3];
+                poly->u3 = u[3] + selection * 32 + width[3];
+                poly->v3 = v[3] + height[3];
+                poly->x0 = x + offset_x[3];
+                poly->y0 = y + offset_y[3] - 8;
+                poly->x1 = width[3] + (x + offset_x[3]);
+                poly->y1 = y + offset_y[3] - 8;
+                poly->x2 = x + offset_x[3];
+                poly->y2 = height[3] + (y + offset_y[3]) - 8;
+                poly->x3 = width[3] + (x + offset_x[3]);
+                poly->y3 = height[3] + (y + offset_y[3]) - 8;
+            }
+            ((PrimitiveTag *)poly)->address = ot->org[3].p;
+            ot->org[3].p = (unsigned long)poly;
+        }
+    }
+    poly = (POLY_FT4 *)cursor;
+    cursor += sizeof(POLY_FT4);
+    ((unsigned char *)poly)[3] = 9;
+    poly->code = 0x2C;
+    poly->tpage = GetTPage(0, 0, 0x140, 0x100);
+    poly->clut = GetClut(0x340, 0x1CC);
+    poly->r0 = 0x80;
+    poly->g0 = 0x80;
+    poly->b0 = 0x80;
+    poly->u0 = 0;
+    poly->v0 = 0xD0;
+    poly->u1 = 0xE0;
+    poly->v1 = 0xD0;
+    poly->u2 = 0;
+    poly->v2 = 0xF0;
+    poly->u3 = 0xE0;
+    poly->v3 = 0xF0;
+    poly->x0 = x - 0x70;
+    poly->y0 = y + 0x200;
+    poly->x1 = x + 0x70;
+    poly->y1 = y + 0x200;
+    poly->x2 = x - 0x70;
+    poly->y2 = y + 0x220;
+    poly->x3 = x + 0x70;
+    poly->y3 = y + 0x220;
+    ((PrimitiveTag *)poly)->address = ot->org[3].p;
+    ot->org[3].p = (unsigned long)poly;
+    return cursor;
+}
