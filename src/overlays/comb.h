@@ -1406,4 +1406,6 @@ void func_8009624C(int font, int translucent, unsigned char red,
 
 void func_80096CF4(GsOT_TAG *tag, SPRT *sprite);
 
+void func_80096D78(GsOT_TAG *tag, DR_MODE *mode);
+
 #endif

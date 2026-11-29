@@ -8576,3 +8576,12 @@ void func_80096CF4(GsOT_TAG *tag, SPRT *sprite)
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(SPRT);
 }
+
+// FUNCTION: COMB.BIN:0x80096D78
+void func_80096D78(GsOT_TAG *tag, DR_MODE *mode)
+{
+    *(DR_MODE *)D_80058ACC = *mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
