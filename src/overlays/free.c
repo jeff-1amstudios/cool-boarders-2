@@ -140,6 +140,11 @@ extern void func_8006A788(FreeSpawnPlayerView *player, int entry, short x, short
 extern void func_80063EE4(FreeSpawnPlayerView *player, int mode, int direction);
 extern void func_80064484(FreeSpawnPlayerView *player, int forward_order);
 
+extern int D_800A292C[];
+extern int *D_800A39B8;
+extern int *D_800A3998;
+extern int D_8009DE5C;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1029,4 +1034,43 @@ void func_8005FA9C(void *render, FreeSpawn *spawn, int *progress)
     state->link = source->link;
     state->link->value = state->value;
     state->link->progress = progress;
+}
+
+// FUNCTION: FREE.BIN:0x8005FAE8
+int func_8005FAE8(int value, int time)
+{
+    int player_index = 0;
+    do {
+        FreeCheckpointView *player = (FreeCheckpointView *)D_800A39C8[player_index];
+        int checkpoint = player->checkpoint;
+        int previous = player->previous_checkpoint;
+
+        if (checkpoint < 4 &&
+            (player->checkpoint_times[previous] = time, player->mode == 1)) {
+            D_800A292C[previous] = time;
+        }
+        if (checkpoint >= 2 && previous < checkpoint) {
+            previous = checkpoint < 4;
+            if (previous) {
+                player->timing_active = 0;
+                player->timing_state = 0;
+                player->timing_difference = time - player->checkpoint_times[checkpoint - 2]
+                    - D_800A39B8[checkpoint - 2];
+            }
+            if (player_index == 0) {
+                if (previous) {
+                    player->checkpoint_times[checkpoint] = time;
+                    value += D_800A3998[checkpoint - 1];
+                } else {
+                    D_8009DE5C = 5;
+                }
+            }
+        } else {
+            if (player->timing_state == 0) {
+                player->timing_state = -1;
+            }
+        }
+        player_index++;
+    } while (player_index < 2);
+    return value;
 }

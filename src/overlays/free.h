@@ -174,4 +174,20 @@ typedef struct FreeSetupState {
     FreeSetupLink *link;
 } FreeSetupState;
 
+/* Checkpoint timing fields within the complete 0x4924-byte player allocation. */
+typedef struct FreeCheckpointView {
+    unsigned char unknown_0000[0x7e0];
+    int timing_active;
+    int timing_state;
+    int timing_difference;
+    unsigned char unknown_07ec[0x4ca];
+    short checkpoint;
+    short previous_checkpoint;
+    unsigned char unknown_0cba[0x156];
+    int checkpoint_times[4];
+    unsigned char unknown_0e20[0x3afc];
+    short mode;
+    unsigned char unknown_491e[6];
+} FreeCheckpointView;
+
 #endif
