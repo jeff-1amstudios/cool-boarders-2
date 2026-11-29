@@ -8512,3 +8512,23 @@ void func_80095F24(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap)
     func_80095D20(tag, sprite, (unsigned char *)text, screen_x, screen_y, width, height, wrap);
     func_80096D78(tag, mode);
 }
+
+// FUNCTION: COMB.BIN:0x8009624C
+void func_8009624C(int font, int translucent, unsigned char red,
+                   unsigned char green, unsigned char blue)
+{
+    CombHudFontInit *fonts = (CombHudFontInit *)D_800A5B38;
+    SPRT *sprite;
+    unsigned char code;
+
+    sprite = &fonts[font].sprite;
+    sprite->r0 = red;
+    sprite->g0 = green;
+    sprite->b0 = blue;
+    if (translucent) {
+        code = sprite->code | 2;
+    } else {
+        code = sprite->code & 0xFD;
+    }
+    sprite->code = code;
+}

@@ -1401,4 +1401,7 @@ long func_80095530(short x, short z);
 
 void func_8009621C(int font, unsigned char red, unsigned char green, unsigned char blue);
 
+void func_8009624C(int font, int translucent, unsigned char red,
+                   unsigned char green, unsigned char blue);
+
 #endif
