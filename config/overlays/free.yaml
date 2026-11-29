@@ -52,6 +52,7 @@ segments:
   - [0xf5c, c, func_8005BAC4]
   - [0xf7c, c, func_8005BAE4]
   - [0x1054, c, func_8005BBBC]
-  - [0x112c, asm, body_112c]
+  - [0x112c, c, func_8005BC94]
+  - [0x1320, asm, body_1320]
   - [0x3b59c, data, data]
 - [0x49258]
