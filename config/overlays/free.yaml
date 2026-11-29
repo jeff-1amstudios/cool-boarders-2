@@ -161,6 +161,7 @@ segments:
   - [0x15b08, asm, body_15b08]
   - [0x15f14, c, func_80070A7C]
   - [0x16134, c, func_80070C9C]
-  - [0x16380, asm, body_16380]
+  - [0x16380, c, func_80070EE8]
+  - [0x165dc, asm, body_165dc]
   - [0x3b59c, data, data]
 - [0x49258]
