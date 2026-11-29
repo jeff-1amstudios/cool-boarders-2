@@ -1508,3 +1508,37 @@ EndingCoordinateEntry *func_80060F6C(EndingCoordinateTable *table, int id)
     }
     return entry;
 }
+
+// FUNCTION: ENDING.BIN:0x80060FC4
+EndingCoordinateEntry *func_80060FC4(EndingCoordinateTable *table, int id)
+{
+    EndingCoordinateEntry *entry;
+    int index;
+
+    entry = table->entries;
+    for (index = 0; index < table->count; index++, entry++) {
+        if (entry->id == -1) {
+            break;
+        }
+    }
+    if (index < table->count) {
+        if (entry->id == -1) {
+            entry->id = id;
+            entry->flags = 0;
+            entry->unknown_08 = 0;
+            GsInitCoordinate2(0, entry->coordinate);
+        }
+        return entry;
+    }
+    if (index < table->capacity) {
+        entry = &table->entries[table->count];
+        table->count++;
+        entry->flags = 0;
+        entry->unknown_08 = 0;
+        entry->id = id;
+        GsInitCoordinate2(0, entry->coordinate);
+    } else {
+        entry = 0;
+    }
+    return entry;
+}

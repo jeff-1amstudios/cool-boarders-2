@@ -96,3 +96,4 @@ rsin = 0x8001F5DC; // type:func
 rcos = 0x8001F6A8; // type:func
 
 func_80060F6C = 0x80060F6C; // type:func
+func_80060FC4 = 0x80060FC4; // type:func
