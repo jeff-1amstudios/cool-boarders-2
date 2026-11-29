@@ -2788,3 +2788,33 @@ int func_8006A9FC(int sample_index)
     }
     return result;
 }
+
+// FUNCTION: FREE.BIN:0x8006AA40
+void func_8006AA40(int sample_index, int mode)
+{
+    if (sample_index < 0) {
+        return;
+    }
+    if (mode == 5) {
+        if (sample_index < 34) {
+            if (sample_index < 29) {
+                sample_index = 27;
+            } else {
+                sample_index = 26;
+            }
+        } else {
+            sample_index = 27;
+        }
+    } else if (mode == 6) {
+        if (sample_index < 34) {
+            if (sample_index >= 29) {
+                sample_index = 26;
+            } else {
+                sample_index = 27;
+            }
+        } else {
+            sample_index = 27;
+        }
+    }
+    func_80016A24(0x10000UL, sample_index);
+}
