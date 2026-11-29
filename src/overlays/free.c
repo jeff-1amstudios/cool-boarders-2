@@ -258,6 +258,12 @@ extern int func_80070320(VECTOR *position, int start, FreeSurfaceMotionState *su
 
 extern int func_80016A24(unsigned long voice_bit, int sample_index);
 
+extern int D_800983E8[13];
+extern short D_8009841C[16];
+extern short D_8009843C[9];
+extern void func_8006AE5C(FreeTelemetry *state);
+extern int func_8006AEEC(FreeTelemetry *state);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2817,4 +2823,78 @@ void func_8006AA40(int sample_index, int mode)
         }
     }
     func_80016A24(0x10000UL, sample_index);
+}
+
+// FUNCTION: FREE.BIN:0x8006AABC
+int func_8006AABC(FreeTelemetryPlayer *player, FreeTelemetry *state)
+{
+    FreeTelemetryMotion *motion = &player->motion;
+    FreeTelemetryControls *controls = &player->controls;
+    VECTOR *position = &player->position;
+    int value, amount, i, j, dx, dz;
+    short contact_id;
+    unsigned char turn;
+    FreeTelemetryPlayer *scan;
+
+    if (controls->turning) {
+        value = ratan2(player->velocity.vx, player->velocity.vz);
+        value = (player->heading - value) << 20 >> 20;
+        value = value < 0 ? -value : value;
+        value = value > 0x400 ? 0x800 - value : value;
+        value >>= 7;
+        state->angle = D_8009843C[value];
+    } else {
+        state->angle = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        contact_id = player->contacts[i].current;
+        value = contact_id != 0 ? contact_id : player->contacts[i].fallback;
+        state->contact_index[i] = -1;
+        if (value >= 0) {
+            for (j = 0, scan = player; j < 13; scan = (FreeTelemetryPlayer *)((unsigned char *)scan + 0x48), j++) {
+                if (value == scan->entries[0].id) {
+                    state->contact_index[i] = j;
+                    break;
+                }
+            }
+            value = D_800983E8[j];
+            if (i != 0) state->contact[i] = value + value / 2;
+            else state->contact[0] = value;
+        }
+    }
+    if (state->contact[0]) state->duration = controls->duration + 20;
+    else state->duration = 0;
+    dx = position->vx - state->previous_x;
+    dz = position->vz - state->previous_z;
+    state->distance = (unsigned int)SquareRoot0(dx * dx + dz * dz) >> 8;
+    value = state->progress * 100 / motion->speed;
+    if (value < 50) value /= 10;
+    else {
+        if (value > 98) value = 100;
+        value = (value - 50) / 5 + 5;
+    }
+    state->speed = D_8009841C[value];
+    value = controls->longitudinal;
+    state->longitudinal_value = value;
+    amount = value >= 0 ? value * 25 : -value * 25;
+    amount <<= 1;
+    state->longitudinal = amount;
+    amount = state->direction;
+    if (amount == 0) turn = -(value > 0);
+    else turn = value >> 31;
+    j = turn & 30;
+    state->turn = j;
+    state->byte_07 = 0;
+    value = controls->lateral;
+    state->lateral_value = value;
+    amount = value >= 0 ? value * 25 : -value * 25;
+    amount <<= 3;
+    state->lateral = amount;
+    if (controls->longitudinal && controls->lateral) {
+        short combined = 50;
+        if (state->mode) combined = 100;
+        state->combined = combined;
+    }
+    if (controls->disabled) func_8006AE5C(state);
+    return func_8006AEEC(state);
 }

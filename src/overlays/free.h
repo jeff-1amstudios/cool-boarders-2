@@ -683,4 +683,62 @@ typedef struct FreeStartPlayer {
     FreeSurfaceMotionState initial_surface;
 } FreeStartPlayer;
 
+typedef struct FreeTelemetryMotion {
+    unsigned char unknown_00[0x20];
+    int speed;
+    unsigned char unknown_24[0x34];
+} FreeTelemetryMotion;
+
+typedef struct FreeTelemetryControls {
+    int word_00;
+    int disabled;
+    unsigned char unknown_08[0xC];
+    int turning;
+    int lateral;
+    int longitudinal;
+    int word_20;
+    int duration;
+} FreeTelemetryControls;
+
+typedef struct FreeTelemetryContact {
+    short fallback;
+    short current;
+} FreeTelemetryContact;
+
+typedef struct FreeTelemetryEntry {
+    unsigned char unknown_00[0xA];
+    short id;
+    unsigned char unknown_0c[0x3C];
+} FreeTelemetryEntry;
+
+typedef struct FreeTelemetryPlayer {
+    unsigned char unknown_0000[0x2C];
+    VECTOR position;
+    unsigned char unknown_003c[0x19E];
+    short heading;
+    unsigned char unknown_01dc[0x500];
+    FreeTelemetryMotion motion;
+    FreeTelemetryControls controls;
+    unsigned char unknown_075c[0x130];
+    FreeTelemetryEntry entries[13];
+    unsigned char unknown_0c34[0xE];
+    FreeTelemetryContact contacts[2];
+    unsigned char unknown_0c4a[0x3C9E];
+    VECTOR velocity;
+} FreeTelemetryPlayer;
+
+typedef struct FreeTelemetry {
+    unsigned char speed, direction, turn, duration;
+    unsigned char contact[2];
+    unsigned char angle, byte_07, byte_08, unknown_09;
+    short longitudinal, lateral, combined;
+    unsigned short distance;
+    short unknown_12;
+    int total;
+    int progress;
+    short contact_index[2];
+    short longitudinal_value, lateral_value, mode, value_26;
+    int previous_x, previous_z;
+} FreeTelemetry;
+
 #endif
