@@ -59,6 +59,11 @@ extern void func_80060360(GsOT *ot, unsigned long *scratch, int projection);
 
 extern PACKET *D_80058ACC;
 
+extern void *func_800612AC(int frame, void *cursor, void *objects,
+                              unsigned long *mapping, unsigned long *model, int mode);
+extern MATRIX D_80058E20;
+extern unsigned long D_800630EC[16];
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -432,4 +437,48 @@ PACKET *func_8005D4C4(GsOT *ot, short index, EndingModelPart *parts)
     }
     ot->org -= 0x20;
     return D_80058ACC;
+}
+
+// FUNCTION: ENDING.BIN:0x8005D63C
+int func_8005D63C(GsOT *ot, EndingAnimatedModel *model, short advance)
+{
+    MATRIX world;
+    MATRIX screen;
+    short i;
+
+    if (advance != 0) {
+        model->animation_cursor = func_800612AC(model->frame, model->animation_cursor,
+            model->object_table, D_800630EC, model->model, 2);
+    }
+    screen = D_80058E20;
+    RotMatrix(&model->rotation, &screen);
+    func_8001FF7C(&screen, &model->translation);
+    model->coordinate.coord = screen;
+    model->coordinate.flg = 0;
+    for (i = 0; i < 32; i++) {
+        model->objects[i].coord2->flg = 0;
+        if (model->objects[i].id != -1 && model->objects[i].tmd != 0) {
+            GsGetLws(model->objects[i].coord2, &world, &screen);
+            GsSetLsMatrix(&screen);
+            GsSetLightMatrix(&world);
+            GsSortObject4(&model->objects[i], ot, 2, (unsigned long *)0x1F800000);
+        }
+    }
+    if (advance != 0) {
+        model->frame++;
+        if (model->frame == model->starts[model->phase] + model->durations[model->phase]) {
+            model->phase++;
+            if (model->phase > 3) {
+                model->phase = 3;
+            }
+            model->frame = model->starts[model->phase];
+            model->animation_cursor = model->animations[model->phase];
+        }
+    }
+    if (D_800751F2 & 0x800) {
+        model->phase = 1;
+        model->frame = model->starts[1];
+        model->animation_cursor = model->animations[model->phase];
+    }
+    return model->phase;
 }

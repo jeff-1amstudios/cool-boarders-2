@@ -37,4 +37,20 @@ typedef struct EndingModelPart {
     EndingModelObject alternate_extra;
 } EndingModelPart;
 
+typedef struct EndingAnimatedModel {
+    GsCOORDINATE2 coordinate;
+    unsigned long *model;
+    unsigned char object_table[12];
+    GsDOBJ2 objects[32];
+    unsigned char unknown_260[0xF00];
+    void *animations[4];
+    void *animation_cursor;
+    short durations[4];
+    short starts[4];
+    short frame;
+    short phase;
+    VECTOR translation;
+    SVECTOR rotation;
+} EndingAnimatedModel;
+
 #endif

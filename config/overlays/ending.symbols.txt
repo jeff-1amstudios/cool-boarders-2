@@ -63,3 +63,7 @@ GsSetLsMatrix = 0x8002E600; // type:func
 GsSetLightMatrix = 0x8002E630; // type:func
 GsSortObject4 = 0x80032908; // type:func
 D_80058ACC = 0x80058ACC; // size:0x4
+func_8005D63C = 0x8005D63C; // type:func
+func_800612AC = 0x800612AC; // type:func
+D_80058E20 = 0x80058E20; // size:0x20
+D_800630EC = 0x800630EC; // size:0x40
