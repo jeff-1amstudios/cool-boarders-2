@@ -206,4 +206,12 @@ typedef struct FreeResultPlayerView {
     int checkpoint_times[4];
 } FreeResultPlayerView;
 
+/* Field view of the player state saved before opening the result menu. */
+typedef struct FreeMenuPlayerView {
+    unsigned char unknown_000[0xcbc];
+    int value_cbc;
+    unsigned char unknown_cc0[0x12];
+    short saved_value;
+} FreeMenuPlayerView;
+
 #endif

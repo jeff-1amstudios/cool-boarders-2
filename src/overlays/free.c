@@ -150,6 +150,8 @@ extern int func_80089B44(int event, int first, int second, int time,
                           int total, int score, int *splits, unsigned int best,
                           char *text_a, char *text_b);
 
+extern int func_8008D0F4(int mode);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1145,6 +1147,27 @@ int func_8005FD7C(FreeResultPlayerView *player)
         }
     } else {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: FREE.BIN:0x8005FF98
+int func_8005FF98(FreeMenuPlayerView *player)
+{
+    int result;
+
+    player->saved_value = player->value_cbc;
+    result = func_8008D0F4(0);
+    if (result != 1) {
+        if (result < 2) {
+            if (result == 0) {
+                result = 2;
+            } else {
+                result = 0;
+            }
+        } else {
+            result = 0;
+        }
     }
     return result;
 }
