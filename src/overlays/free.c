@@ -393,6 +393,8 @@ extern void func_8007670C(int index, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int x, int y, int blend);
 
+extern void func_80094D70(GsOT_TAG *tag, SPRT *sprite);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -5148,4 +5150,15 @@ void func_80076888(void)
 {
     func_8001F378(D_800A2BC0);
     func_8001F378(D_800A2BC4);
+}
+
+// FUNCTION: FREE.BIN:0x80076948
+void func_80076948(GsOT_TAG *tag, int x, int y)
+{
+    SPRT *sprite = D_800A2BC0;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80094D70(tag, sprite);
+    func_80094DF4(tag, D_800A2BC4);
 }
