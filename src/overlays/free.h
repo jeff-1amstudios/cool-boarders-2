@@ -402,4 +402,17 @@ typedef struct FreeSurfaceMotionPlayer {
 
 void func_80061BF0(FreeSurfaceMotionPlayer *player);
 
+typedef struct FreePlayerSlopeView {
+    unsigned char unknown_000[0x28];
+    FreeSurfaceMotionState surface;
+    unsigned char unknown_080[0xB0];
+    FreeSurfaceMotionState alternate_surface;
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    FreeSurfaceResetView *motion;
+    unsigned char unknown_6dc[0x5E4];
+    int history_index;
+} FreePlayerSlopeView;
+
 #endif
