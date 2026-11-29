@@ -61,6 +61,22 @@ extern unsigned char D_800981BC[];
 extern unsigned char D_800981BD[];
 extern unsigned char D_800981BE[];
 
+extern void func_8005EB6C(GsOT *ot, FreeObject *object);
+extern void func_800601D8(FreeObject *object);
+extern void func_80060244(FreeObject *object, int state);
+extern void func_8006174C(FreeObject *object, int changing);
+extern void func_8005DC14(GsOT *ot, short *state, VECTOR *position, int mode, int value);
+extern int func_8005DB70(int mode, int value);
+extern void func_80079634(GsOT *ot, void *scratch, int value);
+extern void func_8007A30C(GsOT *ot, int x, int y, int z, int mode, void *scratch, int changing);
+extern void func_8007ACD0(GsOT *ot, void *effects, void *transform);
+extern void func_8005E430(GsOT *ot, FreeObject *object, int player);
+extern void func_8005E7A4(GsOT *ot, FreeObject *object);
+extern unsigned short D_8009DE24;
+extern SVECTOR D_8009DE40;
+extern int D_80097DB8;
+extern int D_800A2928;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -324,4 +340,103 @@ void func_8005D4BC(int from, int to, int mode)
     } while (player < 1);
     func_80016748();
     func_80016AEC();
+}
+
+// FUNCTION: FREE.BIN:0x8005D684
+int func_8005D684(GsOT *ot, int player, int from, int to, int mode)
+{
+    unsigned char *data;
+    unsigned char *coordinates;
+    short *state;
+    int current;
+    int busy;
+    int change;
+    int changing;
+    int result;
+    FreeObject **entry;
+    unsigned char *other_data;
+
+    data = (unsigned char *)D_800A39C8[player];
+    state = *(short **)(data + 0x6d8);
+    current = state[0];
+    busy = *(int *)(data + 0x738);
+    changing = -(from != to);
+    coordinates = data + 0x28;
+    func_8005EB6C(ot, (FreeObject *)data);
+    if (from == to && from != 3) {
+        change = 0;
+        if (*(short *)(data + 0x4906) == 0) {
+            if (((*(unsigned int *)(data + 0x80) ^ *(unsigned int *)(data + 0xd8)) &
+                 *(unsigned int *)(data + 0x80) & D_8009DE24) != 0) {
+                if (from == 0 && (unsigned int)(current - 3) >= 2)
+                    change = -(busy == 0);
+            } else if (from == 5) {
+                if (current == 1) change = -1;
+            } else if (*(short *)(data + 0x4908) != 0) {
+                if (state[2] != current && busy == 0) change = -1;
+            } else if (busy != 0) {
+                if (*(int *)(data + 0x73c) == 0) {
+                    state[2] = current;
+                    if (current == 1) change = -1;
+                }
+            } else {
+                if (*(int *)(data + 0x73c) != 0 && state[2] != current)
+                    change = -1;
+            }
+        } else if (*(short *)(data + 0x4908) == 0) {
+            state[2] = current;
+            if (current == 1) change = -1;
+        }
+        if (change == -1 && *(short *)(*(unsigned char **)(data + 0x4920) + 0x64) < 0) {
+            func_800601D8((FreeObject *)data);
+            current = state[0];
+            func_80060244((FreeObject *)data, current);
+        }
+    }
+    func_8006174C((FreeObject *)data, changing);
+    func_8005DC14(ot, state, (VECTOR *)(coordinates + 4), 1, *(int *)(state + 0xd2));
+    GsScaleScreen(&D_8009DE40);
+    result = func_8005DB70(D_800A3C14[10], *(short *)(coordinates + 0x14));
+    if (result == -1) {
+        int value = 150;
+        if (to != 3) value = -1;
+        func_80079634(ot, (void *)(D_80097DB8 * 4 + 0x1f800000), value);
+    }
+    if (D_800A2928 != 0) {
+        if (current != 3 && current != 5) {
+            func_8007A30C(ot,
+                *(int *)(coordinates + 0x5c) - *(int *)(coordinates + 0xb4),
+                *(int *)(coordinates + 0x60) - *(int *)(coordinates + 0xb8),
+                *(int *)(coordinates + 0x64) - *(int *)(coordinates + 0xbc),
+                1, (void *)(D_80097DB8 * 4 + 0x1f800000), from != to);
+        } else {
+            func_8007A30C(ot, 0, 0, 0, 1, (void *)(D_80097DB8 * 4 + 0x1f800000), 0);
+        }
+    }
+    change = 0;
+    entry = D_800A39C8;
+    for (; change < 2; change++, entry++) {
+        other_data = (unsigned char *)*entry;
+        if (*(int *)(other_data + 0xcc4) != 0) {
+            if (change == player) {
+                if (current == 1 && state[4] < 0 && busy == 0 && *(short *)(data + 0x4906) != 3)
+                    continue;
+                *(int *)(other_data + 0x1a0) = 0;
+                *(int *)(other_data + 0x1a4) = 0;
+                *(int *)(other_data + 0x1a8) = 0;
+            } else {
+                if (mode == 0) continue;
+                *(int *)(other_data + 0x1a0) = *(int *)(other_data + 0x2c) - *(int *)(coordinates + 4);
+                *(int *)(other_data + 0x1a4) = *(int *)(other_data + 0x30) - *(int *)(coordinates + 8);
+                *(int *)(other_data + 0x1a8) = *(int *)(other_data + 0x34) - *(int *)(coordinates + 12);
+            }
+            if (change == 0) func_8007ACD0(ot, ((FreeObject *)other_data)->effects, other_data + 0x188);
+            func_8005E430(ot, (FreeObject *)other_data, change);
+            *(int *)(other_data + 0x1a0) = 0;
+            *(int *)(other_data + 0x1a4) = 0;
+            *(int *)(other_data + 0x1a8) = 0;
+        }
+    }
+    func_8005E7A4(ot, (FreeObject *)data);
+    return result;
 }
