@@ -212,6 +212,12 @@ extern FreeObjectPercentages D_80096960;
 extern FreeObjectEntry D_800982F4[];
 extern int D_800983E4;
 
+extern BpAnimationFrame *func_80095198(unsigned int frame_index, BpAnimationFrame *frame,
+                                       BpAnimationState *state, const int *coordinate_indices,
+                                       unsigned long *pmd, int mode);
+extern GsCOORDINATE2 *func_80065038(BpAnimationState *state, GsCOORDINATE2 *parent,
+                                    int offset, int extent);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2332,4 +2338,27 @@ void func_80064484(void *player, int reverse)
     state->byte_4912 = 0;
     state->byte_4913 = 0;
     state->value_4904 = 0;
+}
+
+// FUNCTION: FREE.BIN:0x80064F70
+void func_80064F70(BpAnimationState *state, void *parent, int animation,
+                   int offset, int extent)
+{
+    int i = 0;
+    BpAnimationFrame *frame = *(animation + state->animations)->frames;
+    int count = *(animation + state->frame_counts);
+    unsigned int start = *(animation + state->first_frame_starts);
+    GsCOORDINATE2 *coordinate;
+
+    if (i < count) {
+        do {
+            frame = func_80095198(i + start, frame, state, state->coordinate_indices,
+                                  state->pmd, 0);
+            i++;
+        } while (i < count);
+    }
+
+    coordinate = func_80065038(state, parent, offset, extent);
+    ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
+    ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
 }
