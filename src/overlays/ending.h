@@ -53,4 +53,14 @@ typedef struct EndingAnimatedModel {
     SVECTOR rotation;
 } EndingAnimatedModel;
 
+typedef struct EndingValueWeights {
+    unsigned short values[9];
+} EndingValueWeights;
+
+typedef struct EndingSelectionView {
+    short selection;
+    short unknown_02;
+    EndingSaveView save;
+} EndingSelectionView;
+
 #endif

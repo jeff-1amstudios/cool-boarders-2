@@ -64,6 +64,15 @@ extern void *func_800612AC(int frame, void *cursor, void *objects,
 extern MATRIX D_80058E20;
 extern unsigned long D_800630EC[16];
 
+extern EndingValueWeights D_80062FD0;
+extern EndingSelectionView ending_selection_view;
+extern short card_extra_mode;
+extern PACKET *func_8005DDA8(GsOT *ot, PACKET *cursor, short x, short y,
+                              short row, short value);
+extern PACKET *func_8005EA38(GsOT *ot, PACKET *cursor, short x, short y, short total);
+extern PACKET *func_8005F0F4(GsOT *ot, PACKET *cursor, short x, short y);
+extern PACKET *func_8005F234(GsOT *ot, PACKET *cursor, short x, short y);
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -550,5 +559,42 @@ PACKET *func_8005D8D4(GsOT *ot, PACKET *cursor)
         ((PrimitiveTag *)poly)->address = ot->org[4].p;
         ot->org[4].p = (unsigned long)poly;
     } while (i < 2);
+    return cursor;
+}
+
+// FUNCTION: ENDING.BIN:0x8005DB70
+PACKET *func_8005DB70(GsOT *ot, PACKET *cursor, short x, short y)
+{
+    EndingValueWeights weights;
+    short values[10];
+    int total;
+    short i;
+
+    weights = D_80062FD0;
+    total = 0;
+    i = 0;
+    do {
+        values[i] = ending_selection_view.save.records[ending_selection_view.selection].values[i];
+        total += weights.values[values[i] + 1];
+        i++;
+    } while (i < 10);
+    i = 0;
+    while (i < card_extra_mode) {
+        int row_y = y + i * 48;
+        if (row_y > 240) {
+            break;
+        }
+        if (row_y > 55) {
+            cursor = func_8005DDA8(ot, cursor, x, y, i, values[i]);
+        }
+        i++;
+    }
+    cursor = func_8005EA38(ot, cursor, x, y, total);
+    if (y + 456 < 240) {
+        cursor = func_8005F0F4(ot, cursor, x, y);
+    }
+    if (y + 608 < 240) {
+        cursor = func_8005F234(ot, cursor, x, y);
+    }
     return cursor;
 }
