@@ -100,6 +100,9 @@ extern short D_8009615A;
 extern unsigned int D_800983E0;
 extern void *D_800A3BE4;
 
+extern void func_80081400(GsOT *ot, int kind, int flags, int index,
+                          int *position, int shift, void *scratch);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -617,5 +620,44 @@ void func_8005E66C(GsOT *ot, int shift, int mode, int value)
     if (mode == 9 && ((unsigned int)(value - 142) < 3 ||
                       (unsigned int)(value - 180) < 5)) {
         func_8008180C(D_800A3BE4);
+    }
+}
+
+// FUNCTION: FREE.BIN:0x8005E7A4
+void func_8005E7A4(GsOT *ot, FreeObject *player)
+{
+    int offset = 0;
+    int kind = -1;
+    int flags = 0;
+    int shift = D_80097DB4 + 3;
+    FreeMotion *motion = (FreeMotion *)((unsigned char *)player + 0x28);
+    int mode = motion->mode;
+    int *position = &motion->x;
+
+    switch (D_800A3C14[10]) {
+    case 3:
+        if ((unsigned int)(mode - 99) < 12) {
+            kind = 0;
+        } else {
+            offset = 8;
+            if (mode < 148) break;
+            kind = 1;
+        }
+        flags = -1;
+        offset = 8;
+        break;
+    case 4:
+        if (mode == 83) {
+            kind = 0;
+            flags = -1;
+            offset = 48;
+        }
+        break;
+    }
+    if ((unsigned int)(*(int *)(D_800A3C14 + 12) - 1) < 2 && kind >= 0) {
+        ot->org += offset;
+        func_80081400(ot, kind, (short)flags >> 15, (short)D_800983E0,
+                      position, shift, (void *)(D_80097DB8 * 4 + 0x1F800000));
+        ot->org -= offset;
     }
 }

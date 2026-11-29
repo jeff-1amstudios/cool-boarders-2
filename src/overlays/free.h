@@ -33,4 +33,12 @@ typedef struct FreeRenderView {
     short forward_order;
 } FreeRenderView;
 
+/* Motion prefix at object byte 0x28; position starts at object byte 0x2c. */
+typedef struct FreeMotion {
+    int unknown_00;
+    int x, y, z;
+    unsigned char unknown_10[4];
+    short mode;
+} FreeMotion;
+
 #endif
