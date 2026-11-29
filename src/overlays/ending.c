@@ -59,8 +59,10 @@ extern void func_80060360(GsOT *ot, unsigned long *scratch, int projection);
 
 extern PACKET *D_80058ACC;
 
-extern void *func_800612AC(int frame, void *cursor, void *objects,
-                              unsigned long *mapping, unsigned long *model, int mode);
+extern EndingAnimationFrame *func_800612AC(unsigned int frame_index,
+                              EndingAnimationFrame *frame, void *state,
+                              const unsigned long *coordinate_indices,
+                              unsigned long *pmd, int mode);
 extern MATRIX D_80058E20;
 extern unsigned long D_800630EC[16];
 
@@ -80,6 +82,10 @@ extern SVECTOR *D_80064110;
 extern unsigned char D_80064114;
 extern unsigned char D_80064115;
 extern unsigned char D_80064116;
+
+extern void *func_80061350(void *command, void *state,
+                              const unsigned long *coordinate_indices,
+                              unsigned long *pmd, int mode);
 
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1606,4 +1612,21 @@ void func_8006119C(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
         i++;
         parameters++;
     }
+}
+
+// FUNCTION: ENDING.BIN:0x800612AC
+EndingAnimationFrame *func_800612AC(unsigned int frame_index, EndingAnimationFrame *frame,
+                                void *state, const unsigned long *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_80061350(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }

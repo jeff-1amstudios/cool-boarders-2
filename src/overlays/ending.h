@@ -84,4 +84,10 @@ typedef struct EndingCoordinateTable {
     int capacity;
 } EndingCoordinateTable;
 
+typedef struct EndingAnimationFrame {
+    unsigned short word_00;
+    unsigned short command_count;
+    unsigned int start;
+} EndingAnimationFrame;
+
 #endif

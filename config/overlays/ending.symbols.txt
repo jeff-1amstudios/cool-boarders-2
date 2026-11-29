@@ -98,3 +98,5 @@ rcos = 0x8001F6A8; // type:func
 func_80060F6C = 0x80060F6C; // type:func
 func_80060FC4 = 0x80060FC4; // type:func
 func_8006119C = 0x8006119C; // type:func
+
+func_80061350 = 0x80061350; // type:func
