@@ -50,6 +50,17 @@ extern short D_800A28CA;
 extern short D_800A28CC;
 extern short D_800A28CE;
 
+extern void func_8005EE68(GsOT *ot, FreeObject *object, int from, int to);
+extern int func_8005D684(GsOT *ot, int player, int from, int to, int mode);
+extern void func_80080E90(void);
+extern void func_8005DAB0(GsOT *ot, int player, RECT *clip,
+                          unsigned char r, unsigned char g, unsigned char b);
+extern void func_80016748(void);
+extern void func_80016AEC(void);
+extern unsigned char D_800981BC[];
+extern unsigned char D_800981BD[];
+extern unsigned char D_800981BE[];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -266,4 +277,51 @@ void func_8005BC94(int mode)
         D_800A28CE = D_80058E18;
         break;
     }
+}
+
+// FUNCTION: FREE.BIN:0x8005D4BC
+void func_8005D4BC(int from, int to, int mode)
+{
+    int result[2];
+    int player;
+    int offset;
+    int color_offset;
+    GsOT **initial;
+    GsOT **current;
+    RECT *clip;
+    GsOT *ot;
+
+    initial = &D_800A3BC4;
+    func_8005EE68(*initial, D_800A39C8[0], from, to);
+    result[0] = func_8005D684(*initial, 0, from, to, mode);
+    if (from == to) func_80080E90();
+    if (to == 3 && *(short *)((unsigned char *)D_800A39C8[0] + 0x96) == 0) {
+        D_8009DE64 = 2;
+    }
+    VSync(D_8009DE64);
+    ResetGraph(1);
+    GsSwapDispBuff();
+    player = 0;
+    current = &D_800A3BC4;
+    offset = 0;
+    do {
+        GsSetOffset(*(short *)((unsigned char *)&D_800A28C4.vx + offset),
+                    *(short *)((unsigned char *)&D_800A28C4.vy + offset));
+        clip = (RECT *)(&D_800A28C8 + player * 4);
+        GsSetClip(clip);
+        if (*(int *)((unsigned char *)result + offset) == -1) {
+            color_offset = D_800A28EC * 8;
+            GsSortClear(D_800981BC[color_offset], D_800981BD[color_offset],
+                        D_800981BE[color_offset], D_800A3BC4);
+        } else {
+            func_8005DAB0(*current, player, clip, 0, 0, 0);
+        }
+        ot = *current;
+        current++;
+        offset += 4;
+        player++;
+        DrawOTag((u_long *)(ot->org + 0x7ff));
+    } while (player < 1);
+    func_80016748();
+    func_80016AEC();
 }
