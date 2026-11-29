@@ -220,6 +220,13 @@ extern GsCOORDINATE2 *func_80065038(BpAnimationState *state, GsCOORDINATE2 *pare
 
 extern void func_800651EC(GsDOBJ3 *object, int value);
 
+extern void func_800139C4(unsigned char *buffer);
+extern void func_80013A20(unsigned char *data);
+extern RECT D_800969B8;
+extern RECT D_800969C0;
+extern RECT D_800969C8;
+extern RECT D_800969D0;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2454,4 +2461,39 @@ void func_8006514C(FreeAnimationPlayerView *player, int alternate, int special)
         }
         i++;
     } while (i < 32);
+}
+
+// FUNCTION: FREE.BIN:0x8006642C
+void func_8006642C(int flip_first, int flip_second)
+{
+    RECT first_image = D_800969B8;
+    RECT second_image = D_800969C0;
+    RECT first_detail = D_800969C8;
+    RECT second_detail = D_800969D0;
+    u_long pixels[2048];
+
+    if (flip_first == -1) {
+        StoreImage(&first_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&first_image, pixels);
+        DrawSync(0);
+        StoreImage(&first_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&first_detail, pixels);
+        DrawSync(0);
+    }
+    if (flip_second == -1) {
+        StoreImage(&second_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&second_image, pixels);
+        DrawSync(0);
+        StoreImage(&second_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&second_detail, pixels);
+        DrawSync(0);
+    }
 }
