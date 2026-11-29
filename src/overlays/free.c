@@ -376,6 +376,7 @@ extern int D_8009A324[16][3];
 extern BpCourseStartSelection D_800A2B68;
 
 extern void func_80075720(FreeScoreEntry *entry);
+extern FreePlaybackRecord *D_800A3C04;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -4903,4 +4904,11 @@ void func_80075720(FreeScoreEntry *entry)
     score->origin_x = 0;
     score->origin_z = 0;
     score->reverse = 0;
+}
+
+// FUNCTION: FREE.BIN:0x80075784
+int func_80075784(FreePlaybackResetView *player)
+{
+    *D_800A3C04 = player->record;
+    return sizeof(FreePlaybackRecord);
 }
