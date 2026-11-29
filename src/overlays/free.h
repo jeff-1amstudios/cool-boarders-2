@@ -812,4 +812,11 @@ typedef struct FreeTrickPrefix {
     char text[10];
 } FreeTrickPrefix;
 
+typedef struct BpCoursePoint {
+    int index;
+    VECTOR position;
+} BpCoursePoint;
+
+void func_8006D080(int course, int direction);
+
 #endif
