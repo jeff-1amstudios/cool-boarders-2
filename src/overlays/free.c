@@ -369,6 +369,8 @@ extern void func_8007A8A0(void *effects, int x, int y, int z, int active);
 
 extern unsigned char D_800A3C10;
 
+extern int D_800A2B60;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4772,4 +4774,10 @@ void func_8007483C(FreeCompletionPlayer *first, FreeCompletionPlayer *second)
         func_8005EA50((FreePlayerHeadingView *)first, first->view_value);
         func_8005D4BC(5, 5, -1);
     } while (first->completion != -2);
+}
+
+// FUNCTION: FREE.BIN:0x800749E4
+void func_800749E4(void)
+{
+    D_800A2B60 = 0;
 }
