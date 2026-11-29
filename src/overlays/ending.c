@@ -482,3 +482,73 @@ int func_8005D63C(GsOT *ot, EndingAnimatedModel *model, short advance)
     }
     return model->phase;
 }
+
+// FUNCTION: ENDING.BIN:0x8005D8D4
+PACKET *func_8005D8D4(GsOT *ot, PACKET *cursor)
+{
+    short texture_x[4];
+    short texture_y[4];
+    short clut_x[4];
+    short clut_y[4];
+    short u[4];
+    short v[4];
+    short x[4];
+    short y[4];
+    short width[4];
+    short height[4];
+    POLY_FT4 *poly;
+    short i;
+
+    i = 0;
+    texture_x[0] = 0x140;
+    texture_y[0] = 0x100;
+    clut_x[0] = 0x390;
+    clut_y[0] = 0x1CC;
+    u[0] = 0;
+    v[0] = 0x60;
+    x[0] = -0x34;
+    y[0] = -0x68;
+    width[0] = 0x68;
+    height[0] = 0x18;
+    texture_x[1] = 0x140;
+    texture_y[1] = 0x100;
+    clut_x[1] = 0x300;
+    clut_y[1] = 0x1CC;
+    u[1] = 0;
+    v[1] = 0x18;
+    x[1] = -0x40;
+    y[1] = -0x40;
+    width[1] = 0xB0;
+    height[1] = 0x10;
+    do {
+        poly = (POLY_FT4 *)cursor;
+        cursor += sizeof(POLY_FT4);
+        ((unsigned char *)poly)[3] = 9;
+        poly->code = 0x2C;
+        poly->tpage = GetTPage(0, 0, texture_x[i], texture_y[i]);
+        poly->clut = GetClut(clut_x[i], clut_y[i]);
+        poly->r0 = 0x80;
+        poly->g0 = 0x80;
+        poly->b0 = 0x80;
+        poly->u0 = u[i];
+        poly->v0 = v[i];
+        poly->u1 = u[i] + width[i];
+        poly->v1 = v[i];
+        poly->u2 = u[i];
+        poly->v2 = v[i] + height[i];
+        poly->u3 = u[i] + width[i];
+        poly->v3 = v[i] + height[i];
+        poly->x0 = x[i];
+        poly->y0 = y[i];
+        poly->x1 = x[i] + width[i];
+        poly->y1 = y[i];
+        poly->x2 = x[i];
+        poly->y2 = y[i] + height[i];
+        poly->x3 = x[i] + width[i];
+        poly->y3 = y[i] + height[i];
+        i++;
+        ((PrimitiveTag *)poly)->address = ot->org[4].p;
+        ot->org[4].p = (unsigned long)poly;
+    } while (i < 2);
+    return cursor;
+}
