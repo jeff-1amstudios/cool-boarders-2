@@ -133,7 +133,7 @@ extern int D_80098280[10];
 
 extern short func_80066A3C(int *position, int mode);
 extern void func_80063B60(FreeSpawnPlayerView *player);
-extern void func_800600B8(FreeSurfaceState *surface, int a, int b, int c, int d, int e);
+extern void func_800600B8(FreeSurfaceState *surface, short mode, int value, int x, int y, int z);
 extern void func_8005FA9C(void *render, FreeSpawn *spawn, int *reset);
 extern int func_8007F7BC(int variant, int entry, short related, VECTOR *position, short frame);
 extern void func_8006A788(FreeSpawnPlayerView *player, int entry, short x, short y, short z);
@@ -157,6 +157,9 @@ extern void func_800172B8(void);
 
 extern int func_80015F98(void);
 extern void func_800173C0();
+
+extern long D_800A3C18;
+extern long D_800A3C20;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -1196,4 +1199,42 @@ void func_8006002C(void)
     if (selected >= 0) {
         func_800173C0(selected, 2);
     }
+}
+
+// FUNCTION: FREE.BIN:0x800600B8
+void func_800600B8(FreeSurfaceState *state, short mode, int value, int x, int y, int z)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        ((FreeSurfaceResetView *)state)->history_a[i] = 0;
+        ((FreeSurfaceResetView *)state)->history_b[i] = 0;
+    }
+    ((FreeSurfaceResetView *)state)->angle_buffer = ((FreeSurfaceResetView *)state)->angles;
+    for (i = 3; i >= 0; i--) {
+        ((FreeSurfaceResetView *)state)->angles[i] = 0;
+    }
+    ((FreeSurfaceResetView *)state)->mode = mode;
+    ((FreeSurfaceResetView *)state)->value = value;
+    ((FreeSurfaceResetView *)state)->samples[0].x = x;
+    ((FreeSurfaceResetView *)state)->samples[0].y = y;
+    ((FreeSurfaceResetView *)state)->samples[0].z = z;
+    ((FreeSurfaceResetView *)state)->samples[0].rotation.vx = 0;
+    ((FreeSurfaceResetView *)state)->samples[0].rotation.vy = 0;
+    ((FreeSurfaceResetView *)state)->samples[0].rotation.vz = 0;
+    ((FreeSurfaceResetView *)state)->samples[0].active = 1;
+    ((FreeSurfaceResetView *)state)->negative_height = -((FreeSurfaceResetView *)state)->height;
+    for (i = 1; i < 4; i++) {
+        ((FreeSurfaceResetView *)state)->samples[i] = ((FreeSurfaceResetView *)state)->samples[0];
+    }
+    ((FreeSurfaceResetView *)state)->selected = -1;
+    ((FreeSurfaceResetView *)state)->timer = -10;
+    ((FreeSurfaceResetView *)state)->word_124 = 0;
+    ((FreeSurfaceResetView *)state)->word_128 = 0;
+    ((FreeSurfaceResetView *)state)->word_190 = 0;
+    ((FreeSurfaceResetView *)state)->word_194 = 0;
+    ((FreeSurfaceResetView *)state)->word_198 = 0;
+    ((FreeSurfaceResetView *)state)->word_19c = 0;
+    ((FreeSurfaceResetView *)state)->word_1a0 = 0;
+    ReadGeomOffset(&D_800A3C18, &D_800A3C20);
 }
