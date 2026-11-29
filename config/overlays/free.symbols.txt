@@ -84,3 +84,7 @@ D_800A2940 = 0x800A2940; // size:0x4
 D_80058E20 = 0x80058E20; // size:0x20
 D_800A39A0 = 0x800A39A0; // size:0x4
 D_800A3C1C = 0x800A3C1C; // size:0x4
+func_8005EA10 = 0x8005EA10; // type:func
+func_8006B938 = 0x8006B938; // type:func
+D_80097DB4 = 0x80097DB4; // size:0x4
+D_8009DE50 = 0x8009DE50; // size:0x4
