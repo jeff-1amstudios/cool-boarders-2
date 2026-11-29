@@ -367,6 +367,8 @@ extern void func_800761FC(void);
 extern void func_8006D294(FreeSurfaceMotionPlayer *player);
 extern void func_8007A8A0(void *effects, int x, int y, int z, int active);
 
+extern unsigned char D_800A3C10;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4721,4 +4723,53 @@ void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int ex
                   position->vy - surface_position[1], position->vz - surface_position[2], value);
     for (value = 2; value != 0; value--)
         ((FreeAnimationResetPlayer *)player)->history[value] = ((FreeAnimationResetPlayer *)player)->history[value - 1];
+}
+
+// FUNCTION: FREE.BIN:0x8007483C
+void func_8007483C(FreeCompletionPlayer *first, FreeCompletionPlayer *second)
+{
+    int states[2][5];
+    int i;
+    int j;
+    int *state;
+    FreeCompletionPlayer *player;
+    unsigned int held, other;
+
+    first->rotation = 0;
+    first->state = 0;
+    if (second != 0) {
+        second->rotation = 0;
+        second->state = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        states[i][0] = 94;
+        states[i][1] = 95;
+        states[i][4] = 0;
+        states[i][2] = 0;
+        states[i][3] = 1;
+    }
+    first->completion = 0;
+    D_800A3C10 = 0;
+    func_8006A9FC(20);
+    do {
+        func_8005B98C();
+        held = func_8007621C();
+        other = func_800762D0(held);
+        first->buttons = held;
+        if (second != 0) second->buttons = other;
+        func_8005BBBC(D_800A3BC4, D_800A3C10);
+        for (j = 0; j < 2; j++) {
+            state = states[j];
+            player = (FreeCompletionPlayer *)D_800A39C8[j];
+            if (player->playback.word_4e0 == state[0] + state[4] && player->playback.word_4dc == -1) {
+                state[2] = 1;
+                state[3] = 2;
+            }
+            player = (FreeCompletionPlayer *)D_800A39C8[j];
+            func_8007403C((FreeTransitionPlayer *)player, state[state[2]] + states[0][4], state[3], 0);
+        }
+        func_8005F548(2, -1);
+        func_8005EA50((FreePlayerHeadingView *)first, first->view_value);
+        func_8005D4BC(5, 5, -1);
+    } while (first->completion != -2);
 }

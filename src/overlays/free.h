@@ -932,4 +932,20 @@ typedef struct FreeAnimationResetPlayer {
     void *effects;
 } FreeAnimationResetPlayer;
 
+typedef struct FreeCompletionPlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x1B4];
+    int view_value;
+    BpAnimationState playback;
+    unsigned char unknown_06d0[0x11C];
+    int completion;
+    unsigned char unknown_07f0[0x4C0];
+    short rotation;
+    unsigned char unknown_0cb2[0x3C66];
+    short state;
+} FreeCompletionPlayer;
+
+void func_8007483C(FreeCompletionPlayer *first, FreeCompletionPlayer *second);
+
 #endif
