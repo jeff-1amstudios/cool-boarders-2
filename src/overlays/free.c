@@ -176,6 +176,8 @@ extern int func_80070A7C(FreeSurfaceMotionState *surface, int heading);
 extern int D_80096290;
 extern int D_80096294;
 
+extern void func_800945FC(SVECTOR *source, SVECTOR *destination);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1919,4 +1921,40 @@ void func_80062538(FreePlayerImpulseView *player, int alternate)
     else
         impulse = -D_80096290;
     player->acceleration_y += (impulse * (player->parameters->scale >> 6)) / 64;
+}
+
+// FUNCTION: FREE.BIN:0x8006259C
+void func_8006259C(FreePlayerDirectionalImpulseView *player, int mode)
+{
+    int impulse;
+    int x;
+    int z;
+    SVECTOR offset;
+
+    impulse = 0x64000;
+    if (player->direction == 0)
+        impulse = -0x64000;
+    x = 0;
+    z = 0;
+    switch (mode) {
+    case 0:
+        z = (impulse >> 4) / 900;
+        break;
+    case 1:
+        z = (-impulse >> 4) / 900;
+        break;
+    case 2:
+        x = (-impulse >> 4) / 900;
+        break;
+    case 3:
+        x = (impulse >> 4) / 900;
+        break;
+    }
+    offset.vx = x;
+    offset.vy = 0;
+    offset.vz = z;
+    func_800945FC(&offset, &offset);
+    player->acceleration_x += offset.vx * 0x3840;
+    player->acceleration_y += offset.vy * 0x3840;
+    player->acceleration_z += offset.vz * 0x3840;
 }
