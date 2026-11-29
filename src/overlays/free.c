@@ -380,6 +380,10 @@ extern FreePlaybackRecord *D_800A3C04;
 
 extern void func_80076048(FreeFramePlayer *player, int value);
 
+extern unsigned int D_800A2B70;
+extern int D_800A3D64;
+extern int D_800A3D68;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -5026,4 +5030,12 @@ void func_80076048(FreeFramePlayer *frame_player, int side)
         func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
         func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
     }
+}
+
+// FUNCTION: FREE.BIN:0x800761FC
+void func_800761FC(void)
+{
+    D_800A2B70 = 0;
+    D_800A3D64 = 0;
+    D_800A3D68 = 0;
 }
