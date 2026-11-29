@@ -468,4 +468,66 @@ typedef struct FreeStartOffsets {
     int course[16][3];
 } FreeStartOffsets;
 
+typedef struct FreeObjectCourseValues {
+    short course[16];
+} FreeObjectCourseValues;
+
+typedef struct FreeObjectSpeeds {
+    int values[2][10][8];
+} FreeObjectSpeeds;
+
+typedef struct FreeObjectLimits {
+    short values[2][10][8];
+} FreeObjectLimits;
+
+typedef struct FreeObjectPercentages {
+    short course[10];
+} FreeObjectPercentages;
+
+typedef struct FreeObjectTables {
+    FreeObjectCourseValues course;
+    FreeObjectSpeeds speeds;
+    FreeObjectLimits limits;
+    FreeObjectPercentages percentages;
+} FreeObjectTables;
+
+typedef struct FreeObjectParameters {
+    int kind;
+    unsigned char unknown_04[0x40];
+    int value_44;
+    int value_48;
+    int unknown_4c;
+} FreeObjectParameters;
+
+typedef struct FreeObjectEntry {
+    unsigned char unknown[16];
+} FreeObjectEntry;
+
+typedef struct FreeObjectState {
+    short active;
+    unsigned char flag;
+    unsigned char index;
+    FreeObjectParameters parameters;
+    FreeObjectEntry *entry;
+    short count;
+    unsigned char reverse;
+    unsigned char flag_5b;
+    short course_value;
+    short limit;
+    short timer;
+    short value_62;
+    short value_64;
+    short value_66;
+    int speed;
+    int value_6c;
+    FreeSetupValues values;
+    unsigned int word_0c;
+    unsigned char unknown_0080[0x1200];
+    FreeSetupLink *link;
+    short value;
+} FreeObjectState;
+
+void func_80064048(FreeObjectState *object, unsigned int player, unsigned int index, int kind,
+                   int value, int x, int y, int z);
+
 #endif

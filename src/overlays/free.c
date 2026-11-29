@@ -205,6 +205,13 @@ extern int D_800A3DB0;
 extern FreeStartOffsets D_80096400;
 extern FreeStartOffsets D_800964C0;
 
+extern FreeObjectCourseValues D_80096580;
+extern FreeObjectSpeeds D_800965A0;
+extern FreeObjectLimits D_80096820;
+extern FreeObjectPercentages D_80096960;
+extern FreeObjectEntry D_800982F4[];
+extern int D_800983E4;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2159,4 +2166,77 @@ void func_80063EE4(FreeSpawnPlayerView *player, int course, int side)
 
     func_8006A788(player, 1, x, 0, z);
     player->motion[1] = player->motion[0];
+}
+
+// FUNCTION: FREE.BIN:0x80064048
+void func_80064048(FreeObjectState *object, unsigned int player, unsigned int index, int kind,
+                   int value, int x, int y, int z)
+{
+    FreeObjectTables tables;
+    int course;
+    FreeSetupState *setup;
+    FreeObjectParameters *parameters;
+    int reverse;
+    int limit;
+    int speed;
+    unsigned short course_value;
+    int percent;
+    int special;
+
+    tables.course = D_80096580;
+    tables.speeds = D_800965A0;
+    tables.limits = D_80096820;
+    tables.percentages = D_80096960;
+    course = D_800A3C14[10];
+    parameters = &object->parameters;
+    setup = func_8001F1A0(0x4F4);
+    if ((int)index >= 0) {
+        reverse = 0;
+    } else {
+        reverse = -index;
+        index = ~index;
+    }
+    limit = tables.limits.values[D_800983E4][course][index];
+    speed = tables.speeds.values[D_800983E4][course][index];
+    object->value_66 = -1;
+    object->active = 1;
+    object->flag = 0xFF;
+    object->entry = &D_800982F4[index];
+    object->count = reverse + 1;
+    object->index = index;
+    object->reverse = reverse;
+    object->flag_5b = 0;
+    if (index == 5) kind = 12;
+    if (index == 6) kind = 13;
+    parameters->kind = kind;
+    parameters->value_44 = 0;
+    parameters->value_48 = 0;
+    func_80066A3C(&parameters->kind, 0);
+    course_value = tables.course.course[course];
+    object->limit = limit;
+    object->course_value = course_value;
+    percent = tables.percentages.course[course];
+    object->speed = speed * percent / 100;
+    object->value_6c = 0;
+    special = 30;
+    object->timer = special;
+    object->value_62 = 0;
+    if (value != 0) object->value_64 = value;
+    else object->value_64 = 0xFFFF;
+    special = -(index == 6);
+    *(int *)((char *)setup + 0x10) = x;
+    *(int *)((char *)setup + 0x14) = y;
+    *(int *)((char *)setup + 0x18) = z;
+    if ((int)player >= 4) goto automatic_player;
+    if ((int)player < 2) goto automatic_player;
+    func_80064D78(setup, 0, player, special);
+    goto copy_setup;
+automatic_player:
+    func_80064D78(setup, 0, reverse != 0, special);
+copy_setup:
+    object->values = setup->values;
+    object->word_0c = setup->word_0c;
+    object->value = setup->value;
+    object->link = setup->link;
+    func_8001F378(setup);
 }
