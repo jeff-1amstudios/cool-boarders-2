@@ -5131,3 +5131,14 @@ void func_8007670C(int index, int texture_x, int texture_y,
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
+
+// FUNCTION: FREE.BIN:0x80076840
+int func_80076840(void)
+{
+    D_800A2BC0 = func_8001F1A0(18 * sizeof(SPRT));
+    if (D_800A2BC0 == 0) {
+        return 0;
+    }
+    D_800A2BC4 = func_8001F1A0(18 * sizeof(DR_MODE));
+    return -(D_800A2BC4 != 0);
+}
