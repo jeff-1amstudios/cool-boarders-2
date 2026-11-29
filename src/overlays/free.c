@@ -126,6 +126,9 @@ extern void func_8006B7FC(GsOT *ot, unsigned int value, int mode, int extra);
 extern void func_8006B850(GsOT *ot, int changing);
 extern int D_8009DE58;
 
+extern int func_8006B6A8(GsOT *ot, FreePlayerRenderStateView *player,
+                         unsigned int mask, int first, int second);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -842,4 +845,24 @@ void func_8005EE68(GsOT *ot, FreeObject *object, int from, int to)
     } else if (D_8009DE58 < 8 && (mode = D_8009DE58, mode > 5)) {
         func_8006B850(ot, changing);
     }
+}
+
+// FUNCTION: FREE.BIN:0x8005F548
+void func_8005F548(int mode, unsigned int mask)
+{
+    FreePlayerRenderStateView *player;
+    unsigned int active_mask;
+    int index = 0;
+    int zero = 0;
+    GsOT **current = &D_800A3BC4;
+
+    do {
+        player = (FreePlayerRenderStateView *)D_800A39C8[index];
+        active_mask = 0;
+        if (index == 0 && mode == 2) {
+            active_mask = mask & -(unsigned int)(*player->surface != 3);
+        }
+        player->result = func_8006B6A8(*current, player, active_mask, zero, zero);
+        index++;
+    } while (index < 2);
 }

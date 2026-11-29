@@ -68,4 +68,12 @@ typedef struct FreePlayerHeadingView {
 
 void func_8005EA50(FreePlayerHeadingView *view, int value);
 
+/* Partial render-state view of the larger FreeObject allocation. */
+typedef struct FreePlayerRenderStateView {
+    unsigned char unknown_000[0x1E0];
+    int result;
+    unsigned char unknown_1e4[0x4F4];
+    short *surface;
+} FreePlayerRenderStateView;
+
 #endif
