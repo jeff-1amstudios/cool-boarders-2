@@ -312,6 +312,8 @@ extern char D_80096C4C[5];
 extern char *D_8009856C[];
 extern char *D_800985A0[];
 
+extern PACKET *func_8007B2F8(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -3456,4 +3458,10 @@ int func_8006C5DC(FreeScoreEntry *entry, char *text, int mode)
         value--;
     }
     return value;
+}
+
+// FUNCTION: FREE.BIN:0x8006C7DC
+void func_8006C7DC(GsOT *ot, void *data, int different)
+{
+    D_80058ACC = func_8007B2F8(&ot->org[3], D_80058ACC, data, different);
 }
