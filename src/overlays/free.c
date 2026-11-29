@@ -61,7 +61,7 @@ extern unsigned char D_800981BC[];
 extern unsigned char D_800981BD[];
 extern unsigned char D_800981BE[];
 
-extern void func_8005EB6C(GsOT *ot, FreeObject *object);
+extern void func_8005EB6C();
 extern void func_800601D8(FreeObject *object);
 extern void func_80060244(FreeObject *object, int state);
 extern void func_8006174C(FreeObject *object, int changing);
@@ -104,6 +104,21 @@ extern void func_80081400(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
 extern void func_8007E820(int value, short angle, int active, int mode, int extra);
+
+extern int func_8006B8D0(GsOT *ot, int mode, int value, int changing, int extra);
+extern void func_8006C870(GsOT *ot, int kind, void *state, int changing, int value);
+extern void func_8006C818(GsOT *ot, int kind, void *state, int changing, int value);
+extern void func_8006CE9C(GsOT *ot, void *state, int changing, int value);
+extern void func_8006C8FC(GsOT *ot, void *state, int changing);
+extern void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int value);
+extern void func_8006CF2C(GsOT *ot, void *state, int changing, int value, int extra);
+extern int func_8006BBA8(GsOT *ot, void *state, int changing, FreeObject *object,
+                         int value, int previous, int active, int mode);
+extern void func_8006CB5C(GsOT *ot, void *state, int value, void *entries,
+                          int count, int sixth, int seventh, int eighth, int flags);
+extern void func_8006BF8C(GsOT *ot, void *entry, void *state, int value,
+                          int changing, int extra);
+extern short D_800A28E0;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -742,4 +757,64 @@ void func_8005EA50(FreePlayerHeadingView *view, int value)
         active = 0;
     }
     func_8007E820(value, (short)angle, active, mode, extra);
+}
+
+// FUNCTION: FREE.BIN:0x8005EB6C
+void func_8005EB6C(GsOT *ot, FreeObject *object, int from, int to)
+{
+    unsigned char *data = (unsigned char *)object;
+    unsigned char *hud = data + 0x7c8;
+    unsigned char *motion = data + 0x734;
+    int index = *(short *)(data + 0x88a) - 1;
+    int changing = -(from != to);
+    int state;
+    int flags;
+    int value;
+    int offset;
+    unsigned char below;
+
+    if (index < 0) index = 0;
+    flags = *(unsigned short *)(data + 0x76c);
+    state = **(short **)(data + 0x6d8);
+    if (state == 1 || *(int *)(D_800A3C14 + 12) == 6) {
+        *(short *)(data + 0x7ba) = func_8006B8D0(ot,
+            *(short *)(data + 0x7c0), *(short *)(data + 0x7ba), 0, 0);
+    } else {
+        *(short *)(data + 0x7ba) = 200;
+    }
+    func_8006C870(ot, 2, hud + 0x1c, changing, *(int *)(hud + 0x20));
+    func_8006C818(ot, *(int *)(hud + 8), hud + 4, changing, *(short *)(data + 0x491c));
+    func_8006CE9C(ot, hud + 0x3c, changing, *(short *)(data + 0xcd6));
+    func_8006C8FC(ot, hud + 0xc, changing);
+    value = 120;
+    if (D_800A28E0 != 0) {
+        offset = index * 0x34;
+        func_8006C1E4(ot, (void *)(*(int *)(data + 0x850) + offset),
+                       hud + 0x4c, changing, value);
+    }
+    if (to != 3) {
+        if (*(int *)(motion + 0x1c) != 0) {
+            value = *(int *)(motion + 0x1c) * 180;
+            if (value < 0) value = -value;
+            func_8006CF2C(ot, hud + 0x44, changing, value, *(int *)(hud + 0x48));
+        }
+        if (to != 4) {
+            value = 0;
+            if (state != 3 && state != 5 && from != 5 && *(short *)(data + 0x3c) > 4) {
+                below = *(int *)(data + 0x48f8) < *(int *)(data + 0x704);
+                if (below || *(int *)(hud + 0x54) != 0) {
+                    value = -1;
+                    if (!below && changing == 0 && *(int *)(hud + 0x54) != 0) {
+                        --*(int *)(hud + 0x54);
+                    }
+                }
+            }
+            *(int *)(hud + 0x58) = func_8006BBA8(ot, hud + 0x50, changing, (FreeObject *)data,
+                *(int *)(hud + 0x5c), *(int *)(hud + 0x58), value, 3);
+        }
+        func_8006CB5C(ot, data + 0xe10, *(short *)(data + 0xcb6),
+            *(void **)(data + 0x850), *(short *)(data + 0x88a), 0, 0, 0, flags);
+        func_8006BF8C(ot, (void *)(*(int *)(data + 0x850) + index * 0x34),
+            hud + 0x10, *(int *)(hud + 0x14), changing, 0);
+    }
 }
