@@ -887,4 +887,24 @@ typedef struct FreeEdgeMotionView {
 
 void func_80073A08(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+/* Timed-transition fields within the larger player allocation. */
+typedef struct FreeTransitionPlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x1AC];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x5E8];
+    int reset_7c8;
+    unsigned char unknown_07cc[0x488];
+    short direction;
+    short unknown_0c56;
+    int alternate;
+    unsigned char unknown_0c5c[0x3C8C];
+    VECTOR velocity;
+    unsigned char unknown_48f8[0x1C];
+    void *effects;
+} FreeTransitionPlayer;
+
+void func_80073B68(FreeTransitionPlayer *first, FreeTransitionPlayer *second, int mode);
+
 #endif

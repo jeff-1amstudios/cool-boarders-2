@@ -355,6 +355,15 @@ extern void func_80072918(void);
 extern int D_800A2A5C;
 extern int D_800A2A60[64];
 
+extern unsigned short D_8009DE3A;
+extern short D_800A39D0;
+extern unsigned int func_8007621C(void);
+extern unsigned int func_800762D0(unsigned int buttons);
+extern void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int extent);
+extern void func_8008107C(int value);
+extern void func_80094724(SVECTOR *rotation);
+extern void func_800761FC(void);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4528,4 +4537,110 @@ void func_80073A08(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int sur
     if (secondary_view <= 0) {
         D_800A2A50 = 0;
     }
+}
+
+// FUNCTION: FREE.BIN:0x80073B68
+void func_80073B68(FreeTransitionPlayer *first, FreeTransitionPlayer *second, int mode)
+{
+    unsigned int held = 0;
+    unsigned int other = 0;
+    unsigned int previous, previous_other;
+    int animation;
+    int frame;
+    int x, z;
+    long speed;
+
+    func_8007B250(first->effects);
+    if (second != 0) func_8007B250(second->effects);
+    if (mode == 4) {
+        animation = 0x60;
+        frame = 0;
+        do {
+            previous = held;
+            previous_other = other;
+            func_8005B98C();
+            held = func_8007621C();
+            other = func_800762D0(held);
+            first->buttons = held;
+            if (((held ^ previous) & held & D_8009DE3A) != 0 ||
+                ((other ^ previous_other) & other & D_8009DE3A) != 0) break;
+            if (((held ^ previous) & held & ((unsigned int)D_8009DE32 << 16)) != 0)
+                D_800A3BF4 = ~D_800A3BF4;
+            func_8007403C(first, animation, 1, 0);
+            if (second != 0) func_8007403C(second, animation, 1, 0);
+            func_8005D4BC(mode, mode, 0);
+            frame++;
+        } while (frame < 60);
+        func_80016860(16, 128);
+        func_8006A9FC(1);
+        first->reset_7c8 = 0;
+        frame = 0;
+        do {
+            previous = held;
+            func_8005B98C();
+            held = func_8007621C();
+            func_800762D0(held);
+            first->buttons = held;
+            if (((held ^ previous) & held & ((unsigned int)D_8009DE32 << 16)) != 0)
+                D_800A3BF4 = ~D_800A3BF4;
+            animation = 99;
+            if (first->alternate == 0) animation = 97;
+            if (*(int *)(D_800A3C14 + 12) != 3) animation = 97;
+            func_8007403C(first, animation, 1, 0);
+            if (second != 0) {
+                animation = 99;
+                if (second->alternate == 0) animation = 97;
+                if (*(int *)(D_800A3C14 + 12) != 3) animation = 97;
+                func_8007403C(second, animation, 1, 0);
+            }
+            func_8005D4BC(mode, mode, 0);
+            frame++;
+        } while (frame < 30);
+        frame = 0;
+        do {
+            frame++;
+            func_8005B98C();
+            func_8005D4BC(mode, mode, 0);
+        } while (frame < 8);
+        func_80016860(25, 128);
+        func_8006A9FC(2);
+    }
+    func_8008107C(D_800A39D0);
+    func_80094724(&first->rotation);
+    func_8006259C((FreePlayerDirectionalImpulseView *)first, 0);
+    if (second != 0) func_8006259C((FreePlayerDirectionalImpulseView *)second, 0);
+    frame = 0;
+    do {
+        previous = held;
+        func_8005B98C();
+        held = func_8007621C();
+        func_800762D0(held);
+        first->buttons = held;
+        if (((held ^ previous) & held & ((unsigned int)D_8009DE32 << 16)) != 0)
+            D_800A3BF4 = ~D_800A3BF4;
+        if (frame < 20) {
+            animation = 100;
+            if (first->alternate == 0) animation = 98;
+            if (*(int *)(D_800A3C14 + 12) != 3) animation = 98;
+            func_8007403C(first, animation, 1, -1);
+            if (second != 0) {
+                animation = 100;
+                if (second->alternate == 0) animation = 98;
+                if (*(int *)(D_800A3C14 + 12) != 3) animation = 98;
+                func_8007403C(second, animation, 1, -1);
+            }
+        } else {
+            func_8007403C(first, first->direction + 36, 1, -1);
+            if (second != 0) func_8007403C(second, second->direction + 36, 1, -1);
+        }
+        x = (int)((first->velocity.vx >> 4) / 30) >> 6;
+        z = x * x;
+        x = (first->velocity.vz >> 4) / 30 >> 6;
+        frame++;
+        x = x * x;
+        speed = SquareRoot12(z + x);
+        func_8005EA50((FreePlayerHeadingView *)first, speed >> 12);
+        func_8005D4BC(mode, mode, 0);
+    } while (frame < 30);
+    func_800761FC();
 }
