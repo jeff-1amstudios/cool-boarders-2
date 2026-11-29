@@ -80,3 +80,6 @@ ending_selection_view = 0x800570C8;
 card_extra_mode = 0x800570F2; // size:0x2
 
 GetGraphType = 0x800296D0; // type:func
+
+func_8005FA7C = 0x8005FA7C; // type:func
+strlen = 0x800449B8; // type:func

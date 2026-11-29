@@ -1285,3 +1285,48 @@ PACKET *func_8005F894(GsOT *ot, PACKET *cursor, short intensity, short blend)
     ot->org[2].p = (unsigned long)page;
     return cursor;
 }
+
+// FUNCTION: ENDING.BIN:0x8005FA7C
+PACKET *func_8005FA7C(unsigned long *ordering_table, PACKET *cursor,
+                       unsigned char *text, short x, short y)
+{
+    short length;
+    short i;
+    short glyph;
+    int row;
+    SPRT *sprite;
+    DR_TPAGE *page;
+
+    length = strlen(text);
+    for (i = 0; i < length; i++) {
+        glyph = text[i] - 32;
+        if (glyph != 0) {
+            sprite = (SPRT *)cursor;
+            cursor += sizeof(SPRT);
+            ((unsigned char *)sprite)[3] = 4;
+            sprite->code = 0x64;
+            sprite->r0 = 0x80;
+            sprite->g0 = 0x80;
+            sprite->b0 = 0x80;
+            sprite->clut = GetClut(0x300, 0x1CE);
+            row = glyph / 16;
+            sprite->u0 = (glyph - row * 16) * 8 + 128;
+            sprite->v0 = row * 12;
+            sprite->x0 = i * 8 + (short)(x - 160);
+            sprite->y0 = y - 120;
+            sprite->w = 8;
+            sprite->h = 12;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+            ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        }
+    }
+    page = (DR_TPAGE *)cursor;
+    cursor += sizeof(DR_TPAGE);
+    ((unsigned char *)page)[3] = 1;
+    page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2)
+        ? (0xE1001000 | (GetTPage(0, 0, 0x1C0, 0x100) & 0x27FF))
+        : (0xE1000400 | (GetTPage(0, 0, 0x1C0, 0x100) & 0x09FF));
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_table)->address;
+    ((PrimitiveTag *)ordering_table)->address = (unsigned long)page;
+    return cursor;
+}
