@@ -808,4 +808,8 @@ typedef struct FreeScoreLabels {
 
 void func_8006C02C(GsOT *ot, FreeTelemetry *entry);
 
+typedef struct FreeTrickPrefix {
+    char text[10];
+} FreeTrickPrefix;
+
 #endif

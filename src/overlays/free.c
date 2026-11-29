@@ -145,7 +145,7 @@ extern int *D_800A39B8;
 extern int *D_800A3998;
 extern int D_8009DE5C;
 
-extern void func_8006C5DC(FreeScoreEntry *entry, char *text, int mode);
+extern int func_8006C5DC(FreeScoreEntry *entry, char *text, int mode);
 extern int func_80089B44(int event, int first, int second, int time,
                           int total, int score, int *splits, unsigned int best,
                           char *text_a, char *text_b);
@@ -304,6 +304,13 @@ extern FreeScoreLabels D_80096B38;
 extern char D_80096B70[7];
 extern int D_800A3BE0;
 extern void func_80093F0C(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
+
+extern char D_80096C30[10];
+extern char D_80096C3C[10];
+extern char D_80096C48[4];
+extern char D_80096C4C[5];
+extern char *D_8009856C[];
+extern char *D_800985A0[];
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -3397,4 +3404,56 @@ void func_8006C02C(GsOT *ot, FreeTelemetry *entry)
         func_80093F0C(ot->org + 3, D_800A3BE0, lines[i], x, y, 0);
         y += 8;
     }
+}
+
+// FUNCTION: FREE.BIN:0x8006C5DC
+int func_8006C5DC(FreeScoreEntry *entry, char *text, int mode)
+{
+    int value;
+    char number[16];
+
+    text[0] = 0;
+    if (mode == 0) {
+        if (((FreeTelemetry *)entry)->direction != 0 &&
+            (*(int *)&((FreeTelemetry *)entry)->longitudinal_value != 0 || ((FreeTelemetry *)entry)->contact_index[0] >= 0)) {
+            *(FreeTrickPrefix *)text = *(FreeTrickPrefix *)D_80096C30;
+        }
+        if (((FreeTelemetry *)entry)->turn != 0) {
+            strcat(text, D_80096C3C);
+        }
+        if (((FreeTelemetry *)entry)->lateral_value != 0) {
+            value = ((FreeTelemetry *)entry)->lateral_value < 0;
+            if (((FreeTelemetry *)entry)->longitudinal_value != 0) {
+                value += 2;
+                if (((FreeTelemetry *)entry)->mode != 0) {
+                    value += 2;
+                }
+            }
+            strcat(text, D_800985A0[value]);
+        }
+        value = ((FreeTelemetry *)entry)->longitudinal_value;
+        if (value != 0) {
+            if (value < 0) {
+                value = -value;
+            }
+            sprintf(number, D_80096C48, value * 180);
+            strcat(text, number);
+        }
+    } else {
+        value = ((FreeTelemetry *)entry)->contact_index[0];
+        if (value >= 0) {
+            strcpy(text, D_8009856C[value]);
+        }
+        value = ((FreeTelemetry *)entry)->contact_index[1];
+        if (value >= 0) {
+            strcat(text, D_80096C4C);
+            strcat(text, D_8009856C[value]);
+        }
+    }
+    value = strlen(text);
+    while (value != 0 && text[value - 1] == ' ') {
+        text[value - 1] = 0;
+        value--;
+    }
+    return value;
 }
