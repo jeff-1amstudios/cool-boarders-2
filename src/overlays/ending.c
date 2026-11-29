@@ -52,6 +52,11 @@ extern int D_800640A0;
 extern short D_80075190;
 extern void func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
+extern GsF_LIGHT D_800640E0[3];
+extern void func_8005F7E0(GsF_LIGHT *lights, short ambient_divisor);
+extern void func_8005D4C4(GsOT *ot, short index, EndingModelPart *parts);
+extern void func_80060360(GsOT *ot, unsigned long *scratch, int projection);
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -368,4 +373,25 @@ void *func_8005C7BC(void *data)
         coordinates[i].flg = 0;
     }
     return parts;
+}
+
+// FUNCTION: ENDING.BIN:0x8005D390
+void func_8005D390(GsOT *ot, EndingModelPart *parts)
+{
+    int buffer;
+    short i;
+
+    buffer = GsGetActiveBuff();
+    i = 0;
+    do {
+        D_800640E0[i].r = 0x30;
+        D_800640E0[i].g = 0x30;
+        D_800640E0[i].b = 0x30;
+        i++;
+    } while (i < 3);
+    func_8005F7E0(D_800640E0, 4);
+    for (i = 0; i < D_80075190; i++) {
+        func_8005D4C4(&ot[(short)buffer], i, parts);
+    }
+    func_80060360(&ot[(short)buffer], (unsigned long *)0x1F800000, 0xC0);
 }
