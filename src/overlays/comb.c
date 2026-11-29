@@ -8468,6 +8468,18 @@ void func_80095E90(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap)
     func_80096D78(tag, mode);
 }
 
+// FUNCTION: COMB.BIN:0x8009621C
+void func_8009621C(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    CombHudFont *base = D_800A5B38;
+    CombHudFont *entry;
+
+    entry = &base[font];
+    entry->red = red;
+    entry->green = green;
+    entry->blue = blue;
+}
+
 // FUNCTION: COMB.BIN:0x80095F24
 void func_80095F24(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap)
 {

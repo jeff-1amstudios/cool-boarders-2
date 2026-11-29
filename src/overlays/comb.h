@@ -1399,4 +1399,6 @@ void func_80095448(GsRVIEW2 *view, int distance);
 
 long func_80095530(short x, short z);
 
+void func_8009621C(int font, unsigned char red, unsigned char green, unsigned char blue);
+
 #endif
