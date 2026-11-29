@@ -54,8 +54,10 @@ extern void func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 extern GsF_LIGHT D_800640E0[3];
 extern void func_8005F7E0(GsF_LIGHT *lights, short ambient_divisor);
-extern void func_8005D4C4(GsOT *ot, short index, EndingModelPart *parts);
+extern PACKET *func_8005D4C4(GsOT *ot, short index, EndingModelPart *parts);
 extern void func_80060360(GsOT *ot, unsigned long *scratch, int projection);
+
+extern PACKET *D_80058ACC;
 
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -394,4 +396,40 @@ void func_8005D390(GsOT *ot, EndingModelPart *parts)
         func_8005D4C4(&ot[(short)buffer], i, parts);
     }
     func_80060360(&ot[(short)buffer], (unsigned long *)0x1F800000, 0xC0);
+}
+
+// FUNCTION: ENDING.BIN:0x8005D4C4
+PACKET *func_8005D4C4(GsOT *ot, short index, EndingModelPart *parts)
+{
+    MATRIX world;
+    MATRIX screen;
+    EndingModelPart *part;
+
+    part = (EndingModelPart *)(index * sizeof(EndingModelPart) + (unsigned long)parts);
+    GsGetLws(part->primary.object->coord2, &world, &screen);
+    GsSetLsMatrix(&screen);
+    GsSetLightMatrix(&world);
+    ot->org += 0x60;
+    GsSortObject4(part->primary.object, ot, 2, (unsigned long *)0x1F800000);
+    if (part->secondary.object != 0) {
+        GsSortObject4(part->secondary.object, ot, 2, (unsigned long *)0x1F800000);
+    }
+    ot->org -= 0x40;
+    if (part->detail.object != 0) {
+        GsSortObject4(part->detail.object, ot, 2, (unsigned long *)0x1F800000);
+    }
+    ot->org -= 0x1C;
+    if (part->extra.object != 0) {
+        GsSortObject4(part->extra.object, ot, 2, (unsigned long *)0x1F800000);
+    }
+    ot->org += 0x5C;
+    if (part->alternate.object != 0) {
+        GsSortObject4(part->alternate.object, ot, 2, (unsigned long *)0x1F800000);
+    }
+    ot->org -= 0x40;
+    if (part->alternate_extra.object != 0) {
+        GsSortObject4(part->alternate_extra.object, ot, 2, (unsigned long *)0x1F800000);
+    }
+    ot->org -= 0x20;
+    return D_80058ACC;
 }
