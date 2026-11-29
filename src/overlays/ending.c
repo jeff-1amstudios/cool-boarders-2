@@ -1821,3 +1821,39 @@ int func_800620A4(EndingMovieState *state)
     }
     return -1;
 }
+
+// FUNCTION: ENDING.BIN:0x80062134
+unsigned long *func_80062134(EndingMovieState *state)
+{
+    unsigned long *bitstream;
+    EndingMovieFrameHeader *header;
+    unsigned long status;
+    int retries = 2000;
+
+    do {
+        status = StGetNext(&bitstream, (unsigned long **)&header);
+        retries--;
+        if (status == 0) {
+            goto ready;
+        }
+    } while (retries != 0);
+    return 0;
+
+ready:
+    D_80064148 = D_8006414C - header->frame;
+    if (D_80075188 != header->width || D_8007518C != header->height) {
+        RECT clear;
+
+        clear.w = 480;
+        clear.x = 0;
+        clear.y = 0;
+        clear.h = 512;
+        ClearImage(&clear, 0, 0, 0);
+        D_80075188 = header->width;
+        D_8007518C = header->height;
+    }
+    state->display[0].w = state->display[1].w = (unsigned int)header->width * 3 >> 1;
+    state->display[0].h = state->display[1].h = header->height;
+    state->slice.h = header->height;
+    return bitstream;
+}

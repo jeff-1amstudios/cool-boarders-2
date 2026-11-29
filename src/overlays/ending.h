@@ -105,4 +105,12 @@ typedef struct EndingMovieState {
     int complete;
 } EndingMovieState;
 
+typedef struct EndingMovieFrameHeader {
+    unsigned long unknown_00[2];
+    unsigned long frame;
+    unsigned long unknown_0c;
+    unsigned short width;
+    unsigned short height;
+} EndingMovieFrameHeader;
+
 #endif
