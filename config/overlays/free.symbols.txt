@@ -1,3 +1,6 @@
 // FREE.BIN; reference SHA-256 is pinned in config/overlays.json.
 D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
+func_8005AF4C = 0x8005AF4C; // type:func
+func_8001F378 = 0x8001F378; // type:func
+D_800570E0 = 0x800570E0; // type:u32 size:0x4
