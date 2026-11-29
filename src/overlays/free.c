@@ -5212,3 +5212,12 @@ void func_80076DF4(GsOT *ot, int x, int y)
     func_80094D70(tag, sprites + 13);
     func_80094DF4(tag, D_800A2BC4 + 13);
 }
+
+// FUNCTION: FREE.BIN:0x80076E4C
+void func_80076E4C(GsOT *ot)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    func_80094D70(tag, D_800A2BC0 + 16);
+    func_80094DF4(tag, D_800A2BC4 + 16);
+}
