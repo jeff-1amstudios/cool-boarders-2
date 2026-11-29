@@ -150,3 +150,5 @@ func_8006002C = 0x8006002C;
 
 D_800A3C18 = 0x800A3C18; // size:0x4
 D_800A3C20 = 0x800A3C20; // size:0x4
+
+func_800604DC = 0x800604DC; // type:func
