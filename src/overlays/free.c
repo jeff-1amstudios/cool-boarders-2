@@ -25,6 +25,11 @@ extern unsigned char D_800981C2[];
 extern short D_8009823C[];
 extern short D_8009823E[];
 
+extern void func_8002F750(PACKET *work_base);
+extern PACKET *D_800A28D0[2];
+extern GsOT D_800A2894[2];
+extern GsOT *D_800A3BC4;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -122,4 +127,27 @@ void func_8005B8C4(void)
     } while (offset < 1);
     func_8001F378(D_800A28DC);
     func_8007A218();
+}
+
+// FUNCTION: FREE.BIN:0x8005B98C
+void func_8005B98C(void)
+{
+    int active;
+    int offset;
+    GsOT *ot;
+    GsOT **current;
+    int i;
+
+    offset = GsGetActiveBuff();
+    active = offset;
+    offset *= 4;
+    current = &D_800A3BC4;
+    i = 0;
+    func_8002F750(*(PACKET **)((unsigned char *)D_800A28D0 + offset));
+    offset = (offset + active) * 4;
+    ot = (GsOT *)((unsigned char *)D_800A2894 + offset);
+    for (i = 0; i < 1; i++) {
+        current[i] = &ot[i * 2];
+        ClearOTagR((u_long *)ot[i * 2].org, 0x800);
+    }
 }
