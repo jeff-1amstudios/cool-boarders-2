@@ -982,4 +982,34 @@ typedef struct FreePlaybackResetView {
 
 void func_80075568(FreeObject *player, short *settings, FreePlaybackRecord *saved);
 
+/* Typed reset view of FreeScoreEntry, shared with the BP overlay. */
+typedef struct BpScore {
+    unsigned char height_bonus;
+    unsigned char reverse;
+    unsigned char reverse_bonus;
+    unsigned char duration_bonus;
+    unsigned char move_bonus[2];
+    unsigned char heading_bonus;
+    unsigned char unknown_07;
+    unsigned char unknown_08[2];
+    short rotation_bonus[2];
+    short combined_bonus;
+    unsigned short distance_bonus;
+    unsigned char unknown_12[2];
+    int total;
+    int height;
+    short move_index[2];
+    short rotations[2];
+    short combined_flag;
+    short unknown_26;
+    int origin_x;
+    int origin_z;
+} BpScore;
+
+typedef struct BpRunScore {
+    BpScore score;
+    short value_30;
+    short unknown_32;
+} BpRunScore;
+
 #endif
