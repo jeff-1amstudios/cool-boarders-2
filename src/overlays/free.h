@@ -349,4 +349,24 @@ typedef struct FreeCameraState {
 
 void func_80061400(FreePitchMotionPlayer *player, int *position);
 
+typedef struct FreePoseInput {
+    unsigned char unknown_00[0x64];
+    short amount;
+} FreePoseInput;
+
+typedef struct FreePosePlayer {
+    FreePitchMotionPlayer player;
+    unsigned char unknown_cb8[0x3C68];
+    FreePoseInput *pose;
+} FreePosePlayer;
+
+typedef struct FreePoseState {
+    FreeMotionTransform transform;
+    short height;
+    unsigned char unknown_086[0x11E];
+    int saved_height;
+} FreePoseState;
+
+void func_80061524(FreePosePlayer *player);
+
 #endif
