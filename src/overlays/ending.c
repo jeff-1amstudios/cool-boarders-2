@@ -1225,3 +1225,18 @@ PACKET *func_8005F234(GsOT *ot, PACKET *cursor, short x, short y)
     ot->org[3].p = (unsigned long)poly;
     return cursor;
 }
+
+// FUNCTION: ENDING.BIN:0x8005F7E0
+void func_8005F7E0(GsF_LIGHT *lights, short ambient_divisor)
+{
+    short i;
+    int ambient;
+
+    i = 0;
+    do {
+        GsSetFlatLight(i, &lights[i]);
+        i++;
+    } while (i < 3);
+    ambient = 0x1000 / ambient_divisor;
+    GsSetAmbient(ambient, ambient, ambient);
+}
