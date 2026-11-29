@@ -110,6 +110,7 @@ segments:
   - [0x9050, asm, body_9050]
   - [0x937c, c, func_80063EE4]
   - [0x94e0, c, func_80064048]
-  - [0x991c, asm, body_991c]
+  - [0x991c, c, func_80064484]
+  - [0x9a58, asm, body_9a58]
   - [0x3b59c, data, data]
 - [0x49258]
