@@ -120,6 +120,12 @@ extern void func_8006BF8C(GsOT *ot, void *entry, void *state, int value,
                           int changing, int extra);
 extern short D_800A28E0;
 
+extern void func_8006C7DC(GsOT *ot, void *state, int changing);
+extern void func_8006C8C0(GsOT *ot, void *state, int changing);
+extern void func_8006B7FC(GsOT *ot, unsigned int value, int mode, int extra);
+extern void func_8006B850(GsOT *ot, int changing);
+extern int D_8009DE58;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -816,5 +822,24 @@ void func_8005EB6C(GsOT *ot, FreeObject *object, int from, int to)
             *(void **)(data + 0x850), *(short *)(data + 0x88a), 0, 0, 0, flags);
         func_8006BF8C(ot, (void *)(*(int *)(data + 0x850) + index * 0x34),
             hud + 0x10, *(int *)(hud + 0x14), changing, 0);
+    }
+}
+
+// FUNCTION: FREE.BIN:0x8005EE68
+void func_8005EE68(GsOT *ot, FreeObject *object, int from, int to)
+{
+    unsigned char *data = (unsigned char *)object;
+    int changing = -(from != to);
+    int mode;
+
+    func_8006C7DC(ot, data + 0x7c8, changing);
+    func_8006C870(ot, 1, data + 0x7e0, changing, 0);
+    func_8006C8C0(ot, data + 0x7ec, changing);
+    if (to != 3) {
+        if (*(int *)(data + 0x808) >= 0) {
+            func_8006B7FC(ot, *(int *)(data + 0x808), 0, 0);
+        }
+    } else if (D_8009DE58 < 8 && (mode = D_8009DE58, mode > 5)) {
+        func_8006B850(ot, changing);
     }
 }
