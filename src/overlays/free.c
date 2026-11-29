@@ -3,6 +3,26 @@
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
 
+extern void *func_8001F1A0(int size);
+extern void *func_8007A78C(int count, CVECTOR *color);
+extern void func_8007B250(void *effects);
+extern void func_80064D78(void *a, void *b, int player, int special);
+extern void func_80079408(int r, int g, int b, int x, int y);
+extern short *D_800A3C14;
+extern CVECTOR D_8009618C;
+extern FreeObject *D_800A39C8[];
+extern void *D_8009DE68[];
+extern unsigned char D_8009DEF4[];
+extern void *D_800A28BC;
+extern void *D_800A28C0;
+extern void *D_800A28DC;
+extern short D_800A28EC;
+extern unsigned char D_800981C0[];
+extern unsigned char D_800981C1[];
+extern unsigned char D_800981C2[];
+extern short D_8009823C[];
+extern short D_8009823E[];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -21,4 +41,62 @@ void func_8005AF4C(FileLoadState *state)
             entry++;
         } while (index < 16);
     }
+}
+
+// FUNCTION: FREE.BIN:0x8005B644
+int func_8005B644(void)
+{
+    int i;
+    int special;
+    int player;
+    int offset;
+    int index8, index4;
+    int size;
+    int y;
+    int selected;
+    int first = D_800A3C14[0];
+    int mode = D_800A3C14[10];
+    CVECTOR color = D_8009618C;
+    CVECTOR *color_ptr;
+
+    for (i = 0; i < 2; i++) {
+        D_800A39C8[i] = func_8001F1A0(0x4924);
+        D_8009DE68[i] = func_8001F1A0(0x1b8);
+        if (D_800A39C8[i] == 0) goto fail;
+        if (D_8009DE68[i] == 0) return 0;
+        color_ptr = 0;
+        if (D_800A3C14[10] == 6) color_ptr = &color;
+        D_800A39C8[i]->effects = func_8007A78C(8, color_ptr);
+        func_8007B250(D_800A39C8[i]->effects);
+        D_800A39C8[i]->buffer_1f4 = D_8009DEF4 + i * 0x1288;
+        D_800A39C8[i]->buffer_1f8 = D_8009DEF4 + 0x300 + i * 0x1288;
+        D_800A39C8[i]->buffer_1fc = D_8009DEF4 + 0xd00 + i * 0x1288;
+        player = i != 0;
+        if (i == 0) special = -(first == 6);
+        else { special = D_800A3C14[5]; special = -(special == 6); }
+        func_80064D78((unsigned char *)D_800A39C8[i] + 0x1e4,
+                      (unsigned char *)D_800A39C8[i] + 0xc60, player, special);
+    }
+    i = 0;
+    size = 0x20c0;
+    offset = 0;
+    for (i = 0; i < 1; i++) {
+        *(void **)((unsigned char *)&D_800A28BC + offset) = func_8001F1A0(size);
+        if (*(void **)((unsigned char *)&D_800A28BC + offset) == 0) return 0;
+        *(void **)((unsigned char *)&D_800A28C0 + offset) = func_8001F1A0(size);
+        if (*(void **)((unsigned char *)&D_800A28C0 + offset) == 0) goto fail;
+        offset += 8;
+    }
+    D_800A28DC = func_8001F1A0(0x50);
+    if (D_800A28DC == 0) goto fail;
+    index4 = (short)mode;
+    index8 = index4 * 8;
+    index4 *= 4;
+    D_800A28EC = mode;
+    y = *(short *)((unsigned char *)D_8009823E + index4);
+    func_80079408(D_800981C0[index8], D_800981C1[index8],
+                  D_800981C2[index8], *(short *)((unsigned char *)D_8009823C + index4), y);
+    return -1;
+fail:
+    return 0;
 }
