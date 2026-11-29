@@ -173,6 +173,9 @@ extern void func_80070414(FreeSurfaceMotionState *surface, VECTOR *position);
 
 extern int func_80070A7C(FreeSurfaceMotionState *surface, int heading);
 
+extern int D_80096290;
+extern int D_80096294;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1904,4 +1907,16 @@ unsigned int func_800623D0(FreePlayerSlopeView *player)
     second = (second << 20) >> 20;
     first = (first << 20) >> 20;
     return (first << 16) | (second & 0xFFFF);
+}
+
+// FUNCTION: FREE.BIN:0x80062538
+void func_80062538(FreePlayerImpulseView *player, int alternate)
+{
+    int impulse;
+
+    if (alternate != 0)
+        impulse = -D_80096294;
+    else
+        impulse = -D_80096290;
+    player->acceleration_y += (impulse * (player->parameters->scale >> 6)) / 64;
 }

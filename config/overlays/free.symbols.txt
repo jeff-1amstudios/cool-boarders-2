@@ -181,3 +181,7 @@ ratan2 = 0x80025560; // type:func
 
 func_800623D0 = 0x800623D0; // type:func
 func_80070A7C = 0x80070A7C; // type:func
+
+D_80096290 = 0x80096290; // type:s32 size:0x4
+D_80096294 = 0x80096294; // type:s32 size:0x4
+func_80062538 = 0x80062538; // type:func

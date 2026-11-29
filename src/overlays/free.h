@@ -415,4 +415,17 @@ typedef struct FreePlayerSlopeView {
     int history_index;
 } FreePlayerSlopeView;
 
+typedef struct FreeImpulseParameters {
+    int scale;
+} FreeImpulseParameters;
+
+typedef struct FreePlayerImpulseView {
+    unsigned char unknown_0000[0xC38];
+    FreeImpulseParameters *parameters;
+    unsigned char unknown_0c3c[0x3CA0];
+    int acceleration_y;
+} FreePlayerImpulseView;
+
+void func_80062538(FreePlayerImpulseView *player, int alternate);
+
 #endif
