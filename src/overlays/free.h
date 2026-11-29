@@ -838,4 +838,16 @@ typedef struct FreeCollisionEntries {
 
 int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
 
+/* Surface-query prefix of the larger player allocation. */
+typedef struct FreeSurfacePlayer {
+    FreeStartLocation location;
+    unsigned char unknown_1c[0x20];
+    short surface;
+    unsigned char unknown_3e[0x46];
+    VECTOR position;
+    short start;
+} FreeSurfacePlayer;
+
+int func_80070234(FreeSurfacePlayer *player);
+
 #endif
