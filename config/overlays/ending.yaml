@@ -68,6 +68,7 @@ segments:
   - [0x645C, c, func_80060FC4]
   - [0x654C, c, func_800610B4]
   - [0x65EC, c, func_80061154]
-  - [0x6634, asm, body_after_80061154]
+  - [0x6634, c, func_8006119C]
+  - [0x669C, asm, body_after_8006119C]
   - [0x8348, data, data]
 - [0x1a68c]

@@ -1585,3 +1585,25 @@ unsigned long *func_80061154(unsigned long *model, int *ids, int id)
     }
     return model;
 }
+
+// FUNCTION: ENDING.BIN:0x8006119C
+void func_8006119C(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
+                   GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int count)
+{
+    int i;
+
+    table->count = 0;
+    table->entries = entries;
+    table->capacity = count;
+    for (i = 0; i < count; ) {
+        entries->flags = 0x80000000;
+        entries->coordinate = coordinates;
+        coordinates->param = parameters;
+        entries->unknown_08 = 0;
+        entries->id = -1;
+        entries++;
+        coordinates++;
+        i++;
+        parameters++;
+    }
+}
