@@ -83,3 +83,7 @@ GetGraphType = 0x800296D0; // type:func
 
 func_8005FA7C = 0x8005FA7C; // type:func
 strlen = 0x800449B8; // type:func
+
+func_8005FCF0 = 0x8005FCF0; // type:func
+D_80062FE4 = 0x80062FE4; // size:0x12
+D_80062FF8 = 0x80062FF8; // size:0x6

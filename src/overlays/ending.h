@@ -63,4 +63,12 @@ typedef struct EndingSelectionView {
     EndingSaveView save;
 } EndingSelectionView;
 
+typedef struct EndingLabelGlyphs {
+    short glyphs[3][3];
+} EndingLabelGlyphs;
+
+typedef struct EndingLabelCounts {
+    short counts[3];
+} EndingLabelCounts;
+
 #endif

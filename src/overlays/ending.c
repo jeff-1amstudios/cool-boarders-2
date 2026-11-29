@@ -73,6 +73,9 @@ extern PACKET *func_8005EA38(GsOT *ot, PACKET *cursor, short x, short y, short t
 extern PACKET *func_8005F0F4(GsOT *ot, PACKET *cursor, short x, short y);
 extern PACKET *func_8005F234(GsOT *ot, PACKET *cursor, short x, short y);
 
+extern EndingLabelGlyphs D_80062FE4;
+extern EndingLabelCounts D_80062FF8;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1319,6 +1322,109 @@ PACKET *func_8005FA7C(unsigned long *ordering_table, PACKET *cursor,
             ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
             ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
         }
+    }
+    page = (DR_TPAGE *)cursor;
+    cursor += sizeof(DR_TPAGE);
+    ((unsigned char *)page)[3] = 1;
+    page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2)
+        ? (0xE1001000 | (GetTPage(0, 0, 0x1C0, 0x100) & 0x27FF))
+        : (0xE1000400 | (GetTPage(0, 0, 0x1C0, 0x100) & 0x09FF));
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_table)->address;
+    ((PrimitiveTag *)ordering_table)->address = (unsigned long)page;
+    return cursor;
+}
+
+// FUNCTION: ENDING.BIN:0x8005FCF0
+PACKET *func_8005FCF0(unsigned long *ordering_table, PACKET *cursor,
+                      short label, short x, short y)
+{
+    short clut_x[12];
+    short clut_y[12];
+    short u[12];
+    short v[12];
+    short width[12];
+    short height[12];
+    EndingLabelGlyphs labels = D_80062FE4;
+    EndingLabelCounts counts = D_80062FF8;
+    short offset;
+    short i;
+    SPRT *sprite;
+    DR_TPAGE *page;
+
+    offset = 0;
+    clut_x[0] = 0x350;
+    clut_y[0] = 0x1CE;
+    u[0] = 0x80;
+    v[0] = 0x60;
+    width[0] = 0x10;
+    height[0] = 0x10;
+    clut_x[1] = 0x310;
+    clut_y[1] = 0x1CE;
+    u[1] = 0x80;
+    v[1] = 0x50;
+    width[1] = 0x20;
+    height[1] = 0x10;
+    clut_x[2] = 0x320;
+    clut_y[2] = 0x1CE;
+    u[2] = 0xA0;
+    v[2] = 0x50;
+    width[2] = 0x20;
+    height[2] = 0x10;
+    clut_x[3] = 0x330;
+    clut_y[3] = 0x1CE;
+    u[3] = 0xC0;
+    v[3] = 0x50;
+    width[3] = 0x20;
+    height[3] = 0x10;
+    clut_x[4] = 0x340;
+    clut_y[4] = 0x1CE;
+    u[4] = 0xE0;
+    v[4] = 0x50;
+    width[4] = 0x20;
+    height[4] = 0x10;
+    clut_x[5] = 0x360;
+    clut_y[5] = 0x1CE;
+    u[5] = 0x90;
+    v[5] = 0x60;
+    width[5] = 0x10;
+    height[5] = 0x10;
+    clut_x[6] = 0x370;
+    clut_y[6] = 0x1CE;
+    u[6] = 0xA0;
+    v[6] = 0x60;
+    width[6] = 0x10;
+    height[6] = 0x10;
+    clut_x[7] = 0x380;
+    clut_y[7] = 0x1CE;
+    u[7] = 0xB0;
+    v[7] = 0x60;
+    width[7] = 0x10;
+    height[7] = 0x10;
+    clut_x[8] = 0x390;
+    clut_y[8] = 0x1CE;
+    u[8] = 0xC0;
+    v[8] = 0x60;
+    width[8] = 0x10;
+    height[8] = 0x10;
+    for (i = 0; i < counts.counts[label]; i++) {
+        sprite = (SPRT *)cursor;
+        cursor += sizeof(SPRT);
+        ((unsigned char *)sprite)[3] = 4;
+        sprite->code = 0x64;
+        sprite->r0 = 0x80;
+        sprite->g0 = 0x80;
+        sprite->b0 = 0x80;
+        sprite->clut = GetClut(clut_x[labels.glyphs[label][i]],
+                               clut_y[labels.glyphs[label][i]]);
+        sprite->u0 = u[labels.glyphs[label][i]];
+        sprite->v0 = v[labels.glyphs[label][i]];
+        sprite->x0 = offset + (x - 160);
+        sprite->y0 = y - 120;
+        sprite->w = width[labels.glyphs[label][i]];
+        sprite->h = height[labels.glyphs[label][i]];
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        offset += width[labels.glyphs[label][i]] + 8;
     }
     page = (DR_TPAGE *)cursor;
     cursor += sizeof(DR_TPAGE);
