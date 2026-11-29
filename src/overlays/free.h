@@ -955,4 +955,31 @@ typedef struct BpCourseStartSelection {
 
 void func_800754C0(int course);
 
+typedef struct FreePlaybackRecord {
+    int valid;
+    int word_04;
+    signed char mode;
+    unsigned char course;
+    short character;
+    short option;
+    short finished;
+    short value_10;
+    short penalty;
+    FreeScoreEntry entries[6];
+    int cumulative[4];
+    unsigned short inputs[7500];
+} FreePlaybackRecord;
+
+typedef struct FreePlaybackResetView {
+    unsigned char unknown_0000[0x850];
+    FreeScoreEntry *entries;
+    FreeScoreEntry current_entry;
+    unsigned char unknown_0888[0x434];
+    int history_count;
+    int frame_count;
+    FreePlaybackRecord record;
+} FreePlaybackResetView;
+
+void func_80075568(FreeObject *player, short *settings, FreePlaybackRecord *saved);
+
 #endif

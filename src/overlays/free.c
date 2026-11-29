@@ -375,6 +375,8 @@ extern short D_800987F4[10][348];
 extern int D_8009A324[16][3];
 extern BpCourseStartSelection D_800A2B68;
 
+extern void func_80075720(FreeScoreEntry *entry);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4814,4 +4816,60 @@ void func_8007550C(void)
         course++;
         offset += 0x2B8;
     } while (course < 10);
+}
+
+// FUNCTION: FREE.BIN:0x80075568
+void func_80075568(FreeObject *player, short *settings, FreePlaybackRecord *saved)
+{
+    FreePlaybackRecord *record = &((FreePlaybackResetView *)player)->record;
+    int course = D_800A3C14[10];
+    short workspace[2];
+    int i;
+    int offset;
+    int j;
+    int *bonuses;
+    int *cursor;
+    FreePlaybackRecord *row;
+
+    ((FreePlaybackResetView *)player)->frame_count = 0;
+    ((FreePlaybackResetView *)player)->history_count = 0;
+    bzero((unsigned char *)record, sizeof(*record));
+    *(int *)((unsigned char *)player + 0xCC4) = 0;
+    ((FreePlaybackResetView *)player)->record.mode = (int)D_800983E0;
+    ((FreePlaybackResetView *)player)->record.course = course;
+    ((FreePlaybackResetView *)player)->record.character = settings[0];
+    ((FreePlaybackResetView *)player)->record.option = settings[1];
+    ((FreePlaybackResetView *)player)->record.finished = 0;
+    ((FreePlaybackResetView *)player)->record.value_10 = 0;
+    ((FreePlaybackResetView *)player)->record.penalty = 0;
+    ((FreePlaybackResetView *)player)->record.word_04 = 0;
+    i = 0;
+    offset = 0x14;
+    do {
+        func_80075720((FreeScoreEntry *)((unsigned char *)record + offset));
+        i++;
+        offset += 0x34;
+    } while (i < 6);
+    func_80075720(&((FreePlaybackResetView *)player)->current_entry);
+    bonuses = D_800A3998;
+    ((FreePlaybackResetView *)player)->entries = &record->entries[0];
+    i = 0;
+    do {
+        record->cumulative[i] = 0;
+        j = 0;
+        if (i > 0) {
+            row = (FreePlaybackRecord *)((unsigned char *)record + i * 4);
+            cursor = bonuses;
+            do {
+                row->cumulative[0] += *cursor++;
+                j++;
+            } while (j < i);
+        }
+        i++;
+    } while (i < 4);
+    if (saved != 0 && saved->valid != 0 &&
+        saved->course == D_800A3C14[10] &&
+        saved->mode == (int)D_800983E0) {
+        *record = *saved;
+    }
 }
