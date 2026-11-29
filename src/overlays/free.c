@@ -352,6 +352,9 @@ extern int D_800A3BD8;
 extern int D_800A3BE8;
 extern void func_80072918(void);
 
+extern int D_800A2A5C;
+extern int D_800A2A60[64];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4291,4 +4294,22 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
     }
 done:
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x80072918
+void func_80072918(void)
+{
+    int *entry;
+    int i;
+    int empty;
+
+    D_800A2A5C = 0;
+    empty = -1;
+    i = 63;
+    entry = &D_800A2A60[63];
+    do {
+        *entry = empty;
+        i--;
+        entry--;
+    } while (i >= 0);
 }
