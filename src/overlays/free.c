@@ -233,6 +233,12 @@ extern const BpModeSoundBanks D_800969F8;
 extern void func_80066790(int first_bank, int second_bank);
 extern void func_80016804(void);
 
+extern void func_80015FC8(void);
+/* The resident routine stores mode as an unsigned byte. This call passes -1
+   in the full argument register. */
+extern void func_80016010();
+extern int func_80016220(void);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2520,4 +2526,15 @@ void func_80066604(void)
     course = D_800A3C14[0];
     func_80066790(mode_banks.banks[mode], course_banks[course]);
     func_80016804();
+}
+
+// FUNCTION: FREE.BIN:0x80066790
+void func_80066790(int first_bank, int second_bank)
+{
+    func_80015FC8();
+    VSync(3);
+    func_80016010(first_bank, second_bank, -1);
+    while (func_80016220() != 0) {
+        VSync(0);
+    }
 }
