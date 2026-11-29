@@ -155,6 +155,9 @@ extern int func_8008D0F4(int mode);
 extern int func_80015F68(void);
 extern void func_800172B8(void);
 
+extern int func_80015F98(void);
+extern void func_800173C0();
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1181,4 +1184,16 @@ void func_8005FFF4(void)
     func_80015F68();
     func_800172B8();
     SpuSetKey(0, 0x780FF);
+}
+
+// FUNCTION: FREE.BIN:0x8006002C
+void func_8006002C(void)
+{
+    int selected;
+
+    func_80015F98();
+    selected = D_800A3C14[11];
+    if (selected >= 0) {
+        func_800173C0(selected, 2);
+    }
 }
