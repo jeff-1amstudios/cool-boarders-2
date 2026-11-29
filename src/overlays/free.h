@@ -340,4 +340,13 @@ void func_80061368(FreePitchMotionPlayer *player, int *position);
 
 void func_800613B4(FreePitchMotionPlayer *player, int *position);
 
+typedef struct FreeCameraState {
+    unsigned char unknown_000[0xC];
+    GsRVIEW2 view;
+    unsigned char unknown_02c[0x17C];
+    int position[3];
+} FreeCameraState;
+
+void func_80061400(FreePitchMotionPlayer *player, int *position);
+
 #endif
