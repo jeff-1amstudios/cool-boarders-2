@@ -227,6 +227,12 @@ extern RECT D_800969C0;
 extern RECT D_800969C8;
 extern RECT D_800969D0;
 
+extern const BpCourseSoundBanks D_800969D8;
+extern const BpCourseSoundBanks D_800969E8;
+extern const BpModeSoundBanks D_800969F8;
+extern void func_80066790(int first_bank, int second_bank);
+extern void func_80016804(void);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2496,4 +2502,22 @@ void func_8006642C(int flip_first, int flip_second)
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
+}
+
+// FUNCTION: FREE.BIN:0x80066604
+void func_80066604(void)
+{
+    BpCourseSoundBanks odd_banks = D_800969D8;
+    BpCourseSoundBanks even_banks = D_800969E8;
+    BpModeSoundBanks mode_banks;
+    const short *course_banks;
+    int mode;
+    int course;
+
+    course_banks = (rand() & 1) ? odd_banks.banks : even_banks.banks;
+    mode_banks = D_800969F8;
+    mode = D_800A3C14[10];
+    course = D_800A3C14[0];
+    func_80066790(mode_banks.banks[mode], course_banks[course]);
+    func_80016804();
 }

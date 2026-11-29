@@ -648,4 +648,12 @@ typedef struct FreeAnimationPlayerView {
 
 void func_8006514C(FreeAnimationPlayerView *player, int alternate, int special);
 
+typedef struct BpCourseSoundBanks {
+    short banks[7];
+} BpCourseSoundBanks;
+
+typedef struct BpModeSoundBanks {
+    short banks[16];
+} BpModeSoundBanks;
+
 #endif
