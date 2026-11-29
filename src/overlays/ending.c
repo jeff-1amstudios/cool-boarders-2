@@ -49,6 +49,9 @@ extern unsigned int func_8001B320(int port, unsigned char *state);
 extern short D_80064098;
 extern int D_800640A0;
 
+extern short D_80075190;
+extern void func_8001FF7C(MATRIX *matrix, VECTOR *translation);
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -267,4 +270,102 @@ void func_8005B49C(GsF_LIGHT *lights, short ambient_divisor)
     } while (i < 3);
     ambient = 0x1000 / ambient_divisor;
     GsSetAmbient(ambient, ambient, ambient);
+}
+
+// FUNCTION: ENDING.BIN:0x8005C7BC
+void *func_8005C7BC(void *data)
+{
+    unsigned long *file = data;
+    unsigned long *part_data;
+    unsigned long *model;
+    EndingModelPart *parts;
+    GsCOORDINATE2 *coordinates;
+    GsDOBJ2 *primary;
+    GsDOBJ2 *secondary;
+    GsDOBJ2 *detail;
+    GsDOBJ2 *extra;
+    GsDOBJ2 *alternate;
+    GsDOBJ2 *alternate_extra;
+    short i;
+    VECTOR translation;
+    SVECTOR rotation;
+
+    part_data = file + file[2];
+    model = file + file[1];
+    part_data++;
+    model++;
+    D_80075190 = *part_data++;
+    parts = (EndingModelPart *)part_data;
+    GsMapModelingData(model);
+    coordinates = func_8001F1A0(D_80075190 * sizeof(GsCOORDINATE2));
+    primary = func_8001F1A0(D_80075190 * sizeof(GsDOBJ2));
+    secondary = func_8001F1A0(D_80075190 * sizeof(GsDOBJ2));
+    detail = func_8001F1A0(D_80075190 * sizeof(GsDOBJ2));
+    i = 0;
+    extra = func_8001F1A0(D_80075190 * sizeof(GsDOBJ2));
+    model++;
+    alternate = func_8001F1A0(D_80075190 * sizeof(GsDOBJ2));
+    model++;
+    alternate_extra = func_8001F1A0(D_80075190 * sizeof(GsDOBJ2));
+    for (; i < D_80075190; i++) {
+        GsInitCoordinate2(&D_80075198, &coordinates[i]);
+        GsLinkObject4((unsigned long)model, &primary[i], parts[i].primary.index - 1);
+        primary[i].coord2 = &coordinates[i];
+        if (i == 1) primary[1].attribute = 0x400;
+        else primary[i].attribute = 0;
+        parts[i].primary.object = &primary[i];
+        if (parts[i].secondary.index != 0) {
+            GsLinkObject4((unsigned long)model, &secondary[i], parts[i].secondary.index - 1);
+            secondary[i].coord2 = &coordinates[i];
+            if (i == 1) secondary[1].attribute = 0x200;
+            else secondary[i].attribute = 0;
+            parts[i].secondary.object = &secondary[i];
+        } else {
+            parts[i].secondary.object = 0;
+        }
+        if (parts[i].detail.index != 0) {
+            GsLinkObject4((unsigned long)model, &detail[i], parts[i].detail.index - 1);
+            detail[i].coord2 = &coordinates[i];
+            detail[i].attribute = 0;
+            parts[i].detail.object = &detail[i];
+        } else {
+            parts[i].detail.object = 0;
+        }
+        if (parts[i].extra.index != 0) {
+            GsLinkObject4((unsigned long)model, &extra[i], parts[i].extra.index - 1);
+            extra[i].coord2 = &coordinates[i];
+            extra[i].attribute = 0;
+            parts[i].extra.object = &extra[i];
+        } else {
+            parts[i].extra.object = 0;
+        }
+        if (parts[i].alternate.index != 0) {
+            GsLinkObject4((unsigned long)model, &alternate[i], parts[i].alternate.index - 1);
+            alternate[i].coord2 = &coordinates[i];
+            if (i == 1) alternate[1].attribute = 0x400;
+            else alternate[i].attribute = 0;
+            parts[i].alternate.object = &alternate[i];
+        } else {
+            parts[i].alternate.object = 0;
+        }
+        if (parts[i].alternate_extra.index != 0) {
+            GsLinkObject4((unsigned long)model, &alternate_extra[i], parts[i].alternate_extra.index - 1);
+            alternate_extra[i].coord2 = &coordinates[i];
+            if (i == 1) alternate_extra[1].attribute = 0x400;
+            else alternate_extra[i].attribute = 0;
+            parts[i].alternate_extra.object = &alternate_extra[i];
+        } else {
+            parts[i].alternate_extra.object = 0;
+        }
+        translation.vx = parts[i].translation.vx;
+        translation.vy = parts[i].translation.vy;
+        translation.vz = parts[i].translation.vz;
+        func_8001FF7C(&coordinates[i].coord, &translation);
+        rotation.vx = 0;
+        rotation.vy = 0;
+        rotation.vz = 0;
+        RotMatrix(&rotation, &coordinates[i].coord);
+        coordinates[i].flg = 0;
+    }
+    return parts;
 }

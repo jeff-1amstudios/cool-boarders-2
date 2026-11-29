@@ -21,4 +21,20 @@ typedef struct EndingSaveView {
     EndingRecord records[8];
 } EndingSaveView;
 
+typedef union EndingModelObject {
+    int index;
+    GsDOBJ2 *object;
+} EndingModelObject;
+
+typedef struct EndingModelPart {
+    VECTOR translation;
+    long unknown_10[4];
+    EndingModelObject primary;
+    EndingModelObject secondary;
+    EndingModelObject detail;
+    EndingModelObject extra;
+    EndingModelObject alternate;
+    EndingModelObject alternate_extra;
+} EndingModelPart;
+
 #endif
