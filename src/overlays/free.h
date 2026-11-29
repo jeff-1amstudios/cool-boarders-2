@@ -329,4 +329,13 @@ typedef struct FreePlayerMotionView {
 
 void func_80060D44(FreeObject *camera_player, int progress, int frozen);
 
+/* Coordinate view of the motion state beginning at byte 0x34. */
+typedef struct FreeMotionTransform {
+    unsigned char unknown_000[0x2C];
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+} FreeMotionTransform;
+
+void func_80061368(FreePitchMotionPlayer *player, int *position);
+
 #endif

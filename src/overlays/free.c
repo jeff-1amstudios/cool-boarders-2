@@ -1625,3 +1625,19 @@ void func_80060D44(FreeObject *camera_player, int progress, int frozen)
     state->negative_height = height;
     *(int *)(state + 1) = saved_state;
 }
+
+// FUNCTION: FREE.BIN:0x80061368
+void func_80061368(FreePitchMotionPlayer *player, int *position)
+{
+    FreeMotionTransform *transform = (FreeMotionTransform *)player->motion;
+    int z;
+    int player_z;
+
+    transform->coordinate.coord.t[0] = position[0] - player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->motion.height;
+    z = position[2];
+    player_z = player->position[2];
+    transform->coordinate.super = 0;
+    transform->coordinate.flg = 0;
+    transform->coordinate.coord.t[2] = z - player_z;
+}

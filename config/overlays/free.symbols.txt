@@ -162,3 +162,5 @@ RotMatrixX = 0x8002093C; // type:func
 RotMatrixY = 0x80020ADC; // type:func
 
 func_80060D44 = 0x80060D44; // type:func
+
+func_80061368 = 0x80061368; // type:func
