@@ -71,4 +71,17 @@ typedef struct EndingLabelCounts {
     short counts[3];
 } EndingLabelCounts;
 
+typedef struct EndingCoordinateEntry {
+    unsigned long flags;
+    GsCOORDINATE2 *coordinate;
+    int unknown_08;
+    int id;
+} EndingCoordinateEntry;
+
+typedef struct EndingCoordinateTable {
+    EndingCoordinateEntry *entries;
+    int count;
+    int capacity;
+} EndingCoordinateTable;
+
 #endif

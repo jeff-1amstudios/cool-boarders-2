@@ -1490,3 +1490,21 @@ void func_80060134(unsigned char red, unsigned char green, unsigned char blue, i
         second_latitude += 0x80;
     } while (ring < 7);
 }
+
+// FUNCTION: ENDING.BIN:0x80060F6C
+EndingCoordinateEntry *func_80060F6C(EndingCoordinateTable *table, int id)
+{
+    EndingCoordinateEntry *entry;
+    int index;
+
+    entry = table->entries;
+    for (index = 0; index < table->count; index++, entry++) {
+        if (id == entry->id) {
+            break;
+        }
+    }
+    if (index == table->count) {
+        entry = 0;
+    }
+    return entry;
+}
