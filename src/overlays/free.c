@@ -264,6 +264,13 @@ extern short D_8009843C[9];
 extern void func_8006AE5C(FreeTelemetry *state);
 extern int func_8006AEEC(FreeTelemetry *state);
 
+extern FreeInputAlias D_8009844C[5];
+extern short D_8009844E[9];
+extern unsigned short D_8009DE32;
+extern unsigned short D_8009DE34;
+extern unsigned short D_8009DE36;
+extern unsigned short D_8009DE38;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2930,4 +2937,99 @@ int func_8006AEEC(FreeTelemetry *score)
          + score->duration + score->angle
          + score->longitudinal + score->lateral
          + score->combined + score->distance;
+}
+
+// FUNCTION: FREE.BIN:0x8006AF44
+int func_8006AF44(FreeInputPlayer *player)
+{
+    int result = 0;
+    int reset = -(player->airborne == 0);
+    unsigned int buttons = player->buttons;
+    unsigned int previous = player->previous_buttons;
+    int keep[4];
+    int i, j, k, offset, clear_offset, count;
+    int *cursor, *fill_cursor, *clear_cursor;
+    int empty = -1;
+    FreeInputSequence *sequence;
+    unsigned int mask, special;
+
+    for (i = 3; i >= 0; i--) keep[i] = empty;
+    i = 0;
+    if (!reset) {
+        unsigned int pressed = (buttons ^ previous) & buttons;
+        int matched = -1;
+        offset = 0x890;
+        do {
+            sequence = (FreeInputSequence *)((char *)player + offset);
+retry:
+            mask = sequence->masks[sequence->index];
+            if (sequence->index < sequence->count && (pressed & mask)) {
+                sequence->timer = 0;
+                if (sequence->index == sequence->count - 1) {
+                    reset = -1;
+                    count = 1;
+                    j = 0;
+                    result = sequence->id;
+                    cursor = keep + 1;
+                    sequence->matched = matched;
+                    keep[0] = result;
+                    for (; j < 0x14; j += 4) {
+                        if (result == ((FreeInputAlias *)((char *)D_8009844C + j))->id) {
+                            count++;
+                            *cursor++ = *(short *)((char *)D_8009844E + j);
+                        }
+                    }
+                    if (count < 4) {
+                        fill_cursor = (int *)(count * 4 + (unsigned int)keep);
+                        do {
+                            *fill_cursor++ = matched;
+                            count++;
+                        } while (count < 4);
+                    }
+                } else {
+                    sequence->index++;
+                    special = D_8009DE36 | D_8009DE38 | D_8009DE32 | D_8009DE34;
+                    if (!(mask & special) && (sequence->masks[sequence->index] & special)) goto retry;
+                }
+            } else if (sequence->matched == matched) {
+                if ((mask & buttons) == mask) {
+                    result = sequence->id;
+                    sequence->timer = 0;
+                } else {
+                    sequence->timer = sequence->timeout + 1;
+                }
+            } else {
+                sequence->timer++;
+            }
+            if (sequence->timer > sequence->timeout) {
+                sequence->timer = 0;
+                sequence->index = 0;
+                sequence->matched = 0;
+            }
+            i++;
+            offset += 0x48;
+        } while (i < 13);
+        if (!reset) return result;
+        i = 0;
+    }
+    {
+        clear_offset = 0x890;
+        do {
+            sequence = (FreeInputSequence *)((char *)player + clear_offset);
+            count = sequence->id;
+            k = 0;
+            clear_cursor = keep;
+            for (; k < 4; k++, clear_cursor++) {
+                if (count == *clear_cursor) break;
+            }
+            if (k >= 4) {
+                sequence->timer = 0;
+                sequence->index = 0;
+                sequence->matched = 0;
+            }
+            i++;
+            clear_offset += 0x48;
+        } while (i < 13);
+    }
+    return result;
 }

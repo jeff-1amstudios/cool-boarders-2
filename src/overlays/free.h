@@ -741,4 +741,26 @@ typedef struct FreeTelemetry {
     int previous_x, previous_z;
 } FreeTelemetry;
 
+typedef struct FreeInputSequence {
+    unsigned char timer, timeout, index, count;
+    short matched;
+    short id;
+    unsigned int masks[16];
+} FreeInputSequence;
+
+typedef struct FreeInputPlayer {
+    unsigned char unknown_000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_02c[0x12];
+    short airborne;
+    unsigned char unknown_040[0x40];
+    unsigned int previous_buttons;
+    unsigned char unknown_084[0x80C];
+    FreeInputSequence sequences[13];
+} FreeInputPlayer;
+
+typedef struct FreeInputAlias {
+    short id, related;
+} FreeInputAlias;
+
 #endif
