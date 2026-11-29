@@ -1408,4 +1408,6 @@ void func_80096CF4(GsOT_TAG *tag, SPRT *sprite);
 
 void func_80096D78(GsOT_TAG *tag, DR_MODE *mode);
 
+void func_80097074(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
+
 #endif

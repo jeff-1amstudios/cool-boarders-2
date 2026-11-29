@@ -579,6 +579,8 @@ extern MATRIX D_800A5EB8;
 
 extern void func_800968B4(GsDOBJ3 *object);
 
+extern GsF_LIGHT D_800A5AB0[3];
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8618,5 +8620,19 @@ void func_80096FA8(BpAnimationState *state, GsDOBJ3 *objects,
         if (objects[i].pmd != 0) {
             func_800968B4(&objects[i]);
         }
+    }
+}
+
+// FUNCTION: COMB.BIN:0x80097074
+void func_80097074(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+{
+    if (first != 0) {
+        D_800A5AB0[0] = *first;
+    }
+    if (second != 0) {
+        D_800A5AB0[1] = *second;
+    }
+    if (third != 0) {
+        D_800A5AB0[2] = *third;
     }
 }
