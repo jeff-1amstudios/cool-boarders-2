@@ -790,4 +790,16 @@ void func_8006B1B4(FreeAxisInputPlayer *player, unsigned int side);
 
 void func_8006B530(FreePlayerMotionView *player);
 
+/* Coordinate-history prefix of the larger player allocation. */
+typedef struct FreeDistancePlayer {
+    unsigned char unknown_00[0x84];
+    int x;
+    int y;
+    int z;
+    unsigned char unknown_90[0x4C];
+    int previous_x;
+    int previous_y;
+    int previous_z;
+} FreeDistancePlayer;
+
 #endif

@@ -285,6 +285,10 @@ extern char D_800A2A08[9];
 extern int D_800A2A18;
 extern int D_800A3BDC;
 
+extern int func_80093604(short x, short z);
+extern int func_800777E4(GsOT_TAG *tag, int value, int x, int y);
+extern void func_80076948(GsOT_TAG *tag, int x, int y);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -3219,4 +3223,26 @@ void func_8006B564(int mode)
     D_800A29E0.u1 = u + 47;
     D_800A29E0.u2 = u;
     D_800A29E0.u3 = u + 47;
+}
+
+// FUNCTION: FREE.BIN:0x8006B6A8
+int func_8006B6A8(GsOT *ot, FreePlayerRenderStateView *state, unsigned int draw, int x, int y)
+{
+    FreeDistancePlayer *player = (FreeDistancePlayer *)state;
+    GsOT_TAG *tag = &ot->org[4];
+    int distance;
+    int value;
+    int number_x = x + 88;
+    int number_y = y + 80;
+
+    distance = func_80093604((short)(player->x - player->previous_x),
+                             (short)(player->z - player->previous_z));
+    value = (distance * 108000) / 170500;
+    value = (value * 100) / 110;
+    value = (value * 100) / 160;
+    if (draw != 0) {
+        func_800777E4(tag, value, number_x, number_y);
+        func_80076948(tag, x + 112, number_y);
+    }
+    return distance;
 }
