@@ -334,6 +334,8 @@ extern int func_8006FC1C(FreeCollisionGeometry *geometry, SVECTOR *start, SVECTO
 extern void func_80073A08(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_800730A0(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+extern int func_8006E9B8(VECTOR *position, int entry, FreeSurfaceMotionState *surface, int mode);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -3708,6 +3710,30 @@ int func_80070234(FreeSurfacePlayer *player)
         player->location.z = ((int *)player->location.entry->unknown_00)[2];
     } else {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: FREE.BIN:0x80070320
+int func_80070320(VECTOR *position, int start, FreeSurfaceMotionState *surface, int mode)
+{
+    VECTOR local_position;
+    FreeRenderEntry *entry;
+    int result;
+    int i;
+
+    entry = &D_800A39A0[start];
+    local_position = *position;
+    result = func_8006E9B8(&local_position, start, surface, mode);
+    if (surface->surface < 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry->related[2 - i] >= 0) {
+                result = func_8006E9B8(&local_position, entry->related[2 - i], surface, mode);
+                if (surface->surface >= 0) {
+                    break;
+                }
+            }
+        }
     }
     return result;
 }
