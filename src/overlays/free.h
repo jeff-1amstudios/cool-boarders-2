@@ -1101,4 +1101,9 @@ typedef struct FreeManualControlPlayer {
     short direction;
 } FreeManualControlPlayer;
 
+typedef union BpControllerResult {
+    unsigned int value;
+    unsigned short buttons;
+} BpControllerResult;
+
 #endif

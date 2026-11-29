@@ -406,3 +406,5 @@ func_80076048 = 0x80076048; // type:func
 D_800A2B70 = 0x800A2B70; // type:u32 size:0x4
 D_800A3D64 = 0x800A3D64; // size:0x4
 D_800A3D68 = 0x800A3D68; // size:0x4
+
+D_800A2B74 = 0x800A2B74; // type:u8
