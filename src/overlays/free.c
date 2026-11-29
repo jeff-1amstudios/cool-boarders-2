@@ -300,6 +300,11 @@ extern void func_80076DF4(GsOT *ot, int x, int y);
 extern SVECTOR D_80096A88;
 extern MATRIX D_80058EE0;
 
+extern FreeScoreLabels D_80096B38;
+extern char D_80096B70[7];
+extern int D_800A3BE0;
+extern void func_80093F0C(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -3355,4 +3360,41 @@ void func_8006B938(GsOT *ot, FreeObject *player, unsigned int shift)
     }
     D_80058ACC = (PACKET *)quad;
     PopMatrix();
+}
+
+// FUNCTION: FREE.BIN:0x8006C02C
+void func_8006C02C(GsOT *ot, FreeTelemetry *entry)
+{
+    FreeScoreLabels labels;
+    char lines[14][32];
+    int values[14];
+    FreeTelemetry *score = entry;
+    int i;
+    int x;
+    int y;
+
+    labels = D_80096B38;
+    values[0] = score->total;
+    values[1] = score->speed;
+    values[2] = score->direction;
+    values[3] = score->turn;
+    values[4] = score->contact[0];
+    values[5] = score->contact[1];
+    values[6] = score->duration;
+    values[7] = score->angle;
+    values[8] = score->longitudinal;
+    values[9] = score->lateral;
+    values[10] = score->combined;
+    values[11] = score->distance;
+    values[12] = score->byte_07;
+    values[13] = score->byte_08;
+    x = -152;
+    y = -16;
+    for (i = 0; i < 14; i++) {
+        sprintf(lines[i], D_80096B70, labels.text[i], values[i]);
+    }
+    for (i = 0; i < 12; i++) {
+        func_80093F0C(ot->org + 3, D_800A3BE0, lines[i], x, y, 0);
+        y += 8;
+    }
 }

@@ -802,4 +802,10 @@ typedef struct FreeDistancePlayer {
     int previous_z;
 } FreeDistancePlayer;
 
+typedef struct FreeScoreLabels {
+    char *text[14];
+} FreeScoreLabels;
+
+void func_8006C02C(GsOT *ot, FreeTelemetry *entry);
+
 #endif
