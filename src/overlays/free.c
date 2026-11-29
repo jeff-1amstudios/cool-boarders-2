@@ -2631,3 +2631,9 @@ inactive:
         playback->animation.word_4dc = -1;
     }
 }
+
+// FUNCTION: FREE.BIN:0x80066A34
+void func_80066A34(void)
+{
+    return;
+}

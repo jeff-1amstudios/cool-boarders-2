@@ -258,3 +258,4 @@ func_80016220 = 0x80016220; // type:func
 VSync = 0x8003BD60; // type:func
 func_800667FC = 0x800667FC; // type:func
 func_80095C14 = 0x80095C14; // type:func
+func_80066A34 = 0x80066A34; // type:func
