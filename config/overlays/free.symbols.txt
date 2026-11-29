@@ -154,3 +154,9 @@ D_800A3C20 = 0x800A3C20; // size:0x4
 func_800604DC = 0x800604DC; // type:func
 
 func_80060528 = 0x80060528; // type:func
+func_80060718 = 0x80060718; // type:func
+func_8009431C = 0x8009431C; // type:func
+func_800935AC = 0x800935AC; // type:func
+catan = 0x8001F748; // type:func
+RotMatrixX = 0x8002093C; // type:func
+RotMatrixY = 0x80020ADC; // type:func
