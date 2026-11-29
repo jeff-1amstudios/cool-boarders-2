@@ -4792,3 +4792,26 @@ void func_800754C0(int course)
     D_800A2B68.entries = D_800987F4[course];
     D_800A3998 = D_8009A324[course];
 }
+
+// FUNCTION: FREE.BIN:0x8007550C
+void func_8007550C(void)
+{
+    int course = 0;
+    short *base = D_800987F4[0];
+    int offset = 0;
+    short *entry;
+    short *current;
+
+    do {
+        entry = base;
+        while (1) {
+            current = (short *)(offset + (int)entry);
+            entry += 6;
+            if (current[0] < 0) break;
+            current[3] = -current[3];
+            current[4] = -current[4];
+        }
+        course++;
+        offset += 0x2B8;
+    } while (course < 10);
+}

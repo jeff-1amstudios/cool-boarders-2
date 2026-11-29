@@ -180,6 +180,7 @@ segments:
   - [0x19e7c, c, func_800749E4]
   - [0x19e8c, asm, body_19e8c]
   - [0x1a958, c, func_800754C0]
-  - [0x1a9a4, asm, body_1a9a4]
+  - [0x1a9a4, c, func_8007550C]
+  - [0x1aa00, asm, body_1aa00]
   - [0x3b59c, data, data]
 - [0x49258]
