@@ -1203,4 +1203,24 @@ typedef struct FreeQuadCoordinates {
     short values[2][4][3];
 } FreeQuadCoordinates;
 
+typedef struct BpModelHeader {
+    unsigned int unknown_00;
+    unsigned int unknown_04;
+    unsigned int object_count;
+} BpModelHeader;
+
+typedef struct BpCoordinateHeader {
+    unsigned int unknown_00;
+    unsigned short coordinate_count;
+} BpCoordinateHeader;
+
+typedef struct BpModelResources {
+    unsigned int unknown_00;
+    BpModelHeader *model;
+    BpCoordinateHeader *coordinates;
+    void *data;
+} BpModelResources;
+
+void func_800806F0(BpModelResources *resources);
+
 #endif
