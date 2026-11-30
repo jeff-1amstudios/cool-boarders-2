@@ -424,6 +424,8 @@ extern void func_80093D00(GsOT_TAG *tag, int font);
 extern void func_8007856C(GsOT *ot, int x, int y, unsigned int time);
 extern char D_800972E0[4];
 
+#include "free_variable_digits.h"
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -5630,4 +5632,24 @@ void func_80078AF8(GsOT *ot, int x, int y, unsigned int first_time,
     func_800779E4(tag, score, x, y, 5, -1);
     x += 40;
     func_80093F0C(ot->org + 3, D_800A3BE0, suffix, x, y, 0);
+}
+
+// FUNCTION: FREE.BIN:0x80078BE8
+void func_80078BE8(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_800A2BD0[7].vx;
+    int first_height = D_800A2BD0[7].vy;
+    SPRT *first = D_800A2BC8 + 7;
+    int second_width = D_800A2BD0[8].vx;
+    SPRT *second = D_800A2BC8 + 8;
+    int second_height = D_800A2BD0[8].vy;
+
+    FreeDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    FreeDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_80094DF4(tag, D_800A2BCC + 8);
 }
