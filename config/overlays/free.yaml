@@ -233,5 +233,7 @@ segments:
   - [0x20c1c, c, func_8007B784]
   - [0x20ec8, c, func_8007BA30]
   - [0x210e0, asm, body_210e0]
+  - [0x21a44, c, func_8007C5AC]
+  - [0x21e1c, asm, body_21e1c]
   - [0x3b59c, data, data]
 - [0x49258]
