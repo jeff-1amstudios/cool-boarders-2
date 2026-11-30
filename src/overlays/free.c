@@ -496,6 +496,7 @@ extern short D_8009A49C;
 extern u_long D_800A2DF8[];
 
 extern u_long D_800A2F40[16];
+extern u_long D_800A2F80[16];
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -7261,4 +7262,30 @@ void func_80080F50(void)
     rect.x = 0x310;
     StoreImage(&rect, D_800A2F40 + 16);
     DrawSync(0);
+}
+
+// FUNCTION: FREE.BIN:0x80080FC0
+void func_80080FC0(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_800A2F80;
+    } else if (mode == 2) {
+        pixels = D_800A2F40;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels + 16);
+        return;
+    } else {
+        pixels = D_800A2F40;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_800A2F40);
 }
