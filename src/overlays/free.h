@@ -1273,4 +1273,11 @@ static __inline__ int free_menu_cursor_y(int offset, int base)
 DR_TPAGE *func_80089494(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                         int time, int highlighted);
 
+typedef struct FreeMarkerTextures {
+    Sprite16Texture entries[2];
+} FreeMarkerTextures;
+
+DR_TPAGE *func_80089A58(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int x, int y, int spacing);
+
 #endif

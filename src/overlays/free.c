@@ -546,13 +546,19 @@ extern unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selec
     int y, int scale, int mode, int flags);
 extern unsigned char *func_80088C14(u_long *ot, unsigned char *packet, int selection, int x,
     int y, int scale, int mode, int flags);
-extern unsigned char *func_80089A58(u_long *ot, unsigned char *packet, int x, int y, int shade);
+extern DR_TPAGE *func_80089A58(unsigned long *ordering_table, SPRT_16 *sprite,
+                                 int x, int y, int spacing);
 extern SpriteTexture D_80097904;
 extern RECT D_80097910;
 extern CVECTOR D_80097918;
 extern unsigned char *D_80047DC4[];
 
 extern SpriteTexture D_80097A2C;
+
+extern FreeMarkerTextures D_80097A38;
+extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
+                            int x, int y, Sprite16Texture *texture,
+                            unsigned char shade);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -7817,4 +7823,24 @@ DR_TPAGE *func_80089708(unsigned long *ordering_table, SPRT *sprite, int start_x
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     } while (value != 0);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+}
+
+// FUNCTION: FREE.BIN:0x80089A58
+DR_TPAGE *func_80089A58(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int x, int y, int spacing)
+{
+    FreeMarkerTextures textures;
+    int i;
+    int shade;
+
+    textures = D_80097A38;
+    i = 0;
+    shade = 0x80;
+    x = x - spacing / 2 - 8;
+    do {
+        sprite = func_80012AE8(ordering_table, sprite, x, y, &textures.entries[i], shade);
+        x += spacing;
+        i++;
+    } while (i < 2);
+    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
