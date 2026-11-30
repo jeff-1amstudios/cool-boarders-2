@@ -5902,3 +5902,47 @@ PACKET *func_8007B2F8(GsOT_TAG *tag, PACKET *packet, int *counter, int paused)
     }
     return (PACKET *)packet;
 }
+
+// FUNCTION: FREE.BIN:0x8007B5A8
+POLY_FT4 *func_8007B5A8(unsigned long *tag, POLY_FT4 *packet, int angle, int scale)
+{
+    int sine, cosine;
+    int left, top, right, bottom;
+    int left_cos, top_sin, left_sin, top_cos;
+    int right_cos, right_sin, bottom_sin, bottom_cos;
+
+    sine = rsin(angle);
+    cosine = rcos(angle);
+    left = scale * -39 >> 12;
+    left_cos = cosine * left;
+    top = scale * -15 >> 12;
+    top_sin = sine * top;
+    left_sin = sine * left;
+    top_cos = cosine * top;
+    right = scale * 40 >> 12;
+    right_cos = cosine * right;
+    ((PrimitiveTag *)&packet->tag)->length = 9;
+    packet->code = 0x2c;
+    packet->u1 = packet->u3 = 79;
+    packet->v0 = packet->v1 = 48;
+    right_sin = sine * right;
+    bottom = scale * 16 >> 12;
+    packet->v2 = packet->v3 = 79;
+    packet->clut = 0x7370;
+    packet->u0 = packet->u2 = 0;
+    packet->tpage = 0x16;
+    bottom_sin = sine * bottom;
+    packet->r0 = packet->g0 = packet->b0 = 128;
+    packet->x0 = (left_cos - top_sin) >> 12;
+    packet->y0 = ((left_sin + top_cos) >> 12) - 32;
+    bottom_cos = cosine * bottom;
+    packet->x1 = (right_cos - top_sin) >> 12;
+    packet->y1 = ((right_sin + top_cos) >> 12) - 32;
+    packet->x2 = (left_cos - bottom_sin) >> 12;
+    packet->y2 = ((left_sin + bottom_cos) >> 12) - 32;
+    packet->x3 = (right_cos - bottom_sin) >> 12;
+    packet->y3 = ((right_sin + bottom_cos) >> 12) - 32;
+    ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)packet;
+    return packet + 1;
+}
