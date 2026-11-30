@@ -1183,4 +1183,12 @@ typedef struct FreeProgressRange {
 
 int func_8007E240(int course, int value);
 
+typedef struct BpPathRow {
+    int x[8];
+    int z[8];
+    unsigned char unknown_40[0x50];
+} BpPathRow;
+
+int func_8007F7BC(short side, short first, short second, VECTOR *position, short reverse);
+
 #endif

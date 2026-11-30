@@ -135,7 +135,7 @@ extern int func_80066A3C(int *position, int mode);
 extern void func_80063B60(FreeSpawnPlayerView *player);
 extern void func_800600B8(FreeSurfaceState *surface, short mode, int value, int x, int y, int z);
 extern void func_8005FA9C(void *render, FreeSpawn *spawn, int *reset);
-extern int func_8007F7BC(int variant, int entry, short related, VECTOR *position, short frame);
+extern int func_8007F7BC(short side, short first, short second, VECTOR *position, short reverse);
 extern int func_8006A788(FreeSpawnPlayerView *player, int entry, short x, short y, short z);
 extern void func_80063EE4(FreeSpawnPlayerView *player, int mode, int direction);
 extern void func_80064484(void *player, int forward_order);
@@ -477,6 +477,9 @@ extern int D_8009A430;
 extern int D_8009A438;
 extern int D_8009A448;
 extern int D_8009A450;
+
+extern BpPathRow *D_800A2C38;
+extern int func_8007F908(int x1, int z1, int x2, int z2);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -6677,4 +6680,29 @@ int func_8007E520(int value, int divisor)
 void func_8007E7FC(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: FREE.BIN:0x8007F7BC
+int func_8007F7BC(short side, short first, short second, VECTOR *position, short reverse)
+{
+    int result;
+
+    if (reverse) {
+        position->vx = -D_800A2C38[first].x[side];
+    } else {
+        position->vx = D_800A2C38[first].x[side];
+    }
+    position->vz = D_800A2C38[first].z[side];
+    if (reverse) {
+        result = func_8007F908(-D_800A2C38[first].x[side],
+                                  D_800A2C38[first].z[side],
+                                  -D_800A2C38[second].x[side],
+                                  D_800A2C38[second].z[side]);
+    } else {
+        result = func_8007F908(D_800A2C38[first].x[side],
+                                  D_800A2C38[first].z[side],
+                                  D_800A2C38[second].x[side],
+                                  D_800A2C38[second].z[side]);
+    }
+    return (short)result;
 }
