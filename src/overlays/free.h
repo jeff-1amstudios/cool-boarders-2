@@ -1238,4 +1238,11 @@ typedef struct BpCoordinateEntry {
     unsigned char unknown_04[0x34];
 } BpCoordinateEntry;
 
+typedef struct CombRelativeVectorHeader {
+    unsigned int unknown_00;
+    short count;
+    short unknown_06;
+    unsigned int offset;
+} CombRelativeVectorHeader;
+
 #endif

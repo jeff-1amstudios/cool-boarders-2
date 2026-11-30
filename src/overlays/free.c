@@ -490,7 +490,7 @@ extern FreeQuadCoordinates D_800974D4;
 
 extern void func_80080740(BpModelHeader *model);
 extern void func_80080DF8(BpCoordinateHeader *coordinates);
-extern void func_80080E3C(void *data);
+extern void func_80080E3C(CombRelativeVectorHeader *data);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -7198,5 +7198,25 @@ void func_80080DF8(BpCoordinateHeader *coordinates)
     coordinates++;
     for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
+
+// FUNCTION: FREE.BIN:0x80080E3C
+void func_80080E3C(CombRelativeVectorHeader *data)
+{
+    short i = 0;
+    unsigned int offset = data->offset >> 2;
+    short count = data->count;
+    int *cursor;
+    int limit;
+
+    if (count > 0) {
+        limit = count;
+        cursor = (int *)((offset << 2) + (unsigned int)data);
+        do {
+            i++;
+            *cursor = -*cursor;
+            cursor += 2;
+        } while ((short)i < limit);
     }
 }
