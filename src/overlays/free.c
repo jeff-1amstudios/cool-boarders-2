@@ -9,7 +9,7 @@ extern void *func_8001F1A0(int size);
 extern void *func_8007A78C(int count, CVECTOR *color);
 extern void func_8007B250(void *effects);
 extern void func_80064D78(void *a, void *b, int player, int special);
-extern void func_80079408(int r, int g, int b, int x, int y);
+extern void func_80079408(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
 extern short *D_800A3C14;
 extern CVECTOR D_8009618C;
 extern FreeObject *D_800A39C8[];
@@ -425,6 +425,11 @@ extern void func_8007856C(GsOT *ot, int x, int y, unsigned int time);
 extern char D_800972E0[4];
 
 #include "free_variable_digits.h"
+
+extern SVECTOR *D_800A2C08;
+extern unsigned char D_800A2C0C;
+extern unsigned char D_800A2C0D;
+extern unsigned char D_800A2C0E;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -5652,4 +5657,53 @@ void func_80078BE8(GsOT *ot, int x, int y, int value, int frame)
     first_length = value % 10;
     FreeDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
     func_80094DF4(tag, D_800A2BCC + 8);
+}
+
+// FUNCTION: FREE.BIN:0x80079408
+void func_80079408(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+{
+    int ring;
+    int angle;
+    int column;
+    int latitude;
+    int second_latitude;
+    int step;
+    int accumulated;
+    int outer_latitude;
+
+    D_800A2C08 = func_8001F1A0(0x500);
+    ring = 0;
+    D_800A2C0C = red;
+    D_800A2C0D = green;
+    D_800A2C0E = blue;
+    outer_latitude = pitch + 0xE80;
+    step = pitch + 0x280;
+    accumulated = step;
+    do {
+        latitude = accumulated / 4 + 0xC00;
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_800A2C08[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            D_800A2C08[ring * 16 + column].vy = rsin(latitude);
+            D_800A2C08[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        accumulated += step;
+    } while (ring < 3);
+    ring = 0;
+    second_latitude = outer_latitude;
+    do {
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_800A2C08[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            D_800A2C08[ring * 16 + column + 48].vy = rsin(second_latitude);
+            D_800A2C08[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        second_latitude += 0x80;
+    } while (ring < 7);
 }
