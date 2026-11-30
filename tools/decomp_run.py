@@ -215,6 +215,8 @@ def review_layout_data(expected, after, unit):
         if not isinstance(segment, dict):
             continue
         rows = segment.get('subsegments', [])
+        if not rows:
+            continue
         proposed = after['segments'][index]['subsegments']
         rebuilt = []
         for i, row in enumerate(rows):
@@ -477,6 +479,7 @@ class Runner:
     def __init__(self, worker, args):
         self.w = worker
         self.args = args
+        self.status = lambda message: None
         self.model = getattr(args, "model", None)
         self.effort = getattr(args, "effort", None)
         if self.effort and args.agent_command is not None:
@@ -680,8 +683,7 @@ class Runner:
         if pending.returncode or pending.stdout.strip() != main or not conflicts:
             raise RuntimeError('Branch merge failed without the expected conflicts; inspect Git state')
         directory = self.w.ROOT / active['context'] / 'merge-repair'
-        if (directory / 'agent.log').exists():
-            raise RuntimeError('Merge repair already attempted; preserved merge needs inspection')
+        saved_repair = (directory / 'agent.log').exists()
         directory.mkdir(parents=True, exist_ok=True)
         tracked = set(self.w.git('ls-tree', '-r', '--name-only', main).splitlines())
         permitted = {source_file(active), str(Path(source_file(active)).with_suffix('.h')),
@@ -690,8 +692,20 @@ class Runner:
             raise RuntimeError('Merge conflicts outside the selected image; preserving checkout')
         head = self.w.git('rev-parse', 'HEAD')
         index = subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=self.w.ROOT)
-        self.w.write(directory / 'merge.json', dict(head=head, main=main, conflicts=conflicts))
-        (directory / 'before.patch').write_bytes(subprocess.check_output(['git', 'diff', '--cc'], cwd=self.w.ROOT))
+        # Preserve supervisor maintenance already present before this audit/run.
+        # Candidate scope still uses changes(); compare maintenance bytes below
+        # so the merge agent cannot add or alter tooling/documentation edits.
+        existing = set(self.w.git('diff', '--name-only', main).splitlines())
+        existing.update(self.w.git('ls-files', '--others', '--exclude-standard').splitlines())
+        maintenance = existing - self.w.changes(main)
+        maintenance_hashes = self.w.content_hashes(maintenance)
+        merge = dict(head=head, main=main, conflicts=conflicts)
+        if saved_repair:
+            if self.w.read(directory / 'merge.json') != merge:
+                raise RuntimeError('Saved merge repair refs or conflicts changed; preserving checkout')
+        else:
+            self.w.write(directory / 'merge.json', merge)
+            (directory / 'before.patch').write_bytes(subprocess.check_output(['git', 'diff', '--cc'], cwd=self.w.ROOT))
         instructions = (
             f'Your only workspace is {self.w.ROOT.resolve()}. Use existing project tools only.\n'
             'Resolve this existing Git merge by editing only the supplied conflicted files. '
@@ -718,7 +732,10 @@ class Runner:
                   '(0 means no token limit). Leave files resolved and unstaged.\n')
         active['phase'] = 'repairing_merge'
         self.w.save_state(session)
-        self.run_agent(session, directory, instructions, prompt)
+        if saved_repair:
+            print('Re-auditing saved merge resolution without another agent run.', flush=True)
+        else:
+            self.run_agent(session, directory, instructions, prompt)
         if (self.w.git('rev-parse', 'HEAD') != head
                 or self.w.git('branch', '--show-current') != active['branch']
                 or self.w.git('rev-parse', 'refs/heads/main') != main
@@ -730,7 +747,8 @@ class Runner:
         paths, _ = self.review_candidate(session, tracked, before, symbols)
         raw_paths = set(self.w.git('diff', '--name-only', main).splitlines())
         raw_paths.update(self.w.git('ls-files', '--others', '--exclude-standard').splitlines())
-        if raw_paths != set(paths):
+        if (raw_paths != set(paths) | maintenance
+                or self.w.content_hashes(maintenance) != maintenance_hashes):
             raise RuntimeError('Merge agent changed files outside candidate scope')
         # git diff --check does not inspect a resolved working file until its
         # unmerged index entries have been replaced. Check markers explicitly.
@@ -1147,6 +1165,7 @@ class Runner:
         session["active"] = None
         self.w.save_state(session)
         print(f"Deferred {active['name']} on {active['branch']} ({checkpoint[:12]}): {reason}", flush=True)
+        self.status(f'NOT GOOD: {key(active)} — {" ".join(reason.split())[:240]}; context: {active["context"]}')
 
     def resume(self, session):
         """Recover only known pre-integration states; never guess about commits."""
@@ -1386,6 +1405,7 @@ class Runner:
             self.w.save_state(session)
             number = len(session["completed"]) + len(session["deferred"]) + 1
             print(f"\nTarget {number}/{session['limit']}: {key(active)} ({active['size']} bytes)", flush=True)
+            self.status(f'Target {number}/{session["limit"]}: {key(active)} ({active["size"]} bytes); context: {active["context"]}')
             self.start_branch(session)
             baseline = session["integration_head"]
             before = yaml.safe_load(self.w.git("show", f"{baseline}:{active.get('build_config', 'scus_943.58.yaml')}"))
@@ -1416,6 +1436,7 @@ class Runner:
                 raise
             except AgentUsageLimited as error:
                 self.reject(session, tracked, str(error), retryable=True)
+                self.status(f'WAITING: {key(active)} — Codex usage limit; checking accounts, then retrying')
                 print(f"Codex usage limit reached for {key(active)}. Checking account usage.", flush=True)
                 if switch_usage_account(failed_accounts):
                     print('Retrying the same function immediately with the selected account.', flush=True)
@@ -1444,6 +1465,7 @@ class Runner:
             # They must never trigger rollback after Git may have committed.
             failed_accounts.clear()
             self.accept(session, paths, expected_hashes)
+            self.status(f'GOOD: {key(active)} — exact containing-file match accepted')
         self.invariant(session)
         validation_skipped = not session["completed"]
         session.update(phase="batch_final_validation", stop_reason=reason,
@@ -1475,11 +1497,14 @@ class Runner:
               f"{len(session['deferred'])} deferred. Result: {session['result']}", flush=True)
         print(f"Knowledge review: inspect attempt knowledge.md notes under {session['directory']} "
               "and curate reusable findings via docs/decomp-knowledge/README.md.", flush=True)
+        self.status(f'Batch: {len(session["completed"])} accepted, {len(session["deferred"])} deferred; result: {session["result"]}')
         if reason == "interrupted":
             raise KeyboardInterrupt
         if reason.startswith("agent launcher failed"):
             raise RuntimeError(reason)
 
 
-def run_batch(args, worker):
-    Runner(worker, args).run()
+def run_batch(args, worker, *, status=None):
+    runner = Runner(worker, args)
+    runner.status = status or (lambda message: None)
+    runner.run()

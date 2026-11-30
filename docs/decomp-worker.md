@@ -12,6 +12,21 @@ tools/.venv/bin/python tools/decomp.py start --limit 2
 
 The command blocks, prints each target's output to stdout, finishes that attempt, then moves to the next. Echoed compiler/assembler commands (`+ ...`) are hidden by default; use `--verbose` to show them. Full command echoes remain in the saved logs. `run` is an alias for `start`. Defaults are ten targets and a hard 900-second timeout per agent. Override with `--limit` and `--agent-seconds`. There is no batch time budget or `--minutes` option. `status` shows the current or last batch. Start on `main` with no pending game/source/config edits.
 
+For supervising a batch from chat, use `--quiet`:
+
+```sh
+tools/.venv/bin/python tools/decomp.py start --deferred --limit 1 --effort xhigh --quiet
+```
+
+This prints the selected function, `GOOD` after exact containing-file acceptance
+or `NOT GOOD` after deferral (with a short reason), and the batch result path.
+Infrastructure errors still stop with an error; usage-limit retries print a brief
+waiting notice. All other stdout/stderr, including Git and inventory output, goes
+to the printed `reports/decomp/console/<id>.log`. Existing per-command logs and
+attempt artifacts remain available. Inspect the attempt's `result.json`,
+`knowledge.md`, `context.json` and diagnostic reports first; read detailed logs
+only as needed. Quiet mode reduces supervisor chat output, not worker token use.
+
 The agent timeout measures only the worker subprocess, including its own tool
 calls. Supervisor Ghidra export, validation and feedback run separately with
 their own command timeouts. Each function worker receives its full allowance;

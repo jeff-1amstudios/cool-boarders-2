@@ -94,6 +94,41 @@ def initialize_deferred():
 
 
 @contextmanager
+def batch_output(quiet):
+    """Capture Python and inherited child output while emitting compact status."""
+    if not quiet:
+        yield lambda message: None
+        return
+    path = STATE.parent / 'console' / f'{time.time_ns()}.log'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    stdout, stderr = os.dup(1), os.dup(2)
+
+    def status(message):
+        os.write(stdout, (message + '\n').encode('utf-8', errors='replace'))
+
+    try:
+        with path.open('w') as log:
+            os.dup2(log.fileno(), 1)
+            os.dup2(log.fileno(), 2)
+            try:
+                yield status
+            except BaseException as error:
+                print(f'Stopped: {type(error).__name__}: {error}', file=sys.stderr, flush=True)
+                raise
+            finally:
+                sys.stdout.flush()
+                sys.stderr.flush()
+    finally:
+        os.dup2(stdout, 1)
+        os.dup2(stderr, 2)
+        os.close(stdout)
+        os.close(stderr)
+        print(f'Details: {path.relative_to(ROOT)}', flush=True)
+
+
+@contextmanager
 def exclusive_worker(directory):
     import fcntl
     directory.mkdir(parents=True, exist_ok=True)
@@ -471,6 +506,8 @@ def main():
     batch.add_argument("--sync-types", action="store_true",
                        help="Refresh cached Ghidra type declarations once before matching (default: reuse cache/source headers)")
     batch.add_argument("--verbose", action="store_true", help="Also print file-read output and echoed compiler/assembler commands")
+    batch.add_argument("--quiet", action="store_true",
+                       help="Print only target/result summaries; save other stdout/stderr to a console log")
     batch.add_argument("--agent-command", help="Custom launcher argv; prompt on stdin, no shell")
     sub.add_parser("status", help="Show the current or last batch")
     recovery = sub.add_parser("recover-ghidra", help="Finish Ghidra feedback for an already accepted commit")
@@ -517,7 +554,8 @@ def main():
             os.environ["CB2_VERBOSE"] = "1"
         args.invocation = sys.orig_argv
         from decomp_run import run_batch
-        run_batch(args, sys.modules[__name__])
+        with batch_output(args.quiet) as status:
+            run_batch(args, sys.modules[__name__], status=status)
 
 
 if __name__ == "__main__":
