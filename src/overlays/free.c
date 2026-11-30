@@ -5731,3 +5731,9 @@ void func_8007A240(int count)
         D_800A3BC0[i].previous_screen.packed = 0x7FFF7FFF;
     }
 }
+
+// FUNCTION: FREE.BIN:0x8007A764
+void func_8007A764(void)
+{
+    func_8001F378(D_800A3BC0);
+}

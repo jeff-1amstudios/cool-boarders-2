@@ -450,3 +450,5 @@ func_8007A240 = 0x8007A240; // type:func
 rand = 0x800449F8; // type:func
 D_800A39A8 = 0x800A39A8; // size:0x4
 D_800A3BC0 = 0x800A3BC0; // size:0x4
+
+func_8007A764 = 0x8007A764; // type:func
