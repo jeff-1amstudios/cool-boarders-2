@@ -7188,3 +7188,15 @@ void func_80080740(BpModelHeader *model)
         }
     }
 }
+
+// FUNCTION: FREE.BIN:0x80080DF8
+void func_80080DF8(BpCoordinateHeader *coordinates)
+{
+    unsigned short count = coordinates->coordinate_count;
+    short i;
+
+    coordinates++;
+    for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+        ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
