@@ -1270,4 +1270,7 @@ static __inline__ int free_menu_cursor_y(int offset, int base)
     return offset + base;
 }
 
+DR_TPAGE *func_80089494(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+                        int time, int highlighted);
+
 #endif

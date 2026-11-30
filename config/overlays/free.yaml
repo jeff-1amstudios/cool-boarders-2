@@ -272,5 +272,7 @@ segments:
   - [0x2cbd4, c, func_8008773C]
   - [0x2d154, c, func_80087CBC]
   - [0x2d3c4, asm, body_2d3c4]
+  - [0x2e92c, c, func_80089494]
+  - [0x2eb18, asm, body_2eb18]
   - [0x3b59c, data, data]
 - [0x49258]
