@@ -100,8 +100,8 @@ extern short D_8009615A;
 extern unsigned int D_800983E0;
 extern void *D_800A3BE4;
 
-extern void func_80081400(GsOT *ot, int kind, int flags, int index,
-                          int *position, int shift, void *scratch);
+extern void func_80081400(GsOT *ot, int kind, int active, int index,
+                          int *position, int shift, u_long *scratch);
 
 extern void func_8007E820(int value, short angle, int active, int mode, int extra);
 
@@ -497,6 +497,19 @@ extern u_long D_800A2DF8[];
 
 extern u_long D_800A2F40[16];
 extern u_long D_800A2F80[16];
+
+extern short D_800A3064[2];
+extern short D_800A3050[2];
+extern SVECTOR D_800A3054[2];
+extern int D_800A2FC0[2];
+extern int D_800A2FC8[2];
+extern int D_800A2FD0[2];
+extern int D_800A2FD8[2];
+extern int D_800A2FE0[2];
+extern int D_800A2FE8[2];
+extern GsCOORDINATE2 D_800A2FF0;
+extern GsDOBJ2 D_800A3040;
+extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -7314,4 +7327,36 @@ void func_8008107C(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_800A2F40 + 16);
+}
+
+// FUNCTION: FREE.BIN:0x80081400
+void func_80081400(GsOT *ot, int kind, int active, int index,
+                   int *position, int shift, u_long *scratch)
+{
+    MATRIX local_screen;
+    MATRIX transform = D_80058E20;
+    VECTOR translation;
+    unsigned short entry = kind;
+
+    if ((short)active != 0) {
+        D_800A3064[(short)entry]++;
+        if (D_800A3064[(short)entry] > D_800A3050[(short)entry]) {
+            D_800A3064[(short)entry] = D_800A3050[(short)entry];
+        }
+    } else {
+        D_800A3064[(short)entry] = 0;
+    }
+    RotMatrix(&D_800A3054[(short)entry], &transform);
+    translation.vx = D_800A2FD8[(short)entry] +
+                     D_800A2FC0[(short)entry] * D_800A3064[(short)entry] - position[0];
+    translation.vy = D_800A2FE0[(short)entry] +
+                     D_800A2FC8[(short)entry] * D_800A3064[(short)entry] - position[1];
+    translation.vz = D_800A2FE8[(short)entry] +
+                     D_800A2FD0[(short)entry] * D_800A3064[(short)entry] - position[2];
+    func_8001FF7C(&transform, &translation);
+    D_800A2FF0.coord = transform;
+    D_800A2FF0.flg = 0;
+    GsGetLs(&D_800A2FF0, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    GsSortObject4(&D_800A3040, ot, shift, scratch);
 }
