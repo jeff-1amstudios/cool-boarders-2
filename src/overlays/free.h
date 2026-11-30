@@ -1199,4 +1199,8 @@ typedef struct BpScrollingQuad {
     short scroll_step;
 } BpScrollingQuad;
 
+typedef struct FreeQuadCoordinates {
+    short values[2][4][3];
+} FreeQuadCoordinates;
+
 #endif

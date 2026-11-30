@@ -485,6 +485,9 @@ extern BpScrollingQuad D_800A2CA8[4];
 extern DR_TWIN D_800A2DC8[2];
 extern DR_TWIN D_800A2DE0[2];
 
+extern FreeQuadCoordinates D_800974A4;
+extern FreeQuadCoordinates D_800974D4;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -6815,4 +6818,72 @@ PACKET *func_8007F95C(GsOT *ot, int index, PACKET *packets, int shift)
         ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin2;
     }
     return packets;
+}
+
+// FUNCTION: FREE.BIN:0x80080140
+void func_80080140(short reverse)
+{
+    FreeQuadCoordinates vertices;
+    FreeQuadCoordinates normals;
+    short temp[3];
+    short i, j, variant;
+
+    vertices = D_800974A4;
+    normals = D_800974D4;
+    D_800A2CA8[0].scroll_step = 4;
+    D_800A2CA8[1].scroll_step = 4;
+    D_800A2CA8[2].scroll_step = 2;
+    D_800A2CA8[3].scroll_step = 2;
+    for (i = 0; i < 4; i++) {
+        D_800A2CA8[i].texture_v = 128;
+        variant = i % 2;
+        for (j = 0; j < 4; j++) {
+            D_800A2CA8[i].vertices[j].vx = vertices.values[variant][j][0];
+            D_800A2CA8[i].vertices[j].vy = vertices.values[variant][j][1];
+            D_800A2CA8[i].vertices[j].vz = vertices.values[variant][j][2];
+            D_800A2CA8[i].normals[j].vx = normals.values[variant][j][0];
+            D_800A2CA8[i].normals[j].vy = normals.values[variant][j][1];
+            D_800A2CA8[i].normals[j].vz = normals.values[variant][j][2];
+        }
+    }
+    if (reverse) {
+        for (i = 0; i < 4; i++) {
+            temp[0] = -D_800A2CA8[i].vertices[0].vx;
+            temp[1] = D_800A2CA8[i].vertices[0].vy;
+            temp[2] = D_800A2CA8[i].vertices[0].vz;
+            D_800A2CA8[i].vertices[0].vx = -D_800A2CA8[i].vertices[1].vx;
+            D_800A2CA8[i].vertices[0].vy = D_800A2CA8[i].vertices[1].vy;
+            D_800A2CA8[i].vertices[0].vz = D_800A2CA8[i].vertices[1].vz;
+            D_800A2CA8[i].vertices[1].vx = temp[0];
+            D_800A2CA8[i].vertices[1].vy = temp[1];
+            D_800A2CA8[i].vertices[1].vz = temp[2];
+            temp[0] = -D_800A2CA8[i].vertices[2].vx;
+            temp[1] = D_800A2CA8[i].vertices[2].vy;
+            temp[2] = D_800A2CA8[i].vertices[2].vz;
+            D_800A2CA8[i].vertices[2].vx = -D_800A2CA8[i].vertices[3].vx;
+            D_800A2CA8[i].vertices[2].vy = D_800A2CA8[i].vertices[3].vy;
+            D_800A2CA8[i].vertices[2].vz = D_800A2CA8[i].vertices[3].vz;
+            D_800A2CA8[i].vertices[3].vx = temp[0];
+            D_800A2CA8[i].vertices[3].vy = temp[1];
+            D_800A2CA8[i].vertices[3].vz = temp[2];
+            temp[0] = -D_800A2CA8[i].normals[0].vx;
+            temp[1] = D_800A2CA8[i].normals[0].vy;
+            temp[2] = D_800A2CA8[i].normals[0].vz;
+            D_800A2CA8[i].normals[0].vx = -D_800A2CA8[i].normals[1].vx;
+            D_800A2CA8[i].normals[0].vy = D_800A2CA8[i].normals[1].vy;
+            D_800A2CA8[i].normals[0].vz = D_800A2CA8[i].normals[1].vz;
+            D_800A2CA8[i].normals[1].vx = temp[0];
+            D_800A2CA8[i].normals[1].vy = temp[1];
+            D_800A2CA8[i].normals[1].vz = temp[2];
+            temp[0] = -D_800A2CA8[i].normals[2].vx;
+            temp[1] = D_800A2CA8[i].normals[2].vy;
+            temp[2] = D_800A2CA8[i].normals[2].vz;
+            D_800A2CA8[i].normals[2].vx = -D_800A2CA8[i].normals[3].vx;
+            D_800A2CA8[i].normals[2].vy = D_800A2CA8[i].normals[3].vy;
+            D_800A2CA8[i].normals[2].vz = D_800A2CA8[i].normals[3].vz;
+            D_800A2CA8[i].normals[3].vx = temp[0];
+            D_800A2CA8[i].normals[3].vy = temp[1];
+            D_800A2CA8[i].normals[3].vz = temp[2];
+        }
+    }
 }
