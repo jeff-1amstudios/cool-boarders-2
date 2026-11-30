@@ -511,6 +511,9 @@ extern GsCOORDINATE2 D_800A2FF0;
 extern GsDOBJ2 D_800A3040;
 extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
+extern short D_8009A49E;
+extern u_long D_800A3068[];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -7359,4 +7362,33 @@ void func_80081400(GsOT *ot, int kind, int active, int index,
     GsGetLs(&D_800A2FF0, &local_screen);
     GsSetLsMatrix(&local_screen);
     GsSortObject4(&D_800A3040, ot, shift, scratch);
+}
+
+// FUNCTION: FREE.BIN:0x80081660
+void func_80081660(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_8009A49E++;
+    if (D_8009A49E > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_800A3068);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_800A3068);
+        D_8009A49E = 0;
+    }
 }
