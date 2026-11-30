@@ -5707,3 +5707,9 @@ void func_80079408(unsigned char red, unsigned char green, unsigned char blue, i
         second_latitude += 0x80;
     } while (ring < 7);
 }
+
+// FUNCTION: FREE.BIN:0x8007A218
+void func_8007A218(void)
+{
+    func_8001F378(D_800A2C08);
+}
