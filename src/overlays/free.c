@@ -421,6 +421,9 @@ extern void func_80093D00(GsOT_TAG *tag, int font);
 
 #include "free_digits.h"
 
+extern void func_8007856C(GsOT *ot, int x, int y, unsigned int time);
+extern char D_800972E0[4];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -5610,4 +5613,21 @@ void func_800786DC(GsOT *ot, int x, int y, int value, int draw_mode)
     if (draw_mode) {
         func_80094DF4(tag, D_800A2BCC + 5);
     }
+}
+
+// FUNCTION: FREE.BIN:0x80078AF8
+void func_80078AF8(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, int score)
+{
+    char suffix[4];
+    GsOT_TAG *tag = ot->org + 3;
+
+    *(FreePointsSuffix *)suffix = *(FreePointsSuffix *)D_800972E0;
+    func_8007856C(ot, x, y, first_time);
+    y += 9;
+    func_8007856C(ot, x, y, second_time);
+    y += 9;
+    func_800779E4(tag, score, x, y, 5, -1);
+    x += 40;
+    func_80093F0C(ot->org + 3, D_800A3BE0, suffix, x, y, 0);
 }
