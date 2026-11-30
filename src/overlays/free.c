@@ -5851,3 +5851,9 @@ void func_8007B250(FreeEffects *effects)
         effects->entries[i].value_10 = 0;
     }
 }
+
+// FUNCTION: FREE.BIN:0x8007B2D8
+void func_8007B2D8(void *effects)
+{
+    func_8001F378(effects);
+}
