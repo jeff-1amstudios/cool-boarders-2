@@ -6,7 +6,7 @@ extern void func_8007B2D8(void *effects);
 extern void func_8007A218(void);
 
 extern void *func_8001F1A0(int size);
-extern void *func_8007A78C(int count, CVECTOR *color);
+extern FreeEffects *func_8007A78C(int count, CVECTOR *color);
 extern void func_8007B250(void *effects);
 extern void func_80064D78(void *a, void *b, int player, int special);
 extern void func_80079408(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
@@ -433,6 +433,8 @@ extern unsigned char D_800A2C0E;
 
 extern int D_800A39A8;
 extern BpRandomPoint *D_800A3BC0;
+
+extern CVECTOR D_800A3C0C;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -5736,4 +5738,33 @@ void func_8007A240(int count)
 void func_8007A764(void)
 {
     func_8001F378(D_800A3BC0);
+}
+
+// FUNCTION: FREE.BIN:0x8007A78C
+FreeEffects *func_8007A78C(int count, CVECTOR *color)
+{
+    FreeEffects *effects;
+    int i;
+
+    effects = func_8001F1A0(count * sizeof(FreeEffectEntry) + sizeof(FreeEffects));
+    effects->entries = (FreeEffectEntry *)(effects + 1);
+    effects->count = count;
+    effects->value_08 = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    if (color == 0) {
+        D_800A3C0C.b = 0x7F;
+        D_800A3C0C.g = 0x7F;
+        D_800A3C0C.r = 0x7F;
+    } else {
+        D_800A3C0C = *color;
+    }
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
+    return effects;
 }

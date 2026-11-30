@@ -1145,4 +1145,23 @@ typedef struct BpRandomPoint {
 
 void func_8007A240(int count);
 
+typedef struct FreeEffectEntry {
+    SVECTOR position;
+    int value_08;
+    int value_0c;
+    int value_10;
+} FreeEffectEntry;
+
+typedef struct FreeEffects {
+    FreeEffectEntry *entries;
+    int count;
+    int value_08;
+    short unknown_0c;
+    short value_0e;
+    short value_10;
+    short value_12;
+} FreeEffects;
+
+FreeEffects *func_8007A78C(int count, CVECTOR *color);
+
 #endif
