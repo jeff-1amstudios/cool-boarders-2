@@ -3,6 +3,7 @@ import copy
 import difflib
 import hashlib
 import json
+import math
 import os
 import re
 import shlex
@@ -32,9 +33,79 @@ class AgentUsageLimited(AgentUnavailable):
 
 
 USAGE_LIMIT = re.compile(
-    r'usage[ _-]limit|quota exceeded|insufficient_quota|rate[ _-]limit[ _-]exceeded', re.I
+    r'usage[ _-]limit|quota exceeded|insufficient_quota|rate[ _-]limit[ _-]exceeded'
+    r'|out of (?:codex )?credits|insufficient credits|credits? (?:exhausted|depleted)', re.I
 )
 USAGE_RETRY_SECONDS = 15 * 60
+
+
+def account_usage(account):
+    """Return consumed primary/secondary percentages, or None for unknown usage."""
+    usage = account.get('usage')
+    if not isinstance(usage, dict):
+        return None
+    refresh = usage.get('refresh')
+    if isinstance(refresh, dict) and refresh.get('status') != 'ok':
+        return None
+    values = []
+    for window in ('primary', 'secondary'):
+        details = usage.get(window)
+        value = details.get('used_percent') if isinstance(details, dict) else None
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or not 0 <= value <= 100):
+            return None
+        values.append(value)
+    return tuple(values)
+
+
+def switch_usage_account(failed_accounts):
+    """Switch to a better account once per retry cycle; failures keep timed retries."""
+    try:
+        result = subprocess.run(['codex-auth', 'list', '--json'], capture_output=True,
+                                text=True, timeout=30, check=True)
+        listing = json.loads(result.stdout)
+        if not isinstance(listing, dict) or listing.get('schema_version') != 1:
+            raise ValueError('unsupported account list schema')
+        accounts = listing.get('accounts')
+        if not isinstance(accounts, list) or not all(isinstance(row, dict) for row in accounts):
+            raise ValueError('invalid account list')
+        active_key = listing.get('active_account_key')
+        if not isinstance(active_key, str) or not active_key:
+            raise ValueError('active account key unavailable')
+        active = next((row for row in accounts
+                       if row.get('account_key') == active_key), None)
+        if active is None:
+            raise ValueError('active account missing from account list')
+        failed_accounts.add(active_key)
+        current_usage = account_usage(active)
+        if current_usage is None:
+            raise ValueError('active account usage unavailable')
+        candidates = []
+        for row in accounts:
+            number = row.get('number')
+            account_key = row.get('account_key')
+            consumed = account_usage(row)
+            if (isinstance(account_key, str) and account_key not in failed_accounts
+                    and type(number) is int and number > 0 and consumed is not None
+                    and consumed < current_usage):
+                candidates.append((consumed, number, account_key))
+        if not candidates:
+            print('No better untried Codex account available.', flush=True)
+            return False
+        consumed, number, account_key = min(candidates)
+        # Never retry a failed switch in a tight loop, even if the CLI changed
+        # credentials before reporting a daemon/reload failure.
+        failed_accounts.add(account_key)
+        subprocess.run(['codex-auth', 'switch', str(number), '--json', '--no-restart-daemon'],
+                       capture_output=True, text=True, timeout=30, check=True)
+        print(f'Switched to Codex account {number} '
+              f'(primary {consumed[0]:g}% used, secondary {consumed[1]:g}% used).', flush=True)
+        return True
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        # CLI output can include account/auth details; log only the failure type.
+        print(f'Codex account selection unavailable ({type(error).__name__}); '
+              'keeping the 15-minute retry.', flush=True)
+        return False
 
 
 def resume_candidate(root, active):
@@ -1206,6 +1277,14 @@ class Runner:
 
     def resolve_functions(self):
         requested = getattr(self.args, "functions", None)
+        if getattr(self.args, "deferred", False):
+            self.w.initialize_deferred()
+            deferred = self.w.deferred_targets()
+            selected = [key(row) for row in self.w.inventory()["targets"]
+                        if row["status"] == "needs_review" and key(row) in deferred]
+            if not selected:
+                raise RuntimeError("No deferred functions remain eligible for C matching")
+            return selected
         if requested is None:
             return None
         targets = self.w.inventory()["targets"]
@@ -1289,6 +1368,7 @@ class Runner:
         sync_types_pending = session['sync_types']
         self.w.save_state(session)
         reason = "target limit reached"
+        failed_accounts = set()
         while len(session["completed"]) + len(session["deferred"]) < session["limit"]:
             try:
                 current_inventory = self.w.next_target(session, session.get('retry_target'))
@@ -1336,8 +1416,13 @@ class Runner:
                 raise
             except AgentUsageLimited as error:
                 self.reject(session, tracked, str(error), retryable=True)
-                print(f"Codex usage limit reached for {key(active)}. Retrying in 15 minutes.", flush=True)
-                time.sleep(USAGE_RETRY_SECONDS)
+                print(f"Codex usage limit reached for {key(active)}. Checking account usage.", flush=True)
+                if switch_usage_account(failed_accounts):
+                    print('Retrying the same function immediately with the selected account.', flush=True)
+                else:
+                    print('Retrying in 15 minutes.', flush=True)
+                    time.sleep(USAGE_RETRY_SECONDS)
+                    failed_accounts.clear()
                 self.resume(session)
                 continue
             except AgentUnavailable as error:
@@ -1357,6 +1442,7 @@ class Runner:
                 continue
             # Commit errors leave the candidate/index available for inspection.
             # They must never trigger rollback after Git may have committed.
+            failed_accounts.clear()
             self.accept(session, paths, expected_hashes)
         self.invariant(session)
         validation_skipped = not session["completed"]

@@ -54,8 +54,18 @@ history and updates to main while still on a function branch require inspection.
 Pinned-reference checks and the full-file acceptance gate remain enforced.
 
 When Codex reports a usage limit, the supervisor archives the attempt and
-restores main. Every 15 minutes it retries the same function with a fresh
-Ghidra export. The retry doubles as the availability check. The new worker
+restores main. It refreshes account usage with `codex-auth list --json` and
+uses `codex-auth switch <number> --json --no-restart-daemon` to select a better
+account, retrying the same function immediately after a successful switch.
+Accounts are ranked by lowest primary `used_percent`, then lowest secondary
+`used_percent`. Thus 0% used means full allowance, and when all primary windows
+are exhausted (100% used), the most secondary allowance wins. Ties keep the
+current account. Accounts with missing/invalid usage or failed refreshes are
+skipped. An account already tried during this retry cycle is not selected again.
+If no better account is available, or listing/switching fails, the supervisor
+keeps its 15-minute wait, then allows accounts to be reconsidered. No reset
+credits are redeemed. Each retry uses the saved-candidate check and, when
+needed, a fresh Ghidra export. The retry doubles as the availability check. The new worker
 must resume its existing branch candidate (or archived edits when the branch has none), and the batch keeps its completed and
 deferred counts. Ctrl-C during the wait leaves the batch available for `start`
 to resume.
@@ -116,6 +126,18 @@ Record the review disposition in each sidecar; resume pending reviews after an
 interruption. The Python runner archives evidence but does not perform semantic
 curation. This documentation review is separate maintenance and leaves the
 existing source checks, exact acceptance gate and transactional feedback intact.
+
+## Retry deferred functions
+
+Use `--deferred` to run only persistent deferred functions that are still eligible
+for C matching, in inventory order. The default limit is 10; use `--limit` to
+change it. Already matched functions, SDK functions and curated holds are skipped.
+This uses the existing persistent candidate branches and retry workflow without
+clearing the deferred backlog. It cannot be combined with `--functions`.
+
+```sh
+tools/.venv/bin/python tools/decomp.py start --deferred --limit 5
+```
 
 ## Run a selected list
 

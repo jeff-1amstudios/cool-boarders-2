@@ -460,7 +460,10 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     batch = sub.add_parser("start", aliases=["run"], help="Match targets serially, streaming stdout")
     batch.add_argument("--limit", type=int, help="Maximum functions this invocation (default: 10, or the supplied list length)")
-    batch.add_argument("--functions", help="Comma-separated identities/names/addresses, or quoted multiline identity,name CSV rows")
+    targets = batch.add_mutually_exclusive_group()
+    targets.add_argument("--functions", help="Comma-separated identities/names/addresses, or quoted multiline identity,name CSV rows")
+    targets.add_argument("--deferred", action="store_true",
+                         help="Retry only deferred functions still eligible for C matching (default limit: 10)")
     batch.add_argument("--effort", help="Codex reasoning effort, for example medium or high (default: Codex configuration)")
     batch.add_argument("--model", help="Codex model for this invocation, for example gpt-6.1-luna (default: Codex configuration)")
     batch.add_argument("--agent-seconds", type=int, default=900, help="Hard timeout for the worker subprocess only; excludes supervisor Ghidra and validation")
