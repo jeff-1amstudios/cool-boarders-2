@@ -360,7 +360,7 @@ extern short D_800A39D0;
 extern unsigned int func_8007621C(void);
 extern unsigned int func_800762D0(unsigned int buttons);
 extern void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int extent);
-extern void func_8008107C(int value);
+extern void func_8008107C(short mode);
 extern void func_80094724(SVECTOR *rotation);
 extern void func_800761FC(void);
 
@@ -7288,4 +7288,30 @@ void func_80080FC0(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_800A2F40);
+}
+
+// FUNCTION: FREE.BIN:0x8008107C
+void func_8008107C(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_800A2F40;
+    } else if (mode == 2) {
+        pixels = D_800A2F40 + 16;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels - 16);
+        return;
+    } else {
+        pixels = D_800A2F40 + 16;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_800A2F40 + 16);
 }
