@@ -131,7 +131,7 @@ segments:
       - [0x7AB8, c, func_800172B8]
       - [0x7BC0, c, func_800173C0]
       - [0x7C2C, c, func_8001742C]
-      - [0x7C70, asm, after_state_transition]
+      - [0x7C70, c, func_80017470]
       - [0x807C, c, func_8001787C]
       - [0x80AC, c, func_800178AC]
       - [0x80CC, c, func_800178CC]

@@ -645,3 +645,5 @@ D_80054C6C = 0x80054C6C; // type:u32 size:0x4
 D_80054C70 = 0x80054C70; // size:0x4
 D_80054C74 = 0x80054C74; // type:u32 size:0x4
 D_80054C78 = 0x80054C78; // type:u32 size:0x4
+
+cd_audio_result = 0x80050668; // size:0x8

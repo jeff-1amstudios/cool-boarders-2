@@ -491,6 +491,10 @@ extern volatile int D_80054C6C[1];
 extern unsigned char * volatile D_80054C70;
 extern volatile int D_80054C74;
 extern volatile unsigned int D_80054C78;
+extern unsigned char cd_audio_result[8];
+
+#include "cd_audio_callback.h"
+
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
 {
@@ -5091,4 +5095,86 @@ int func_8003D434(unsigned char *source, int count)
     D_80054C78 = serial->status & 0x80;
     serial->control |= 0x400;
     return 0;
+}
+
+// FUNCTION: SCUS_943.58:0x80017470
+void func_80017470(unsigned char status, unsigned char *result)
+{
+    int index;
+    int step;
+    int fade;
+    int track;
+    unsigned char *source;
+    CdlATV volume;
+
+    if (D_80050680 == 0) {
+        CdControlF(9, 0);
+        return;
+    }
+    if (D_80050680 == 6) {
+        cd_audio_poll();
+        return;
+    }
+    if (D_80050680 == 3) {
+        volume.val3 = 0;
+        volume.val1 = 0;
+        volume.val0 = volume.val2 = D_8005068C / 2;
+        CdMix(&volume);
+        fade = D_8005068C;
+        if (fade < 33) {
+            step = D_80050688 / 2;
+        } else {
+            step = D_80050688;
+        }
+        D_8005068C = fade - step;
+        if (D_8005068C <= 0) {
+            CdControlF(9, 0);
+            D_80050680 = 0;
+        }
+    }
+    index = 0;
+    source = result;
+    do {
+        cd_audio_result[index] = *source++;
+        index++;
+    } while (index < 8);
+    if (result[4] & 0x80) {
+        cd_audio_pending_minute = result[3];
+        cd_audio_pending_pos.second = result[4];
+        cd_audio_pending_pos.sector = result[5];
+        cd_audio_pending_pos.track = result[1];
+        return;
+    }
+    cd_audio_current_pos.minute = result[3];
+    cd_audio_current_pos.second = result[4];
+    cd_audio_current_pos.sector = result[5];
+    cd_audio_current_pos.track = result[1];
+    if (CdPosToInt((CdlLOC *)&cd_audio_current_pos) <= D_8005067C) {
+        return;
+    }
+    switch (D_80050680) {
+    case 1:
+    case 3:
+        CdControlF(9, 0);
+        D_80050680 = 0;
+        break;
+    case 2:
+        CdControlF(3, &cd_audio_starts[D_80050678.track].minute);
+        D_80050684++;
+        break;
+    case 5:
+        D_80050684++;
+        if (D_80050684 >= 10) {
+            D_80050684 = 0;
+        }
+        track = D_80050640[D_80050684];
+        D_80050678 = cd_audio_ends[track];
+        D_80050678.track = track;
+        D_8005067C = CdPosToInt(&D_80050678);
+        if (D_80047D0C != 0) {
+            D_8005067C -= 75;
+        }
+        CdControlF(3, &cd_audio_starts[D_80050678.track].minute);
+        break;
+    }
 }
