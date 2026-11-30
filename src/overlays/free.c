@@ -463,6 +463,9 @@ extern int D_800A3D60;
 extern PACKET *func_8007DCE4(GsOT_TAG *tag, PACKET *packet, int y,
                             SpriteTexture *texture, int height);
 
+extern SpriteTexture D_8009740C;
+extern PACKET *func_8007DFF4(GsOT_TAG *tag, PACKET *packet, int x, int y, int value);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -6438,4 +6441,42 @@ PACKET *func_8007DCE4(GsOT_TAG *tag, PACKET *packet, int y,
     ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
     return (PACKET *)(polygon + 1);
+}
+
+// FUNCTION: FREE.BIN:0x8007DE08
+PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
+                      int *counter, int paused, int value)
+{
+    SpriteTexture texture = D_8009740C;
+    int frame = *counter;
+
+    if (frame >= 0) {
+        if (flags & 1) {
+            if (frame < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        6, (5 - frame) * 223 / 5 - 63, -64, &texture);
+            } else if ((frame -= 5) < 11) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        D_8009A3E4[frame], -63, -64, &texture);
+            } else if ((frame -= 11) < 20) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        0, -63, -64, &texture);
+            } else if ((frame -= 20) < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        6, -frame * 223 / 5 - 63, -64, &texture);
+            } else {
+                *counter = -1;
+            }
+        } else if (frame >= 41) {
+            *counter = -1;
+        }
+        if (flags & 2) {
+            if (*counter < 0) return packet;
+            packet = func_8007DFF4(tag, packet, 0, -76, value);
+        }
+        if (*counter >= 0 && paused == 0) {
+            ++*counter;
+        }
+    }
+    return packet;
 }
