@@ -6672,3 +6672,9 @@ int func_8007E520(int value, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: FREE.BIN:0x8007E7FC
+void func_8007E7FC(int value)
+{
+    SpuSetKey(0, 0x600000);
+}
