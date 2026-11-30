@@ -7733,3 +7733,14 @@ DR_TPAGE *func_80089494(unsigned long *ordering_table, SPRT *sprite, int x, int 
     }
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
+
+// FUNCTION: FREE.BIN:0x80089680
+unsigned char *func_80089680(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *text)
+{
+    RECT texture = D_80097910;
+    CVECTOR color = D_80097918;
+
+    return func_80012C30(ordering_table, packet, &texture, 0x733e,
+                         x, y + 2, text, &color, 0);
+}
