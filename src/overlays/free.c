@@ -520,6 +520,15 @@ extern u_long D_800A3368[];
 extern unsigned int D_800A2CA0;
 extern short D_800A2CA4;
 
+extern int D_800A3680;
+extern short *D_800A3684;
+extern int D_800A3688;
+extern int D_800A368C;
+extern short D_800A3690;
+extern unsigned short D_8009DE18;
+extern int D_8009DD98;
+extern short *D_8009DD9C[31];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -7444,4 +7453,15 @@ void func_8008180C(void *data)
         LoadImage(&rect, frame + 16);
         D_800A2CA4 = (D_800A2CA4 + 1) % 2;
     }
+}
+
+// FUNCTION: FREE.BIN:0x800818F8
+void func_800818F8(short mode)
+{
+    D_800A3688 = 0;
+    D_800A368C = 0;
+    D_800A3690 = mode;
+    D_800A3684 = D_8009DD9C[D_800A3C14[10] * 2];
+    D_800A3680 = (&D_8009DD98)[D_800A3C14[10] * 2];
+    D_8009DE18++;
 }

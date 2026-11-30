@@ -266,6 +266,7 @@ segments:
   - [0x26af8, c, func_80081660]
   - [0x26be4, c, func_8008174C]
   - [0x26ca4, c, func_8008180C]
-  - [0x26d90, asm, body_26d90]
+  - [0x26d90, c, func_800818F8]
+  - [0x26e04, asm, body_26e04]
   - [0x3b59c, data, data]
 - [0x49258]
