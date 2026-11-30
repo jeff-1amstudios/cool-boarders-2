@@ -468,6 +468,16 @@ extern PACKET *func_8007DFF4(GsOT_TAG *tag, PACKET *packet, int x, int y, int va
 
 extern char D_80097418[4];
 
+extern int func_8007E368(int value, int scale);
+extern int func_8007E3F4(int value, int scale);
+extern int func_8007E48C(int value, int scale);
+extern int func_8007E520(int value, int scale);
+extern FreeProgressRange D_8009A404[];
+extern int D_8009A430;
+extern int D_8009A438;
+extern int D_8009A448;
+extern int D_8009A450;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -6545,4 +6555,38 @@ PACKET *func_8007DFF4(GsOT_TAG *tag, PACKET *packet, int x, int y, int value)
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
     return packet;
+}
+
+// FUNCTION: FREE.BIN:0x8007E240
+int func_8007E240(int course, int value)
+{
+    int result;
+
+    if (value < 0) {
+        result = 0;
+        goto done;
+    }
+    if (value > D_8009A404[course].limit) {
+        result = 255;
+        goto done;
+    }
+    switch (course) {
+    case 5:
+        result = func_8007E368(value, D_8009A430);
+        break;
+    case 6:
+        result = func_8007E3F4(value, D_8009A438);
+        break;
+    case 8:
+        result = func_8007E48C(value, D_8009A448);
+        break;
+    case 9:
+        result = func_8007E520(value, D_8009A450);
+        break;
+    default:
+        result = (value * 255) / D_8009A404[course].scale;
+        break;
+    }
+done:
+    return result;
 }

@@ -1176,4 +1176,11 @@ typedef struct FreeBounceTiming {
     short values[4];
 } FreeBounceTiming;
 
+typedef struct FreeProgressRange {
+    int limit;
+    int scale;
+} FreeProgressRange;
+
+int func_8007E240(int course, int value);
+
 #endif
