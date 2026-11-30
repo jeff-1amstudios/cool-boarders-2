@@ -7,7 +7,7 @@ extern void func_8007A218(void);
 
 extern void *func_8001F1A0(int size);
 extern FreeEffects *func_8007A78C(int count, CVECTOR *color);
-extern void func_8007B250(void *effects);
+extern void func_8007B250(FreeEffects *effects);
 extern void func_80064D78(void *a, void *b, int player, int special);
 extern void func_80079408(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
 extern short *D_800A3C14;
@@ -5832,4 +5832,22 @@ void func_8007A8A0(FreeEffects *state, int x, int y, int z, int active)
     effects->value_0e = x;
     effects->value_10 = z;
     effects->value_12 = active;
+}
+
+// FUNCTION: FREE.BIN:0x8007B250
+void func_8007B250(FreeEffects *effects)
+{
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
 }
