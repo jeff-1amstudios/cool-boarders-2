@@ -1106,4 +1106,27 @@ typedef union BpControllerResult {
     unsigned short buttons;
 } BpControllerResult;
 
+typedef struct FreeHudFont {
+    unsigned char unknown_00[4];
+    unsigned char red, green, blue;
+    unsigned char unknown_07[0x1B];
+    short height;
+    unsigned char unknown_24[0x10];
+} FreeHudFont;
+
+typedef struct FreeHudFontInit {
+    SPRT sprite;
+    DR_MODE mode;
+    short width;
+    short height;
+    int texture_x;
+    int texture_y;
+    int clut_x;
+    int clut_y;
+} FreeHudFontInit;
+
+int func_800773F0(short texture_x, short texture_y, short clut_x, short clut_y,
+                  unsigned short width, unsigned short height,
+                  unsigned short display_width, unsigned short display_height, int blend);
+
 #endif
