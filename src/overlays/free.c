@@ -5392,3 +5392,11 @@ int func_80077580(void)
     D_800A2BD0 = func_8001F1A0(0x24);
     return -(D_800A2BD0 != 0);
 }
+
+// FUNCTION: FREE.BIN:0x800775E0
+void func_800775E0(void)
+{
+    func_8001F378(D_800A2BC8);
+    func_8001F378(D_800A2BCC);
+    func_8001F378(D_800A2BD0);
+}
