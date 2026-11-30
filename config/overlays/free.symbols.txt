@@ -548,3 +548,15 @@ D_800A3690 = 0x800A3690; // size:0x8
 D_8009DE18 = 0x8009DE18; // size:0x4
 D_8009DD98 = 0x8009DD98; // size:0x4
 D_8009DD9C = 0x8009DD9C; // size:0x7C
+
+func_80012868 = 0x80012868; // type:func
+func_80015B70 = 0x80015B70; // type:func
+func_8008773C = 0x8008773C; // type:func
+D_8004534C = 0x8004534C; // size:0x2
+D_80047DC0 = 0x80047DC0; // size:0x2
+func_80087580 = 0x80087580; // type:func
+ClearOTag = 0x80029C38; // type:func
+DrawSync = 0x800297E8; // type:func
+PutDispEnv = 0x8002A0B4; // type:func
+PutDrawEnv = 0x80029E5C; // type:func
+DrawOTag = 0x80029DE8; // type:func

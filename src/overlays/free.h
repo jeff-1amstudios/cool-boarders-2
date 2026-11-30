@@ -1245,4 +1245,24 @@ typedef struct CombRelativeVectorHeader {
     unsigned int offset;
 } CombRelativeVectorHeader;
 
+typedef struct FreeMenuState {
+    int selection;
+    int initial_selection;
+    int active;
+    int value;
+    int delay;
+    int timer;
+    int mode;
+} FreeMenuState;
+
+static __inline__ unsigned int free_menu_prepare_buffer(RenderBuffer *buffer,
+                                                       unsigned int previous,
+                                                       unsigned int buttons)
+{
+    unsigned int pressed;
+    *(void **)buffer->unknown_78 = buffer->allocation;
+    pressed = buttons ^ (previous & buttons);
+    return pressed;
+}
+
 #endif
