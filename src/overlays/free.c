@@ -514,6 +514,9 @@ extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 extern short D_8009A49E;
 extern u_long D_800A3068[];
 
+extern short D_8009A4A0;
+extern u_long D_800A3368[];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -7390,5 +7393,27 @@ void func_80081660(void)
         rect.y = 0x100;
         LoadImage(&rect, D_800A3068);
         D_8009A49E = 0;
+    }
+}
+
+// FUNCTION: FREE.BIN:0x8008174C
+void func_8008174C(void)
+{
+    RECT rect;
+
+    D_8009A4A0++;
+    if (D_8009A4A0 > 1) {
+        rect.x = 0x360;
+        rect.y = 0x100;
+        rect.w = 2;
+        rect.h = 0x60;
+        StoreImage(&rect, D_800A3368);
+        rect.x = 0x362;
+        rect.w = 0x1E;
+        MoveImage(&rect, 0x360, 0x100);
+        rect.x = 0x37E;
+        rect.w = 2;
+        LoadImage(&rect, D_800A3368);
+        D_8009A4A0 = 0;
     }
 }
