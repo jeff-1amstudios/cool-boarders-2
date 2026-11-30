@@ -1265,4 +1265,9 @@ static __inline__ unsigned int free_menu_prepare_buffer(RenderBuffer *buffer,
     return pressed;
 }
 
+static __inline__ int free_menu_cursor_y(int offset, int base)
+{
+    return offset + base;
+}
+
 #endif
