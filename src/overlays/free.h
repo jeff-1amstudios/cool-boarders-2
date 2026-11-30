@@ -1164,4 +1164,16 @@ typedef struct FreeEffects {
 
 FreeEffects *func_8007A78C(int count, CVECTOR *color);
 
+typedef struct FreeAnnouncementTextures {
+    SpriteTexture entries[6];
+} FreeAnnouncementTextures;
+
+typedef struct FreeAnnouncementVariants {
+    SpriteTexture entries[3];
+} FreeAnnouncementVariants;
+
+typedef struct FreeBounceTiming {
+    short values[4];
+} FreeBounceTiming;
+
 #endif

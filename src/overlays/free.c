@@ -454,6 +454,15 @@ extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
 extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
                             unsigned int tpage);
 
+extern FreeAnnouncementTextures D_800973A8;
+extern FreeAnnouncementVariants D_800973E4;
+extern FreeBounceTiming D_80097404;
+extern short D_800A2C10;
+extern short D_800A2C14;
+extern int D_800A3D60;
+extern PACKET *func_8007DCE4(GsOT_TAG *tag, PACKET *packet, int y,
+                            SpriteTexture *texture, int height);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -6272,5 +6281,130 @@ PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int value, int frame)
         value /= 10;
         x -= 12;
     } while (value > 0);
+    return packet;
+}
+
+// FUNCTION: FREE.BIN:0x8007D3A4
+PACKET *func_8007D3A4(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused)
+{
+    FreeAnnouncementTextures textures = D_800973A8;
+    FreeAnnouncementVariants variants = D_800973E4;
+    FreeBounceTiming timing = D_80097404;
+    int frame = *state;
+    int group;
+    int mode;
+    int alternate;
+    int work;
+    int height;
+
+    if (frame < 0) return packet;
+    if (frame == 0) {
+        D_800A2C10 = 3;
+        D_800A2C14 = timing.values[3];
+    }
+    mode = value % 4;
+    group = value / 4;
+    alternate = group == 1;
+    if (frame == 0 && group == 2) {
+        frame = 36;
+        *state = frame;
+    }
+    if (frame < 5) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                6, (5 - frame) * 223 / 5 - 63, -47, &textures.entries[alternate]);
+    } else if ((frame -= 5) < 11) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                D_8009A3E4[frame], -63, -47, &textures.entries[alternate]);
+    } else if ((frame -= 11) < 20) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                0, -63, -47, &textures.entries[alternate]);
+    } else {
+        frame -= 20;
+        switch (mode) {
+        case 0:
+            if (frame < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        6, -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
+            } else *state = -1;
+            break;
+        case 1:
+            if (frame < 17) {
+                if (frame < 5 && group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                            6, -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
+                }
+                work = 12 - frame;
+                height = -work * work * 3 / 4;
+                if (value != 13) {
+                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, height - 5,
+                            &textures.entries[2], frame * 4096 / 17, 0);
+                } else {
+                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, height - 5,
+                            &variants.entries[D_800A3D60], frame * 4096 / 17, 0);
+                }
+            } else if ((frame -= 17) < 193) {
+                if (value != 13) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                            0, -63, -44, &textures.entries[2]);
+                } else {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                            0, -variants.entries[D_800A3D60].w / 2, -44,
+                            &variants.entries[D_800A3D60]);
+                }
+            } else *state = -1;
+            break;
+        case 2:
+            if (frame < 11) {
+                work = frame * frame - 100;
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        0, -63, frame * frame - 144, &textures.entries[3]);
+                if (group != 2) {
+                    packet = func_8007DCE4(tag, packet, -32,
+                            &textures.entries[alternate], work < -31 ? -31 : work);
+                }
+            } else if ((frame -= 11) < 34) {
+                work = (frame - D_800A2C14 + 1) * (frame - D_800A2C14 + 1) -
+                       timing.values[D_800A2C10] * timing.values[D_800A2C10];
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        0, -63, work - 44, &textures.entries[3]);
+                if (group < 2) {
+                    packet = func_8007DCE4(tag, packet, -32,
+                            &textures.entries[alternate], work < -31 ? -31 : work);
+                }
+                if (work >= 0) {
+                    D_800A2C10--;
+                    D_800A2C14 = timing.values[D_800A2C10] + frame;
+                }
+            } else if ((frame -= 34) < 165) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        0, -63, -44, &textures.entries[3]);
+            } else *state = -1;
+            break;
+        case 3:
+            if (frame < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        6, (5 - frame) * 223 / 5 - 63, -44, &textures.entries[4]);
+                if (group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                            6, -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
+                }
+            } else if ((frame -= 5) < 11) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        D_8009A3E4[frame], -63, -44, &textures.entries[4]);
+                if (group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                            6, -(frame + 5) * 223 / 5 - 63, -47, &textures.entries[alternate]);
+                }
+            } else if ((frame -= 11) < 194) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        0, -63, -44, &textures.entries[4]);
+            } else *state = -1;
+            break;
+        default:
+            *state = -1;
+            break;
+        }
+    }
+    if (*state >= 0 && paused == 0) ++*state;
     return packet;
 }
