@@ -444,6 +444,9 @@ extern POLY_FT4 *func_8007B784(unsigned long *tag, POLY_FT4 *packet, int frame);
 extern SpriteTexture D_800972E4;
 extern short D_8009A3E4[];
 
+extern DVECTOR D_800A3C60[4][16];
+
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -5945,4 +5948,66 @@ POLY_FT4 *func_8007B5A8(unsigned long *tag, POLY_FT4 *packet, int angle, int sca
     ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)packet;
     return packet + 1;
+}
+
+// FUNCTION: FREE.BIN:0x8007B784
+POLY_FT4 *func_8007B784(unsigned long *tag, POLY_FT4 *base, int frame)
+{
+    unsigned char *packet = (unsigned char *)base;
+    SPRT_8 *sprite;
+    int row, column;
+    int x, y, u, v;
+    int length, code, color;
+    int index;
+    int fall;
+    int clut;
+    DR_TPAGE *mode;
+
+    if (frame == 0) {
+        for (row = 0; row < 4; row++) {
+            for (column = 0; column < 16; column++) {
+                D_800A3C60[row][column].vx = rand() % 48 - 24;
+                D_800A3C60[row][column].vy = rand() % 48 - 32;
+            }
+        }
+    }
+    clut = 0x733f;
+    fall = frame * frame / 2;
+    row = 0;
+    length = 3;
+    code = 0x74;
+    color = 128;
+    do {
+        y = row * 8 - 47;
+        v = (row * 24) / 3;
+        for (column = 0, u = -128, index = row << 6, x = -63; column < 16; column++) {
+            sprite = (SPRT_8 *)packet;
+            packet += sizeof(SPRT_8);
+            ((PrimitiveTag *)sprite)->length = length;
+            sprite->code = code;
+            sprite->x0 = x;
+            sprite->x0 = x + *(short *)((unsigned char *)D_800A3C60 + index) * frame;
+            sprite->y0 = y;
+            sprite->y0 = y + (*(short *)((unsigned char *)D_800A3C60 + index + 2) * frame + fall);
+            sprite->u0 = u;
+            sprite->sdk_unnamed_2 = v;
+            sprite->clut = clut;
+            sprite->b0 = color;
+            sprite->g0 = color;
+            sprite->r0 = color;
+            u += 8;
+            index += 4;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+            x += 8;
+        }
+        row++;
+    } while (row < 4);
+    mode = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)mode)->length = 1;
+    mode->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ? 0xe1000815 : 0xe1000215;
+    ((PrimitiveTag *)mode)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)mode;
+    return (POLY_FT4 *)packet;
 }
