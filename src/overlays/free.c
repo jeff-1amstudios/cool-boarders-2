@@ -419,6 +419,8 @@ extern FreeHudFontInit D_800A39F0[8];
 
 extern void func_80093D00(GsOT_TAG *tag, int font);
 
+#include "free_digits.h"
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -5589,4 +5591,23 @@ int func_800779E4(GsOT_TAG *tag, int value, int x, int y, int digits_arg, int pa
     func_80093D00(tag, D_800A3BE0);
     sprite->v0 = saved_v;
     return count;
+}
+
+// FUNCTION: FREE.BIN:0x800786DC
+void func_800786DC(GsOT *ot, int x, int y, int value, int draw_mode)
+{
+    int suffix_zero = 0;
+    int suffix_one = 1;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_800A2BC8 + 5;
+    int width = D_800A2BD0[5].vx;
+    SPRT *suffix = D_800A2BC8 + 6;
+
+    FreeDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
+    x += width * 6;
+    FreeDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
+    FreeDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    if (draw_mode) {
+        func_80094DF4(tag, D_800A2BCC + 5);
+    }
 }
