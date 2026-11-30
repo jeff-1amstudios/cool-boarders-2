@@ -415,7 +415,9 @@ extern DR_MODE *D_800A2BCC;
 extern DVECTOR *D_800A2BD0;
 
 extern int D_800A39E8;
-extern FreeHudFont D_800A39F0[8];
+extern FreeHudFontInit D_800A39F0[8];
+
+extern void func_80093D00(GsOT_TAG *tag, int font);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -5520,5 +5522,71 @@ int func_800777E4(GsOT_TAG *tag, int value, int x, int y)
     D_800A2BC8->r0 = 0x80;
     D_800A2BC8->g0 = 0x80;
     D_800A2BC8->b0 = 0x80;
+    return count;
+}
+
+// FUNCTION: FREE.BIN:0x800779E4
+int func_800779E4(GsOT_TAG *tag, int value, int x, int y, int digits_arg, int padding_arg)
+{
+    short buffer[16];
+    SPRT *sprite;
+    int spacing;
+    int digits;
+    int padding;
+    int fixed;
+    int i;
+    int count;
+    unsigned char saved_u;
+    unsigned char saved_v;
+
+    sprite = (SPRT *)&D_800A39F0[D_800A3BE0];
+    saved_v = sprite->v0;
+    spacing = D_800A39F0[D_800A3BE0].width;
+    sprite->v0 = saved_v + sprite->h;
+    digits = digits_arg;
+    padding = padding_arg;
+    if (value < 0) {
+        value = -value;
+    }
+    if (digits < 0) {
+        fixed = -1;
+        digits = 16;
+        padding = -1;
+    } else {
+        fixed = digits;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= digits) {
+            break;
+        }
+        buffer[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        buffer[0] = 0;
+    }
+    while (i < digits) {
+        buffer[i++] = padding;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = digits - 1; i >= 0; i--) {
+        if (buffer[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 = saved_u + sprite->w * buffer[i];
+            func_80094D70(tag, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += spacing;
+        } else if (fixed >= 0) {
+            count++;
+            sprite->x0 += spacing;
+        }
+    }
+    func_80093D00(tag, D_800A3BE0);
+    sprite->v0 = saved_v;
     return count;
 }
