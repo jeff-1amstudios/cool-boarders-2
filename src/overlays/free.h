@@ -1133,4 +1133,16 @@ typedef struct FreePointsSuffix {
     char text[4];
 } FreePointsSuffix;
 
+typedef union BpEffectScreen {
+    DVECTOR position;
+    unsigned int packed;
+} BpEffectScreen;
+
+typedef struct BpRandomPoint {
+    SVECTOR position;
+    BpEffectScreen previous_screen;
+} BpRandomPoint;
+
+void func_8007A240(int count);
+
 #endif
