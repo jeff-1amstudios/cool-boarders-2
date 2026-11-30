@@ -481,6 +481,10 @@ extern int D_8009A450;
 extern BpPathRow *D_800A2C38;
 extern int func_8007F908(int x1, int z1, int x2, int z2);
 
+extern BpScrollingQuad D_800A2CA8[4];
+extern DR_TWIN D_800A2DC8[2];
+extern DR_TWIN D_800A2DE0[2];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -6724,4 +6728,91 @@ int func_8007F908(int x1, int z1, int x2, int z2)
         angle = -ratan2(x1, z1);
     }
     return angle;
+}
+
+// FUNCTION: FREE.BIN:0x8007F95C
+PACKET *func_8007F95C(GsOT *ot, int index, PACKET *packets, int shift)
+{
+    RECT window;
+    CVECTOR colors[4];
+    long p, flag;
+    short i, j;
+    int depth = 0;
+    int buffer;
+    DR_TWIN *twin;
+    DR_TWIN *twin2;
+
+    buffer = GsGetActiveBuff();
+    for (i = 0; i < 4; i++) {
+        D_800A2CA8[i].texture_v -= D_800A2CA8[i].scroll_step;
+        if (D_800A2CA8[i].texture_v == 0) {
+            D_800A2CA8[i].texture_v = 128;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        D_800A2CA8[i].packet = (POLY_GT4 *)packets;
+        packets += sizeof(POLY_GT4);
+        ((PrimitiveTag *)D_800A2CA8[i].packet)->length = 12;
+        D_800A2CA8[i].packet->code = 0x3C;
+        D_800A2CA8[i].packet->code |= 2;
+        D_800A2CA8[i].packet->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        D_800A2CA8[i].packet->clut = GetClut(0x330, 0x1C2);
+    }
+    for (i = 0; i < 4; i++) {
+        D_800A2CA8[i].packet->u0 = 0;
+        D_800A2CA8[i].packet->sdk_unnamed_2 = D_800A2CA8[i].texture_v;
+        D_800A2CA8[i].packet->u1 = 95;
+        D_800A2CA8[i].packet->sdk_unnamed_3 = D_800A2CA8[i].texture_v;
+        D_800A2CA8[i].packet->u2 = 0;
+        D_800A2CA8[i].packet->v2 = (unsigned char)D_800A2CA8[i].texture_v + 127;
+        D_800A2CA8[i].packet->u3 = 95;
+        D_800A2CA8[i].packet->v3 = (unsigned char)D_800A2CA8[i].texture_v + 127;
+        depth += RotAverage4(&D_800A2CA8[i].vertices[0], &D_800A2CA8[i].vertices[1],
+                             &D_800A2CA8[i].vertices[2], &D_800A2CA8[i].vertices[3],
+                             (long *)&D_800A2CA8[i].packet->x0,
+                             (long *)&D_800A2CA8[i].packet->x1,
+                             (long *)&D_800A2CA8[i].packet->x2,
+                             (long *)&D_800A2CA8[i].packet->x3, &p, &flag);
+    }
+    depth /= 4;
+    if (depth > 0) {
+        for (i = 0; i < 4; i++) {
+            for (j = 0; j < 4; j++) {
+                NormalColor(&D_800A2CA8[i].normals[j], &colors[j]);
+            }
+            D_800A2CA8[i].packet->r0 = colors[0].r * 80 / 100;
+            D_800A2CA8[i].packet->g0 = colors[0].g * 80 / 100;
+            D_800A2CA8[i].packet->b0 = colors[0].b * 80 / 100;
+            D_800A2CA8[i].packet->r1 = colors[1].r * 80 / 100;
+            D_800A2CA8[i].packet->g1 = colors[1].g * 80 / 100;
+            D_800A2CA8[i].packet->b1 = colors[1].b * 80 / 100;
+            D_800A2CA8[i].packet->r2 = colors[2].r * 80 / 100;
+            D_800A2CA8[i].packet->g2 = colors[2].g * 80 / 100;
+            D_800A2CA8[i].packet->b2 = colors[2].b * 80 / 100;
+            D_800A2CA8[i].packet->r3 = colors[3].r * 80 / 100;
+            D_800A2CA8[i].packet->g3 = colors[3].g * 80 / 100;
+            D_800A2CA8[i].packet->b3 = colors[3].b * 80 / 100;
+        }
+        twin = &D_800A2DE0[(short)buffer];
+        window.w = 256;
+        window.x = 0;
+        window.h = 256;
+        window.y = 0;
+        SetTexWindow(twin, &window);
+        ((PrimitiveTag *)twin)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
+        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin;
+        for (i = 0; i < 4; i++) {
+            ((PrimitiveTag *)D_800A2CA8[i].packet)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
+            ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)D_800A2CA8[i].packet;
+        }
+        twin2 = &D_800A2DC8[(short)buffer];
+        window.w = 32;
+        window.x = 0;
+        window.h = 128;
+        window.y = 128;
+        SetTexWindow(twin2, &window);
+        ((PrimitiveTag *)twin2)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
+        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin2;
+    }
+    return packets;
 }
