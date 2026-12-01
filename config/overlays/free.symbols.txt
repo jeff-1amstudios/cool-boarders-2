@@ -596,3 +596,5 @@ ReadTMD = 0x8002C474; // type:func
 GsSetLsMatrix = 0x8002E600; // type:func
 RotTransSV = 0x8002033C; // type:func
 RotAverageNclip4 = 0x800205FC; // type:func
+
+func_8008F4A0 = 0x8008F4A0; // type:func

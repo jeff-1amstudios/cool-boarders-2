@@ -1288,4 +1288,12 @@ typedef struct FreeResultPositions {
     int entries[5][2];
 } FreeResultPositions;
 
+typedef struct FreeRelativeTableHeader {
+    unsigned short unknown_00;
+    unsigned char relocation;
+    unsigned char count;
+} FreeRelativeTableHeader;
+
+unsigned int func_8008F4A0(FreeRelativeTableHeader *table);
+
 #endif
