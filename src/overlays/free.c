@@ -584,6 +584,10 @@ extern int D_800A3D90;
 extern EVECTOR D_800A36A8[];
 extern long func_8002014C(void);
 
+extern SVECTOR D_800A39B0;
+extern SVECTOR D_800A3C50;
+extern MATRIX D_800A3C28;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -8536,4 +8540,19 @@ void func_800942C8(int font, int translucent, unsigned char red,
         code = sprite->code & 0xFD;
     }
     sprite->code = code;
+}
+
+// FUNCTION: FREE.BIN:0x800945FC
+void func_800945FC(SVECTOR *input, SVECTOR *output)
+{
+    if (D_800A39B0.vx != D_800A3C50.vx ||
+        D_800A39B0.vy != D_800A3C50.vy ||
+        D_800A39B0.vz != D_800A3C50.vz) {
+        D_800A39B0 = D_800A3C50;
+        D_800A3C28 = D_80058E20;
+        RotMatrix(&D_800A3C50, &D_800A3C28);
+    }
+    PushMatrix();
+    ApplyMatrixSV(&D_800A3C28, input, output);
+    PopMatrix();
 }
