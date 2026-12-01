@@ -1280,4 +1280,12 @@ typedef struct FreeMarkerTextures {
 DR_TPAGE *func_80089A58(unsigned long *ordering_table, SPRT_16 *sprite,
                         int x, int y, int spacing);
 
+typedef struct FreeResultTextures {
+    SpriteTexture entries[9];
+} FreeResultTextures;
+
+typedef struct FreeResultPositions {
+    int entries[5][2];
+} FreeResultPositions;
+
 #endif
