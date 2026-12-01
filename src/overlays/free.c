@@ -8426,3 +8426,12 @@ int func_80093604(short x, short z)
     root = SquareRoot12(absolute_z << 12);
     return ((root >> 11) & 1) + (root >> 12);
 }
+
+// FUNCTION: FREE.BIN:0x80093D00
+void func_80093D00(GsOT_TAG *tag, int font)
+{
+    *(DR_MODE *)D_80058ACC = D_800A39F0[font].mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
