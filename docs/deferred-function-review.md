@@ -1,5 +1,43 @@
 # Deferred function review — 2026-11-12
 
+## Reviewed switch recovery — 2026-11-30
+
+The eight-function switch-boundary retry accepted `COMB.BIN:0x800640EC`.
+Corrected contiguous bodies alone left six overlay functions with unresolved
+indirect dispatch in fresh Ghidra output, including that accepted function.
+The decompiler's switch recovery and function ownership are separate concerns.
+Reviewed, byte-bound computed-jump references and native switch overrides now
+cover eighteen tables across all eight functions. A separate read-only reopen
+confirms every recorded destination and no unresolved-jumptable or indirect-jump
+as-call warnings. Image bytes and function signatures are unchanged by this
+analysis repair. Table index order, including repeated entries, remains in
+`config/ghidra-switch-boundaries.json`; address-valued overridden case labels
+are not asserted to be original selector values.
+
+Recovered `FREE.BIN:0x80063BB8` from its saved 100% object candidate without a
+reconstruction worker. Its initial full image duplicated the six-word switch
+table. Ownership now replaces the original 24-byte span at file offsets
+`0x3B880..0x3B898` (`FREE.BIN:0x800963E8..0x80096400`). Text precedes rodata,
+the original four-byte header explicitly remains first, and table rodata stays
+in its original data position. The scope guard now recognizes precisely this
+overlay ordering transition when accompanied by selected-unit table ownership;
+unrelated options and boundaries still fail review. The recovery helper also
+preserves selected-function global type refinements using the normal declaration
+audit and requires per-global feedback evidence.
+
+The unchanged saved C passed the exact 299,608-byte FREE comparison. Authored
+source, types, symbols, splits and replayable feedback were committed as
+`6568f9f`; transactional Ghidra feedback and fresh confirmation succeeded before
+removing its deferred entry. Final plain `make validate` passed all fifteen
+pinned files. This is another application of LAYOUT-001; no compiler recipe or
+curated knowledge topic changed.
+
+Evidence: `reports/boundary-repair/switch-overrides-20261130/` and
+`reports/decomp/free-switch-recovery-20261130-reviewed/`; all-image log:
+`reports/decomp/recovery-final-validate.log`. `BP.BIN:0x80063080` remains deferred,
+but the current donor search selects accepted `COMB.BIN:0x800640EC` by normalized
+assembly fingerprint for its next retry. No BP reconstruction was launched here.
+
 The four deferrals from batch `1794447328651698000` had different causes. A worker's object similarity score did not establish acceptance.
 
 | Resident function | Original deferral | Result of this review |

@@ -37,6 +37,12 @@ do not install dependencies, change tools or perform repository maintenance.
   discarding prior work (such as changed boundaries or prohibited source forms).
   With no saved candidate, start from the supplied current Ghidra pseudocode.
   Use assembly to resolve uncertainty and refine compiler output.
+- If Ghidra says a switch is manually overridden, consult the selected
+  image-qualified entry in `config/ghidra-switch-boundaries.json`. Address-valued
+  case labels are jump destinations, not original source selector values.
+  Recover selector cases from the bound, index arithmetic and recorded table
+  entry order, including duplicates. Preserve the saved candidate unless this
+  evidence demonstrates a concrete error.
 - Read the selected context, current image header, cached type reference and
   relevant callers, callees and data. Keep reads focused; do not dump whole
   configurations, unrelated sources or full logs.
