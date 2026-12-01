@@ -86,6 +86,11 @@ do not install dependencies, change tools or perform repository maintenance.
   after the table. Establish the extent from pinned bytes and compiler output.
   Preserve these ownership splits on later retries. Full-file validation stays
   with the supervisor; do not edit generated linker scripts or assembly.
+  For a trailing same-name table in an overlay whose section order is exactly
+  `[.rodata, .text, .data, .bss]`, this follow-up may change it to
+  `[.text, .rodata, .data, .bss]` and give the existing four-byte `header`
+  `linker_section_order: .text`. Keep the table in its original `.data` order.
+  This specific Splat ownership repair is allowed; other options remain fixed.
 - New symbols may be inserted anywhere in the supplied symbol file. Preserve
   existing definitions and their order; do not add duplicate symbol names.
 - Splat symbol metadata does not support `type:data`. For data symbols, omit

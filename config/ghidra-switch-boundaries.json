@@ -24,6 +24,25 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1796084694395148000/SCUS_943_58_0x8001C6EC/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x8001C7C0",
+          "table": "0x80010D54",
+          "entries": 9,
+          "table_sha256": "c8f66a548d8ae2722175a36db1a7714a08a5c3cfacaec21bf111fee47bce942f",
+          "destinations": [
+            "0x8001C7C8",
+            "0x8001C8C8",
+            "0x8001C9C8",
+            "0x8001C9A4",
+            "0x8001C95C",
+            "0x8001C8FC",
+            "0x8001C914",
+            "0x8001C92C",
+            "0x8001C944"
+          ]
+        }
       ]
     },
     {
@@ -48,6 +67,38 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1794585858252440000/BDEDIT_BIN_0x8005AC10/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x8005AFF4",
+          "table": "0x80062C08",
+          "entries": 9,
+          "table_sha256": "ea176e66389cf4c61a7832f4f33eeb76800fbd48f10032e5457881363d508a88",
+          "destinations": [
+            "0x8005AFFC",
+            "0x8005AFFC",
+            "0x8005AFFC",
+            "0x8005AFFC",
+            "0x8005AFFC",
+            "0x8005B248",
+            "0x8005B36C",
+            "0x8005B450",
+            "0x8005B590"
+          ]
+        },
+        {
+          "jump": "0x8005B07C",
+          "table": "0x80062C30",
+          "entries": 5,
+          "table_sha256": "df8071b9fcc9694a93c00e32377911572469a99ffe9e71e5c994579e0fb591d1",
+          "destinations": [
+            "0x8005B084",
+            "0x8005B0B4",
+            "0x8005B0D4",
+            "0x8005B0F8",
+            "0x8005B114"
+          ]
+        }
       ]
     },
     {
@@ -72,6 +123,22 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1795198599111591000/BP_BIN_0x80063080/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x800631DC",
+          "table": "0x80095B60",
+          "entries": 6,
+          "table_sha256": "ea6746af8089f7e140f68b6d499fdde8b4e704467f1b21817baabde26cd1d776",
+          "destinations": [
+            "0x800631E4",
+            "0x80063200",
+            "0x80063220",
+            "0x80063240",
+            "0x80063260",
+            "0x80063280"
+          ]
+        }
       ]
     },
     {
@@ -96,6 +163,61 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1795198599111591000/BP_BIN_0x80064F38/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80066DB8",
+          "table": "0x80096154",
+          "entries": 6,
+          "table_sha256": "d25a3991c6e9d9fd16c5c43cc2a429b0f2a9edc13dbe2d574158d597a97b6406",
+          "destinations": [
+            "0x80066E3C",
+            "0x80066DC0",
+            "0x80066DC8",
+            "0x80066DD0",
+            "0x80066E3C",
+            "0x80066E3C"
+          ]
+        },
+        {
+          "jump": "0x80066E70",
+          "table": "0x8009616C",
+          "entries": 5,
+          "table_sha256": "c99afa0db0ef717d1bfa0b1dba89cdf6980496017ed3c95757877e4baccd1756",
+          "destinations": [
+            "0x80066FC0",
+            "0x80066E78",
+            "0x80066ED0",
+            "0x80066F30",
+            "0x80066F30"
+          ]
+        },
+        {
+          "jump": "0x800679CC",
+          "table": "0x80096184",
+          "entries": 5,
+          "table_sha256": "487a027b4b6e32a8dff6606c23740652887784f3c25b881aa478602b9eb88aa6",
+          "destinations": [
+            "0x800679D4",
+            "0x80067A40",
+            "0x80067A68",
+            "0x800679D4",
+            "0x800679D4"
+          ]
+        },
+        {
+          "jump": "0x80067AF4",
+          "table": "0x8009619C",
+          "entries": 5,
+          "table_sha256": "39ecba61ca424e2bcf3eeda2f7df6f6bed35a2c9d3c35318ad915adb7b12e203",
+          "destinations": [
+            "0x80067AFC",
+            "0x80067B08",
+            "0x80067B08",
+            "0x80067B14",
+            "0x80067B14"
+          ]
+        }
       ]
     },
     {
@@ -120,6 +242,22 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1795661798939646000/COMB_BIN_0x800640EC/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80064248",
+          "table": "0x8009835C",
+          "entries": 6,
+          "table_sha256": "284042a738a95bc491ab9a34311c04d5ece7b991cd477b5769a08787044aa0f7",
+          "destinations": [
+            "0x80064250",
+            "0x8006426C",
+            "0x8006428C",
+            "0x800642AC",
+            "0x800642CC",
+            "0x800642EC"
+          ]
+        }
       ]
     },
     {
@@ -144,6 +282,61 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1795664166212356000/COMB_BIN_0x80065F5C/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80067E10",
+          "table": "0x80098940",
+          "entries": 6,
+          "table_sha256": "f6a0e05f5e94ab158e7443d353e4a50418c7ec59526a556dccd171b2eaec5b8c",
+          "destinations": [
+            "0x80067E94",
+            "0x80067E18",
+            "0x80067E20",
+            "0x80067E28",
+            "0x80067E94",
+            "0x80067E94"
+          ]
+        },
+        {
+          "jump": "0x80067EC8",
+          "table": "0x80098958",
+          "entries": 5,
+          "table_sha256": "fc38b270be1d3cc4d0bbd509ee1efd38c4f2cc91605128d7a5b7592de8f4c597",
+          "destinations": [
+            "0x80068018",
+            "0x80067ED0",
+            "0x80067F28",
+            "0x80067F88",
+            "0x80067F88"
+          ]
+        },
+        {
+          "jump": "0x80068A24",
+          "table": "0x80098970",
+          "entries": 5,
+          "table_sha256": "a84382f3ce9c621dab09ce4968e6d43c778e96b59989ad2c3d6dd98d86999621",
+          "destinations": [
+            "0x80068A2C",
+            "0x80068A98",
+            "0x80068AC0",
+            "0x80068A2C",
+            "0x80068A2C"
+          ]
+        },
+        {
+          "jump": "0x80068B4C",
+          "table": "0x80098988",
+          "entries": 5,
+          "table_sha256": "3d42011a2bfec19ee354d29229b3f4381f9cd49cf7b357fa0cbc71caf8bb7197",
+          "destinations": [
+            "0x80068B54",
+            "0x80068B60",
+            "0x80068B60",
+            "0x80068B6C",
+            "0x80068B6C"
+          ]
+        }
       ]
     },
     {
@@ -168,6 +361,22 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1795934408113505000/FREE_BIN_0x80063BB8/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80063D14",
+          "table": "0x800963E8",
+          "entries": 6,
+          "table_sha256": "5c23cbd935ef99cd26f326bf9a448813e5de0f7ad530d1d55732c6ecf6a264e4",
+          "destinations": [
+            "0x80063D1C",
+            "0x80063D38",
+            "0x80063D58",
+            "0x80063D78",
+            "0x80063D98",
+            "0x80063DB8"
+          ]
+        }
       ]
     },
     {
@@ -192,6 +401,61 @@
         "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
         "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
         "reports/decomp/sessions/1795934408113505000/FREE_BIN_0x80066DF0/context.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80068CA4",
+          "table": "0x80096A20",
+          "entries": 6,
+          "table_sha256": "f094e52383e4ca19013bcd49bb252c11e9fb8596826334bb688d0e138d3ec09e",
+          "destinations": [
+            "0x80068D28",
+            "0x80068CAC",
+            "0x80068CB4",
+            "0x80068CBC",
+            "0x80068D28",
+            "0x80068D28"
+          ]
+        },
+        {
+          "jump": "0x80068D5C",
+          "table": "0x80096A38",
+          "entries": 5,
+          "table_sha256": "a8bc7bb5478cf1edea0b6eeda0ec378e6272a595cd4cad2ccb22d1fa5947724a",
+          "destinations": [
+            "0x80068EAC",
+            "0x80068D64",
+            "0x80068DBC",
+            "0x80068E1C",
+            "0x80068E1C"
+          ]
+        },
+        {
+          "jump": "0x800698B8",
+          "table": "0x80096A50",
+          "entries": 5,
+          "table_sha256": "71d204125d62c8b89c51a7a9fc6ae600607ca4f9305337c9b4e968c24ff17c7a",
+          "destinations": [
+            "0x800698C0",
+            "0x8006992C",
+            "0x80069954",
+            "0x800698C0",
+            "0x800698C0"
+          ]
+        },
+        {
+          "jump": "0x800699E0",
+          "table": "0x80096A68",
+          "entries": 5,
+          "table_sha256": "97bb9ed951eb48217d543cec97455868fd9694418c9f631bb46f8d256ce1c088",
+          "destinations": [
+            "0x800699E8",
+            "0x800699F4",
+            "0x800699F4",
+            "0x80069A00",
+            "0x80069A00"
+          ]
+        }
       ]
     }
   ]

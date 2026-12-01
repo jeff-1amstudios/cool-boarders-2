@@ -19,3 +19,25 @@ Container settings and caches live in the Docker volume `coolboarders2-ghidra-st
 Validation reopened the existing boot project and decompiled entrypoint `0x800120FC` through the PSX language. Its program database files retained their hashes. Ghidra refreshed some project index/journal housekeeping files while opening the project, even with the program processed read-only. See `reports/ghidra-docker-validation.txt` and `reports/ghidra-docker-migration.json`.
 
 For interactive analysis, build the optional browser image with `./tools/ghidra.sh web-build`, then run `./tools/ghidra.sh web` and open [the desktop](http://127.0.0.1:6080/vnc.html?autoconnect=true&resize=scale). It opens the existing project. Save and close Ghidra before returning to headless analysis on that project. No host X11 application is required.
+
+Reviewed switch repairs are recorded in `config/ghidra-switch-boundaries.json`.
+Function extents alone do not supply indirect control-flow edges: Ghidra can
+still omit reachable cases during decompilation. `RepairSwitchBodies.java`
+checks image and instruction hashes, table bytes, destinations and function
+overlaps before writing computed-jump references and native `JumpTable`
+overrides in the correct overlay address space. It preserves memory bytes and
+function signatures. Overrides enumerate distinct destinations; the catalog
+retains table index order, including repeated entries. Ghidra may display case
+addresses rather than a recovered source selector; workers must consult the
+recorded table before reconstructing the source switch.
+
+To replay the reviewed repairs, copy the catalog into a new directory under
+`reports/boundary-repair/`, back up the closed project under `orig/ghidra/backups/`,
+then run the script with arguments `catalog.json output.json plan|apply|verify`
+through the headless launcher. Use `-noanalysis` throughout and `-readOnly` for
+`plan` and `verify`. Run `verify` in a separate invocation after saving; it
+requires every reviewed switch destination in fresh decompiler output and
+rejects unresolved-jumptable warnings. Each mode saves decompiler exports next
+to its report. The 2026-11-30 repair covered eight functions and eighteen tables;
+before/after and reopened verification reports are under ignored
+`reports/boundary-repair/switch-overrides-20261130/`.

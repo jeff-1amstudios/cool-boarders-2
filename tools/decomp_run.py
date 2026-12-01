@@ -295,10 +295,39 @@ def review_split(before, after, target):
             expected["segments"][index]["subsegments"][i:i + 1] = replacement
             # Also audit saved layout repairs when a persistent branch is retried.
             review_layout_data(expected, after, selected[2])
+            review_overlay_table_order(expected, after, selected[2], target)
             if after != expected:
                 raise Rejected("Split changed options, unrelated segments or boundaries")
             return source_file(target)
     raise Rejected("Target is outside a reviewed assembly span")
+
+
+def review_overlay_table_order(expected, after, unit, target):
+    """Allow the specific Splat table/header ordering repair, not arbitrary options.
+
+    A same-name trailing .rodata unit otherwise replaces text ownership when
+    .rodata precedes .text. Preserve the original four-byte header first.
+    Exact containing-file validation remains mandatory after this scope check.
+    """
+    if target.get('image') == 'SCUS_943.58':
+        return
+    old = ['.rodata', '.text', '.data', '.bss']
+    new = ['.text', '.rodata', '.data', '.bss']
+    if (expected.get('options', {}).get('section_order') != old
+            or after.get('options', {}).get('section_order') != new):
+        return
+    code = [s for s in expected['segments'] if isinstance(s, dict) and s.get('type') == 'code']
+    owned = [r for s in code for r in s.get('subsegments', [])
+             if isinstance(r, dict) and r.get('type') == '.rodata'
+             and r.get('name') == unit and r.get('linker_section_order') == '.data']
+    if len(code) != 1 or not owned or code[0].get('start') != 0:
+        return
+    rows = code[0].get('subsegments', [])
+    if (len(rows) < 2 or rows[0] != [0, 'rodata', 'header']
+            or not isinstance(rows[1], list) or rows[1][0] != 4):
+        return
+    expected['options']['section_order'] = new
+    rows[0] = dict(start=0, type='rodata', name='header', linker_section_order='.text')
 
 
 def without_gte_asm(source):
