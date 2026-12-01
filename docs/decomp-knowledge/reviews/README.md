@@ -70,3 +70,5 @@ Historical intermediate trials remain explicitly worker-reported where overwritt
 | [1795929953125037000](1795929953125037000.md) | 13 |
 
 Reviewed 2026-12-01: [switch-boundary retry 1796105013705720000](1796105013705720000.md), two notes, and [BP donor retry 1796111467424291000](1796111467424291000.md), one note. Duplicate LAYOUT-001 / REG-002 / REG-W001 and function-specific evidence; no new topic IDs. FREE’s original deferral remains distinguished from its later exact recovery.
+
+Reviewed 2026-12-01: [xhigh switch retry 1796113426114357000](1796113426114357000.md), twelve notes including seven service-limit COMB interruptions. Resident and BDEDIT subsequently recovered exactly; three large candidates remain deferred. Extended SCHED-003 with resident evidence; other findings remain function-specific.

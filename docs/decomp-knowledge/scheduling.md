@@ -110,3 +110,15 @@ Recipe for both: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
 maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
 `--aspsx-version 2.56 --expand-div -G0`; GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+Independent resident evidence, reviewed 2026-12-01:
+`SCUS_943.58:0x8001C6EC`, accepted `5cd6d24`, passes the complete 266240-byte
+EXE comparison with the same recipe. Writing the existing four-byte state
+slot as `*(int *)&((CourseLoadState *)state)->unknown_00[1] = 4` retains the
+store before the signed selector load and its delay nop at
+`0x8001C790..0x8001C79C`. The earlier unsigned member-store trial pulled the
+load ahead and shortened text by four bytes. This corroborates a viable lvalue
+representation; the alias/dependency explanation remains an inference.
+The public `unsigned int *` interface and all accepted callers are preserved.
+See the [retry review](reviews/1796113426114357000.md) and preserved trial C
+in that session; no volatility or compiler-option change is implied.
