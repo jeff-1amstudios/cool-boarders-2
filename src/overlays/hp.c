@@ -78,6 +78,15 @@ extern long D_80099480[];
 extern void func_8005E6AC(HpCleanupResource *resource);
 extern void func_8006A9B4(GsOT *ot, HpCleanupResource *resource, int shift);
 
+extern PACKET *func_8007EAA0(GsOT *ot, int mode, PACKET *packet, void *position);
+extern void func_800807A4(void);
+extern void func_80080890(void);
+extern void func_80080950(void *resource);
+extern short D_80091860[];
+extern short D_80091862[];
+extern int D_80093994;
+extern void *D_8009BA8C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -523,4 +532,34 @@ void func_8005E0CC(GsOT *ot, HpCleanupResource *resource, int index)
     func_8006A9B4(ot, resource, shift);
     ot->org -= 4;
     *(MATRIX *)(resource->unknown_0000 + 0x18c) = saved_matrix;
+}
+
+// FUNCTION: HP.BIN:0x8005E308
+void func_8005E308(GsOT *ot, void *position, int kind, int value)
+{
+    int offset = 0;
+
+    do {
+        if (kind == *(short *)((char *)D_80091860 + offset) &&
+            value == *(short *)((char *)D_80091862 + offset)) {
+            switch (kind) {
+            case 2:
+                D_80058ACC = func_8007EAA0(ot, (short)D_80093994,
+                                          D_80058ACC, position);
+                break;
+            case 7:
+                func_800807A4();
+                break;
+            case 9:
+                func_80080890();
+                break;
+            }
+        }
+        offset += 4;
+    } while (offset < 16);
+
+    if (kind == 9 && ((unsigned int)(value - 142) < 3 ||
+                      (unsigned int)(value - 180) < 5)) {
+        func_80080950(D_8009BA8C);
+    }
 }
