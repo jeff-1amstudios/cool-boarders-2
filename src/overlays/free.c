@@ -8387,3 +8387,19 @@ void func_800934C4(int near_limit, int distance)
     projection = func_8002014C();
     InitClip(D_800A36A8, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
+
+// FUNCTION: FREE.BIN:0x800935AC
+long func_800935AC(short x, short z)
+{
+    int absolute_x = x;
+    int absolute_z;
+
+    if (absolute_x < 0) {
+        absolute_x = -absolute_x;
+    }
+    absolute_z = z;
+    if (absolute_z < 0) {
+        absolute_z = -absolute_z;
+    }
+    return SquareRoot0(absolute_x * absolute_x + absolute_z * absolute_z);
+}
