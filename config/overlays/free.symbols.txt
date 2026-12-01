@@ -609,3 +609,5 @@ D_800A36A8 = 0x800A36A8;
 func_8002014C = 0x8002014C; // type:func
 ReadGeomOffset = 0x8002012C; // type:func
 InitClip = 0x80020E1C; // type:func
+
+func_80093D9C = 0x80093D9C; // type:func
