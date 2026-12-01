@@ -574,6 +574,11 @@ extern void func_8002EE40(long projection);
 extern DR_OFFSET *func_8008E110(u_long *ordering_table, void *cursor,
                                 int value, int mode, unsigned int frame);
 
+extern int D_800A39D8;
+extern int D_800A39DC;
+extern int D_800A39E0;
+extern int D_800A39E4;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -8319,4 +8324,21 @@ unsigned int func_8008F4A0(FreeRelativeTableHeader *table)
         table->relocation = 0;
     }
     return count;
+}
+
+// FUNCTION: FREE.BIN:0x80090100
+short func_80090100(short x, short y)
+{
+    short result = x < D_800A39D8;
+
+    if (D_800A39E0 < x) {
+        result |= 2;
+    }
+    if (y < D_800A39DC) {
+        result |= 4;
+    }
+    if (D_800A39E4 < y) {
+        result |= 8;
+    }
+    return result;
 }
