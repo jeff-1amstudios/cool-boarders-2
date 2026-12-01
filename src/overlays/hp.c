@@ -11,6 +11,11 @@ extern void *D_8009A74C;
 extern void *D_8009A750;
 extern void *D_8009A76C;
 
+extern void func_8002F750(PACKET *work_base);
+extern PACKET *D_8009A760[2];
+extern GsOT D_8009A724[2];
+extern GsOT *D_8009BA6C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -58,4 +63,25 @@ void func_8005B6F0(void)
 
     func_8001F378(D_8009A76C);
     func_8007935C();
+}
+
+// FUNCTION: HP.BIN:0x8005B7B4
+void func_8005B7B4(void)
+{
+    GsOT *ot;
+    int buffer;
+    GsOT **current;
+    int index;
+
+    buffer = GsGetActiveBuff();
+    func_8002F750(D_8009A760[buffer]);
+    index = 0;
+    current = &D_8009BA6C;
+    ot = &D_8009A724[buffer];
+    do {
+        *current++ = ot;
+        ClearOTagR((u_long *)ot->org, 0x800);
+        ot += 2;
+        index++;
+    } while (index < 1);
 }
