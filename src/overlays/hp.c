@@ -99,6 +99,8 @@ extern void func_8006A874(GsOT *ot, unsigned int value, int mode, int flags);
 extern void func_8006A8CC(GsOT *ot, int different);
 extern int D_80099484;
 
+extern int func_8007D384(int mode, int index);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -723,5 +725,77 @@ void func_8005E9F0(GsOT *ot, HpCleanupResource *resource, int from, int to)
         if (D_80099484 >= 6) {
             func_8006A8CC(ot, different);
         }
+    }
+}
+
+// FUNCTION: HP.BIN:0x8005EACC
+void func_8005EACC(void)
+{
+    int order[3][1];
+    int i, j, k;
+    int mode;
+    HpOrderScratch scratch;
+    int node;
+    int direction;
+    HpRenderEntry *start;
+
+    mode = D_8009BABC[10];
+    for (i = 0; i < 1; i++) {
+        order[0][i] = *(short *)((&D_8009B878)[i]->unknown_0000 + 0x94);
+        order[1][i] = i + 1;
+        order[2][i] = func_8007D384(mode, *(short *)((&D_8009B878)[i]->unknown_0000 + 0x94));
+    }
+
+    for (i = 0; i < 1; i++) {
+        for (j = 0; j < 1; j++) {
+            if (i != j) {
+                if (order[2][i] < order[2][j]) {
+                    int temporary = order[1][i];
+                    if (temporary < order[1][j]) {
+                        order[1][i] = order[1][j];
+                        order[1][j] = temporary;
+                    }
+                } else {
+                    node = order[0][i];
+                    if (node == order[0][j]) {
+                        start = D_8009B858 + node;
+                        for (k = 0; k < 3; k++) {
+                            if (node < start->related[k]) {
+                                node = start->related[k];
+                            }
+                        }
+                        scratch.entry = D_8009B858 + node;
+                        direction = ratan2(*(int *)(((&D_8009B878)[j])->unknown_0000 + 0x84) -
+                                      *(int *)(((&D_8009B878)[i])->unknown_0000 + 0x84),
+                                      *(int *)(((&D_8009B878)[j])->unknown_0000 + 0x8c) -
+                                      *(int *)(((&D_8009B878)[i])->unknown_0000 + 0x8c));
+                        {
+                            int y = *(int *)(scratch.entry->unknown_00) - *(int *)(start->unknown_00);
+                            int z = *(int *)(scratch.entry->unknown_00 + 8) - *(int *)(start->unknown_00 + 8);
+                            scratch.value = direction;
+                            node = scratch.value - ratan2(y, z);
+                        }
+                        node <<= 20;
+                        node >>= 20;
+                        if ((unsigned int)(node + 0x400) >= 0x801) {
+                            if (order[1][i] > order[1][j]) {
+                                int temp = order[1][i];
+                                order[1][i] = order[1][j];
+                                order[1][j] = temp;
+                            }
+                        } else {
+                            if (order[1][i] < order[1][j]) {
+                                int temp = order[1][i];
+                                order[1][i] = order[1][j];
+                                order[1][j] = temp;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < 1; i++) {
+        *(short *)((unsigned char *)(&D_8009B878)[i] + 0x527c) = order[1][i];
     }
 }

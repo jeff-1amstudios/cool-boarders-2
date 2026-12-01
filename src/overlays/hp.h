@@ -27,4 +27,9 @@ typedef struct HpMotion {
     int previous_x, previous_y, previous_z;
 } HpMotion;
 
+typedef union HpOrderScratch {
+    int value;
+    HpRenderEntry *entry;
+} HpOrderScratch;
+
 #endif
