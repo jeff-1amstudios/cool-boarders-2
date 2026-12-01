@@ -68,3 +68,5 @@ Historical intermediate trials remain explicitly worker-reported where overwritt
 | [1795921870366914000](1795921870366914000.md) | 11 |
 | [1795926526414262000](1795926526414262000.md) | 20 |
 | [1795929953125037000](1795929953125037000.md) | 13 |
+
+Reviewed 2026-12-01: [switch-boundary retry 1796105013705720000](1796105013705720000.md), two notes, and [BP donor retry 1796111467424291000](1796111467424291000.md), one note. Duplicate LAYOUT-001 / REG-002 / REG-W001 and function-specific evidence; no new topic IDs. FREE’s original deferral remains distinguished from its later exact recovery.
