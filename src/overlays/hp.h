@@ -32,4 +32,66 @@ typedef union HpOrderScratch {
     HpRenderEntry *entry;
 } HpOrderScratch;
 
+typedef struct HpPoseState {
+    VECTOR position;
+    int unknown_10;
+    short index;
+    short mode;
+    int unknown_18;
+    unsigned char unknown_1c[0x30];
+    int unknown_4c;
+    int unknown_50;
+    int unknown_54;
+} HpPoseState;
+
+typedef struct HpStartRecord {
+    short index;
+    unsigned char unknown_02;
+    unsigned char kind;
+    int motion;
+    unsigned char unknown_08[0x4c];
+    int value_54;
+    short order;
+    unsigned char value_5a;
+    unsigned char value_5b;
+    unsigned char unknown_5c[8];
+    short pose;
+} HpStartRecord;
+
+typedef struct HpRuntimeMotion {
+    int value;
+    unsigned char unknown_04[0x1c];
+    int speed;
+    unsigned char unknown_24[0x20];
+    int value_44;
+    int value_48;
+    unsigned char unknown_4c[4];
+    short value_50;
+    short angle;
+} HpRuntimeMotion;
+
+typedef struct HpRideResource {
+    unsigned char unknown_0000[0x1da];
+    short angle;
+    unsigned char unknown_01dc[0x4e8];
+    int active;
+    unsigned char unknown_06c8[0x10];
+    unsigned char *state;
+    HpRuntimeMotion motion;
+    unsigned char unknown_0730[0x5ac];
+    int value_0cdc;
+    unsigned char unknown_0ce0[0x18];
+    short reverse;
+    unsigned char unknown_0cfa[0x454e];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_525c[0x18];
+    void *allocation;
+    unsigned char unknown_5278[4];
+    short order;
+    unsigned char value_527e;
+    unsigned char value_527f;
+    HpStartRecord *record;
+} HpRideResource;
+
 #endif

@@ -105,6 +105,16 @@ extern int func_8006A720(GsOT *ot, HpCleanupResource *resource, unsigned int fla
 
 extern int D_80093834[];
 
+extern short func_80064D50(void *motion, int mode);
+extern void func_80063218(void *resource);
+extern void func_8005FA78(void *state, int a, int b, int c, int d, int e);
+extern void func_8005F618(void *destination, void *record, void *extra);
+extern int func_8007E900(int kind, int index, int related, VECTOR *position, int mode);
+extern void func_8007A394(void *allocation);
+extern void func_80068BEC(void *resource, int index, int x, int y, int z);
+extern void func_8006359C(void *resource, int mode, int direction);
+extern void func_80063B0C(void *resource, int reverse);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -851,4 +861,136 @@ int func_8005F198(int index, int value, int distance, int penalty)
         result = 0;
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x8005F200
+void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, int keep_motion)
+{
+    VECTOR position;
+    VECTOR velocity;
+    unsigned char *state;
+    int speed;
+    int initial_motion;
+    int index;
+    HpRenderEntry *entry;
+    HpRenderEntry *entries;
+    int angle;
+    HpRuntimeMotion *motion;
+    int i;
+    register int j;
+    int related;
+    int next;
+    HpRenderEntry *cursor;
+    unsigned char *pose;
+
+    index = record->index;
+    data->record = record;
+    entries = D_8009B858;
+    state = data->state;
+    motion = &data->motion;
+    data->value_0cdc = record->value_54;
+    data->order = record->order;
+    data->value_527e = record->value_5a;
+    angle = (unsigned short)(data->reverse != 0) << 11;
+    data->value_527f = record->value_5b;
+    initial_motion = record->motion;
+    entry = entries + index;
+    data->motion.value_44 = 0;
+    data->motion.value_48 = 0;
+    data->motion.value_50 = 0;
+    data->motion.value = initial_motion;
+    data->motion.angle = func_80064D50(motion, 0);
+    func_80063218(data);
+    func_8005FA78(state, 0, 0, 0, 0, 0);
+    *(short *)(state + 6) = 0;
+    *(short *)(state + 8) = -1;
+    *(short *)(state + 2) = 0;
+    *(short *)(state + 4) = 0;
+    *(int *)(state + 0x1a4) = index;
+    *(int *)(state + 0x1a8) = 0;
+    *(int *)(state + 0x1ac) = 0;
+    *(int *)(state + 0x1b0) = 0;
+    func_8005F618((unsigned char *)data + 0x1e4, record, (unsigned char *)data + 0xd04);
+    data->active = 1;
+    if (keep_motion == -1) {
+        speed = 0;
+        related = -1;
+        j = 0;
+        do {
+            cursor = (HpRenderEntry *)((unsigned char *)entry + j * 2);
+            next = cursor->related[0];
+            if (next < related) {
+                next = related;
+            }
+            related = next;
+            j++;
+        } while (j < 3);
+        j = record->kind;
+        angle = (short)func_8007E900(j, index, (short)related,
+                             &position, (short)D_80093994);
+        position.vx -= *(int *)entry->unknown_00;
+        position.vy = 0;
+        position.vz -= *(int *)(entry->unknown_00 + 8);
+        speed = motion->speed;
+        velocity.vx = -(speed >> 6) * (rsin(angle) >> 6);
+        velocity.vy = 0;
+        velocity.vz = -(speed >> 6) * (rcos(angle) >> 6);
+        if (*(short *)((unsigned char *)data + 0x3e) == 0) {
+            velocity.vy = *(int *)((unsigned char *)data + 0x524c);
+        }
+        if (data->reverse != 0) {
+            angle = ((angle + 0x800) << 20) >> 20;
+        }
+    } else {
+        speed = 0;
+        position.vx = 0;
+        position.vy = 0;
+        position.vz = 0;
+        velocity = position;
+    }
+    if (keep_pose == -1) {
+        func_8007A394(data->allocation);
+        i = 0;
+        *(int *)((unsigned char *)data + 0x138) = 0x800;
+        *(short *)((unsigned char *)data + 0x144) = -1;
+        *(int *)((unsigned char *)data + 0x130) = 0;
+        *(int *)((unsigned char *)data + 0x134) = 0;
+        *(int *)((unsigned char *)data + 0x13c) = 0;
+        *(short *)((unsigned char *)data + 0x146) = 2;
+        *(int *)((unsigned char *)data + 0x17c) = 0;
+        *(int *)((unsigned char *)data + 0x148) = 0;
+        *(int *)((unsigned char *)data + 0x184) = 0;
+        *(int *)((unsigned char *)data + 0x180) = 0;
+        do {
+            pose = (unsigned char *)data + i * 0x58;
+            *(int *)(pose + 0x28) = 0;
+            *(int *)(pose + 0x2c) = 0;
+            *(int *)(pose + 0x30) = 0x800;
+            *(int *)(pose + 0x34) = 0;
+            *(short *)(pose + 0x3c) = -1;
+            *(short *)(pose + 0x3e) = 2;
+            *(int *)(pose + 0x74) = 0;
+            *(int *)(pose + 0x40) = 0;
+            *(int *)(pose + 0x7c) = 0;
+            *(int *)(pose + 0x78) = 0;
+            i++;
+        } while (i < 3);
+        if (record->pose < 0) {
+            func_80068BEC(data, record->index, (short)position.vx, (short)position.vy, (short)position.vz);
+            *(HpPoseState *)((unsigned char *)data + 0x80) = *(HpPoseState *)((unsigned char *)data + 0x28);
+        } else {
+            int direction = 1;
+            short parity;
+            parity = (*(unsigned short **)((unsigned char *)data + 0x5280))[0x2c];
+            parity = (short)parity % 2;
+            if (parity != 0) {
+                direction = -1;
+            }
+            func_8006359C(data, D_8009BABC[10], direction);
+        }
+    }
+    func_80063B0C(data, data->reverse);
+    data->angle = angle;
+    data->speed = speed;
+    data->velocity = velocity;
 }
