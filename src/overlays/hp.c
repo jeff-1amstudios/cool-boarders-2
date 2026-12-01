@@ -115,6 +115,8 @@ extern void func_80068BEC(void *resource, int index, int x, int y, int z);
 extern void func_8006359C(void *resource, int mode, int direction);
 extern void func_80063B0C(void *resource, int reverse);
 
+extern int func_800876F0(void);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -993,4 +995,29 @@ void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, i
     data->angle = angle;
     data->speed = speed;
     data->velocity = velocity;
+}
+
+// FUNCTION: HP.BIN:0x8005F960
+int func_8005F960(HpRideResource *data)
+{
+    int result;
+
+    *(short *)((unsigned char *)data + 0xd76) =
+        *(int *)((unsigned char *)data + 0xd60);
+    result = func_800876F0();
+    switch (result) {
+    case 0:
+        result = 2;
+        break;
+    case 1:
+        result = 1;
+        break;
+    case 2:
+        result = 0;
+        break;
+    default:
+        result = 0;
+        break;
+    }
+    return result;
 }
