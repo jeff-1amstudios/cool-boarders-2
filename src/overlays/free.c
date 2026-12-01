@@ -8051,3 +8051,26 @@ unsigned int func_8008DEEC(int mode, int value)
     D_8004534C = index;
     return frame;
 }
+
+// FUNCTION: FREE.BIN:0x8008E3D0
+SPRT *func_8008E3D0(u_long *ordering_table, SPRT *cursor)
+{
+    SPRT *sprite = cursor++;
+
+    ((u_char *)&sprite->tag)[3] = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+    sprite->clut = GetClut(0x3A0, 0x1D2);
+    sprite->v0 = 0x48;
+    sprite->x0 = -0x60;
+    sprite->y0 = -0x68;
+    sprite->w = 0xC0;
+    sprite->u0 = 0;
+    sprite->h = 0x18;
+    sprite->tag = (sprite->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
+    *ordering_table = (*ordering_table & 0xFF000000) |
+                      ((u_long)sprite & 0xFFFFFF);
+    return cursor;
+}
