@@ -26,3 +26,6 @@ func_800904FC = 0x800904FC; // type:func
 D_80058ACC = 0x80058ACC; // size:0x4
 D_8009A780 = 0x8009A780; // size:0x10
 D_8009A7A0 = 0x8009A7A0; // size:0xc
+func_8005B9E4 = 0x8005B9E4; // type:func
+D_8009A790 = 0x8009A790; // size:0x10
+D_8009A7AC = 0x8009A7AC; // size:0xc

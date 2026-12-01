@@ -25,6 +25,9 @@ extern TILE D_8009A780;
 extern DR_MODE D_8009A7A0;
 extern void func_800904FC(GsOT_TAG *tag, DR_MODE *mode);
 
+extern TILE D_8009A790;
+extern DR_MODE D_8009A7AC;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -130,5 +133,20 @@ void func_8005B90C(GsOT *ot, unsigned char intensity)
         ot->org[3].p = (unsigned long)D_80058ACC;
         D_80058ACC += sizeof(TILE);
         func_800904FC(&ot->org[3], &D_8009A7A0);
+    }
+}
+
+// FUNCTION: HP.BIN:0x8005B9E4
+void func_8005B9E4(GsOT *ot, unsigned char intensity)
+{
+    if (intensity != 0) {
+        D_8009A790.r0 = intensity;
+        D_8009A790.g0 = intensity;
+        D_8009A790.b0 = intensity;
+        *(TILE *)D_80058ACC = D_8009A790;
+        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+        ot->org[3].p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+        func_800904FC(&ot->org[3], &D_8009A7AC);
     }
 }
