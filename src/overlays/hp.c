@@ -72,6 +72,12 @@ extern void func_8005DA00(GsOT *ot, short *state, void *position,
                           int index, int fifth, int sixth, int seventh,
                           int mode, int ninth);
 
+extern void *memset(unsigned char *destination, unsigned char value, int size);
+extern int D_80093368;
+extern long D_80099480[];
+extern void func_8005E6AC(HpCleanupResource *resource);
+extern void func_8006A9B4(GsOT *ot, HpCleanupResource *resource, int shift);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -455,4 +461,66 @@ void func_8005D8B0(GsOT *ot, short *state, void *position, int mode, int data)
     } while (index < 3);
     D_8009A7D0 = (int)data;
     func_8005DA00(ot, state, position, (int)data, -1, 0, D_8009BAC4, mode, 2);
+}
+
+// FUNCTION: HP.BIN:0x8005E0CC
+void func_8005E0CC(GsOT *ot, HpCleanupResource *resource, int index)
+{
+    MATRIX local_screen;
+    MATRIX local_world;
+    MATRIX saved_matrix;
+    VECTOR scale;
+    VECTOR scale_temp;
+    SVECTOR unused_rotation;
+    int count;
+    GsDOBJ3 *objects;
+    int forward;
+    int shift;
+    int i;
+    int offset;
+    GsDOBJ3 *object;
+    int reverse_index;
+    int value;
+
+    count = *(int *)(resource->unknown_0000 + 0x1e8);
+    objects = *(GsDOBJ3 **)(resource->unknown_0000 + 0x1e4);
+    forward = *(short *)(resource->unknown_0000 + 0xcf8);
+    saved_matrix = *(MATRIX *)(resource->unknown_0000 + 0x18c);
+    shift = D_80093368 + 3;
+    memset((unsigned char *)&scale_temp, 0, sizeof(scale_temp));
+    scale_temp.vx = D_80099480[index];
+    i = 0;
+    scale_temp.vy = D_80099480[index];
+    scale_temp.vz = D_80099480[index];
+    scale = scale_temp;
+    ScaleMatrix((MATRIX *)(resource->unknown_0000 + 0x18c), &scale);
+    func_8005E6AC(resource);
+    if (count > 0) {
+        offset = 0;
+        do {
+            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            if (forward == 0) {
+                reverse_index = count - 1;
+                reverse_index -= i;
+                value = reverse_index * 24;
+                object = (GsDOBJ3 *)((unsigned char *)objects + value);
+            }
+            reverse_index = object->id;
+            value = -1;
+            if (reverse_index != value && object->pmd != 0) {
+                object->attribute = 0;
+                GsGetLws(object->coord2, &local_world, &local_screen);
+                GsSetLsMatrix(&local_screen);
+                GsSortObject3(object, ot, shift);
+            }
+            i++;
+            offset += sizeof(GsDOBJ3);
+        } while (i < count);
+    }
+    GsGetLs((GsCOORDINATE2 *)(resource->unknown_0000 + 0x188), &local_screen);
+    GsSetLsMatrix(&local_screen);
+    ot->org += 4;
+    func_8006A9B4(ot, resource, shift);
+    ot->org -= 4;
+    *(MATRIX *)(resource->unknown_0000 + 0x18c) = saved_matrix;
 }
