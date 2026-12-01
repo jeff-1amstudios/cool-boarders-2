@@ -59,7 +59,7 @@ extern void func_8005E0CC(GsOT *ot, HpCleanupResource *resource, int index);
 extern void func_8005E440(GsOT *ot, HpCleanupResource *resource);
 extern unsigned short D_80099454;
 extern SVECTOR D_80099470;
-extern void *D_8009BABC;
+extern short *D_8009BABC;
 extern int D_8009336C;
 extern int D_8009A7B8;
 
@@ -86,6 +86,9 @@ extern short D_80091860[];
 extern short D_80091862[];
 extern int D_80093994;
 extern void *D_8009BA8C;
+
+extern void func_80080544(GsOT *ot, int kind, int flags, int index,
+                          int *position, int shift, void *scratch);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -561,5 +564,44 @@ void func_8005E308(GsOT *ot, void *position, int kind, int value)
     if (kind == 9 && ((unsigned int)(value - 142) < 3 ||
                       (unsigned int)(value - 180) < 5)) {
         func_80080950(D_8009BA8C);
+    }
+}
+
+// FUNCTION: HP.BIN:0x8005E440
+void func_8005E440(GsOT *ot, HpCleanupResource *player)
+{
+    int offset = 0;
+    int kind = -1;
+    int flags = 0;
+    int shift = D_80093368 + 3;
+    HpMotion *motion = (HpMotion *)((unsigned char *)player + 0x28);
+    int mode = motion->mode;
+    int *position = &motion->x;
+
+    switch (D_8009BABC[10]) {
+    case 3:
+        if ((unsigned int)(mode - 99) < 12) {
+            kind = 0;
+        } else {
+            offset = 8;
+            if (mode < 148) break;
+            kind = 1;
+        }
+        flags = -1;
+        offset = 8;
+        break;
+    case 4:
+        if (mode == 83) {
+            kind = 0;
+            flags = -1;
+            offset = 48;
+        }
+        break;
+    }
+    if ((unsigned int)(*(int *)(D_8009BABC + 12) - 1) < 2 && kind >= 0) {
+        ot->org += offset;
+        func_80080544(ot, kind, (short)flags >> 15, (short)D_80093994,
+                      position, shift, (void *)(D_8009336C * 4 + 0x1F800000));
+        ot->org -= offset;
     }
 }
