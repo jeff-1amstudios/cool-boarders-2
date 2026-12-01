@@ -8226,3 +8226,71 @@ SPRT *func_8008E7CC(u_long *ordering_table, SPRT *cursor)
     }
     return cursor;
 }
+
+// FUNCTION: FREE.BIN:0x8008EE20
+POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
+                       u_long *model, SVECTOR *rotation, short variant)
+{
+    TMD_PRIM primitive;
+    MATRIX matrix;
+    VECTOR translation;
+    SVECTOR view_rotation;
+    SVECTOR v0, v1, v2, v3;
+    long flag;
+    long p;
+    long depth;
+    short i;
+    short count;
+    POLY_FT4 *packet;
+
+    view_rotation.vx = 0;
+    view_rotation.vy = 0;
+    view_rotation.vz = 0x100;
+    count = OpenTMD(model, 0);
+    if (count > 20) count = 20;
+    for (i = 0; i < count; i++) {
+        if (ReadTMD(&primitive) == 0) break;
+        packet = cursor++;
+        ((u_char *)&packet->tag)[3] = 9;
+        packet->code = 0x2c;
+        packet->r0 = 0x80;
+        packet->g0 = 0x80;
+        packet->b0 = 0x80;
+        packet->tpage = GetTPage(1, 0, 0x180, 0);
+        packet->clut = GetClut(0x300, variant + 0x1d6);
+        packet->u0 = primitive.u0;
+        packet->v0 = primitive.sdk_unnamed_2 + variant * 64;
+        packet->u1 = primitive.u1;
+        packet->v1 = primitive.sdk_unnamed_3 + variant * 64;
+        packet->u2 = primitive.u2;
+        packet->v2 = primitive.v2 + variant * 64;
+        packet->u3 = primitive.u3;
+        packet->v3 = primitive.v3 + variant * 64;
+        translation.vx = 0;
+        translation.vy = 0;
+        translation.vz = 0;
+        RotMatrix(rotation, &matrix);
+        func_8001FF7C(&matrix, &translation);
+        GsSetLsMatrix(&matrix);
+        GsSetLightMatrix(&matrix);
+        RotTransSV(&primitive.x0, &v0, &flag);
+        RotTransSV(&primitive.x1, &v1, &flag);
+        RotTransSV(&primitive.x2, &v2, &flag);
+        RotTransSV(&primitive.x3, &v3, &flag);
+        translation.vx = -0x280;
+        translation.vy = 0x1e0;
+        translation.vz = 0x1e00;
+        RotMatrix(&view_rotation, &matrix);
+        func_8001FF7C(&matrix, &translation);
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
+        if (RotAverageNclip4(&v0, &v1, &v2, &v3,
+                            (long *)&packet->x0, (long *)&packet->x1,
+                            (long *)&packet->x2, (long *)&packet->x3,
+                            &p, &depth, &flag) > 0 && depth > 0) {
+            packet->tag = (packet->tag & 0xff000000) | (*ordering_table & 0xffffff);
+            *ordering_table = (*ordering_table & 0xff000000) | ((u_long)packet & 0xffffff);
+        }
+    }
+    return cursor;
+}

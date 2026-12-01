@@ -590,3 +590,9 @@ D_80097C28 = 0x80097C28; // size:0xA
 func_8008E110 = 0x8008E110; // type:func
 
 func_8008E3D0 = 0x8008E3D0; // type:func
+func_8008EE20 = 0x8008EE20; // type:func
+OpenTMD = 0x8002C434; // type:func
+ReadTMD = 0x8002C474; // type:func
+GsSetLsMatrix = 0x8002E600; // type:func
+RotTransSV = 0x8002033C; // type:func
+RotAverageNclip4 = 0x800205FC; // type:func
