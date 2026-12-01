@@ -485,6 +485,8 @@ extern void func_800940A8(GsDOBJ3 *object);
 
 extern GsF_LIGHT D_8009F9F0[3];
 
+extern BpModelResources *D_8009E9B8;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -6564,4 +6566,95 @@ BpAnimationFrame *func_8009538C(unsigned int frame_index, BpAnimationFrame *fram
         }
     }
     return frame;
+}
+
+// FUNCTION: BP.BIN:0x80063080
+void func_80063080(void *data, BpRenderEntry *entries, int count)
+{
+    GsDOBJ2 *object = 0;
+    BpSceneModelScratch scratch = {0};
+    BpSceneModelView *entry = (BpSceneModelView *)entries;
+    unsigned int model_count;
+    unsigned int model;
+    unsigned long *tmd;
+    unsigned long *mapping;
+    GsCOORDINATE2 *coordinate;
+    int i;
+
+    for (i = 0; i < count; entry++, i++) {
+        GsInitCoordinate2(0, &D_8009FC50[i]);
+        scratch.entry = entry;
+        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_8009FC50);
+        coordinate->coord.t[0] = scratch.entry->position[0];
+        coordinate->coord.t[1] = entry->position[1];
+        coordinate->coord.t[2] = entry->position[2];
+        coordinate->flg = 0;
+        entry->data_18 += (unsigned int)entry;
+        entry->data_1c += (unsigned int)entry;
+    }
+    do { mapping = (unsigned long *)data + 1; } while (0);
+    GsMapModelingData(mapping);
+    model = 0;
+    model_count = ((unsigned int *)data)[2];
+    tmd = (unsigned long *)data + 3;
+    for (; model < model_count; model++) {
+        GsLinkObject4((unsigned long)(tmd + model * 7), &D_8009FA44[model], 0);
+    }
+    entry = (BpSceneModelView *)entries;
+    for (model = 0; (int)model < count; entry++, model++) {
+        for (i = 0; i < 6; i++) {
+            switch (i) {
+            case 0:
+                scratch.index = entry->objects[0].index;
+                object = &D_8009FA44[scratch.index - 1];
+                entry->objects[0].object = object;
+                break;
+            case 1:
+                scratch.index = entry->objects[1].index;
+                object = &D_8009FA44[scratch.index - 1];
+                if (scratch.index) entry->objects[1].object = object;
+                break;
+            case 2:
+                scratch.index = entry->objects[2].index;
+                object = &D_8009FA44[scratch.index - 1];
+                if (scratch.index) entry->objects[2].object = object;
+                break;
+            case 3:
+                scratch.index = entry->objects[3].index;
+                object = &D_8009FA44[scratch.index - 1];
+                if (scratch.index) entry->objects[3].object = object;
+                break;
+            case 4:
+                scratch.index = entry->objects[4].index;
+                object = &D_8009FA44[scratch.index - 1];
+                if (scratch.index) entry->objects[4].object = object;
+                break;
+            case 5:
+                scratch.index = entry->objects[5].index;
+                object = &D_8009FA44[scratch.index - 1];
+                if (scratch.index) entry->objects[5].object = object;
+                break;
+            }
+            if (scratch.index) {
+                object->coord2 = &D_8009FC50[model];
+                object->attribute = 0;
+            }
+        }
+    }
+    if (D_80097BA4 == -1) {
+        func_8006B088(D_8009FC94[10], -1);
+        entry = (BpSceneModelView *)entries;
+        i = 0;
+        func_800731A8();
+        func_8007E24C(D_8009E9B8);
+        for (; i < count; entry++, i++) {
+            coordinate = &D_8009FC50[i];
+            coordinate->coord.t[0] = entry->position[0];
+            coordinate->coord.t[1] = entry->position[1];
+            coordinate->coord.t[2] = entry->position[2];
+            coordinate->flg = 0;
+        }
+    } else {
+        func_8006B088(D_8009FC94[10], 0);
+    }
 }

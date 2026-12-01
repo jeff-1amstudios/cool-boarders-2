@@ -811,4 +811,26 @@ typedef struct BpRelocationHeader {
 
 int func_80095338(unsigned int *entry);
 
+typedef union BpSceneObjectReference {
+    unsigned int index;
+    GsDOBJ2 *object;
+} BpSceneObjectReference;
+
+typedef struct BpSceneModelView {
+    long position[3];
+    short linked_entries[3];
+    unsigned char unknown_12[6];
+    unsigned char *data_18;
+    unsigned char *data_1c;
+    BpSceneObjectReference objects[6];
+} BpSceneModelView;
+
+typedef union BpSceneModelScratch {
+    unsigned int index;
+    BpSceneModelView *entry;
+} BpSceneModelScratch;
+
+void func_80063080(void *data, BpRenderEntry *entries, int count);
+
+
 #endif
