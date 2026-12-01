@@ -36,6 +36,17 @@ extern short D_8009A75A;
 extern short D_8009A75C;
 extern short D_8009A75E;
 
+extern void func_8005E9F0(GsOT *ot, HpCleanupResource *resource, int from, int to);
+extern int func_8005D338(GsOT *ot, int index, int from, int to, int mode);
+extern void func_8007FFD4(void);
+extern void func_8005D74C(GsOT *ot, int index, RECT *clip, unsigned char r, unsigned char g, unsigned char b);
+extern void func_80016748(void);
+extern void func_80016AEC(void);
+extern short D_8009A77C;
+extern unsigned char D_80093770;
+extern unsigned char D_80093771;
+extern unsigned char D_80093772;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -200,4 +211,51 @@ void func_8005BABC(int mode)
         D_8009A75E = D_80058E18;
         break;
     }
+}
+
+// FUNCTION: HP.BIN:0x8005D170
+void func_8005D170(int from, int to, int mode)
+{
+    int results[2];
+    int index;
+    int offset;
+    GsOT **current;
+    GsOT **initial;
+    RECT *clip;
+    int color_offset;
+
+    initial = &D_8009BA6C;
+    func_8005E9F0(*initial, D_8009B878, from, to);
+    results[0] = func_8005D338(*initial, 0, from, to, mode);
+    if (from == to) {
+        func_8007FFD4();
+    }
+    if (to == 3 && *(short *)(D_8009B878->unknown_0000 + 0x96) == 0) {
+        D_80099490 = 2;
+    }
+    VSync(D_80099490);
+    index = 0;
+    current = &D_8009BA6C;
+    offset = 0;
+    ResetGraph(1);
+    GsSwapDispBuff();
+    do {
+        GsSetOffset(*(short *)((unsigned char *)&D_8009A754.vx + offset),
+                    *(short *)((unsigned char *)&D_8009A754.vy + offset));
+        clip = (RECT *)&D_8009A758 + index;
+        GsSetClip(clip);
+        if (*(int *)((unsigned char *)results + offset) == -1) {
+            color_offset = D_8009A77C * 8;
+            GsSortClear((&D_80093770)[color_offset],
+                        (&D_80093771)[color_offset],
+                        (&D_80093772)[color_offset], D_8009BA6C);
+        } else {
+            func_8005D74C(*current, index, clip, 0, 0, 0);
+        }
+        DrawOTag((u_long *)(*current++)->org + 0x7ff);
+        offset += 4;
+        index++;
+    } while (index < 1);
+    func_80016748();
+    func_80016AEC();
 }
