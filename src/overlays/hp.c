@@ -117,6 +117,9 @@ extern void func_80063B0C(void *resource, int reverse);
 
 extern int func_800876F0(void);
 
+extern int func_80015F68(void);
+extern void func_800172B8(void);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1020,4 +1023,12 @@ int func_8005F960(HpRideResource *data)
         break;
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x8005F9B4
+void func_8005F9B4(void)
+{
+    func_80015F68();
+    func_800172B8();
+    SpuSetKey(0, 0x780FF);
 }
