@@ -8488,3 +8488,32 @@ void func_80093F0C(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
                   x, y, width, height, wrap);
     func_80094DF4(tag, mode);
 }
+
+// FUNCTION: FREE.BIN:0x80093FA0
+void func_80093FA0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite;
+    DR_MODE *mode;
+    int width;
+    int height;
+    int screen_y;
+
+    sprite = &D_800A39F0[font].sprite;
+    mode = &D_800A39F0[font].mode;
+    width = D_800A39F0[font].width;
+    height = D_800A39F0[font].height;
+
+    if (x < 0) {
+        x = -(strlen(text) >> 1) * sprite->w;
+    } else {
+        x = x * sprite->w - (D_80058E10 >> 1);
+    }
+    screen_y = 0;
+    if (y >= 0) {
+        screen_y = y * sprite->h - (D_80058E18 >> 1);
+    }
+    y = screen_y;
+    func_80093D9C(tag, sprite, (unsigned char *)text,
+                  x, y, width, height, wrap);
+    func_80094DF4(tag, mode);
+}
