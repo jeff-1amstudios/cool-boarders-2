@@ -17,3 +17,5 @@ func_8002F750 = 0x8002F750; // type:func
 D_8009A760 = 0x8009A760; // size:0x8
 D_8009A724 = 0x8009A724; // size:0x28
 D_8009BA6C = 0x8009BA6C; // size:0x4
+func_8005B84C = 0x8005B84C; // type:func
+D_80093830 = 0x80093830; // type:u32 size:0x4

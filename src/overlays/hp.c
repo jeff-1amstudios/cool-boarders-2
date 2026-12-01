@@ -16,6 +16,8 @@ extern PACKET *D_8009A760[2];
 extern GsOT D_8009A724[2];
 extern GsOT *D_8009BA6C;
 
+extern unsigned int D_80093830;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -84,4 +86,19 @@ void func_8005B7B4(void)
         ot += 2;
         index++;
     } while (index < 1);
+}
+
+// FUNCTION: HP.BIN:0x8005B84C
+unsigned int func_8005B84C(unsigned int value, int mode)
+{
+    switch (mode) {
+    case 0:
+        D_80093830 = value;
+        break;
+    case 1:
+        if (D_80093830 < ~value)
+            D_80093830 += value;
+        break;
+    }
+    return D_80093830;
 }
