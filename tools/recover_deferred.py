@@ -80,8 +80,19 @@ def rename(text, renames):
     return text
 
 
-def merge_shared(before, candidate, current):
-    extra = additions(before, candidate)
+def merge_shared(before, candidate, current, selected_source=''):
+    refined = review_shared_extension(before, candidate, selected_source=selected_source)
+    additions_only = candidate
+    for name in sorted(refined):
+        pattern = re.compile(r'^extern[^;\n]*\b' + re.escape(name) + r'\s*(?:\[[^;\n]*\])?\s*;[^\S\n]*$', re.M)
+        old = pattern.findall(before)
+        new = pattern.findall(candidate)
+        existing = pattern.findall(current)
+        require(len(old) == len(new) == len(existing) == 1, 'Ambiguous recovered global: ' + name)
+        require(existing[0] in (old[0], new[0]), 'Conflicting current global type: ' + name)
+        current = pattern.sub(lambda _: new[0], current)
+        additions_only = pattern.sub(lambda _: old[0], additions_only)
+    extra = additions(before, additions_only)
     extern_pattern = r'\bextern\s+[^;{}]+;'
     declarations = re.findall(extern_pattern, extra)
     require(not re.sub(extern_pattern, '', extra).strip(), 'New shared content requires manual review')
@@ -134,7 +145,11 @@ def review_current(directory, active, recovery):
     source = source_file(active)
     old_shared, old_blocks = sections(before[source])
     new_shared, new_blocks = sections((ROOT / source).read_text())
-    review_shared_extension(old_shared, new_shared)
+    refined = review_shared_extension(old_shared, new_shared, selected_symbol=active['name'],
+                                     selected_source=new_blocks.get(active['identity'], ''))
+    proposal = worker.read(directory / 'ghidra-update.json')
+    evidenced = {g['name'] for g in proposal.get('globals', []) if g.get('evidence', '').strip()}
+    require(not refined - evidenced, 'Recovered global refinements lack feedback evidence')
     require({k: v.rstrip() for k, v in new_blocks.items() if k != active['identity']}
             == {k: v.rstrip() for k, v in old_blocks.items()}, 'Existing function blocks changed')
     require(active['identity'] in new_blocks, 'Selected function block is missing')
@@ -180,8 +195,10 @@ def prepare_candidate(identity, directory):
     symbols = active['symbol_file']
     proposed_symbols, renames = merge_symbols(git_file(result['base_commit'], symbols),
                                               git_file(old['checkpoint'], symbols), (ROOT / symbols).read_text())
-    proposed_shared = merge_shared(rename(before_shared, renames), rename(candidate_shared, renames), current_shared)
-    review_shared_extension(current_shared, proposed_shared)
+    selected_source = rename(candidate_blocks[identity], renames)
+    proposed_shared = merge_shared(rename(before_shared, renames), rename(candidate_shared, renames),
+                                   current_shared, selected_source)
+    review_shared_extension(current_shared, proposed_shared, selected_source=selected_source)
     require(identity not in current_blocks, 'Selected function already exists')
     proposed_source = proposed_shared + current_source[len(current_shared):].rstrip() + '\n\n' + rename(candidate_blocks[identity], renames).rstrip() + '\n'
     updates = {source: proposed_source, symbols: proposed_symbols,
