@@ -101,6 +101,8 @@ extern int D_80099484;
 
 extern int func_8007D384(int mode, int index);
 
+extern int func_8006A720(GsOT *ot, HpCleanupResource *resource, unsigned int flags, int fourth, int fifth);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -798,4 +800,35 @@ void func_8005EACC(void)
     for (i = 0; i < 1; i++) {
         *(short *)((unsigned char *)(&D_8009B878)[i] + 0x527c) = order[1][i];
     }
+}
+
+// FUNCTION: HP.BIN:0x8005F0CC
+void func_8005F0CC(int mode, unsigned int flags)
+{
+    HpCleanupResource *resource;
+    HpCleanupResource **current;
+    int index;
+    int zero;
+    int result;
+    unsigned int selected;
+    GsOT **ot;
+
+    index = 0;
+    zero = 0;
+    ot = &D_8009BA6C;
+    current = &D_8009B878;
+    do {
+        resource = *current;
+        selected = 0;
+        if (index == 0) {
+            result = 2;
+            if (mode == result) {
+                selected = flags & -(**(short **)(resource->unknown_0000 + 0x6d8) != 3);
+            }
+        }
+        current++;
+        index++;
+        result = func_8006A720(*ot, resource, selected, zero, zero);
+        *(int *)(resource->unknown_0000 + 0x1e0) = result;
+    } while (index < 1);
 }
