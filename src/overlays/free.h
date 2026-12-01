@@ -1296,4 +1296,13 @@ typedef struct FreeRelativeTableHeader {
 
 unsigned int func_8008F4A0(FreeRelativeTableHeader *table);
 
+typedef struct BpRelocationHeader {
+    unsigned char unknown_00;
+    unsigned char type;
+    unsigned char unknown_02[2];
+    int count;
+} BpRelocationHeader;
+
+int func_80095BC0(unsigned int *entry);
+
 #endif

@@ -323,6 +323,7 @@ segments:
   - [0x3adc4, c, func_8009592C]
   - [0x3ae90, c, func_800959F8]
   - [0x3af2c, c, func_80095A94]
-  - [0x3b058, asm, body_3b058]
+  - [0x3b058, c, func_80095BC0]
+  - [0x3b0ac, asm, body_3b0ac]
   - [0x3b59c, data, data]
 - [0x49258]
