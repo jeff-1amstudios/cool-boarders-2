@@ -98,3 +98,6 @@ D_80091862 = 0x80091862;
 D_80093994 = 0x80093994; // type:s32 size:0x4
 D_8009BA8C = 0x8009BA8C; // size:0x4
 func_80080544 = 0x80080544; // type:func
+func_8005E6EC = 0x8005E6EC; // type:func
+func_8007D964 = 0x8007D964; // type:func
+ratan2 = 0x80025560; // type:func

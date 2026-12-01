@@ -90,6 +90,8 @@ extern void *D_8009BA8C;
 extern void func_80080544(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
+extern void func_8007D964(int index, int angle, int flags, int mode, int value);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -664,4 +666,36 @@ void func_8005E6AC(HpCleanupResource *resource)
             i++;
         } while (i < count);
     }
+}
+
+// FUNCTION: HP.BIN:0x8005E6EC
+void func_8005E6EC(HpCleanupResource *resource, int index)
+{
+    int flags;
+    int mode;
+    int value;
+    int direction;
+    short angle;
+
+    mode = *(short *)(resource->unknown_0000 + 0x72e);
+    value = *(int *)(resource->unknown_0000 + 0x724);
+    flags = -(unsigned int)(*(short *)(resource->unknown_0000 + 0x96) == 0);
+    direction = ratan2(-*(int *)(resource->unknown_0000 + 0x5248),
+                       -*(int *)(resource->unknown_0000 + 0x5250));
+    direction -= *(short *)(resource->unknown_0000 + 0x1da);
+    direction = direction << 20 >> 20;
+    switch (D_8009BABC[10]) {
+    case 3:
+    case 5:
+    case 9:
+        if (*(int *)(resource->unknown_0000 + 0x148) == -1 && flags == -1) {
+            mode = 4;
+        }
+        break;
+    }
+    if ((unsigned int)(**(unsigned short **)(resource->unknown_0000 + 0x6d8) - 3) < 2) {
+        flags = 0;
+    }
+    angle = direction;
+    func_8007D964(index, angle, flags, mode, value);
 }
