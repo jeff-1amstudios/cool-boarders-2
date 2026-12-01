@@ -1360,6 +1360,20 @@
       "evidence": [
         "Existing trailing data labels through the configured text/data boundary; preserve data representation rather than interpreting valid-looking words as instructions."
       ]
+    },
+    "0x8001C208": {
+      "address": "0x8001C208",
+      "size": 444,
+      "end_exclusive": "0x8001C3C4",
+      "instruction_sha256": "04ca36d99bfd2721563a416939bdbf44e022502cc24f6651e72bb366f22ebe08",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Reviewed 2026-11-30: one 0x38-byte stack frame begins at 0x8001C208 and restores RA/s0/s1/s2 at 0x8001C3A8..0x8001C3C0. Next independent function starts at 0x8001C3C4.",
+        "Unsigned selector bound at 0x8001C324/0x8001C328 admits nine jump-table entries at 0x80010C70; indexed load at 0x8001C338 feeds jr v0 at 0x8001C340. Destinations in index order: 0x8001C348, 0x8001C398, 0x8001C36C, 0x8001C36C, 0x8001C36C, 0x8001C384, 0x8001C398, 0x8001C374, 0x8001C37C.",
+        "Previously omitted 0x8001C348..0x8001C397 contains case handlers using the existing s0/sp frame, direct jumps to shared setup/call at 0x8001C388/0x8001C390, and fallthrough to the common epilogue at 0x8001C398. Retained Splat assembly independently labels these as local cases within func_8001C208; no new standalone entry is asserted."
+      ]
     }
   }
 }

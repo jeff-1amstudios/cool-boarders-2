@@ -1102,6 +1102,28 @@ class Runner:
         except (OSError, ValueError, KeyError, StopIteration, TypeError):
             return False
 
+    def reject_preflight(self, session):
+        """Record structural blockers on main before any branch/agent work."""
+        self.invariant(session)
+        if session['branch'] != 'main' or self.w.changes():
+            raise RuntimeError('Boundary preflight requires clean integration main')
+        active = session['active']
+        reason = 'Selected-target split blocker (preflight; no agent launched): ' + json.dumps(active['boundary_findings'])
+        # Preserve links to an existing persistent candidate without touching it.
+        previous = self.w.deferred_targets().get(key(active), {})
+        for field in ('branch', 'checkpoint'):
+            if field in previous:
+                active[field] = previous[field]
+        active.update(phase='deferred', failure=reason, base_commit=session['integration_head'])
+        from decomp_runtime import record_attempt
+        record_attempt(self.w.ROOT, active, 'deferred', reason)
+        session['deferred'].append({**active, 'reason': reason})
+        self.w.remember_deferred(session['deferred'][-1])
+        session['active'] = None
+        self.w.save_state(session)
+        print(f'Deferred {key(active)} before branch update: {reason}', flush=True)
+        self.status(f'NOT GOOD: {key(active)} — {reason}; context: {active["context"]}')
+
     def reject(self, session, tracked, reason, *, retryable=False):
         active = session["active"]
         archive = self.w.ROOT / active["context"] / "candidate"
@@ -1406,6 +1428,9 @@ class Runner:
             number = len(session["completed"]) + len(session["deferred"]) + 1
             print(f"\nTarget {number}/{session['limit']}: {key(active)} ({active['size']} bytes)", flush=True)
             self.status(f'Target {number}/{session["limit"]}: {key(active)} ({active["size"]} bytes); context: {active["context"]}')
+            if active.get('boundary_findings'):
+                self.reject_preflight(session)
+                continue
             self.start_branch(session)
             baseline = session["integration_head"]
             before = yaml.safe_load(self.w.git("show", f"{baseline}:{active.get('build_config', 'scus_943.58.yaml')}"))
@@ -1415,9 +1440,6 @@ class Runner:
             launched = False
             budget_stop = None
             try:
-                if session["active"].get("boundary_findings"):
-                    launched = True
-                    raise Rejected("Selected-target split blocker: " + json.dumps(session["active"]["boundary_findings"]))
                 if not self.matching_saved_candidate(session):
                     from decomp_ghidra import export
                     try:
