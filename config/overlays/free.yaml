@@ -306,5 +306,7 @@ segments:
   - [0x393a4, c, func_80093F0C]
   - [0x39438, c, func_80093FA0]
   - [0x39584, asm, body_39584]
+  - [0x39760, c, func_800942C8]
+  - [0x397b4, asm, body_397b4]
   - [0x3b59c, data, data]
 - [0x49258]
