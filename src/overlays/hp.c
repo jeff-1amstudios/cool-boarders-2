@@ -18,6 +18,8 @@ extern GsOT *D_8009BA6C;
 
 extern unsigned int D_80093830;
 
+extern int D_80099490;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -101,4 +103,12 @@ unsigned int func_8005B84C(unsigned int value, int mode)
         break;
     }
     return D_80093830;
+}
+
+// FUNCTION: HP.BIN:0x8005B8EC
+void func_8005B8EC(int value)
+{
+    if (value >= 0 && value != 1) {
+        D_80099490 = value;
+    }
 }
