@@ -622,3 +622,4 @@ func_80094930 = 0x80094930; // type:func
 func_800950F0 = 0x800950F0; // type:func
 D_800A3968 = 0x800A3968; // size:0x30
 func_8009523C = 0x8009523C; // type:func
+GsInitCoordinate2 = 0x8002E558; // type:func
