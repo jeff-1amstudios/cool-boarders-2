@@ -318,5 +318,7 @@ segments:
   - [0x3a588, c, func_800950F0]
   - [0x3a630, c, func_80095198]
   - [0x3a6d4, asm, body_3a6d4]
+  - [0x3acbc, c, func_80095824]
+  - [0x3ad14, asm, body_3ad14]
   - [0x3b59c, data, data]
 - [0x49258]
