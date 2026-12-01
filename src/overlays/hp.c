@@ -47,6 +47,22 @@ extern unsigned char D_80093770;
 extern unsigned char D_80093771;
 extern unsigned char D_80093772;
 
+extern void func_8005E808(GsOT *ot, HpCleanupResource *resource);
+extern void func_8005FB98(HpCleanupResource *resource);
+extern void func_8005FC04(HpCleanupResource *resource, int state);
+extern void func_80061080(HpCleanupResource *resource, int different);
+extern void func_8005D8B0(GsOT *ot, short *state, void *position, int mode, int value);
+extern int func_8005D80C(int mode, int value);
+extern void func_80078778(GsOT *ot, void *scratch, int distance);
+extern void func_80079450(GsOT *ot, int x, int y, int z, int mode, void *scratch, int different);
+extern void func_8005E0CC(GsOT *ot, HpCleanupResource *resource, int index);
+extern void func_8005E440(GsOT *ot, HpCleanupResource *resource);
+extern unsigned short D_80099454;
+extern SVECTOR D_80099470;
+extern void *D_8009BABC;
+extern int D_8009336C;
+extern int D_8009A7B8;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -258,4 +274,107 @@ void func_8005D170(int from, int to, int mode)
     } while (index < 1);
     func_80016748();
     func_80016AEC();
+}
+
+// FUNCTION: HP.BIN:0x8005D338
+int func_8005D338(GsOT *ot, int index, int from, int to, int mode)
+{
+    HpCleanupResource *resource;
+    short *state;
+    unsigned char *view;
+    int current;
+    int active;
+    int different;
+    int result;
+    int distance;
+    int i;
+    HpCleanupResource **entry;
+    HpCleanupResource *other;
+
+    resource = (&D_8009B878)[index];
+    state = *(short **)(resource->unknown_0000 + 0x6d8);
+    current = state[0];
+    active = *(int *)(resource->unknown_0000 + 0x738);
+    different = -(from != to);
+    view = resource->unknown_0000 + 0x28;
+    func_8005E808(ot, resource);
+    if (from == to && from != 3) {
+        i = 0;
+        if (*(short *)(resource->unknown_0000 + 0x5266) == 0) {
+            if (((*(unsigned int *)(resource->unknown_0000 + 0x80) ^
+                  *(unsigned int *)(resource->unknown_0000 + 0xd8)) &
+                 *(unsigned int *)(resource->unknown_0000 + 0x80) & D_80099454) != 0) {
+                if (from == 0 && (unsigned int)(current - 3) >= 2) {
+                    i = -(active == 0);
+                }
+            } else if (from == 5) {
+                if (current == 1) i = -1;
+            } else if (*(short *)(resource->unknown_0000 + 0x5268) != 0) {
+                if (state[2] != current && active == 0) i = -1;
+            } else if (active != 0) {
+                if (*(int *)(resource->unknown_0000 + 0x73c) == 0) {
+                    state[2] = current;
+                    if (current == 1) i = -1;
+                }
+            } else if (*(int *)(resource->unknown_0000 + 0x73c) != 0 && state[2] != current) {
+                i = -1;
+            }
+        } else if (*(short *)(resource->unknown_0000 + 0x5268) == 0) {
+            state[2] = current;
+            if (current == 1) i = -1;
+        }
+        if (i == -1 && *(short *)(*(unsigned char **)((unsigned char *)resource + 0x5280) + 0x64) < 0) {
+            func_8005FB98(resource);
+            current = state[0];
+            func_8005FC04(resource, current);
+        }
+    }
+    func_80061080(resource, different);
+    func_8005D8B0(ot, state, view + 4, 3, *(int *)(state + 0xd2));
+    GsScaleScreen(&D_80099470);
+    result = func_8005D80C(*(short *)((unsigned char *)D_8009BABC + 0x14), *(short *)(view + 0x14));
+    if (result == -1) {
+        distance = 150;
+        if (to != 3) distance = -1;
+        func_80078778(ot, (void *)(D_8009336C * 4 + 0x1f800000), distance);
+    }
+    if (D_8009A7B8 != 0) {
+        if (current != 3 && current != 5) {
+            func_80079450(ot,
+                *(int *)(view + 0x5c) - *(int *)(view + 0xb4),
+                *(int *)(view + 0x60) - *(int *)(view + 0xb8),
+                *(int *)(view + 0x64) - *(int *)(view + 0xbc),
+                1, (void *)(D_8009336C * 4 + 0x1f800000), from != to);
+        } else {
+            func_80079450(ot, 0, 0, 0, 1, (void *)(D_8009336C * 4 + 0x1f800000), 0);
+        }
+    }
+    i = 0;
+    entry = &D_8009B878;
+    do {
+        other = *entry;
+        if (*(int *)(other->unknown_0000 + 0xd68) != 0) {
+            if (i == index) {
+                if (current != 1 || state[4] >= 0 || active != 0 ||
+                    *(short *)(resource->unknown_0000 + 0x5266) == 3) {
+                    *(int *)(other->unknown_0000 + 0x1a0) = 0;
+                    *(int *)(other->unknown_0000 + 0x1a4) = 0;
+                    *(int *)(other->unknown_0000 + 0x1a8) = 0;
+                } else goto next;
+            } else if (mode != 0) {
+                *(int *)(other->unknown_0000 + 0x1a0) = *(int *)(other->unknown_0000 + 0x2c) - *(int *)(view + 4);
+                *(int *)(other->unknown_0000 + 0x1a4) = *(int *)(other->unknown_0000 + 0x30) - *(int *)(view + 8);
+                *(int *)(other->unknown_0000 + 0x1a8) = *(int *)(other->unknown_0000 + 0x34) - *(int *)(view + 12);
+            } else goto next;
+            func_8005E0CC(ot, other, i);
+            *(int *)(other->unknown_0000 + 0x1a0) = 0;
+            *(int *)(other->unknown_0000 + 0x1a4) = 0;
+            *(int *)(other->unknown_0000 + 0x1a8) = 0;
+        }
+next:
+        i++;
+        entry++;
+    } while (i < 1);
+    func_8005E440(ot, resource);
+    return result;
 }
