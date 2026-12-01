@@ -72,6 +72,11 @@ segments:
         name: func_8001C208
         linker_section_order: .rodata
       - [0x1494, rodata, after_func_8001C208_table]
+      - start: 0x1554
+        type: .rodata
+        name: func_8001C6EC
+        linker_section_order: .rodata
+      - [0x1578, rodata, after_func_8001C6EC_table]
       # 0x283C..0x28F4 is a pointer table, not code. First code is a return stub.
       - [0x28F4, asm, boot]
       - [0x29B8, c, boot_main]
@@ -203,7 +208,7 @@ segments:
       - [0xCBC4, c, func_8001C3C4]
       - [0xCE28, c, func_8001C628]
       - [0xCE7C, c, func_8001C67C]
-      - [0xCEEC, asm, after_func_8001C67C]
+      - [0xCEEC, c, func_8001C6EC]
       - [0xD414, c, func_8001CC14]
       - [0xD8EC, asm, after_func_8001CC14]
       - [0xE0B4, c, func_8001D8B4]

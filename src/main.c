@@ -498,6 +498,16 @@ extern unsigned char cd_audio_result[8];
 extern ModeAssetFileIndices mode_asset_file_indices;
 extern short D_800570EA;
 
+extern ModeAssetFileIndices course_selection_indices;
+extern short course_score_thresholds;
+extern short course_score_limits;
+extern short D_80010CD6;
+extern void func_8001CC14(CourseLoadState *state, short *selection, int course, int mode);
+extern void func_8001D0EC(CourseLoadState *state, short *selection);
+extern void func_8001D5C8(CourseLoadState *state, short *selection, int course);
+extern unsigned int func_8001D8B4(SelectionRecord *record);
+extern int func_8001D968(void);
+
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
 {
@@ -3919,6 +3929,174 @@ void func_8001C67C(unsigned int *state, int mode)
     func_8001C6EC(state, mode);
 }
 
+// FUNCTION: SCUS_943.58:0x8001C6EC
+int func_8001C6EC(unsigned int *state, int mode)
+{
+    short indices[16];
+    short *selection = (short *)&card_extra_setting_0;
+    int *selected = (int *)(selection + 40);
+    int result;
+    int alternate;
+    int flag;
+    CourseProgressRecord *progress;
+    int count;
+    unsigned short initial;
+    int i;
+    int sum;
+    short *record;
+    short *cursor;
+    short *limit_base;
+    short *limits;
+    short *thresholds;
+
+    *(ModeAssetFileIndices *)indices = course_selection_indices;
+    result = 6;
+    flag = *(short *)&card_extra_setting_5;
+    initial = *selected;
+    *(int *)&((CourseLoadState *)state)->unknown_00[1] = 4;
+    alternate = (unsigned int)flag > 0;
+    switch (D_800570E0) {
+    case 0:
+        selected[1] = 0;
+
+        sum = 0;
+        do {
+            progress = (CourseProgressRecord *)&card_extra_record_value + sum;
+            i = 0;
+
+            progress->selection = selection[1];
+
+            do {
+                progress->player_index[i] = -1;
+                ((CoursePlayerProgress *)progress)[i].flag_06 = 0;
+                ((CoursePlayerProgress *)progress)[i].flag_28 = 0;
+
+                i++;
+                progress->unknown_8e = 0;
+                progress->unknown_90 = 0;
+            } while (i < 2);
+            if (*selected == 0) {
+                selected[2] = 7;
+                for (i = 9; i >= 0; i--)
+                    progress->history[i] = -1;
+            }
+            sum++;
+
+        } while (sum < 8);
+        i = indices[*selected] + 10;
+        switch (*selected) {
+        case 1: selection[10] = 16; break;
+        case 6: selection[10] = 17; break;
+        default: selection[10] = i; break;
+        }
+        func_8001CC14((CourseLoadState *)state, selection, *selected, mode);
+        result = 7;
+        selection[10] = i;
+        ((CourseLoadState *)state)->unknown_00[0] = 5;
+        ((CourseLoadState *)state)->unknown_00[1] = 0x6ba70;
+        break;
+    case 1:
+        selection[10] = initial;
+        func_8001CC14((CourseLoadState *)state, selection, *selected, mode);
+        result = 7;
+        ((CourseLoadState *)state)->unknown_00[0] = 6;
+        ((CourseLoadState *)state)->unknown_00[1] = 0x5ca70;
+        break;
+    case 5:
+        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
+        ((CourseLoadState *)state)->unknown_00[0] = 9;
+        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        break;
+    case 6:
+        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
+        ((CourseLoadState *)state)->unknown_00[0] = 10;
+        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        break;
+    case 7:
+        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
+        ((CourseLoadState *)state)->unknown_00[0] = 11;
+        ((CourseLoadState *)state)->unknown_00[1] = 0xbe00;
+        break;
+    case 8:
+        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
+        ((CourseLoadState *)state)->unknown_00[0] = 12;
+        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        break;
+    case 4:
+        ((unsigned int *)state)[11] = 0;
+        func_8001D0EC((CourseLoadState *)state, selection);
+        if ((unsigned int)(D_8005AB5C - 1) < 2) {
+            ((CourseLoadState *)state)->unknown_00[0] = 8;
+        } else {
+            *(int *)(selection + 12) = 2;
+            ((CourseLoadState *)state)->unknown_00[0] = 7;
+        }
+        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        break;
+    case 3:
+        ((unsigned int *)state)[11] = 0;
+        func_8001D0EC((CourseLoadState *)state, selection);
+        ((CourseLoadState *)state)->unknown_00[0] = 4;
+        ((CourseLoadState *)state)->unknown_00[1] = 0xbe00;
+        break;
+    default:
+        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        ((CourseLoadState *)state)->unknown_00[0] = 7;
+        ((unsigned int *)state)[11] = mode;
+        i = func_8001D8B4((SelectionRecord *)(0x801f1e00 - ((CourseLoadState *)state)->unknown_00[1]));
+        switch (mode) {
+        case 1:
+            *(SelectionSettings *)selection = *(SelectionSettings *)(selection + 5);
+            selection[10] = i;
+            break;
+        case 2:
+            ((unsigned int *)state)[11] = ~func_8001D968();
+            *(SelectionSettings *)(selection + 5) = *(SelectionSettings *)selection;
+            break;
+        }
+        func_8001D0EC((CourseLoadState *)state, selection);
+        break;
+    }
+    if (((CourseLoadState *)state)->unknown_00[0] != 8)
+        func_8001BF08();
+    sum = 0;
+    if ((unsigned int)*(int *)(selection + 12) < 2) {
+        record = (short *)((char *)selected + (selection[0] * 0xa8 + 12));
+        i = 0;
+        if (*selected > 0) {
+            thresholds = &course_score_thresholds;
+            count = *selected;
+            do {
+                if (record[0x4a + i] >= 0)
+                    sum += thresholds[record[0x4a + i]];
+                i++;
+            } while (i < count);
+        }
+        limit_base = &course_score_limits;
+        limits = (short *)((char *)limit_base + alternate * 20);
+        i = limits[*selected];
+        D_80058090.index = *selected;
+        D_80058090.value_0c = sum;
+        D_80058090.value_08 = i;
+        D_80058090.value_10 = selected[2];
+        i -= sum;
+        cursor = &D_80010CD6;
+        for (sum = 0; sum < 7; sum++, cursor++) {
+            if (*cursor < i) {
+                i = sum;
+                break;
+            }
+        }
+        if (sum >= 7)
+            i = -1;
+        D_80058090.value_14 = i;
+        if (*(int *)(selection + 12) == 0)
+            D_80058090.variant = 0;
+        else
+            D_80058090.variant = 1;
+    }
+    return result;
+}
 // FUNCTION: SCUS_943.58:0x8001CC14
 void func_8001CC14(CourseLoadState *state, short *selection, int course, int mode)
 {

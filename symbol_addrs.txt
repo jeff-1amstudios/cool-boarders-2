@@ -651,3 +651,8 @@ cd_audio_result = 0x80050668; // size:0x8
 func_8001C208 = 0x8001C208; // type:func size:0x1BC
 mode_asset_file_indices = 0x80010C58; // size:0x14
 D_800570EA = 0x800570EA; // size:0x2
+
+course_selection_indices = 0x80010D3C; // size:0x14
+course_score_thresholds = 0x80010CD4;
+course_score_limits = 0x80047D20;
+D_80010CD6 = 0x80010CD6;

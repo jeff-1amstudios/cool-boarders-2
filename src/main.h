@@ -427,4 +427,33 @@ typedef struct ModeAssetLoadState {
     unsigned int unknown_14[11];
 } ModeAssetLoadState;
 
+/* Five halfwords copied between the active and saved selection settings. */
+typedef struct SelectionSettings {
+    short values[5];
+} SelectionSettings;
+
+/* Views of the per-course progress records traversed at a 168-byte stride. */
+typedef struct CoursePlayerProgress {
+    unsigned char unknown_00[6];
+    unsigned char flag_06;
+    unsigned char unknown_07[33];
+    unsigned char flag_28;
+    unsigned char unknown_29[27];
+} CoursePlayerProgress;
+
+typedef struct CourseProgressRecord {
+    short selection;
+    short player_index[2];
+    unsigned char player_data[136];
+    short unknown_8e;
+    int unknown_90;
+    short history[10];
+} CourseProgressRecord;
+
+/* Scratch shared by the selection flag and progress-table cursor. */
+typedef union CourseSelectionScratch {
+    int value;
+    short *cursor;
+} CourseSelectionScratch;
+
 #endif
