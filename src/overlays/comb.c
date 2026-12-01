@@ -595,6 +595,9 @@ extern GsDOBJ3 *func_8009797C(BpAnimationState *state, unsigned long id);
 extern void func_80097A18(BpAnimationState *state, const int *indices,
                          unsigned long source_id, int target_index);
 
+extern BpModelResources *D_800A4AA0;
+extern void func_80080068(BpModelResources *resources);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -2954,6 +2957,97 @@ void func_80064094(CombPlayerCameraView *player)
     GsInitCoordinate2(0, &camera->camera_coordinate);
     func_80060940(player, 0);
     GsSetRefView2(&camera->view);
+}
+
+// FUNCTION: COMB.BIN:0x800640EC
+void func_800640EC(void *data, CombSceneEntry *entries, int count)
+{
+    GsDOBJ2 *object = 0;
+    CombSceneModelScratch scratch = {0};
+    CombSceneModelView *entry = (CombSceneModelView *)entries;
+    unsigned int model_count;
+    unsigned int model;
+    unsigned long *tmd;
+    unsigned long *mapping;
+    GsCOORDINATE2 *coordinate;
+    int i;
+
+    for (i = 0; i < count; entry++, i++) {
+        GsInitCoordinate2(0, &D_800A5D18[i]);
+        scratch.entry = entry;
+        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_800A5D18);
+        coordinate->coord.t[0] = scratch.entry->position[0];
+        coordinate->coord.t[1] = entry->position[1];
+        coordinate->coord.t[2] = entry->position[2];
+        coordinate->flg = 0;
+        entry->data_18 += (unsigned int)entry;
+        entry->data_1c += (unsigned int)entry;
+    }
+    do { mapping = (unsigned long *)data + 1; } while (0);
+    GsMapModelingData(mapping);
+    model = 0;
+    model_count = ((unsigned int *)data)[2];
+    tmd = (unsigned long *)data + 3;
+    for (; model < model_count; model++) {
+        GsLinkObject4((unsigned long)(tmd + model * 7), &D_800A5B04[model], 0);
+    }
+    entry = (CombSceneModelView *)entries;
+    for (model = 0; (int)model < count; entry++, model++) {
+        for (i = 0; i < 6; i++) {
+            switch (i) {
+            case 0:
+                scratch.index = entry->objects[0].index;
+                object = &D_800A5B04[scratch.index - 1];
+                entry->objects[0].object = object;
+                break;
+            case 1:
+                scratch.index = entry->objects[1].index;
+                object = &D_800A5B04[scratch.index - 1];
+                if (scratch.index) entry->objects[1].object = object;
+                break;
+            case 2:
+                scratch.index = entry->objects[2].index;
+                object = &D_800A5B04[scratch.index - 1];
+                if (scratch.index) entry->objects[2].object = object;
+                break;
+            case 3:
+                scratch.index = entry->objects[3].index;
+                object = &D_800A5B04[scratch.index - 1];
+                if (scratch.index) entry->objects[3].object = object;
+                break;
+            case 4:
+                scratch.index = entry->objects[4].index;
+                object = &D_800A5B04[scratch.index - 1];
+                if (scratch.index) entry->objects[4].object = object;
+                break;
+            case 5:
+                scratch.index = entry->objects[5].index;
+                object = &D_800A5B04[scratch.index - 1];
+                if (scratch.index) entry->objects[5].object = object;
+                break;
+            }
+            if (scratch.index) {
+                object->coord2 = &D_800A5D18[model];
+                object->attribute = 0;
+            }
+        }
+    }
+    if (*(int *)D_8009A4FC == -1) {
+        func_8006C8F8(D_800A5D5C->course, -1);
+        entry = (CombSceneModelView *)entries;
+        i = 0;
+        func_80074D58();
+        func_80080068(D_800A4AA0);
+        for (; i < count; entry++, i++) {
+            coordinate = &D_800A5D18[i];
+            coordinate->coord.t[0] = entry->position[0];
+            coordinate->coord.t[1] = entry->position[1];
+            coordinate->coord.t[2] = entry->position[2];
+            coordinate->flg = 0;
+        }
+    } else {
+        func_8006C8F8(D_800A5D5C->course, 0);
+    }
 }
 
 // FUNCTION: COMB.BIN:0x80064418

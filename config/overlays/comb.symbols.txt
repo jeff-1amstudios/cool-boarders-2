@@ -608,3 +608,5 @@ func_8001FF7C = 0x8001FF7C; // type:func
 
 RotMatrix = 0x800206AC; // type:func
 ScaleMatrix = 0x8001FFAC; // type:func
+
+D_800A4AA0 = 0x800A4AA0; // size:0x4

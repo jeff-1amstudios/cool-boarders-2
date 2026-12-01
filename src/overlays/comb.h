@@ -1412,4 +1412,25 @@ void func_80097074(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
 
 int func_80097B44(unsigned int *entry);
 
+typedef union CombSceneObjectReference {
+    unsigned int index;
+    GsDOBJ2 *object;
+} CombSceneObjectReference;
+
+typedef struct CombSceneModelView {
+    long position[3];
+    short linked_entries[3];
+    unsigned char unknown_12[6];
+    unsigned char *data_18;
+    unsigned char *data_1c;
+    CombSceneObjectReference objects[6];
+} CombSceneModelView;
+
+typedef union CombSceneModelScratch {
+    unsigned int index;
+    CombSceneModelView *entry;
+} CombSceneModelScratch;
+
+void func_800640EC(void *data, CombSceneEntry *entries, int count);
+
 #endif
