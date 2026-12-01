@@ -8074,3 +8074,95 @@ SPRT *func_8008E3D0(u_long *ordering_table, SPRT *cursor)
                       ((u_long)sprite & 0xFFFFFF);
     return cursor;
 }
+
+// FUNCTION: FREE.BIN:0x8008E4A8
+SPRT *func_8008E4A8(u_long *ordering_table, SPRT *cursor, int selection)
+{
+    short clut_x[8];
+    short clut_y[8];
+    short texture_u[8];
+    short texture_v[8];
+    short x[8];
+    short y[8];
+    short width[8];
+    short height[8];
+    short i;
+    SPRT *sprite;
+
+    texture_u[0] = 0;
+    texture_v[0] = 136;
+    clut_x[0] = 960;
+    clut_y[0] = 466;
+    x[0] = -128;
+    y[0] = -72;
+    width[0] = 72;
+    height[0] = 16;
+    texture_u[1] = 72;
+    texture_v[1] = 136;
+    clut_x[1] = 960;
+    clut_y[1] = 466;
+    x[1] = 72;
+    y[1] = -72;
+    width[1] = 56;
+    height[1] = 16;
+    texture_u[2] = 128;
+    texture_v[2] = 96;
+    clut_x[2] = 976;
+    clut_y[2] = 466;
+    x[2] = -56;
+    y[2] = -72;
+    width[2] = 128;
+    height[2] = 16;
+    texture_u[3] = 128;
+    texture_v[3] = 112;
+    clut_x[3] = 992;
+    clut_y[3] = 466;
+    x[3] = -52;
+    y[3] = -72;
+    width[3] = 120;
+    height[3] = 16;
+    texture_u[4] = 128;
+    texture_v[4] = 128;
+    clut_x[4] = 1008;
+    clut_y[4] = 466;
+    x[4] = -44;
+    y[4] = -72;
+    width[4] = 104;
+    height[4] = 16;
+
+    for (i = 0; i < 2;) {
+        sprite = cursor++;
+        ((u_char *)&sprite->tag)[3] = 4;
+        sprite->code = 0x64;
+        sprite->r0 = 0x80;
+        sprite->g0 = 0x80;
+        sprite->b0 = 0x80;
+        sprite->clut = GetClut(clut_x[i], clut_y[i]);
+        sprite->u0 = texture_u[i];
+        sprite->v0 = texture_v[i];
+        sprite->x0 = x[i];
+        sprite->y0 = y[i];
+        sprite->w = width[i];
+        sprite->h = height[i];
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (u_long)sprite;
+        i++;
+    }
+    sprite = cursor++;
+    ((u_char *)&sprite->tag)[3] = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+    sprite->clut = GetClut(clut_x[selection + 2], clut_y[selection + 2]);
+    sprite->u0 = texture_u[selection + 2];
+    sprite->v0 = texture_v[selection + 2];
+    sprite->x0 = x[selection + 2];
+    sprite->y0 = y[selection + 2];
+    sprite->w = width[selection + 2];
+    sprite->h = height[selection + 2];
+    sprite->tag = (sprite->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
+    *ordering_table = (*ordering_table & 0xFF000000) |
+                      ((u_long)sprite & 0xFFFFFF);
+    return cursor;
+}
