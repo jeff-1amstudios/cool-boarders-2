@@ -283,5 +283,7 @@ segments:
   - [0x30e30, asm, body_30e30]
   - [0x320c4, c, func_8008CC2C]
   - [0x32390, asm, body_32390]
+  - [0x33384, c, func_8008DEEC]
+  - [0x335a8, asm, body_335a8]
   - [0x3b59c, data, data]
 - [0x49258]
