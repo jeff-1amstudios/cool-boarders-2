@@ -1305,4 +1305,26 @@ typedef struct BpRelocationHeader {
 
 int func_80095BC0(unsigned int *entry);
 
+typedef union FreeSceneObjectReference {
+    unsigned int index;
+    GsDOBJ2 *object;
+} FreeSceneObjectReference;
+
+typedef struct FreeSceneModelView {
+    long position[3];
+    short linked_entries[3];
+    unsigned char unknown_12[6];
+    unsigned char *data_18;
+    unsigned char *data_1c;
+    FreeSceneObjectReference objects[6];
+} FreeSceneModelView;
+
+/* Compiler scratch shared by the entry cursor and model index. */
+typedef union FreeSceneModelScratch {
+    unsigned int index;
+    FreeSceneModelView *entry;
+} FreeSceneModelScratch;
+
+void func_80063BB8(void *data, FreeRenderEntry *entries, int count);
+
 #endif

@@ -180,8 +180,8 @@ extern void func_800945FC(SVECTOR *source, SVECTOR *destination);
 
 extern FreeAllocationCounts *D_800A2954;
 extern FreeAllocationEntries *D_800A2958;
-extern void *D_800A39BC;
-extern void *D_800A3BD0;
+extern GsDOBJ2 *D_800A39BC;
+extern GsCOORDINATE2 *D_800A3BD0;
 extern FreeSnapshot *D_800A2960;
 extern FreeSnapshot *D_800A2968;
 extern FreeSnapshot *D_800A296C;
@@ -599,6 +599,8 @@ extern void *func_8009523C(void *command, BpAnimationState *state,
 extern void *func_80095CB8(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
+extern BpModelResources *D_800A2950;
+extern void func_8007550C(void);
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -8808,4 +8810,95 @@ BpAnimationFrame *func_80095C14(unsigned int frame_index, BpAnimationFrame *fram
         }
     }
     return frame;
+}
+
+// FUNCTION: FREE.BIN:0x80063BB8
+void func_80063BB8(void *data, FreeRenderEntry *entries, int count)
+{
+    GsDOBJ2 *object = 0;
+    FreeSceneModelScratch scratch = {0};
+    FreeSceneModelView *entry = (FreeSceneModelView *)entries;
+    unsigned int model_count;
+    unsigned int model;
+    unsigned long *tmd;
+    unsigned long *mapping;
+    GsCOORDINATE2 *coordinate;
+    int i;
+
+    for (i = 0; i < count; entry++, i++) {
+        GsInitCoordinate2(0, &D_800A3BD0[i]);
+        scratch.entry = entry;
+        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_800A3BD0);
+        coordinate->coord.t[0] = scratch.entry->position[0];
+        coordinate->coord.t[1] = entry->position[1];
+        coordinate->coord.t[2] = entry->position[2];
+        coordinate->flg = 0;
+        entry->data_18 += (unsigned int)entry;
+        entry->data_1c += (unsigned int)entry;
+    }
+    do { mapping = (unsigned long *)data + 1; } while (0);
+    GsMapModelingData(mapping);
+    model = 0;
+    model_count = ((unsigned int *)data)[2];
+    tmd = (unsigned long *)data + 3;
+    for (; model < model_count; model++) {
+        GsLinkObject4((unsigned long)(tmd + model * 7), &D_800A39BC[model], 0);
+    }
+    entry = (FreeSceneModelView *)entries;
+    for (model = 0; (int)model < count; entry++, model++) {
+        for (i = 0; i < 6; i++) {
+            switch (i) {
+            case 0:
+                scratch.index = entry->objects[0].index;
+                object = &D_800A39BC[scratch.index - 1];
+                entry->objects[0].object = object;
+                break;
+            case 1:
+                scratch.index = entry->objects[1].index;
+                object = &D_800A39BC[scratch.index - 1];
+                if (scratch.index) entry->objects[1].object = object;
+                break;
+            case 2:
+                scratch.index = entry->objects[2].index;
+                object = &D_800A39BC[scratch.index - 1];
+                if (scratch.index) entry->objects[2].object = object;
+                break;
+            case 3:
+                scratch.index = entry->objects[3].index;
+                object = &D_800A39BC[scratch.index - 1];
+                if (scratch.index) entry->objects[3].object = object;
+                break;
+            case 4:
+                scratch.index = entry->objects[4].index;
+                object = &D_800A39BC[scratch.index - 1];
+                if (scratch.index) entry->objects[4].object = object;
+                break;
+            case 5:
+                scratch.index = entry->objects[5].index;
+                object = &D_800A39BC[scratch.index - 1];
+                if (scratch.index) entry->objects[5].object = object;
+                break;
+            }
+            if (scratch.index) {
+                object->coord2 = &D_800A3BD0[model];
+                object->attribute = 0;
+            }
+        }
+    }
+    if ((int)D_800983E0 == -1) {
+        func_8006D080(D_800A3C14[10], -1);
+        entry = (FreeSceneModelView *)entries;
+        i = 0;
+        func_8007550C();
+        func_800806F0(D_800A2950);
+        for (; i < count; entry++, i++) {
+            coordinate = &D_800A3BD0[i];
+            coordinate->coord.t[0] = entry->position[0];
+            coordinate->coord.t[1] = entry->position[1];
+            coordinate->coord.t[2] = entry->position[2];
+            coordinate->flg = 0;
+        }
+    } else {
+        func_8006D080(D_800A3C14[10], 0);
+    }
 }
