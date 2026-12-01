@@ -7844,3 +7844,18 @@ DR_TPAGE *func_80089A58(unsigned long *ordering_table, SPRT_16 *sprite,
     } while (i < 2);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
+
+// FUNCTION: FREE.BIN:0x8008A2E0
+int func_8008A2E0(unsigned short bits)
+{
+    int count = 0;
+    int bit = 0;
+
+    do {
+        if ((bits >> bit) & 1) {
+            count++;
+        }
+        bit++;
+    } while (bit < 16);
+    return count;
+}
