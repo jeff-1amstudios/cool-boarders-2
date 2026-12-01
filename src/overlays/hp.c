@@ -92,6 +92,13 @@ extern void func_80080544(GsOT *ot, int kind, int flags, int index,
 
 extern void func_8007D964(int index, int angle, int flags, int mode, int value);
 
+extern void func_8006B950(GsOT *ot, void *position, int different);
+extern void func_8006B9E4(GsOT *ot, int kind, void *position, int different, int mode);
+extern void func_8006BA34(GsOT *ot, void *position, int different);
+extern void func_8006A874(GsOT *ot, unsigned int value, int mode, int flags);
+extern void func_8006A8CC(GsOT *ot, int different);
+extern int D_80099484;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -698,4 +705,23 @@ void func_8005E6EC(HpCleanupResource *resource, int index)
     }
     angle = direction;
     func_8007D964(index, angle, flags, mode, value);
+}
+
+// FUNCTION: HP.BIN:0x8005E9F0
+void func_8005E9F0(GsOT *ot, HpCleanupResource *resource, int from, int to)
+{
+    int different = -(from != to);
+
+    func_8006B950(ot, resource->unknown_0000 + 0x7c8, different);
+    func_8006B9E4(ot, 1, resource->unknown_0000 + 0x7e0, different, 0);
+    func_8006BA34(ot, resource->unknown_0000 + 0x7ec, different);
+    if (to != 3) {
+        if (*(int *)(resource->unknown_0000 + 0x800) >= 0) {
+            func_8006A874(ot, *(int *)(resource->unknown_0000 + 0x800), 0, 0);
+        }
+    } else if (D_80099484 < 8) {
+        if (D_80099484 >= 6) {
+            func_8006A8CC(ot, different);
+        }
+    }
 }
