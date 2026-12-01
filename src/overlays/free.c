@@ -589,6 +589,8 @@ extern SVECTOR D_800A3C50;
 extern MATRIX D_800A3C28;
 extern MATRIX D_800A3D70;
 
+extern void func_80094930(GsDOBJ3 *object);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -8589,4 +8591,37 @@ void func_80094DF4(GsOT_TAG *tag, DR_MODE *mode)
     ((GsOT_TAG *)D_80058ACC)->p = tag->p;
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(DR_MODE);
+}
+
+// FUNCTION: FREE.BIN:0x80095024
+void func_80095024(BpAnimationState *state, GsDOBJ3 *objects,
+                   GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                   int object_count, unsigned long *pmd)
+{
+    GsDOBJ3 *object;
+    int i;
+
+    i = 0;
+    state->active_count = 0;
+    state->objects = objects;
+    state->object_count = object_count;
+    object = objects;
+    for (; i < object_count; i++) {
+        object->attribute = 0x80000000;
+        object->coord2 = coordinates;
+        coordinates->param = parameters;
+        object->pmd = 0;
+        object->base = 0;
+        object->sv = 0;
+        object->id = -1;
+        object++;
+        coordinates++;
+        parameters++;
+    }
+    GsLinkObject3((unsigned long)pmd, objects);
+    for (i = 0; i < object_count; i++) {
+        if (objects[i].pmd != 0) {
+            func_80094930(&objects[i]);
+        }
+    }
 }
