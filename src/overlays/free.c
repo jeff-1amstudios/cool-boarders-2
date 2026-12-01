@@ -596,6 +596,9 @@ extern GsF_LIGHT D_800A3968[3];
 extern void *func_8009523C(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
+extern void *func_80095CB8(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -8788,4 +8791,21 @@ int func_80095BC0(unsigned int *entry)
         header->type = -header->type;
     }
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x80095C14
+BpAnimationFrame *func_80095C14(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_80095CB8(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }
