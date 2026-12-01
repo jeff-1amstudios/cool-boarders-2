@@ -156,4 +156,51 @@ typedef struct HpMotionState {
     int word_1a0;
 } HpMotionState;
 
+/* Typed view of the transform prefix in HpMotionState. */
+typedef struct HpSlopeTransform {
+    unsigned char unknown_00[0x10];
+    int height_offset;
+    unsigned char unknown_14[0x18];
+    SVECTOR rotation;
+    int value_34;
+    MATRIX matrix;
+    unsigned char unknown_58[0x24];
+    int value_7c;
+} HpSlopeTransform;
+typedef union HpSlopeState {
+    HpMotionState motion;
+    HpSlopeTransform transform;
+} HpSlopeState;
+
+typedef struct HpSlopeExtended {
+    HpSlopeState state;
+    int saved_height;
+} HpSlopeExtended;
+
+typedef union HpPitchWork {
+    int value;
+    unsigned int bits;
+} HpPitchWork;
+
+typedef struct HpSlopeOwner {
+    unsigned char unknown_000[0x2c];
+    int x, y, z;
+    unsigned char unknown_038[4];
+    short pose;
+    short moving;
+    unsigned char unknown_040[0x19a];
+    short angle;
+    unsigned char unknown_1dc[0x4fc];
+    HpSlopeExtended *state;
+    unsigned char unknown_6dc[0x6c];
+    int airborne;
+    unsigned char unknown_74c[0x5ac];
+    short reverse;
+    unsigned char unknown_cfa[0x5a];
+    short pitch;
+    short unknown_d56;
+    short yaw;
+} HpSlopeOwner;
+
+
 #endif

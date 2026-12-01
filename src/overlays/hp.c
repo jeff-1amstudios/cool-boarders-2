@@ -125,6 +125,12 @@ extern void func_800173C0();
 
 extern void func_8002EE40(long projection);
 
+extern void func_8008FA24(int *destination, int *source);
+extern int func_8008ECB4(short x, short z);
+extern int func_8001F748(int value);
+extern MATRIX *RotMatrixX(long angle, MATRIX *matrix);
+extern MATRIX *RotMatrixY(long angle, MATRIX *matrix);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1281,4 +1287,203 @@ int func_8005FEE8(HpMotionState *state, int sample, int target)
         } else target = difference;
     }
     return target;
+}
+
+// FUNCTION: HP.BIN:0x800600D8
+int func_800600D8(HpSlopeOwner *player, int active, int frozen)
+{
+    HpSlopeState *state = &player->state->state;
+    unsigned int pitch = (unsigned short)state->motion.mode;
+    int heading = state->motion.value;
+    short *history = state->motion.angle_buffer;
+    int position[3];
+    int i, j, sample, next_direction;
+    int *point;
+
+    int selected, denominator, decay;
+    HpPitchWork angle;
+    MATRIX *matrix;
+
+    if (frozen == 0) {
+        selected = state->motion.selected + 1;
+        point = &state->motion.samples[0].x;
+        if (selected < 4) {
+            point += selected * 6;
+        }
+        position[0] = player->x - point[0];
+        position[1] = player->y - point[1];
+        position[2] = player->z - point[2];
+        func_8008FA24(position, position);
+        denominator = func_8008ECB4((short)position[0], (short)position[2]);
+        if (position[2] > 0) {
+            denominator = -denominator;
+        }
+        if (denominator != 0) {
+            angle.value = position[1];
+            angle.bits = angle.value << 12;
+            angle.value = func_8001F748(angle.value / denominator);
+        } else {
+            angle.value = 0;
+        }
+        if (player->reverse != 0) {
+            angle.value = -angle.value;
+        }
+        sample = (angle.value * 3600) >> 12;
+        angle.value = 0;
+        if (history[0] != (short)pitch) {
+            angle.value = -1;
+            if ((short)pitch < history[0]) {
+                angle.value = 1;
+            }
+        }
+        for (i = 1; i < 4; i++) {
+            if (history[i] == (short)pitch) {
+                continue;
+            }
+            next_direction = -1;
+            if ((short)pitch < history[i]) {
+                next_direction = 1;
+            }
+            if (angle.value == 0) {
+                angle.value = next_direction;
+            } else if (angle.value * next_direction < 0) {
+                angle.value = 0;
+                break;
+            }
+        }
+        if (angle.value != 0) {
+            if (i != 4) {
+                for (j = 3; j >= 0; j--) {
+                    history[j] = pitch;
+                }
+            } else if (angle.value > 0) {
+                for (i = 0; i < 4; i++) {
+                    if (history[i] > sample) {
+                        for (j = i; j < 4; j++) {
+                            history[j] = sample;
+                        }
+                        break;
+                    }
+                }
+            } else {
+                for (i = 0; i < 4; i++) {
+                    if (history[i] < sample) {
+                        for (j = i; j < 4; j++) {
+                            history[j] = sample;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        angle.value = sample;
+        j = history[0];
+        for (i = 0; i < 3; i++) {
+            history[i] = history[i + 1];
+        }
+        history[i] = angle.value;
+        angle.value = j;
+        if (state->motion.word_1a0 != 0 && active != 0 && state->motion.word_19c <= 8) {
+            i = 15;
+            j = 5;
+            if (active > 0) {
+                j = 15;
+            }
+        } else {
+            i = 5;
+            j = 5;
+        }
+        if (angle.value >= (short)pitch) {
+            if (state->motion.word_1a0 == -2) {
+                state->motion.word_1a0 = 0;
+            }
+            if (angle.value - (short)pitch > i) {
+                pitch += j;
+            } else {
+                pitch = angle.value;
+            }
+        } else {
+            if (state->motion.word_1a0 == -1) {
+                state->motion.word_1a0 = -2;
+            }
+            if ((short)pitch - angle.value > i) {
+                pitch -= j;
+            } else {
+                pitch = angle.value;
+            }
+        }
+        if (active > 0) {
+            if (state->motion.word_194 == 0) {
+                state->motion.word_198 = 100;
+                state->motion.word_19c = 10;
+                state->motion.word_1a0 = -1;
+                state->motion.word_194 = ~state->motion.word_194;
+            } else if (state->motion.word_19c != 0) {
+                state->motion.word_19c--;
+            } else {
+                decay = state->motion.word_198;
+                if (decay > 10) {
+                    decay = 10;
+                }
+                state->motion.word_198 -= decay;
+            }
+            if ((unsigned int)(state->motion.word_19c - 7) < 2) {
+                pitch += 60;
+            }
+            if (state->motion.word_19c == 0) {
+                active--;
+            }
+        } else {
+            active = 0;
+            state->motion.word_194 = 0;
+            state->motion.word_198 = 0;
+            state->motion.word_19c = 0;
+            state->motion.word_1a0 = 0;
+        }
+        if ((short)pitch > 800) {
+            pitch = 800;
+        }
+        if ((short)pitch < -800) {
+            pitch = -800;
+        }
+        if (player->reverse == 0) {
+            angle.value = player->angle;
+            i = angle.value - heading;
+        } else {
+            angle.value = player->angle - 2048;
+            i = angle.value - heading;
+        }
+        i = (i << 20) >> 20;
+        if ((player->moving != 0 && player->airborne != 0) ||
+            (unsigned int)(i + 169) < 339) {
+            heading = angle.value;
+        } else if (i > 0) {
+            heading += 170;
+        } else {
+            heading -= 170;
+        }
+        heading = (heading << 20) >> 20;
+    }
+    state->transform.matrix = D_80058E20;
+    sample = ((short)pitch << 12) / 3600;
+    if (player->reverse == 0) {
+        i = player->pitch;
+    } else {
+        i = -player->pitch;
+    }
+    matrix = &state->transform.matrix;
+    state->transform.rotation.vx = sample + i;
+    state->transform.rotation.vy = 0;
+    state->transform.rotation.vz = 0;
+    RotMatrixX(sample, matrix);
+    RotMatrixY(heading - player->yaw, matrix);
+    RotMatrixX(player->pitch, matrix);
+    RotMatrixY(player->yaw, matrix);
+    state->transform.value_7c = 0;
+    state->transform.value_34 = 0;
+    state->motion.mode = pitch;
+    state->motion.value = heading;
+    state->transform.matrix.t[1] = -state->motion.height - state->transform.height_offset;
+    ((HpSlopeExtended *)state)->saved_height = player->pose;
+    return active;
 }
