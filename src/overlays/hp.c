@@ -641,3 +641,27 @@ int func_8005E580(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
     }
     return 0;
 }
+
+// FUNCTION: HP.BIN:0x8005E6AC
+void func_8005E6AC(HpCleanupResource *resource)
+{
+    GsDOBJ3 *object;
+    int count;
+    int i;
+    int unused[2];
+    GsCOORDINATE2 *coordinate;
+
+    object = *(GsDOBJ3 **)(resource->unknown_0000 + 0x1e4);
+    count = *(int *)(resource->unknown_0000 + 0x1e8);
+    i = 0;
+    *(int *)(resource->unknown_0000 + 0x188) = 0;
+    *(int *)(resource->unknown_0000 + 0xd04) = 0;
+    if (count > 0) {
+        do {
+            coordinate = object->coord2;
+            coordinate->flg = 0;
+            object++;
+            i++;
+        } while (i < count);
+    }
+}
