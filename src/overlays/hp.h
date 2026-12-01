@@ -94,4 +94,12 @@ typedef struct HpRideResource {
     HpStartRecord *record;
 } HpRideResource;
 
+typedef struct HpTransitionState {
+    short mode;
+    unsigned char unknown_02[6];
+    short timer;
+    unsigned char unknown_0a[0x10e];
+    int angle;
+} HpTransitionState;
+
 #endif

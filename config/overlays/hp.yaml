@@ -22,7 +22,7 @@ options:
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.rodata, .text, .data, .bss]
+  section_order: [.text, .rodata, .data, .bss]
   symbol_addrs_path: [config/overlays/hp.symbols.txt]
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/hp/undefined_funcs.txt
@@ -40,7 +40,10 @@ segments:
   start: 0x0
   vram: 0x8005ab68
   subsegments:
-  - [0x0, rodata, header]
+  - start: 0x0
+    type: rodata
+    name: header
+    linker_section_order: .text
   - [0x4, asm, body]
   - [0x350, c, func_8005AEB8]
   - [0x3dc, asm, body_3dc]
@@ -77,5 +80,12 @@ segments:
   - [0x4e4c, c, func_8005F9B4]
   - [0x4e84, c, func_8005F9EC]
   - [0x4ec8, asm, body_4ec8]
+  - [0x5030, c, func_8005FB98]
+  - [0x509c, asm, body_509c]
   - [0x36ca4, data, data]
+  - start: 0x36db8
+    type: .rodata
+    name: func_8005FB98
+    linker_section_order: .data
+  - [0x36dd4, data, data_36dd4]
 - [0x41108]

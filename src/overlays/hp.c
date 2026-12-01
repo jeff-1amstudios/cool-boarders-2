@@ -1047,3 +1047,33 @@ void func_8005F9EC(void)
         func_800173C0(selected, 2);
     }
 }
+
+// FUNCTION: HP.BIN:0x8005FB98
+void func_8005FB98(HpCleanupResource *resource)
+{
+    HpRideResource *data = (HpRideResource *)resource;
+    HpTransitionState *state = (HpTransitionState *)data->state;
+    int mode = state->mode;
+    int angle;
+
+    switch (mode) {
+    case 0:
+        mode = 1;
+        break;
+    case 2:
+        mode = 6;
+        break;
+    case 1:
+    case 5:
+    case 6:
+        mode = 0;
+        break;
+    }
+    state->mode = mode;
+    angle = data->angle;
+    if (data->reverse != 0) {
+        angle += 0x800;
+    }
+    state->angle = angle;
+    state->timer = 0;
+}
