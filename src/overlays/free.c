@@ -8475,3 +8475,16 @@ int func_80093D9C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
     }
     return count;
 }
+
+// FUNCTION: FREE.BIN:0x80093F0C
+void func_80093F0C(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite = &D_800A39F0[font].sprite;
+    DR_MODE *mode = &D_800A39F0[font].mode;
+    int width = D_800A39F0[font].width;
+    int height = D_800A39F0[font].height;
+
+    func_80093D9C(tag, sprite, (unsigned char *)text,
+                  x, y, width, height, wrap);
+    func_80094DF4(tag, mode);
+}
