@@ -9,7 +9,7 @@ extern HpCleanupResource *D_8009B878;
 extern void *D_80099494;
 extern void *D_8009A74C;
 extern void *D_8009A750;
-extern void *D_8009A76C;
+extern int *D_8009A76C;
 
 extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_8009A760[2];
@@ -62,6 +62,15 @@ extern SVECTOR D_80099470;
 extern void *D_8009BABC;
 extern int D_8009336C;
 extern int D_8009A7B8;
+
+extern int D_8009A768;
+extern int D_8009A7D0;
+extern MATRIX D_80058E20;
+extern HpRenderEntry *D_8009B858;
+extern int D_8009BAC4;
+extern void func_8005DA00(GsOT *ot, short *state, void *position,
+                          int index, int fifth, int sixth, int seventh,
+                          int mode, int ninth);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -421,4 +430,29 @@ int func_8005D80C(int mode, int player_mode)
         break;
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x8005D8B0
+void func_8005D8B0(GsOT *ot, short *state, void *position, int mode, int data)
+{
+    int related;
+    int index;
+    int empty = -1;
+
+    D_8009A768 = 0;
+    for (index = 19; index >= 0; index--) {
+        ((int *)D_8009A76C)[index] = empty;
+    }
+    index = 0;
+    GsSetLightMatrix(&D_80058E20);
+    D_8009A7D0 = -1;
+    do {
+        related = D_8009B858[(int)data].related[index];
+        if (related >= 0) {
+            func_8005DA00(ot, state, position, related, -1, 0, 1, 0, 0);
+        }
+        index++;
+    } while (index < 3);
+    D_8009A7D0 = (int)data;
+    func_8005DA00(ot, state, position, (int)data, -1, 0, D_8009BAC4, mode, 2);
 }
