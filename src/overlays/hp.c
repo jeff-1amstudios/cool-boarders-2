@@ -120,6 +120,9 @@ extern int func_800876F0(void);
 extern int func_80015F68(void);
 extern void func_800172B8(void);
 
+extern int func_80015F98(void);
+extern void func_800173C0();
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1031,4 +1034,16 @@ void func_8005F9B4(void)
     func_80015F68();
     func_800172B8();
     SpuSetKey(0, 0x780FF);
+}
+
+// FUNCTION: HP.BIN:0x8005F9EC
+void func_8005F9EC(void)
+{
+    int selected;
+
+    func_80015F98();
+    selected = D_8009BABC[11];
+    if (selected >= 0) {
+        func_800173C0(selected, 2);
+    }
 }
