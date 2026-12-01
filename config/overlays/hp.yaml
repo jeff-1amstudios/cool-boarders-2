@@ -81,11 +81,17 @@ segments:
   - [0x4e84, c, func_8005F9EC]
   - [0x4ec8, asm, body_4ec8]
   - [0x5030, c, func_8005FB98]
-  - [0x509c, asm, body_509c]
+  - [0x509c, c, func_8005FC04]
+  - [0x5334, asm, body_5334]
   - [0x36ca4, data, data]
   - start: 0x36db8
     type: .rodata
     name: func_8005FB98
     linker_section_order: .data
   - [0x36dd4, data, data_36dd4]
+  - start: 0x36dd8
+    type: .rodata
+    name: func_8005FC04
+    linker_section_order: .data
+  - [0x36df4, data, data_36df4]
 - [0x41108]

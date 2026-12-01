@@ -102,4 +102,28 @@ typedef struct HpTransitionState {
     int angle;
 } HpTransitionState;
 
+typedef struct HpCameraState {
+    short mode;
+    unsigned char unknown_02[8];
+    unsigned short projection;
+    int x, y, z;
+    int rotation_x, rotation_y, rotation_z;
+    int value_24;
+    unsigned char *target;
+    SVECTOR rotation;
+    unsigned char unknown_34[0x50];
+    short width, height;
+} HpCameraState;
+
+typedef struct HpCameraOwner {
+    int unknown_00;
+    int x, y, z;
+    unsigned char unknown_10[0x20];
+    int value_30;
+    unsigned char unknown_34[0x6a4];
+    HpCameraState *camera;
+    unsigned char unknown_6dc[0x4ba2];
+    signed char view;
+} HpCameraOwner;
+
 #endif

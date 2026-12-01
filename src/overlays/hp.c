@@ -123,6 +123,8 @@ extern void func_800172B8(void);
 extern int func_80015F98(void);
 extern void func_800173C0();
 
+extern void func_8002EE40(long projection);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1076,4 +1078,128 @@ void func_8005FB98(HpCleanupResource *resource)
     }
     state->angle = angle;
     state->timer = 0;
+}
+
+// FUNCTION: HP.BIN:0x8005FC04
+void func_8005FC04(HpCleanupResource *resource, int mode)
+{
+    HpCameraOwner *owner = (HpCameraOwner *)resource;
+    HpCameraState *camera = owner->camera;
+    int update_projection = -(owner->view < 1);
+
+    switch (mode) {
+    case 5:
+        camera = owner->camera;
+        camera->mode = 5;
+        camera->projection = 600;
+        camera->width = 350;
+        camera->height = 200;
+        camera->x = owner->x;
+        camera->y = (owner->y + owner->value_30) >> 1;
+        camera->z = owner->z;
+        camera->rotation_x = 0;
+        camera->rotation_y = 0;
+        camera->rotation_z = 0;
+        camera->value_24 = 0;
+        camera->target = 0;
+        if (update_projection == -1) func_8002EE40(camera->projection);
+        camera->rotation.vx = 0;
+        camera->rotation.vy = 0;
+        camera->rotation.vz = 0;
+        break;
+    case 2:
+        camera->mode = 2;
+        camera->projection = 150;
+        camera->width = 350;
+        camera->height = 200;
+        camera->z = 512;
+        camera->target = camera->unknown_34;
+        camera->x = 0;
+        camera->y = 0;
+        camera->rotation_x = 0;
+        camera->rotation_y = 0;
+        camera->rotation_z = 0;
+        camera->value_24 = 0;
+        if (update_projection == -1) func_8002EE40(camera->projection);
+        camera->rotation.vx = 0;
+        camera->rotation.vy = 0;
+        camera->rotation.vz = 0;
+        break;
+    case 1:
+        camera->mode = 1;
+        camera->projection = 150;
+        camera->width = 250;
+        camera->height = 250;
+        camera->rotation_z = -512;
+        camera->target = camera->unknown_34;
+        camera->x = 0;
+        camera->y = 0;
+        camera->z = 0;
+        camera->rotation_x = 0;
+        camera->rotation_y = 0;
+        camera->value_24 = 0;
+        if (update_projection == -1) func_8002EE40(camera->projection);
+        break;
+    case 0:
+        camera->projection = 150;
+        camera->width = 350;
+        camera->height = 200;
+        camera->z = 512;
+        camera->target = camera->unknown_34;
+        camera->mode = 0;
+        camera->x = 0;
+        camera->y = 0;
+        camera->rotation_x = 0;
+        camera->rotation_y = 0;
+        camera->rotation_z = 0;
+        camera->value_24 = 0;
+        if (update_projection == -1) func_8002EE40(camera->projection);
+        break;
+    case 6:
+        camera->mode = 6;
+        camera->projection = 250;
+        camera->width = 350;
+        camera->height = 200;
+        camera->z = 1024;
+        camera->target = camera->unknown_34;
+        camera->x = 0;
+        camera->y = 0;
+        camera->rotation_x = 0;
+        camera->rotation_y = 0;
+        camera->rotation_z = 0;
+        camera->value_24 = 0;
+        if (update_projection == -1) func_8002EE40(camera->projection);
+        break;
+    case 3:
+        camera->mode = 3;
+        camera->projection = 150;
+        camera->width = 350;
+        camera->height = 200;
+        camera->z = 512;
+        camera->target = camera->unknown_34;
+        camera->x = 0;
+        camera->y = 0;
+        camera->rotation_x = 0;
+        camera->rotation_y = 0;
+        camera->rotation_z = 0;
+        camera->value_24 = 0;
+        if (update_projection == -1) func_8002EE40(camera->projection);
+        break;
+    case 4:
+        camera->projection = 150;
+        camera->width = 350;
+        camera->height = 200;
+        camera->z = 512;
+        camera->target = camera->unknown_34;
+        camera->mode = 0;
+        camera->x = 0;
+        camera->y = 0;
+        camera->rotation_x = 0;
+        camera->rotation_y = 0;
+        camera->rotation_z = 0;
+        camera->value_24 = 0;
+        if (update_projection == -1) func_8002EE40(camera->projection);
+        camera->mode = 4;
+        break;
+    }
 }
