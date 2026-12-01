@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "scope": "Reviewed switch-body omissions only; exclusive ends; no instruction bytes or function signatures change.",
+  "functions": [
+    {
+      "identity": "SCUS_943.58:0x8001C6EC",
+      "image": "SCUS_943.58",
+      "address": "0x8001C6EC",
+      "end_exclusive": "0x8001CC14",
+      "previous_ranges": [
+        [
+          "0x8001C6EC",
+          "0x8001C7C8"
+        ],
+        [
+          "0x8001C9C8",
+          "0x8001CC14"
+        ]
+      ],
+      "reference_sha256": "5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4",
+      "instruction_sha256": "ee572b7d49d36d037b40ed7d6b2641324d117efb0a569284b6f58d98abece38f",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1796084694395148000/SCUS_943_58_0x8001C6EC/context.json"
+      ]
+    },
+    {
+      "identity": "BDEDIT.BIN:0x8005AC10",
+      "image": "BDEDIT.BIN",
+      "address": "0x8005AC10",
+      "end_exclusive": "0x8005B76C",
+      "previous_ranges": [
+        [
+          "0x8005AC10",
+          "0x8005B590"
+        ],
+        [
+          "0x8005B638",
+          "0x8005B76C"
+        ]
+      ],
+      "reference_sha256": "1dfa57a92188ebc15370de2eb6f583283c4225ab6aca6d5fb4377e5a18fff6bc",
+      "instruction_sha256": "fad84e12c62fa7035c2e536a13991073650d83c472c4aa07ccf9faca3fb916bc",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1794585858252440000/BDEDIT_BIN_0x8005AC10/context.json"
+      ]
+    },
+    {
+      "identity": "BP.BIN:0x80063080",
+      "image": "BP.BIN",
+      "address": "0x80063080",
+      "end_exclusive": "0x800633AC",
+      "previous_ranges": [
+        [
+          "0x80063080",
+          "0x800631E4"
+        ],
+        [
+          "0x8006329C",
+          "0x800633AC"
+        ]
+      ],
+      "reference_sha256": "b5422780197f468835494e495079871823470f9fe314f2666d1e32c431ddb797",
+      "instruction_sha256": "111cf9cd5e8a3484f0b8fb5bf63771e6c7b06a6959e07a72ea8c9ade2034d063",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1795198599111591000/BP_BIN_0x80063080/context.json"
+      ]
+    },
+    {
+      "identity": "BP.BIN:0x80064F38",
+      "image": "BP.BIN",
+      "address": "0x80064F38",
+      "end_exclusive": "0x800685E4",
+      "previous_ranges": [
+        [
+          "0x80064F38",
+          "0x80066DC0"
+        ],
+        [
+          "0x80067A8C",
+          "0x800685E4"
+        ]
+      ],
+      "reference_sha256": "b5422780197f468835494e495079871823470f9fe314f2666d1e32c431ddb797",
+      "instruction_sha256": "a9a0264cd27ccaa366f7bbca504314807f1552a290f361eac9243fb2a4f4f4bc",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1795198599111591000/BP_BIN_0x80064F38/context.json"
+      ]
+    },
+    {
+      "identity": "COMB.BIN:0x800640EC",
+      "image": "COMB.BIN",
+      "address": "0x800640EC",
+      "end_exclusive": "0x80064418",
+      "previous_ranges": [
+        [
+          "0x800640EC",
+          "0x80064250"
+        ],
+        [
+          "0x80064308",
+          "0x80064418"
+        ]
+      ],
+      "reference_sha256": "f0ca82e2b50e12013001893d481df64e8037d97f9461b0361b1e3d110ceeb0b4",
+      "instruction_sha256": "e8c3b9b82dfeea6c812d40c6efd4ddff422d711c958e274dd8872958f6d24896",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1795661798939646000/COMB_BIN_0x800640EC/context.json"
+      ]
+    },
+    {
+      "identity": "COMB.BIN:0x80065F5C",
+      "image": "COMB.BIN",
+      "address": "0x80065F5C",
+      "end_exclusive": "0x8006963C",
+      "previous_ranges": [
+        [
+          "0x80065F5C",
+          "0x80067E18"
+        ],
+        [
+          "0x80068AE4",
+          "0x8006963C"
+        ]
+      ],
+      "reference_sha256": "f0ca82e2b50e12013001893d481df64e8037d97f9461b0361b1e3d110ceeb0b4",
+      "instruction_sha256": "17a73f1a7b50a80224e9fc1efe9120303377681efe7305a0648ce53c103c8400",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1795664166212356000/COMB_BIN_0x80065F5C/context.json"
+      ]
+    },
+    {
+      "identity": "FREE.BIN:0x80063BB8",
+      "image": "FREE.BIN",
+      "address": "0x80063BB8",
+      "end_exclusive": "0x80063EE4",
+      "previous_ranges": [
+        [
+          "0x80063BB8",
+          "0x80063D1C"
+        ],
+        [
+          "0x80063DD4",
+          "0x80063EE4"
+        ]
+      ],
+      "reference_sha256": "3160df738e593c2a8c695c5a97b223074bc99342006d10c59af222929f4b832e",
+      "instruction_sha256": "a030b0813207719e4eb98905c7848d1717a75ff7e7137df568ad268a2d69b35e",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1795934408113505000/FREE_BIN_0x80063BB8/context.json"
+      ]
+    },
+    {
+      "identity": "FREE.BIN:0x80066DF0",
+      "image": "FREE.BIN",
+      "address": "0x80066DF0",
+      "end_exclusive": "0x8006A4D0",
+      "previous_ranges": [
+        [
+          "0x80066DF0",
+          "0x80068CAC"
+        ],
+        [
+          "0x80069978",
+          "0x8006A4D0"
+        ]
+      ],
+      "reference_sha256": "3160df738e593c2a8c695c5a97b223074bc99342006d10c59af222929f4b832e",
+      "instruction_sha256": "3fdb19415eeebba24905b7e7814580b05aabaf5ce9921092530f341800164126",
+      "reviewed": true,
+      "evidence": [
+        "Read-only audit: indexed indirect dispatch and original table destinations enter omitted case handlers; handlers reuse the entry stack frame and converge on its common continuation and epilogue.",
+        "Every omitted instruction is reachable when the bounded original jump-table edges are included; no overlapping saved function, accepted C span, SDK entry or external direct interior call was found.",
+        "reports/decomp/sessions/1795934408113505000/FREE_BIN_0x80066DF0/context.json"
+      ]
+    }
+  ]
+}
