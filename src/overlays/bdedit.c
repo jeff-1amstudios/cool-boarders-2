@@ -2,7 +2,7 @@
 
 extern void func_80015948(unsigned char *first_data, int first_bank,
                           unsigned char *second_data, int second_bank);
-extern void func_8005AC10(void);
+extern int func_8005AC10(void);
 extern unsigned int func_8001B320(int port, unsigned char *state);
 extern int func_8001C130(FileLoadState *state, short mode);
 extern int D_80045370;
@@ -198,6 +198,396 @@ extern unsigned char *func_800130F0(unsigned long *ot, unsigned char *packet,
                                   int max_digits, CVECTOR *color);
 
 extern RECT D_80063028;
+
+extern void func_80012868(RenderBuffer *buffers, unsigned int size);
+extern short D_8004534C;
+extern short D_80057112;
+extern short D_80057114;
+extern BdEditToolLabels D_80062BE4;
+extern void func_8005CF38(short *cursor, unsigned int buttons);
+extern void func_8005CF8C(CVECTOR *palette, unsigned short *packed);
+extern void func_8005D194(unsigned short *packed);
+extern void func_8005D764(int *cursor, unsigned int buttons, unsigned int pressed,
+                   unsigned int repeated, CVECTOR *palette);
+extern void func_8005DB84(int *cursor, unsigned int buttons, unsigned int pressed,
+                   unsigned int repeated, CVECTOR *palette, unsigned short *packed);
+extern void func_8005E244(int *cursor);
+extern unsigned char *func_8005E6A4(unsigned long *ot, unsigned char *packet, int x, int y);
+extern unsigned char *func_8005E784(unsigned long *ot, unsigned char *packet, int *cursor);
+extern unsigned char *func_8005E840(unsigned long *ot, unsigned char *packet, int *cursor);
+extern void func_8005E9EC(unsigned char **planes);
+extern void func_8005EA68(unsigned char **planes, short *cursor);
+extern void func_8005EAF0(unsigned char **planes, short *cursor);
+extern void func_8005EB70(unsigned char **planes, short *cursor);
+extern void func_8005EBF8(unsigned char **planes, short *cursor);
+extern void func_8005EC7C(unsigned short **planes, unsigned short *palette);
+extern void func_8005D0F0(CVECTOR *palette, unsigned short *packed);
+extern int func_8005E90C(int *cursor);
+extern int func_8005B76C(int *state, char **message, int *timer, unsigned int buttons,
+                  unsigned short **boards, unsigned short *values,
+                  int unused, int *selection);
+extern int func_8005BBAC(int *state, char **message, int *timer, unsigned int buttons,
+                  unsigned short **pixels, unsigned short *palette,
+                  int unused, int *selection);
+extern void func_8005CD14(int tool, short *cursor, unsigned int buttons,
+                   unsigned int previous, unsigned int pressed,
+                   unsigned char **planes, unsigned char *mask);
+extern int func_8005E010(int selection, int *cursor, unsigned int *flags,
+                  char **message, int *message_state, unsigned int buttons,
+                  unsigned int pressed, unsigned int repeated);
+extern unsigned int func_8005E284(int *cursor, int mode, CVECTOR *palette, unsigned short *packed);
+extern void func_8005ECC8(unsigned short **source_planes, unsigned short **destination_planes,
+                   unsigned short *source_palette, unsigned short *destination_palette);
+extern void func_8005ED3C(unsigned short **first_planes, unsigned short **second_planes,
+                   unsigned short *first_palette, unsigned short *second_palette);
+extern unsigned char *func_8005F7E8(unsigned long *ot, unsigned char *packet);
+
+// FUNCTION: BDEDIT.BIN:0x8005AC10
+int func_8005AC10(void)
+{
+  unsigned short *packed;
+  CVECTOR *palette;
+  int mode;
+  unsigned int held, released, buttons;
+  int selection;
+  RenderBuffer buffers[2];
+  unsigned long ordering_tables[2][3];
+  int cursor[2];
+  int state[8];
+  unsigned short *planes[2];
+  unsigned short *backup[2];
+  BdEditToolLabels labels;
+  unsigned int flags;
+  unsigned char *message;
+  int timer;
+  int dialog_state;
+  int buffer_index;
+  unsigned int previous_buttons;
+  unsigned int previous_selection;
+  int has_backup;
+  unsigned short *saved_palette;
+  unsigned char *masks;
+  unsigned char *mask;
+  int delay;
+  int index, new_mode;
+  unsigned int old_buttons, intersection;
+  RenderBuffer *env;
+  unsigned long *ot, *ordering_table;
+  unsigned char *packet;
+
+  has_backup = 0;
+  delay = 0;
+  flags = 0;
+  dialog_state = 0;
+  message = 0;
+  timer = 0;
+  labels = D_80062BE4;
+  masks = (unsigned char *)func_8001F1A0(0xc00);
+  func_8005FB54(masks);
+  func_80012868(buffers,0x20000);
+  *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
+  buffers[0].draw.dtd = '\0';
+  buffers[1].draw.dtd = 0;
+  *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
+  planes[0] = (unsigned short *)func_8001F1A0(0x2000);
+  planes[1] = (void *)func_8001F1A0(0x2000);
+  packed = (unsigned short *)func_8001F1A0(0x200);
+  saved_palette = (unsigned short *)func_8001F1A0(0x200);
+  palette = (CVECTOR *)func_8001F1A0(0x400);
+  backup[0] = (unsigned short *)func_8001F1A0(0x2000);
+  backup[1] = func_8001F1A0(0x2000);
+  func_8005EC7C(&backup[0],saved_palette);
+  index = D_80057112;
+  if (index < 0) {
+    selection = 7;
+    state[1] = 0;
+    state[2] = 0;
+    mask = masks;
+    ((void (*)())func_8005C020)((unsigned char **)&planes[0],masks);
+    func_8005CF8C(palette,packed);
+  }
+  else {
+    selection = 0;
+    mask = masks + index * 0x400;
+    state[1] = index;
+    state[2] = (int)D_80057114;
+    func_8005C0A8((unsigned char **)&planes[0],mask);
+    func_8005D0F0(palette,packed);
+  }
+  previous_selection = 0;
+  state[0] = 0;
+  state[3] = 0;
+  state[4] = 0;
+  state[5] = 0;
+  func_8005E244(cursor);
+  mode = func_8005E90C(cursor);
+  func_8005FF08();
+  previous_buttons = 0;
+  buffer_index = (int)D_8004534C;
+  while ((int)selection >= 0) {
+    env = buffers + buffer_index;
+    ot = *(unsigned long **)env->unknown_70;
+    *(void **)env->unknown_78 = env->allocation;
+    ClearOTag(ot,3);
+    old_buttons = previous_buttons;
+    if ((selection & 0x7f) < 5) {
+      held = (unsigned int)func_8005E284(cursor,mode,palette,packed);
+    }
+    else {
+      held = (unsigned int)func_8001B320(0,(unsigned char *)0x0);
+    }
+    previous_buttons = held;
+    intersection = old_buttons & held;
+    buttons = held ^ intersection;
+    released = old_buttons ^ intersection;
+    mode = func_8005E90C(cursor);
+    if ((((selection & 0x7f) < 5) && (mode == 1)) && (((unsigned int)held & 4) != 0)) {
+      if ((buttons & 1) != 0) {
+        flags = flags ^ 1;
+      }
+      if ((buttons & 8) != 0) {
+        func_8005E9EC((unsigned char **)&planes[0]);
+      }
+      if ((buttons & 2) != 0) {
+        flags = flags ^ 2;
+      }
+      if ((buttons & 0x8000) != 0) {
+        func_8005EA68((unsigned char **)&planes[0],(short *)cursor);
+      }
+      if ((buttons & 0x2000) != 0) {
+        func_8005EAF0((unsigned char **)&planes[0],(short *)cursor);
+      }
+      if ((buttons & 0x1000) != 0) {
+        func_8005EB70((unsigned char **)&planes[0],(short *)cursor);
+      }
+      if ((buttons & 0x4000) != 0) {
+        func_8005EBF8((unsigned char **)&planes[0],(short *)cursor);
+      }
+      if ((buttons & 0x100) != 0) {
+        has_backup = 1;
+        func_8005ECC8(&planes[0],&backup[0],packed,saved_palette);
+      }
+      if (((buttons & 0x800) != 0) && (has_backup != 0)) {
+        func_8005ED3C(&planes[0],&backup[0],packed,saved_palette);
+        func_8005F6A4(palette,packed,0x100);
+      }
+      func_8005C328((unsigned char **)&planes[0],0);
+      func_8005C328((unsigned char **)&planes[0],1);
+      func_8005D8C4(packed);
+      released = 0;
+      buttons = 0;
+      held = (unsigned int)0x0;
+    }
+    switch(selection & 0x7f) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+      packet = func_8005E6A4(*(unsigned long **)env->unknown_70,
+                             *(unsigned char **)env->unknown_78,(int)((short *)cursor)[1],
+                             (int)((short *)cursor)[3]);
+      *(unsigned char **)env->unknown_78 = packet;
+      switch (mode) {
+      case 1:
+        packet = func_8005E784(*(unsigned long **)env->unknown_70,packet,cursor);
+        *(unsigned char **)env->unknown_78 = packet;
+        break;
+      case 5:
+        packet = func_8005E840(*(unsigned long **)env->unknown_70,packet,cursor);
+        *(unsigned char **)env->unknown_78 = packet;
+        break;
+      }
+      switch(mode) {
+      case 1:
+        func_8005CD14(selection,(short *)cursor,(unsigned int)held,buttons,released,(unsigned char **)&planes[0],
+                      mask);
+        break;
+      case 2:
+        func_8005D764(cursor,(unsigned int)held,buttons,released,palette);
+        break;
+      case 3:
+        func_8005DB84(cursor,(unsigned int)held,buttons,released,palette,packed);
+        break;
+      case 4:
+        ((void (*)())func_8005CF38)((short *)cursor,held,buttons,released);
+        break;
+      case 5:
+        new_mode = bdedit_update_menu(selection,cursor,&flags,(char **)&message,&timer,
+                              (unsigned int)held,buttons,released);
+        if ((new_mode & 0x7f) == 5) {
+          dialog_state = 0;
+          delay = 0;
+        }
+        if ((new_mode & 0x7f) == 6) {
+          dialog_state = 8;
+          delay = 2;
+        }
+        if ((new_mode & 0x80) != 0) {
+          previous_selection = selection;
+        }
+        selection = new_mode;
+        new_mode = func_8005E90C(cursor);
+        if (new_mode == mode) {
+          packet = func_8005FCFC((unsigned long *)(*(int *)env->unknown_70 + 4),
+                                 *(unsigned char **)env->unknown_78,0x16,0xcb,
+                                 (unsigned char *)labels.entries[(((short *)cursor)[3] + -0x3f) / 0xf],(CVECTOR *)0x0);
+          *(unsigned char **)env->unknown_78 = packet;
+        }
+      }
+      mode = func_8005E90C(cursor);
+      packet = func_8005F7E8(*(unsigned long **)env->unknown_70,
+                             *(unsigned char **)env->unknown_78);
+      *(unsigned char **)env->unknown_78 = packet;
+      packet = func_8005BE94(*(unsigned long **)env->unknown_70,
+                             *(unsigned char **)env->unknown_78,selection & 0x7f,
+                             (unsigned char **)&planes[0],palette,(short *)cursor,mode,mask,state[1],
+                             flags);
+      *(unsigned char **)env->unknown_78 = packet;
+      break;
+    case 5:
+      packet = func_8005FCFC(*(unsigned long **)env->unknown_70,
+                             *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+                             (CVECTOR *)0x0);
+      ordering_table = *(unsigned long **)env->unknown_70;
+      *(unsigned char **)env->unknown_78 = packet;
+      packet = func_8005F7E8(ordering_table,packet);
+      *(unsigned char **)env->unknown_78 = packet;
+      packet = func_8005BE94(*(unsigned long **)env->unknown_70,
+                             *(unsigned char **)env->unknown_78,selection & 0x7f,
+                             (unsigned char **)&planes[0],palette,(short *)cursor,mode,mask,state[1],
+                             flags);
+      *(unsigned char **)env->unknown_78 = packet;
+      if (0 < delay) goto LAB_BDEDIT_BIN__8005b3f4;
+      delay = func_8005BBAC(&dialog_state,(char **)&message,&timer,released,&planes[0],packed,
+                               (int)mask,&state[0]);
+      if (delay < 0) {
+        delay = 0;
+        has_backup = 0;
+        mask = masks + state[1] * 0x400;
+        func_8005C328((unsigned char **)&planes[0],0);
+        func_8005C328((unsigned char **)&planes[0],1);
+        func_8005F6A4(palette,packed,0x100);
+        func_8005D8C4(packed);
+      }
+      if (dialog_state < 0) {
+        selection = previous_selection;
+        func_8005FF08();
+      }
+      break;
+    case 6:
+      packet = func_8005FCFC(*(unsigned long **)env->unknown_70,
+                             *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+                             (CVECTOR *)0x0);
+      ordering_table = *(unsigned long **)env->unknown_70;
+      *(unsigned char **)env->unknown_78 = packet;
+      packet = func_8005F7E8(ordering_table,packet);
+      *(unsigned char **)env->unknown_78 = packet;
+      packet = func_8005BE94(*(unsigned long **)env->unknown_70,
+                             *(unsigned char **)env->unknown_78,selection & 0x7f,
+                             (unsigned char **)&planes[0],palette,(short *)cursor,mode,mask,state[1],
+                             flags);
+      *(unsigned char **)env->unknown_78 = packet;
+      if (delay > 0) {
+LAB_BDEDIT_BIN__8005b3f4:
+        delay = delay - 1;
+      } else {
+        delay = func_8005B76C(&dialog_state,(char **)&message,&timer,released,&planes[0],packed,
+                                 (int)mask,&state[0]);
+        if (dialog_state < 0) {
+          selection = previous_selection;
+          func_8005FF08();
+        }
+      }
+      break;
+    case 7:
+      if (selection & 0x80) {
+        packet = func_8005FCFC(*(unsigned long **)env->unknown_70,
+                               *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+                               (CVECTOR *)0x0);
+        ordering_table = *(unsigned long **)env->unknown_70;
+        *(unsigned char **)env->unknown_78 = packet;
+        packet = func_8005F7E8(ordering_table,packet);
+        *(unsigned char **)env->unknown_78 = packet;
+        held = selection & 0x7f;
+        packet = func_8005BE94(*(unsigned long **)env->unknown_70,
+                               *(unsigned char **)env->unknown_78,held,
+                               (unsigned char **)&planes[0],palette,(short *)cursor,mode,mask,
+                               state[1],flags);
+        *(unsigned char **)env->unknown_78 = packet;
+        if (buttons & 0x40) {
+          func_80015B70(1,0x80);
+          selection = held;
+          state[0] = 0;
+        } else {
+          if ((buttons & 0x20) != 0) {
+            func_80015B70(3,0x80);
+            selection = previous_selection;
+            message = (unsigned char *)0x0;
+            func_8005FF08();
+          }
+        }
+      } else {
+        packet = func_8006207C(*(unsigned long **)env->unknown_70,
+                               *(unsigned char **)env->unknown_78,(void *)held,buttons,released,
+                               &state[0],(unsigned char **)&planes[0],palette,packed);
+        *(unsigned char **)env->unknown_78 = packet;
+        if (state[6] == 1) {
+          selection = 0;
+          has_backup = 0;
+          mask = masks + state[1] * 0x400;
+          func_8005E244(cursor);
+          mode = func_8005E90C(cursor);
+          func_8005FF08();
+        }
+      }
+      break;
+    case 8:
+        packet = func_8005FCFC(*(unsigned long **)env->unknown_70,
+                               *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+                               (CVECTOR *)0x0);
+        ordering_table = *(unsigned long **)env->unknown_70;
+        *(unsigned char **)env->unknown_78 = packet;
+        packet = func_8005F7E8(ordering_table,packet);
+        *(unsigned char **)env->unknown_78 = packet;
+        packet = func_8005BE94(*(unsigned long **)env->unknown_70,
+                               *(unsigned char **)env->unknown_78,selection & 0x7f,
+                               (unsigned char **)&planes[0],palette,(short *)cursor,mode,mask,
+                               state[1],flags);
+        *(unsigned char **)env->unknown_78 = packet;
+      if (buttons & 0x40) {
+        func_80015B70(1, 0x80);
+        selection = -1;
+      } else if (buttons & 0x20) {
+        func_80015B70(3, 0x80);
+        selection = previous_selection;
+      }
+      break;
+    }
+    DrawSync(0);
+    VSync(0);
+    PutDispEnv((DISPENV *)&env->disp);
+    PutDrawEnv((DRAWENV *)env);
+    DrawOTag(*(unsigned long **)env->unknown_70);
+    buffer_index = (buffer_index + 1) % 2;
+    D_80047DC0 = D_80047DC0 + 1;
+  }
+      DrawSync(0);
+      func_8001F378(buffers[0].allocation);
+      func_8001F378(buffers[1].allocation);
+      func_8005C204((unsigned char **)&planes[0],mask);
+      func_8005D194(packed);
+      D_80057112 = (short)state[1];
+      D_80057114 = (short)state[2];
+      func_8001F378(palette);
+      func_8001F378(packed);
+      func_8001F378(planes[1]);
+      func_8001F378(planes[0]);
+      func_8001F378(masks);
+      D_8004534C = (short)buffer_index;
+      return 0;
+}
+
 // FUNCTION: BDEDIT.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {

@@ -74,4 +74,20 @@ typedef struct BdEditBoardLabels {
     unsigned char *entries[4];
 } BdEditBoardLabels;
 
+typedef struct BdEditToolLabels {
+    unsigned char *entries[9];
+} BdEditToolLabels;
+
+static __inline__ int bdedit_update_menu(int selection, int *cursor,
+                                         unsigned int *flags, char **message,
+                                         int *timer, unsigned int buttons,
+                                         unsigned int pressed, unsigned int released)
+{
+    extern int func_8005E010(int, int *, unsigned int *, char **, int *,
+                             unsigned int, unsigned int, unsigned int);
+    int next = func_8005E010(selection, cursor, flags, message, timer,
+                             buttons, pressed, released);
+    return next;
+}
+
 #endif

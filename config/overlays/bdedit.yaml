@@ -46,7 +46,7 @@ segments:
     name: header
     linker_section_order: .text
   - [0x4, c, func_8005AB6C]
-  - [0xa8, asm, body]
+  - [0xa8, c, func_8005AC10]
   - [0xC04, c, func_8005B76C]
   - [0x1044, c, func_8005BBAC]
   - [0x132c, c, func_8005BE94]
@@ -127,6 +127,12 @@ segments:
   - [0x77a4, c, func_8006230C]
   - [0x7d8c, c, func_800628F4]
   - [0x8020, data, data]
+  # Two switch tables used only by func_8005AC10, including four-byte alignment gap.
+  - start: 0x80a0
+    type: .rodata
+    name: func_8005AC10
+    linker_section_order: .data
+  - [0x80dc, data, data_80DC]
   # Two switch tables used only by func_8005B76C (10 and 7 words).
   - start: 0x8218
     type: .rodata
