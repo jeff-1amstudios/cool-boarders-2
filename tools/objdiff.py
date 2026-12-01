@@ -79,7 +79,9 @@ def main():
                 for subsegment in segment.get("subsegments", []):
                     if isinstance(subsegment, list) and subsegment[1] == "c":
                         names.append(subsegment[2])
-                        subsegment[1] = "asm"
+                        # Match overlay references: retain explicit rodata
+                        # siblings (including switch tables) in the same object.
+                        subsegment[1] = "asmtu"
         config["options"].update(
             base_path=str(ROOT), asm_path="build/objdiff/target", build_path=".",
             asset_path="build/objdiff/assets", cache_path="build/objdiff/splat-cache",
