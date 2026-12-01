@@ -1216,3 +1216,69 @@ void func_8005FE9C(HpMotionState *state, int *position)
     state->samples[selected].y = position[1];
     state->samples[selected].z = position[2];
 }
+
+// FUNCTION: HP.BIN:0x8005FEE8
+int func_8005FEE8(HpMotionState *state, int sample, int target)
+{
+    short *angles = state->angles;
+    int i;
+    int j;
+    int difference;
+    int distance;
+    int adjusted;
+
+    difference = angles[0] - target;
+    for (i = 1; i < 4; i++) {
+        if (angles[i] != target) {
+            j = angles[i] - target;
+            if (difference == 0) {
+                difference = j;
+            } else if (difference * j < 0) {
+                difference = 0;
+                break;
+            }
+        }
+    }
+    if (difference != 0) {
+        if (i != 4) {
+            for (j = 3; j >= 0; j--) angles[j] = target;
+        } else if (difference > 0) {
+            for (i = 0; i < 4; i++) {
+                if (sample < angles[i]) {
+                    for (j = i; j < 4; j++) angles[j] = sample;
+                    break;
+                }
+            }
+        } else {
+            for (i = 0; i < 4; i++) {
+                if (angles[i] < sample) {
+                    for (j = i; j < 4; j++) angles[j] = sample;
+                    break;
+                }
+            }
+        }
+    }
+    difference = sample;
+    j = angles[0];
+    for (i = 0; i < 3; i++) angles[i] = angles[i + 1];
+    angles[i] = difference;
+    difference = j;
+    distance = target - difference;
+    if (difference >= target) {
+        distance = difference - target;
+        if (distance > 5) {
+            difference = distance;
+            difference /= 32;
+            adjusted = target + 5;
+            target = adjusted + difference;
+        } else target = difference;
+    } else {
+        if (distance > 5) {
+            difference = distance;
+            difference /= 16;
+            adjusted = target - 5;
+            target = adjusted - difference;
+        } else target = difference;
+    }
+    return target;
+}

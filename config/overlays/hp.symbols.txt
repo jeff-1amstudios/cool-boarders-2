@@ -130,3 +130,4 @@ func_800172B8 = 0x800172B8; // type:func
 SpuSetKey = 0x8003F3F4; // type:func
 
 func_8005FE9C = 0x8005FE9C; // type:func
+func_8005FEE8 = 0x8005FEE8; // type:func
