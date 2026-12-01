@@ -412,4 +412,19 @@ typedef struct CardBoardReadWindow {
     unsigned char remaining[116];
 } CardBoardReadWindow;
 
+/* Ten signed file indices copied as one halfword-aligned table. */
+typedef struct ModeAssetFileIndices {
+    short entries[10];
+} ModeAssetFileIndices;
+
+/* Sixteen-word state with two file completion destinations. */
+typedef struct ModeAssetLoadState {
+    int active;
+    int flags;
+    char *base_asset;
+    char *mode_asset;
+    int selection;
+    unsigned int unknown_14[11];
+} ModeAssetLoadState;
+
 #endif

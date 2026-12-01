@@ -647,3 +647,7 @@ D_80054C74 = 0x80054C74; // type:u32 size:0x4
 D_80054C78 = 0x80054C78; // type:u32 size:0x4
 
 cd_audio_result = 0x80050668; // size:0x8
+
+func_8001C208 = 0x8001C208; // type:func size:0x1BC
+mode_asset_file_indices = 0x80010C58; // size:0x14
+D_800570EA = 0x800570EA; // size:0x2

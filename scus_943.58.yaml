@@ -66,6 +66,12 @@ segments:
     # bss_size: Please fill out this value when you figure out the bss size
     subsegments:
       - [0x800, rodata, 800]
+      # Nine switch destinations emitted by func_8001C208 at the original table.
+      - start: 0x1470
+        type: .rodata
+        name: func_8001C208
+        linker_section_order: .rodata
+      - [0x1494, rodata, after_func_8001C208_table]
       # 0x283C..0x28F4 is a pointer table, not code. First code is a return stub.
       - [0x28F4, asm, boot]
       - [0x29B8, c, boot_main]
@@ -193,7 +199,7 @@ segments:
       - [0xC8D4, c, clear_words]
       - [0xC8F4, c, clear_words_flag]
       - [0xC930, c, func_8001C130]
-      - [0xCA08, asm, after_func_8001C130]
+      - [0xCA08, c, func_8001C208]
       - [0xCBC4, c, func_8001C3C4]
       - [0xCE28, c, func_8001C628]
       - [0xCE7C, c, func_8001C67C]

@@ -495,6 +495,9 @@ extern unsigned char cd_audio_result[8];
 
 #include "cd_audio_callback.h"
 
+extern ModeAssetFileIndices mode_asset_file_indices;
+extern short D_800570EA;
+
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
 {
@@ -3787,6 +3790,62 @@ int func_8001C130(FileLoadState *state, short mode)
     state->mode = mode;
     func_80013B60(0x17, 0, (int)&state->file_17, 1);
     func_80013B60(0x18, 0, (int)&state->file_18, 1);
+    return 6;
+}
+
+// FUNCTION: SCUS_943.58:0x8001C208
+int func_8001C208(ModeAssetLoadState *state, short selection)
+{
+    ModeAssetFileIndices file_indices;
+    int remaining;
+    unsigned int *cursor;
+    int file_index;
+    int *mode;
+
+    file_indices = mode_asset_file_indices;
+    remaining = 15;
+    cursor = (unsigned int *)state + 15;
+    do {
+        *cursor = 0;
+        remaining--;
+        cursor--;
+    } while (remaining >= 0);
+    state->active = 2;
+    state->flags = 0x4000;
+    mode = &D_800570E0;
+    if (*mode == 0) {
+        D_800570DC = card_extra_selected_record;
+    }
+    func_80013B60(0x5D, 0, 0, 0x104);
+    file_index = 0x5E;
+    if (D_800570EA != 0 && *mode != 0) {
+        file_index = 0x5F;
+    }
+    func_80013B60(file_index, 0, (int)&state->base_asset, 1);
+    switch (D_800570E0) {
+    case 0:
+        func_80013B60(file_indices.entries[D_800570DC], 0, (int)&state->mode_asset, 1);
+        goto done;
+    case 2:
+    case 3:
+    case 4:
+        file_index = 0x60;
+        break;
+    case 7:
+        file_index = 0x62;
+        break;
+    case 8:
+        file_index = 0x63;
+        break;
+    case 5:
+        file_index = 0x61;
+        break;
+    default:
+        goto done;
+    }
+    func_80013B60(file_index, 0, (int)&state->mode_asset, 1);
+done:
+    state->selection = selection;
     return 6;
 }
 
