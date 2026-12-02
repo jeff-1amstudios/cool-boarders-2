@@ -386,6 +386,10 @@ extern void func_8007518C(HpFramePlayer *player, int mode, int index);
 
 extern void func_80060704(HpControlPlayer *player, int mode, int direction);
 
+extern unsigned int D_8009AA20;
+extern int D_8009BC10;
+extern int D_8009BC14;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5186,4 +5190,12 @@ void func_8007518C(HpFramePlayer *player, int mode, int index)
         func_80062044((HpDirectionalForceOwner *)control, 0);
         func_80062044((HpDirectionalForceOwner *)control, 0);
     }
+}
+
+// FUNCTION: HP.BIN:0x80075340
+void func_80075340(void)
+{
+    D_8009AA20 = 0;
+    D_8009BC10 = 0;
+    D_8009BC14 = 0;
 }
