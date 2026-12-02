@@ -640,4 +640,21 @@ typedef struct HpCollisionSounds {
     short commands[3];
 } HpCollisionSounds;
 
+typedef struct HpTransitionPlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x1ac];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x5e8];
+    int transition;
+    unsigned char unknown_07cc[0x52c];
+    short reverse;
+    short unknown_0cfa;
+    int alternate_animation;
+    unsigned char unknown_0d00[0x4548];
+    VECTOR velocity;
+    unsigned char unknown_5258[0x1c];
+    void *allocation;
+} HpTransitionPlayer;
+
 #endif
