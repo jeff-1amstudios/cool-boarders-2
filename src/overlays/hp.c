@@ -2786,3 +2786,33 @@ int func_80068E60(int sample_index)
     }
     return result;
 }
+
+// FUNCTION: HP.BIN:0x80068EA4
+void func_80068EA4(int sample_index, int mode)
+{
+    if (sample_index < 0) {
+        return;
+    }
+    if (mode == 5) {
+        if (sample_index < 54) {
+            if (sample_index < 49) {
+                sample_index = 48;
+            } else {
+                sample_index = 47;
+            }
+        } else {
+            sample_index = 48;
+        }
+    } else if (mode == 6) {
+        if (sample_index < 54) {
+            if (sample_index > 48) {
+                sample_index = 47;
+            } else {
+                sample_index = 48;
+            }
+        } else {
+            sample_index = 48;
+        }
+    }
+    func_80016A24(0x10000, sample_index);
+}
