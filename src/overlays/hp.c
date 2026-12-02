@@ -5796,3 +5796,9 @@ void func_80079384(int count)
         D_8009BA68[i].previous_screen.packed = 0x7FFF7FFF;
     }
 }
+
+// FUNCTION: HP.BIN:0x800798A8
+void func_800798A8(void)
+{
+    func_8001F378(D_8009BA68);
+}
