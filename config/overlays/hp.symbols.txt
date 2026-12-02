@@ -232,3 +232,7 @@ func_80013A20 = 0x80013A20; // type:func
 StoreImage = 0x80029B10; // type:func
 LoadImage = 0x80029AAC; // type:func
 DrawSync = 0x800297E8; // type:func
+func_8006493C = 0x8006493C; // type:func
+func_80064A5C = 0x80064A5C; // type:func
+D_8009209C = 0x8009209C; // size:0xe
+D_800920AC = 0x800920AC; // size:0x20

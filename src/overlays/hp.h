@@ -447,4 +447,12 @@ typedef struct HpResetState {
     unsigned char value_5272, value_5273;
 } HpResetState;
 
+typedef struct HpCharacterBanks {
+    short values[7];
+} HpCharacterBanks;
+
+typedef struct HpCourseBanks {
+    short values[16];
+} HpCourseBanks;
+
 #endif

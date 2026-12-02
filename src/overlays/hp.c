@@ -225,6 +225,10 @@ extern RECT D_80092084;
 extern RECT D_8009208C;
 extern RECT D_80092094;
 
+extern HpCharacterBanks D_8009209C;
+extern HpCourseBanks D_800920AC;
+extern void func_80064A5C(int course_bank, int character_bank);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2535,4 +2539,15 @@ void func_80064764(int flip_first, int flip_second)
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
+}
+
+// FUNCTION: HP.BIN:0x8006493C
+void func_8006493C(void)
+{
+    HpCharacterBanks characters = D_8009209C;
+    HpCourseBanks courses = D_800920AC;
+
+    func_80064A5C(courses.values[D_8009BABC[10]],
+                  characters.values[D_8009BABC[0]]);
+    func_80016804();
 }
