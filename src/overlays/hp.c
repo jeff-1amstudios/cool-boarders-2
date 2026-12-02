@@ -170,6 +170,12 @@ extern void func_8008027C(void *resource, int mode, int state, int index);
 extern void func_8007F284(int index);
 extern void func_80080A3C(int mode);
 
+extern void *func_8001F1A0(unsigned int size);
+extern HpModelHeader *D_8009A7E4;
+extern HpCoordinateHeader *D_8009A7E8;
+extern GsDOBJ2 *D_8009B874;
+extern GsCOORDINATE2 *D_8009BA78;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2006,4 +2012,19 @@ void func_800625FC(short *settings, int kind, int mode, int fourth)
     func_80080A3C(index);
     func_800166A4();
     func_80016804();
+}
+
+// FUNCTION: HP.BIN:0x80062EB0
+int func_80062EB0(void)
+{
+    unsigned int object_count;
+    unsigned short coordinate_count;
+
+    object_count = D_8009A7E4->object_count;
+    coordinate_count = D_8009A7E8->coordinate_count;
+    D_8009B874 = func_8001F1A0(object_count * sizeof(GsDOBJ2));
+    if (D_8009B874 == 0)
+        return 0;
+    D_8009BA78 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
+    return -(D_8009BA78 != 0);
 }

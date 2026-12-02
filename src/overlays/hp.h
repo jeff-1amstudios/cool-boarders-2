@@ -307,4 +307,15 @@ typedef struct HpDirectionalForceOwner {
     VECTOR force;
 } HpDirectionalForceOwner;
 
+typedef struct HpModelHeader {
+    unsigned int unknown_00;
+    unsigned int unknown_04;
+    unsigned int object_count;
+} HpModelHeader;
+
+typedef struct HpCoordinateHeader {
+    unsigned int unknown_00;
+    unsigned short coordinate_count;
+} HpCoordinateHeader;
+
 #endif
