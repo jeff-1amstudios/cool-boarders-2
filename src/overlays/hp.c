@@ -413,6 +413,10 @@ extern void func_800763F8(POLY_GT4 *polygon, int texture_x, int texture_y,
                           int display_width, int display_height);
 extern POLY_GT4 D_8009AA84;
 
+extern SPRT *D_8009AA78;
+extern DR_MODE *D_8009AA7C;
+extern DVECTOR *D_8009AA80;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5445,4 +5449,31 @@ void func_80076030(void)
     func_800762B8(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
     func_800762B8(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
     func_800762B8(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
+}
+
+// FUNCTION: HP.BIN:0x800762B8
+void func_800762B8(int index, int texture_x, int texture_y, int clut_x,
+                   int clut_y, int width, int height,
+                   int display_width, int display_height, int blend)
+{
+    SPRT *sprite = D_8009AA78 + index;
+    DR_MODE *mode = D_8009AA7C + index;
+    DVECTOR *size = D_8009AA80 + index;
+    int page_x;
+    int page_y;
+
+    SetSprt(sprite);
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+    sprite->clut = GetClut(clut_x, clut_y);
+    page_x = texture_x & 0xFFC0;
+    page_y = texture_y & 0xFF00;
+    sprite->u0 = (texture_x - page_x) * 4;
+    sprite->v0 = texture_y;
+    sprite->w = width;
+    sprite->h = height;
+    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    size->vx = display_width;
+    size->vy = display_height;
 }
