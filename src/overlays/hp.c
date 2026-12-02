@@ -286,6 +286,10 @@ extern int func_80076928(GsOT_TAG *tag, int value, int x, int y);
 extern void func_80075A8C(GsOT_TAG *tag, int x, int y);
 extern void func_8007676C(GsOT_TAG *tag, unsigned int value, int x, int y, int digits);
 
+extern int D_80093B54;
+extern int D_80093B58;
+extern void func_80075F90(GsOT *ot);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3430,4 +3434,16 @@ void func_8006A874(GsOT *ot, unsigned int value, int x, int y)
         value = 999;
     }
     func_8007676C(tag, value, x - 10, y, 3);
+}
+
+// FUNCTION: HP.BIN:0x8006A8CC
+void func_8006A8CC(GsOT *ot, int different)
+{
+    if (D_80093B54 != 0) {
+        func_80075F90(ot);
+    }
+    if (different == 0 && --D_80093B58 == 0) {
+        D_80093B58 = 10;
+        D_80093B54 = -(D_80093B54 == 0);
+    }
 }
