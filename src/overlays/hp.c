@@ -317,6 +317,8 @@ extern void func_8008F614(GsOT_TAG *tag, int font, char *text, int x, int y, int
 extern void func_80075B48(GsOT *ot, int x, int y, int mode);
 extern int D_8009BA88;
 
+extern void func_80077D2C(GsOT *ot, int x, int y, int value, int frame);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3698,4 +3700,17 @@ void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
         func_80075B48(ot, base_x, -31, mode);
         break;
     }
+}
+
+// FUNCTION: HP.BIN:0x8006BFBC
+void func_8006BFBC(GsOT *ot, int *state, int frozen, int value)
+{
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_80077D2C(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }
