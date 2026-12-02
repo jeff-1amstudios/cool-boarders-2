@@ -284,6 +284,7 @@ extern int D_8009BA84;
 extern int func_8008ED0C(short x, short z);
 extern int func_80076928(GsOT_TAG *tag, int value, int x, int y);
 extern void func_80075A8C(GsOT_TAG *tag, int x, int y);
+extern void func_8007676C(GsOT_TAG *tag, unsigned int value, int x, int y, int digits);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -3416,4 +3417,17 @@ int func_8006A720(GsOT *ot, HpCleanupResource *resource, unsigned int draw, int 
         func_80075A8C(tag, x + 112, number_y);
     }
     return distance;
+}
+
+// FUNCTION: HP.BIN:0x8006A874
+void func_8006A874(GsOT *ot, unsigned int value, int x, int y)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    value /= 1000;
+    y -= 104;
+    if (value > 999) {
+        value = 999;
+    }
+    func_8007676C(tag, value, x - 10, y, 3);
 }
