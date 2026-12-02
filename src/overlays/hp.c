@@ -3333,3 +3333,19 @@ void func_8006A0B4(HpClearRecord *source, HpClearRecord *destination)
     destination->bytes[4] += source->bytes[4];
     destination->bytes[5] += source->bytes[5];
 }
+
+// FUNCTION: HP.BIN:0x8006A194
+void func_8006A194(HpClearRecord *record)
+{
+    record->values[0] = 0;
+    record->values[1] = 0;
+    record->values[2] = 0;
+    record->values[3] = 0;
+    record->values[4] = 0;
+    record->bytes[0] = 0;
+    record->bytes[1] = 0;
+    record->bytes[2] = 0;
+    record->bytes[3] = 0;
+    record->bytes[4] = 0;
+    record->bytes[5] = 0;
+}
