@@ -394,6 +394,7 @@ extern unsigned int func_8001B320(int port, unsigned char *state);
 extern unsigned char D_8009AA24[];
 
 extern SPRT *D_8009AA70;
+extern DR_MODE *D_8009AA74;
 extern void func_80075850(int index, int u, int v, int clut_x, int clut_y,
                           int width, int height, int x, int y, int blend);
 
@@ -5262,4 +5263,30 @@ void func_8007541C(void)
   func_80075850(0x10,0x140,0x30,0x310,0x1d2,0x58,0x18,0x38,-104,0);
   func_80075850(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
   return;
+}
+
+// FUNCTION: HP.BIN:0x80075850
+void func_80075850(int index, int texture_x, int texture_y,
+                   int clut_x, int clut_y, int width, int height,
+                   int x, int y, int blend)
+{
+    SPRT *sprite = D_8009AA70 + index;
+    DR_MODE *mode = D_8009AA74 + index;
+    int page_x;
+    int page_y;
+
+    SetSprt(sprite);
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+    sprite->clut = GetClut(clut_x, clut_y);
+    page_x = texture_x & 0xFFC0;
+    page_y = texture_y & 0xFF00;
+    sprite->u0 = (texture_x - page_x) * 4;
+    sprite->v0 = texture_y;
+    sprite->w = width;
+    sprite->h = height;
+    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    sprite->x0 = (short)x;
+    sprite->y0 = (short)y;
 }
