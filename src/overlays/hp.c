@@ -5290,3 +5290,14 @@ void func_80075850(int index, int texture_x, int texture_y,
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
+
+// FUNCTION: HP.BIN:0x80075984
+int func_80075984(void)
+{
+    D_8009AA70 = func_8001F1A0(18 * sizeof(SPRT));
+    if (D_8009AA70 == 0) {
+        return 0;
+    }
+    D_8009AA74 = func_8001F1A0(18 * sizeof(DR_MODE));
+    return -(D_8009AA74 != 0);
+}
