@@ -306,6 +306,8 @@ extern char *D_80093BCC[6];
 
 extern PACKET *func_8007A43C(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
+extern PACKET *func_80087228(GsOT_TAG *tag, PACKET *packet, int *state, int shift);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3606,4 +3608,10 @@ int func_8006B6B4(HpTrickNameState *state, char *name, int mode)
 void func_8006B950(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007A43C(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: HP.BIN:0x8006BA34
+void func_8006BA34(GsOT *ot, void *state, int shift)
+{
+    D_80058ACC = func_80087228(ot->org, D_80058ACC, state, shift);
 }
