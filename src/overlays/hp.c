@@ -371,6 +371,7 @@ extern unsigned int func_80075414(unsigned int buttons);
 extern void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int value);
 extern void func_800801C0(int mode);
 extern void func_8008FE2C(SVECTOR *rotation);
+extern void func_8006C3B4(HpForceOwner *owner);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -4870,4 +4871,71 @@ void func_80072D20(HpTransitionPlayer *player, HpTransitionPlayer *second, int m
         frame++;
     } while (frame < 30);
     func_80075340();
+}
+
+// FUNCTION: HP.BIN:0x800731F4
+void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int value)
+{
+    BpSurfaceState query;
+    HpMotionState *state = ((HpMotionPlayer *)player)->motion;
+    VECTOR *position;
+    int height, alternate;
+    int x;
+
+    ((HpForceOwner *)player)->velocity.vx = 0;
+    ((HpForceOwner *)player)->velocity.vy = 0;
+    ((HpForceOwner *)player)->velocity.vz = 0;
+    query.x = 0;
+    query.y = 0x800;
+    query.z = 0;
+    query.surface = -1;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    func_8008FE2C(&player->rotation);
+    func_8006F358((HpSurfacePlayer *)player);
+    position = (VECTOR *)((unsigned char *)player + 0x2c);
+    if (value == -1) {
+        x = (((HpResetState *)player)->velocity.vx >> 4) / 30 >> 6;
+        height = x * x;
+        x = (((HpResetState *)player)->velocity.vz >> 4) / 30 >> 6;
+        alternate = x * x;
+        ((HpResetState *)player)->speed = SquareRoot12(height + alternate);
+        func_80061504((HpForceOwner *)player);
+        func_8006C3B4((HpForceOwner *)player);
+    } else {
+        height = func_8006DADC(position, ((HpSurfacePlayer *)player)->surface, &query, 0);
+        query.x = 0;
+        query.y = 0x800;
+        query.z = 0;
+        query.surface = -1;
+        query.mode = 2;
+        query.height = 0;
+        query.word_18 = 0;
+        query.word_54 = 0;
+        query.word_50 = 0;
+        x = func_8006DADC(position, ((HpSurfacePlayer *)player)->surface, &query, 1);
+        if (query.surface >= 0 && x < height && position->vy <= x)
+            height = x;
+        position->vy = height;
+    }
+    func_8005FE9C(state, (int *)position);
+    func_80064AC8((BpAnimationPlayback *)((unsigned char *)player + 0x1e4), animation, mode, 0);
+    height = ((HpRotationOwner *)player)->slope_coordinate.coord.t[1];
+    *(int *)((unsigned char *)player + 0x6c4) = animation;
+    ((HpRotationOwner *)player)->body_coordinate.coord = D_80058E20;
+    ((HpRotationOwner *)player)->slope_coordinate.coord = D_80058E20;
+    RotMatrixY(player->rotation.vy, &((HpRotationOwner *)player)->body_coordinate.coord);
+    RotMatrixX(((HpRotationOwner *)player)->slope_rotation.vx, &((HpRotationOwner *)player)->slope_coordinate.coord);
+    ((HpRotationOwner *)player)->slope_coordinate.coord.t[1] = height;
+    ((HpRotationOwner *)player)->body_coordinate.flg = 0;
+    ((HpRotationOwner *)player)->slope_coordinate.flg = 0;
+    height = 2;
+    do {
+        ((HpPoseState *)((unsigned char *)player + 0x28))[height] =
+            ((HpPoseState *)((unsigned char *)player + 0x28))[height - 1];
+        height--;
+    } while (height != 0);
 }
