@@ -448,6 +448,8 @@ extern SpriteTexture D_80092B98;
 extern POLY_FT4 *func_8007D138(unsigned long *ordering_table, POLY_FT4 *packet,
                              int x, int y, int value);
 
+extern char D_80092BA4[4];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6120,4 +6122,69 @@ POLY_FT4 *func_8007CF4C(unsigned long *ordering_table, POLY_FT4 *packet,
         ++*state;
     }
     return packet;
+}
+
+// FUNCTION: HP.BIN:0x8007D138
+POLY_FT4 *func_8007D138(unsigned long *tag, POLY_FT4 *packets, int x, int y, int value)
+{
+    PACKET *packet = (PACKET *)packets;
+    unsigned char suffix[4];
+    int state = 0;
+    int sign;
+    unsigned char red, blue;
+    int i, glyph;
+    SPRT *sprite;
+    DR_TPAGE *page;
+
+    __builtin_memcpy(suffix, D_80092BA4, 4);
+    if (value >= 0) {
+        sign = 11;
+        red = 128;
+        blue = 64;
+    } else {
+        sign = 63;
+        red = 64;
+        blue = 128;
+        value = -value;
+    }
+    x += 32;
+    for (i = 0; state < 2; i++) {
+        if (state == 1) {
+            glyph = (unsigned char)sign;
+            state = 2;
+        } else if (i < 3) {
+            glyph = suffix[i] - 32;
+        } else if (i == 6) {
+            glyph = 14;
+        } else {
+            glyph = value % 10 + 16;
+            value /= 10;
+            if (i > 6 && value == 0) state = 1;
+        }
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->w = 8;
+        sprite->h = 12;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        sprite->u0 = (glyph % 16) * 8;
+        x -= 8;
+        sprite->v0 = (glyph / 16) * 12;
+        sprite->g0 = 64;
+        sprite->r0 = red;
+        sprite->b0 = blue;
+        sprite->clut = 0x733e;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+        ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+    }
+    page = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    page->code[0] = 0xe1000000 |
+        ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x15 : 0x15);
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    return (POLY_FT4 *)packet;
 }
