@@ -3317,3 +3317,19 @@ void func_80069E90(BpScore *input, HpClearRecord *result, int mode)
         result->values[4] = 100;
     }
 }
+
+// FUNCTION: HP.BIN:0x8006A0B4
+void func_8006A0B4(HpClearRecord *source, HpClearRecord *destination)
+{
+    destination->values[0] += source->values[0];
+    destination->values[1] += source->values[1];
+    destination->values[2] += source->values[2];
+    destination->values[3] += source->values[3];
+    destination->values[4] += source->values[4];
+    destination->bytes[0] += source->bytes[0];
+    destination->bytes[1] += source->bytes[1];
+    destination->bytes[2] += source->bytes[2];
+    destination->bytes[3] += source->bytes[3];
+    destination->bytes[4] += source->bytes[4];
+    destination->bytes[5] += source->bytes[5];
+}
