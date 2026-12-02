@@ -2115,3 +2115,13 @@ void func_80062FA8(int course)
         GsSetLightMode(0);
     }
 }
+
+// FUNCTION: HP.BIN:0x800631F0
+void func_800631F0(GsOT *ot, GsOT_TAG *tags, unsigned long length)
+{
+    ot->org = tags;
+    ot->length = length;
+    ot->tag = tags + (1UL << length) - 1;
+    ot->offset = 0;
+    ot->point = 0;
+}
