@@ -428,6 +428,8 @@ extern void *D_8009AAB8;
 extern int D_8009B860;
 extern BpRandomPoint *D_8009BA68;
 
+extern CVECTOR D_8009BAB4;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5801,4 +5803,33 @@ void func_80079384(int count)
 void func_800798A8(void)
 {
     func_8001F378(D_8009BA68);
+}
+
+// FUNCTION: HP.BIN:0x800798D0
+HpEffects *func_800798D0(int count, CVECTOR *color)
+{
+    HpEffects *effects;
+    int i;
+
+    effects = func_8001F1A0(count * sizeof(HpEffectEntry) + sizeof(HpEffects));
+    effects->entries = (HpEffectEntry *)(effects + 1);
+    effects->count = count;
+    effects->value_08 = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    if (color == 0) {
+        D_8009BAB4.b = 0x7F;
+        D_8009BAB4.g = 0x7F;
+        D_8009BAB4.r = 0x7F;
+    } else {
+        D_8009BAB4 = *color;
+    }
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
+    return effects;
 }

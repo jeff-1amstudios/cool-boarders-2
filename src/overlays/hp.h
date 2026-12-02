@@ -773,4 +773,23 @@ typedef struct HpHudFontInit {
     int clut_y;
 } HpHudFontInit;
 
+typedef struct HpEffectEntry {
+    SVECTOR position;
+    int value_08;
+    int value_0c;
+    int value_10;
+} HpEffectEntry;
+
+typedef struct HpEffects {
+    HpEffectEntry *entries;
+    int count;
+    int value_08;
+    short unknown_0c;
+    short value_0e;
+    short value_10;
+    short value_12;
+} HpEffects;
+
+HpEffects *func_800798D0(int count, CVECTOR *color);
+
 #endif
