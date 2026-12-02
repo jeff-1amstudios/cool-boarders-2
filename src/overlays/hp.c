@@ -5067,3 +5067,35 @@ void func_800748F4(BpRunScore *run)
     score->origin_z = 0;
     score->reverse = 0;
 }
+
+// FUNCTION: HP.BIN:0x800749E0
+void func_800749E0(HpImpactPlayer *player, int impact, VECTOR *position)
+{
+    HpImpactCamera *camera = player->camera;
+    unsigned char sound = player->sound;
+    int view = player->view;
+    unsigned char kind = player->record->kind;
+    short *pose = &player->pose;
+
+    if (camera->mode != 3) {
+        if (camera->previous_mode == 1 || camera->previous_mode == 5) {
+            camera->mode = 3;
+        } else {
+            func_8005FC04((HpCleanupResource *)player, 3);
+            camera->saved_pose = player->pose;
+        }
+        player->saved_pose = *pose;
+        player->position = *position;
+        player->velocity.vx >>= 1;
+        player->pitch = 0;
+        player->impact = impact;
+        player->timer = 0;
+        player->velocity.vz >>= 1;
+        if (player->active != 0) {
+            player->count++;
+        }
+        if (view == 0 && sound != 0) {
+            func_80068EA4(-9, kind);
+        }
+    }
+}

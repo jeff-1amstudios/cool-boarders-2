@@ -684,4 +684,37 @@ typedef struct HpCourseStartSelection {
     short *entries;
 } HpCourseStartSelection;
 
+typedef struct HpImpactCamera {
+    short mode;
+    short previous_mode;
+    unsigned char unknown_004[0x1a0];
+    int saved_pose;
+} HpImpactCamera;
+
+typedef struct HpImpactPlayer {
+    unsigned char unknown_0000[0x3c];
+    short pose;
+    unsigned char unknown_003e[0x69a];
+    HpImpactCamera *camera;
+    unsigned char unknown_06dc[0xe6];
+    short timer;
+    unsigned char unknown_07c4[0x590];
+    short pitch;
+    unsigned char unknown_0d56[0x24];
+    short count;
+    unsigned char unknown_0d7c[0x44a0];
+    int impact;
+    unsigned char unknown_5220[4];
+    VECTOR position;
+    int saved_pose;
+    unsigned char unknown_5238[0x10];
+    VECTOR velocity;
+    unsigned char unknown_5258[0x20];
+    short active;
+    unsigned char unknown_527a[4];
+    signed char view;
+    unsigned char sound;
+    HpStartRecord *record;
+} HpImpactPlayer;
+
 #endif
