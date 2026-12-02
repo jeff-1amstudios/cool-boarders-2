@@ -450,6 +450,16 @@ extern POLY_FT4 *func_8007D138(unsigned long *ordering_table, POLY_FT4 *packet,
 
 extern char D_80092BA4[4];
 
+extern int D_80095A30[][2];
+extern int D_80095A5C;
+extern int D_80095A64;
+extern int D_80095A74;
+extern int D_80095A7C;
+extern int func_8007D4AC(int value, int scale);
+extern int func_8007D538(int value, int scale);
+extern int func_8007D5D0(int value, int scale);
+extern int func_8007D664(int value, int scale);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6187,4 +6197,35 @@ POLY_FT4 *func_8007D138(unsigned long *tag, POLY_FT4 *packets, int x, int y, int
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
     return (POLY_FT4 *)packet;
+}
+
+// FUNCTION: HP.BIN:0x8007D384
+int func_8007D384(int mode, int value)
+{
+    int result;
+
+    if (value < 0) {
+        result = 0;
+    } else if (value > D_80095A30[mode][0]) {
+        result = 255;
+    } else {
+        switch (mode) {
+        case 5:
+            result = func_8007D4AC(value, D_80095A5C);
+            break;
+        case 6:
+            result = func_8007D538(value, D_80095A64);
+            break;
+        case 8:
+            result = func_8007D5D0(value, D_80095A74);
+            break;
+        case 9:
+            result = func_8007D664(value, D_80095A7C);
+            break;
+        default:
+            result = value * 255 / D_80095A30[mode][1];
+            break;
+        }
+    }
+    return result;
 }
