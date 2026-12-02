@@ -310,6 +310,13 @@ extern PACKET *func_80087228(GsOT_TAG *tag, PACKET *packet, int *state, int shif
 
 extern PACKET *func_8007AB74(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
+extern void func_80077820(GsOT *ot, int x, int y, int value, int mode);
+extern void func_80076F30(GsOT *ot, int x, int y, unsigned int time);
+extern void func_800776B0(GsOT *ot, int x, int y, unsigned int time);
+extern void func_8008F614(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+extern void func_80075B48(GsOT *ot, int x, int y, int mode);
+extern int D_8009BA88;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3622,4 +3629,73 @@ void func_8006BA34(GsOT *ot, void *state, int shift)
 void func_8006BA70(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007AB74(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: HP.BIN:0x8006BCD0
+void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
+                   int record_count, int x, int y, int mode, int penalty)
+{
+    int limit = count;
+    int draw_y;
+    int value;
+    int draw_x;
+    int i;
+    int base_x = -152;
+    int result_x;
+
+    if (limit > 3) limit = 3;
+    draw_y = -84;
+    value = 0;
+    draw_x = -118;
+    switch (mode) {
+    case -1:
+    case 1:
+    case 5:
+        break;
+    case 2:
+    case 3:
+    case 4:
+        switch (mode) {
+        case 2:
+            value = penalty;
+            break;
+        case 3:
+            for (i = 0; i < record_count; i++) {
+                value += records[i].score;
+            }
+            break;
+        case 4:
+            for (i = 0; i < record_count; i++) {
+                value += records[i].score;
+            }
+            value = func_8005F198(D_8009BABC[10], value, times[limit] - times[0], penalty);
+            break;
+        }
+        result_x = base_x + x;
+        func_80077820(ot, result_x - 8, y - 31, value, -1);
+        func_80075B48(ot, result_x, y - 44, mode);
+        break;
+    default:
+        func_80076F30(ot, draw_x + x, draw_y + y, times[limit] - times[0]);
+        i = 0;
+        draw_x = base_x + 28;
+        draw_y += 13;
+        do {
+            if (i < limit - 1 || count > 3 || i < limit) {
+                do {
+                func_800776B0(ot, draw_x, draw_y, times[i + 1] - times[i]);
+                } while (0);
+            } else {
+                func_8008F614(ot->org + 3, D_8009BA88, D_8009A8B8, draw_x, draw_y, 0);
+            }
+            draw_y += 9;
+            i++;
+        } while (i < 3);
+        for (i = 0; i < record_count; i++) {
+            value += records[i].score;
+        }
+        func_80077820(ot, base_x, -31, value, 0);
+        func_80075B48(ot, base_x, -31, mode);
+        break;
+    }
 }

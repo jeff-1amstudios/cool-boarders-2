@@ -322,3 +322,11 @@ func_80087228 = 0x80087228; // type:func
 
 func_8006BA70 = 0x8006BA70; // type:func
 func_8007AB74 = 0x8007AB74; // type:func
+
+func_8006BCD0 = 0x8006BCD0; // type:func
+func_80077820 = 0x80077820; // type:func
+func_80076F30 = 0x80076F30; // type:func
+func_800776B0 = 0x800776B0; // type:func
+func_8008F614 = 0x8008F614; // type:func
+func_80075B48 = 0x80075B48; // type:func
+D_8009BA88 = 0x8009BA88; // size:0x4

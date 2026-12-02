@@ -587,4 +587,10 @@ typedef struct HpTrickNameState {
     short active;
 } HpTrickNameState;
 
+typedef struct HpScoreRecord {
+    unsigned char unknown_00[0x14];
+    int score;
+    unsigned char unknown_18[0x1c];
+} HpScoreRecord;
+
 #endif
