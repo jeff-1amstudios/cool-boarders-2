@@ -3105,3 +3105,20 @@ int func_800698E4(BpResetEntry *entry, int amount, unsigned int positive_input,
     }
     return result;
 }
+
+// FUNCTION: HP.BIN:0x80069A18
+void func_80069A18(HpMotionPlayer *player)
+{
+    int i = 0;
+    HpMotionState *motion = player->motion;
+    int *history_b = motion->history_b;
+    int *history_a = motion->history_a;
+
+    do {
+        *history_a = 0;
+        *history_b = 0;
+        history_b++;
+        i++;
+        history_a++;
+    } while (i < 16);
+}
