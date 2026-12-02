@@ -218,6 +218,13 @@ extern BpAnimationFrame *func_800908A0(unsigned int frame_index, BpAnimationFram
 extern GsCOORDINATE2 *func_80064650(BpAnimationState *state, GsCOORDINATE2 *parent,
                                  int offset, int extent);
 
+extern void func_800139C4(unsigned char *buffer);
+extern void func_80013A20(unsigned char *data);
+extern RECT D_8009207C;
+extern RECT D_80092084;
+extern RECT D_8009208C;
+extern RECT D_80092094;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2493,4 +2500,39 @@ check_index:
     D_8009B854 = flags;
 done:
     return root;
+}
+
+// FUNCTION: HP.BIN:0x80064764
+void func_80064764(int flip_first, int flip_second)
+{
+    RECT first_image = D_8009207C;
+    RECT second_image = D_80092084;
+    RECT first_detail = D_8009208C;
+    RECT second_detail = D_80092094;
+    u_long pixels[2048];
+
+    if (flip_first == -1) {
+        StoreImage(&first_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&first_image, pixels);
+        DrawSync(0);
+        StoreImage(&first_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&first_detail, pixels);
+        DrawSync(0);
+    }
+    if (flip_second == -1) {
+        StoreImage(&second_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&second_image, pixels);
+        DrawSync(0);
+        StoreImage(&second_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&second_detail, pixels);
+        DrawSync(0);
+    }
 }
