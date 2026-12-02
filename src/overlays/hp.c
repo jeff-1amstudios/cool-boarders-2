@@ -373,6 +373,8 @@ extern void func_800801C0(int mode);
 extern void func_8008FE2C(SVECTOR *rotation);
 extern void func_8006C3B4(HpForceOwner *owner);
 
+extern unsigned char D_8009BAB8;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4938,4 +4940,57 @@ void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int valu
             ((HpPoseState *)((unsigned char *)player + 0x28))[height - 1];
         height--;
     } while (height != 0);
+}
+
+// FUNCTION: HP.BIN:0x80073A24
+void func_80073A24(HpFinishPlayer *player, HpFinishPlayer *second)
+{
+    HpFinishAnimation work[1];
+    int i;
+    int j;
+    HpFinishAnimation *row;
+    unsigned int buttons, other_buttons;
+    HpCleanupResource **players;
+    HpCleanupResource **base;
+
+    player->pitch = 0;
+    player->finish_flag = 0;
+    if (second) {
+        second->pitch = 0;
+        second->finish_flag = 0;
+    }
+    for (j = 0; j < 1; j++) {
+        work[j].animations[0] = 94;
+        work[j].animations[1] = 95;
+        work[j].offset = 0;
+        work[j].selected = 0;
+        work[j].mode = 1;
+    }
+    player->finish_state = 0;
+    D_8009BAB8 = 0;
+    func_80068E60(-1);
+    base = &D_8009B878;
+    do {
+        func_8005B7B4();
+        buttons = func_80075360();
+        other_buttons = func_80075414(buttons);
+        player->buttons = buttons;
+        if (second)
+            second->buttons = other_buttons;
+        players = base;
+        func_8005B9E4(D_8009BA6C, D_8009BAB8);
+        for (i = 0; i < 1; i++) {
+            row = &work[i];
+            if (((HpFinishPlayer *)players[i])->animation == row->animations[0] + row->offset &&
+                ((HpFinishPlayer *)players[i])->animation_state == -1) {
+                row->selected = 1;
+                row->mode = 2;
+            }
+            func_800731F4((HpTransitionPlayer *)players[i],
+                         row->animations[row->selected] + work[0].offset, row->mode, 0);
+        }
+        func_8005F0CC(2, -1);
+        func_8005E6EC((HpCleanupResource *)player, player->render_index);
+        func_8005D170(5, 5, -1);
+    } while (player->finish_state != -2);
 }

@@ -657,4 +657,27 @@ typedef struct HpTransitionPlayer {
     void *allocation;
 } HpTransitionPlayer;
 
+typedef struct HpFinishPlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x1b4];
+    int render_index;
+    unsigned char unknown_01e4[0x4dc];
+    int animation_state;
+    int animation;
+    unsigned char unknown_06c8[0x124];
+    int finish_state;
+    unsigned char unknown_07f0[0x564];
+    short pitch;
+    unsigned char unknown_0d56[0x4522];
+    short finish_flag;
+} HpFinishPlayer;
+
+typedef struct HpFinishAnimation {
+    int animations[2];
+    int selected;
+    int mode;
+    int offset;
+} HpFinishAnimation;
+
 #endif
