@@ -2839,3 +2839,13 @@ void func_80069338(BpScore *score)
     score->move_index[1] = -1;
     score->unknown_26 = 0;
 }
+
+// FUNCTION: HP.BIN:0x800693C8
+int func_800693C8(BpScore *score)
+{
+    return score->height_bonus + score->reverse + score->reverse_bonus
+         + score->move_bonus[0] + score->move_bonus[1]
+         + score->duration_bonus + score->heading_bonus + score->unknown_07
+         + score->rotation_bonus[0] + score->rotation_bonus[1]
+         + score->combined_bonus + score->distance_bonus;
+}
