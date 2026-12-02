@@ -482,4 +482,17 @@ typedef struct HpStartLocation {
     short related[3];
 } HpStartLocation;
 
+#include "bp.h"
+
+typedef struct HpMovePlayer {
+    unsigned char unknown_000[0x28];
+    unsigned int input;
+    unsigned char unknown_02c[0x12];
+    short airborne;
+    unsigned char unknown_040[0x40];
+    unsigned int previous_input;
+    unsigned char unknown_084[0x8b0];
+    BpMoveInput moves[13];
+} HpMovePlayer;
+
 #endif
