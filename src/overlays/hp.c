@@ -5851,3 +5851,9 @@ void func_8007A394(HpEffects *effects)
         effects->entries[i].value_10 = 0;
     }
 }
+
+// FUNCTION: HP.BIN:0x8007A41C
+void func_8007A41C(void *effects)
+{
+    func_8001F378(effects);
+}
