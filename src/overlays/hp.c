@@ -275,6 +275,12 @@ extern short D_80093B50[];
 extern HpAngleRatingTable D_80092130;
 extern HpBonusRatingTable D_80092180;
 
+extern POLY_FT4 D_8009A890;
+extern char D_800921A0[9];
+extern char D_8009A8B8[9];
+extern int D_8009A8C8;
+extern int D_8009BA84;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3348,4 +3354,40 @@ void func_8006A194(HpClearRecord *record)
     record->bytes[3] = 0;
     record->bytes[4] = 0;
     record->bytes[5] = 0;
+}
+
+// FUNCTION: HP.BIN:0x8006A5DC
+void func_8006A5DC(int mode)
+{
+    int texture_index = 4;
+    int texture_stride;
+    int u;
+
+    if (mode != 0) {
+        D_8009A8C8 = -1;
+    } else {
+        D_8009A8C8 = 0;
+    }
+
+    __builtin_memcpy(D_8009A8B8, D_800921A0, sizeof(D_800921A0));
+    D_8009BA84 = 0;
+    D_8009A8B8[4] = '"';
+
+    SetPolyFT4(&D_8009A890);
+    D_8009A890.r0 = 128;
+    D_8009A890.g0 = 128;
+    D_8009A890.b0 = 128;
+    D_8009A890.clut = GetClut(816, 464);
+    D_8009A890.tpage = GetTPage(0, 2, 384, 256);
+
+    texture_stride = 24;
+    D_8009A890.v0 = 0;
+    D_8009A890.v1 = 0;
+    D_8009A890.v2 = 47;
+    D_8009A890.v3 = 47;
+    u = texture_index * texture_stride;
+    D_8009A890.u0 = u;
+    D_8009A890.u1 = u + 47;
+    D_8009A890.u2 = u;
+    D_8009A890.u3 = u + 47;
 }
