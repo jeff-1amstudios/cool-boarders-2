@@ -546,4 +546,27 @@ typedef struct HpBonusRatingTable {
     short rows[4][4];
 } HpBonusRatingTable;
 
+typedef struct HpSurfaceState {
+    int kind;
+    int x, y, z;
+    int word_10;
+    short surface;
+    short mode;
+    int word_18;
+    SVECTOR offset;
+    unsigned char unknown_24[0x18];
+    int normal[3];
+    int word_48;
+    int height;
+    int word_50;
+    int word_54;
+} HpSurfaceState;
+
+typedef struct HpSurfaceMotionPlayer {
+    unsigned char unknown_0000[0x80];
+    HpSurfaceState surface;
+    unsigned char unknown_00d8[0x58];
+    HpSurfaceState alternate_surface;
+} HpSurfaceMotionPlayer;
+
 #endif
