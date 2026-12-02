@@ -5301,3 +5301,10 @@ int func_80075984(void)
     D_8009AA74 = func_8001F1A0(18 * sizeof(DR_MODE));
     return -(D_8009AA74 != 0);
 }
+
+// FUNCTION: HP.BIN:0x800759CC
+void func_800759CC(void)
+{
+    func_8001F378(D_8009AA70);
+    func_8001F378(D_8009AA74);
+}
