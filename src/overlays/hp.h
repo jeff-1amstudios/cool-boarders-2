@@ -595,4 +595,15 @@ typedef struct HpScoreRecord {
 
 void func_8006C1A0(int course, int direction);
 
+typedef struct HpSurfacePlayer {
+    HpStartLocation location;
+    unsigned char unknown_1c[0x20];
+    short surface;
+    unsigned char unknown_3e[0x46];
+    VECTOR position;
+    short start;
+} HpSurfacePlayer;
+
+int func_8006F358(HpSurfacePlayer *player);
+
 #endif
