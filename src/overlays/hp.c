@@ -212,6 +212,12 @@ extern void func_8009072C(BpAnimationState *state, GsDOBJ3 *objects,
 extern void func_80064588(BpAnimationState *state, void *parent, int animation,
                          int offset, int extent);
 
+extern BpAnimationFrame *func_800908A0(unsigned int frame_index, BpAnimationFrame *frame,
+                                       BpAnimationState *state, const int *coordinate_indices,
+                                       unsigned long *pmd, int mode);
+extern GsCOORDINATE2 *func_80064650(BpAnimationState *state, GsCOORDINATE2 *parent,
+                                 int offset, int extent);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2398,4 +2404,27 @@ void func_800643D8(void *setup, void *second, int player, int special)
     } while (i < 101);
 
     func_80064588(setup, second, 1, offset, extent);
+}
+
+// FUNCTION: HP.BIN:0x80064588
+void func_80064588(BpAnimationState *state, void *parent, int animation,
+                   int offset, int extent)
+{
+    int i = 0;
+    BpAnimationFrame *frame = *(animation + state->animations)->frames;
+    int count = *(animation + state->frame_counts);
+    unsigned int start = *(animation + state->first_frame_starts);
+    GsCOORDINATE2 *coordinate;
+
+    if (i < count) {
+        do {
+            frame = func_800908A0(i + start, frame, state, state->coordinate_indices,
+                                  state->pmd, 0);
+            i++;
+        } while (i < count);
+    }
+
+    coordinate = func_80064650(state, parent, offset, extent);
+    ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
+    ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
 }
