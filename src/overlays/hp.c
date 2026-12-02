@@ -420,6 +420,8 @@ extern DVECTOR *D_8009AA80;
 extern int D_8009B894;
 extern HpHudFont D_8009B898[8];
 
+#include "hp_digits.h"
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5727,4 +5729,23 @@ void func_800776B0(GsOT *ot, int x, int y, unsigned int time)
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
     func_8008F614(ot->org + 3, D_8009BA88, text, x, y, 0);
+}
+
+// FUNCTION: HP.BIN:0x80077820
+void func_80077820(GsOT *ot, int x, int y, int value, int draw_mode)
+{
+    int suffix_zero = 0;
+    int suffix_one = 1;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_8009AA78 + 5;
+    int width = D_8009AA80[5].vx;
+    SPRT *suffix = D_8009AA78 + 6;
+
+    HpDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
+    x += width * 6;
+    HpDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
+    HpDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    if (draw_mode) {
+        func_800904FC(tag, D_8009AA7C + 5);
+    }
 }
