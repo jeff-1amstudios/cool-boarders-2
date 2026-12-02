@@ -217,4 +217,12 @@ typedef struct HpMotionPlayer {
     HpMotionState *motion;
 } HpMotionPlayer;
 
+/* Camera view of the shared motion allocation. */
+typedef struct HpMotionCamera {
+    unsigned char unknown_000[0xc];
+    GsRVIEW2 view;
+    unsigned char unknown_02c[0x17c];
+    int position[3];
+} HpMotionCamera;
+
 #endif
