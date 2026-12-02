@@ -146,6 +146,8 @@ extern int func_8006FBA0(HpPoseState *pose, int angle);
 extern int D_80091998;
 extern int D_8009199C;
 
+extern void func_8008FD04(SVECTOR *destination, SVECTOR *source);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1830,4 +1832,40 @@ void func_80061E4C(HpVerticalForceOwner *owner, int alternate)
     }
     force *= *owner->tuning >> 6;
     owner->force.vy += force / 64;
+}
+
+// FUNCTION: HP.BIN:0x80061EB0
+void func_80061EB0(HpDirectionalForceOwner *owner, int direction)
+{
+    int magnitude = 0x64000;
+    int x;
+    int z;
+    SVECTOR force;
+
+    if (owner->reverse == 0) {
+        magnitude = -0x64000;
+    }
+    x = 0;
+    z = 0;
+    switch (direction) {
+    case 0:
+        z = (magnitude >> 4) / 900;
+        break;
+    case 1:
+        z = (-magnitude >> 4) / 900;
+        break;
+    case 2:
+        x = (-magnitude >> 4) / 900;
+        break;
+    case 3:
+        x = (magnitude >> 4) / 900;
+        break;
+    }
+    force.vx = x;
+    force.vy = 0;
+    force.vz = z;
+    func_8008FD04(&force, &force);
+    owner->force.vx += force.vx * 0x3840;
+    owner->force.vy += force.vy * 0x3840;
+    owner->force.vz += force.vz * 0x3840;
 }

@@ -300,4 +300,11 @@ typedef struct HpVerticalForceOwner {
     VECTOR force;
 } HpVerticalForceOwner;
 
+typedef struct HpDirectionalForceOwner {
+    unsigned char unknown_0000[0xcf8];
+    short reverse;
+    unsigned char unknown_0cfa[0x453e];
+    VECTOR force;
+} HpDirectionalForceOwner;
+
 #endif
