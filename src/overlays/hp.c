@@ -349,6 +349,17 @@ extern unsigned char *D_8009A8EC;
 extern unsigned short D_8009A8F0;
 extern unsigned short D_8009A8F4;
 
+extern HpCourseRecord D_80093DA0[][2];
+extern int D_8009A8F8;
+extern int D_8009A8FC;
+extern int D_8009A900;
+extern int D_8009A904;
+extern HpCourseRecord *D_8009A908;
+extern int D_8009BA70;
+extern int D_8009BA80;
+extern int D_8009BA90;
+extern void func_80071A10(void);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4275,4 +4286,48 @@ void func_80070524(unsigned char *scene, HpGeometryHeader *geometry)
     D_8009A8EC = (unsigned char *)geometry + geometry->offset_0c;
     D_8009A8F0 = geometry->count_04;
     D_8009A8F4 = geometry->count_06;
+}
+
+// FUNCTION: HP.BIN:0x80070570
+void func_80070570(void)
+{
+    int i;
+    HpCourseRecord *record;
+
+    i = 0;
+    D_8009A8F8 = 0;
+    D_8009A908 = D_80093DA0[D_8009BABC[10]];
+    record = D_8009A908;
+    do {
+        i++;
+        record->active = ~record->value >> 31;
+        record++;
+    } while (i < 2);
+    D_8009A8FC = 0;
+    D_8009A900 = -1;
+    D_8009A904 = 0;
+    D_8009BA70 = 0;
+    switch (D_8009BABC[10]) {
+    case 0:
+        D_8009BA80 = 1;
+        D_8009BA90 = 1;
+        break;
+    case 1:
+        D_8009BA80 = 1;
+        D_8009BA90 = 4;
+        break;
+    case 10:
+        D_8009BA80 = 3;
+        D_8009BA90 = 3;
+        break;
+    case 14:
+        D_8009BA80 = 76;
+        D_8009BA90 = 76;
+        break;
+    default:
+        D_8009BA80 = 1;
+        D_8009BA90 = 4;
+        break;
+    }
+    func_80071A10();
 }

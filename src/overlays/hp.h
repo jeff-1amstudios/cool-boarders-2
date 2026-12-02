@@ -616,4 +616,10 @@ typedef struct HpGeometryHeader {
 
 void func_80070524(unsigned char *scene, HpGeometryHeader *geometry);
 
+typedef struct HpCourseRecord {
+    short value;
+    short unknown_02;
+    short active;
+} HpCourseRecord;
+
 #endif
