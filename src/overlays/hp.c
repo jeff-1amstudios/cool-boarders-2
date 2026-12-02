@@ -324,6 +324,17 @@ extern int D_8009BA94;
 extern void func_8008F9D0(int font, int translucent, unsigned char red,
                           unsigned char green, unsigned char blue);
 
+extern int D_8009A8D0;
+extern int D_8009A8D4;
+extern BpCoursePoint *D_8009A8D8[2];
+extern int D_8009A8E0[2];
+extern BpCoursePoint D_80093BE8[2];
+extern BpCoursePoint D_80093C10[5];
+extern BpCoursePoint D_80093C74[6];
+extern BpCoursePoint D_80093CEC[3];
+extern BpCoursePoint D_80093D28[4];
+extern BpCoursePoint D_80093D78[2];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3751,6 +3762,71 @@ void func_8006C04C(GsOT *ot, int *counter, int different, int value, int directi
             }
         } else {
             --*counter;
+        }
+    }
+}
+
+// FUNCTION: HP.BIN:0x8006C1A0
+void func_8006C1A0(int course, int direction)
+{
+    int limit;
+    int list;
+    int point;
+
+    switch (course) {
+    case 0:
+    case 9:
+    case 15:
+        limit = 0x7FFF;
+        break;
+    default:
+        limit = 0x200;
+        break;
+    }
+    D_8009A8D0 = limit;
+
+    switch (course) {
+    case 3:
+        D_8009A8D8[0] = D_80093BE8;
+        D_8009A8E0[0] = 2;
+        D_8009A8E0[1] = 0;
+        D_8009A8D4 = 1;
+        break;
+    case 5:
+        D_8009A8D8[0] = D_80093C10;
+        D_8009A8D8[1] = D_80093C74;
+        D_8009A8E0[1] = 6;
+        D_8009A8E0[0] = course;
+        D_8009A8D4 = 2;
+        break;
+    case 9:
+        D_8009A8D8[0] = D_80093CEC;
+        D_8009A8E0[0] = 3;
+        D_8009A8E0[1] = 0;
+        D_8009A8D4 = 1;
+        break;
+    case 15:
+        D_8009A8D8[0] = D_80093D28;
+        D_8009A8D8[1] = D_80093D78;
+        D_8009A8E0[0] = 4;
+        D_8009A8E0[1] = 2;
+        D_8009A8D4 = 2;
+        break;
+    default:
+        D_8009A8E0[0] = 0;
+        D_8009A8E0[1] = 0;
+        D_8009A8D4 = 0;
+        break;
+    }
+
+    if (direction == -1) {
+        for (list = 0; list < D_8009A8D4; list++) {
+            for (point = 0; point < D_8009A8E0[list]; point++) {
+                BpCoursePoint *entry = (BpCoursePoint *)(
+                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)D_8009A8D8[list]);
+                long *x = &entry->position.vx;
+                *x = -*x;
+            }
         }
     }
 }

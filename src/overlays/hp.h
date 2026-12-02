@@ -593,4 +593,6 @@ typedef struct HpScoreRecord {
     unsigned char unknown_18[0x1c];
 } HpScoreRecord;
 
+void func_8006C1A0(int course, int direction);
+
 #endif
