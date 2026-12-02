@@ -1,4 +1,5 @@
 #include "hp.h"
+#include "bp.h"
 
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
@@ -197,6 +198,19 @@ extern HpRiderCourseFlags D_80091F28;
 extern HpRiderCourseScales D_80092068;
 extern HpRiderProfile D_800938A8[8];
 extern int D_80093998;
+
+extern unsigned long *D_8009A7F0;
+extern unsigned long *D_8009A7F8;
+extern BpAnimationHeader **D_8009A7D8;
+extern BpAnimationHeader **D_8009A7DC;
+extern const int D_8009385C[12];
+extern const int D_8009388C[7];
+extern const unsigned char D_8009392C[101];
+extern void func_8009072C(BpAnimationState *state, GsDOBJ3 *objects,
+                         GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                         int object_count, unsigned long *pmd);
+extern void func_80064588(BpAnimationState *state, void *parent, int animation,
+                         int offset, int extent);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -2316,4 +2330,72 @@ void func_80063B0C(void *resource, int reverse)
     state->value_5272 = 0;
     state->value_5273 = 0;
     state->value_5264 = 0;
+}
+
+// FUNCTION: HP.BIN:0x800643D8
+void func_800643D8(void *setup, void *second, int player, int special)
+{
+    unsigned long *pmd = 0;
+    const int *coordinate_indices;
+    int extent;
+    int offset;
+    int i;
+    BpAnimationHeader **source;
+    BpAnimationHeader **sequential;
+
+    switch (player) {
+    case 0:
+        pmd = D_8009A7F0;
+        break;
+    case 1:
+        pmd = D_8009A7F8;
+        break;
+    }
+
+    offset = 0;
+    if (special == 0) {
+        coordinate_indices = D_8009385C;
+        offset = -120;
+        extent = 120;
+        i = 1;
+        sequential = D_8009A7D8 + 1;
+        do {
+            ((BpAnimationState *)setup)->animations[i].header = *sequential;
+            sequential++;
+            i++;
+        } while (i < 101);
+    } else {
+        coordinate_indices = D_8009388C;
+        extent = 100;
+        i = 1;
+        source = D_8009A7DC;
+        do {
+            ((BpAnimationState *)setup)->animations[i].header = source[D_8009392C[i]];
+            i++;
+        } while (i < 101);
+    }
+
+    ((BpAnimationState *)setup)->word_4dc = -1;
+    ((BpAnimationState *)setup)->word_4e0 = -1;
+    ((BpAnimationState *)setup)->word_4e8 = 1;
+    ((BpAnimationState *)setup)->pmd = pmd;
+    ((BpAnimationState *)setup)->coordinate_indices = coordinate_indices;
+    ((BpAnimationState *)setup)->word_4e4 = 0;
+    func_8009072C(setup, ((BpAnimationState *)setup)->object_buffer,
+                  ((BpAnimationState *)setup)->coordinates,
+                  ((BpAnimationState *)setup)->parameters, 32, ((BpAnimationState *)setup)->pmd);
+
+    /* Cache the header values before repointing each slot to its frame list. */
+    i = 1;
+    do {
+        ((BpAnimationState *)setup)->frame_counts[i] =
+            ((BpAnimationState *)setup)->animations[i].header->frame_count;
+        ((BpAnimationState *)setup)->first_frame_starts[i] =
+            ((BpAnimationState *)setup)->animations[i].header->first_frame->start;
+        ((BpAnimationState *)setup)->animations[i].frames =
+            &((BpAnimationState *)setup)->animations[i].header->first_frame;
+        i++;
+    } while (i < 101);
+
+    func_80064588(setup, second, 1, offset, extent);
 }
