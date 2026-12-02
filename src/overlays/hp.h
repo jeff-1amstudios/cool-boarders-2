@@ -475,4 +475,11 @@ typedef struct HpRotationOwner {
     short skip_pitch;
 } HpRotationOwner;
 
+typedef struct HpStartLocation {
+    HpRenderEntry *entry;
+    int x, y, z;
+    unsigned char unknown_10[4];
+    short related[3];
+} HpStartLocation;
+
 #endif
