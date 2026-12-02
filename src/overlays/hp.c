@@ -5014,3 +5014,26 @@ void func_800746A0(int course)
     D_8009AA18.entries = D_80093E20[course];
     D_8009B850 = D_80095950[course];
 }
+
+// FUNCTION: HP.BIN:0x800746EC
+void func_800746EC(void)
+{
+    int course = 0;
+    short *base = D_80093E20[0];
+    int offset = 0;
+    short *entry;
+    short *current;
+
+    do {
+        entry = base;
+        while (1) {
+            current = (short *)(offset + (int)entry);
+            entry += 6;
+            if (current[0] < 0) break;
+            current[3] = -current[3];
+            current[4] = -current[4];
+        }
+        course++;
+        offset += 0x2B8;
+    } while (course < 10);
+}
