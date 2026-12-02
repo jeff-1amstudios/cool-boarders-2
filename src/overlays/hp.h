@@ -754,4 +754,23 @@ typedef struct HpControlPlayer {
     short reverse;
 } HpControlPlayer;
 
+typedef struct HpHudFont {
+    unsigned char unknown_00[4];
+    unsigned char red, green, blue;
+    unsigned char unknown_07[0x1B];
+    short height;
+    unsigned char unknown_24[0x10];
+} HpHudFont;
+
+typedef struct HpHudFontInit {
+    SPRT sprite;
+    DR_MODE mode;
+    short width;
+    short height;
+    int texture_x;
+    int texture_y;
+    int clut_x;
+    int clut_y;
+} HpHudFontInit;
+
 #endif

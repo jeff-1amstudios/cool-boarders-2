@@ -402,7 +402,7 @@ extern void func_80090478(GsOT_TAG *tag, SPRT *sprite);
 
 extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
 extern void func_8001EC68(int value);
-extern int func_80076534(int texture_x, int texture_y, int clut_x, int clut_y,
+extern int func_80076534(short texture_x, short texture_y, short clut_x, short clut_y,
                          unsigned short width, unsigned short height,
                          unsigned short display_width, unsigned short display_height, int mode);
 extern void func_800762B8(int index, int texture_x, int texture_y, int clut_x,
@@ -416,6 +416,9 @@ extern POLY_GT4 D_8009AA84;
 extern SPRT *D_8009AA78;
 extern DR_MODE *D_8009AA7C;
 extern DVECTOR *D_8009AA80;
+
+extern int D_8009B894;
+extern HpHudFont D_8009B898[8];
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -5518,4 +5521,41 @@ void func_800763F8(POLY_GT4 *polygon, int texture_x, int texture_y,
     polygon->y2 = display_height;
     polygon->x3 = display_width;
     polygon->y3 = display_height;
+}
+
+// FUNCTION: HP.BIN:0x80076534
+int func_80076534(short texture_x, short texture_y, short clut_x, short clut_y,
+                  unsigned short width, unsigned short height,
+                  unsigned short display_width, unsigned short display_height, int blend)
+{
+    HpHudFontInit *font = (HpHudFontInit *)&D_8009B898[D_8009B894];
+    DR_MODE *mode = &font->mode;
+    int page_x;
+    int page_y;
+    int index;
+
+    if (D_8009B894 < 8) {
+        SetSprt(&font->sprite);
+        font->sprite.r0 = 0x80;
+        font->sprite.g0 = 0x80;
+        font->sprite.b0 = 0x80;
+        font->sprite.clut = GetClut(clut_x, clut_y);
+        page_x = texture_x & 0xFFC0;
+        page_y = texture_y & 0xFF00;
+        font->sprite.u0 = (texture_x - page_x) * 4;
+        font->sprite.v0 = texture_y;
+        font->sprite.w = width;
+        font->sprite.h = height;
+        SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+        index = D_8009B894++;
+        font->clut_x = clut_x;
+        font->clut_y = clut_y;
+        font->texture_x = texture_x;
+        font->texture_y = texture_y;
+        font->width = display_width;
+        font->height = display_height;
+    } else {
+        index = -1;
+    }
+    return index;
 }
