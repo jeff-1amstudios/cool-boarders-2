@@ -196,3 +196,5 @@ D_8009BA98 = 0x8009BA98; // size:0x4
 D_8009BA9C = 0x8009BA9C; // size:0x4
 D_8009BA7C = 0x8009BA7C; // size:0x4
 D_80091A10 = 0x80091A10; // type:char size:0x1E
+D_80091A30 = 0x80091A30; // size:0xC0
+D_8009BC68 = 0x8009BC68; // type:s32 size:0x4

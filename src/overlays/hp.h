@@ -318,4 +318,13 @@ typedef struct HpCoordinateHeader {
     unsigned short coordinate_count;
 } HpCoordinateHeader;
 
+typedef struct HpLightColor {
+    unsigned char r, g, b;
+    unsigned char ambient;
+} HpLightColor;
+
+typedef struct HpLightingTable {
+    HpLightColor colors[16][3];
+} HpLightingTable;
+
 #endif
