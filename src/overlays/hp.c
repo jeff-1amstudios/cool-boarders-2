@@ -176,6 +176,15 @@ extern HpCoordinateHeader *D_8009A7E8;
 extern GsDOBJ2 *D_8009B874;
 extern GsCOORDINATE2 *D_8009BA78;
 
+extern unsigned int D_8009B854;
+extern unsigned int D_8009BAA0;
+extern unsigned int D_8009BAA8;
+extern unsigned int D_8009BB00;
+extern unsigned int D_8009BA98;
+extern unsigned int D_8009BA9C;
+extern char *D_8009BA7C;
+extern char D_80091A10[30];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2034,4 +2043,18 @@ void func_80062F28(void)
 {
     func_8001F378(D_8009B874);
     func_8001F378(D_8009BA78);
+}
+
+// FUNCTION: HP.BIN:0x80062F60
+void func_80062F60(int mode)
+{
+    char *record_path = D_80091A10;
+
+    D_8009B854 = 0;
+    D_8009BAA0 = 0;
+    D_8009BAA8 = 0;
+    D_8009BB00 = 0;
+    D_8009BA98 = 0;
+    D_8009BA9C = 0;
+    D_8009BA7C = record_path;
 }
