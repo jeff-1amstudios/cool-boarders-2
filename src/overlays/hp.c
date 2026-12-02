@@ -398,6 +398,8 @@ extern DR_MODE *D_8009AA74;
 extern void func_80075850(int index, int u, int v, int clut_x, int clut_y,
                           int width, int height, int x, int y, int blend);
 
+extern void func_80090478(GsOT_TAG *tag, SPRT *sprite);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5307,4 +5309,15 @@ void func_800759CC(void)
 {
     func_8001F378(D_8009AA70);
     func_8001F378(D_8009AA74);
+}
+
+// FUNCTION: HP.BIN:0x80075A8C
+void func_80075A8C(GsOT_TAG *tag, int x, int y)
+{
+    SPRT *sprite = D_8009AA70;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80090478(tag, sprite);
+    func_800904FC(tag, D_8009AA74);
 }
