@@ -143,6 +143,9 @@ extern long SquareRoot12(long value);
 
 extern int func_8006FBA0(HpPoseState *pose, int angle);
 
+extern int D_80091998;
+extern int D_8009199C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1813,4 +1816,18 @@ unsigned int func_80061CE4(HpSlopeHistoryOwner *owner)
     }
     across = (adjusted << 16) >> 20;
     return ((along << 20) >> 4) | (across & 0xffffU);
+}
+
+// FUNCTION: HP.BIN:0x80061E4C
+void func_80061E4C(HpVerticalForceOwner *owner, int alternate)
+{
+    int force;
+
+    if (alternate != 0) {
+        force = -D_8009199C;
+    } else {
+        force = -D_80091998;
+    }
+    force *= *owner->tuning >> 6;
+    owner->force.vy += force / 64;
 }

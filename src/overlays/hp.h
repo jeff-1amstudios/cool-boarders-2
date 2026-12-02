@@ -293,4 +293,11 @@ typedef struct HpSlopeHistoryOwner {
     int sample_index;
 } HpSlopeHistoryOwner;
 
+typedef struct HpVerticalForceOwner {
+    unsigned char unknown_0000[0xcdc];
+    int *tuning;
+    unsigned char unknown_0ce0[0x4558];
+    VECTOR force;
+} HpVerticalForceOwner;
+
 #endif
