@@ -444,6 +444,10 @@ extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
 extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
                             unsigned int tpage);
 
+extern SpriteTexture D_80092B98;
+extern POLY_FT4 *func_8007D138(unsigned long *ordering_table, POLY_FT4 *packet,
+                             int x, int y, int value);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6075,5 +6079,45 @@ POLY_FT4 *func_8007B6F0(unsigned long *ordering_table, POLY_FT4 *packet,
     primitive->clut = texture->clut;
     ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+    return packet;
+}
+
+// FUNCTION: HP.BIN:0x8007CF4C
+POLY_FT4 *func_8007CF4C(unsigned long *ordering_table, POLY_FT4 *packet,
+                       unsigned int flags, int *state, int paused, int value)
+{
+    SpriteTexture texture = D_80092B98;
+    int frame = *state;
+
+    if (frame < 0) {
+        return packet;
+    }
+    if (flags & 1) {
+        if (frame < 5) {
+            packet = func_80013654(ordering_table, packet, 6,
+                                  (5 - frame) * 223 / 5 - 63, -64, &texture);
+        } else if ((frame -= 5) < 11) {
+            packet = func_80013654(ordering_table, packet, D_80095A10[frame],
+                                  -63, -64, &texture);
+        } else if ((frame -= 11) < 20) {
+            packet = func_80013654(ordering_table, packet, 0, -63, -64, &texture);
+        } else if ((frame -= 20) < 5) {
+            packet = func_80013654(ordering_table, packet, 6,
+                                  -frame * 223 / 5 - 63, -64, &texture);
+        } else {
+            *state = -1;
+        }
+    } else if (frame >= 41) {
+        *state = -1;
+    }
+    if (flags & 2) {
+        if (*state < 0) {
+            return packet;
+        }
+        packet = func_8007D138(ordering_table, packet, 0, -76, value);
+    }
+    if (*state >= 0 && paused == 0) {
+        ++*state;
+    }
     return packet;
 }
