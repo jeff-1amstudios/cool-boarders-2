@@ -342,6 +342,8 @@ extern int func_8006ED40(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR 
 extern void func_80072B00(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+extern int func_8006DADC(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3989,6 +3991,30 @@ int func_8006F358(HpSurfacePlayer *player)
         player->location.z = ((int *)player->location.entry->unknown_00)[2];
     } else {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: HP.BIN:0x8006F444
+int func_8006F444(VECTOR *position, int start, BpSurfaceState *surface, int mode)
+{
+    VECTOR local_position;
+    HpRenderEntry *entry;
+    int result;
+    int i;
+
+    entry = &D_8009B858[start];
+    local_position = *position;
+    result = func_8006DADC(&local_position, start, surface, mode);
+    if (surface->surface < 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry->related[2 - i] >= 0) {
+                result = func_8006DADC(&local_position, entry->related[2 - i], surface, mode);
+                if (surface->surface >= 0) {
+                    break;
+                }
+            }
+        }
     }
     return result;
 }
