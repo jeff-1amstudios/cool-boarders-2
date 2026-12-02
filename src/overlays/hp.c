@@ -5574,3 +5574,11 @@ int func_800766C4(void)
     D_8009AA80 = func_8001F1A0(0x24);
     return -(D_8009AA80 != 0);
 }
+
+// FUNCTION: HP.BIN:0x80076724
+void func_80076724(void)
+{
+    func_8001F378(D_8009AA78);
+    func_8001F378(D_8009AA7C);
+    func_8001F378(D_8009AA80);
+}
