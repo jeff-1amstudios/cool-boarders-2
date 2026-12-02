@@ -148,6 +148,28 @@ extern int D_8009199C;
 
 extern void func_8008FD04(SVECTOR *destination, SVECTOR *source);
 
+extern short D_80010CE4[];
+extern short *D_8009BAB0;
+extern int D_8009BA38[12];
+extern int D_8009B87C;
+extern void *D_8009A860;
+extern int D_80093928;
+extern void func_80062F60(int mode);
+extern void func_80062FA8(int mode);
+extern void func_800907F8(int *first, int *second, int *third);
+extern void func_80074748(HpCleanupResource *resource, short *settings, int mode);
+extern void func_80070570(void);
+extern void func_8005AF44(int mode, int enabled, int flag, int fourth, int fifth);
+extern void func_80064D00(int mode);
+extern void func_8006A5DC(int flag);
+extern void func_80073BC4(void);
+extern void func_800746A0(int mode);
+extern void func_80075340(void);
+extern void func_80080104(int mode);
+extern void func_8008027C(void *resource, int mode, int state, int index);
+extern void func_8007F284(int index);
+extern void func_80080A3C(int mode);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1904,4 +1926,84 @@ void func_80062044(HpDirectionalForceOwner *owner, int direction)
     owner->force.vx += force.vx * 0x3840;
     owner->force.vy += force.vy * 0x3840;
     owner->force.vz += force.vz * 0x3840;
+}
+
+// FUNCTION: HP.BIN:0x800625FC
+void func_800625FC(short *settings, int kind, int mode, int fourth)
+{
+    HpCleanupResource **base;
+    HpCleanupResource **resource;
+    int enabled;
+    int course;
+    short flag;
+    short second_flag;
+    int extra;
+    int index;
+    unsigned char initial;
+
+    enabled = -(D_80010CE4[settings[0]] != 0);
+    course = settings[10];
+    extra = -1;
+    if (mode == 0) {
+        flag = -(D_8009BAB0[0] != 0);
+    } else {
+        flag = -1;
+    }
+    second_flag = -(D_8009BAB0[1] != 0);
+    func_80062F60(course);
+    func_80062FA8(course);
+    func_800907F8(D_8009BA38, D_8009BA38 + 4, D_8009BA38 + 8);
+    switch (kind) {
+    case 2: case 3: case 4: case 5: case 7: case 8: case 9:
+        base = &D_8009B878;
+        index = 0;
+        initial = 'U';
+        resource = base;
+        for (; index < 1; index++, resource++) {
+            if (index == 0) {
+                func_80074748(*base, settings, 0);
+                (*base)->unknown_0000[0xd68] = initial;
+                (*base)->unknown_0000[0xd69] = 'S';
+                (*base)->unknown_0000[0xd6a] = 'E';
+                (*base)->unknown_0000[0xd6b] = 'R';
+            } else {
+                func_80074748((*resource), settings + 5, 0);
+                (*resource)->unknown_0000[0xd68] = 'C';
+                (*resource)->unknown_0000[0xd69] = 'P';
+                (*resource)->unknown_0000[0xd6a] = initial;
+                (*resource)->unknown_0000[0xd6b] = ' ';
+            }
+        }
+        break;
+    case 6:
+        extra = 0;
+        break;
+    }
+    func_80070570();
+    func_8005AF44(course, enabled, flag, fourth, extra);
+    func_80064D00(mode);
+    func_8006A5DC(second_flag);
+    func_80073BC4();
+    func_800746A0(course);
+    func_80075340();
+    *(short *)&D_8009B87C = 0;
+    func_80080104(0);
+    if (course < 5) {
+      if (course > 2 && D_8009A860 != 0) {
+        func_8008027C(D_8009A860, course, (short)D_80093928, (short)D_80093994);
+        D_80093928 = 1;
+    }
+    }
+    func_8007F284((short)D_80093994);
+    if (mode != 0) {
+        index = 1;
+        if (D_80093994 == -1) {
+            index = -1;
+        }
+    } else {
+        index = 0;
+    }
+    func_80080A3C(index);
+    func_800166A4();
+    func_80016804();
 }
