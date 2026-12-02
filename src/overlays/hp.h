@@ -455,4 +455,9 @@ typedef struct HpCourseBanks {
     short values[16];
 } HpCourseBanks;
 
+typedef struct HpClearRecord {
+    short values[5];
+    unsigned char bytes[6];
+} HpClearRecord;
+
 #endif

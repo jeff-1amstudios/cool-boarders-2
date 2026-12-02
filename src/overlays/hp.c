@@ -239,6 +239,12 @@ extern BpAnimationFrame *func_8009131C(unsigned int frame_index, BpAnimationFram
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
 
+extern void func_8006A194(HpClearRecord *record);
+extern short D_8009BC0C;
+extern short D_8009A868;
+extern HpClearRecord D_8009A86C;
+extern HpClearRecord D_8009A87C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2659,5 +2665,16 @@ inactive:
         playback->animation.word_4dc = animation;
     } else {
         playback->animation.word_4dc = -1;
+    }
+}
+
+// FUNCTION: HP.BIN:0x80064D00
+void func_80064D00(int mode)
+{
+    D_8009BC0C = 0;
+    if (mode == 0) {
+        D_8009A868 = 0;
+        func_8006A194(&D_8009A86C);
+        func_8006A194(&D_8009A87C);
     }
 }
