@@ -188,6 +188,8 @@ extern char D_80091A10[30];
 extern HpLightingTable D_80091A30;
 extern int D_8009BC68;
 
+extern int D_8009BC60;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2124,4 +2126,15 @@ void func_800631F0(GsOT *ot, GsOT_TAG *tags, unsigned long length)
     ot->tag = tags + (1UL << length) - 1;
     ot->offset = 0;
     ot->point = 0;
+}
+
+// FUNCTION: HP.BIN:0x80063218
+void func_80063218(void *player)
+{
+    HpMotionCamera *camera = *(HpMotionCamera **)((unsigned char *)player + 0x6D8);
+
+    D_8009BC60 = 0;
+    GsInitCoordinate2(0, &((HpMotionTransform *)camera)->coordinate);
+    func_8005FC04(player, 0);
+    GsSetRefView2(&camera->view);
 }

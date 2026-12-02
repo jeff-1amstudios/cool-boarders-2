@@ -199,3 +199,5 @@ D_80091A10 = 0x80091A10; // type:char size:0x1E
 D_80091A30 = 0x80091A30; // size:0xC0
 D_8009BC68 = 0x8009BC68; // type:s32 size:0x4
 func_800631F0 = 0x800631F0; // type:func
+
+D_8009BC60 = 0x8009BC60; // size:0x4
