@@ -375,6 +375,8 @@ extern void func_8006C3B4(HpForceOwner *owner);
 
 extern unsigned char D_8009BAB8;
 
+extern int D_8009AA10;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4993,4 +4995,10 @@ void func_80073A24(HpFinishPlayer *player, HpFinishPlayer *second)
         func_8005E6EC((HpCleanupResource *)player, player->render_index);
         func_8005D170(5, 5, -1);
     } while (player->finish_state != -2);
+}
+
+// FUNCTION: HP.BIN:0x80073BC4
+void func_80073BC4(void)
+{
+    D_8009AA10 = 0;
 }
