@@ -390,6 +390,9 @@ extern unsigned int D_8009AA20;
 extern int D_8009BC10;
 extern int D_8009BC14;
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern unsigned char D_8009AA24[];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5198,4 +5201,27 @@ void func_80075340(void)
     D_8009AA20 = 0;
     D_8009BC10 = 0;
     D_8009BC14 = 0;
+}
+
+// FUNCTION: HP.BIN:0x80075360
+unsigned int func_80075360(void)
+{
+    BpControllerResult first;
+    unsigned int second;
+
+    first.value = func_8001B320(0, D_8009AA24);
+    second = func_8001B320(1, D_8009AA24 + 0x24);
+    if (first.value & 0xFFFF0000) {
+        D_8009BC10 = -1;
+    } else {
+        D_8009BC10 = 0;
+    }
+    if (second & 0xFFFF0000) {
+        D_8009BC14 = -1;
+    } else {
+        D_8009BC14 = 0;
+    }
+    second <<= 16;
+    first.value = first.buttons;
+    return D_8009AA20 = first.buttons | second;
 }
