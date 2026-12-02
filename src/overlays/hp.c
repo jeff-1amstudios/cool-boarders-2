@@ -4054,3 +4054,74 @@ int func_8006FBA0(HpPoseState *pose, int heading)
     angle = ratan2(second_height - first_height, 256);
     return (angle << 20) >> 20;
 }
+
+// FUNCTION: HP.BIN:0x8006FDC0
+int func_8006FDC0(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end)
+{
+    int result = 0;
+    VECTOR *end_position = (VECTOR *)&end->x;
+    VECTOR *start_position = (VECTOR *)&start->x;
+    BpSurfaceState *surface = (BpSurfaceState *)((char *)player + 0x130);
+    int entry_index = start->surface;
+    int previous = start->word_50;
+    HpRenderEntry *entry = &D_8009B858[entry_index];
+    int clearance = ((HpResetState *)player)->value_5260;
+    int tolerance = D_8009A8D0;
+    int height;
+    int i;
+    int limit;
+
+    end->word_50 = 0;
+    surface->y = 0x800;
+    surface->surface = -1;
+    surface->mode = 2;
+    surface->kind = 0;
+    surface->x = 0;
+    surface->z = 0;
+    surface->height = 0;
+    surface->word_18 = 0;
+    surface->word_54 = 0;
+    surface->word_50 = 0;
+    height = func_8006DADC(end_position, entry_index, surface, 1);
+    if (surface->surface < 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry->related[i] >= 0) {
+                height = func_8006DADC(end_position, entry->related[i], surface, 1);
+                if (surface->surface >= 0) {
+                    goto found;
+                }
+            }
+        }
+        if (surface->surface < 0) {
+            return result;
+        }
+    }
+found:
+    if (surface->height < end->height) {
+        limit = end_position->vy;
+        if (end->height < limit) {
+            limit = end->height;
+        }
+        if (previous == -2 || start_position->vy < height) {
+            surface->word_18 = -1;
+            end->word_50 = -2;
+        } else if (limit - clearance <= height + tolerance) {
+            if (start->word_50 == 0) {
+                result = func_8006E9E8(player, start_position, end_position, entry_index, 1);
+            } else {
+                if (height + tolerance < start_position->vy - clearance) {
+                    result = -1;
+                    ((HpResetState *)player)->velocity.vx = 0;
+                    ((HpResetState *)player)->velocity.vy = 0;
+                    ((HpResetState *)player)->velocity.vz = 0;
+                }
+                end->word_50 = -1;
+            }
+        } else {
+            end->word_50 = -1;
+        }
+    } else {
+        end->word_50 = -2;
+    }
+    return result;
+}
