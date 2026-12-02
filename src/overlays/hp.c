@@ -377,6 +377,11 @@ extern unsigned char D_8009BAB8;
 
 extern int D_8009AA10;
 
+extern short D_80093E20[][348];
+extern int D_80095950[][3];
+extern HpCourseStartSelection D_8009AA18;
+extern int *D_8009B850;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5001,4 +5006,11 @@ void func_80073A24(HpFinishPlayer *player, HpFinishPlayer *second)
 void func_80073BC4(void)
 {
     D_8009AA10 = 0;
+}
+
+// FUNCTION: HP.BIN:0x800746A0
+void func_800746A0(int course)
+{
+    D_8009AA18.entries = D_80093E20[course];
+    D_8009B850 = D_80095950[course];
 }

@@ -680,4 +680,8 @@ typedef struct HpFinishAnimation {
     int offset;
 } HpFinishAnimation;
 
+typedef struct HpCourseStartSelection {
+    short *entries;
+} HpCourseStartSelection;
+
 #endif
