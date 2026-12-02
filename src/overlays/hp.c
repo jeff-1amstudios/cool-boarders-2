@@ -290,6 +290,8 @@ extern int D_80093B54;
 extern int D_80093B58;
 extern void func_80075F90(GsOT *ot);
 
+extern void func_80075F38(GsOT *ot, int x, int y);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3446,4 +3448,23 @@ void func_8006A8CC(GsOT *ot, int different)
         D_80093B58 = 10;
         D_80093B54 = -(D_80093B54 == 0);
     }
+}
+
+// FUNCTION: HP.BIN:0x8006A94C
+int func_8006A94C(GsOT *ot, int move_left, int position, int x, int y)
+{
+    if (move_left != 0) {
+        position -= 4;
+    } else {
+        position += 4;
+    }
+    if (position < 80) {
+        position = 80;
+    }
+
+    if (position > 160) {
+        position = 160;
+    }
+    func_80075F38(ot, position + x, y - 52);
+    return position;
 }
