@@ -360,6 +360,9 @@ extern int D_8009BA80;
 extern int D_8009BA90;
 extern void func_80071A10(void);
 
+extern int D_8009A90C;
+extern int D_8009A910[64];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4494,4 +4497,22 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
         }
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x80071A10
+void func_80071A10(void)
+{
+    int *entry;
+    int i;
+    int empty;
+
+    D_8009A90C = 0;
+    empty = -1;
+    i = 63;
+    entry = &D_8009A910[63];
+    do {
+        *entry = empty;
+        i--;
+        entry--;
+    } while (i >= 0);
 }
