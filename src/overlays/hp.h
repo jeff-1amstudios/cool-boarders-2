@@ -280,4 +280,17 @@ typedef struct HpSpeedOwner {
     int deceleration;
 } HpSpeedOwner;
 
+typedef struct HpSlopeHistoryOwner {
+    unsigned char unknown_0000[0x28];
+    HpPoseState pose;
+    unsigned char unknown_0080[0xb0];
+    HpPoseState alternate_pose;
+    unsigned char unknown_0188[0x52];
+    short angle;
+    unsigned char unknown_01dc[0x4fc];
+    HpMotionState *motion;
+    unsigned char unknown_06dc[0x688];
+    int sample_index;
+} HpSlopeHistoryOwner;
+
 #endif

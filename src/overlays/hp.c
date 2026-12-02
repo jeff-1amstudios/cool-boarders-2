@@ -141,6 +141,8 @@ extern void func_8006F538(HpPoseState *pose, VECTOR *position);
 
 extern long SquareRoot12(long value);
 
+extern int func_8006FBA0(HpPoseState *pose, int angle);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1754,4 +1756,61 @@ void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_b
             owner->velocity.vz = new_z;
         }
     }
+}
+
+// FUNCTION: HP.BIN:0x80061CE4
+unsigned int func_80061CE4(HpSlopeHistoryOwner *owner)
+{
+    int angle;
+    int along;
+    HpPoseState *pose;
+    int index;
+    int *history_b;
+    int *history_a;
+    int across;
+    int i;
+    int sample_b;
+    int sample_a;
+    int adjusted;
+    int *cursor_b;
+    int *cursor_a;
+
+    index = owner->sample_index % 16;
+    if (owner->alternate_pose.unknown_18 == 0) {
+        pose = &owner->pose;
+    } else {
+        pose = &owner->alternate_pose;
+    }
+    angle = (owner->angle << 20) >> 20;
+    history_a = owner->motion->history_a;
+    history_b = owner->motion->history_b;
+    along = (short)func_8006FBA0(pose, angle);
+    across = (short)func_8006FBA0(pose, ((angle - 0x400) << 20) >> 20);
+    if (pose->mode == 0) {
+        history_a[index] = along;
+        history_b[index] = across;
+    } else {
+        history_b[index] = 0;
+    }
+    along = 0;
+    across = 0;
+    i = 0;
+    cursor_b = history_b;
+    cursor_a = history_a;
+    do {
+        sample_b = *cursor_b++;
+        sample_a = *cursor_a++;
+        i++;
+        along += sample_a;
+        do {
+            across += sample_b;
+        } while (0);
+    } while (i < 16);
+    along /= 16;
+    adjusted = across;
+    if (across < 0) {
+        adjusted = across + 15;
+    }
+    across = (adjusted << 16) >> 20;
+    return ((along << 20) >> 4) | (across & 0xffffU);
 }
