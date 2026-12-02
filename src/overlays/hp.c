@@ -5225,3 +5225,9 @@ unsigned int func_80075360(void)
     first.value = first.buttons;
     return D_8009AA20 = first.buttons | second;
 }
+
+// FUNCTION: HP.BIN:0x80075414
+unsigned int func_80075414(unsigned int buttons)
+{
+    return 0;
+}
