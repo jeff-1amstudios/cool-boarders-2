@@ -6229,3 +6229,18 @@ int func_8007D384(int mode, int value)
     }
     return result;
 }
+
+// FUNCTION: HP.BIN:0x8007D4AC
+int func_8007D4AC(int value, int divisor)
+{
+    int result;
+
+    if (value < 62) {
+        result = value;
+    } else if (value < 72) {
+        result = (value - 61) * 12 / 10 + 61;
+    } else {
+        result = value - 10;
+    }
+    return result * 255 / divisor;
+}
