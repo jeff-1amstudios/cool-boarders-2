@@ -134,6 +134,11 @@ extern MATRIX *RotMatrixY(long angle, MATRIX *matrix);
 extern MATRIX *RotMatrixZ(long angle, MATRIX *matrix);
 extern VECTOR D_8009195C;
 
+extern int D_8009198C;
+extern int D_80091990;
+extern int D_80091994;
+extern void func_8006F538(HpPoseState *pose, VECTOR *position);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1591,4 +1596,85 @@ void func_80060E58(HpRampOwner *player)
     state->value_24 = 0;
     state->rotation.vz = z;
     state->saved_height = *pose;
+}
+
+// FUNCTION: HP.BIN:0x80061504
+void func_80061504(HpForceOwner *owner)
+{
+    VECTOR position;
+    HpPoseState original;
+    HpPoseState projected;
+    VECTOR force;
+    int damping = owner->damping;
+    int mode = owner->pose.mode;
+    int alternate = owner->alternate_pose.unknown_18;
+
+    switch (mode) {
+    case 1:
+    case 2:
+        force.vx = 0;
+        force.vy = D_80091994;
+        force.vz = 0;
+        break;
+    case 0:
+    default:
+        force.vx = 0;
+        if (owner->vertical_speed > 0xa000) {
+            force.vy = D_8009198C;
+        } else {
+            force.vy = D_80091990;
+        }
+        force.vz = 0;
+        break;
+    }
+    force.vx = ((force.vx << 4) >> 4) / 900;
+    force.vy = ((force.vy << 4) >> 4) / 900;
+    force.vz = ((force.vz << 4) >> 4) / 900;
+    if (mode == 0) {
+        original.position.vx = 0;
+        original.position.vy = 0;
+        original.position.vz = 0x800;
+        original.position.pad = 0;
+        original.index = -1;
+        original.mode = 2;
+        original.unknown_4c = 0;
+        original.unknown_18 = 0;
+        original.unknown_54 = 0;
+        original.unknown_50 = 0;
+        projected.position.vx = 0;
+        projected.position.vy = 0;
+        projected.position.vz = 0x800;
+        projected.position.pad = 0;
+        projected.index = -1;
+        projected.mode = 2;
+        projected.unknown_4c = 0;
+        projected.unknown_18 = 0;
+        projected.unknown_54 = 0;
+        projected.unknown_50 = 0;
+        if (alternate == 0) {
+            original = owner->pose;
+        } else {
+            original = owner->alternate_pose;
+        }
+        projected = original;
+        projected.position.vy += force.vx;
+        projected.position.vz += force.vy;
+        projected.position.pad += force.vz;
+        if (original.unknown_4c - projected.position.vz < 0) {
+            func_8006F538(&projected, &position);
+            force.vx = position.vx - original.position.vy;
+            force.vy = position.vy - original.position.vz;
+            force.vz = position.vz - original.position.pad;
+        }
+    }
+    force.vx = (force.vx * 0x3840) >> 4;
+    force.vy = (force.vy * 0x3840) >> 4;
+    force.vz = (force.vz * 0x3840) >> 4;
+    if (damping > 0) {
+        force.vx = (force.vx * 3) / 10;
+        force.vz = (force.vz * 3) / 10;
+    }
+    owner->velocity.vx += force.vx;
+    owner->velocity.vy += force.vy;
+    owner->velocity.vz += force.vz;
 }

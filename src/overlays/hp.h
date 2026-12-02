@@ -245,4 +245,17 @@ typedef struct HpRampOwner {
     HpStartRecord *record;
 } HpRampOwner;
 
+typedef struct HpForceOwner {
+    unsigned char unknown_0000[0x80];
+    HpPoseState pose;
+    unsigned char unknown_00d8[0x58];
+    HpPoseState alternate_pose;
+    unsigned char unknown_0188[0xb78];
+    int damping;
+    unsigned char unknown_0d04[0x4534];
+    VECTOR velocity;
+    int speed;
+    int vertical_speed;
+} HpForceOwner;
+
 #endif
