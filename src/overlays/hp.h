@@ -495,4 +495,26 @@ typedef struct HpMovePlayer {
     BpMoveInput moves[13];
 } HpMovePlayer;
 
+typedef struct HpInputMotion {
+    unsigned char unknown_00[0x10];
+    int x;
+    int y;
+} HpInputMotion;
+
+typedef struct HpInputPlayer {
+    unsigned char unknown_000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_02c[0x12];
+    short airborne;
+    unsigned char unknown_040[0x6f4];
+    HpInputMotion motion;
+    unsigned char unknown_74c[0x28];
+    BpResetEntry entries[2][2];
+} HpInputPlayer;
+
+typedef struct HpInputResults {
+    int first;
+    int second;
+} HpInputResults;
+
 #endif
