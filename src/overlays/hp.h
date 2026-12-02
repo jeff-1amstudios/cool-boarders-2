@@ -460,4 +460,19 @@ typedef struct HpClearRecord {
     unsigned char bytes[6];
 } HpClearRecord;
 
+typedef struct HpRotationOwner {
+    unsigned char unknown_0000[0x3e];
+    short moving;
+    unsigned char unknown_0040[0x148];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0xb18];
+    short reverse;
+    unsigned char unknown_0cfa[0xa];
+    GsCOORDINATE2 slope_coordinate;
+    SVECTOR slope_rotation;
+    unsigned char unknown_0d5c[0x4508];
+    short skip_pitch;
+} HpRotationOwner;
+
 #endif

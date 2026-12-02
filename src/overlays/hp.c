@@ -2678,3 +2678,43 @@ void func_80064D00(int mode)
         func_8006A194(&D_8009A87C);
     }
 }
+
+// FUNCTION: HP.BIN:0x80068A54
+void func_80068A54(HpRotationOwner *owner)
+{
+    int moving = owner->moving;
+    long saved_y = owner->slope_coordinate.coord.t[1];
+    MATRIX *body;
+    MATRIX *slope;
+    int angle;
+
+    owner->slope_coordinate.coord = D_80058E20;
+    owner->body_coordinate.coord = D_80058E20;
+    body = &owner->body_coordinate.coord;
+    slope = &owner->slope_coordinate.coord;
+    if (moving == 0) {
+        RotMatrixX(owner->rotation.vx, body);
+        RotMatrixZ(owner->rotation.vz, body);
+        RotMatrixY(owner->rotation.vy, body);
+    } else {
+        RotMatrixY(owner->rotation.vy, body);
+        if (owner->skip_pitch == 0) {
+            angle = owner->rotation.vx;
+            if (owner->reverse != 0) {
+                angle = -angle;
+            }
+            RotMatrixX(angle, body);
+        }
+        angle = owner->rotation.vz;
+        if (owner->reverse != 0) {
+            angle = -angle;
+        }
+        RotMatrixZ(angle, body);
+    }
+    RotMatrixY(owner->rotation.vy - owner->slope_rotation.vz, slope);
+    RotMatrixX(owner->slope_rotation.vx, slope);
+    RotMatrixY(owner->slope_rotation.vz - owner->rotation.vy, slope);
+    slope->t[1] = saved_y;
+    owner->slope_coordinate.flg = 0;
+    owner->body_coordinate.flg = 0;
+}
