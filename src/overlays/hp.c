@@ -139,6 +139,8 @@ extern int D_80091990;
 extern int D_80091994;
 extern void func_8006F538(HpPoseState *pose, VECTOR *position);
 
+extern long SquareRoot12(long value);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1677,4 +1679,79 @@ void func_80061504(HpForceOwner *owner)
     owner->velocity.vx += force.vx;
     owner->velocity.vy += force.vy;
     owner->velocity.vz += force.vz;
+}
+
+// FUNCTION: HP.BIN:0x800618C0
+void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_brake)
+{
+    int limit = owner->speed_limit;
+    HpSpeedTuning *tuning = owner->tuning;
+    int percent = tuning->limit_percent;
+    int damping = owner->damping;
+    int braking = owner->braking;
+    int mode = owner->braking_mode;
+    int deceleration = 98;
+    int speed;
+    int new_x, new_z;
+    int multiplier;
+
+    if (half_limit != 0) {
+        limit >>= 1;
+    } else if (damping < 0 && adjust == 0) {
+        limit = (limit * percent) / 100;
+    }
+    damping = owner->velocity.vx >> 6;
+    speed = damping * damping;
+    damping = owner->velocity.vz >> 6;
+    speed = SquareRoot12(speed + damping * damping);
+    if (braking != 0) {
+        do {
+            switch (mode) {
+            case 3:
+            case 4:
+                limit = 0;
+                multiplier = 1;
+                if (strong_brake != 0) {
+                    multiplier = 4;
+                }
+                deceleration = (owner->deceleration * multiplier) / 100;
+                break;
+            case 0:
+            default:
+                if (speed < 0x3983) {
+                    break;
+                }
+            case 1:
+            case 2:
+                deceleration = owner->deceleration / 100;
+                limit = 0;
+                break;
+            }
+        } while (0);
+    }
+    if (speed >= limit || adjust != 0) {
+        if (speed - limit >= 0x5c1) {
+            owner->force.vx = 0;
+            owner->force.vz = 0;
+            if (half_limit != 0) {
+                do {
+                    limit = speed - (deceleration << 3);
+                } while (0);
+            } else {
+                do {
+                    limit = speed - deceleration;
+                } while (0);
+            }
+        } else if (adjust != 0) {
+            limit = speed - 0x170;
+        }
+        speed >>= 6;
+        limit >>= 6;
+        if (speed > 0 && limit > 0) {
+            new_x = (owner->velocity.vx * limit) / speed;
+            new_z = (owner->velocity.vz * limit) / speed;
+            owner->velocity.vx = new_x;
+            owner->velocity.vz = new_z;
+        }
+    }
 }

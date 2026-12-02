@@ -258,4 +258,26 @@ typedef struct HpForceOwner {
     int vertical_speed;
 } HpForceOwner;
 
+typedef struct HpSpeedTuning {
+    unsigned char unknown_00[0xe];
+    short limit_percent;
+} HpSpeedTuning;
+
+typedef struct HpSpeedOwner {
+    unsigned char unknown_0000[0x6fc];
+    int speed_limit;
+    unsigned char unknown_0700[0x34];
+    int braking_mode;
+    int braking;
+    unsigned char unknown_073c[0x5a0];
+    HpSpeedTuning *tuning;
+    unsigned char unknown_0ce0[0x20];
+    int damping;
+    unsigned char unknown_0d04[0x4534];
+    VECTOR force;
+    VECTOR velocity;
+    int speed;
+    int deceleration;
+} HpSpeedOwner;
+
 #endif
