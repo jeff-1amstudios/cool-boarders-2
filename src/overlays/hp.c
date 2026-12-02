@@ -263,6 +263,15 @@ extern unsigned short D_80099456;
 extern int func_800698E4(BpResetEntry *entry, int amount,
                         unsigned int positive, unsigned int negative, unsigned int held);
 
+/* The resident queue routine consumes a byte, but these calls pass signed
+   table entries in the full argument register. */
+extern int func_800166DC();
+extern int rand(void);
+extern short D_80093B18[];
+extern short D_80093B24[];
+extern short D_80093B34[];
+extern short D_80093B50[];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3121,4 +3130,70 @@ void func_80069A18(HpMotionPlayer *player)
         i++;
         history_a++;
     } while (i < 16);
+}
+
+// FUNCTION: HP.BIN:0x80069A4C
+void func_80069A4C(HpSoundState *state)
+{
+    int index;
+    int flag;
+    int magnitude;
+
+    flag = -(state->direction > 0);
+    index = state->rotation;
+    magnitude = index;
+    if (index < 0) magnitude = -index;
+    index = magnitude - 1;
+    if (index >= 8) {
+        flag = -1;
+    }
+    if (flag == -1) {
+        index = rand() % 2;
+        func_800166DC(D_80093B50[index]);
+    } else {
+        if (state->prefix) {
+            func_800166DC(0x1f);
+        }
+        if (state->direction != 0) {
+            index = state->direction < 0;
+            if (state->rotation != 0) {
+                index += 2;
+                if (state->rotation < 0) {
+                    index += 2;
+                }
+            }
+            func_800166DC(D_80093B18[index]);
+        }
+        index = state->rotation;
+        if (index != 0) {
+            magnitude = index;
+            if (index < 0) magnitude = -index;
+            index = magnitude - 1;
+            flag = 7;
+            if (index < 8) flag = index;
+            index = flag;
+            if (index > 0) {
+                func_800166DC(D_80093B24[index]);
+            }
+        }
+        index = state->first;
+        if (index >= 0) {
+            if (index == 5 && state->alternate) {
+                index = 7;
+            } else {
+                index = D_80093B34[index];
+            }
+            func_800166DC(index);
+        }
+        index = state->second;
+        if (index >= 0) {
+            func_800166DC(0x37);
+            if (index == 5 && state->alternate) {
+                index = 7;
+            } else {
+                index = D_80093B34[index];
+            }
+            func_800166DC(index);
+        }
+    }
 }

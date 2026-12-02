@@ -517,4 +517,16 @@ typedef struct HpInputResults {
     int second;
 } HpInputResults;
 
+typedef struct HpSoundState {
+    unsigned char unknown_00[2];
+    unsigned char alternate;
+    unsigned char unknown_03[4];
+    unsigned char prefix;
+    unsigned char unknown_08[0x14];
+    short first;
+    short second;
+    short rotation;
+    short direction;
+} HpSoundState;
+
 #endif
