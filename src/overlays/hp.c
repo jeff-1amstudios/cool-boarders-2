@@ -247,6 +247,8 @@ extern HpClearRecord D_8009A87C;
 
 extern int func_8006F444(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
+extern int func_80016A24(unsigned long voice_bit, int sample_index);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2766,6 +2768,21 @@ int func_80068BEC(void *player, int start, short x, short y, short z)
         location->z = ((int *)location->entry->unknown_00)[2];
         surface->y = height;
         surface->mode = 0;
+    }
+    return result;
+}
+
+// FUNCTION: HP.BIN:0x80068E60
+int func_80068E60(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
     }
     return result;
 }
