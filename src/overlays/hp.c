@@ -4331,3 +4331,167 @@ void func_80070570(void)
     }
     func_80071A10();
 }
+
+// FUNCTION: HP.BIN:0x800712E4
+int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position, unsigned int surface)
+{
+    VECTOR from_start;
+    VECTOR from_end;
+    SVECTOR segment;
+    SVECTOR response;
+    VECTOR squares;
+    VECTOR normal;
+    int distance;
+    int original_distance;
+    int radius;
+    int inner_radius;
+    int side;
+    int result;
+    int height;
+    int max_height;
+    /* Shared arithmetic scratch: length, endpoint dot product, then response angle. */
+    int length;
+    int second_dot;
+    int start_distance;
+    int silent;
+    int sample;
+
+    memset((unsigned char *)&response, 0, sizeof(SVECTOR));
+    response.vx = end->vx - start->vx;
+    response.vy = 0;
+    response.vz = end->vz - start->vz;
+    segment = response;
+    memset((unsigned char *)&normal, 0, sizeof(VECTOR));
+    side = -1;
+    sample = -1;
+    normal.vx = segment.vz;
+    normal.vy = 0;
+    normal.vz = -segment.vx;
+    squares = normal;
+    result = 0;
+    height = position->vy;
+    silent = (signed char)((HpRideResource *)player)->value_527e;
+    switch (surface) {
+    case 0x39:
+        radius = 0x300;
+        if (D_8009BABC[10] == 9) {
+            radius = 0x200;
+            inner_radius = 0x200;
+            surface = 1;
+        } else {
+            inner_radius = 0x100;
+        }
+        height -= 0xd00;
+        break;
+    case 0x3a:
+        radius = 0x100;
+        inner_radius = 0x100;
+        height -= 0xd00;
+        if (D_8009BABC[10] == 9) surface = 1;
+        break;
+    case 0x3b:
+        radius = 0x600;
+        inner_radius = 0x300;
+        height -= 0x2800;
+        if (D_8009BABC[10] == 9) surface = 1;
+        break;
+    case 0x3c:
+        radius = 0x80;
+        inner_radius = 0x80;
+        height -= 0xd00;
+        break;
+    default:
+        return result;
+    }
+    max_height = start->vy;
+    if (start->vy < end->vy) max_height = end->vy;
+    length = 0;
+    if (max_height < height) {
+        distance = radius + 1;
+    } else {
+        distance = squares.vx * (position->vx - start->vx) + squares.vz * (position->vz - start->vz);
+        if (distance < 0) {
+            side = 1;
+            distance = -distance;
+        }
+        __asm__ volatile (
+            "lwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)\n\tlwc2 $11, 8(%0)\n\t"
+            "nop\n\tnop\n\tcop2 0xA00428\n\t"
+            "swc2 $25, 0(%0)\n\tswc2 $26, 4(%0)\n\tswc2 $27, 8(%0)"
+            : : "r" (&squares) : "memory");
+        length = SquareRoot0(squares.vx + squares.vz);
+        if (length != 0) distance /= length;
+    }
+    if (distance <= radius && length != 0) {
+        from_start.vx = position->vx - start->vx;
+        from_start.vy = 0;
+        from_start.vz = position->vz - start->vz;
+        from_end.vx = position->vx - end->vx;
+        from_end.vy = 0;
+        from_end.vz = position->vz - end->vz;
+        length = segment.vx * from_start.vx + segment.vz * from_start.vz;
+        second_dot = segment.vx * from_end.vx + segment.vz * from_end.vz;
+        original_distance = distance;
+        if ((length > 0 && second_dot > 0) || (length < 0 && second_dot < 0)) {
+            squares.vx = position->vx - end->vx;
+            squares.vz = position->vz - end->vz;
+            distance = squares.vx * (position->vx - end->vx) + squares.vz * (position->vz - end->vz);
+            distance = distance < 0 ? -distance : distance;
+            __asm__ volatile (
+                "lwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)\n\tlwc2 $11, 8(%0)\n\t"
+                "nop\n\tnop\n\tcop2 0xA00428\n\t"
+                "swc2 $25, 0(%0)\n\tswc2 $26, 4(%0)\n\tswc2 $27, 8(%0)"
+                : : "r" (&squares) : "memory");
+            length = SquareRoot0(squares.vx + squares.vz);
+            if (length != 0) distance /= length;
+        }
+        if (distance <= radius) {
+            squares.vx = position->vx - start->vx;
+            squares.vz = position->vz - start->vz;
+            start_distance = squares.vx * (position->vx - start->vx) + squares.vz * (position->vz - start->vz);
+            start_distance = start_distance < 0 ? -start_distance : start_distance;
+            __asm__ volatile (
+                "lwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)\n\tlwc2 $11, 8(%0)\n\t"
+                "nop\n\tnop\n\tcop2 0xA00428\n\t"
+                "swc2 $25, 0(%0)\n\tswc2 $26, 4(%0)\n\tswc2 $27, 8(%0)"
+                : : "r" (&squares) : "memory");
+            length = SquareRoot0(squares.vx + squares.vz);
+            if (length != 0) start_distance /= length;
+            if (start_distance > inner_radius && distance <= inner_radius) {
+                if (original_distance < inner_radius / 4) {
+                    result = -2;
+                    response.vx = segment.vz;
+                    response.vy = 0;
+                    response.vz = -segment.vx;
+                    length = 0;
+                } else {
+                    result = -1;
+                    length = (short)(segment.vz / 3);
+                    second_dot = -segment.vx / 3;
+                    response.vx = segment.vx + length * side;
+                    response.vy = 0;
+                    response.vz = segment.vz + second_dot * side;
+                    if (side < 0) {
+                        response.vx = -response.vx;
+                        response.vz = -response.vz;
+                    }
+                    length = ratan2(inner_radius - original_distance, inner_radius);
+                    length = length < 0 ? -length : length;
+                    if (length <= 0x400) length = length * 90 / 1024 + 15;
+                    else length = (0x800 - length) * 90 / 1024 + 15;
+                }
+                if (surface != 0x3c) {
+                    D_8009BA70 = length;
+                    func_80072198(player, &segment, &response, surface);
+                    D_8009BA70 = 0;
+                }
+            } else if (start_distance > radius && D_8009BABC[10] != 8) {
+                sample = 31;
+            }
+            if (sample >= 0 && silent == 0) {
+                func_80016860(sample, ((HpRideResource *)player)->value_527f);
+            }
+        }
+    }
+    return result;
+}
