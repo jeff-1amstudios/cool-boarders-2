@@ -2028,3 +2028,10 @@ int func_80062EB0(void)
     D_8009BA78 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
     return -(D_8009BA78 != 0);
 }
+
+// FUNCTION: HP.BIN:0x80062F28
+void func_80062F28(void)
+{
+    func_8001F378(D_8009B874);
+    func_8001F378(D_8009BA78);
+}
