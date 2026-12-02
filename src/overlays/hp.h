@@ -225,4 +225,24 @@ typedef struct HpMotionCamera {
     int position[3];
 } HpMotionCamera;
 
+typedef struct HpRampState {
+    unsigned char unknown_000[0x24];
+    int value_24;
+    int unknown_028;
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short height;
+    unsigned char unknown_086[0x11e];
+    int saved_height;
+} HpRampState;
+
+typedef struct HpRampOwner {
+    unsigned char unknown_0000[0x3c];
+    short pose;
+    unsigned char unknown_003e[0x69a];
+    HpRampState *state;
+    unsigned char unknown_06dc[0x4ba4];
+    HpStartRecord *record;
+} HpRampOwner;
+
 #endif

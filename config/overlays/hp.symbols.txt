@@ -141,3 +141,6 @@ RotMatrixY = 0x80020ADC; // type:func
 func_80060C9C = 0x80060C9C; // type:func
 
 func_80060CE8 = 0x80060CE8; // type:func
+
+func_80060E58 = 0x80060E58; // type:func
+D_8009195C = 0x8009195C; // size:0x10

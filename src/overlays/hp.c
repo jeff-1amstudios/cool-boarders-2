@@ -131,6 +131,9 @@ extern int func_8001F748(int value);
 extern MATRIX *RotMatrixX(long angle, MATRIX *matrix);
 extern MATRIX *RotMatrixY(long angle, MATRIX *matrix);
 
+extern MATRIX *RotMatrixZ(long angle, MATRIX *matrix);
+extern VECTOR D_8009195C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1531,4 +1534,61 @@ void func_80060D34(HpMotionPlayer *player, int *position)
     camera->view.vrx = position[0] - player->position[0];
     camera->view.vry = position[1] - player->position[1] - 150;
     camera->view.vrz = position[2] - player->position[2];
+}
+
+// FUNCTION: HP.BIN:0x80060E58
+void func_80060E58(HpRampOwner *player)
+{
+    VECTOR translation;
+    VECTOR rotation;
+    int pitch = player->record->pose;
+    HpRampState *state = player->state;
+    short *pose = &player->pose;
+    HpPitchWork limit;
+    HpPitchWork factor;
+    HpPitchWork amount;
+    int capped;
+    long z;
+    GsCOORDINATE2 *coordinate;
+
+    limit.value = 70;
+    memset((unsigned char *)&rotation, 0, sizeof(rotation));
+    rotation.vx = 0;
+    rotation.vy = -state->height;
+    rotation.vz = 0;
+    translation = rotation;
+    rotation = D_8009195C;
+    state->coordinate.coord = D_80058E20;
+    coordinate = &state->coordinate;
+    if (pitch > limit.value) {
+        factor.value = 100;
+        amount.value = pitch - 70;
+        factor.value = amount.value * factor.value;
+        translation.vy -= factor.value;
+        factor.value = 17;
+        rotation.vz = amount.value * factor.value;
+    } else {
+        factor.value = 3072;
+        factor.value = ((limit.value - pitch) * factor.value) / limit.value;
+        capped = 1024;
+        if (factor.value < 1025)
+            capped = factor.value;
+        rotation.vx -= capped;
+    }
+    factor.value = rotation.vz;
+    RotMatrixZ(factor.value, &coordinate->coord);
+    factor.value = rotation.vx;
+    RotMatrixX(factor.value, &coordinate->coord);
+    coordinate->coord.t[0] = translation.vx;
+    coordinate->coord.t[1] = translation.vy;
+    z = translation.vz;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    coordinate->coord.t[2] = z;
+    state->rotation.vx = rotation.vx;
+    state->rotation.vy = rotation.vy;
+    z = rotation.vz;
+    state->value_24 = 0;
+    state->rotation.vz = z;
+    state->saved_height = *pose;
 }
