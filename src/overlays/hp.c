@@ -421,6 +421,7 @@ extern int D_8009B894;
 extern HpHudFont D_8009B898[8];
 
 #include "hp_digits.h"
+#include "hp_variable_digits.h"
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -5748,4 +5749,24 @@ void func_80077820(GsOT *ot, int x, int y, int value, int draw_mode)
     if (draw_mode) {
         func_800904FC(tag, D_8009AA7C + 5);
     }
+}
+
+// FUNCTION: HP.BIN:0x80077D2C
+void func_80077D2C(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_8009AA80[7].vx;
+    int first_height = D_8009AA80[7].vy;
+    SPRT *first = D_8009AA78 + 7;
+    int second_width = D_8009AA80[8].vx;
+    SPRT *second = D_8009AA78 + 8;
+    int second_height = D_8009AA80[8].vy;
+
+    HpDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    HpDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_800904FC(tag, D_8009AA7C + 8);
 }
