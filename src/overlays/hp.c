@@ -1869,3 +1869,39 @@ void func_80061EB0(HpDirectionalForceOwner *owner, int direction)
     owner->force.vy += force.vy * 0x3840;
     owner->force.vz += force.vz * 0x3840;
 }
+
+// FUNCTION: HP.BIN:0x80062044
+void func_80062044(HpDirectionalForceOwner *owner, int direction)
+{
+    int magnitude = 0x64000;
+    int x;
+    int z;
+    SVECTOR force;
+
+    if (owner->reverse == 0) {
+        magnitude = -0x64000;
+    }
+    x = 0;
+    z = 0;
+    switch (direction) {
+    case 0:
+        z = (magnitude >> 4) / 900;
+        break;
+    case 1:
+        z = (-magnitude >> 4) / 900;
+        break;
+    case 2:
+        x = (-magnitude >> 4) / 900;
+        break;
+    case 3:
+        x = (magnitude >> 4) / 900;
+        break;
+    }
+    force.vx = x;
+    force.vy = 0;
+    force.vz = z;
+    func_8008FD04(&force, &force);
+    owner->force.vx += force.vx * 0x3840;
+    owner->force.vy += force.vy * 0x3840;
+    owner->force.vz += force.vz * 0x3840;
+}
