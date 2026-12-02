@@ -423,6 +423,8 @@ extern HpHudFont D_8009B898[8];
 #include "hp_digits.h"
 #include "hp_variable_digits.h"
 
+extern void *D_8009AAB8;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5769,4 +5771,10 @@ void func_80077D2C(GsOT *ot, int x, int y, int value, int frame)
     first_length = value % 10;
     HpDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
     func_800904FC(tag, D_8009AA7C + 8);
+}
+
+// FUNCTION: HP.BIN:0x8007935C
+void func_8007935C(void)
+{
+    func_8001F378(D_8009AAB8);
 }
