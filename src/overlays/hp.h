@@ -412,4 +412,39 @@ typedef struct HpSelectionView {
     int mode;
 } HpSelectionView;
 
+typedef struct HpResetRecord {
+    int value_00, value_04;
+    short value_08, value_0a;
+} HpResetRecord;
+
+typedef struct HpResetState {
+    unsigned char unknown_0000[0x1a];
+    short value_001a, value_001c;
+    unsigned char unknown_001e[2];
+    int value_0020, value_0024;
+    unsigned char unknown_0028[0x1b0];
+    SVECTOR rotation;
+    int value_01e0;
+    unsigned char unknown_01e4[0x550];
+    int braking_mode, braking, value_073c;
+    short value_0740, value_0742;
+    int value_0744, airborne, value_074c;
+    int value_0750, value_0754, value_0758;
+    short value_075c, value_075e, value_0760, value_0762;
+    unsigned char unknown_0764[4];
+    short value_0768, value_076a, value_076c, value_076e;
+    short value_0770, value_0772;
+    HpResetRecord records[2][2];
+    int value_07a4, value_07a8;
+    unsigned char unknown_07ac[0x5a8];
+    SVECTOR slope_rotation;
+    unsigned char unknown_0d5c[0x44dc];
+    VECTOR force;
+    VECTOR velocity;
+    int speed, deceleration, value_5260;
+    short value_5264, value_5266, value_5268, value_526a;
+    short value_526c, value_526e, value_5270;
+    unsigned char value_5272, value_5273;
+} HpResetState;
+
 #endif

@@ -2229,3 +2229,91 @@ void func_80063700(HpRider *rider, int player, int character, int tuning, int op
     rider->link = setup->link;
     func_8001F378(setup);
 }
+
+// FUNCTION: HP.BIN:0x80063B0C
+void func_80063B0C(void *resource, int reverse)
+{
+    HpResetState *state = resource;
+    int row, offset, column, record_offset;
+    HpResetRecord *record;
+    int unset, initial;
+
+    state->rotation.vx = 0;
+    if (reverse != 0) {
+        state->rotation.vy = 0x800;
+        row = 0;
+        offset = 0;
+        initial = 0x1cc;
+        unset = -1;
+    } else {
+        state->rotation.vy = 0;
+        row = 0;
+        offset = 0;
+        initial = 0x1cc;
+        unset = -1;
+    }
+    state->value_5260 = initial;
+    state->value_0760 = 15;
+    state->rotation.vz = 0;
+    state->slope_rotation.vx = 0;
+    state->slope_rotation.vy = 0;
+    state->slope_rotation.vz = 0;
+    state->force.vx = 0;
+    state->force.vy = 0;
+    state->force.vz = 0;
+    state->velocity.vx = 0;
+    state->velocity.vy = 0;
+    state->velocity.vz = 0;
+    state->speed = 0;
+    state->deceleration = 0;
+    state->value_01e0 = 0;
+    state->value_07a4 = 0;
+    state->value_07a8 = 0;
+    state->braking_mode = 0;
+    state->braking = 0;
+    state->value_073c = 0;
+    state->value_0744 = 0;
+    state->airborne = 0;
+    state->value_074c = 0;
+    state->value_0750 = 0;
+    state->value_0754 = 0;
+    state->value_0758 = 0;
+    state->value_0740 = 0;
+    state->value_0742 = 0;
+    state->value_075e = unset;
+    state->value_075c = unset;
+    state->value_0762 = 0;
+    state->value_0768 = 1;
+    state->value_076a = unset;
+    state->value_076c = 0;
+    state->value_076e = 0;
+    state->value_0770 = 0;
+    state->value_0772 = 0;
+    do {
+        column = 0;
+        record_offset = offset;
+        do {
+            record = (HpResetRecord *)((unsigned char *)state + record_offset + 0x774);
+            record->value_00 = 0;
+            record->value_04 = 0;
+            record->value_08 = 0;
+            record->value_0a = 0;
+            record_offset += 12;
+        } while (++column < 2);
+        row++;
+        offset += 24;
+    } while (row < 2);
+    state->value_001a = 0;
+    state->value_001c = -1;
+    state->value_0020 = 0;
+    state->value_0024 = 0;
+    state->value_5266 = 0;
+    state->value_5268 = 0;
+    state->value_526a = 0;
+    state->value_526c = 0;
+    state->value_526e = 0;
+    state->value_5270 = 0;
+    state->value_5272 = 0;
+    state->value_5273 = 0;
+    state->value_5264 = 0;
+}
