@@ -5384,3 +5384,15 @@ void func_80075B48(GsOT *ot, int x, int y, int mode)
         break;
     }
 }
+
+// FUNCTION: HP.BIN:0x80075F38
+void func_80075F38(GsOT *ot, int x, int y)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprites = D_8009AA70;
+
+    sprites[13].x0 = x;
+    sprites[13].y0 = y;
+    func_80090478(tag, sprites + 13);
+    func_800904FC(tag, D_8009AA74 + 13);
+}
