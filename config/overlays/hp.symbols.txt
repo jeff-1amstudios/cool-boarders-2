@@ -139,3 +139,5 @@ func_8001F748 = 0x8001F748; // type:func
 RotMatrixX = 0x8002093C; // type:func
 RotMatrixY = 0x80020ADC; // type:func
 func_80060C9C = 0x80060C9C; // type:func
+
+func_80060CE8 = 0x80060CE8; // type:func
