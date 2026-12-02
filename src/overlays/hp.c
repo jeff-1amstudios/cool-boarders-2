@@ -425,6 +425,9 @@ extern HpHudFont D_8009B898[8];
 
 extern void *D_8009AAB8;
 
+extern int D_8009B860;
+extern BpRandomPoint *D_8009BA68;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5777,4 +5780,19 @@ void func_80077D2C(GsOT *ot, int x, int y, int value, int frame)
 void func_8007935C(void)
 {
     func_8001F378(D_8009AAB8);
+}
+
+// FUNCTION: HP.BIN:0x80079384
+void func_80079384(int count)
+{
+    int i;
+
+    D_8009B860 = count;
+    D_8009BA68 = func_8001F1A0(count * sizeof(BpRandomPoint));
+    for (i = 0; i < count; i++) {
+        D_8009BA68[i].position.vx = rand() << 1;
+        D_8009BA68[i].position.vy = rand() << 1;
+        D_8009BA68[i].position.vz = rand() << 1;
+        D_8009BA68[i].previous_screen.packed = 0x7FFF7FFF;
+    }
 }
