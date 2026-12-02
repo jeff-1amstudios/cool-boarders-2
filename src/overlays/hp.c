@@ -1487,3 +1487,19 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
     ((HpSlopeExtended *)state)->saved_height = player->pose;
     return active;
 }
+
+// FUNCTION: HP.BIN:0x80060C9C
+void func_80060C9C(HpMotionPlayer *player, int *position)
+{
+    HpMotionTransform *transform = (HpMotionTransform *)player->motion;
+    int z;
+    int player_z;
+
+    transform->coordinate.coord.t[0] = position[0] - player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->height;
+    z = position[2];
+    player_z = player->position[2];
+    transform->coordinate.super = 0;
+    transform->coordinate.flg = 0;
+    transform->coordinate.coord.t[2] = z - player_z;
+}

@@ -203,4 +203,18 @@ typedef struct HpSlopeOwner {
 } HpSlopeOwner;
 
 
+/* Transform view of the prefix of HpMotionState. */
+typedef struct HpMotionTransform {
+    unsigned char unknown_000[0x2c];
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+} HpMotionTransform;
+
+typedef struct HpMotionPlayer {
+    unsigned char unknown_000[0x2c];
+    int position[3];
+    unsigned char unknown_038[0x6a0];
+    HpMotionState *motion;
+} HpMotionPlayer;
+
 #endif
