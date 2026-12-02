@@ -363,6 +363,8 @@ extern void func_80071A10(void);
 extern int D_8009A90C;
 extern int D_8009A910[64];
 
+extern HpCollisionSounds D_80092A3C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4683,4 +4685,62 @@ int func_80071E98(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
         }
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x80072B00
+void func_80072B00(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    short alternate = (signed char)((HpEdgeCollisionPlayer *)player)->alternate;
+    HpCollisionSounds sounds = D_80092A3C;
+    int edge_angle;
+    int movement_angle;
+    int difference;
+    int speed;
+    int scale;
+    int x;
+    int command;
+
+    edge_angle = ratan2(edge->vx, edge->vz);
+    movement_angle = ratan2(movement->vx, movement->vz);
+    difference = (movement_angle - edge_angle) << 20 >> 20;
+    if ((unsigned int)(difference + 0x400) > 0x800) {
+        edge_angle = edge_angle > 0 ? edge_angle - 0x800 : edge_angle + 0x800;
+        difference = (movement_angle - edge_angle) << 20 >> 20;
+    }
+    speed = ((HpEdgeCollisionPlayer *)player)->speed;
+    x = rcos(difference);
+    speed = (speed >> 6) * (x >> 6);
+    x = rsin(edge_angle);
+    scale = speed >> 6;
+    ((HpEdgeCollisionPlayer *)player)->velocity.vx = scale * (x >> 6);
+    x = rcos(edge_angle);
+    scale = scale * (x >> 6);
+    difference = ((HpEdgeCollisionPlayer *)player)->velocity.vx >> 6;
+    speed = difference * difference;
+    difference = scale >> 6;
+    ((HpEdgeCollisionPlayer *)player)->velocity.vz = scale;
+    difference = speed + difference * difference;
+    ((HpEdgeCollisionPlayer *)player)->speed = SquareRoot12(difference);
+    if (((HpEdgeCollisionPlayer *)player)->collision == 0) {
+        ((HpEdgeCollisionPlayer *)player)->collision_state = -1;
+        ((HpEdgeCollisionPlayer *)player)->collision_timer = 15;
+        if (((HpEdgeCollisionPlayer *)player)->collision == 0) {
+            func_800166A4();
+            SpuSetKey(0, 0x20000);
+            command = sounds.commands[rand() % 3];
+            if (alternate == 0) {
+                func_800166DC(command);
+            }
+        }
+    }
+    if (((HpEdgeCollisionPlayer *)player)->collision == -1) {
+        ((HpEdgeCollisionPlayer *)player)->speed = 0;
+        ((HpEdgeCollisionPlayer *)player)->velocity.vx = 0;
+        ((HpEdgeCollisionPlayer *)player)->velocity.vz = 0;
+    }
+    ((HpEdgeCollisionPlayer *)player)->collision = -1;
+    D_8009BC0C = surface != 76;
+    if (alternate <= 0) {
+        D_8009A900 = 0;
+    }
 }

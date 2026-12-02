@@ -622,4 +622,22 @@ typedef struct HpCourseRecord {
     short active;
 } HpCourseRecord;
 
+typedef struct HpEdgeCollisionPlayer {
+    unsigned char unknown_0000[0x772];
+    short collision_timer;
+    unsigned char unknown_0774[0x1bc];
+    int collision_state;
+    unsigned char unknown_0934[0x4914];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_525c[8];
+    short collision;
+    unsigned char unknown_5266[0x18];
+    unsigned char alternate;
+} HpEdgeCollisionPlayer;
+
+typedef struct HpCollisionSounds {
+    short commands[3];
+} HpCollisionSounds;
+
 #endif
