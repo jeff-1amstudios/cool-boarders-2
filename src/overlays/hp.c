@@ -5321,3 +5321,66 @@ void func_80075A8C(GsOT_TAG *tag, int x, int y)
     func_80090478(tag, sprite);
     func_800904FC(tag, D_8009AA74);
 }
+
+// FUNCTION: HP.BIN:0x80075B48
+void func_80075B48(GsOT *ot, int x, int y, int mode)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    if (mode == 0) {
+        func_80090478(tag, D_8009AA70 + 9);
+        func_800904FC(tag, D_8009AA74 + 9);
+        func_80090478(tag, D_8009AA70 + 5);
+        func_800904FC(tag, D_8009AA74 + 5);
+        func_80090478(tag, D_8009AA70 + 6);
+        func_800904FC(tag, D_8009AA74 + 6);
+        func_80090478(tag, D_8009AA70 + 7);
+        func_800904FC(tag, D_8009AA74 + 7);
+    }
+    switch (mode) {
+    case 0:
+        func_80090478(tag, D_8009AA70 + 10);
+        func_800904FC(tag, D_8009AA74 + 10);
+        break;
+    case 5:
+        D_8009AA70[9].x0 = x;
+        D_8009AA70[9].y0 = y;
+        func_80090478(tag, D_8009AA70 + 9);
+        func_800904FC(tag, D_8009AA74 + 9);
+        y += 16;
+        D_8009AA70[14].x0 = x;
+        D_8009AA70[14].y0 = y;
+        func_80090478(tag, D_8009AA70 + 14);
+        func_800904FC(tag, D_8009AA74 + 14);
+        y += 16;
+        D_8009AA70[15].x0 = x;
+        D_8009AA70[15].y0 = y;
+        func_80090478(tag, D_8009AA70 + 15);
+        func_800904FC(tag, D_8009AA74 + 15);
+        break;
+    case 3:
+        D_8009AA70[10].x0 = x;
+        D_8009AA70[10].y0 = y;
+        func_80090478(tag, D_8009AA70 + 10);
+        func_800904FC(tag, D_8009AA74 + 10);
+        break;
+    case 4:
+        D_8009AA70[12].x0 = x;
+        D_8009AA70[12].y0 = y;
+        func_80090478(tag, D_8009AA70 + 12);
+        func_800904FC(tag, D_8009AA74 + 12);
+        break;
+    case 2:
+        D_8009AA70[11].x0 = x;
+        D_8009AA70[11].y0 = y;
+        func_80090478(tag, D_8009AA70 + 11);
+        func_800904FC(tag, D_8009AA74 + 11);
+        break;
+    default:
+        D_8009AA70[9].x0 = x;
+        D_8009AA70[9].y0 = y;
+        func_80090478(tag, D_8009AA70 + 9);
+        func_800904FC(tag, D_8009AA74 + 9);
+        break;
+    }
+}
