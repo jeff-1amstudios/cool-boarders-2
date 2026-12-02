@@ -327,4 +327,89 @@ typedef struct HpLightingTable {
     HpLightColor colors[16][3];
 } HpLightingTable;
 
+typedef struct HpSetupValues {
+    unsigned int word_00, word_04, word_08;
+} HpSetupValues;
+
+typedef struct HpSetupLink {
+    unsigned char unknown_00[0x1C];
+    int value;
+    unsigned char unknown_20[0x28];
+    int *progress;
+} HpSetupLink;
+
+typedef struct HpRiderProfile {
+    unsigned char bytes[16];
+} HpRiderProfile;
+
+typedef struct HpRiderTuning {
+    int index;
+    unsigned char unknown_04[0x40];
+    int word_44;
+    int word_48;
+    unsigned char unknown_4c[4];
+} HpRiderTuning;
+
+typedef struct HpRider {
+    short active;
+    unsigned char flags;
+    unsigned char character;
+    HpRiderTuning tuning;
+    HpRiderProfile *profile;
+    short variant;
+    unsigned char alternate;
+    unsigned char unknown_5b;
+    short course_value;
+    short course_flag;
+    short interval;
+    short unknown_62;
+    short option;
+    short unknown_66;
+    int scaled_value;
+    int unknown_6c;
+    HpSetupValues values;
+    unsigned int word_7c;
+    unsigned char unknown_0080[0x1200];
+    HpSetupLink *link;
+    short value;
+} HpRider;
+
+typedef struct HpRiderCourseValues {
+    short values[16];
+} HpRiderCourseValues;
+
+typedef struct HpRiderBaseValues {
+    int values[2][10][8];
+} HpRiderBaseValues;
+
+typedef struct HpRiderCourseFlags {
+    short values[2][10][8];
+} HpRiderCourseFlags;
+
+typedef struct HpRiderCourseScales {
+    short values[10];
+} HpRiderCourseScales;
+
+typedef struct HpSetupState {
+    HpSetupValues values;
+    unsigned int word_0c;
+    unsigned char unknown_0010[0x4DC];
+    short value;
+    unsigned char unknown_04ee[2];
+    HpSetupLink *link;
+} HpSetupState;
+
+typedef struct HpSetupInputs {
+    void *first;
+    void *second;
+    void *third;
+} HpSetupInputs;
+
+typedef struct HpSelectionView {
+    unsigned char unknown_00[20];
+    short course;
+    short record;
+    int mode;
+} HpSelectionView;
+
 #endif

@@ -201,3 +201,12 @@ D_8009BC68 = 0x8009BC68; // type:s32 size:0x4
 func_800631F0 = 0x800631F0; // type:func
 
 D_8009BC60 = 0x8009BC60; // size:0x4
+
+func_80063700 = 0x80063700; // type:func
+func_800643D8 = 0x800643D8; // type:func
+D_80091C88 = 0x80091C88; // size:0x20
+D_80091CA8 = 0x80091CA8; // size:0x280
+D_80091F28 = 0x80091F28; // size:0x140
+D_80092068 = 0x80092068; // size:0x14
+D_800938A8 = 0x800938A8; // size:0x80
+D_80093998 = 0x80093998; // size:0x4

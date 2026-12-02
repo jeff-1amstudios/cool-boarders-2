@@ -190,6 +190,14 @@ extern int D_8009BC68;
 
 extern int D_8009BC60;
 
+extern void func_800643D8(void *first, void *second, int player, int special);
+extern HpRiderCourseValues D_80091C88;
+extern HpRiderBaseValues D_80091CA8;
+extern HpRiderCourseFlags D_80091F28;
+extern HpRiderCourseScales D_80092068;
+extern HpRiderProfile D_800938A8[8];
+extern int D_80093998;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2137,4 +2145,87 @@ void func_80063218(void *player)
     GsInitCoordinate2(0, &((HpMotionTransform *)camera)->coordinate);
     func_8005FC04(player, 0);
     GsSetRefView2(&camera->view);
+}
+
+// FUNCTION: HP.BIN:0x80063700
+void func_80063700(HpRider *rider, int player, int character, int tuning, int option,
+                   void *first, void *second, void *third)
+{
+    HpRiderCourseValues course_values;
+    HpRiderBaseValues base_values;
+    HpRiderCourseFlags course_flags;
+    HpRiderCourseScales course_scales;
+    HpRiderTuning *rider_tuning;
+    HpSetupState *setup;
+    HpSetupInputs *inputs;
+    int course;
+    int alternate;
+    int course_flag;
+    short course_value;
+    int scaled_value;
+    int base_value;
+
+    course_values = D_80091C88;
+    base_values = D_80091CA8;
+    course_flags = D_80091F28;
+    course_scales = D_80092068;
+
+    course = ((HpSelectionView *)D_8009BABC)->course;
+    rider_tuning = &rider->tuning;
+    setup = func_8001F1A0(sizeof(*setup));
+
+    if (character >= 0) {
+        alternate = 0;
+    } else {
+        alternate = -character;
+        character = ~character;
+    }
+
+    course_flag = course_flags.values[D_80093998][course][character];
+    base_value = base_values.values[D_80093998][course][character];
+
+    rider->unknown_66 = -1;
+    rider->active = 1;
+    rider->flags = 0xFF;
+    rider->profile = &D_800938A8[character];
+    rider->variant = alternate + 1;
+    rider->character = character;
+    rider->alternate = alternate;
+    rider->unknown_5b = 0;
+
+    if (character == 5)
+        tuning = 12;
+    if (character == 6)
+        tuning = 13;
+
+    rider_tuning->index = tuning;
+    rider_tuning->word_44 = 0;
+    rider_tuning->word_48 = 0;
+    func_80064D50(rider_tuning, 0);
+
+    course_value = course_values.values[course];
+    rider->course_flag = course_flag;
+    rider->course_value = course_value;
+    scaled_value = base_value * course_scales.values[course] / 100;
+    rider->unknown_6c = 0;
+    rider->unknown_62 = 0;
+    rider->interval = 30;
+    rider->scaled_value = scaled_value;
+
+    if (option != 0)
+        rider->option = option;
+    else
+        rider->option = -1;
+
+    inputs = (HpSetupInputs *)setup->unknown_0010;
+    inputs->first = first;
+    inputs->second = second;
+    inputs->third = third;
+    func_800643D8(setup, 0, alternate != 0, -(character == 6));
+
+    rider->values = setup->values;
+    rider->word_7c = setup->word_0c;
+    rider->value = setup->value;
+    rider->link = setup->link;
+    func_8001F378(setup);
 }
