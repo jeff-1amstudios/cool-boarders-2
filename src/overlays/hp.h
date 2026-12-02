@@ -717,4 +717,21 @@ typedef struct HpImpactPlayer {
     HpStartRecord *record;
 } HpImpactPlayer;
 
+typedef struct HpFramePlayer {
+    unsigned char unknown_0000[0x28];
+    HpPoseState poses[3];
+    unsigned char unknown_0130[0xa8];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x5cc];
+    unsigned char active;
+    unsigned char unknown_07ad[0x5b3];
+    int history_count;
+    unsigned char unknown_0d64[0xa1c];
+    short input_history[7500];
+    int impact;
+    unsigned char unknown_521c[0x62];
+    unsigned char view;
+    unsigned char sound;
+} HpFramePlayer;
+
 #endif

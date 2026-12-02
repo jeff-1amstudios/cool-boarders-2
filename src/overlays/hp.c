@@ -382,6 +382,8 @@ extern int D_80095950[][3];
 extern HpCourseStartSelection D_8009AA18;
 extern int *D_8009B850;
 
+extern void func_8007518C(HpFramePlayer *player, int mode, int index);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5098,4 +5100,50 @@ void func_800749E0(HpImpactPlayer *player, int impact, VECTOR *position)
             func_80068EA4(-9, kind);
         }
     }
+}
+
+// FUNCTION: HP.BIN:0x80074FF0
+void func_80074FF0(HpFramePlayer *player, int mode, int index)
+{
+    short view = (signed char)player->view;
+    unsigned char sound = player->sound;
+    int count;
+    int i;
+    unsigned char *pose_cursor;
+
+    if (index >= 0 && D_8009AA18.entries[index * 6] >= 0) {
+        func_8005FC04((HpCleanupResource *)player, 0);
+        player->rotation.vx = 0;
+        player->rotation.vz = 0;
+        func_8008FE2C(&player->rotation);
+        if (*((signed char *)D_8009AA18.entries + index * 12 + 5) != 0) {
+            func_80062044((HpDirectionalForceOwner *)player, 0);
+            func_80062044((HpDirectionalForceOwner *)player, 0);
+            func_80062044((HpDirectionalForceOwner *)player, 0);
+            func_80062044((HpDirectionalForceOwner *)player, 0);
+        }
+        if (view == 0 && sound != 0) {
+            func_80068E60(-1);
+        }
+    } else {
+        func_8007518C(player, mode, index);
+    }
+    player->impact = 0;
+    if (view <= 0) {
+        player->active = 0;
+    }
+    count = player->history_count;
+    if (count < 7500) {
+        player->history_count = count + 1;
+        player->input_history[count] = player->poses[0].position.vx;
+    }
+    i = 2;
+    /* Keep the cursor inside the source pose while shifting the history. */
+    pose_cursor = (unsigned char *)&player->poses[1] + 0x30;
+    do {
+        *(HpPoseState *)(pose_cursor + 0x28) =
+            *(HpPoseState *)(pose_cursor - 0x30);
+        i--;
+        pose_cursor -= sizeof(HpPoseState);
+    } while (i != 0);
 }
