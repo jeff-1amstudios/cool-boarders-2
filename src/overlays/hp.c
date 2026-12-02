@@ -3197,3 +3197,61 @@ void func_80069A4C(HpSoundState *state)
         }
     }
 }
+
+// FUNCTION: HP.BIN:0x80069C30
+void func_80069C30(HpScoreInput *input, HpClearRecord *result, HpScoreInput *previous)
+{
+    HpScoreInput *score;
+    int total;
+
+    score = input;
+    func_8006A194(result);
+    if (input->first == 0 && input->second == 0) {
+        total = input->bytes[4];
+        total += input->bytes[5];
+        total += input->bytes[3];
+        total += input->bytes[1];
+        total += input->bytes[8];
+        result->bytes[0] = 1;
+        result->values[0] = total;
+        if (previous->first == 0 && previous->second == 0) {
+            result->bytes[2] = 1;
+        }
+    } else {
+        total = score->first;
+        total += score->bytes[7];
+        total += score->bytes[1];
+        total += score->bytes[2];
+        total += score->bytes[4];
+        total += score->bytes[5];
+        total += score->bytes[3];
+        result->bytes[1] = 1;
+        result->values[1] = total;
+        total = score->second;
+        total += score->third;
+        result->bytes[1] = 1;
+        result->values[2] = total;
+        if (input->first != 0) {
+            if (input->second == 0) {
+                if (previous->first != 0 && previous->second == 0) {
+                    result->bytes[3] = 1;
+                }
+                goto scale;
+            }
+        } else if (input->second != 0) {
+            if (previous->first == 0 && previous->second != 0) {
+                result->bytes[4] = 1;
+            }
+            goto scale;
+        }
+        if (previous->first != 0 && previous->second != 0) {
+            result->bytes[5] = 1;
+        }
+    }
+scale:
+    if (*(short *)&input->identity >= 0 && input->identity == previous->identity) {
+        result->values[0] = result->values[0] * 80 / 100;
+        result->values[1] = result->values[1] * 80 / 100;
+        result->values[2] = result->values[2] * 80 / 100;
+    }
+}

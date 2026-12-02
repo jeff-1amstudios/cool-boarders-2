@@ -529,4 +529,13 @@ typedef struct HpSoundState {
     short direction;
 } HpSoundState;
 
+typedef struct HpScoreInput {
+    unsigned char bytes[10];
+    short first;
+    short second;
+    short third;
+    unsigned char unknown_10[12];
+    int identity;
+} HpScoreInput;
+
 #endif
