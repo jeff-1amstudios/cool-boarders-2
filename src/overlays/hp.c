@@ -5396,3 +5396,12 @@ void func_80075F38(GsOT *ot, int x, int y)
     func_80090478(tag, sprites + 13);
     func_800904FC(tag, D_8009AA74 + 13);
 }
+
+// FUNCTION: HP.BIN:0x80075F90
+void func_80075F90(GsOT *ot)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    func_80090478(tag, D_8009AA70 + 16);
+    func_800904FC(tag, D_8009AA74 + 16);
+}
