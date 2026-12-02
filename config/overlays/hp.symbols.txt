@@ -306,3 +306,13 @@ func_80075F38 = 0x80075F38; // type:func
 
 D_800921AC = 0x800921AC; // size:0x8
 D_80058EE0 = 0x80058EE0; // size:0x20
+
+func_8006B6B4 = 0x8006B6B4; // type:func
+D_800923A4 = 0x800923A4; // size:0xa
+D_800923B0 = 0x800923B0; // size:0xb
+D_800923BC = 0x800923BC; // size:0x4
+D_800923C0 = 0x800923C0; // size:0x5
+D_800923C8 = 0x800923C8; // size:0xa
+D_80093B5C = 0x80093B5C; // size:0x8
+D_80093B64 = 0x80093B64; // size:0x68
+D_80093BCC = 0x80093BCC; // size:0x18

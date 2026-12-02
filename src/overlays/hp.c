@@ -295,6 +295,15 @@ extern void func_80075F38(GsOT *ot, int x, int y);
 extern SVECTOR D_800921AC;
 extern MATRIX D_80058EE0;
 
+extern char D_800923A4[10];
+extern char D_800923B0[11];
+extern char D_800923BC[4];
+extern char D_800923C0[5];
+extern char D_800923C8[10];
+extern char *D_80093B5C[2];
+extern char *D_80093B64[2][13];
+extern char *D_80093BCC[6];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3525,4 +3534,68 @@ void func_8006A9B4(GsOT *ot, HpCleanupResource *player, unsigned int shift)
     }
     D_80058ACC = (PACKET *)quad;
     PopMatrix();
+}
+
+// FUNCTION: HP.BIN:0x8006B6B4
+int func_8006B6B4(HpTrickNameState *state, char *name, int mode)
+{
+    int index;
+    int alternate;
+    int magnitude;
+    char number[16];
+
+    name[0] = 0;
+    if (mode == 0) {
+        if (state->active != 0) {
+            if (state->fakie_start != 0) {
+                __builtin_memcpy(name, D_800923A4, 10);
+            }
+            if (state->value_0e == 0) {
+                index = state->alternate != 0;
+                strcat(name, D_80093B5C[index]);
+            }
+        }
+        if (state->alley_oop != 0) {
+            strcat(name, D_800923B0);
+        }
+        if (state->direction != 0) {
+            index = state->direction < 0;
+            if (state->rotation != 0) {
+                index += 2;
+                if (state->rotation < 0) index += 2;
+            }
+            strcat(name, D_80093BCC[index]);
+        }
+        index = state->rotation;
+        if (index != 0) {
+            magnitude = index;
+            if (index < 0) magnitude = -index;
+            index = magnitude;
+            if (index >= 2) {
+                sprintf(number, D_800923BC, index * 180);
+                strcat(name, number);
+            }
+        }
+    } else {
+        alternate = state->alternate != 0;
+        index = state->first;
+        if (index >= 0) {
+            strcpy(name, D_80093B64[alternate][index]);
+        }
+        index = state->second;
+        if (index >= 0) {
+            strcat(name, D_800923C0);
+            strcat(name, D_80093B64[alternate][index]);
+        }
+        if (state->active != 0 && state->fakie_end != 0) {
+            strcat(name, D_800923C8);
+        }
+    }
+    index = strlen(name);
+    while (index != 0) {
+        if (name[index - 1] != ' ') break;
+        name[index - 1] = 0;
+        index--;
+    }
+    return index;
 }

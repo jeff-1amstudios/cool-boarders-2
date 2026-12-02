@@ -569,4 +569,22 @@ typedef struct HpSurfaceMotionPlayer {
     HpSurfaceState alternate_surface;
 } HpSurfaceMotionPlayer;
 
+typedef struct HpTrickNameState {
+    unsigned char unknown_00;
+    unsigned char fakie_start;
+    unsigned char alternate;
+    unsigned char unknown_03[4];
+    unsigned char alley_oop;
+    unsigned char fakie_end;
+    unsigned char unknown_09[5];
+    short value_0e;
+    unsigned char unknown_10[12];
+    short first;
+    short second;
+    short rotation;
+    short direction;
+    short unknown_24;
+    short active;
+} HpTrickNameState;
+
 #endif
