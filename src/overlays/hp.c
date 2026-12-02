@@ -111,7 +111,7 @@ extern void func_80063218(void *resource);
 extern void func_8005FA78(void *state, int a, int b, int c, int d, int e);
 extern void func_8005F618(void *destination, void *record, void *extra);
 extern int func_8007E900(int kind, int index, int related, VECTOR *position, int mode);
-extern void func_8007A394(void *allocation);
+extern void func_8007A394(HpEffects *effects);
 extern int func_80068BEC(void *resource, int index, short x, short y, short z);
 extern void func_8006359C(void *resource, int mode, int direction);
 extern void func_80063B0C(void *resource, int reverse);
@@ -5832,4 +5832,22 @@ HpEffects *func_800798D0(int count, CVECTOR *color)
         effects->entries[i].value_10 = 0;
     }
     return effects;
+}
+
+// FUNCTION: HP.BIN:0x8007A394
+void func_8007A394(HpEffects *effects)
+{
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
 }
