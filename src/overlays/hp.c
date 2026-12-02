@@ -272,6 +272,9 @@ extern short D_80093B24[];
 extern short D_80093B34[];
 extern short D_80093B50[];
 
+extern HpAngleRatingTable D_80092130;
+extern HpBonusRatingTable D_80092180;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3253,5 +3256,64 @@ scale:
         result->values[0] = result->values[0] * 80 / 100;
         result->values[1] = result->values[1] * 80 / 100;
         result->values[2] = result->values[2] * 80 / 100;
+    }
+}
+
+// FUNCTION: HP.BIN:0x80069E90
+void func_80069E90(BpScore *input, HpClearRecord *result, int mode)
+{
+    HpAngleRatingTable angles;
+    HpBonusRatingTable bonuses;
+    BpScore *score;
+    int angle;
+    int rating;
+    int multiplier;
+    int total;
+    int i;
+    int *angle_row;
+    short *bonus_row;
+
+    angles = D_80092130;
+    bonuses = D_80092180;
+    score = input;
+    if (mode == -1) {
+        rating = score->distance_bonus;
+        rating += score->height_bonus;
+        result->values[3] = rating;
+    }
+    angle = score->origin_z;
+    angle = angle < 0 ? -(unsigned int)angle : angle;
+    angle = angle > 0x400 ? 0x800 - angle : angle;
+    rating = 10;
+    for (i = 0, angle_row = angles.rows[0]; i < 5; i++, angle_row += 4) {
+        if (angle <= angle_row[0]) {
+            rating = angle_row[1];
+            break;
+        }
+    }
+    if (mode == 0) {
+        rating = 10;
+    }
+    multiplier = 6;
+    i = 0;
+    total = score->move_bonus[0];
+    total += score->move_bonus[1];
+    total += score->duration_bonus;
+    total += score->rotation_bonus[0];
+    total += score->rotation_bonus[1];
+    total += score->combined_bonus;
+    bonus_row = bonuses.rows[0];
+    for (; i < 4; i++, bonus_row += 4) {
+        if (total <= bonus_row[0]) {
+            multiplier = bonus_row[1];
+            break;
+        }
+    }
+    rating = rating * multiplier / 10;
+    rating = rating < 0 ? 0 : rating;
+    if (rating < 101) {
+        result->values[4] = rating;
+    } else {
+        result->values[4] = 100;
     }
 }

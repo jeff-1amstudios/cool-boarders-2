@@ -538,4 +538,12 @@ typedef struct HpScoreInput {
     int identity;
 } HpScoreInput;
 
+typedef struct HpAngleRatingTable {
+    int rows[5][4];
+} HpAngleRatingTable;
+
+typedef struct HpBonusRatingTable {
+    short rows[4][4];
+} HpBonusRatingTable;
+
 #endif
