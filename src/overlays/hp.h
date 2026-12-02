@@ -734,4 +734,24 @@ typedef struct HpFramePlayer {
     unsigned char sound;
 } HpFramePlayer;
 
+typedef struct HpControlState {
+    unsigned char unknown_00[0x28];
+    int *value;
+} HpControlState;
+
+typedef struct HpControlPlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x54];
+    unsigned int previous_buttons;
+    unsigned char unknown_0084[0x104];
+    GsCOORDINATE2 coordinate;
+    SVECTOR rotation;
+    int render_index;
+    BpAnimationPlayback playback;
+    HpControlState *state;
+    unsigned char unknown_06dc[0x61c];
+    short reverse;
+} HpControlPlayer;
+
 #endif

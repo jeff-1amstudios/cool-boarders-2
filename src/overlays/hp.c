@@ -384,6 +384,8 @@ extern int *D_8009B850;
 
 extern void func_8007518C(HpFramePlayer *player, int mode, int index);
 
+extern void func_80060704(HpControlPlayer *player, int mode, int direction);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5146,4 +5148,42 @@ void func_80074FF0(HpFramePlayer *player, int mode, int index)
         i--;
         pose_cursor -= sizeof(HpPoseState);
     } while (i != 0);
+}
+
+// FUNCTION: HP.BIN:0x8007518C
+void func_8007518C(HpFramePlayer *player, int mode, int index)
+{
+    HpControlPlayer *control = (HpControlPlayer *)player;
+    HpControlState *state = control->state;
+    unsigned int buttons = control->buttons;
+    unsigned int previous = control->previous_buttons;
+    int shift;
+    int animation;
+
+    control->rotation.vx = 0;
+    control->rotation.vz = 0;
+    func_8008FE2C(&control->rotation);
+    shift = mode << 4;
+    if (buttons & ((unsigned int)D_80099452 << shift)) {
+        control->rotation.vy += 40;
+    }
+    if (buttons & ((unsigned int)D_80099450 << shift)) {
+        control->rotation.vy -= 40;
+    }
+    control->coordinate.coord = D_80058E20;
+    RotMatrixY(control->rotation.vy, &control->coordinate.coord);
+    control->coordinate.flg = 0;
+    animation = control->reverse + 7;
+    control->playback.animation.word_4e0 = animation;
+    func_80061CE4((HpSlopeHistoryOwner *)control);
+    func_80064AC8(&control->playback, animation, 2, 0);
+    func_80060704(control, 0, 0);
+    *state->value = 0;
+    if ((buttons ^ previous) & buttons & ((unsigned int)D_80099456 << shift)) {
+        func_8005FC04((HpCleanupResource *)control, 0);
+        func_80062044((HpDirectionalForceOwner *)control, 0);
+        func_80062044((HpDirectionalForceOwner *)control, 0);
+        func_80062044((HpDirectionalForceOwner *)control, 0);
+        func_80062044((HpDirectionalForceOwner *)control, 0);
+    }
 }
