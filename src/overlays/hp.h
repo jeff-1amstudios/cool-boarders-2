@@ -606,4 +606,14 @@ typedef struct HpSurfacePlayer {
 
 int func_8006F358(HpSurfacePlayer *player);
 
+typedef struct HpGeometryHeader {
+    unsigned int unknown_00;
+    short count_04;
+    short count_06;
+    int offset_08;
+    int offset_0c;
+} HpGeometryHeader;
+
+void func_80070524(unsigned char *scene, HpGeometryHeader *geometry);
+
 #endif

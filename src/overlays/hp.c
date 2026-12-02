@@ -344,6 +344,11 @@ extern void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, in
 
 extern int func_8006DADC(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
 
+extern unsigned char *D_8009A8E8;
+extern unsigned char *D_8009A8EC;
+extern unsigned short D_8009A8F0;
+extern unsigned short D_8009A8F4;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4260,4 +4265,14 @@ int func_80070268(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: HP.BIN:0x80070524
+void func_80070524(unsigned char *scene, HpGeometryHeader *geometry)
+{
+    D_8009B858 = (HpRenderEntry *)(scene + 8);
+    D_8009A8E8 = (unsigned char *)geometry + geometry->offset_08;
+    D_8009A8EC = (unsigned char *)geometry + geometry->offset_0c;
+    D_8009A8F0 = geometry->count_04;
+    D_8009A8F4 = geometry->count_06;
 }
