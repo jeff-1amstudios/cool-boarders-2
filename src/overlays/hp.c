@@ -609,6 +609,9 @@ extern void func_80090038(GsDOBJ3 *object);
 extern void *func_80090944(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
+extern void *func_800913C0(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8413,4 +8416,21 @@ int func_800912C8(unsigned int *entry)
         header->type = -header->type;
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x8009131C
+BpAnimationFrame *func_8009131C(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_800913C0(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }
