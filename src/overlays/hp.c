@@ -6827,3 +6827,15 @@ void func_8007F884(HpModelHeader *model)
         }
     }
 }
+
+// FUNCTION: HP.BIN:0x8007FF3C
+void func_8007FF3C(HpCoordinateHeader *coordinates)
+{
+    unsigned short count = coordinates->coordinate_count;
+    short i;
+
+    coordinates++;
+    for (i = 0; i < count; i++, coordinates = (HpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+        ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
