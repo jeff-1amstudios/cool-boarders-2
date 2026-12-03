@@ -33,4 +33,6 @@ int func_8005D9B4(GsOT *tables, RECT *rect, short direction, short slot, POLY_FT
 
 void func_8005E3AC(void);
 
+PACKET *func_8005EB14(GsOT *tables, PACKET *cursor, short selection);
+
 #endif

@@ -30,7 +30,7 @@ extern unsigned int D_8007AE34;
 extern short D_8007CDAA;
 extern short D_8007CDAC;
 
-extern PACKET *func_8005EB14(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_8005EB14(GsOT *tables, PACKET *cursor, short selection);
 extern PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *func_8005F890(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *func_80064B04(GsOT *tables, PACKET *cursor, int selection);
@@ -55,6 +55,11 @@ extern short D_8007AECC[6];
 extern short D_8007AED8[6];
 extern short D_8007AEE4[6];
 extern SVECTOR D_8007AEF0[6];
+
+extern PACKET *func_8005EE0C(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_8005EB80(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_8005EFF8(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_8005F350(GsOT *tables, PACKET *cursor, int selection);
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
@@ -667,4 +672,16 @@ void func_8005E3AC(void)
         D_8007AE90[slot] = 10;
         slot++;
     } while (slot < 6);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005EB14
+PACKET *func_8005EB14(GsOT *tables, PACKET *cursor, short selection)
+{
+    int mode = selection;
+
+    cursor = func_8005EE0C(tables, cursor, mode);
+    cursor = func_8005EB80(tables, cursor, mode);
+    cursor = func_8005EFF8(tables, cursor, mode);
+    cursor = func_8005F350(tables, cursor, mode);
+    return cursor;
 }
