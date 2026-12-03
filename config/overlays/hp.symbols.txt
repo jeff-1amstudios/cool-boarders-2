@@ -514,3 +514,11 @@ D_8009B534 = 0x8009B534; // size:0x4
 D_8009B530 = 0x8009B530; // size:0x4
 D_800993C8 = 0x800993C8;
 D_800993C4 = 0x800993C4;
+
+func_800866C4 = 0x800866C4; // type:func
+func_80086A78 = 0x80086A78; // type:func
+func_80086DD4 = 0x80086DD4; // type:func
+D_8009B548 = 0x8009B548; // size:0x2
+D_80099448 = 0x80099448; // size:0x2
+GetGraphType = 0x800296D0; // type:func
+GetTPage = 0x80028A3C; // type:func

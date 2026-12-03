@@ -510,6 +510,12 @@ extern int D_8009B530;
 extern void *D_800993C8[];
 extern int D_800993C4[];
 
+extern unsigned short D_8009B548;
+extern short D_80099448;
+extern PACKET *func_80086A78(unsigned long *tag, PACKET *packet, int index,
+                              int value, int x, int y);
+extern PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, int value, int x, int y);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7099,4 +7105,52 @@ void func_80080A3C(int mode)
     D_8009B534 = D_800993C8[D_8009BABC[10] * 2];
     D_8009B530 = D_800993C4[D_8009BABC[10] * 2];
     D_80099444++;
+}
+
+// FUNCTION: HP.BIN:0x800866C4
+PACKET *func_800866C4(unsigned long *tag, PACKET *packet,
+                     short first, short second, short third, short fourth,
+                     short fifth, short extra, short x, short y, short active)
+{
+    short values[15];
+    short i;
+    DR_TPAGE *page;
+
+    unsigned int command;
+
+    if (active == 0) {
+        D_8009B548 = 0;
+    }
+    values[0] = first;
+    values[1] = second;
+    values[2] = third;
+    values[3] = fourth;
+    values[4] = fifth;
+    for (i = 0; i < ((int)(D_8009B548 << 16) >> 16) / 18; i++) {
+        if (i >= 5) break;
+        packet = func_80086A78(tag, packet, i, values[i], (short)x, (short)(y + i * 16));
+    }
+    if ((short)D_8009B548 > 120) {
+        packet = func_80086DD4(tag, packet, extra, (short)(x + 16), (short)(y + 92));
+    }
+    if (i != 0 && D_80099448 != i) {
+        func_80015B70(27, 128);
+        D_80099448 = i;
+    }
+    if ((short)D_8009B548 == 120) {
+        func_80015B70(27, 128);
+    }
+    page = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        command = 0xe1001000 | (GetTPage(0, 0, 320, 0) & 0x27ff);
+    } else {
+        command = 0xe1000400 | (GetTPage(0, 0, 320, 0) & 0x9ff);
+    }
+    page->code[0] = command;
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    D_8009B548++;
+    return packet;
 }
