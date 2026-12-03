@@ -165,4 +165,7 @@ POLY_FT4 *func_8006F934(GsOT *tables, POLY_FT4 *cursor, short player,
 POLY_FT4 *func_8006FBF8(GsOT *tables, POLY_FT4 *cursor, short player,
                        short x, short y, short mode, unsigned short variant);
 
+PACKET *func_8006FEE4(GsOT *tables, PACKET *cursor, short x, short y,
+                      short selection, short item);
+
 #endif
