@@ -147,4 +147,12 @@ typedef struct SelectionQuadPairs {
 
 void func_8006AA78(unsigned long *assets);
 
+typedef struct SelectionMotionWeights {
+    short values[10];
+} SelectionMotionWeights;
+
+typedef struct SelectionMotionDeltas {
+    short values[2][6][3];
+} SelectionMotionDeltas;
+
 #endif

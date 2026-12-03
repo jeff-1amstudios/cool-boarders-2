@@ -246,7 +246,7 @@ extern short D_8007CC6A;
 extern RECT D_8007CCE4;
 extern POLY_FT4 *D_8007CBD0;
 extern short func_8006AF98(GsOT *tables, int player);
-extern short func_8006CB9C(GsOT *tables, int player);
+extern short func_8006CB9C(GsOT *tables, short player);
 
 extern SelectionVertexTable D_8007A234;
 extern SelectionQuadTable D_8007A258;
@@ -288,6 +288,16 @@ extern unsigned char D_8007CCDD;
 extern unsigned char D_8007CCE1;
 extern unsigned char D_8007CCDE;
 extern unsigned char D_8007CCE2;
+
+extern SelectionMotionWeights D_8007A2C0;
+extern SelectionMotionDeltas D_8007A2D4;
+extern PACKET *func_80070EEC(GsOT *tables, PACKET *cursor, short selection);
+extern PACKET *func_800703CC(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern PACKET *func_8006FEE4(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
+extern PACKET *func_80070118(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
+extern PACKET *func_8006E9E0(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern PACKET *func_8006EE24(GsOT *tables, PACKET *cursor);
+extern void func_8006EFE4(GsOT *tables, short brightness, short model, short player, VECTOR *position, SVECTOR *rotation, SVECTOR *scale);
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
@@ -3295,4 +3305,306 @@ void func_8006AA78(unsigned long *assets)
         D_8007CC60 = func_8001F1A0(0x2300);
         D_8007CC02 = func_80070C8C(assets + assets[4], D_8007CC60);
     }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8006CB9C
+short func_8006CB9C(GsOT *tables, short player)
+{
+    POLY_FT4 *quad;
+    short vertices[6][3];
+    SelectionMotionWeights weights = D_8007A2C0;
+    SelectionMotionDeltas deltas = D_8007A2D4;
+    VECTOR position;
+    SVECTOR rotation;
+    SVECTOR scale;
+    short result;
+    short first;
+    short motion;
+    short frame;
+    short i;
+
+    rotation.vx = 0;
+    rotation.vy = 0;
+    rotation.vz = 0;
+    scale.vx = 0;
+    scale.vy = 0;
+    scale.vz = 256;
+    for (i = 0; i < 6; i++) {
+        vertices[(*((short *)&D_8007CC68 + player) + i) % 6][0] = D_8007CCEC[i][0];
+        vertices[(*((short *)&D_8007CC68 + player) + i) % 6][1] = D_8007CCEC[i][1];
+        vertices[(*((short *)&D_8007CC68 + player) + i) % 6][2] = D_8007CCEC[i][2];
+    }
+    motion = 0;
+    frame = 0;
+    result = 0;
+    first = (*((short *)&D_8007CC68 + player) + i) % 6;
+    while (1) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        if (*((short *)&D_8007CC68 + player) != 23 && *((short *)&D_8007CC68 + player) < 18)
+            D_80058ACC = func_80070EEC(tables, D_80058ACC, 10);
+        if (*((short *)&D_8007CC68 + player) == 23)
+            D_80058ACC = func_800703CC(tables, D_80058ACC, 32, 88, 10);
+        else
+            D_80058ACC = func_8006FEE4(tables, D_80058ACC, 32, 88, 10, (short)(*(&D_8007CC64 + player) % 4));
+        D_80058ACC = func_80070118(tables, D_80058ACC, 32, 64, 10, *(&D_8007CC64 + player) / 4);
+        for (i = 0; i < 3; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1], *(&D_8007CC70 + i));
+            D_80058ACC = func_8005C36C(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                (short)(D_8007CC78[*(&D_8007CC64 + player) / 4][(short)(*(&D_8007CC64 + player) % 4)][i] * 9),
+                1, &D_8007CCCC + i * 8);
+        }
+        for (i = 0; i < 6; i++) {
+            if (*((short *)&D_8007CC68 + player) == 23) {
+                position.vx = D_8007CCEC[0][0];
+                position.vy = D_8007CCEC[0][1];
+                position.vz = D_8007CCEC[0][2];
+                func_8006EFE4(tables, 50, *((short *)&D_8007CC68 + player), player, &position, &rotation, &scale);
+                break;
+            }
+            if (*((short *)&D_8007CC68 + player) >= 18) {
+                position.vx = D_8007CCEC[0][0];
+                position.vy = D_8007CCEC[0][1];
+                position.vz = D_8007CCEC[0][2];
+                func_8006EFE4(tables, 50, *(&D_8007CC64 + player) / 4 + 18, player, &position, &rotation, &scale);
+                break;
+            }
+            position.vx = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][0];
+            position.vy = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][1];
+            position.vz = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][2];
+                func_8006EFE4(tables, 50, (short)((*((short *)&D_8007CC68 + player) + i) % 6 + *(&D_8007CC64 + player) / 4 * 6), player, &position, &rotation, &scale);
+        }
+        if (result != 0) {
+            D_80058ACC = func_8006E9E0(tables, D_80058ACC, 16, 24, 10);
+            D_80058ACC = func_8006EE24(tables, D_80058ACC);
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                break;
+            }
+        } else {
+            quad = (POLY_FT4 *)D_80058ACC;
+            D_80058ACC = (PACKET *)(quad + 1);
+            D_8007CBD0 = quad;
+            ((PrimitiveTag *)D_8007CBD0)->length = 9;
+            D_8007CBD0->code = 0x2c;
+            D_8007CBD0->tpage = GetTPage(0, 0, 0x240, 0x100);
+            D_8007CBD0->clut = GetClut(0x360, 0x1c7);
+            D_8007CBD0->u0 = 80;
+            D_8007CBD0->v0 = 0;
+            D_8007CBD0->u1 = 160;
+            D_8007CBD0->v1 = 0;
+            D_8007CBD0->u2 = 80;
+            D_8007CBD0->v2 = 24;
+            D_8007CBD0->u3 = 160;
+            D_8007CBD0->v3 = 24;
+            D_8007CCE4.x = -80;
+            D_8007CCE4.y = -88;
+            D_8007CCE4.w = 120;
+            D_8007CCE4.h = 32;
+            func_8005D9B4(tables, &D_8007CCE4, 1, 5, D_8007CBD0);
+            quad = (POLY_FT4 *)D_80058ACC;
+            D_80058ACC = (PACKET *)(quad + 1);
+            D_8007CBD0 = quad;
+            ((PrimitiveTag *)D_8007CBD0)->length = 9;
+            D_8007CBD0->code = 0x2c;
+            D_8007CBD0->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+            D_8007CBD0->clut = GetClut(0x300, 0x1c3);
+            D_8007CBD0->u0 = 0;
+            D_8007CBD0->v0 = 40;
+            D_8007CBD0->u1 = 119;
+            D_8007CBD0->v1 = 40;
+            D_8007CBD0->u2 = 0;
+            D_8007CBD0->v2 = 71;
+            D_8007CBD0->u3 = 119;
+            D_8007CBD0->v3 = 71;
+            D_8007CCE4.x = -144;
+            D_8007CCE4.y = -96;
+            D_8007CCE4.w = 120;
+            D_8007CCE4.h = 32;
+            result = func_8005D9B4(tables, &D_8007CCE4, 1, 2, D_8007CBD0);
+        }
+        func_8005BC48(tables);
+        rotation.vy += 96;
+    }
+    while (1) {
+        func_8005D734();
+        if (*((short *)&D_8007CC68 + player) != 23 && *((short *)&D_8007CC68 + player) < 18)
+            D_80058ACC = func_80070EEC(tables, D_80058ACC, 10);
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_80058ACC = func_8006E9E0(tables, D_80058ACC, 16, 24, 10);
+        D_80058ACC = func_8006EE24(tables, D_80058ACC);
+        if (motion == 0 && *((short *)&D_8007CC68 + player) < 18) {
+            D_80058ACC = func_8005C108(tables, D_80058ACC, 120, 140, 0);
+            D_80058ACC = func_8005C108(tables, D_80058ACC, 184, 140, 1);
+        }
+        if (D_800570E0 == 3)
+            D_80058ACC = func_8005CB70(tables, D_80058ACC, 16, 32, 10, player, 1);
+        if (*((short *)&D_8007CC68 + player) == 23)
+            D_80058ACC = func_800703CC(tables, D_80058ACC, 32, 88, 10);
+        else
+            D_80058ACC = func_8006FEE4(tables, D_80058ACC, 32, 88, 10, (short)(*(&D_8007CC64 + player) % 4));
+        D_80058ACC = func_80070118(tables, D_80058ACC, 32, 64, 10, *(&D_8007CC64 + player) / 4);
+        for (i = 0; i < 3; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1], *(&D_8007CC70 + i));
+            D_80058ACC = func_8005C36C(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                (short)(D_8007CC78[*(&D_8007CC64 + player) / 4][(short)(*(&D_8007CC64 + player) % 4)][i] * 9),
+                1, &D_8007CCCC + i * 8);
+        }
+        for (i = 0; i < 6; i++) {
+            if (*((short *)&D_8007CC68 + player) == 23) {
+                position.vx = D_8007CCEC[0][0];
+                position.vy = D_8007CCEC[0][1];
+                position.vz = D_8007CCEC[0][2];
+                func_8006EFE4(tables, 127, *((short *)&D_8007CC68 + player), player, &position, &rotation, &scale);
+                break;
+            }
+            if (*((short *)&D_8007CC68 + player) >= 18) {
+                position.vx = D_8007CCEC[0][0];
+                position.vy = D_8007CCEC[0][1];
+                position.vz = D_8007CCEC[0][2];
+                func_8006EFE4(tables, 127, *(&D_8007CC64 + player) / 4 + 18, player, &position, &rotation, &scale);
+                break;
+            }
+            position.vx = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][0];
+            position.vy = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][1];
+            position.vz = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][2];
+            if (i == 0 && motion == 0)
+                func_8006EFE4(tables, 127, (short)(*((short *)&D_8007CC68 + player) % 6 + *(&D_8007CC64 + player) / 4 * 6), player, &position, &rotation, &scale);
+            else
+                func_8006EFE4(tables, 50, (short)((*((short *)&D_8007CC68 + player) + i) % 6 + *(&D_8007CC64 + player) / 4 * 6), player, &position, &rotation, &scale);
+        }
+        func_8005BC48(tables);
+        rotation.vy += 96;
+        if (motion != 0) {
+            short (*step)[6][3] = deltas.values - 1;
+            for (i = 0; i < 6; i++) {
+                int delta_offset = motion * 36;
+                vertices[(first + i) % 6][0] += weights.values[frame] * ((short (*)[3])((char *)step + delta_offset))[i][0] * 32;
+                vertices[(first + i) % 6][1] += weights.values[frame] * ((short (*)[3])((char *)step + delta_offset))[i][1] * 5;
+                vertices[(first + i) % 6][2] += weights.values[frame] * ((short (*)[3])((char *)step + delta_offset))[i][2] * 20;
+            }
+            frame++;
+            if (frame == 10) {
+                if (motion == 1) {
+                    (*((short *)&D_8007CC68 + player))++;
+                    if (*((short *)&D_8007CC68 + player) > *(&D_8007CC64 + player) / 4 * 6 + 5)
+                        *((short *)&D_8007CC68 + player) = *(&D_8007CC64 + player) / 4 * 6;
+                    first++;
+                    if (first > 5) first = 0;
+                } else {
+                    (*((short *)&D_8007CC68 + player))--;
+                    if (*((short *)&D_8007CC68 + player) < *(&D_8007CC64 + player) / 4 * 6)
+                        *((short *)&D_8007CC68 + player) = *(&D_8007CC64 + player) / 4 * 6 + 5;
+                    first--;
+                    if (first < 0) first = 5;
+                }
+                motion = 0;
+                frame = 0;
+            }
+        } else {
+            if (D_800570E0 == 3 && player == 1) {
+                D_8007CDAE = D_8007CDB0;
+                D_8007CDA6 = D_8007CDA8;
+                D_8007CDAA = D_8007CDAC;
+            }
+            if (D_8007CDAE & 0x40) {
+                func_80015B70(4, 127);
+                result = 1;
+                break;
+            }
+            if (D_8007CDAE & 0x30) {
+                func_80015B70(5, 127);
+                result = 0;
+                break;
+            }
+            if (*((short *)&D_8007CC68 + player) < 18) {
+                if (D_8007CDAE & 0x8000) {
+                    func_80015B70(3, 127);
+                    motion = 2;
+                } else if (D_8007CDAE & 0x2000) {
+                    func_80015B70(3, 127);
+                    motion = 1;
+                }
+            }
+        }
+    }
+    while (1) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        if (*((short *)&D_8007CC68 + player) != 23 && *((short *)&D_8007CC68 + player) < 18)
+            D_80058ACC = func_80070EEC(tables, D_80058ACC, 10);
+        if (*((short *)&D_8007CC68 + player) == 23)
+            D_80058ACC = func_800703CC(tables, D_80058ACC, 32, 88, 10);
+        else
+            D_80058ACC = func_8006FEE4(tables, D_80058ACC, 32, 88, 10, (short)(*(&D_8007CC64 + player) % 4));
+        D_80058ACC = func_80070118(tables, D_80058ACC, 32, 64, 10, *(&D_8007CC64 + player) / 4);
+        for (i = 0; i < 3; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1], *(&D_8007CC70 + i));
+            D_80058ACC = func_8005C36C(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                (short)(D_8007CC78[*(&D_8007CC64 + player) / 4][(short)(*(&D_8007CC64 + player) % 4)][i] * 9),
+                1, &D_8007CCCC + i * 8);
+        }
+        for (i = 0; i < 6; i++) {
+            if (*((short *)&D_8007CC68 + player) == 23) {
+                position.vx = D_8007CCEC[0][0];
+                position.vy = D_8007CCEC[0][1];
+                position.vz = D_8007CCEC[0][2];
+                func_8006EFE4(tables, 50, *((short *)&D_8007CC68 + player), player, &position, &rotation, &scale);
+                break;
+            }
+            if (*((short *)&D_8007CC68 + player) >= 18) {
+                position.vx = D_8007CCEC[0][0];
+                position.vy = D_8007CCEC[0][1];
+                position.vz = D_8007CCEC[0][2];
+                func_8006EFE4(tables, 50, *(&D_8007CC64 + player) / 4 + 18, player, &position, &rotation, &scale);
+                break;
+            }
+            position.vx = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][0];
+            position.vy = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][1];
+            position.vz = vertices[(*((short *)&D_8007CC68 + player) + i) % 6][2];
+                func_8006EFE4(tables, 50, (short)((*((short *)&D_8007CC68 + player) + i) % 6 + *(&D_8007CC64 + player) / 4 * 6), player, &position, &rotation, &scale);
+        }
+            quad = (POLY_FT4 *)D_80058ACC;
+            D_80058ACC = (PACKET *)(quad + 1);
+            D_8007CBD0 = quad;
+            ((PrimitiveTag *)D_8007CBD0)->length = 9;
+            D_8007CBD0->code = 0x2c;
+            D_8007CBD0->tpage = GetTPage(0, 0, 0x240, 0x100);
+            D_8007CBD0->clut = GetClut(0x360, 0x1c7);
+            D_8007CBD0->u0 = 80;
+            D_8007CBD0->v0 = 0;
+            D_8007CBD0->u1 = 160;
+            D_8007CBD0->v1 = 0;
+            D_8007CBD0->u2 = 80;
+            D_8007CBD0->v2 = 24;
+            D_8007CBD0->u3 = 160;
+            D_8007CBD0->v3 = 24;
+            D_8007CCE4.x = -80;
+            D_8007CCE4.y = -88;
+            D_8007CCE4.w = 120;
+            D_8007CCE4.h = 32;
+            func_8005D9B4(tables, &D_8007CCE4, 0, 5, D_8007CBD0);
+            quad = (POLY_FT4 *)D_80058ACC;
+            D_80058ACC = (PACKET *)(quad + 1);
+            D_8007CBD0 = quad;
+            ((PrimitiveTag *)D_8007CBD0)->length = 9;
+            D_8007CBD0->code = 0x2c;
+            D_8007CBD0->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+            D_8007CBD0->clut = GetClut(0x300, 0x1c3);
+            D_8007CBD0->u0 = 0;
+            D_8007CBD0->v0 = 40;
+            D_8007CBD0->u1 = 119;
+            D_8007CBD0->v1 = 40;
+            D_8007CBD0->u2 = 0;
+            D_8007CBD0->v2 = 71;
+            D_8007CBD0->u3 = 119;
+            D_8007CBD0->v3 = 71;
+            D_8007CCE4.x = -144;
+            D_8007CCE4.y = -96;
+            D_8007CCE4.w = 120;
+            D_8007CCE4.h = 32;
+        if ((short)func_8005D9B4(tables, &D_8007CCE4, 0, 2, D_8007CBD0) != 0) break;
+        func_8005BC48(tables);
+        rotation.vy += 96;
+    }
+    func_8005BC48(tables);
+    return result;
 }
