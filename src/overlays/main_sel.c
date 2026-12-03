@@ -145,6 +145,15 @@ extern short D_8007C168;
 
 extern MATRIX D_80058E20;
 
+extern unsigned long *D_8007C188[];
+extern short D_8007C1B4;
+extern short D_8007C1B8;
+extern unsigned short D_8007C1BC;
+extern short D_800570DE;
+extern PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern PACKET *func_8006688C(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern PACKET *func_80066F44(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -1972,4 +1981,65 @@ int func_80064830(GsOT *tables, short selection, short variant, short mode,
         return 1;
     }
     return 0;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80064B04
+PACKET *func_80064B04(GsOT *tables, PACKET *cursor, int selection)
+{
+    int index;
+    int updated;
+    SelectionDrawContext context;
+    int mode;
+    int sample;
+    int volume;
+    unsigned short pressed;
+
+    D_8007C1B4 = -1;
+    if (D_8005AB5C == 2) {
+        index = 0;
+        pressed = 0;
+        func_8005D7D0(D_8007C188[D_800570DC]);
+    } else {
+        index = D_8007CDA6 | D_8007CDA8;
+        pressed = D_8007CDAE | D_8007CDB0;
+    }
+    context.state = &D_800570E0;
+    if (*context.state != 0 && (index & 8) && (short)selection == 2) {
+        index = (unsigned short)D_800570DC - D_8007C1BC;
+        if (pressed & 0x8000) {
+            if ((short)index == 0) {
+                goto draw;
+            }
+            sample = 3;
+            volume = 127;
+            updated = index - 1;
+        } else {
+            if (!(pressed & 0x2000) || (short)index == D_8007C1B8 - 1) {
+                goto draw;
+            }
+            sample = 3;
+            volume = 127;
+            updated = index + 1;
+        }
+        func_80015B70(sample, volume);
+        func_8005D7D0(D_8007C188[(short)updated]);
+        updated += D_8007C1BC;
+        D_800570DC = updated;
+        mode = *context.state;
+        if ((unsigned int)(mode - 2) < 2 || mode == 4) {
+            if (D_800570DE != 10) {
+                D_800570DE = updated;
+            }
+        }
+    }
+draw:
+    if ((short)selection == 7) {
+        cursor = func_80066B00(tables, cursor, 12, 82, 10);
+        selection = 11;
+    } else {
+        cursor = func_80066B00(tables, cursor, 12, 82, (short)selection);
+    }
+    cursor = func_8006688C(tables, cursor, 7, 81, (short)selection);
+    context.tables = tables;
+    return func_80066F44(context.tables, cursor, 87, 89, (short)selection);
 }

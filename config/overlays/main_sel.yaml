@@ -87,7 +87,8 @@ segments:
   - [0x9b0c, c, func_80064674]
   - [0x9c64, c, func_800647CC]
   - [0x9cc8, c, func_80064830]
-  - [0x9f9c, asm, body_9f9c]
+  - [0x9f9c, c, func_80064B04]
+  - [0xa1ec, asm, body_a1ec]
   - [0x1f2e0, data, data]
   - start: 0x1f320
     type: .rodata

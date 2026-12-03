@@ -74,4 +74,11 @@ void func_800647CC(short selection, short variant);
 int func_80064830(GsOT *tables, short selection, short variant, short mode,
                   SelectionCameraPosition *position, short *rotation);
 
+PACKET *func_80064B04(GsOT *tables, PACKET *cursor, int selection);
+
+typedef union SelectionDrawContext {
+    int *state;
+    GsOT *tables;
+} SelectionDrawContext;
+
 #endif
