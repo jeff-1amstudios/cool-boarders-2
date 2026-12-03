@@ -71,4 +71,7 @@ void func_80064674(short selection);
 
 void func_800647CC(short selection, short variant);
 
+int func_80064830(GsOT *tables, short selection, short variant, short mode,
+                  SelectionCameraPosition *position, short *rotation);
+
 #endif

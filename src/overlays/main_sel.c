@@ -127,7 +127,7 @@ extern unsigned char D_8007AFCE;
 extern unsigned char D_8007AFD2;
 
 extern PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y, short value, short variant, unsigned char *colors);
-extern void func_80064830(GsOT *tables, short selection, short x, short mode, SelectionCameraPosition *position, short *rotation);
+extern int func_80064830(GsOT *tables, short selection, short x, short mode, SelectionCameraPosition *position, short *rotation);
 
 extern EndingCoordinateTable D_8007B02C;
 extern EndingCoordinateEntry D_8007B038[30];
@@ -142,6 +142,8 @@ extern unsigned long *func_80074E20(unsigned int frame, unsigned long *model,
 extern void func_800647CC(short selection, short variant);
 extern unsigned long *D_8007C164;
 extern short D_8007C168;
+
+extern MATRIX D_80058E20;
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
@@ -1929,4 +1931,45 @@ void func_800647CC(short selection, short variant)
 {
     D_8007C164 = D_8007C078[selection][variant] + 2;
     D_8007C168 = D_8007C05C[selection][variant];
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80064830
+int func_80064830(GsOT *tables, short selection, short variant, short mode,
+                  SelectionCameraPosition *position, short *rotation)
+{
+    short buffer;
+    short i;
+    MATRIX matrix;
+
+    buffer = GsGetActiveBuff();
+    if (mode == 0) {
+        D_8007C164 = func_80074E20(D_8007C168, D_8007C164, &D_8007B02C,
+                                  D_8007AC1C, D_8007C110[selection] + 1, 2);
+    }
+    matrix = D_80058E20;
+    RotMatrix((SVECTOR *)rotation, &matrix);
+    D_8007AFDC.coord = matrix;
+    D_8007AFDC.coord.t[0] = position->x;
+    D_8007AFDC.coord.t[1] = position->y;
+    D_8007AFDC.coord.t[2] = position->z;
+    D_8007AFDC.flg = 0;
+    for (i = 0; i < 30; i++) {
+        D_8007B038[i].coordinate->flg = 0;
+        if (D_8007B038[i].id != -1 && D_8007B038[i].unknown_08 != 0) {
+            GsGetLs(D_8007B038[i].coordinate, &matrix);
+            GsSetLsMatrix(&matrix);
+            GsSetLightMatrix(&matrix);
+            GsSortObject4((GsDOBJ2 *)&D_8007B038[i], &tables[buffer], 1,
+                          (unsigned long *)0x1F800000);
+        }
+    }
+    if (mode == 0) {
+        D_8007C168++;
+        if (D_8007C168 == D_8007C05C[selection][variant] + D_8007C040[selection][variant]) {
+            D_8007C168--;
+            return 0;
+        }
+        return 1;
+    }
+    return 0;
 }
