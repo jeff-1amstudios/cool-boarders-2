@@ -21,4 +21,6 @@ PACKET *func_8005CB70(GsOT *tables, PACKET *cursor, short x, short y, short sele
 
 void func_8005D734(void);
 
+void func_8005D7D0(unsigned long *image);
+
 #endif

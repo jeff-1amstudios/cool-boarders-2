@@ -510,3 +510,33 @@ void func_8005D734(void)
     LoadImage(&rect, &D_8007AE60);
     DrawSync(0);
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8005D7D0
+void func_8005D7D0(unsigned long *image)
+{
+    RECT rect;
+
+    image++;
+    if (*image++ & 8) {
+        image++;
+        rect.x = (short)*image;
+        rect.y = ((unsigned short *)image)[1];
+        image++;
+        rect.w = (short)*image;
+        rect.h = ((unsigned short *)image)[1];
+        image++;
+        LoadImage(&rect, image);
+        image += rect.h * rect.w / 2;
+    }
+    image++;
+    rect.x = (short)*image;
+    rect.y = ((unsigned short *)image)[1];
+    image++;
+    rect.w = (short)*image;
+    rect.h = ((unsigned short *)image)[1];
+    image++;
+    if (rect.w > 0 && rect.h > 0) {
+        LoadImage(&rect, image);
+    }
+    DrawSync(0);
+}
