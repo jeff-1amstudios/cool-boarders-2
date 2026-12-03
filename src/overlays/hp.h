@@ -801,4 +801,13 @@ typedef struct HpModelResources {
 
 void func_8007F834(HpModelResources *resources);
 
+typedef struct HpRelativeVectorHeader {
+    unsigned int unknown_00;
+    short count;
+    short unknown_06;
+    unsigned int offset;
+} HpRelativeVectorHeader;
+
+void func_8007FF80(HpRelativeVectorHeader *data);
+
 #endif
