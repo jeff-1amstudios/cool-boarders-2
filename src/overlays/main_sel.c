@@ -8,6 +8,20 @@ extern unsigned short D_8007CDA8;
 extern short D_8007AE3C;
 extern int func_80015B70(int sample, int volume);
 
+extern GsOT_TAG D_8007AE40;
+extern short D_8007AE24;
+extern short D_8007CDA4;
+extern PACKET *D_8007AE1C[2];
+extern unsigned char D_8007AE50;
+extern unsigned char D_8007AE4C;
+extern int D_8005AB5C;
+extern short D_800570DC;
+extern void func_8005BE14(void);
+extern void func_8002F750(PACKET *work_base);
+extern int func_80079CD4(int index, EndingSelectionView *selection, short *settings, int fade);
+extern int func_80079E38(void);
+extern void func_8001BF08(void);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -98,4 +112,45 @@ short func_8005B6C8(short selection, short *state)
         }
     }
     return selection;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005BC48
+void func_8005BC48(GsOT *tables)
+{
+    short buffer;
+    GsOT *ot;
+    int *mode;
+
+    buffer = GsGetActiveBuff();
+    /* Byte address arithmetic preserves the original operand order. */
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    D_8007AE40.p = ot->org[14].p;
+    ot->org[14].p = (unsigned int)&D_8007AE40;
+    func_8005BE14();
+    if (D_8007AE24 != 0) {
+        FntFlush(-1);
+    }
+    DrawSync(0);
+    VSync(D_8007CDA4);
+    GsSwapDispBuff();
+    GsSortClear(0, 0, 0, ot);
+    GsDrawOt(ot);
+    buffer = GsGetActiveBuff();
+    GsClearOt(0, 0, &tables[buffer]);
+    func_8002F750(D_8007AE1C[buffer]);
+    /* The settings views start 24 and 14 bytes before the shared mode word. */
+    mode = &D_800570E0;
+    if (*mode == 4 && D_8007AE50 != 255) {
+        if (D_8005AB5C == -1) {
+            D_8007AE4C = 255;
+            func_80079CD4(0, (EndingSelectionView *)((char *)mode - 24),
+                          (short *)((char *)mode - 14), 255);
+            func_8001BF08();
+        } else {
+            D_800570DC = func_80079CD4(
+                D_800570DC, (EndingSelectionView *)((char *)mode - 24),
+                (short *)((char *)mode - 14), D_8007AE4C);
+            D_8007AE50 = func_80079E38();
+        }
+    }
 }

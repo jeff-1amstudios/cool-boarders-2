@@ -3,4 +3,8 @@
 
 short func_8005B6C8(short selection, short *state);
 
+#include "ending.h"
+
+void func_8005BC48(GsOT *tables);
+
 #endif
