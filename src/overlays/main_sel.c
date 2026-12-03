@@ -1693,3 +1693,98 @@ PACKET *func_80063414(GsOT *tables, PACKET *cursor, short x, short y, short sele
     }
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8006375C
+POLY_FT4 *func_8006375C(GsOT *tables, POLY_FT4 *cursor, short variant)
+{
+    short page_x[4];
+    short page_y[4];
+    short u[4];
+    short v[4];
+    short clut_x[4];
+    short clut_y[4];
+    short x[4];
+    short y[4];
+    short width[4];
+    short height[4];
+    short buffer;
+    short i;
+    POLY_FT4 *poly;
+    POLY_FT4 *linked;
+    GsOT *ot;
+
+    page_x[0] = 0x140;
+    page_y[0] = 0;
+    clut_x[0] = 0x3b0;
+    clut_y[0] = 0x1cf;
+    u[0] = 0;
+    v[0] = 0x90;
+    width[0] = 0x30;
+    height[0] = 0x10;
+    page_x[1] = 0x140;
+    page_y[1] = 0;
+    clut_x[1] = 0x3b0;
+    clut_y[1] = 0x1cf;
+    u[1] = 0x30;
+    v[1] = 0x90;
+    width[1] = 0x30;
+    height[1] = 0x10;
+    if (variant == 0) {
+        x[0] = -0x18;
+        y[1] = -0x60;
+        u[2] = 0x40;
+        y[0] = 0x10;
+        x[1] = 0;
+        v[2] = 0xd0;
+    } else {
+        x[1] = -0x18;
+        y[1] = -0x20;
+        y[0] = -0x60;
+        u[2] = 0x40;
+        x[0] = 0;
+        v[2] = 0xe0;
+    }
+    page_x[2] = 0x140;
+    clut_x[2] = 0x310;
+    clut_y[2] = 0x1d0;
+    x[2] = 0x30;
+    y[2] = -0x60;
+    page_y[2] = 0;
+    width[2] = 0x10;
+    height[2] = 0x10;
+    buffer = GsGetActiveBuff();
+    i = 0;
+    do {
+        D_8007AF34 = cursor++;
+        *((unsigned char *)D_8007AF34 + 3) = 9;
+        D_8007AF34->code = 0x2c;
+        D_8007AF34->tpage = GetTPage(0, 0, page_x[i], page_y[i]);
+        D_8007AF34->clut = GetClut(clut_x[i], clut_y[i]);
+        D_8007AF34->u0 = u[i];
+        D_8007AF34->v0 = v[i];
+        D_8007AF34->u1 = u[i] + width[i];
+        D_8007AF34->v1 = v[i];
+        D_8007AF34->u2 = u[i];
+        D_8007AF34->v2 = v[i] + height[i];
+        D_8007AF34->u3 = u[i] + width[i];
+        D_8007AF34->v3 = v[i] + height[i];
+        poly = D_8007AF34;
+        poly->x0 = x[i];
+        poly->y0 = y[i];
+        poly->x1 = x[i] + width[i];
+        poly->y1 = y[i];
+        poly->x2 = x[i];
+        poly->y2 = y[i] + height[i];
+        poly->x3 = x[i] + width[i];
+        poly->y3 = y[i] + height[i];
+        poly->r0 = 127;
+        D_8007AF34->g0 = 127;
+        D_8007AF34->b0 = 127;
+        ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+        linked = D_8007AF34;
+        ((PrimitiveTag *)linked)->address = ot->org[1].p;
+        ot->org[1].p = (unsigned int)linked;
+        i++;
+    } while (i < 3);
+    return cursor;
+}

@@ -61,4 +61,6 @@ PACKET *func_80062F94(GsOT *tables, PACKET *cursor, short x, short y, short sele
 
 PACKET *func_80063414(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
 
+POLY_FT4 *func_8006375C(GsOT *tables, POLY_FT4 *cursor, short variant);
+
 #endif
