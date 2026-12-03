@@ -583,6 +583,10 @@ extern PACKET *func_8008A470(unsigned long *ordering_table, PACKET *packet,
                             int x, int y, int selected, int rank, unsigned int score,
                             char *first, char *second);
 
+extern HpMenuTextures D_80093204;
+extern HpMenuTextures D_80093224;
+extern HpScoreLabelPositions D_80093244;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7891,4 +7895,58 @@ int func_8008A054(int rank, unsigned int score, char *first, char *second)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
     return results.entries[selection];
+}
+
+// FUNCTION: HP.BIN:0x8008A470
+PACKET *func_8008A470(unsigned long *ordering_table, PACKET *packet,
+                       int x, int y, int selected, int rank, unsigned int score,
+                       char *first, char *second)
+{
+    HpMenuTextures options = D_80093204;
+    HpMenuTextures labels = D_80093224;
+    HpScoreLabelPositions positions = D_80093244;
+    int label_index = 0;
+    int i;
+    SpriteTexture *label = labels.entries;
+    SpriteTexture *texture;
+    int *position = &positions.entries[0].x;
+    int draw_y;
+    int offset;
+
+draw_label:
+    {
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
+                 func_80012950)(ordering_table, (SPRT *)packet,
+                               position[0] + x, position[1], label, 128);
+        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, label->tpage);
+        ++label;
+        position += 2;
+        ++label_index;
+    }
+    if (label_index < 3) goto draw_label;
+    packet = func_80088F20(ordering_table, packet, x + 144, 128, score, rank == 0, 0);
+    draw_y = 48;
+    i = 0;
+    offset = 0;
+    do {
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
+                 func_80012950)(ordering_table, (SPRT *)packet,
+                               240, y + draw_y,
+                               (texture = (SpriteTexture *)((unsigned char *)&options + offset)), 128);
+        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture->tpage);
+        if (i == selected) {
+            int pulse;
+            packet = func_8008A778((GsOT_TAG *)ordering_table, packet,
+                       texture->w / 2 + 240, draw_y + texture->h / 2 - 8,
+                       texture->w - (pulse = ((D_80047DC0 & 15) >> 1) - 22));
+        }
+        ++i;
+        do {
+            int height = texture->h;
+            int next_y = draw_y + 16;
+            draw_y = next_y + height;
+        } while (0);
+        offset += 10;
+    } while (i < 3);
+    return packet;
 }

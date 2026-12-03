@@ -862,4 +862,8 @@ typedef struct HpMenuResults {
     int entries[3];
 } HpMenuResults;
 
+typedef struct HpScoreLabelPositions {
+    struct { int x, y; } entries[3];
+} HpScoreLabelPositions;
+
 #endif
