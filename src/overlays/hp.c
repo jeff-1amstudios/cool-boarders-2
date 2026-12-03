@@ -474,6 +474,9 @@ extern void func_8007F884(HpModelHeader *model);
 extern void func_8007FF3C(HpCoordinateHeader *coordinates);
 extern void func_8007FF80(HpRelativeVectorHeader *data);
 
+extern short D_80095AC8;
+extern u_long D_8009ACA8[];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6857,5 +6860,27 @@ void func_8007FF80(HpRelativeVectorHeader *data)
             *cursor = -*cursor;
             cursor += 2;
         } while ((short)i < limit);
+    }
+}
+
+// FUNCTION: HP.BIN:0x8007FFD4
+void func_8007FFD4(void)
+{
+    RECT rect;
+
+    D_80095AC8++;
+    if (D_80095AC8 > 1) {
+        rect.x = 0x3F2;
+        rect.y = 0x10B;
+        rect.w = 2;
+        rect.h = 0x29;
+        StoreImage(&rect, D_8009ACA8);
+        rect.x = 0x3F4;
+        rect.w = 10;
+        MoveImage(&rect, 0x3F2, 0x10B);
+        rect.x = 0x3FC;
+        rect.w = 2;
+        LoadImage(&rect, D_8009ACA8);
+        D_80095AC8 = 0;
     }
 }
