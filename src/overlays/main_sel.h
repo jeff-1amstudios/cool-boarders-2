@@ -119,4 +119,6 @@ PACKET *func_80068618(GsOT *tables, PACKET *cursor, short y);
 
 PACKET *func_80068A4C(GsOT *tables, PACKET *cursor, short y_offset);
 
+PACKET *func_80068D80(GsOT *tables, PACKET *cursor, short y);
+
 #endif

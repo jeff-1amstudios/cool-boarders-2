@@ -226,6 +226,9 @@ extern char D_8007A224[4];
 extern char D_8007A228[6];
 extern CardGameProgress card_game_progress;
 
+extern unsigned int D_8007C180;
+extern char D_8007A230[4];
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2865,4 +2868,34 @@ PACKET *func_80068A4C(GsOT *tables, PACKET *cursor, short y_offset)
         i++;
     } while (i < 2);
     return (PACKET *)quad_cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80068D80
+PACKET *func_80068D80(GsOT *tables, PACKET *cursor, short y)
+{
+    char text[16];
+    unsigned int value;
+
+    value = D_8007C180 * 3;
+    if (value > 7833)
+        value = 7833;
+    sprintf(text, D_8007A230, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x108, (short)(y + 0x17), 1, 1);
+
+    value = D_8007C180 >> 3;
+    if (value > 360)
+        value = 360;
+    sprintf(text, D_8007A1F0, (short)((short)value / 10), (short)((short)value % 10));
+    cursor = func_8005E3F0(tables, cursor, text, 0x108, (short)(y + 0x2b), 1, 1);
+
+    value = D_8007C180 / 9;
+    if (value > 124)
+        value = 124;
+    sprintf(text, D_8007A1F0, (short)((short)value / 10), (short)((short)value % 10));
+    cursor = func_8005E3F0(tables, cursor, text, 0x108, (short)(y + 0x3f), 1, 1);
+
+    D_8007C180 += 0x100;
+    if (D_8007C180 > 360000)
+        D_8007C180 = 360000;
+    return cursor;
 }
