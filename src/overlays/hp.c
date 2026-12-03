@@ -587,6 +587,8 @@ extern HpMenuTextures D_80093204;
 extern HpMenuTextures D_80093224;
 extern HpScoreLabelPositions D_80093244;
 
+extern HpMarkerTextures D_8009325C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7949,4 +7951,25 @@ draw_label:
         offset += 10;
     } while (i < 3);
     return packet;
+}
+
+// FUNCTION: HP.BIN:0x8008A778
+PACKET *func_8008A778(GsOT_TAG *ordering_table, PACKET *sprite,
+                        int x, int y, int spacing)
+{
+    HpMarkerTextures textures;
+    int i;
+    int shade;
+
+    textures = D_8009325C;
+    i = 0;
+    shade = 0x80;
+    x = x - spacing / 2 - 8;
+    do {
+        sprite = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, unsigned char))
+                  func_80012AE8)((unsigned long *)ordering_table, (SPRT_16 *)sprite, x, y, &textures.entries[i], shade);
+        x += spacing;
+        i++;
+    } while (i < 2);
+    return (PACKET *)func_80012B6C((unsigned long *)ordering_table, (DR_TPAGE *)sprite, 0x17);
 }

@@ -866,4 +866,8 @@ typedef struct HpScoreLabelPositions {
     struct { int x, y; } entries[3];
 } HpScoreLabelPositions;
 
+typedef struct HpMarkerTextures {
+    Sprite16Texture entries[2];
+} HpMarkerTextures;
+
 #endif
