@@ -6311,3 +6311,9 @@ int func_8007D664(int value, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: HP.BIN:0x8007D940
+void func_8007D940(int value)
+{
+    SpuSetKey(0, 0x600000);
+}
