@@ -139,7 +139,9 @@ extern void func_80074D10(EndingCoordinateTable *table, EndingCoordinateEntry *e
 extern unsigned long *func_80074E20(unsigned int frame, unsigned long *model,
                                     EndingCoordinateTable *table, void *state,
                                     unsigned long *animation, int mode);
-extern void func_800647CC(int selection, int variant);
+extern void func_800647CC(short selection, short variant);
+extern unsigned long *D_8007C164;
+extern short D_8007C168;
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
@@ -1920,4 +1922,11 @@ void func_80064674(short selection)
     }
     D_8007B038[chosen].coordinate->super = &D_8007AFDC;
     func_800647CC((short)selection, 0);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x800647CC
+void func_800647CC(short selection, short variant)
+{
+    D_8007C164 = D_8007C078[selection][variant] + 2;
+    D_8007C168 = D_8007C05C[selection][variant];
 }

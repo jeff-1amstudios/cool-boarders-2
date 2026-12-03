@@ -69,4 +69,6 @@ void func_80063EA0(void);
 
 void func_80064674(short selection);
 
+void func_800647CC(short selection, short variant);
+
 #endif
