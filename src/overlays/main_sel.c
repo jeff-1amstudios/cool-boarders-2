@@ -200,6 +200,20 @@ extern void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation);
 
 extern POLY_FT4 *D_8007C184;
 
+extern SelectionStatTable D_8007A174;
+extern SelectionStatTable D_8007A188;
+extern SelectionStatTable D_8007A19C;
+extern SelectionTimeTable D_8007A1B0;
+extern unsigned int D_8007C174;
+extern char D_8007A1EC[4];
+extern char D_8007A1F0[8];
+extern char D_8007A1F8[14];
+extern CardGameRecord card_game_records[10];
+extern unsigned short D_80057108;
+extern unsigned short D_8005710A;
+extern unsigned short D_8005710C;
+extern PACKET *func_8006917C(GsOT *tables, PACKET *cursor, short y);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2406,5 +2420,81 @@ PACKET *func_80067168(GsOT *tables, PACKET *cursor, short y)
     linked = D_8007C184;
     ((PrimitiveTag *)linked)->address = ot->org[8188].p;
     ot->org[8188].p = (unsigned int)linked;
+    return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8006733C
+PACKET *func_8006733C(GsOT *tables, PACKET *cursor, short y)
+{
+    char text[16];
+    SelectionStatTable scores = D_8007A174;
+    SelectionStatTable speeds = D_8007A188;
+    SelectionStatTable distances = D_8007A19C;
+    SelectionTimeTable times = D_8007A1B0;
+    unsigned int value;
+    unsigned int limit;
+    unsigned int total_time;
+    short row;
+
+    if (D_8007C1B4 != D_8007C1B0) {
+        D_8007C174 = 0;
+        D_8007C1B4 = D_8007C1B0;
+    }
+    value = D_8007C174 * 3;
+    if ((unsigned int)scores.values[D_8007C1B0] < value)
+        value = scores.values[D_8007C1B0];
+    sprintf(text, D_8007A1EC, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x100, (short)(y + 0x17), 1, 1);
+
+    value = D_8007C174 >> 3;
+    if ((unsigned int)speeds.values[D_8007C1B0] < value)
+        value = speeds.values[D_8007C1B0];
+    sprintf(text, D_8007A1F0, (short)((short)value / 10), (short)((short)value % 10));
+    cursor = func_8005E3F0(tables, cursor, text, 0x108, (short)(y + 0x2b), 1, 1);
+
+    value = D_8007C174 / 9;
+    if ((unsigned int)distances.values[D_8007C1B0] < value)
+        value = distances.values[D_8007C1B0];
+    sprintf(text, D_8007A1F0, (short)((short)value / 10), (short)((short)value % 10));
+    cursor = func_8005E3F0(tables, cursor, text, 0x108, (short)(y + 0x3f), 1, 1);
+
+    value = D_8007C174 * 70;
+    if (card_game_records[D_8007C1B0].words[3] < value)
+        value = card_game_records[D_8007C1B0].words[3];
+    sprintf(text, D_8007A1F8, (short)(value / 60000), (short)(value / 1000 - (value / 60000) * 60), (short)(value % 1000));
+    row = y + 0x6f;
+    cursor = func_8005E3F0(tables, cursor, text, 0xf5, row, 1, 1);
+    if (((int)D_80057108 >> D_8007C1B0) & 1)
+        cursor = func_8006917C(tables, cursor, row);
+
+    value = D_8007C174 * 2;
+    limit = (short)card_game_records[D_8007C1B0].words[12];
+    if (limit < value)
+        value = limit;
+    sprintf(text, D_8007A1EC, (short)value);
+    row = y + 0x80;
+    cursor = func_8005E3F0(tables, cursor, text, 0xfb, row, 1, 1);
+    if (((int)D_8005710A >> D_8007C1B0) & 1)
+        cursor = func_8006917C(tables, cursor, row);
+
+    value = D_8007C174 * 2;
+    limit = (short)card_game_records[D_8007C1B0].words[21];
+    if (limit < value)
+        value = limit;
+    sprintf(text, D_8007A1EC, (short)value);
+    row = y + 0x92;
+    cursor = func_8005E3F0(tables, cursor, text, 0xfb, row, 1, 1);
+    if (((int)D_8005710C >> D_8007C1B0) & 1)
+        cursor = func_8006917C(tables, cursor, row);
+
+    value = D_8007C174 * 70;
+    total_time = times.values[D_8007C1B0][0] * 60000 + times.values[D_8007C1B0][1] * 1000 + times.values[D_8007C1B0][2];
+    if (total_time < value)
+        value = total_time;
+    sprintf(text, D_8007A1F8, (short)(value / 60000), (short)(value / 1000 - (value / 60000) * 60), (short)(value % 1000));
+    cursor = func_8005E3F0(tables, cursor, text, 0xe3, (short)(y + 0xb8), 1, 1);
+    D_8007C174 += 0x100;
+    if (D_8007C174 > 360000)
+        D_8007C174 = 360000;
     return cursor;
 }

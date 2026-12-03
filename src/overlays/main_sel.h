@@ -95,4 +95,14 @@ PACKET *func_80066F44(GsOT *tables, PACKET *cursor, short x, short y, short sele
 
 PACKET *func_80067168(GsOT *tables, PACKET *cursor, short y);
 
+typedef struct SelectionStatTable {
+    short values[10];
+} SelectionStatTable;
+
+typedef struct SelectionTimeTable {
+    short values[10][3];
+} SelectionTimeTable;
+
+PACKET *func_8006733C(GsOT *tables, PACKET *cursor, short y);
+
 #endif
