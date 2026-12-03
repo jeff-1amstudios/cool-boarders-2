@@ -589,6 +589,11 @@ extern HpScoreLabelPositions D_80093244;
 
 extern HpMarkerTextures D_8009325C;
 
+extern int D_8009B884;
+extern int D_8009B888;
+extern int D_8009B88C;
+extern int D_8009B890;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7998,4 +8003,21 @@ unsigned int func_8008ABA8(HpRelativeTableHeader *table)
         table->relocation = 0;
     }
     return count;
+}
+
+// FUNCTION: HP.BIN:0x8008B808
+short func_8008B808(short x, short y)
+{
+    short result = x < D_8009B884;
+
+    if (D_8009B88C < x) {
+        result |= 2;
+    }
+    if (y < D_8009B888) {
+        result |= 4;
+    }
+    if (D_8009B890 < y) {
+        result |= 8;
+    }
+    return result;
 }
