@@ -248,6 +248,47 @@ extern POLY_FT4 *D_8007CBD0;
 extern short func_8006AF98(GsOT *tables, int player);
 extern short func_8006CB9C(GsOT *tables, int player);
 
+extern SelectionVertexTable D_8007A234;
+extern SelectionQuadTable D_8007A258;
+extern SelectionQuadPairs D_8007A2A0;
+extern short D_8007CCEC[6][3];
+extern short D_8007CC78[3][4][3];
+extern short D_8007CCC0[3][2];
+extern short D_8007CC70;
+extern short D_8007CC72;
+extern short D_8007CC74;
+extern unsigned long *D_8007CC04[22];
+extern short D_8007CBD4[22];
+extern unsigned long *D_8007CC58;
+extern unsigned long *D_8007CC5C;
+extern unsigned long *D_8007CC60;
+extern short D_8007CBFE;
+extern short D_8007CC00;
+extern short D_8007CC02;
+extern short D_80057112;
+extern short func_800705F0(unsigned long *model, unsigned long *buffer, int index);
+extern short func_80070AB8(unsigned long *model, unsigned long *buffer, int index);
+extern short func_80070C8C(unsigned long *model, unsigned long *buffer);
+
+extern unsigned char D_8007CCD4;
+extern unsigned char D_8007CCD6;
+extern unsigned char D_8007CCCC;
+extern unsigned char D_8007CCD0;
+extern unsigned char D_8007CCCD;
+extern unsigned char D_8007CCD1;
+extern unsigned char D_8007CCCE;
+extern unsigned char D_8007CCD2;
+extern unsigned char D_8007CCD8;
+extern unsigned char D_8007CCD5;
+extern unsigned char D_8007CCD9;
+extern unsigned char D_8007CCDA;
+extern unsigned char D_8007CCDC;
+extern unsigned char D_8007CCE0;
+extern unsigned char D_8007CCDD;
+extern unsigned char D_8007CCE1;
+extern unsigned char D_8007CCDE;
+extern unsigned char D_8007CCE2;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -3184,5 +3225,74 @@ void func_8006A660(GsOT *tables, short player)
         if (result != 0) {
             selection = 8;
         }
+    }
+}
+// FUNCTION: MAIN_SEL.BIN:0x8006AA78
+void func_8006AA78(unsigned long *assets)
+{
+    SelectionVertexTable vertices;
+    SelectionQuadTable quads;
+    SelectionQuadPairs pairs;
+    short i;
+    short j;
+    int color64;
+    int color127;
+    int code;
+    unsigned long *buffer;
+
+    vertices = D_8007A234;
+    quads = D_8007A258;
+    pairs = D_8007A2A0;
+    for (i = 0; i < 6; i++) {
+        D_8007CCEC[i][0] = vertices.values[i][0];
+        D_8007CCEC[i][1] = vertices.values[i][1];
+        D_8007CCEC[i][2] = vertices.values[i][2];
+    }
+    color64 = 64;
+    color127 = 127;
+    code = 96;
+    D_8007CCCC = color64;
+    D_8007CCD0 = 0;
+    D_8007CCCD = color127;
+    D_8007CCD4 = code;
+    D_8007CCD6 = code;
+    D_8007CCD1 = 0;
+    D_8007CCCE = color127;
+    D_8007CCD2 = color127;
+    D_8007CCD8 = 0;
+    D_8007CCD5 = color127;
+    D_8007CCD9 = color127;
+    D_8007CCDA = 0;
+    D_8007CCDC = 192;
+    D_8007CCE0 = color127;
+    D_8007CCDD = color64;
+    D_8007CCE1 = 0;
+    D_8007CCDE = color64;
+    D_8007CCE2 = 0;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 4; j++) {
+            D_8007CC78[i][j][0] = quads.values[i][j][0];
+            D_8007CC78[i][j][1] = quads.values[i][j][1];
+            D_8007CC78[i][j][2] = quads.values[i][j][2];
+        }
+        D_8007CCC0[i][0] = pairs.values[i][0];
+        D_8007CCC0[i][1] = pairs.values[i][1];
+    }
+    D_8007CC72 = 1;
+    D_8007CC70 = 0;
+    D_8007CC74 = 2;
+    for (i = 0; i < 22; i++) {
+        D_8007CC04[i] = func_8001F1A0(0x2300);
+        D_8007CBD4[i] = func_800705F0(assets + assets[1], D_8007CC04[i], i);
+    }
+    buffer = func_8001F1A0(0x1b80);
+    D_8007CC58 = buffer;
+    D_8007CBFE = func_80070AB8(assets + *(int *)((char *)assets + 8), buffer, 21);
+    buffer = func_8001F1A0(0x1b80);
+    D_8007CC5C = buffer;
+    D_8007CC00 = func_80070AB8(assets + *(int *)((char *)assets + 12), buffer, 22);
+    if ((D_800570E0 == 2 || D_800570E0 == 5 || (unsigned int)(D_800570E0 - 7) < 2) && D_80057112 != -1) {
+        D_8007CC60 = func_8001F1A0(0x2300);
+        D_8007CC02 = func_80070C8C(assets + assets[4], D_8007CC60);
     }
 }

@@ -133,4 +133,18 @@ void func_80069814(GsF_LIGHT *lights, short ambient_divisor);
 
 void func_8006A660(GsOT *tables, short player);
 
+typedef struct SelectionVertexTable {
+    short values[6][3];
+} SelectionVertexTable;
+
+typedef struct SelectionQuadTable {
+    short values[3][4][3];
+} SelectionQuadTable;
+
+typedef struct SelectionQuadPairs {
+    short values[3][2];
+} SelectionQuadPairs;
+
+void func_8006AA78(unsigned long *assets);
+
 #endif
