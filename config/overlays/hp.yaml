@@ -258,7 +258,8 @@ segments:
   - [0x2546c, c, func_8007FFD4]
   - [0x2552c, c, func_80080094]
   - [0x2559c, c, func_80080104]
-  - [0x25658, asm, body_25658]
+  - [0x25658, c, func_800801C0]
+  - [0x25714, asm, body_25714]
   - [0x36ca4, data, data]
   - start: 0x36db8
     type: .rodata

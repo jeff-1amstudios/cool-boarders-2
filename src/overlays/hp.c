@@ -369,7 +369,7 @@ extern unsigned short D_8009946A;
 extern unsigned int func_80075360(void);
 extern unsigned int func_80075414(unsigned int buttons);
 extern void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int value);
-extern void func_800801C0(int mode);
+extern void func_800801C0(short mode);
 extern void func_8008FE2C(SVECTOR *rotation);
 extern void func_8006C3B4(HpForceOwner *owner);
 
@@ -6926,4 +6926,30 @@ void func_80080104(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_8009ADF0);
+}
+
+// FUNCTION: HP.BIN:0x800801C0
+void func_800801C0(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_8009ADF0;
+    } else if (mode == 2) {
+        pixels = D_8009ADF0 + 16;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels - 16);
+        return;
+    } else {
+        pixels = D_8009ADF0 + 16;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_8009ADF0 + 16);
 }
