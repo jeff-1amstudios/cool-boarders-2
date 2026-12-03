@@ -198,6 +198,8 @@ extern PACKET *func_80068D80(GsOT *tables, PACKET *cursor, short y);
 extern PACKET *func_80068FB0(GsOT *tables, PACKET *cursor, short y);
 extern void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation);
 
+extern POLY_FT4 *D_8007C184;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2260,4 +2262,57 @@ PACKET *func_80066468(GsOT *tables, PACKET *cursor, short y, short mode, short s
     D_80058ACC = cursor;
     func_80069350(tables, &D_8007C3A8, &D_8007C3B8);
     return D_80058ACC;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8006688C
+PACKET *func_8006688C(GsOT *tables, PACKET *cursor, short x, short y, short selection)
+{
+    short buffer;
+    POLY_FT4 *poly;
+    GsOT *ot;
+
+    buffer = GsGetActiveBuff();
+    *(PACKET **)&D_8007C184 = cursor;
+    ((PrimitiveTag *)D_8007C184)->length = 9;
+    D_8007C184->code = 0x2c;
+    D_8007C184->tpage = GetTPage(0, 0, 0x200, 0x100);
+    D_8007C184->clut = GetClut(0x340, 0x1c7);
+    D_8007C184->u0 = 0;
+    D_8007C184->v0 = 0xa0;
+    D_8007C184->u1 = 0xcf;
+    D_8007C184->v1 = 0xa0;
+    D_8007C184->u2 = 0;
+    D_8007C184->v2 = 0xff;
+    D_8007C184->u3 = 0xcf;
+    D_8007C184->v3 = 0xff;
+    poly = D_8007C184;
+    poly->x0 = x - 0xa0;
+    poly->y0 = y - 0x78;
+    poly->x1 = x + 0x30;
+    poly->y1 = y - 0x78;
+    poly->x2 = x - 0xa0;
+    poly->y2 = y - 0x18;
+    poly->x3 = x + 0x30;
+    poly->y3 = y - 0x18;
+    cursor += sizeof(POLY_FT4);
+    if (selection == 2 || selection == 10) {
+        poly->code &= 0xfd;
+        D_8007C184->r0 = 0x7f;
+        D_8007C184->g0 = 0x7f;
+        D_8007C184->b0 = 0x7f;
+    } else if (selection == 11) {
+        poly->code |= 2;
+        D_8007C184->r0 = 0x32;
+        D_8007C184->g0 = 0x32;
+        D_8007C184->b0 = 0x32;
+    } else {
+        poly->code |= 2;
+        D_8007C184->r0 = 0x4c;
+        D_8007C184->g0 = 0x4c;
+        D_8007C184->b0 = 0x4c;
+    }
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    ((PrimitiveTag *)D_8007C184)->address = ot->org[8190].p;
+    ot->org[8190].p = (unsigned int)D_8007C184;
+    return cursor;
 }
