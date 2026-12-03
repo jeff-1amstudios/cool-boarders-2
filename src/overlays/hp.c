@@ -534,6 +534,19 @@ extern SpriteTexture D_800930C8;
 extern PACKET *func_800885D8(unsigned long *ordering_table, PACKET *packet,
                               int x, int y, int selection, int mode);
 
+extern HpMenuColors D_800930D4;
+extern HpProgressTextures D_800930DC;
+extern CardGameProgress card_game_progress;
+extern PACKET *func_80088A34(unsigned long *ordering_table, PACKET *packet,
+                            int x, int y, int index, unsigned int *record, int selected);
+extern PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
+                            int x, int y, unsigned int value, int selected, int mode);
+extern PACKET *func_80088E54(unsigned long *ordering_table, PACKET *packet,
+                            int x, int y, unsigned char *record);
+extern unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packet,
+                            short x, short y, short width, int height, int border,
+                            CVECTOR *color, unsigned int shade, unsigned int flags);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7423,5 +7436,69 @@ PACKET *func_800884D0(unsigned long *ordering_table, SPRT *sprite,
     packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, texture.tpage);
     packet = func_800885D8(ordering_table, packet, x, y, state[1], 0);
     state[0] = selection;
+    return packet;
+}
+
+// FUNCTION: HP.BIN:0x800885D8
+PACKET *func_800885D8(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int selection, int phase)
+{
+    HpMenuColors colors = D_800930D4;
+    CVECTOR highlight;
+    HpProgressTextures textures = D_800930DC;
+    int row_y = y + 60;
+    int row;
+    unsigned int record_offset;
+    int draw_x;
+    int extra = ((unsigned char *)&card_game_progress)[74] != 0;
+
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ordering_table, (SPRT *)packet, x + 24, row_y,
+                             &textures.entries[0], 128);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+              int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+              (ordering_table, packet, x + 24, row_y, textures.entries[0].w,
+               textures.entries[0].h, 3, &colors.entries[0], 128, 0);
+    row_y = y + 82;
+    row = 0;
+    draw_x = x + 24;
+    do {
+        record_offset = row * 12;
+        packet = func_80088A34(ordering_table, packet, draw_x, row_y, row,
+                               (unsigned int *)((int)&card_game_progress + record_offset), selection == row);
+        packet = func_80088F20(ordering_table, packet, x + 60, row_y,
+                               *(unsigned int *)((unsigned char *)&card_game_progress + record_offset), selection == row, 0);
+        highlight = colors.entries[0];
+        if (selection == row) {
+            highlight.r += (255 - highlight.r) * phase / 255;
+            highlight.g += (255 - highlight.g) * phase / 255;
+            highlight.b += (255 - highlight.b) * phase / 255;
+        }
+        packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+                  int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+                  (ordering_table, packet, draw_x, row_y, 272, 16, 3, &highlight, 128, 0);
+        row_y += 22;
+        ++row;
+    } while (row < 3);
+    row_y += 4;
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ordering_table, (SPRT *)packet, x + 24, row_y,
+                             &textures.entries[1], 128);
+    row = 0;
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+              int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+              (ordering_table, packet, x + 24, row_y, textures.entries[1].w,
+               textures.entries[1].h, 3, &colors.entries[1], 128, 0);
+    while (row < extra + 1) {
+        row_y += 22;
+        packet = func_80088E54(ordering_table, packet, x + 24, row_y,
+                               (unsigned char *)&card_game_progress + 40 + row * 34);
+        packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+                  int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+                  (ordering_table, packet, x + 24, row_y, 272, 16, 3, &colors.entries[1], 128, 0);
+        ++row;
+    }
     return packet;
 }

@@ -814,4 +814,12 @@ typedef struct HpMenuTextures {
     SpriteTexture entries[3];
 } HpMenuTextures;
 
+typedef struct HpMenuColors {
+    CVECTOR entries[2];
+} HpMenuColors;
+
+typedef struct HpProgressTextures {
+    SpriteTexture entries[2];
+} HpProgressTextures;
+
 #endif

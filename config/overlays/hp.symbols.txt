@@ -533,3 +533,10 @@ func_8008A778 = 0x8008A778; // type:func
 
 D_800930C8 = 0x800930C8; // size:0xA
 func_800885D8 = 0x800885D8; // type:func
+
+D_800930D4 = 0x800930D4; // size:0x8
+D_800930DC = 0x800930DC; // size:0x14
+card_game_progress = 0x80057F1C; // size:0x6C
+func_80088A34 = 0x80088A34; // type:func
+func_80088F20 = 0x80088F20; // type:func
+func_80088E54 = 0x80088E54; // type:func
