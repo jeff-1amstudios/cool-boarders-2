@@ -64,6 +64,19 @@ extern PACKET *func_8005F350(GsOT *tables, PACKET *cursor, int selection);
 extern POLY_FT4 *D_8007AF24;
 extern short D_8007AF28;
 
+extern short D_800570C8;
+extern short D_800570CC;
+extern short D_800570CE;
+extern short D_800570D2[];
+extern short D_800570D6;
+extern SelectionHalfwords D_800570D8;
+extern short D_800570EA;
+extern short func_80063AE8(short selection, int direction);
+extern PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern PACKET *func_80063414(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
+extern PACKET *func_80062F94(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
+extern PACKET *func_80062748(GsOT *tables, PACKET *cursor, short selection);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -981,5 +994,92 @@ PACKET *func_8005F350(GsOT *tables, PACKET *cursor, int selection)
     ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
     ((PrimitiveTag *)poly)->address = ot->org[8186].p;
     ot->org[8186].p = (unsigned int)poly;
+    return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005F890
+PACKET *func_8005F890(GsOT *tables, PACKET *cursor, int selection)
+{
+    short active = selection;
+
+    if (D_800570E0 == 3) {
+        if (((D_8007CDA6 & 8) || (D_8007CDA8 & 8)) && (active & 0xf) == 0) {
+            if (D_8007CDAE & 0x2000) {
+                func_80015B70(3, 127);
+                D_800570C8 = func_80063AE8(D_800570C8, -1);
+            } else if (D_8007CDAE & 0x8000) {
+                func_80015B70(3, 127);
+                D_800570C8 = func_80063AE8(D_800570C8, 1);
+            }
+            if (D_8007CDB0 & 0x2000) {
+                func_80015B70(3, 127);
+                D_800570D2[0] = func_80063AE8(D_800570D2[0], -1);
+            } else if (D_8007CDB0 & 0x8000) {
+                func_80015B70(3, 127);
+                D_800570D2[0] = func_80063AE8(D_800570D2[0], 1);
+            }
+            if (D_800570C8 == D_800570D2[0] &&
+                D_800570CC == D_800570D6 &&
+                D_800570CE == D_800570CC) {
+                D_800570D6++;
+                if (D_800570D6 > 2) {
+                    D_800570D6 = 0;
+                }
+            }
+        }
+    } else if ((D_800570E0 != 0 || D_800570DC == 0) && (D_8007CDA6 & 8) && active == 0) {
+        if (D_8007CDAE & 0x2000) {
+            func_80015B70(3, 127);
+            D_800570C8 = func_80063AE8(D_800570C8, -1);
+        } else if (D_8007CDAE & 0x8000) {
+            func_80015B70(3, 127);
+            D_800570C8 = func_80063AE8(D_800570C8, 1);
+        }
+    }
+    if (D_800570EA != 0) {
+        if (D_800570E0 != 0 && (unsigned int)((unsigned short)D_800570C8 - 2) < 2) {
+            D_800570CE = D_800570CC;
+        }
+        if (D_800570EA != 0 && D_800570E0 != 0 && (unsigned int)((unsigned short)D_800570D2[0] - 2) < 2) {
+            D_800570D8.low = D_800570D6;
+        }
+    }
+    if (active & 0x3000) {
+        if ((active & 0xf) == 0) {
+            cursor = func_8006299C(tables, cursor, 4, 16, 10);
+        } else {
+            cursor = func_8006299C(tables, cursor, 4, 16, (short)active);
+        }
+    } else if ((short)active == 6) {
+        cursor = func_8006299C(tables, cursor, 4, 16, 10);
+        active = 11;
+    } else {
+        cursor = func_8006299C(tables, cursor, 4, 16, (short)active);
+    }
+    if (D_800570E0 == 3) {
+        if ((active & 0xf) == 0) {
+            cursor = func_80063414(tables, cursor, 152, 16, 10, D_800570C8);
+            cursor = func_80063414(tables, cursor, 152, 51, 10, D_800570D2[0]);
+            cursor = func_8005CB70(tables, cursor, 119, 7, 10, 0, 1);
+            cursor = func_8005CB70(tables, cursor, 119, 42, 10, 1, 1);
+        } else {
+            cursor = func_80063414(tables, cursor, 152, 16, 11, D_800570C8);
+            cursor = func_80063414(tables, cursor, 152, 51, 11, D_800570D2[0]);
+            cursor = func_8005CB70(tables, cursor, 119, 7, 11, 0, 0);
+            cursor = func_8005CB70(tables, cursor, 119, 42, 11, 1, 0);
+        }
+    } else {
+        cursor = func_80062F94(tables, cursor, 122, 12, (short)active, D_800570C8);
+        cursor = func_80063414(tables, cursor, 64, 54, (short)active, D_800570C8);
+    }
+    cursor = func_80062748(tables, cursor, active & 0xf);
+    if (D_800570E0 == 4 && D_800570C8 == D_800570D2[0] &&
+        D_800570CC == D_800570D6 &&
+        D_800570CE == D_800570D8.low && D_8005AB5C == 2) {
+        D_800570CC++;
+        if (D_800570CC > 2) {
+            D_800570CC = 0;
+        }
+    }
     return cursor;
 }
