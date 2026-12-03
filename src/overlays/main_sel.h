@@ -13,4 +13,10 @@ PACKET *func_8005C108(GsOT *tables, PACKET *cursor, short x, short y, short uppe
 
 PACKET *func_8005C8F0(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
+typedef struct SelectionExpansion {
+    short values[4];
+} SelectionExpansion;
+
+PACKET *func_8005CB70(GsOT *tables, PACKET *cursor, short x, short y, short selection, short variant, short active);
+
 #endif
