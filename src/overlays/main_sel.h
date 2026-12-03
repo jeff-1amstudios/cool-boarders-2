@@ -129,4 +129,6 @@ void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation);
 
 int func_80069534(short mode);
 
+void func_80069814(GsF_LIGHT *lights, short ambient_divisor);
+
 #endif

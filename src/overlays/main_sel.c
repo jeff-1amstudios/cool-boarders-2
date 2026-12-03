@@ -229,7 +229,7 @@ extern CardGameProgress card_game_progress;
 extern unsigned int D_8007C180;
 extern char D_8007A230[4];
 
-extern void func_80069814(GsF_LIGHT *lights, int mode);
+extern void func_80069814(GsF_LIGHT *lights, short ambient_divisor);
 extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 extern short D_8007ACA4;
@@ -3071,4 +3071,19 @@ int func_80069534(short mode)
         result = mode;
     }
     return result;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80069814
+void func_80069814(GsF_LIGHT *lights, short ambient_divisor)
+{
+    short i;
+    int ambient;
+
+    i = 0;
+    do {
+        GsSetFlatLight(i, &lights[i]);
+        i++;
+    } while (i < 3);
+    ambient = 0x1000 / ambient_divisor;
+    GsSetAmbient(ambient, ambient, ambient);
 }
