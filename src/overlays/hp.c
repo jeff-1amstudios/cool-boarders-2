@@ -127,7 +127,7 @@ extern void func_800173C0();
 extern void func_8002EE40(long projection);
 
 extern void func_8008FA24(int *destination, int *source);
-extern int func_8008ECB4(short x, short z);
+extern long func_8008ECB4(short x, short z);
 extern int func_8001F748(int value);
 extern MATRIX *RotMatrixX(long angle, MATRIX *matrix);
 extern MATRIX *RotMatrixY(long angle, MATRIX *matrix);
@@ -8065,4 +8065,20 @@ void func_8008EBCC(int near_limit, int distance)
     D_8009B890 = offset_y + D_80058E18 / 2;
     projection = func_8002014C();
     InitClip(D_8009B560, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
+}
+
+// FUNCTION: HP.BIN:0x8008ECB4
+long func_8008ECB4(short x, short z)
+{
+    int absolute_x = x;
+    int absolute_z;
+
+    if (absolute_x < 0) {
+        absolute_x = -absolute_x;
+    }
+    absolute_z = z;
+    if (absolute_z < 0) {
+        absolute_z = -absolute_z;
+    }
+    return SquareRoot0(absolute_x * absolute_x + absolute_z * absolute_z);
 }
