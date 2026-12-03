@@ -139,3 +139,7 @@ D_8007AFCD = 0x8007AFCD; // size:0x1
 D_8007AFD1 = 0x8007AFD1; // size:0x1
 D_8007AFCE = 0x8007AFCE; // size:0x1
 D_8007AFD2 = 0x8007AFD2; // size:0x1
+
+func_80062250 = 0x80062250; // type:func
+func_8005C36C = 0x8005C36C; // type:func
+func_80064830 = 0x80064830; // type:func

@@ -123,6 +123,9 @@ extern unsigned char D_8007AFD1;
 extern unsigned char D_8007AFCE;
 extern unsigned char D_8007AFD2;
 
+extern PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y, short value, short variant, unsigned char *colors);
+extern void func_80064830(GsOT *tables, short selection, short x, short mode, SelectionCameraPosition *position, short *rotation);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -1359,4 +1362,27 @@ void func_8006040C(unsigned long *assets)
             D_8007C05C[i][j] = D_8007C078[i][j][3];
         }
     }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80062250
+PACKET *func_80062250(GsOT *tables, PACKET *cursor, unsigned short player, short *settings, short show_heading)
+{
+    short i;
+
+    if (show_heading != 0) {
+        cursor = func_8006299C(tables, cursor, 4, 16, 10);
+    }
+    cursor = func_80062F94(tables, cursor, 220, 16, 10, D_8007AF38[(short)player]);
+    cursor = func_80063414(tables, cursor, 257, 58, 10, D_8007AF38[(short)player]);
+    for (i = 0; i < 6; i++) {
+        cursor = func_8005C8F0(tables, cursor, D_8007AFA4[i][0], D_8007AFA4[i][1], D_8007AF44[i]);
+        if (i < 3) {
+            cursor = func_8005C36C(tables, cursor, (short)(D_8007AFA4[i][0] + 80), D_8007AFA4[i][1], settings[i], 0, &D_8007AFBC + (short)(i % 3) * 8);
+        } else {
+            cursor = func_8005C36C(tables, cursor, D_8007AFA4[i][0], D_8007AFA4[i][1], settings[i], 1, &D_8007AFBC + (short)(i % 3) * 8);
+        }
+    }
+    D_80058ACC = cursor;
+    func_80064830(tables, D_8007AF38[(short)player], 0, 1, &D_8007C028, D_8007C038);
+    return D_80058ACC;
 }

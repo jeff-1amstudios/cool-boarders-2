@@ -53,4 +53,6 @@ typedef struct SelectionSetupPairs {
 
 void func_8006040C(unsigned long *assets);
 
+PACKET *func_80062250(GsOT *tables, PACKET *cursor, unsigned short player, short *settings, short show_heading);
+
 #endif
