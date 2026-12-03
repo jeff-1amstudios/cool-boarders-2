@@ -22,6 +22,14 @@ extern int func_80079CD4(int index, EndingSelectionView *selection, short *setti
 extern int func_80079E38(void);
 extern void func_8001BF08(void);
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern short D_8007AE28;
+extern unsigned int D_8007AE2C;
+extern unsigned int D_8007AE30;
+extern unsigned int D_8007AE34;
+extern short D_8007CDAA;
+extern short D_8007CDAC;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -153,4 +161,33 @@ void func_8005BC48(GsOT *tables)
             D_8007AE50 = func_80079E38();
         }
     }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005BE14
+void func_8005BE14(void)
+{
+    unsigned int buttons;
+
+    buttons = func_8001B320(0, 0);
+    if (buttons == 0xffff0000) {
+        buttons = 0;
+    }
+    buttons += func_8001B320(1, 0) << 16;
+    D_8007AE2C = (buttons ^ D_8007AE34) & buttons;
+    D_8007AE30 = D_8007AE2C;
+    if (D_8007AE28 > 8) {
+        D_8007AE30 = buttons;
+    } else {
+        D_8007AE28++;
+    }
+    if (D_8007AE34 != buttons) {
+        D_8007AE28 = 0;
+    }
+    D_8007CDA8 = buttons >> 16;
+    D_8007AE34 = buttons;
+    D_8007CDA6 = buttons;
+    D_8007CDAE = D_8007AE2C;
+    D_8007CDB0 = D_8007AE2C >> 16;
+    D_8007CDAA = D_8007AE30;
+    D_8007CDAC = D_8007AE30 >> 16;
 }
