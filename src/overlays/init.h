@@ -18,4 +18,9 @@ typedef struct InitEffectPoint {
 
 int func_8005C2A4(InitEffectPoint *points, int *mode, int count);
 
+typedef struct InitPaletteTransfer {
+    RECT rect;
+    unsigned short pixels[256];
+} InitPaletteTransfer;
+
 #endif

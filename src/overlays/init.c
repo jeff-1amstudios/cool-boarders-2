@@ -175,3 +175,28 @@ int func_8005C2A4(InitEffectPoint *points, int *mode, int count)
     }
     return width;
 }
+
+// FUNCTION: INIT.BIN:0x8005C7C0
+void func_8005C7C0(void)
+{
+    InitPaletteTransfer transfer;
+    int i;
+
+    transfer.rect.x = 0x300;
+    transfer.rect.y = 0x1ff;
+    transfer.rect.w = 0x100;
+    transfer.rect.h = 1;
+    StoreImage(&transfer.rect, (u_long *)transfer.pixels);
+    DrawSync(0);
+    for (i = 0; i < 256; i++) {
+        if (transfer.pixels[i] != 0) {
+            transfer.pixels[i] = (0x7fff - (transfer.pixels[i] & 0x7fff)) | 0x8000;
+        }
+    }
+    transfer.rect.x = 0x300;
+    transfer.rect.y = 0x1fe;
+    transfer.rect.w = 0x100;
+    transfer.rect.h = 1;
+    LoadImage(&transfer.rect, (u_long *)transfer.pixels);
+    DrawSync(0);
+}
