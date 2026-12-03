@@ -192,4 +192,6 @@ PACKET *func_80070EEC(GsOT *tables, PACKET *cursor, short selection);
 
 void func_80071A94(GsOT *tables);
 
+short func_800733FC(short selection);
+
 #endif
