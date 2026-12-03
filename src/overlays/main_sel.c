@@ -2316,3 +2316,53 @@ PACKET *func_8006688C(GsOT *tables, PACKET *cursor, short x, short y, short sele
     ot->org[8190].p = (unsigned int)D_8007C184;
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80066F44
+PACKET *func_80066F44(GsOT *tables, PACKET *cursor, short x, short y, short selection)
+{
+    short buffer;
+    POLY_FT4 *poly;
+    GsOT *ot;
+
+    buffer = GsGetActiveBuff();
+    *(PACKET **)&D_8007C184 = cursor;
+    ((PrimitiveTag *)D_8007C184)->length = 9;
+    D_8007C184->code = 0x2c;
+    D_8007C184->tpage = GetTPage(1, 0, 0x240, 0x100);
+    D_8007C184->clut = GetClut(0x300, 0x1c6);
+    D_8007C184->u0 = 0;
+    D_8007C184->v0 = 0x80;
+    D_8007C184->u1 = 0x70;
+    D_8007C184->v1 = 0x80;
+    D_8007C184->u2 = 0;
+    D_8007C184->v2 = 0xd0;
+    D_8007C184->u3 = 0x70;
+    D_8007C184->v3 = 0xd0;
+    poly = D_8007C184;
+    poly->x0 = x - 0xa0;
+    poly->y0 = y - 0x78;
+    poly->x1 = x - 0x30;
+    poly->y1 = y - 0x78;
+    poly->x2 = x - 0xa0;
+    poly->y2 = y - 0x28;
+    poly->x3 = x - 0x30;
+    poly->y3 = y - 0x28;
+    cursor += sizeof(POLY_FT4);
+    if (selection == 2 || selection == 10) {
+        poly->r0 = 0x7f;
+        D_8007C184->g0 = 0x7f;
+        D_8007C184->b0 = 0x7f;
+    } else if (selection == 11) {
+        poly->r0 = 0x32;
+        D_8007C184->g0 = 0x32;
+        D_8007C184->b0 = 0x32;
+    } else {
+        poly->r0 = 0x4c;
+        D_8007C184->g0 = 0x4c;
+        D_8007C184->b0 = 0x4c;
+    }
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    ((PrimitiveTag *)D_8007C184)->address = ot->org[8188].p;
+    ot->org[8188].p = (unsigned int)D_8007C184;
+    return cursor;
+}
