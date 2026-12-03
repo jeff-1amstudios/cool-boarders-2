@@ -65,4 +65,6 @@ POLY_FT4 *func_8006375C(GsOT *tables, POLY_FT4 *cursor, short variant);
 
 short func_80063AE8(short selection, int direction);
 
+void func_80063EA0(void);
+
 #endif

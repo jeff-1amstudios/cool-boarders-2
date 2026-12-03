@@ -1860,3 +1860,33 @@ short func_80063AE8(short selection, int direction)
     }
     return choices[count];
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80063EA0
+void func_80063EA0(void)
+{
+    GsF_LIGHT lights[3];
+    short i;
+
+    lights[0].vx = 0;
+    lights[0].vy = 1;
+    lights[0].vz = 1;
+    lights[0].r = 0x60;
+    lights[0].g = 0x60;
+    lights[0].b = 0x60;
+    lights[1].vx = 0;
+    lights[1].vy = 0;
+    lights[1].vz = 1;
+    lights[1].r = 0x40;
+    lights[1].g = 0x40;
+    lights[1].b = 0x40;
+    lights[2].vx = 0;
+    lights[2].vy = -1;
+    lights[2].vz = 1;
+    lights[2].r = 0x20;
+    lights[2].g = 0x20;
+    lights[2].b = 0x20;
+    for (i = 0; i < 3; i++) {
+        GsSetFlatLight(i, &lights[i]);
+    }
+    GsSetAmbient(0x800, 0x800, 0x800);
+}
