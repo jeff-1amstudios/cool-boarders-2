@@ -155,4 +155,6 @@ typedef struct SelectionMotionDeltas {
     short values[2][6][3];
 } SelectionMotionDeltas;
 
+POLY_FT4 *func_8006E608(GsOT *tables, POLY_FT4 *cursor, short variant);
+
 #endif

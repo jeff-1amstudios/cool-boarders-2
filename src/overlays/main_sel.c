@@ -3608,3 +3608,92 @@ short func_8006CB9C(GsOT *tables, short player)
     func_8005BC48(tables);
     return result;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8006E608
+POLY_FT4 *func_8006E608(GsOT *tables, POLY_FT4 *cursor, short variant)
+{
+    short page_x[4];
+    short page_y[4];
+    short clut_x[4];
+    short clut_y[4];
+    short u[4];
+    short v[4];
+    short x[4];
+    short y[4];
+    short width[4];
+    short height[4];
+    short buffer;
+    short i;
+    POLY_FT4 *poly;
+    POLY_FT4 *linked;
+    GsOT *ot;
+
+    page_x[0] = 0x200;
+    page_y[0] = 0x100;
+    clut_x[0] = 0x350;
+    clut_y[0] = 0x1c7;
+    u[0] = 0xd0;
+    v[0] = 0x40;
+    x[0] = 0x1f;
+    y[0] = -0x44;
+    width[0] = 0x30;
+    height[0] = 0x80;
+    page_x[1] = 0x240;
+    page_y[1] = 0x100;
+    clut_x[1] = 0x350;
+    clut_y[1] = 0x1c7;
+    u[1] = 0;
+    v[1] = 0;
+    x[1] = 0x4f;
+    y[1] = -0x44;
+    width[1] = 0x50;
+    height[1] = 0x80;
+    buffer = GsGetActiveBuff();
+    i = 0;
+    do {
+        D_8007CBD0 = cursor++;
+        *((unsigned char *)D_8007CBD0 + 3) = 9;
+        D_8007CBD0->code = 0x2c;
+        D_8007CBD0->tpage = GetTPage(0, 0, page_x[i], page_y[i]);
+        D_8007CBD0->clut = GetClut(clut_x[i], clut_y[i]);
+        D_8007CBD0->u0 = u[i];
+        D_8007CBD0->v0 = v[i];
+        D_8007CBD0->u1 = u[i] + width[i] - 1;
+        D_8007CBD0->v1 = v[i];
+        D_8007CBD0->u2 = u[i];
+        D_8007CBD0->v2 = v[i] + height[i] - 1;
+        D_8007CBD0->u3 = u[i] + width[i] - 1;
+        D_8007CBD0->v3 = v[i] + height[i] - 1;
+        poly = D_8007CBD0;
+        poly->x0 = x[i];
+        poly->y0 = y[i];
+        poly->x1 = x[i] + width[i];
+        poly->y1 = y[i];
+        poly->x2 = x[i];
+        poly->y2 = y[i] + height[i];
+        poly->x3 = x[i] + width[i];
+        poly->y3 = y[i] + height[i];
+        if (variant == 3 || variant == 10) {
+            poly->code &= ~2;
+            D_8007CBD0->r0 = 127;
+            D_8007CBD0->g0 = 127;
+            D_8007CBD0->b0 = 127;
+        } else if (variant == 11) {
+            poly->code |= 2;
+            D_8007CBD0->r0 = 50;
+            D_8007CBD0->g0 = 50;
+            D_8007CBD0->b0 = 50;
+        } else {
+            poly->code |= 2;
+            D_8007CBD0->r0 = 76;
+            D_8007CBD0->g0 = 76;
+            D_8007CBD0->b0 = 76;
+        }
+        ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+        linked = D_8007CBD0;
+        ((PrimitiveTag *)linked)->address = ot->org[8190].p;
+        ot->org[8190].p = (unsigned int)linked;
+        i++;
+    } while (i < 2);
+    return cursor;
+}
