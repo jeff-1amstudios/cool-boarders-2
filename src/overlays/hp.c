@@ -498,6 +498,9 @@ extern u_long D_8009AF18[];
 extern short D_80095ACC;
 extern u_long D_8009B218[];
 
+extern unsigned int D_8009AB50;
+extern short D_8009AB54;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7050,5 +7053,30 @@ void func_80080890(void)
         rect.w = 2;
         LoadImage(&rect, D_8009B218);
         D_80095ACC = 0;
+    }
+}
+
+// FUNCTION: HP.BIN:0x80080950
+void func_80080950(void *data)
+{
+    RECT rect;
+    u_long *frame;
+    u_long *words = data;
+
+    D_8009AB50++;
+    if (D_8009AB50 > 3) {
+        D_8009AB50 = 0;
+        frame = words + words[D_8009AB54 + 1];
+        rect.x = 800;
+        rect.y = 0x1C3;
+        rect.w = 0x10;
+        rect.h = 1;
+        LoadImage(&rect, frame + 5);
+        rect.x = 0x2F0;
+        rect.y = 0x100;
+        rect.w = 0x10;
+        rect.h = 0x40;
+        LoadImage(&rect, frame + 16);
+        D_8009AB54 = (D_8009AB54 + 1) % 2;
     }
 }
