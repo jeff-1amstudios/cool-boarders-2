@@ -181,4 +181,11 @@ typedef struct SelectionTexturedTriangle {
 
 short func_80070AB8(unsigned long *model, unsigned long *buffer, int index);
 
+typedef struct SelectionTexturedQuad {
+    POLY_FT4 polygons[2];
+    SVECTOR vertices[4];
+} SelectionTexturedQuad;
+
+short func_80070C8C(unsigned long *model, unsigned long *buffer);
+
 #endif

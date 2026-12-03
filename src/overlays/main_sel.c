@@ -4098,3 +4098,69 @@ short func_80070AB8(unsigned long *model, unsigned long *buffer, int index)
     }
     return count;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80070C8C
+short func_80070C8C(unsigned long *model, unsigned long *buffer)
+{
+    int count;
+    int i;
+    TMD_PRIM primitive;
+    SelectionTexturedQuad *quad;
+
+    quad = (SelectionTexturedQuad *)buffer;
+    count = OpenTMD(model, 0);
+    if (count > 80) {
+        count = 80;
+    }
+    for (i = 0; i < count; i++) {
+        if (ReadTMD(&primitive) == 0) {
+            break;
+        }
+        ((PrimitiveTag *)&quad->polygons[0])->length = 9;
+        quad->polygons[0].code = 0x2c;
+        if (i < 12) {
+            quad->polygons[0].code = 0x2e;
+        }
+        quad->polygons[0].code &= 0xfe;
+        ((PrimitiveTag *)&quad->polygons[1])->length = 9;
+        quad->polygons[1].code = 0x2c;
+        if (i < 12) {
+            quad->polygons[1].code = 0x2e;
+        }
+        quad->polygons[1].code &= 0xfe;
+        quad->polygons[0].tpage = primitive.tpage;
+        quad->polygons[1].tpage = primitive.tpage;
+        quad->polygons[0].clut = primitive.clut;
+        quad->polygons[1].clut = primitive.clut;
+        quad->polygons[0].u0 = primitive.u0;
+        quad->polygons[0].v0 = primitive.sdk_unnamed_2;
+        quad->polygons[0].u1 = primitive.u1;
+        quad->polygons[0].v1 = primitive.sdk_unnamed_3;
+        quad->polygons[0].u2 = primitive.u2;
+        quad->polygons[0].v2 = primitive.v2;
+        quad->polygons[0].u3 = primitive.u3;
+        quad->polygons[0].v3 = primitive.v3;
+        quad->polygons[1].u0 = primitive.u0;
+        quad->polygons[1].v0 = primitive.sdk_unnamed_2;
+        quad->polygons[1].u1 = primitive.u1;
+        quad->polygons[1].v1 = primitive.sdk_unnamed_3;
+        quad->polygons[1].u2 = primitive.u2;
+        quad->polygons[1].v2 = primitive.v2;
+        quad->polygons[1].u3 = primitive.u3;
+        quad->polygons[1].v3 = primitive.v3;
+        quad->vertices[0].vx = primitive.x0.vx;
+        quad->vertices[0].vy = primitive.x0.vy;
+        quad->vertices[0].vz = primitive.x0.vz;
+        quad->vertices[1].vx = primitive.x1.vx;
+        quad->vertices[1].vy = primitive.x1.vy;
+        quad->vertices[1].vz = primitive.x1.vz;
+        quad->vertices[2].vx = primitive.x2.vx;
+        quad->vertices[2].vy = primitive.x2.vy;
+        quad->vertices[2].vz = primitive.x2.vz;
+        quad->vertices[3].vx = primitive.x3.vx;
+        quad->vertices[3].vy = primitive.x3.vy;
+        quad->vertices[3].vz = primitive.x3.vz;
+        quad++;
+    }
+    return count;
+}
