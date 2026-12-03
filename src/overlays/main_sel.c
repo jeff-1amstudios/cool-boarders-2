@@ -236,6 +236,18 @@ extern short D_8007ACA4;
 extern unsigned long D_8007C3C0[256];
 extern unsigned long D_8007C7C0[256];
 
+extern short D_800570CA;
+extern unsigned short card_extra_setting_4;
+extern SelectionHalfwords D_800570D4;
+extern short D_8007CC64;
+extern short D_8007CC66;
+extern unsigned short D_8007CC68;
+extern short D_8007CC6A;
+extern RECT D_8007CCE4;
+extern POLY_FT4 *D_8007CBD0;
+extern short func_8006AF98(GsOT *tables, int player);
+extern short func_8006CB9C(GsOT *tables, int player);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -3086,4 +3098,91 @@ void func_80069814(GsF_LIGHT *lights, short ambient_divisor)
     } while (i < 3);
     ambient = 0x1000 / ambient_divisor;
     GsSetAmbient(ambient, ambient, ambient);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8006A660
+void func_8006A660(GsOT *tables, short player)
+{
+    short result;
+    unsigned short selection;
+
+    D_8007CCE4.x = 38;
+    D_8007CCE4.y = -53;
+    D_8007CCE4.w = 120;
+    D_8007CCE4.h = 32;
+    D_8007CC64 = D_800570CA;
+    D_8007CC68 = card_extra_setting_4;
+    D_8007CC66 = D_800570D4.low;
+    D_8007CC6A = D_800570D8.high;
+    for (;;) {
+        D_8007CBD0 = (POLY_FT4 *)func_8005BF24(tables, D_80058ACC, 11);
+        D_80058ACC = (PACKET *)(D_8007CBD0 + 1);
+        ((PrimitiveTag *)D_8007CBD0)->length = 9;
+        D_8007CBD0->code = 0x2c;
+        D_8007CBD0->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007CBD0->clut = GetClut(0x300, 0x1c3);
+        D_8007CBD0->u0 = 0;
+        D_8007CBD0->v0 = 40;
+        D_8007CBD0->u1 = 119;
+        D_8007CBD0->v1 = 40;
+        D_8007CBD0->u2 = 0;
+        D_8007CBD0->v2 = 71;
+        D_8007CBD0->u3 = 119;
+        D_8007CBD0->v3 = 71;
+        if ((short)func_8005D9B4(tables, &D_8007CCE4, 0, 2, D_8007CBD0) != 0) {
+            break;
+        }
+        func_8005BC48(tables);
+    }
+    func_8005BC48(tables);
+    for (;;) {
+        result = func_8006AF98(tables, player);
+        if (result == 0) {
+            break;
+        }
+        result = func_8006CB9C(tables, player);
+        if (result == 1) {
+            break;
+        }
+    }
+    if (result != 0) {
+        D_800570CA = D_8007CC64;
+        card_extra_setting_4 = D_8007CC68;
+        D_800570D4.low = D_8007CC66;
+        D_800570D8.high = D_8007CC6A;
+    }
+    result = 0;
+    selection = 11;
+    D_8007CCE4.x = 38;
+    D_8007CCE4.y = -53;
+    D_8007CCE4.w = 120;
+    D_8007CCE4.h = 32;
+    for (;;) {
+        D_8007CBD0 = (POLY_FT4 *)func_8005BF24(tables, D_80058ACC, selection);
+        D_80058ACC = (PACKET *)(D_8007CBD0 + 1);
+        ((PrimitiveTag *)D_8007CBD0)->length = 9;
+        D_8007CBD0->code = 0x2c;
+        D_8007CBD0->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007CBD0->clut = GetClut(0x300, 0x1c3);
+        D_8007CBD0->u0 = 0;
+        D_8007CBD0->v0 = 40;
+        D_8007CBD0->u1 = 119;
+        D_8007CBD0->v1 = 40;
+        D_8007CBD0->u2 = 0;
+        D_8007CBD0->v2 = 71;
+        D_8007CBD0->u3 = 119;
+        D_8007CBD0->v3 = 71;
+        if (result != 0) {
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                return;
+            }
+        } else {
+            result = func_8005D9B4(tables, &D_8007CCE4, 1, 2, D_8007CBD0);
+        }
+        func_8005BC48(tables);
+        if (result != 0) {
+            selection = 8;
+        }
+    }
 }

@@ -240,3 +240,16 @@ func_8001FF7C = 0x8001FF7C; // type:func
 D_8007ACA4 = 0x8007ACA4; // size:0x2
 D_8007C3C0 = 0x8007C3C0; // size:0x400
 D_8007C7C0 = 0x8007C7C0; // size:0x400
+
+func_8006A660 = 0x8006A660; // type:func
+func_8006AF98 = 0x8006AF98; // type:func
+func_8006CB9C = 0x8006CB9C; // type:func
+D_800570CA = 0x800570CA; // size:0x2
+card_extra_setting_4 = 0x800570D0; // size:0x2
+D_800570D4 = 0x800570D4; // size:0x4
+D_8007CC64 = 0x8007CC64; // size:0x2
+D_8007CC66 = 0x8007CC66; // size:0x2
+D_8007CC68 = 0x8007CC68; // size:0x2
+D_8007CC6A = 0x8007CC6A; // size:0x2
+D_8007CCE4 = 0x8007CCE4; // size:0x8
+D_8007CBD0 = 0x8007CBD0; // size:0x4
