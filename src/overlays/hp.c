@@ -518,6 +518,15 @@ extern PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, sh
 
 extern PACKET *func_800870C0(unsigned long *tag, PACKET *packet, int glyph, int x, int y, int mode);
 
+extern void func_80017074(int track, int mode);
+extern int func_80015B70(int sample, int volume);
+extern unsigned short D_80047DC0;
+extern SpriteTexture D_80093090;
+extern PACKET *func_800874F4(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int offset_x, int offset_y, int mode, int phase);
+extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int offset_x, int offset_y);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7284,5 +7293,66 @@ PACKET *func_800870C0(unsigned long *tag, PACKET *packet, int glyph, int x, int 
     sprite->h = height[(short)mode];
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+    return packet;
+}
+
+// FUNCTION: HP.BIN:0x80087228
+PACKET *func_80087228(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+{
+    int x = 0;
+    int y = 0;
+    SpriteTexture texture = D_80093090;
+    int frame = *state;
+    int finished = 0;
+
+    if (frame == 0) {
+        func_80017074(17, 1);
+    }
+    if (frame < 0) {
+        return packet;
+    }
+    frame -= 210;
+    if (frame == 0) {
+        func_80015B70(15, 200);
+    }
+    if (frame >= 0) {
+        if (frame < 9) {
+            x = (9 - frame) * -256 / 10;
+            y = (9 - frame) * -240 / 10;
+        } else {
+            frame -= 9;
+            if (frame < 3) {
+                y = ((1 - frame) * (1 - frame) - 4) * 2;
+                x = y;
+            } else {
+                frame -= 3;
+                if (frame <= 0) {
+                    y = ((-frame) * (-frame) - 1) * 2;
+                    x = y;
+                } else {
+                    finished = 1;
+                    paused = 1;
+                }
+            }
+        }
+        if (frame >= 0 && *state >= 0) {
+            packet = func_800874F4(tag, packet, x, y, -160, -120, -1, D_80047DC0);
+            packet = func_8001DE20(tag, packet, x, y, -160, -120);
+        }
+    }
+    if (*state < 15) {
+        int bounce;
+        packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                              (bounce = 13 - *state, -bounce * bounce - 28),
+                              &texture, (15 - *state) * 368 + 4096, 0);
+    } else {
+        packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet, 0, -32, &texture, 4096, 0);
+    }
+    if (finished) {
+        *state = -2;
+    } else if (paused == 0) {
+        ++*state;
+        D_80047DC0 += 2;
+    }
     return packet;
 }

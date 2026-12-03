@@ -524,3 +524,6 @@ GetGraphType = 0x800296D0; // type:func
 GetTPage = 0x80028A3C; // type:func
 
 func_800870C0 = 0x800870C0; // type:func
+
+D_80093090 = 0x80093090; // size:0xA
+func_800874F4 = 0x800874F4; // type:func
