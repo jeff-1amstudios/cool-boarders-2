@@ -810,4 +810,8 @@ typedef struct HpRelativeVectorHeader {
 
 void func_8007FF80(HpRelativeVectorHeader *data);
 
+typedef struct HpMenuTextures {
+    SpriteTexture entries[3];
+} HpMenuTextures;
+
 #endif
