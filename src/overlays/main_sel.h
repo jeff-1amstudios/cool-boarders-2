@@ -67,4 +67,6 @@ short func_80063AE8(short selection, int direction);
 
 void func_80063EA0(void);
 
+void func_80064674(short selection);
+
 #endif

@@ -88,7 +88,7 @@ extern short D_8007AF3C[4];
 extern RECT D_8007AFD4;
 extern POLY_FT4 *D_8007AF34;
 extern void func_80063EA0(void);
-extern void func_80064674(int selection);
+extern void func_80064674(short selection);
 extern void func_80063D18(short *settings, int selection);
 extern short func_80060C8C(GsOT *tables, int player);
 extern short func_800615F8(GsOT *tables, int player);
@@ -128,6 +128,18 @@ extern unsigned char D_8007AFD2;
 
 extern PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y, short value, short variant, unsigned char *colors);
 extern void func_80064830(GsOT *tables, short selection, short x, short mode, SelectionCameraPosition *position, short *rotation);
+
+extern EndingCoordinateTable D_8007B02C;
+extern EndingCoordinateEntry D_8007B038[30];
+extern GsCOORDINATE2 D_8007B218[30];
+extern GsCOORD2PARAM D_8007BB78[30];
+extern unsigned char D_8007AC1C[];
+extern void func_80074D10(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
+                         GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int capacity);
+extern unsigned long *func_80074E20(unsigned int frame, unsigned long *model,
+                                    EndingCoordinateTable *table, void *state,
+                                    unsigned long *animation, int mode);
+extern void func_800647CC(int selection, int variant);
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
@@ -1889,4 +1901,23 @@ void func_80063EA0(void)
         GsSetFlatLight(i, &lights[i]);
     }
     GsSetAmbient(0x800, 0x800, 0x800);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80064674
+void func_80064674(short selection)
+{
+    short chosen = 0;
+    short i;
+
+    func_80074D10(&D_8007B02C, D_8007B038, D_8007B218, D_8007BB78, 30);
+    func_80074E20(0, D_8007C078[(short)selection][0] + 2, &D_8007B02C,
+                   D_8007AC1C, D_8007C110[(short)selection] + 1, 0);
+    for (i = 0; i < 30; i++) {
+        if (D_8007B038[i].id != -1 && D_8007B038[i].coordinate->super == 0) {
+            chosen = i;
+            break;
+        }
+    }
+    D_8007B038[chosen].coordinate->super = &D_8007AFDC;
+    func_800647CC((short)selection, 0);
 }

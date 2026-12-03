@@ -152,3 +152,12 @@ D_80057100 = 0x80057100; // type:u16 size:0x2
 
 GsSetFlatLight = 0x8002EE70; // type:func
 GsSetAmbient = 0x8002F640; // type:func
+
+func_80074D10 = 0x80074D10; // type:func
+func_80074E20 = 0x80074E20; // type:func
+func_800647CC = 0x800647CC; // type:func
+D_8007B02C = 0x8007B02C; // size:0xc
+D_8007B038 = 0x8007B038; // size:0x1e0
+D_8007B218 = 0x8007B218; // size:0x960
+D_8007BB78 = 0x8007BB78; // size:0x4b0
+D_8007AC1C = 0x8007AC1C;
