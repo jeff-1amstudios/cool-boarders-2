@@ -200,3 +200,46 @@ void func_8005C7C0(void)
     LoadImage(&transfer.rect, (u_long *)transfer.pixels);
     DrawSync(0);
 }
+
+// FUNCTION: INIT.BIN:0x8005C87C
+int func_8005C87C(unsigned short *pixels, int x, int y, int image_x, int image_y)
+{
+    RECT palette;
+    RECT image;
+    int loaded = 0;
+    int i;
+    int result;
+
+    pixels += 2;
+    palette.x = *pixels++;
+    palette.y = *pixels++;
+    palette.w = *pixels++;
+    palette.h = *pixels++;
+    image.x = *pixels++;
+    image.y = *pixels++;
+    image.w = *pixels++;
+    image.h = *pixels++;
+    palette.x = x >= 0 ? x : palette.x;
+    palette.y = y >= 0 ? y : palette.y;
+    image.x = image_x >= 0 ? image_x : image.x;
+    image.y = image_y >= 0 ? image_y : image.y;
+    if (palette.w > 0 && palette.h > 0) {
+        for (i = 0; i < palette.w * palette.h; i++) {
+            if (pixels[i] != 0) {
+                pixels[i] |= 0x8000;
+            }
+        }
+        LoadImage(&palette, (u_long *)pixels);
+        loaded += 2;
+        pixels += palette.w * palette.h;
+    }
+    if (image.w > 0 && image.h > 0) {
+        LoadImage(&image, (u_long *)pixels);
+        loaded++;
+    }
+    result = -1;
+    if (loaded != 0) {
+        result = loaded;
+    }
+    return result;
+}

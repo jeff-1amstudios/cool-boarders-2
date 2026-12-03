@@ -9,3 +9,4 @@ D_8005CBBC = 0x8005CBBC; // size:0xc
 D_8005CBC8 = 0x8005CBC8; // type:char size:0x14
 func_8005C2A4 = 0x8005C2A4; // type:func
 func_8005C7C0 = 0x8005C7C0; // type:func
+func_8005C87C = 0x8005C87C; // type:func

@@ -49,7 +49,8 @@ segments:
   - [0x25C, asm, body_25C]
   - [0x173C, c, func_8005C2A4]
   - [0x1C58, c, func_8005C7C0]
-  - [0x1D14, asm, body_1D14]
+  - [0x1D14, c, func_8005C87C]
+  - [0x1ECC, asm, body_1ECC]
   - [0x2020, data, data]
   # Six-word switch table owned by func_8005C2A4 at 0x8005CC04.
   - start: 0x209C
