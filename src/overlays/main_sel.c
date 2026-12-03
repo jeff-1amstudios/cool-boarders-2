@@ -42,6 +42,10 @@ extern SelectionExpansion D_80079ED4;
 extern short D_8007AE54;
 extern unsigned long D_8007AE60;
 
+extern SelectionScreenOffsets D_80079EDC;
+extern short D_8007AC18;
+extern DISPENV D_80058C00;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -539,4 +543,22 @@ void func_8005D7D0(unsigned long *image)
         LoadImage(&rect, image);
     }
     DrawSync(0);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005D8C4
+int func_8005D8C4(void)
+{
+    /* The frame reserves 40 bytes; only the first 16 halfwords are copied. */
+    short offsets[20];
+    int index;
+
+    *(SelectionScreenOffsets *)offsets = D_80079EDC;
+
+    if (D_8007AC18 == 15) {
+        D_8007AC18 = 0;
+    }
+    index = D_8007AC18;
+    D_8007AC18 = index + 1;
+    D_80058C00.screen.y = offsets[index];
+    return D_8007AC18 == 15;
 }

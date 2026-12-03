@@ -23,4 +23,10 @@ void func_8005D734(void);
 
 void func_8005D7D0(unsigned long *image);
 
+typedef struct SelectionScreenOffsets {
+    short values[16];
+} SelectionScreenOffsets;
+
+int func_8005D8C4(void);
+
 #endif

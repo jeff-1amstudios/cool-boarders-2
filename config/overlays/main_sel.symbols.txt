@@ -49,3 +49,8 @@ StoreImage = 0x80029B10; // type:func
 MoveImage = 0x80029B74; // type:func
 LoadImage = 0x80029AAC; // type:func
 DrawSync = 0x800297E8; // type:func
+
+func_8005D8C4 = 0x8005D8C4; // type:func
+D_80079EDC = 0x80079EDC; // size:0x20
+D_8007AC18 = 0x8007AC18; // size:0x2
+D_80058C00 = 0x80058C00; // size:0x14
