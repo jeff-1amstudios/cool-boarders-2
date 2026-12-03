@@ -127,4 +127,6 @@ PACKET *func_8006917C(GsOT *tables, PACKET *cursor, short y);
 
 void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation);
 
+int func_80069534(short mode);
+
 #endif

@@ -232,6 +232,10 @@ extern char D_8007A230[4];
 extern void func_80069814(GsF_LIGHT *lights, int mode);
 extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
+extern short D_8007ACA4;
+extern unsigned long D_8007C3C0[256];
+extern unsigned long D_8007C7C0[256];
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -3004,4 +3008,67 @@ void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation)
     GsSetLightMatrix(&light_matrix);
     GsSortObject4(&D_8007C1C0[D_8007C1B0 - (short)D_8007C1BC], &tables[buffer], 1,
                   (unsigned long *)0x1F800000);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80069534
+int func_80069534(short mode)
+{
+    short result;
+    RECT rect;
+    short steps;
+    short word;
+    short pixel;
+    short step;
+    int color;
+    int delta;
+
+    rect.x = 0x300;
+    rect.y = 0x1C6;
+    rect.h = 1;
+    rect.w = 0x100;
+    if (D_8007ACA4 == 5) {
+        StoreImage(&rect, D_8007C3C0);
+        DrawSync(0);
+        D_8007ACA4 = 0;
+    }
+    if (mode == 1) {
+        steps = 4 - D_8007ACA4;
+    } else {
+        steps = D_8007ACA4;
+    }
+    for (word = 0; word < 256; word++) {
+        D_8007C7C0[word] = 0;
+        for (pixel = 0; pixel < 2; pixel++) {
+            color = D_8007C3C0[word] << (pixel * 16);
+            if (color & 0xFFFF0000) {
+                color &= 0x7C000000;
+                delta = -color / 4;
+                for (step = 0; step < steps; step++) {
+                    color += delta;
+                }
+                D_8007C7C0[word] |= (color & 0x7C000000) >> (pixel * 16);
+                color = (D_8007C3C0[word] << (pixel * 16)) & 0x03E00000;
+                delta = (0x02000000 - color) / 4;
+                for (step = 0; step < steps; step++) {
+                    color += delta;
+                }
+                D_8007C7C0[word] |= (color & 0x03E00000) >> (pixel * 16);
+                color = (D_8007C3C0[word] << (pixel * 16)) & 0x001F0000;
+                delta = -color / 4;
+                for (step = 0; step < steps; step++) {
+                    color += delta;
+                }
+                D_8007C7C0[word] |= (color & 0x001F0000) >> (pixel * 16);
+            }
+        }
+    }
+    D_8007ACA4++;
+    if (D_8007ACA4 >= 5) {
+        LoadImage(&rect, D_8007C3C0);
+        result = 0;
+    } else {
+        LoadImage(&rect, D_8007C7C0);
+        result = mode;
+    }
+    return result;
 }
