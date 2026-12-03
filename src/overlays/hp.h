@@ -839,4 +839,9 @@ typedef union HpTextWork {
     unsigned int value;
 } HpTextWork;
 
+typedef union HpScoreTagWork {
+    unsigned long value;
+    PrimitiveTag tag;
+} HpScoreTagWork;
+
 #endif
