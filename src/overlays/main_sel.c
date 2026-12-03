@@ -36,6 +36,8 @@ extern PACKET *func_8005F890(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *func_80064B04(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int selection);
 
+extern POLY_FT4 *D_8007AE58;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -249,5 +251,56 @@ PACKET *func_8005BF24(GsOT *tables, PACKET *cursor, unsigned short selection)
         cursor = func_800698C8(tables, cursor, 11);
         break;
     }
+    return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005C108
+PACKET *func_8005C108(GsOT *tables, PACKET *cursor, short x, short y, short upper)
+{
+    short buffer;
+    GsOT *ot;
+    POLY_FT4 *poly;
+
+    buffer = GsGetActiveBuff();
+    *(PACKET **)&D_8007AE58 = cursor;
+    ((PrimitiveTag *)D_8007AE58)->length = 9;
+    D_8007AE58->code = 0x2c;
+    D_8007AE58->tpage = GetTPage(0, 0, 0x240, 0x100);
+    D_8007AE58->clut = GetClut(0x3d0, 0x1c7);
+    cursor += sizeof(POLY_FT4);
+    D_8007AE58->r0 = 0x7f;
+    D_8007AE58->g0 = 0x7f;
+    D_8007AE58->b0 = 0x7f;
+    if (upper != 0) {
+        D_8007AE58->u0 = 0xf0;
+        D_8007AE58->v0 = 0;
+        D_8007AE58->u1 = 0xff;
+        D_8007AE58->v1 = 0;
+        D_8007AE58->u2 = 0xf0;
+        D_8007AE58->v2 = 0xf;
+        D_8007AE58->u3 = 0xff;
+        D_8007AE58->v3 = 0xf;
+    } else {
+        D_8007AE58->u0 = 0xf0;
+        D_8007AE58->v0 = 0x10;
+        D_8007AE58->u1 = 0xff;
+        D_8007AE58->v1 = 0x10;
+        D_8007AE58->u2 = 0xf0;
+        D_8007AE58->v2 = 0x1f;
+        D_8007AE58->u3 = 0xff;
+        D_8007AE58->v3 = 0x1f;
+    }
+    poly = D_8007AE58;
+    poly->x0 = x - 0xa0;
+    poly->y0 = y - 0x78;
+    poly->x1 = x - 0x90;
+    poly->y1 = y - 0x78;
+    poly->x2 = x - 0xa0;
+    poly->y2 = y - 0x68;
+    poly->x3 = x - 0x90;
+    poly->y3 = y - 0x68;
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    ((PrimitiveTag *)poly)->address = ot->org[10].p;
+    ot->org[10].p = (unsigned int)poly;
     return cursor;
 }
