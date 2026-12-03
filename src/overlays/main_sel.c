@@ -2789,3 +2789,80 @@ PACKET *func_80068618(GsOT *tables, PACKET *cursor, short y)
         D_8007C17C = 360000;
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80068A4C
+PACKET *func_80068A4C(GsOT *tables, PACKET *cursor, short y_offset)
+{
+    POLY_FT4 *quad_cursor = (POLY_FT4 *)cursor;
+    short page_x[4];
+    short page_y[4];
+    short clut_x[4];
+    short clut_y[4];
+    short u[4];
+    short v[4];
+    short width[4];
+    short height[4];
+    short x[4];
+    short y[4];
+    short buffer;
+    short i;
+    POLY_FT4 *poly;
+    POLY_FT4 *linked;
+    GsOT *ot;
+
+    page_x[0] = 0x180;
+    page_y[0] = 0;
+    clut_x[0] = 0x330;
+    clut_y[0] = 0x1d0;
+    u[0] = 0x68;
+    v[0] = 0;
+    x[0] = 0x30;
+    y[0] = -0x68;
+    width[0] = 0x68;
+    height[0] = 0x96;
+    page_x[1] = 0x180;
+    page_y[1] = 0;
+    clut_x[1] = 0x340;
+    clut_y[1] = 0x1d0;
+    u[1] = 0x68;
+    v[1] = 0x96;
+    x[1] = 0x30;
+    y[1] = 0x2e;
+    width[1] = 0x68;
+    height[1] = 0x22;
+    buffer = GsGetActiveBuff();
+    i = 0;
+    do {
+        D_8007C184 = quad_cursor++;
+        *((unsigned char *)D_8007C184 + 3) = 9;
+        D_8007C184->code = 0x2c;
+        D_8007C184->tpage = GetTPage(0, 0, page_x[i], page_y[i]);
+        D_8007C184->clut = GetClut(clut_x[i], clut_y[i]);
+        D_8007C184->u0 = u[i];
+        D_8007C184->v0 = v[i];
+        D_8007C184->u1 = u[i] + width[i];
+        D_8007C184->v1 = v[i];
+        D_8007C184->u2 = u[i];
+        D_8007C184->v2 = v[i] + height[i];
+        D_8007C184->u3 = u[i] + width[i];
+        D_8007C184->v3 = v[i] + height[i];
+        poly = D_8007C184;
+        poly->x0 = x[i];
+        poly->y0 = y[i] + y_offset;
+        poly->x1 = x[i] + width[i];
+        poly->y1 = y[i] + y_offset;
+        poly->x2 = x[i];
+        poly->y2 = y_offset + (y[i] + height[i]);
+        poly->x3 = x[i] + width[i];
+        poly->y3 = y_offset + (y[i] + height[i]);
+        poly->r0 = 0x7f;
+        D_8007C184->g0 = 0x7f;
+        D_8007C184->b0 = 0x7f;
+        ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+        linked = D_8007C184;
+        ((PrimitiveTag *)linked)->address = ot->org[8188].p;
+        ot->org[8188].p = (unsigned int)linked;
+        i++;
+    } while (i < 2);
+    return (PACKET *)quad_cursor;
+}
