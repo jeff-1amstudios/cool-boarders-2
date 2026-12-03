@@ -418,7 +418,7 @@ extern DR_MODE *D_8009AA7C;
 extern DVECTOR *D_8009AA80;
 
 extern int D_8009B894;
-extern HpHudFont D_8009B898[8];
+extern HpHudFontAdvance D_8009B898[8];
 
 #include "hp_digits.h"
 #include "hp_variable_digits.h"
@@ -8144,4 +8144,17 @@ int func_8008F4A4(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
         } while (*cursor != 0);
     }
     return count;
+}
+
+// FUNCTION: HP.BIN:0x8008F614
+void func_8008F614(GsOT_TAG *tag, int font, char *text, int x, int y, int mode)
+{
+    SPRT *sprite = &((HpHudFontInit *)D_8009B898)[font].sprite;
+    DR_MODE *draw_mode = &((HpHudFontInit *)D_8009B898)[font].mode;
+    int width = D_8009B898[font].width;
+    int height = D_8009B898[font].height;
+
+    func_8008F4A4(tag, sprite, (unsigned char *)text, x, y,
+                  width, height, mode);
+    func_800904FC(tag, draw_mode);
 }

@@ -878,4 +878,14 @@ typedef struct HpRelativeTableHeader {
 
 unsigned int func_8008ABA8(HpRelativeTableHeader *table);
 
+/* Text advance view of the shared font record. */
+typedef struct HpHudFontAdvance {
+    unsigned char unknown_00[4];
+    unsigned char red, green, blue;
+    unsigned char unknown_07[0x19];
+    short width;
+    short height;
+    unsigned char unknown_24[0x10];
+} HpHudFontAdvance;
+
 #endif
