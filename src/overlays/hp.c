@@ -7973,3 +7973,29 @@ PACKET *func_8008A778(GsOT_TAG *ordering_table, PACKET *sprite,
     } while (i < 2);
     return (PACKET *)func_80012B6C((unsigned long *)ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
+
+// FUNCTION: HP.BIN:0x8008ABA8
+unsigned int func_8008ABA8(HpRelativeTableHeader *table)
+{
+    unsigned int *base = (unsigned int *)table;
+    unsigned int count = table->count;
+    unsigned int offset;
+    unsigned int *source;
+    unsigned int **destination;
+    int i;
+
+    if (table->relocation != 0 && table->relocation < 255) {
+        i = 1;
+        if (count != 0) {
+            source = (unsigned int *)(table + 1);
+            destination = (unsigned int **)table;
+            do {
+                offset = *source++;
+                destination[i] = base + offset;
+                i++;
+            } while (i <= (int)count);
+        }
+        table->relocation = 0;
+    }
+    return count;
+}

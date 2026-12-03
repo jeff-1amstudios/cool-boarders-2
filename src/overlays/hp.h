@@ -870,4 +870,12 @@ typedef struct HpMarkerTextures {
     Sprite16Texture entries[2];
 } HpMarkerTextures;
 
+typedef struct HpRelativeTableHeader {
+    unsigned short unknown_00;
+    unsigned char relocation;
+    unsigned char count;
+} HpRelativeTableHeader;
+
+unsigned int func_8008ABA8(HpRelativeTableHeader *table);
+
 #endif
