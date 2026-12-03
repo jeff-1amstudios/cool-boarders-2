@@ -220,6 +220,12 @@ extern unsigned int D_8007C178;
 extern char D_8007A218[5];
 extern CardGameResult card_game_results[3];
 
+extern unsigned int D_8007C17C;
+extern char D_8007A220[4];
+extern char D_8007A224[4];
+extern char D_8007A228[6];
+extern CardGameProgress card_game_progress;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2721,4 +2727,65 @@ PACKET *func_800682DC(GsOT *tables, PACKET *cursor, short y_offset)
         i++;
     } while (i < 2);
     return (PACKET *)quad_cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80068618
+PACKET *func_80068618(GsOT *tables, PACKET *cursor, short y)
+{
+    char text[16];
+    unsigned int value;
+    short row;
+
+    value = D_8007C17C / 10;
+    if (value > 800)
+        value = 800;
+    sprintf(text, D_8007A220, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x10a, (short)(y + 0x1a), 1, 1);
+
+    value = D_8007C17C / 120;
+    if (value > 20)
+        value = 20;
+    sprintf(text, D_8007A224, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x112, (short)(y + 0x32), 1, 1);
+
+    value = D_8007C17C / 33;
+    if (value > 83)
+        value = 83;
+    sprintf(text, D_8007A224, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x112, (short)(y + 0x4a), 1, 1);
+
+    value = D_8007C17C / 120;
+    if (value > 20)
+        value = 20;
+    sprintf(text, D_8007A224, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x115, (short)(y + 0x62), 1, 1);
+
+    value = D_8007C17C / 100;
+    if (value > 26)
+        value = 26;
+    sprintf(text, D_8007A224, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x112, (short)(y + 0x7c), 1, 1);
+
+    value = D_8007C17C / 350;
+    if (value > 7)
+        value = 7;
+    sprintf(text, D_8007A228, (short)value);
+    row = y + 0x93;
+    cursor = func_8005E3F0(tables, cursor, text, 0xf6, row, 1, 1);
+
+    value = D_8007C17C / 36;
+    if (value > 85)
+        value = 85;
+    sprintf(text, D_8007A224, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x120, row, 1, 1);
+
+    value = D_8007C17C / 6;
+    if ((unsigned int)(short)card_game_progress.words[0] < value)
+        value = (short)card_game_progress.words[0];
+    sprintf(text, D_8007A1F0, (short)((short)value / 10), (short)((short)value % 10));
+    cursor = func_8005E3F0(tables, cursor, text, 0xf8, (short)(y + 0xb5), 1, 1);
+    D_8007C17C += 0x100;
+    if (D_8007C17C > 360000)
+        D_8007C17C = 360000;
+    return cursor;
 }
