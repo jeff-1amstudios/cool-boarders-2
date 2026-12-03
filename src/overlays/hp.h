@@ -822,4 +822,16 @@ typedef struct HpProgressTextures {
     SpriteTexture entries[2];
 } HpProgressTextures;
 
+typedef struct HpStatusIcons {
+    Sprite16Texture entries[7];
+} HpStatusIcons;
+
+typedef struct HpStatusPages {
+    unsigned short entries[7];
+} HpStatusPages;
+
+typedef struct HpStatusTextures {
+    SpriteTexture entries[12];
+} HpStatusTextures;
+
 #endif

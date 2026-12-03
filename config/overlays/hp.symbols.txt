@@ -540,3 +540,9 @@ card_game_progress = 0x80057F1C; // size:0x6C
 func_80088A34 = 0x80088A34; // type:func
 func_80088F20 = 0x80088F20; // type:func
 func_80088E54 = 0x80088E54; // type:func
+
+D_800930F0 = 0x800930F0; // size:0x1E
+D_80093110 = 0x80093110; // size:0x1C
+D_8009312C = 0x8009312C; // size:0xE
+D_8009313C = 0x8009313C; // size:0x78
+func_80012AE8 = 0x80012AE8; // type:func
