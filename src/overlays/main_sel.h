@@ -171,4 +171,7 @@ PACKET *func_8006FEE4(GsOT *tables, PACKET *cursor, short x, short y,
 PACKET *func_80070118(GsOT *tables, PACKET *cursor, short x, short y,
                       short selection, short item);
 
+PACKET *func_800703CC(GsOT *tables, PACKET *cursor, short x, short y,
+                      short selection);
+
 #endif
