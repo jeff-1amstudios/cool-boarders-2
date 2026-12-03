@@ -194,4 +194,10 @@ void func_80071A94(GsOT *tables);
 
 short func_800733FC(short selection);
 
+typedef struct SelectionCardMessages {
+    char *text[12];
+} SelectionCardMessages;
+
+PACKET *func_80073C78(GsOT *tables, PACKET *cursor, short *state, short slot);
+
 #endif

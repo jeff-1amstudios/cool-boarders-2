@@ -308,6 +308,20 @@ extern short D_800570E8;
 extern short D_8007CD40;
 extern int *D_8007CDA0;
 
+extern SelectionCardMessages D_8007A5F8;
+extern char D_8007A628[16];
+extern char D_8007A638[36];
+extern short D_8007CD28;
+extern short D_8007CD2C;
+extern short D_8007CD30;
+extern short D_8007CD44;
+extern unsigned int D_8007CD48[8];
+extern unsigned short func_8001A410(unsigned int *data);
+extern int func_8001A6B8(int slot, unsigned char *destination);
+extern int func_80019748(unsigned int slot, CardGhostPayload *data, unsigned int length);
+extern int func_80017DE8(void);
+extern PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -4468,4 +4482,193 @@ short func_800733FC(short selection)
         return result;
     }
     return selection;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80073C78
+PACKET *func_80073C78(GsOT *tables, PACKET *cursor, short *state, short slot)
+{
+    SelectionCardMessages messages = D_8007A5F8;
+    POLY_F4 *poly;
+    GsOT *ot;
+    short buffer;
+
+    if (D_8007CD30 >= 5) {
+        switch (*state) {
+        case 2:
+            cursor = func_8005E3F0(tables, cursor, messages.text[0], 20, 107, 1, 1);
+            break;
+        case 3:
+            cursor = func_8005E3F0(tables, cursor, messages.text[7], 20, 107, 1, 1);
+            break;
+        case 4:
+            cursor = func_8005E3F0(tables, cursor, messages.text[6], 20, 107, 1, 1);
+            break;
+        case 9:
+            cursor = func_8005E3F0(tables, cursor, messages.text[11], 20, 107, 1, 1);
+            break;
+        case 5:
+            cursor = func_8005E3F0(tables, cursor, messages.text[5], 20, 107, 1, 1);
+            break;
+        case 6:
+            cursor = func_8005E3F0(tables, cursor, messages.text[4], 20, 107, 1, 1);
+            cursor = func_8005E3F0(tables, cursor, D_8007A628, 84, 121, 1, 1);
+            cursor = func_8007438C(tables, cursor, 132, 119, 64);
+            cursor = func_8007438C(tables, cursor, 212, 119, 48);
+            break;
+        case 7:
+            cursor = func_8005E3F0(tables, cursor, messages.text[10], 20, 107, 1, 1);
+            cursor = func_8005E3F0(tables, cursor, D_8007A628, 84, 121, 1, 1);
+            cursor = func_8007438C(tables, cursor, 132, 119, 64);
+            cursor = func_8007438C(tables, cursor, 212, 119, 48);
+            break;
+        case 8:
+            cursor = func_8005E3F0(tables, cursor, messages.text[8], 20, 107, 1, 1);
+            cursor = func_8005E3F0(tables, cursor, D_8007A638, 20, 119, 1, 1);
+            break;
+        case -1:
+            cursor = func_8005E3F0(tables, cursor, messages.text[1], 20, 107, 1, 1);
+            cursor = func_8005E3F0(tables, cursor, D_8007A638, 20, 119, 1, 1);
+            break;
+        case -3:
+            cursor = func_8005E3F0(tables, cursor, messages.text[3], 20, 107, 1, 1);
+            cursor = func_8005E3F0(tables, cursor, D_8007A638, 20, 119, 1, 1);
+            break;
+        case -6:
+        case -4:
+            cursor = func_8005E3F0(tables, cursor, messages.text[9], 20, 107, 1, 1);
+            cursor = func_8005E3F0(tables, cursor, D_8007A638, 20, 119, 1, 1);
+            break;
+        case -2:
+            cursor = func_8005E3F0(tables, cursor, messages.text[2], 20, 107, 1, 1);
+            cursor = func_8005E3F0(tables, cursor, D_8007A638, 20, 119, 1, 1);
+            break;
+        }
+        ++D_8007CD2C;
+        if (D_8007CD2C >= 3) {
+            D_8007CD2C = 3;
+        }
+    } else {
+        ++D_8007CD30;
+        D_8007CD2C = 0;
+    }
+    buffer = GsGetActiveBuff();
+    poly = (POLY_F4 *)cursor;
+    cursor += sizeof(POLY_F4);
+    *((unsigned char *)poly + 3) = 5;
+    poly->code = 0x28;
+    poly->r0 = 0x85;
+    poly->g0 = 0xbf;
+    poly->b0 = 0xdd;
+    poly->code |= 2;
+    poly->x0 = -(D_8007CD30 * 30);
+    poly->y0 = -(D_8007CD30 * 3);
+    poly->x1 = D_8007CD30 * 30;
+    poly->y1 = -(D_8007CD30 * 3);
+    poly->x2 = -(D_8007CD30 * 30);
+    poly->y2 = D_8007CD30 * 3;
+    poly->x3 = D_8007CD30 * 30;
+    poly->y3 = D_8007CD30 * 3;
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    ((PrimitiveTag *)poly)->address = ot->org[5].p;
+    ot->org[5].p = (unsigned int)poly;
+    if (D_8007CD2C < 3) {
+        return cursor;
+    }
+    switch (*state) {
+    case 2:
+        D_8007CD44 = func_8001A410(D_8007CD48);
+        if (D_8007CD44 == 0) {
+            if (D_8007CD40 == 0) {
+                *state = 8;
+            } else {
+                *state = 0;
+            }
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        } else if (D_8007CD44 > 0) {
+            *state = 0;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        } else {
+            *state = D_8007CD44;
+            D_8007CD44 = 0;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        }
+        break;
+    case 3:
+        *state = func_8001A6B8(slot, (unsigned char *)D_8007CDA0);
+        D_8007CD2C = 0;
+        D_8007CD30 = 0;
+        break;
+    case 4:
+        *state = func_80019748(slot, (CardGhostPayload *)D_8007CDA0, 0x3c90);
+        if (*state >= 0) {
+            D_8007CD44 = func_8001A410(D_8007CD48);
+            D_8007CD28 = 0;
+            *state = 9;
+        }
+        D_8007CD2C = 0;
+        D_8007CD30 = 0;
+        break;
+    case 9:
+        ++D_8007CD28;
+        if (D_8007CD28 >= 31) {
+            *state = 0;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        } else {
+            *state = 9;
+        }
+        break;
+    case 5:
+        func_80017DE8();
+        *state = 2;
+        D_8007CD2C = 0;
+        D_8007CD30 = 0;
+        break;
+    case -2:
+        if (D_8007CDAE != 0) {
+            *state = 6;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        }
+        break;
+    case 6:
+        if (D_8007CDAE & 0x40) {
+            *state = 5;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        }
+        if (D_8007CDAE & 0x30) {
+            *state = 1;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        }
+        break;
+    case 7:
+        if (D_8007CDAE & 0x40) {
+            *state = 4;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        }
+        if (D_8007CDAE & 0x30) {
+            *state = 0;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        }
+        break;
+    case -6:
+    case -4:
+    case -3:
+    case -1:
+    case 8:
+        if (D_8007CDAE != 0) {
+            *state = 1;
+            D_8007CD2C = 0;
+            D_8007CD30 = 0;
+        }
+        break;
+    }
+    return cursor;
 }
