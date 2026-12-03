@@ -8286,3 +8286,20 @@ BpAnimationFrame *func_800908A0(unsigned int frame_index, BpAnimationFrame *fram
     }
     return frame;
 }
+
+// FUNCTION: HP.BIN:0x80090F2C
+GsDOBJ3 *func_80090F2C(BpAnimationState *state, unsigned long id)
+{
+    GsDOBJ3 *object = state->objects;
+    int index;
+
+    for (index = 0; index < state->active_count; index++, object++) {
+        if (id == object->id) {
+            break;
+        }
+    }
+    if (index == state->active_count) {
+        object = 0;
+    }
+    return object;
+}
