@@ -40,6 +40,7 @@ extern POLY_FT4 *D_8007AE58;
 
 extern SelectionExpansion D_80079ED4;
 extern short D_8007AE54;
+extern unsigned long D_8007AE60;
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
@@ -489,4 +490,23 @@ PACKET *func_8005CB70(GsOT *tables, PACKET *cursor, short x, short y, short sele
         ((GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables))->org[8186].p = (unsigned int)D_8007AE58;
     }
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005D734
+void func_8005D734(void)
+{
+    RECT rect;
+
+    rect.x = 0x3dc;
+    rect.y = 0x1c7;
+    rect.w = 1;
+    rect.h = 1;
+    StoreImage(&rect, &D_8007AE60);
+    rect.x = 0x3d1;
+    rect.w = 11;
+    MoveImage(&rect, 0x3d2, 0x1c7);
+    rect.x = 0x3d1;
+    rect.w = 1;
+    LoadImage(&rect, &D_8007AE60);
+    DrawSync(0);
 }

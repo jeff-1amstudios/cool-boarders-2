@@ -42,3 +42,10 @@ D_8007AE58 = 0x8007AE58; // size:0x4
 func_8005CB70 = 0x8005CB70; // type:func
 D_80079ED4 = 0x80079ED4; // size:0x8
 D_8007AE54 = 0x8007AE54; // size:0x2
+
+func_8005D734 = 0x8005D734; // type:func
+D_8007AE60 = 0x8007AE60; // type:u32 size:0x4
+StoreImage = 0x80029B10; // type:func
+MoveImage = 0x80029B74; // type:func
+LoadImage = 0x80029AAC; // type:func
+DrawSync = 0x800297E8; // type:func

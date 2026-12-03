@@ -19,4 +19,6 @@ typedef struct SelectionExpansion {
 
 PACKET *func_8005CB70(GsOT *tables, PACKET *cursor, short x, short y, short selection, short variant, short active);
 
+void func_8005D734(void);
+
 #endif
