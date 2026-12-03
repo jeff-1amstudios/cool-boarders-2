@@ -530,6 +530,10 @@ extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
 extern HpMenuTextures D_8009309C;
 extern PACKET *func_8008A778(GsOT_TAG *tag, PACKET *packet, int x, int y, int width);
 
+extern SpriteTexture D_800930C8;
+extern PACKET *func_800885D8(unsigned long *ordering_table, PACKET *packet,
+                              int x, int y, int selection, int mode);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7399,5 +7403,25 @@ draw_texture:
     if ((int)texture < (int)(start + 3)) {
         goto draw_texture;
     }
+    return packet;
+}
+
+// FUNCTION: HP.BIN:0x800884D0
+PACKET *func_800884D0(unsigned long *ordering_table, SPRT *sprite,
+                       unsigned int buttons, int *state, int x, int y)
+{
+    SpriteTexture texture = D_800930C8;
+    int selection = state[0];
+    PACKET *packet;
+
+    if (buttons != -1 && (buttons & 0x870)) {
+        func_80015B70(18, 128);
+        selection = -1;
+    }
+    sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ordering_table, sprite, x + 16, y + 16, &texture, 128);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, texture.tpage);
+    packet = func_800885D8(ordering_table, packet, x, y, state[1], 0);
+    state[0] = selection;
     return packet;
 }
