@@ -110,7 +110,7 @@ extern short func_80064D50(void *motion, int mode);
 extern void func_80063218(void *resource);
 extern void func_8005FA78(void *state, int a, int b, int c, int d, int e);
 extern void func_8005F618(void *destination, void *record, void *extra);
-extern int func_8007E900(int kind, int index, int related, VECTOR *position, int mode);
+extern int func_8007E900(short side, short first, short second, VECTOR *position, short reverse);
 extern void func_8007A394(HpEffects *effects);
 extern int func_80068BEC(void *resource, int index, short x, short y, short z);
 extern void func_8006359C(void *resource, int mode, int direction);
@@ -459,6 +459,9 @@ extern int func_8007D4AC(int value, int scale);
 extern int func_8007D538(int value, int scale);
 extern int func_8007D5D0(int value, int scale);
 extern int func_8007D664(int value, int scale);
+
+extern BpPathRow *D_8009AAE8;
+extern int func_8007EA4C(int x1, int z1, int x2, int z2);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -6316,4 +6319,29 @@ int func_8007D664(int value, int divisor)
 void func_8007D940(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: HP.BIN:0x8007E900
+int func_8007E900(short side, short first, short second, VECTOR *position, short reverse)
+{
+    int result;
+
+    if (reverse) {
+        position->vx = -D_8009AAE8[first].x[side];
+    } else {
+        position->vx = D_8009AAE8[first].x[side];
+    }
+    position->vz = D_8009AAE8[first].z[side];
+    if (reverse) {
+        result = func_8007EA4C(-D_8009AAE8[first].x[side],
+                                  D_8009AAE8[first].z[side],
+                                  -D_8009AAE8[second].x[side],
+                                  D_8009AAE8[second].z[side]);
+    } else {
+        result = func_8007EA4C(D_8009AAE8[first].x[side],
+                                  D_8009AAE8[first].z[side],
+                                  D_8009AAE8[second].x[side],
+                                  D_8009AAE8[second].z[side]);
+    }
+    return (short)result;
 }
