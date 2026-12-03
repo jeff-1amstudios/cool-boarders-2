@@ -563,6 +563,18 @@ extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char
 extern SpriteTexture D_800931C0;
 extern SpriteTexture D_800931CC;
 
+extern int func_8001DAD4(unsigned int *records, unsigned int value);
+extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
+extern void func_80015E18(unsigned long voices, int sample);
+extern void func_8001728C(void);
+extern void func_800895BC(SelectionRecord *resource, unsigned int *name, int rank);
+extern void func_8008836C(int selection, int mode);
+extern int func_8008A054(int rank, unsigned int score, char *first, char *second);
+extern int D_80047D14;
+extern unsigned short D_80057100;
+extern char D_800931D8[18];
+extern unsigned int D_80057F40;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7688,4 +7700,79 @@ PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
         ++i;
     } while (value != 0 || i < 3);
     return packet;
+}
+
+// FUNCTION: HP.BIN:0x80089368
+int func_80089368(int character, int board,
+                  unsigned int score, unsigned int best, char *first, char *second)
+{
+    CardGameProgress *progress = &card_game_progress;
+    char *strings[2];
+    SelectionRecord *resource[2];
+    int rank;
+    int row;
+    int index;
+    int copying;
+    unsigned int *name;
+    unsigned short *flags;
+    HpRankingRecord *record;
+    int result;
+
+    strings[0] = first;
+    strings[1] = second;
+    rank = func_8001DAD4(progress->words, score);
+    if (D_80057F40 < best) {
+        row = 0;
+        do {
+            copying = 1;
+            index = 0;
+            do {
+                if (copying) {
+                    ((HpRankingProgress *)progress)->strings[row][index] = strings[row][index];
+                    if (((HpRankingProgress *)progress)->strings[row][index] == 0) copying = 0;
+                } else {
+                    ((HpRankingProgress *)progress)->strings[row][index] = 0;
+                }
+                ++index;
+            } while (index < 34);
+            ++row;
+        } while (row < 2);
+        D_80047D14 = 1;
+    }
+    if (rank >= 0) {
+        D_80047D14 = 1;
+        row = 2;
+        if (rank < 2) {
+            HpRankingRecord *shift = (HpRankingRecord *)progress + 2;
+            do {
+                *shift = shift[-1];
+                --row;
+                --shift;
+            } while (rank < row);
+        }
+        record = (HpRankingRecord *)progress + rank;
+        record->score = score;
+        record->name = 0x40404040;
+        record->character = character;
+        record->board = board;
+        name = &record->name;
+        func_8001E968(D_800931D8, resource, 0);
+        func_80017074(18, 2);
+        func_80015E18(0x20000, 59);
+        func_800895BC(resource[0], name, rank);
+        func_8001F378(resource[0]);
+    } else {
+        func_80017074(18, 2);
+        func_8008836C(-1, 0);
+    }
+    if (score >= 376) {
+        flags = &D_80057100;
+        if (!(*flags & 0x20)) {
+            *flags |= 0x20;
+            D_80047D14 = 1;
+        }
+    }
+    result = func_8008A054(rank, score, first, second);
+    func_8001728C();
+    return result;
 }

@@ -844,4 +844,18 @@ typedef union HpScoreTagWork {
     PrimitiveTag tag;
 } HpScoreTagWork;
 
+typedef struct HpRankingRecord {
+    unsigned int score;
+    unsigned int name;
+    unsigned char character;
+    unsigned char board;
+    unsigned char unknown_0a[2];
+} HpRankingRecord;
+
+typedef struct HpRankingProgress {
+    HpRankingRecord records[3];
+    unsigned int best;
+    char strings[2][34];
+} HpRankingProgress;
+
 #endif
