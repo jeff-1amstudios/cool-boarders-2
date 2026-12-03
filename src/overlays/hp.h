@@ -834,4 +834,9 @@ typedef struct HpStatusTextures {
     SpriteTexture entries[12];
 } HpStatusTextures;
 
+typedef union HpTextWork {
+    unsigned char *pointer;
+    unsigned int value;
+} HpTextWork;
+
 #endif

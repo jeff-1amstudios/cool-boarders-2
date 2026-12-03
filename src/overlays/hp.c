@@ -554,6 +554,12 @@ extern HpStatusTextures D_8009313C;
 extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
                             short x, short y, Sprite16Texture *texture, unsigned char shade);
 
+extern RECT D_800931B4;
+extern CVECTOR D_800931BC;
+extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet,
+                                   RECT *texture, unsigned short clut, int x, int y,
+                                   unsigned char *string, CVECTOR *color, unsigned short mode);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7563,5 +7569,27 @@ PACKET *func_80088A34(unsigned long *ordering_table, PACKET *packet,
         packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
                                        textures.entries[((unsigned char *)record)[9]].tpage);
     }
+    return packet;
+}
+
+// FUNCTION: HP.BIN:0x80088E54
+PACKET *func_80088E54(unsigned long *ordering_table, PACKET *packet,
+                     int x, int y, unsigned char *record)
+{
+    HpTextWork work;
+    RECT texture;
+    CVECTOR color;
+    unsigned char text[40];
+    int i;
+
+    work.value = (unsigned int)record;
+    texture = D_800931B4;
+    color = D_800931BC;
+    for (i = 0; i < 34; ++i) {
+        text[i] = work.pointer[i];
+    }
+    text[34] = 0;
+    packet = func_80012C30(ordering_table, packet, &texture, 0x733e,
+                           x, y + 2, text, &color, 0);
     return packet;
 }
