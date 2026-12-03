@@ -154,6 +154,33 @@ extern PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, sho
 extern PACKET *func_8006688C(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 extern PACKET *func_80066F44(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
+extern SelectionModelColors D_8007A0B8;
+extern short D_800570EE;
+extern unsigned short D_800570FC;
+extern unsigned short D_800570FE;
+extern GsDOBJ2 *D_8007C1C0;
+extern GsCOORDINATE2 *D_8007C1C4;
+extern GsF_LIGHT D_8007C1C8[][3];
+extern int D_8007C1F8;
+extern int D_8007C1FC;
+extern int D_8007C200;
+extern unsigned char D_8007C204;
+extern unsigned char D_8007C205;
+extern unsigned char D_8007C206;
+extern int D_8007C208;
+extern int D_8007C20C;
+extern int D_8007C210;
+extern unsigned char D_8007C214;
+extern unsigned char D_8007C215;
+extern unsigned char D_8007C216;
+extern int D_8007C218;
+extern int D_8007C21C;
+extern int D_8007C220;
+extern unsigned char D_8007C224;
+extern unsigned char D_8007C225;
+extern unsigned char D_8007C226;
+extern void *func_8001F1A0(unsigned int size);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2042,4 +2069,125 @@ draw:
     cursor = func_8006688C(tables, cursor, 7, 81, (short)selection);
     context.tables = tables;
     return func_80066F44(context.tables, cursor, 87, 89, (short)selection);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80065BE8
+void func_80065BE8(unsigned long *assets)
+{
+    unsigned long *models[10];
+    SelectionModelColors colors;
+    short i;
+
+    colors = D_8007A0B8;
+    switch (D_800570E0) {
+    case 0:
+        models[0] = assets + assets[8];
+        models[1] = assets + assets[10];
+        D_8007C188[0] = assets + assets[9];
+        D_8007C188[1] = assets + assets[11];
+        D_8007C1B8 = 2;
+        D_8007C1BC = D_800570DC;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        models[0] = assets + assets[8];
+        models[1] = assets + assets[10];
+        models[2] = assets + assets[12];
+        models[3] = assets + assets[14];
+        models[4] = assets + assets[16];
+        models[5] = assets + assets[18];
+        models[6] = assets + assets[20];
+        models[7] = assets + assets[22];
+        models[8] = assets + assets[24];
+        models[9] = assets + assets[26];
+        D_8007C188[0] = assets + assets[9];
+        D_8007C188[1] = assets + assets[11];
+        D_8007C188[2] = assets + assets[13];
+        D_8007C188[3] = assets + assets[15];
+        D_8007C188[4] = assets + assets[17];
+        D_8007C188[5] = assets + assets[19];
+        D_8007C188[6] = assets + assets[21];
+        D_8007C188[7] = assets + assets[23];
+        D_8007C188[8] = assets + assets[25];
+        D_8007C188[9] = assets + assets[27];
+        if (D_800570EE != 0) {
+            D_8007C1B8 = D_800570FE;
+        } else {
+            D_8007C1B8 = D_800570FC;
+        }
+        D_8007C1BC = 0;
+        break;
+    case 5:
+        models[0] = assets + assets[8];
+        models[1] = assets + assets[10];
+        models[2] = assets + assets[12];
+        D_8007C188[0] = assets + assets[9];
+        D_8007C188[1] = assets + assets[11];
+        D_8007C188[2] = assets + assets[13];
+        D_8007C1B8 = 3;
+        D_8007C1BC = 10;
+        break;
+    case 7:
+        models[0] = assets + assets[8];
+        D_8007C188[0] = assets + assets[9];
+        D_8007C1B8 = 1;
+        D_8007C1BC = 14;
+        break;
+    case 8:
+        models[0] = assets + assets[8];
+        D_8007C188[0] = assets + assets[9];
+        D_8007C1B8 = 1;
+        D_8007C1BC = 15;
+        break;
+    }
+    func_8005D7D0(D_8007C188[D_800570DC - (short)D_8007C1BC]);
+    D_8007C1C0 = func_8001F1A0(D_8007C1B8 * sizeof(GsDOBJ2));
+    D_8007C1C4 = func_8001F1A0(D_8007C1B8 * sizeof(GsCOORDINATE2));
+    for (i = 0; i < D_8007C1B8; i++) {
+        if (D_800570E0 == 0 && i == 1) {
+            D_8007C1F8 = 0;
+            D_8007C1FC = 0;
+            D_8007C200 = 1;
+            D_8007C208 = 0;
+            D_8007C20C = 0;
+            D_8007C210 = 1;
+            D_8007C218 = 0;
+            D_8007C21C = 0;
+            D_8007C220 = 1;
+            D_8007C204 = colors.rgb[10][0];
+            D_8007C205 = colors.rgb[10][1];
+            D_8007C206 = colors.rgb[10][2];
+            D_8007C214 = colors.rgb[10][0];
+            D_8007C215 = colors.rgb[10][1];
+            D_8007C216 = colors.rgb[10][2];
+            D_8007C224 = colors.rgb[10][0];
+            D_8007C225 = colors.rgb[10][1];
+            D_8007C226 = colors.rgb[10][2];
+        } else {
+            D_8007C1C8[i][0].vx = 0;
+            D_8007C1C8[i][0].vy = 0;
+            D_8007C1C8[i][0].vz = 1;
+            D_8007C1C8[i][0].r = colors.rgb[(short)D_8007C1BC + i][0];
+            D_8007C1C8[i][0].g = colors.rgb[(short)D_8007C1BC + i][1];
+            D_8007C1C8[i][0].b = colors.rgb[(short)D_8007C1BC + i][2];
+            D_8007C1C8[i][1].vx = 0;
+            D_8007C1C8[i][1].vy = 0;
+            D_8007C1C8[i][1].vz = 1;
+            D_8007C1C8[i][1].r = colors.rgb[(short)D_8007C1BC + i][0];
+            D_8007C1C8[i][1].g = colors.rgb[(short)D_8007C1BC + i][1];
+            D_8007C1C8[i][1].b = colors.rgb[(short)D_8007C1BC + i][2];
+            D_8007C1C8[i][2].vx = 0;
+            D_8007C1C8[i][2].vy = 0;
+            D_8007C1C8[i][2].vz = 1;
+            D_8007C1C8[i][2].r = colors.rgb[(short)D_8007C1BC + i][0];
+            D_8007C1C8[i][2].g = colors.rgb[(short)D_8007C1BC + i][1];
+            D_8007C1C8[i][2].b = colors.rgb[(short)D_8007C1BC + i][2];
+        }
+        GsMapModelingData(models[i] + 1);
+        GsInitCoordinate2(0, &D_8007C1C4[i]);
+        GsLinkObject4((unsigned long)(models[i] + 3), &D_8007C1C0[i], 0);
+        D_8007C1C0[i].coord2 = &D_8007C1C4[i];
+        D_8007C1C0[i].attribute = 0;
+    }
 }

@@ -81,4 +81,10 @@ typedef union SelectionDrawContext {
     GsOT *tables;
 } SelectionDrawContext;
 
+typedef struct SelectionModelColors {
+    unsigned short rgb[16][3];
+} SelectionModelColors;
+
+void func_80065BE8(unsigned long *assets);
+
 #endif
