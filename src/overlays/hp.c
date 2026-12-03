@@ -495,6 +495,9 @@ extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 extern short D_80095ACA;
 extern u_long D_8009AF18[];
 
+extern short D_80095ACC;
+extern u_long D_8009B218[];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7025,5 +7028,27 @@ void func_800807A4(void)
         rect.y = 0x100;
         LoadImage(&rect, D_8009AF18);
         D_80095ACA = 0;
+    }
+}
+
+// FUNCTION: HP.BIN:0x80080890
+void func_80080890(void)
+{
+    RECT rect;
+
+    D_80095ACC++;
+    if (D_80095ACC > 1) {
+        rect.x = 0x360;
+        rect.y = 0x100;
+        rect.w = 2;
+        rect.h = 0x60;
+        StoreImage(&rect, D_8009B218);
+        rect.x = 0x362;
+        rect.w = 0x1E;
+        MoveImage(&rect, 0x360, 0x100);
+        rect.x = 0x37E;
+        rect.w = 2;
+        LoadImage(&rect, D_8009B218);
+        D_80095ACC = 0;
     }
 }
