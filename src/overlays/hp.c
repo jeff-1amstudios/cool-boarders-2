@@ -8213,3 +8213,12 @@ void func_8008FE2C(SVECTOR *rotation)
     D_8009BAF8.vy = (D_8009BAF8.vy << 20) >> 20;
     D_8009BAF8.vz = (D_8009BAF8.vz << 20) >> 20;
 }
+
+// FUNCTION: HP.BIN:0x80090478
+void func_80090478(GsOT_TAG *tag, SPRT *sprite)
+{
+    *(SPRT *)D_80058ACC = *sprite;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(SPRT);
+}
