@@ -11,6 +11,7 @@ extern char *D_8005F280[324];
 extern int func_8001EB28(char *path);
 extern InitWarningColumns D_8005CBBC;
 extern char D_8005CBC8[20];
+extern void *func_8001F1A0(unsigned int size);
 
 // FUNCTION: INIT.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -242,4 +243,46 @@ int func_8005C87C(unsigned short *pixels, int x, int y, int image_x, int image_y
         result = loaded;
     }
     return result;
+}
+
+// FUNCTION: INIT.BIN:0x8005CA34
+unsigned int func_8005CA34(unsigned char *source, unsigned char **destination)
+{
+    unsigned int size;
+    unsigned int produced;
+    unsigned char *output;
+    unsigned char *copy;
+    unsigned char command;
+    unsigned char offset;
+    unsigned short count;
+    int i;
+
+    if (source[0] != 'L') return -1;
+    if (source[1] != 'z') return -1;
+    if (source[2] != 'P') return -1;
+    if (source[3] != '1') return -2;
+    size = *(unsigned int *)(source + 4);
+    output = func_8001F1A0(size + 0x400);
+    if (output == 0) return -1;
+    source += 8;
+    *destination = output;
+    produced = 0;
+    while (produced < size) {
+        command = *source++;
+        if (command & 0x80) {
+            offset = *source++;
+            count = ((command >> 1) & 0x3f) + 2;
+            copy = output - ((offset | ((command << 8) & 0x100)) + 1);
+            for (i = 0; i < count; i++) {
+                *output++ = *copy++;
+            }
+        } else {
+            count = (command & 0x7f) + 1;
+            for (i = 0; i < count; i++) {
+                *output++ = *source++;
+            }
+        }
+        produced += count;
+    }
+    return size;
 }
