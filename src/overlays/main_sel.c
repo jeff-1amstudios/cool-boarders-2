@@ -61,6 +61,8 @@ extern PACKET *func_8005EB80(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *func_8005EFF8(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *func_8005F350(GsOT *tables, PACKET *cursor, int selection);
 
+extern POLY_FT4 *D_8007AF24;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -683,5 +685,62 @@ PACKET *func_8005EB14(GsOT *tables, PACKET *cursor, short selection)
     cursor = func_8005EB80(tables, cursor, mode);
     cursor = func_8005EFF8(tables, cursor, mode);
     cursor = func_8005F350(tables, cursor, mode);
+    return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005EB80
+PACKET *func_8005EB80(GsOT *tables, PACKET *cursor, int selection)
+{
+    short buffer;
+    short column;
+    short row;
+    short active = selection;
+    POLY_FT4 *poly;
+    GsOT *ot;
+
+    buffer = GsGetActiveBuff();
+    column = 0;
+    do {
+        row = 0;
+        do {
+            D_8007AF24 = (POLY_FT4 *)cursor;
+            cursor += sizeof(POLY_FT4);
+            ((PrimitiveTag *)D_8007AF24)->length = 9;
+            D_8007AF24->code = 0x2c;
+            D_8007AF24->tpage = GetTPage(0, 0, 0x1c0, 0x100);
+            D_8007AF24->clut = GetClut(800, 0x1c7);
+            if (active != 0) {
+                D_8007AF24->r0 = 0x4c;
+                D_8007AF24->g0 = 0x4c;
+                D_8007AF24->b0 = 0x4c;
+            } else {
+                D_8007AF24->r0 = 0x32;
+                D_8007AF24->g0 = 0x32;
+                D_8007AF24->b0 = 0x32;
+            }
+            D_8007AF24->u0 = 0xc0;
+            D_8007AF24->v0 = 0xc0;
+            D_8007AF24->u1 = 0xff;
+            D_8007AF24->v1 = 0xc0;
+            D_8007AF24->u2 = 0xc0;
+            D_8007AF24->v2 = 0xff;
+            D_8007AF24->u3 = 0xff;
+            D_8007AF24->v3 = 0xff;
+            poly = D_8007AF24;
+            poly->x0 = column * 64 - 160;
+            poly->y0 = row * 64 - 120;
+            poly->x1 = column * 64 - 96;
+            poly->y1 = row * 64 - 120;
+            poly->x2 = column * 64 - 160;
+            poly->y2 = row * 64 - 56;
+            poly->x3 = column * 64 - 96;
+            poly->y3 = row * 64 - 56;
+            ot = (GsOT *)((short)buffer * sizeof(GsOT) + (unsigned int)tables);
+            ((PrimitiveTag *)poly)->address = ot->org[8191].p;
+            ot->org[8191].p = (unsigned int)poly;
+            row++;
+        } while (row < 4);
+        column++;
+    } while (column < 5);
     return cursor;
 }
