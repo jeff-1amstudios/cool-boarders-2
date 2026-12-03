@@ -4164,3 +4164,55 @@ short func_80070C8C(unsigned long *model, unsigned long *buffer)
     }
     return count;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80070EEC
+PACKET *func_80070EEC(GsOT *tables, PACKET *cursor, short selection)
+{
+    short buffer;
+    POLY_FT4 *poly;
+    POLY_FT4 *linked;
+    GsOT *ot;
+
+    buffer = GsGetActiveBuff();
+    D_8007CBD0 = (POLY_FT4 *)cursor;
+    cursor += sizeof(POLY_FT4);
+    *((unsigned char *)D_8007CBD0 + 3) = 9;
+    D_8007CBD0->code = 0x2c;
+    D_8007CBD0->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+    D_8007CBD0->clut = GetClut(0x300, 0x1d5);
+    D_8007CBD0->u0 = 0;
+    D_8007CBD0->v0 = 72;
+    D_8007CBD0->u1 = 127;
+    D_8007CBD0->v1 = 72;
+    D_8007CBD0->u2 = 0;
+    D_8007CBD0->v2 = 135;
+    D_8007CBD0->u3 = 127;
+    D_8007CBD0->v3 = 135;
+    poly = D_8007CBD0;
+    poly->x0 = 16;
+    poly->y0 = -104;
+    poly->x1 = 144;
+    poly->y1 = -104;
+    poly->x2 = 16;
+    poly->y2 = -40;
+    poly->x3 = 144;
+    poly->y3 = -40;
+    if (selection == 3 || selection == 10) {
+        poly->r0 = 127;
+        D_8007CBD0->g0 = 127;
+        D_8007CBD0->b0 = 127;
+    } else if (selection == 11) {
+        poly->r0 = 50;
+        D_8007CBD0->g0 = 50;
+        D_8007CBD0->b0 = 50;
+    } else {
+        poly->r0 = 76;
+        D_8007CBD0->g0 = 76;
+        D_8007CBD0->b0 = 76;
+    }
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    linked = D_8007CBD0;
+    ((PrimitiveTag *)linked)->address = ot->org[5].p;
+    ot->org[5].p = (unsigned int)linked;
+    return cursor;
+}

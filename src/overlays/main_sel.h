@@ -188,4 +188,6 @@ typedef struct SelectionTexturedQuad {
 
 short func_80070C8C(unsigned long *model, unsigned long *buffer);
 
+PACKET *func_80070EEC(GsOT *tables, PACKET *cursor, short selection);
+
 #endif
