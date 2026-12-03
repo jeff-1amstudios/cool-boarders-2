@@ -168,7 +168,7 @@ extern void func_800746A0(int mode);
 extern void func_80075340(void);
 extern void func_80080104(int mode);
 extern void func_8008027C(void *resource, int mode, int state, int index);
-extern void func_8007F284(int index);
+extern void func_8007F284(short reverse);
 extern void func_80080A3C(int mode);
 
 extern void *func_8001F1A0(unsigned int size);
@@ -466,6 +466,9 @@ extern int func_8007EA4C(int x1, int z1, int x2, int z2);
 extern BpScrollingQuad D_8009AB58[4];
 extern DR_TWIN D_8009AC78[2];
 extern DR_TWIN D_8009AC90[2];
+
+extern BpQuadTemplate D_80092C30;
+extern BpQuadTemplate D_80092C60;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -6455,4 +6458,71 @@ PACKET *func_8007EAA0(GsOT *ot, int index, PACKET *packets, void *position)
         ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin2;
     }
     return packets;
+}
+
+// FUNCTION: HP.BIN:0x8007F284
+void func_8007F284(short reverse)
+{
+    BpQuadTemplate vertices;
+    BpQuadTemplate normals;
+    short temp[3];
+    short i, j;
+
+    vertices = D_80092C30;
+    normals = D_80092C60;
+    D_8009AB58[0].scroll_step = 4;
+    D_8009AB58[1].scroll_step = 4;
+    D_8009AB58[2].scroll_step = 2;
+    D_8009AB58[3].scroll_step = 2;
+    for (i = 0; i < 4; i++) {
+        D_8009AB58[i].texture_v = 128;
+        for (j = 0; j < 4; j++) {
+            D_8009AB58[i].vertices[j].vx = vertices.vectors[(short)(i % 2)][j].vx;
+            D_8009AB58[i].vertices[j].vy = vertices.vectors[(short)(i % 2)][j].vy;
+            D_8009AB58[i].vertices[j].vz = vertices.vectors[(short)(i % 2)][j].vz;
+            D_8009AB58[i].normals[j].vx = normals.vectors[(short)(i % 2)][j].vx;
+            D_8009AB58[i].normals[j].vy = normals.vectors[(short)(i % 2)][j].vy;
+            D_8009AB58[i].normals[j].vz = normals.vectors[(short)(i % 2)][j].vz;
+        }
+    }
+    if (reverse) {
+        for (i = 0; i < 4; i++) {
+            temp[0] = -D_8009AB58[i].vertices[0].vx;
+            temp[1] = D_8009AB58[i].vertices[0].vy;
+            temp[2] = D_8009AB58[i].vertices[0].vz;
+            D_8009AB58[i].vertices[0].vx = -D_8009AB58[i].vertices[1].vx;
+            D_8009AB58[i].vertices[0].vy = D_8009AB58[i].vertices[1].vy;
+            D_8009AB58[i].vertices[0].vz = D_8009AB58[i].vertices[1].vz;
+            D_8009AB58[i].vertices[1].vx = temp[0];
+            D_8009AB58[i].vertices[1].vy = temp[1];
+            D_8009AB58[i].vertices[1].vz = temp[2];
+            temp[0] = -D_8009AB58[i].vertices[2].vx;
+            temp[1] = D_8009AB58[i].vertices[2].vy;
+            temp[2] = D_8009AB58[i].vertices[2].vz;
+            D_8009AB58[i].vertices[2].vx = -D_8009AB58[i].vertices[3].vx;
+            D_8009AB58[i].vertices[2].vy = D_8009AB58[i].vertices[3].vy;
+            D_8009AB58[i].vertices[2].vz = D_8009AB58[i].vertices[3].vz;
+            D_8009AB58[i].vertices[3].vx = temp[0];
+            D_8009AB58[i].vertices[3].vy = temp[1];
+            D_8009AB58[i].vertices[3].vz = temp[2];
+            temp[0] = -D_8009AB58[i].normals[0].vx;
+            temp[1] = D_8009AB58[i].normals[0].vy;
+            temp[2] = D_8009AB58[i].normals[0].vz;
+            D_8009AB58[i].normals[0].vx = -D_8009AB58[i].normals[1].vx;
+            D_8009AB58[i].normals[0].vy = D_8009AB58[i].normals[1].vy;
+            D_8009AB58[i].normals[0].vz = D_8009AB58[i].normals[1].vz;
+            D_8009AB58[i].normals[1].vx = temp[0];
+            D_8009AB58[i].normals[1].vy = temp[1];
+            D_8009AB58[i].normals[1].vz = temp[2];
+            temp[0] = -D_8009AB58[i].normals[2].vx;
+            temp[1] = D_8009AB58[i].normals[2].vy;
+            temp[2] = D_8009AB58[i].normals[2].vz;
+            D_8009AB58[i].normals[2].vx = -D_8009AB58[i].normals[3].vx;
+            D_8009AB58[i].normals[2].vy = D_8009AB58[i].normals[3].vy;
+            D_8009AB58[i].normals[2].vz = D_8009AB58[i].normals[3].vz;
+            D_8009AB58[i].normals[3].vx = temp[0];
+            D_8009AB58[i].normals[3].vy = temp[1];
+            D_8009AB58[i].normals[3].vz = temp[2];
+        }
+    }
 }
