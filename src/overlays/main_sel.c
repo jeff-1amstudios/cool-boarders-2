@@ -304,3 +304,61 @@ PACKET *func_8005C108(GsOT *tables, PACKET *cursor, short x, short y, short uppe
     ot->org[10].p = (unsigned int)poly;
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8005C8F0
+PACKET *func_8005C8F0(GsOT *tables, PACKET *cursor, short x, short y, short selection)
+{
+    PACKET *next = cursor + sizeof(POLY_FT4);
+    short u[8];
+    short v[8];
+    short buffer;
+    GsOT *ot;
+    POLY_FT4 *poly;
+
+    u[0] = 0xa0;
+    v[0] = 0x0;
+    u[1] = 0xa0;
+    v[1] = 0xc;
+    u[2] = 0xa0;
+    v[2] = 0x18;
+    u[3] = 0xa0;
+    v[3] = 0x24;
+    u[4] = 0xa0;
+    v[4] = 0x30;
+    u[5] = 0xa0;
+    v[5] = 0x3c;
+    u[6] = 0x70;
+    v[6] = 0xe8;
+    u[7] = 0x70;
+    v[7] = 0xf4;
+    buffer = GsGetActiveBuff();
+    *(PACKET **)&D_8007AE58 = (PACKET *)cursor;
+    ((PrimitiveTag *)D_8007AE58)->length = 9;
+    D_8007AE58->code = 0x2c;
+    D_8007AE58->tpage = GetTPage(0, 0, 0x240, 0x100);
+    D_8007AE58->clut = GetClut(0x3f0, 0x1c7);
+    D_8007AE58->r0 = 0x7f;
+    D_8007AE58->g0 = 0x7f;
+    D_8007AE58->b0 = 0x7f;
+    D_8007AE58->u0 = u[selection];
+    D_8007AE58->v0 = v[selection];
+    D_8007AE58->u1 = u[selection] + 0x4f;
+    D_8007AE58->v1 = v[selection];
+    D_8007AE58->u2 = u[selection];
+    D_8007AE58->v2 = v[selection] + 0xb;
+    D_8007AE58->u3 = u[selection] + 0x4f;
+    D_8007AE58->v3 = v[selection] + 0xb;
+    poly = D_8007AE58;
+    poly->x0 = x - 0xa0;
+    poly->y0 = y - 0x78;
+    poly->x1 = x - 0x50;
+    poly->y1 = y - 0x78;
+    poly->x2 = x - 0xa0;
+    poly->y2 = y - 0x6c;
+    poly->x3 = x - 0x50;
+    poly->y3 = y - 0x6c;
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    ((PrimitiveTag *)poly)->address = ot->org[13].p;
+    ot->org[13].p = (unsigned int)poly;
+    return next;
+}
