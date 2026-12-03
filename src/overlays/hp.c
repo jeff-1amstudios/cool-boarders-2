@@ -492,6 +492,9 @@ extern GsCOORDINATE2 D_8009AEA0;
 extern GsDOBJ2 D_8009AEF0;
 extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
+extern short D_80095ACA;
+extern u_long D_8009AF18[];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6994,4 +6997,33 @@ void func_80080544(GsOT *ot, short kind, short flags, int index,
     GsGetLs(&D_8009AEA0, &ls);
     GsSetLsMatrix(&ls);
     GsSortObject4(&D_8009AEF0, ot, shift, scratch);
+}
+
+// FUNCTION: HP.BIN:0x800807A4
+void func_800807A4(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_80095ACA++;
+    if (D_80095ACA > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_8009AF18);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_8009AF18);
+        D_80095ACA = 0;
+    }
 }
