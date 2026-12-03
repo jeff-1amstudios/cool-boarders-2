@@ -181,6 +181,23 @@ extern unsigned char D_8007C225;
 extern unsigned char D_8007C226;
 extern void *func_8001F1A0(unsigned int size);
 
+extern short D_8007C1B0;
+extern char *D_8007AC50[];
+extern short D_8007AC90[];
+extern VECTOR D_8007C3A8;
+extern SVECTOR D_8007C3B8;
+extern PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y, short style, short font);
+extern PACKET *func_8006733C(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_80067B8C(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_80067EF8(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_800682DC(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_80067168(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_80068618(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_80068A4C(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_80068D80(GsOT *tables, PACKET *cursor, short y);
+extern PACKET *func_80068FB0(GsOT *tables, PACKET *cursor, short y);
+extern void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2190,4 +2207,57 @@ void func_80065BE8(unsigned long *assets)
         D_8007C1C0[i].coord2 = &D_8007C1C4[i];
         D_8007C1C0[i].attribute = 0;
     }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80066468
+PACKET *func_80066468(GsOT *tables, PACKET *cursor, short y, short mode, short show_heading)
+{
+    if (show_heading != 0) {
+        cursor = func_80066B00(tables, cursor, 8, (short)(y + 16), 10);
+    }
+    cursor = func_8006688C(tables, cursor, 3, (short)(y + 15), 10);
+    cursor = func_80066F44(tables, cursor, 83, (short)(y + 23), 10);
+    switch (mode) {
+    case 0:
+        if (D_8007C1B0 == (short)D_8007C1BC) {
+            cursor = func_8005E3F0(tables, cursor, D_8007AC50[(short)D_8007C1BC], 16, (short)(y + 80), 1, 1);
+            cursor = func_8006733C(tables, cursor, y);
+            cursor = func_80067B8C(tables, cursor, y);
+        } else {
+            cursor = func_8005E3F0(tables, cursor, D_8007AC50[D_8007AC90[(short)D_8007C1BC]], 16, (short)(y + 80), 1, 1);
+            cursor = func_80067EF8(tables, cursor, y);
+            cursor = func_800682DC(tables, cursor, y);
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        cursor = func_8005E3F0(tables, cursor, D_8007AC50[D_8007C1B0], 16, (short)(y + 80), 1, 1);
+        cursor = func_8006733C(tables, cursor, y);
+        cursor = func_80067B8C(tables, cursor, y);
+        if (D_800570EE == 0) {
+            cursor = func_80067168(tables, cursor, y);
+        }
+        break;
+    case 5:
+        cursor = func_8005E3F0(tables, cursor, D_8007AC50[D_8007C1B0], 16, (short)(y + 80), 1, 1);
+        cursor = func_80067EF8(tables, cursor, y);
+        cursor = func_800682DC(tables, cursor, y);
+        cursor = func_80067168(tables, cursor, y);
+        break;
+    case 7:
+        cursor = func_8005E3F0(tables, cursor, D_8007AC50[D_8007C1B0], 16, (short)(y + 80), 1, 1);
+        cursor = func_80068618(tables, cursor, y);
+        cursor = func_80068A4C(tables, cursor, y);
+        cursor = func_80067168(tables, cursor, y);
+        break;
+    case 8:
+        cursor = func_8005E3F0(tables, cursor, D_8007AC50[D_8007C1B0], 16, (short)(y + 80), 1, 1);
+        cursor = func_80068D80(tables, cursor, y);
+        cursor = func_80068FB0(tables, cursor, y);
+        break;
+    }
+    D_80058ACC = cursor;
+    func_80069350(tables, &D_8007C3A8, &D_8007C3B8);
+    return D_80058ACC;
 }

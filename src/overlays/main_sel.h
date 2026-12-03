@@ -87,4 +87,6 @@ typedef struct SelectionModelColors {
 
 void func_80065BE8(unsigned long *assets);
 
+PACKET *func_80066468(GsOT *tables, PACKET *cursor, short y, short mode, short show_heading);
+
 #endif
