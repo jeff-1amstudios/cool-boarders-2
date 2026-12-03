@@ -3801,3 +3801,74 @@ POLY_FT4 *func_8006F934(GsOT *tables, POLY_FT4 *cursor, short player,
     ot->org[8186].p = (unsigned int)linked;
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8006FBF8
+POLY_FT4 *func_8006FBF8(GsOT *tables, POLY_FT4 *cursor, short player,
+                       short x, short y, short mode, unsigned short variant)
+{
+    short u[8];
+    short v[8];
+    short buffer;
+    POLY_FT4 *poly;
+    POLY_FT4 *linked;
+    GsOT *ot;
+
+    u[0] = 0;
+    v[0] = 0x70;
+    u[1] = 0x40;
+    v[1] = 0x70;
+    u[2] = 0x20;
+    v[2] = 0x70;
+    u[3] = 0xe0;
+    v[3] = 0xb0;
+    u[4] = 0xe0;
+    v[4] = 0xc0;
+    if (*(short *)((unsigned char *)&D_800570C8 + player * 10) == 5) {
+        variant = 3;
+    }
+    if (*(short *)((unsigned char *)&D_800570C8 + player * 10) == 6) {
+        variant = 4;
+    }
+    buffer = GsGetActiveBuff();
+    D_8007CBD0 = cursor;
+    cursor++;
+    *((unsigned char *)D_8007CBD0 + 3) = 9;
+    D_8007CBD0->code = 0x2c;
+    D_8007CBD0->tpage = GetTPage(0, 0, 0x140, 0);
+    D_8007CBD0->clut = GetClut(0x370, 0x1cf);
+    D_8007CBD0->u0 = u[(short)variant];
+    D_8007CBD0->v0 = v[(short)variant];
+    D_8007CBD0->u1 = u[(short)variant] + 31;
+    D_8007CBD0->v1 = v[(short)variant];
+    D_8007CBD0->u2 = u[(short)variant];
+    D_8007CBD0->v2 = v[(short)variant] + 15;
+    D_8007CBD0->u3 = u[(short)variant] + 31;
+    D_8007CBD0->v3 = v[(short)variant] + 15;
+    poly = D_8007CBD0;
+    poly->x0 = x - 160;
+    poly->y0 = y - 120;
+    poly->x1 = x - 128;
+    poly->y1 = y - 120;
+    poly->x2 = x - 160;
+    poly->y2 = y - 104;
+    poly->x3 = x - 128;
+    poly->y3 = y - 104;
+    if (mode == 3 || mode == 10) {
+        poly->r0 = 127;
+        D_8007CBD0->g0 = 127;
+        D_8007CBD0->b0 = 127;
+    } else if (mode == 11) {
+        poly->r0 = 50;
+        D_8007CBD0->g0 = 50;
+        D_8007CBD0->b0 = 50;
+    } else {
+        poly->r0 = 76;
+        D_8007CBD0->g0 = 76;
+        D_8007CBD0->b0 = 76;
+    }
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    linked = D_8007CBD0;
+    ((PrimitiveTag *)linked)->address = ot->org[15].p;
+    ot->org[15].p = (unsigned int)linked;
+    return cursor;
+}
