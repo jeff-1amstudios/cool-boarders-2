@@ -42,6 +42,7 @@ segments:
   subsegments:
   - [0x0, rodata, header]
   - [0x4, c, func_8005AB6C]
-  - [0x98, asm, body_98]
+  - [0x98, c, func_8005AC00]
+  - [0x25C, asm, body_25C]
   - [0x2020, data, data]
 - [0x4c28]

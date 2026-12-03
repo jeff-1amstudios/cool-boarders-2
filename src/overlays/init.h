@@ -5,4 +5,8 @@
 
 int func_8005AB6C(FileLoadState *state);
 
+typedef struct InitWarningColumns {
+    int x[3];
+} InitWarningColumns;
+
 #endif
