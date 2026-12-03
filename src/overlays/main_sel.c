@@ -657,3 +657,14 @@ int func_8005D9B4(GsOT *tables, RECT *rect, short direction, short slot, POLY_FT
     }
     return 0;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8005E3AC
+void func_8005E3AC(void)
+{
+    short slot = 0;
+
+    do {
+        D_8007AE90[slot] = 10;
+        slot++;
+    } while (slot < 6);
+}
