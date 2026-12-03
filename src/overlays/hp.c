@@ -477,6 +477,8 @@ extern void func_8007FF80(HpRelativeVectorHeader *data);
 extern short D_80095AC8;
 extern u_long D_8009ACA8[];
 
+extern u_long D_8009ADF0[];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6883,4 +6885,19 @@ void func_8007FFD4(void)
         LoadImage(&rect, D_8009ACA8);
         D_80095AC8 = 0;
     }
+}
+
+// FUNCTION: HP.BIN:0x80080094
+void func_80080094(void)
+{
+    RECT rect;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    StoreImage(&rect, D_8009ADF0);
+    rect.x = 0x310;
+    StoreImage(&rect, D_8009ADF0 + 16);
+    DrawSync(0);
 }
