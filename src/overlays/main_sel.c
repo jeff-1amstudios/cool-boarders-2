@@ -299,6 +299,9 @@ extern PACKET *func_8006E9E0(GsOT *tables, PACKET *cursor, short x, short y, sho
 extern PACKET *func_8006EE24(GsOT *tables, PACKET *cursor);
 extern void func_8006EFE4(GsOT *tables, short brightness, short model, short player, VECTOR *position, SVECTOR *rotation, SVECTOR *scale);
 
+extern void func_8001728C(void);
+extern void func_80017074(int track, int mode);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -4215,4 +4218,68 @@ PACKET *func_80070EEC(GsOT *tables, PACKET *cursor, short selection)
     ((PrimitiveTag *)linked)->address = ot->org[5].p;
     ot->org[5].p = (unsigned int)linked;
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80071A94
+void func_80071A94(GsOT *tables)
+{
+    short playing = 0;
+    unsigned short original;
+    /* The selection halfword lies two bytes before the shared mode word. */
+    short *selection = (short *)&D_800570E0;
+
+    if ((unsigned int)(*(int *)selection - 2) < 2 || *(int *)selection == 4) {
+        original = D_800570DE;
+        func_8001728C();
+        selection--;
+        while (1) {
+            PACKET *cursor;
+            int current;
+
+            func_8005D734();
+            cursor = func_8005BF24(tables, D_80058ACC, 13);
+            current = *selection;
+            D_80058ACC = cursor;
+            if (current != 10) {
+                D_80058ACC = func_8005C108(tables, D_80058ACC, 236, 188, 1);
+            }
+            if (*selection != 0) {
+                D_80058ACC = func_8005C108(tables, D_80058ACC, 76, 188, 0);
+            }
+            func_8005BC48(tables);
+            if (*(int *)(selection + 1) == 3) {
+                D_8007CDAE |= D_8007CDB0;
+                D_8007CDA6 |= D_8007CDA8;
+                D_8007CDAA |= D_8007CDAC;
+            }
+            if (D_8007CDAE & 0x30) {
+                func_80015B70(5, 127);
+                *selection = original;
+                break;
+            }
+            if (D_8007CDAE & 0x40) {
+                if (playing || *selection == 10) {
+                    func_80015B70(4, 127);
+                    break;
+                }
+                func_80015B70(4, 127);
+                func_80017074(*selection + 4, 2);
+                playing = 1;
+            }
+            if (D_8007CDAE & 0x8000) {
+                if (*selection != 0) {
+                    (*selection)--;
+                    func_80015B70(3, 127);
+                }
+                playing = 0;
+            } else if (D_8007CDAE & 0x2000) {
+                if (*selection != 10) {
+                    (*selection)++;
+                    func_80015B70(3, 127);
+                }
+                playing = 0;
+            }
+        }
+        func_80017074(3, 2);
+    }
 }
