@@ -93,4 +93,6 @@ PACKET *func_8006688C(GsOT *tables, PACKET *cursor, short x, short y, short sele
 
 PACKET *func_80066F44(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
+PACKET *func_80067168(GsOT *tables, PACKET *cursor, short y);
+
 #endif
