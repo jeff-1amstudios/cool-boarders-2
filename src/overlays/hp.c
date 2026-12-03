@@ -470,6 +470,10 @@ extern DR_TWIN D_8009AC90[2];
 extern BpQuadTemplate D_80092C30;
 extern BpQuadTemplate D_80092C60;
 
+extern void func_8007F884(HpModelHeader *model);
+extern void func_8007FF3C(HpCoordinateHeader *coordinates);
+extern void func_8007FF80(void *data);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6525,4 +6529,15 @@ void func_8007F284(short reverse)
             D_8009AB58[i].normals[3].vz = temp[2];
         }
     }
+}
+
+// FUNCTION: HP.BIN:0x8007F834
+void func_8007F834(HpModelResources *resources)
+{
+    HpCoordinateHeader *coordinates = resources->coordinates;
+    void *data = resources->data;
+
+    func_8007F884(resources->model);
+    func_8007FF3C(coordinates);
+    func_8007FF80(data);
 }

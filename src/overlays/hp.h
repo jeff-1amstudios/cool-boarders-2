@@ -792,4 +792,13 @@ typedef struct HpEffects {
 
 HpEffects *func_800798D0(int count, CVECTOR *color);
 
+typedef struct HpModelResources {
+    unsigned int unknown_00;
+    HpModelHeader *model;
+    HpCoordinateHeader *coordinates;
+    void *data;
+} HpModelResources;
+
+void func_8007F834(HpModelResources *resources);
+
 #endif
