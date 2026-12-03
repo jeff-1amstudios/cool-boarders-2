@@ -23,7 +23,7 @@ options:
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.rodata, .text, .data, .bss]
+  section_order: [.text, .rodata, .data, .bss]
   symbol_addrs_path: [config/overlays/main_sel.symbols.txt]
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/main_sel/undefined_funcs.txt
@@ -42,13 +42,22 @@ segments:
   start: 0x0
   vram: 0x8005ab68
   subsegments:
-  - [0x0, rodata, header]
+  - start: 0x0
+    type: rodata
+    name: header
+    linker_section_order: .text
   - [0x4, asm, body]
   - [0xb60, c, func_8005B6C8]
   - [0xec4, asm, body_ec4]
   - [0x10e0, c, func_8005BC48]
   - [0x12ac, c, func_8005BE14]
-  - [0x13bc, asm, body_13bc]
+  - [0x13bc, c, func_8005BF24]
+  - [0x15a0, asm, body_15a0]
   - [0x1f2e0, data, data]
+  - start: 0x1f320
+    type: .rodata
+    name: func_8005BF24
+    linker_section_order: .data
+  - [0x1f358, data, data_1f358]
   - [0x22248, bytes, tail]
 - [0x2224a]

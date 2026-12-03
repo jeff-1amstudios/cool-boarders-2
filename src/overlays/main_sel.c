@@ -30,6 +30,12 @@ extern unsigned int D_8007AE34;
 extern short D_8007CDAA;
 extern short D_8007CDAC;
 
+extern PACKET *func_8005EB14(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_8005F890(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_80064B04(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int selection);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -190,4 +196,58 @@ void func_8005BE14(void)
     D_8007CDB0 = D_8007AE2C >> 16;
     D_8007CDAA = D_8007AE30;
     D_8007CDAC = D_8007AE30 >> 16;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005BF24
+PACKET *func_8005BF24(GsOT *tables, PACKET *cursor, unsigned short selection)
+{
+    switch (selection & 0xf) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 10:
+    case 11:
+    case 13:
+        cursor = func_8005EB14(tables, cursor, 1);
+        cursor = func_800718B0(tables, cursor, (short)selection);
+        cursor = func_8005F890(tables, cursor, (short)selection);
+        cursor = func_80064B04(tables, cursor, (short)selection);
+        cursor = func_800698C8(tables, cursor, (short)selection);
+        break;
+    case 12:
+        cursor = func_8005EB14(tables, cursor, 0);
+        break;
+    case 6:
+        cursor = func_8005EB14(tables, cursor, 1);
+        cursor = func_800718B0(tables, cursor, 11);
+        cursor = func_8005F890(tables, cursor, (short)selection);
+        cursor = func_80064B04(tables, cursor, 11);
+        cursor = func_800698C8(tables, cursor, 11);
+        break;
+    case 7:
+        cursor = func_8005EB14(tables, cursor, 1);
+        cursor = func_800718B0(tables, cursor, 11);
+        cursor = func_8005F890(tables, cursor, 11);
+        cursor = func_80064B04(tables, cursor, (short)selection);
+        cursor = func_800698C8(tables, cursor, 11);
+        break;
+    case 8:
+        cursor = func_8005EB14(tables, cursor, 1);
+        cursor = func_800718B0(tables, cursor, 11);
+        cursor = func_8005F890(tables, cursor, 11);
+        cursor = func_80064B04(tables, cursor, 11);
+        cursor = func_800698C8(tables, cursor, (short)selection);
+        break;
+    case 9:
+        cursor = func_8005EB14(tables, cursor, 1);
+        cursor = func_800718B0(tables, cursor, (short)selection);
+        cursor = func_8005F890(tables, cursor, 11);
+        cursor = func_80064B04(tables, cursor, 11);
+        cursor = func_800698C8(tables, cursor, 11);
+        break;
+    }
+    return cursor;
 }
