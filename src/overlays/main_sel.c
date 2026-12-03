@@ -1509,3 +1509,114 @@ PACKET *func_80062DD0(GsOT *tables, PACKET *cursor)
     ot->org[8184].p = (unsigned int)linked;
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80062F94
+PACKET *func_80062F94(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item)
+{
+    short page_x[8];
+    short page_y[8];
+    short u[8];
+    short v[8];
+    short clut_x[8];
+    short clut_y[8];
+    short buffer;
+    POLY_FT4 *poly;
+
+    page_x[0] = 0x140;
+    page_y[0] = 0x100;
+    clut_x[0] = 0x300;
+    clut_y[0] = 0x1c8;
+    u[0] = 0x0;
+    v[0] = 0x50;
+    page_x[1] = 0x140;
+    page_y[1] = 0x100;
+    clut_x[1] = 0x300;
+    clut_y[1] = 0x1c9;
+    u[1] = 0x40;
+    v[1] = 0x50;
+    page_x[2] = 0x140;
+    page_y[2] = 0x100;
+    clut_x[2] = 0x300;
+    clut_y[2] = 0x1cb;
+    u[2] = 0x40;
+    v[2] = 0xa0;
+    page_x[3] = 0x140;
+    page_y[3] = 0x100;
+    clut_x[3] = 0x300;
+    clut_y[3] = 0x1ca;
+    u[3] = 0x0;
+    v[3] = 0xa0;
+    page_x[4] = 0x140;
+    page_y[4] = 0x100;
+    clut_x[4] = 0x300;
+    clut_y[4] = 0x1cd;
+    u[4] = 0x40;
+    v[4] = 0x0;
+    page_x[5] = 0x140;
+    page_y[5] = 0x100;
+    clut_x[5] = 0x300;
+    clut_y[5] = 0x1cc;
+    u[5] = 0x0;
+    v[5] = 0x0;
+    page_x[6] = 0x180;
+    page_y[6] = 0x100;
+    clut_x[6] = 0x300;
+    clut_y[6] = 0x1ce;
+    u[6] = 0x0;
+    v[6] = 0xb0;
+    buffer = GsGetActiveBuff();
+    *(PACKET **)&D_8007AF34 = cursor;
+    ((PrimitiveTag *)D_8007AF34)->length = 9;
+    D_8007AF34->code = 0x2c;
+    D_8007AF34->tpage = GetTPage(1, 0, page_x[item], page_y[item]);
+    D_8007AF34->clut = GetClut(clut_x[item], clut_y[item]);
+    cursor += sizeof(POLY_FT4);
+    if (item == 6) {
+        D_8007AF34->u0 = u[6];
+        D_8007AF34->v0 = v[6];
+        D_8007AF34->u1 = u[6] + 0x3f;
+        D_8007AF34->v1 = v[6];
+        D_8007AF34->u2 = u[6];
+        D_8007AF34->v2 = v[6] + 0x4f;
+        D_8007AF34->u3 = u[6] + 0x3f;
+        D_8007AF34->v3 = v[6] + 0x4f;
+    } else {
+        D_8007AF34->u0 = u[item];
+        D_8007AF34->v0 = v[item];
+        D_8007AF34->u1 = u[item] + 0x40;
+        D_8007AF34->v1 = v[item];
+        D_8007AF34->u2 = u[item];
+        D_8007AF34->v2 = v[item] + 0x50;
+        D_8007AF34->u3 = u[item] + 0x40;
+        D_8007AF34->v3 = v[item] + 0x50;
+    }
+    poly = D_8007AF34;
+    poly->x0 = x - 0xa0;
+    poly->y0 = y - 0x78;
+    poly->x1 = x - 0x60;
+    poly->y1 = y - 0x78;
+    poly->x2 = x - 0xa0;
+    poly->y2 = y - 0x28;
+    poly->x3 = x - 0x60;
+    poly->y3 = y - 0x28;
+    if (selection == 0 || selection == 10) {
+        poly->r0 = 127;
+        D_8007AF34->g0 = 127;
+        D_8007AF34->b0 = 127;
+        ((PrimitiveTag *)D_8007AF34)->address = tables[buffer].org[8184].p;
+        tables[buffer].org[8184].p = (unsigned int)D_8007AF34;
+    } else if (selection == 11) {
+        poly->r0 = 50;
+        D_8007AF34->g0 = 50;
+        D_8007AF34->b0 = 50;
+        ((PrimitiveTag *)D_8007AF34)->address = tables[buffer].org[8188].p;
+        tables[buffer].org[8188].p = (unsigned int)D_8007AF34;
+    } else {
+        poly->r0 = 76;
+        D_8007AF34->g0 = 76;
+        D_8007AF34->b0 = 76;
+        ((PrimitiveTag *)D_8007AF34)->address = tables[buffer].org[8188].p;
+        tables[buffer].org[8188].p = (unsigned int)D_8007AF34;
+    }
+    return cursor;
+}
