@@ -888,4 +888,6 @@ typedef struct HpHudFontAdvance {
     unsigned char unknown_24[0x10];
 } HpHudFontAdvance;
 
+int func_800912C8(unsigned int *entry);
+
 #endif

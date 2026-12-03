@@ -8395,3 +8395,22 @@ void func_8009119C(BpAnimationState *state, const int *indices,
         source->id = saved.id;
     }
 }
+
+// FUNCTION: HP.BIN:0x800912C8
+int func_800912C8(unsigned int *entry)
+{
+    int result = 0;
+    unsigned int base = (unsigned int)entry;
+    BpRelocationHeader *header = (BpRelocationHeader *)entry;
+    int count = header->count;
+
+    if (header->type == 2) {
+        entry += 2;
+        for (; count != 0; count--, entry++) {
+            *entry = base + *entry;
+        }
+        result = -1;
+        header->type = -header->type;
+    }
+    return result;
+}
