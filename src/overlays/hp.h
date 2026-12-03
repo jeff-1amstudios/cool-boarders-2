@@ -858,4 +858,8 @@ typedef struct HpRankingProgress {
     char strings[2][34];
 } HpRankingProgress;
 
+typedef struct HpMenuResults {
+    int entries[3];
+} HpMenuResults;
+
 #endif
