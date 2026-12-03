@@ -514,7 +514,7 @@ extern unsigned short D_8009B548;
 extern short D_80099448;
 extern PACKET *func_80086A78(unsigned long *tag, PACKET *packet, short index,
                               short value, short x, short y);
-extern PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, int value, int x, int y);
+extern PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, short y);
 
 extern PACKET *func_800870C0(unsigned long *tag, PACKET *packet, int glyph, int x, int y, int mode);
 
@@ -7207,6 +7207,54 @@ PACKET *func_80086A78(unsigned long *tag, PACKET *packet, short index,
     sprite->y0 = (short)y - 116;
     sprite->w = 24;
     sprite->h = 8;
+    ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+    return packet;
+}
+
+// FUNCTION: HP.BIN:0x80086DD4
+PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, short y)
+{
+    SPRT *sprite;
+    short hundreds;
+
+    sprite = (SPRT *)packet;
+    packet += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 128;
+    sprite->g0 = sprite->r0;
+    sprite->b0 = sprite->g0;
+    sprite->clut = GetClut(768, 466);
+    sprite->u0 = 208;
+    sprite->v0 = 24;
+    sprite->x0 = (short)x - 160;
+    sprite->y0 = (short)y - 120;
+    sprite->w = 40;
+    sprite->h = 12;
+    ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+    hundreds = (short)value / 100;
+    if (hundreds != 0) {
+        packet = func_800870C0(tag, packet, hundreds, (short)(x + 64), (short)(y - 12), 1);
+    }
+    packet = func_800870C0(tag, packet, (short)((short)((short)value / 10) % 10), (short)(x + 80), (short)(y - 12), 1);
+    packet = func_800870C0(tag, packet, 10, (short)(x + 96), (short)(y - 12), 1);
+    packet = func_800870C0(tag, packet, (short)((short)value % 10), (short)(x + 112), (short)(y - 12), 1);
+    sprite = (SPRT *)packet;
+    packet += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 128;
+    sprite->g0 = sprite->r0;
+    sprite->b0 = sprite->g0;
+    sprite->clut = GetClut(768, 466);
+    sprite->u0 = 176;
+    sprite->v0 = 24;
+    sprite->x0 = (short)x - 16;
+    sprite->y0 = (short)y - 124;
+    sprite->w = 32;
+    sprite->h = 16;
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
     return packet;
