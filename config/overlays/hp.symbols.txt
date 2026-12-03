@@ -522,3 +522,5 @@ D_8009B548 = 0x8009B548; // size:0x2
 D_80099448 = 0x80099448; // size:0x2
 GetGraphType = 0x800296D0; // type:func
 GetTPage = 0x80028A3C; // type:func
+
+func_800870C0 = 0x800870C0; // type:func
