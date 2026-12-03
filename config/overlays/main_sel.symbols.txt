@@ -1,3 +1,11 @@
 // MAIN_SEL.BIN; reference SHA-256 is pinned in config/overlays.json.
 D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
+func_8005B6C8 = 0x8005B6C8; // type:func
+func_80015B70 = 0x80015B70; // type:func
+D_800570E0 = 0x800570E0; // type:u32 size:0x4
+D_8007CDAE = 0x8007CDAE; // size:0x2
+D_8007CDB0 = 0x8007CDB0; // size:0x2
+D_8007CDA6 = 0x8007CDA6; // size:0x2
+D_8007CDA8 = 0x8007CDA8; // size:0x2
+D_8007AE3C = 0x8007AE3C; // size:0x2

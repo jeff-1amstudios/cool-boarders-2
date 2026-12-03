@@ -1,0 +1,6 @@
+#ifndef MAIN_SEL_H
+#define MAIN_SEL_H
+
+short func_8005B6C8(short selection, short *state);
+
+#endif

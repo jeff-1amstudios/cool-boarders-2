@@ -1,0 +1,71 @@
+{
+  "image": "MAIN_SEL.BIN",
+  "address": "0x8005B6C8",
+  "ranges": [
+    [
+      "0x8005B6C8",
+      "0x8005BA2C"
+    ]
+  ],
+  "body_sha256": "277cafc3845ec18d504f4f6013927d4458c724ab7a105f13e1dbdd07fb6b2f04",
+  "schema_version": 1,
+  "references": {
+    "SCUS_943.58": "5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4",
+    "BDEDIT.BIN": "1dfa57a92188ebc15370de2eb6f583283c4225ab6aca6d5fb4377e5a18fff6bc",
+    "BP.BIN": "b5422780197f468835494e495079871823470f9fe314f2666d1e32c431ddb797",
+    "COMB.BIN": "f0ca82e2b50e12013001893d481df64e8037d97f9461b0361b1e3d110ceeb0b4",
+    "ENDING.BIN": "4aebf02df55c2a9cfb4bd1d86c297e4bddb705f6823377b3f056cb2c66404312",
+    "FREE.BIN": "3160df738e593c2a8c695c5a97b223074bc99342006d10c59af222929f4b832e",
+    "HP.BIN": "9e041531c37cb497cc505dd579aa4cb1c90de7a20b13966d373c1affc0bb8757",
+    "INIT.BIN": "870537bf4310495e022e10b6870e0429a9b468441f5420879b05826adb4d959f",
+    "MAIN_SEL.BIN": "4504dbff01a927157b76e4d366c81690a0817a4d0bb0e292cc498b19e22fecde",
+    "MODE_SEL.BIN": "5f817fa3170159e4d193bd25a2e277844f0268bf15a9a433966c702e73c10334",
+    "OMT.BIN": "59f677326310d0c0c90391e20b2f61d9420bd60debf71bcfa433a88f109f9f52",
+    "SBC1.BIN": "8474cc337395402dfa3c910aaa3e8f2c781accfcc38b66b86a96b66204a44af5",
+    "SBC2.BIN": "1837f2d8ca994310346c7ed6644d995c85280dcf4043f2621766416b12fa157b",
+    "TM.BIN": "86a2ad48d483eabbffaafdc6b321ad3ab4cd5f11807befd5bb164647c441a927",
+    "VS.BIN": "034388773372b829104acb024fe4f846bd998553fcad414e89a57a281c092642"
+  },
+  "name": "func_8005B6C8",
+  "declarations": "\n\n\n\nshort func_8005B6C8(short selection, short *state);\n\n\nextern int D_800570E0;\nextern unsigned short D_8007CDAE;\nextern unsigned short D_8007CDB0;\nextern unsigned short D_8007CDA6;\nextern unsigned short D_8007CDA8;\nextern short D_8007AE3C;\nextern int func_80015B70(int sample, int volume);\nshort func_8005B6C8(short selection, short *state);\ntypedef unsigned short CB2GlobalType_D_8007CDAE;\ntypedef unsigned short CB2GlobalType_D_8007CDB0;\ntypedef unsigned short CB2GlobalType_D_8007CDA6;\ntypedef unsigned short CB2GlobalType_D_8007CDA8;\ntypedef short CB2GlobalType_D_8007AE3C;",
+  "globals": [
+    {
+      "image": "MAIN_SEL.BIN",
+      "address": "0x8007CDAE",
+      "name": "D_8007CDAE",
+      "evidence": "Unsigned-halfword input mask: lhu at 0x8005B6FC, 0x8005B728 and 0x8005B870, combined with second player and tested for button bits. Authored unsigned short extern; exact two-byte symbol.",
+      "type_alias": "CB2GlobalType_D_8007CDAE"
+    },
+    {
+      "image": "MAIN_SEL.BIN",
+      "address": "0x8007CDB0",
+      "name": "D_8007CDB0",
+      "evidence": "Unsigned-halfword second-player input mask: lhu at 0x8005B704, OR with D_8007CDAE. Authored unsigned short extern; exact two-byte symbol.",
+      "type_alias": "CB2GlobalType_D_8007CDB0"
+    },
+    {
+      "image": "MAIN_SEL.BIN",
+      "address": "0x8007CDA6",
+      "name": "D_8007CDA6",
+      "evidence": "Unsigned-halfword held-input mask: lhu at 0x8005B70C and 0x8005B730; combined value tested for bit 8. Authored unsigned short extern; exact two-byte symbol.",
+      "type_alias": "CB2GlobalType_D_8007CDA6"
+    },
+    {
+      "image": "MAIN_SEL.BIN",
+      "address": "0x8007CDA8",
+      "name": "D_8007CDA8",
+      "evidence": "Unsigned-halfword second-player held-input mask: lhu at 0x8005B714, OR with D_8007CDA6. Authored unsigned short extern; exact two-byte symbol.",
+      "type_alias": "CB2GlobalType_D_8007CDA8"
+    },
+    {
+      "image": "MAIN_SEL.BIN",
+      "address": "0x8007AE3C",
+      "name": "D_8007AE3C",
+      "evidence": "Two-byte player-selection flag: sh at 0x8005B890 and 0x8005B8AC writes 0 or 1 according to which player pressed confirmation. Authored short extern and exact two-byte symbol; signedness remains uncertain.",
+      "type_alias": "CB2GlobalType_D_8007AE3C"
+    }
+  ],
+  "function_evidence": "Object matched all 868 bytes with short func_8005B6C8(short selection, short *state). Caller at 0x8005AF38-0x8005AF44 sign-extends selection and passes a stack halfword pointer. Function reads signed *state, changes states 1/2, navigates a six-entry menu, and returns a sign-extended selection with 0x8000/0x4000 action flags or -32764. Signed short selection comparisons and final sign-extension support the narrow argument/return types. Input masks are loaded with lhu into widened unsigned-int locals. Resident D_800570E0 retains its accepted int type and func_80015B70 retains int(int,int); its result is ignored. D_8007AE3C is written as a halfword 0 or 1; its signedness is not distinguished by this function. Both boundaries are clean: preceding function ends in jr ra/nop at 0x8005B6C0/0x8005B6C4; following function starts a new stack frame at 0x8005BA2C. No boundary blocker. Selected-object match is pending supervisor pinned full-image verification.",
+  "sequence": 1796291706318758000,
+  "identity": "MAIN_SEL.BIN:0x8005B6C8"
+}
