@@ -88,8 +88,8 @@ extern short D_80091862[];
 extern int D_80093994;
 extern void *D_8009BA8C;
 
-extern void func_80080544(GsOT *ot, int kind, int flags, int index,
-                          int *position, int shift, void *scratch);
+extern void func_80080544(GsOT *ot, short kind, short flags, int index,
+                          int *position, int shift, u_long *scratch);
 
 extern void func_8007D964(int index, int angle, int flags, int mode, int value);
 
@@ -478,6 +478,19 @@ extern short D_80095AC8;
 extern u_long D_8009ACA8[];
 
 extern u_long D_8009ADF0[];
+
+extern short D_8009AF14[2];
+extern short D_8009AF00[2];
+extern SVECTOR D_8009AF04[2];
+extern int D_8009AE70[2];
+extern int D_8009AE78[2];
+extern int D_8009AE80[2];
+extern int D_8009AE88[2];
+extern int D_8009AE90[2];
+extern int D_8009AE98[2];
+extern GsCOORDINATE2 D_8009AEA0;
+extern GsDOBJ2 D_8009AEF0;
+extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -6952,4 +6965,33 @@ void func_800801C0(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_8009ADF0 + 16);
+}
+
+// FUNCTION: HP.BIN:0x80080544
+void func_80080544(GsOT *ot, short kind, short flags, int index,
+                   int *position, int shift, u_long *scratch)
+{
+    MATRIX ls;
+    MATRIX matrix;
+    VECTOR translation;
+
+    matrix = D_80058E20;
+    if (flags != 0) {
+        D_8009AF14[kind]++;
+        if (D_8009AF14[kind] > D_8009AF00[kind]) {
+            D_8009AF14[kind] = D_8009AF00[kind];
+        }
+    } else {
+        D_8009AF14[kind] = 0;
+    }
+    RotMatrix(&D_8009AF04[kind], &matrix);
+    translation.vx = D_8009AE88[kind] + D_8009AE70[kind] * D_8009AF14[kind] - position[0];
+    translation.vy = D_8009AE90[kind] + D_8009AE78[kind] * D_8009AF14[kind] - position[1];
+    translation.vz = D_8009AE98[kind] + D_8009AE80[kind] * D_8009AF14[kind] - position[2];
+    func_8001FF7C(&matrix, &translation);
+    D_8009AEA0.coord = matrix;
+    D_8009AEA0.flg = 0;
+    GsGetLs(&D_8009AEA0, &ls);
+    GsSetLsMatrix(&ls);
+    GsSortObject4(&D_8009AEF0, ot, shift, scratch);
 }
