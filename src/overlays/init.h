@@ -9,4 +9,13 @@ typedef struct InitWarningColumns {
     int x[3];
 } InitWarningColumns;
 
+typedef struct InitEffectPoint {
+    int x;
+    int y;
+    int angle;
+    int scale;
+} InitEffectPoint;
+
+int func_8005C2A4(InitEffectPoint *points, int *mode, int count);
+
 #endif

@@ -71,3 +71,107 @@ void func_8005AC00(void)
     }
     SetDispMask(1);
 }
+
+// FUNCTION: INIT.BIN:0x8005C2A4
+int func_8005C2A4(InitEffectPoint *points, int *mode, int count)
+{
+    int i;
+    int time;
+    int width = 960;
+    int direction;
+    int tick;
+
+    *mode = 11;
+    tick = VSync(-1);
+    time = tick + VSync(1);
+    switch (time % 7) {
+    case 1:
+        *mode = 10;
+        width = 1120;
+        for (i = 0; i < count; i++) {
+            points[i].x = ((rsin((time << 12) / 48) * 384) >> 12) + 320;
+            points[i].y = ((rcos((time << 12) / 34) * 384) >> 12) + 240;
+            points[i].angle = rsin(time * 19);
+            points[i].scale = 512;
+            time++;
+        }
+        break;
+    case 2:
+        *mode = 9;
+        width = 800;
+        for (i = 0; i < count; i++) {
+            int offset;
+            offset = width / *mode;
+            offset -= 160;
+            points[i].x = i - offset;
+            points[i].y = 240;
+            points[i].angle = 4096;
+            points[i].scale = 512;
+        }
+        break;
+    case 3:
+        *mode = 9;
+        width = 800;
+        direction = (rand() % 2) * 512;
+        for (i = 0; i < count; i++) {
+            int offset = i - 160;
+            points[i].x = count - offset;
+            points[i].y = 240;
+            points[i].angle = 0;
+            points[i].scale = direction;
+        }
+        break;
+    case 4:
+        *mode = 9;
+        width = 880;
+        for (i = 0; i < count; i++) {
+            int offset;
+            offset = width / *mode;
+            offset -= 160;
+            points[i].x = i - offset;
+            points[i].y = 240;
+            if (i & 1)
+                points[i].angle = 1024;
+            else
+                points[i].angle = -1024;
+            points[i].scale = 512;
+        }
+        break;
+    case 5:
+        *mode = 9;
+        width = 800;
+        for (i = 0; i < count; i++) {
+            int offset;
+            offset = (rsin(time * 57) >> 5) + 160;
+            points[i].x = i + offset;
+            points[i].y = 240;
+            points[i].angle = 0;
+            points[i].scale = 512;
+            time++;
+        }
+        break;
+    case 6:
+        *mode = 9;
+        width = 800;
+        for (i = 0; i < count; i++) {
+            int offset;
+            offset = (rsin(time * 57) >> 5) + 160;
+            points[i].x = i + offset;
+            points[i].y = (rsin(time * 72) >> 5) + 240;
+            points[i].angle = 0;
+            points[i].scale = 512;
+            time++;
+        }
+        break;
+    default:
+        *mode = 8;
+        for (i = 0; i < count; i++) {
+            points[i].x = rand() % 640;
+            points[i].y = rand() % 480;
+            points[i].angle = rand() % 8192 - 4096;
+            points[i].scale = rand() % 512 + 4;
+        }
+        break;
+    }
+    return width;
+}

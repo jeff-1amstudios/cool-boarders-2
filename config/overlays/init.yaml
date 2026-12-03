@@ -22,7 +22,7 @@ options:
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.rodata, .text, .data, .bss]
+  section_order: [.text, .rodata, .data, .bss]
   symbol_addrs_path: [config/overlays/init.symbols.txt]
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/init/undefined_funcs.txt
@@ -40,9 +40,20 @@ segments:
   start: 0x0
   vram: 0x8005ab68
   subsegments:
-  - [0x0, rodata, header]
+  - start: 0x0
+    type: rodata
+    name: header
+    linker_section_order: .text
   - [0x4, c, func_8005AB6C]
   - [0x98, c, func_8005AC00]
   - [0x25C, asm, body_25C]
+  - [0x173C, c, func_8005C2A4]
+  - [0x1C58, asm, body_1C58]
   - [0x2020, data, data]
+  # Six-word switch table owned by func_8005C2A4 at 0x8005CC04.
+  - start: 0x209C
+    type: .rodata
+    name: func_8005C2A4
+    linker_section_order: .data
+  - [0x20B4, data, data_20B4]
 - [0x4c28]
