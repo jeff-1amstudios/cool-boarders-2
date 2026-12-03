@@ -35,4 +35,12 @@ void func_8005E3AC(void);
 
 PACKET *func_8005EB14(GsOT *tables, PACKET *cursor, short selection);
 
+typedef struct SelectionCameraPosition {
+    long x;
+    long y;
+    long z;
+} SelectionCameraPosition;
+
+void func_8005FE6C(GsOT *tables, short player);
+
 #endif

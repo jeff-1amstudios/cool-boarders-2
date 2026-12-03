@@ -77,6 +77,19 @@ extern PACKET *func_80063414(GsOT *tables, PACKET *cursor, short x, short y, sho
 extern PACKET *func_80062F94(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
 extern PACKET *func_80062748(GsOT *tables, PACKET *cursor, short selection);
 
+extern PACKET *D_80058ACC;
+extern SelectionCameraPosition D_8007C028;
+extern short D_8007C038[3];
+extern short D_8007AF38[2];
+extern short D_8007AF3C[4];
+extern RECT D_8007AFD4;
+extern POLY_FT4 *D_8007AF34;
+extern void func_80063EA0(void);
+extern void func_80064674(int selection);
+extern void func_80063D18(short *settings, int selection);
+extern short func_80060C8C(GsOT *tables, int player);
+extern short func_800615F8(GsOT *tables, int player);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -1082,4 +1095,123 @@ PACKET *func_8005F890(GsOT *tables, PACKET *cursor, int selection)
         }
     }
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005FE6C
+void func_8005FE6C(GsOT *tables, short player)
+{
+    short settings[2];
+    short result;
+    short saved_player;
+    int *mode;
+    unsigned short selection;
+
+    D_8007C028.y = -0x400;
+    D_8007C028.z = 0x2400;
+    D_8007C028.x = 0;
+    D_8007C038[0] = 0;
+    D_8007C038[1] = 0;
+    D_8007C038[2] = 0;
+    D_8007AF38[0] = D_800570C8;
+    D_8007AF3C[0] = D_800570CC;
+    D_8007AF3C[1] = ((SelectionHalfwords *)&D_800570CE)->low;
+    D_8007AF38[1] = D_800570D2[0];
+    D_8007AF3C[2] = ((SelectionHalfwords *)&D_800570D6)->low;
+    D_8007AF3C[3] = D_800570D8.low;
+    saved_player = player;
+    func_80063EA0();
+    func_80064674(D_8007AF38[player]);
+    settings[0] = 0;
+    settings[1] = 0;
+    func_80063D18(settings, 0);
+    func_80063D18(settings, 1);
+    func_80063D18(settings, 2);
+    func_80063D18(settings, 3);
+    if (D_8007AF38[player] < 4) {
+        func_80063D18(D_8007AF3C + player * 2, D_8007AF38[player]);
+    }
+    D_8007AFD4.x = -156;
+    D_8007AFD4.y = -104;
+    D_8007AFD4.w = 120;
+    D_8007AFD4.h = 32;
+    for (;;) {
+        D_8007AF34 = (POLY_FT4 *)func_8005BF24(tables, D_80058ACC, 11);
+        D_80058ACC = (PACKET *)(D_8007AF34 + 1);
+        ((PrimitiveTag *)D_8007AF34)->length = 9;
+        D_8007AF34->code = 0x2c;
+        D_8007AF34->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007AF34->clut = GetClut(0x300, 0x1c2);
+        D_8007AF34->u0 = 0;
+        D_8007AF34->v0 = 0;
+        D_8007AF34->u1 = 119;
+        D_8007AF34->v1 = 0;
+        D_8007AF34->u2 = 0;
+        D_8007AF34->v2 = 31;
+        D_8007AF34->u3 = 119;
+        D_8007AF34->v3 = 31;
+        if ((short)func_8005D9B4(tables, &D_8007AFD4, 0, 0, D_8007AF34) != 0) {
+            break;
+        }
+        func_8005BC48(tables);
+    }
+    func_8005BC48(tables);
+    mode = &D_800570E0;
+    for (;;) {
+        if (*mode != 0 || *(short *)((char *)mode - 4) == 0) {
+            result = func_80060C8C(tables, saved_player);
+            if (result == 0) {
+                break;
+            }
+            if (D_8007AF38[saved_player] > 3) {
+                break;
+            }
+        }
+        result = func_800615F8(tables, saved_player);
+        if ((*mode == 0 && *(short *)((char *)mode - 4) != 0) || result == 1) {
+            break;
+        }
+        func_80063D18(D_8007AF3C + saved_player * 2, D_8007AF38[saved_player]);
+    }
+    if (result != 0) {
+        D_800570C8 = D_8007AF38[0];
+        D_800570CC = D_8007AF3C[0];
+        D_800570CE = D_8007AF3C[1];
+        D_800570D2[0] = D_8007AF38[1];
+        D_800570D6 = D_8007AF3C[2];
+        D_800570D8.low = D_8007AF3C[3];
+    }
+    result = 0;
+    selection = 11;
+    D_8007AFD4.x = -156;
+    D_8007AFD4.y = -104;
+    D_8007AFD4.w = 120;
+    D_8007AFD4.h = 32;
+    for (;;) {
+        D_8007AF34 = (POLY_FT4 *)func_8005BF24(tables, D_80058ACC, selection);
+        D_80058ACC = (PACKET *)(D_8007AF34 + 1);
+        ((PrimitiveTag *)D_8007AF34)->length = 9;
+        D_8007AF34->code = 0x2c;
+        D_8007AF34->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007AF34->clut = GetClut(0x300, 0x1c2);
+        D_8007AF34->u0 = 0;
+        D_8007AF34->v0 = 0;
+        D_8007AF34->u1 = 119;
+        D_8007AF34->v1 = 0;
+        D_8007AF34->u2 = 0;
+        D_8007AF34->v2 = 31;
+        D_8007AF34->u3 = 119;
+        D_8007AF34->v3 = 31;
+        if (result != 0) {
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                return;
+            }
+        } else {
+            result = func_8005D9B4(tables, &D_8007AFD4, 1, 0, D_8007AF34);
+        }
+        func_8005BC48(tables);
+        if (result != 0) {
+            selection = 6;
+        }
+    }
 }
