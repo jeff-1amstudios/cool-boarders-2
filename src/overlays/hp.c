@@ -7259,3 +7259,30 @@ PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, 
     ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
     return packet;
 }
+
+// FUNCTION: HP.BIN:0x800870C0
+PACKET *func_800870C0(unsigned long *tag, PACKET *packet, int glyph, int x, int y, int mode)
+{
+    short u[2], v[2], width[2], height[2];
+    SPRT *sprite;
+
+    u[0] = 168; v[0] = 12; width[0] = 8; height[0] = 12;
+    u[1] = 0; v[1] = 24; width[1] = 16; height[1] = 24;
+    sprite = (SPRT *)packet;
+    packet += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 128;
+    sprite->g0 = sprite->r0;
+    sprite->b0 = sprite->g0;
+    sprite->clut = GetClut(768, 466);
+    sprite->u0 = u[(short)mode] + (short)glyph * width[(short)mode];
+    sprite->v0 = v[(short)mode];
+    sprite->x0 = x - 160;
+    sprite->y0 = y - 120;
+    sprite->w = width[(short)mode];
+    sprite->h = height[(short)mode];
+    ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+    return packet;
+}
