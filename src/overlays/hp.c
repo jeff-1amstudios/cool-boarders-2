@@ -166,7 +166,7 @@ extern void func_8006A5DC(int flag);
 extern void func_80073BC4(void);
 extern void func_800746A0(int mode);
 extern void func_80075340(void);
-extern void func_80080104(int mode);
+extern void func_80080104(short mode);
 extern void func_8008027C(void *resource, int mode, int state, int index);
 extern void func_8007F284(short reverse);
 extern void func_80080A3C(int mode);
@@ -6900,4 +6900,30 @@ void func_80080094(void)
     rect.x = 0x310;
     StoreImage(&rect, D_8009ADF0 + 16);
     DrawSync(0);
+}
+
+// FUNCTION: HP.BIN:0x80080104
+void func_80080104(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = (D_8009ADF0 + 16);
+    } else if (mode == 2) {
+        pixels = D_8009ADF0;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels + 16);
+        return;
+    } else {
+        pixels = D_8009ADF0;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_8009ADF0);
 }
