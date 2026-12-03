@@ -174,4 +174,11 @@ PACKET *func_80070118(GsOT *tables, PACKET *cursor, short x, short y,
 PACKET *func_800703CC(GsOT *tables, PACKET *cursor, short x, short y,
                       short selection);
 
+typedef struct SelectionTexturedTriangle {
+    POLY_FT3 polygons[2];
+    SVECTOR vertices[3];
+} SelectionTexturedTriangle;
+
+short func_80070AB8(unsigned long *model, unsigned long *buffer, int index);
+
 #endif

@@ -4047,3 +4047,54 @@ PACKET *func_800703CC(GsOT *tables, PACKET *cursor, short x, short y,
     ot->org[5].p = (unsigned int)linked;
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80070AB8
+short func_80070AB8(unsigned long *model, unsigned long *buffer, int index)
+{
+    int count;
+    int i;
+    TMD_PRIM primitive;
+    SelectionTexturedTriangle *triangle;
+
+    triangle = (SelectionTexturedTriangle *)buffer;
+    count = OpenTMD(model, 0);
+    if (count > 80) {
+        count = 80;
+    }
+    for (i = 0; i < count; i++) {
+        if (ReadTMD(&primitive) == 0) {
+            break;
+        }
+        ((PrimitiveTag *)&triangle->polygons[0])->length = 7;
+        triangle->polygons[0].code = 0x24;
+        ((PrimitiveTag *)&triangle->polygons[1])->length = 7;
+        triangle->polygons[1].code = 0x24;
+        triangle->polygons[0].tpage = primitive.tpage;
+        triangle->polygons[1].tpage = primitive.tpage;
+        triangle->polygons[0].clut = primitive.clut;
+        triangle->polygons[1].clut = primitive.clut;
+        triangle->polygons[0].u0 = primitive.u0;
+        triangle->polygons[0].sdk_unnamed_2 = primitive.sdk_unnamed_2;
+        triangle->polygons[0].u1 = primitive.u1;
+        triangle->polygons[0].sdk_unnamed_3 = primitive.sdk_unnamed_3;
+        triangle->polygons[0].u2 = primitive.u2;
+        triangle->polygons[0].v2 = primitive.v2;
+        triangle->polygons[1].u0 = primitive.u0;
+        triangle->polygons[1].sdk_unnamed_2 = primitive.sdk_unnamed_2;
+        triangle->polygons[1].u1 = primitive.u1;
+        triangle->polygons[1].sdk_unnamed_3 = primitive.sdk_unnamed_3;
+        triangle->polygons[1].u2 = primitive.u2;
+        triangle->polygons[1].v2 = primitive.v2;
+        triangle->vertices[0].vx = primitive.x0.vx;
+        triangle->vertices[0].vy = primitive.x0.vy;
+        triangle->vertices[0].vz = primitive.x0.vz;
+        triangle->vertices[1].vx = primitive.x1.vx;
+        triangle->vertices[1].vy = primitive.x1.vy;
+        triangle->vertices[1].vz = primitive.x1.vz;
+        triangle->vertices[2].vx = primitive.x2.vx;
+        triangle->vertices[2].vy = primitive.x2.vy;
+        triangle->vertices[2].vz = primitive.x2.vz;
+        triangle++;
+    }
+    return count;
+}
