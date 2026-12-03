@@ -90,6 +90,39 @@ extern void func_80063D18(short *settings, int selection);
 extern short func_80060C8C(GsOT *tables, int player);
 extern short func_800615F8(GsOT *tables, int player);
 
+extern SelectionSetupTable D_80079F20;
+extern SelectionSetupPairs D_80079F74;
+extern short D_8007AF44[6];
+extern short D_8007AF50[7][6];
+extern short D_8007AFA4[6][2];
+extern GsCOORDINATE2 D_8007AFDC;
+extern short D_8007C040[7][2];
+extern short D_8007C05C[7][2];
+extern unsigned long *D_8007C078[7][2];
+extern unsigned long *D_8007C0B0[12];
+extern unsigned long *D_8007C0E0[12];
+extern unsigned long *D_8007C110[7];
+extern unsigned long *D_8007C12C[7];
+extern unsigned long *D_8007C148[7];
+extern unsigned char D_8007AFC4;
+extern unsigned char D_8007AFC6;
+extern unsigned char D_8007AFBC;
+extern unsigned char D_8007AFC0;
+extern unsigned char D_8007AFBD;
+extern unsigned char D_8007AFC1;
+extern unsigned char D_8007AFBE;
+extern unsigned char D_8007AFC2;
+extern unsigned char D_8007AFC8;
+extern unsigned char D_8007AFC5;
+extern unsigned char D_8007AFC9;
+extern unsigned char D_8007AFCA;
+extern unsigned char D_8007AFCC;
+extern unsigned char D_8007AFD0;
+extern unsigned char D_8007AFCD;
+extern unsigned char D_8007AFD1;
+extern unsigned char D_8007AFCE;
+extern unsigned char D_8007AFD2;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -1212,6 +1245,118 @@ void func_8005FE6C(GsOT *tables, short player)
         func_8005BC48(tables);
         if (result != 0) {
             selection = 6;
+        }
+    }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8006040C
+void func_8006040C(unsigned long *assets)
+{
+    SelectionSetupTable table;
+    SelectionSetupPairs pairs;
+    short i;
+    short j;
+    int color64;
+    int color127;
+    int code;
+
+    table = D_80079F20;
+    pairs = D_80079F74;
+    color64 = 64;
+    color127 = 127;
+    code = 96;
+    D_8007AFBC = color64;
+    D_8007AFC0 = 0;
+    D_8007AFBD = color127;
+    D_8007AFC1 = 0;
+    D_8007AFBE = color127;
+    D_8007AFC2 = color127;
+    D_8007AFC4 = code;
+    D_8007AFC6 = code;
+    D_8007AFC8 = 0;
+    D_8007AFC5 = color127;
+    D_8007AFC9 = color127;
+    D_8007AFCA = 0;
+    D_8007AFCC = 192;
+    D_8007AFD0 = color127;
+    D_8007AFCD = color64;
+    D_8007AFD1 = 0;
+    D_8007AFCE = color64;
+    D_8007AFD2 = 0;
+    for (i = 0; i < 6; i++) {
+        D_8007AF50[0][i] = table.values[0][i];
+        D_8007AF50[1][i] = table.values[1][i];
+        D_8007AF50[2][i] = table.values[2][i];
+        D_8007AF50[3][i] = table.values[3][i];
+        D_8007AF50[4][i] = table.values[4][i];
+        D_8007AF50[5][i] = table.values[5][i];
+        D_8007AF50[6][i] = table.values[6][i];
+        D_8007AFA4[i][0] = pairs.values[i][0];
+        D_8007AFA4[i][1] = pairs.values[i][1];
+    }
+    D_8007AF44[0] = 3;
+    D_8007AF44[1] = 4;
+    D_8007AF44[2] = 5;
+    D_8007AF44[3] = 6;
+    D_8007AF44[4] = 7;
+    D_8007AF44[5] = 0;
+    D_8007C0B0[0] = assets + assets[1];
+    D_8007C0E0[0] = assets + assets[2];
+    D_8007C0B0[1] = assets + assets[3];
+    D_8007C0E0[1] = assets + assets[4];
+    D_8007C0B0[2] = assets + assets[5];
+    D_8007C0E0[2] = assets + assets[6];
+    D_8007C0B0[3] = assets + assets[10];
+    D_8007C0E0[3] = assets + assets[11];
+    D_8007C0B0[4] = assets + assets[12];
+    D_8007C0E0[4] = assets + assets[13];
+    D_8007C0B0[5] = assets + assets[14];
+    D_8007C0E0[5] = assets + assets[15];
+    D_8007C0B0[6] = assets + assets[19];
+    D_8007C0E0[6] = assets + assets[20];
+    D_8007C0B0[7] = assets + assets[21];
+    D_8007C0E0[7] = assets + assets[22];
+    D_8007C0B0[8] = assets + assets[23];
+    D_8007C0E0[8] = assets + assets[24];
+    D_8007C0B0[9] = assets + assets[28];
+    D_8007C0E0[9] = assets + assets[29];
+    D_8007C0B0[10] = assets + assets[30];
+    D_8007C0E0[10] = assets + assets[31];
+    D_8007C0B0[11] = assets + assets[32];
+    D_8007C0E0[11] = assets + assets[33];
+    D_8007C110[0] = assets + assets[9];
+    D_8007C110[1] = assets + assets[18];
+    D_8007C110[2] = assets + assets[27];
+    D_8007C110[3] = assets + assets[36];
+    D_8007C110[4] = assets + assets[39];
+    D_8007C110[5] = assets + assets[42];
+    D_8007C110[6] = assets + assets[45];
+    for (i = 0; i < 7; i++) {
+        GsMapModelingData(D_8007C110[i] + 1);
+    }
+    D_8007C12C[0] = assets + assets[7];
+    D_8007C148[0] = assets + assets[8];
+    D_8007C12C[1] = assets + assets[16];
+    D_8007C148[1] = assets + assets[17];
+    D_8007C12C[2] = assets + assets[25];
+    D_8007C148[2] = assets + assets[26];
+    D_8007C12C[3] = assets + assets[34];
+    D_8007C148[3] = assets + assets[35];
+    D_8007C12C[4] = assets + assets[37];
+    D_8007C148[4] = assets + assets[38];
+    D_8007C12C[5] = assets + assets[40];
+    D_8007C148[5] = assets + assets[41];
+    D_8007C12C[6] = assets + assets[43];
+    D_8007C148[6] = assets + assets[44];
+    GsInitCoordinate2(0, &D_8007AFDC);
+    for (i = 0; i < 7; i++) {
+        D_8007C078[i][0] = D_8007C12C[i];
+        D_8007C078[i][1] = D_8007C148[i];
+    }
+    for (i = 0; i < 7; i++) {
+        for (j = 0; j < 2; j++) {
+            D_8007C040[i][j] = D_8007C078[i][j][1];
+            D_8007C05C[i][j] = D_8007C078[i][j][3];
         }
     }
 }

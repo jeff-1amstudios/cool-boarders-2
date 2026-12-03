@@ -43,4 +43,14 @@ typedef struct SelectionCameraPosition {
 
 void func_8005FE6C(GsOT *tables, short player);
 
+typedef struct SelectionSetupTable {
+    short values[7][6];
+} SelectionSetupTable;
+
+typedef struct SelectionSetupPairs {
+    short values[6][2];
+} SelectionSetupPairs;
+
+void func_8006040C(unsigned long *assets);
+
 #endif
