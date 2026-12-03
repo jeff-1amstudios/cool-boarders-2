@@ -791,3 +791,87 @@ PACKET *func_8005EE0C(GsOT *tables, PACKET *cursor, int selection)
     ot->org[8191].p = (unsigned int)poly;
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8005EFF8
+PACKET *func_8005EFF8(GsOT *tables, PACKET *cursor, int selection)
+{
+    short texture_x[3];
+    short texture_y[3];
+    short u[3];
+    short v[3];
+    short x[3];
+    short y[3];
+    short width[3];
+    short height[3];
+    short buffer;
+    short index;
+    short active = selection;
+    POLY_FT4 *poly;
+    GsOT *ot;
+
+    texture_x[0] = 0x180;
+    texture_y[0] = 0x100;
+    u[0] = 0;
+    v[0] = 0;
+    x[0] = -160;
+    y[0] = 24;
+    width[0] = 128;
+    height[0] = 96;
+    texture_x[1] = 0x180;
+    texture_y[1] = 0x100;
+    u[1] = 0;
+    v[1] = 96;
+    x[1] = 32;
+    y[1] = 40;
+    width[1] = 128;
+    height[1] = 80;
+    texture_x[2] = 0x140;
+    texture_y[2] = 0;
+    u[2] = 0;
+    v[2] = 0;
+    x[2] = -32;
+    y[2] = 56;
+    width[2] = 64;
+    height[2] = 64;
+    buffer = GsGetActiveBuff();
+    index = 0;
+    do {
+        D_8007AF24 = (POLY_FT4 *)cursor;
+        cursor += sizeof(POLY_FT4);
+        ((PrimitiveTag *)D_8007AF24)->length = 9;
+        D_8007AF24->code = 0x2c;
+        D_8007AF24->tpage = GetTPage(1, 0, texture_x[index], texture_y[index]);
+        D_8007AF24->clut = GetClut(0x300, 0x1c1);
+        if (active != 0) {
+            D_8007AF24->r0 = 0x4c;
+            D_8007AF24->g0 = 0x4c;
+            D_8007AF24->b0 = 0x4c;
+        } else {
+            D_8007AF24->r0 = 0x32;
+            D_8007AF24->g0 = 0x32;
+            D_8007AF24->b0 = 0x32;
+        }
+        D_8007AF24->u0 = u[index];
+        D_8007AF24->v0 = v[index];
+        D_8007AF24->u1 = u[index] + width[index];
+        D_8007AF24->v1 = v[index];
+        D_8007AF24->u2 = u[index];
+        D_8007AF24->v2 = v[index] + height[index];
+        D_8007AF24->u3 = u[index] + width[index];
+        D_8007AF24->v3 = v[index] + height[index];
+        poly = D_8007AF24;
+        poly->x0 = x[index];
+        poly->y0 = y[index];
+        poly->x1 = x[index] + width[index];
+        poly->y1 = y[index];
+        poly->x2 = x[index];
+        poly->y2 = y[index] + height[index];
+        poly->x3 = x[index] + width[index];
+        poly->y3 = y[index] + height[index];
+        ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+        ((PrimitiveTag *)poly)->address = ot->org[8189].p;
+        ot->org[8189].p = (unsigned int)poly;
+        index++;
+    } while (index < 3);
+    return cursor;
+}
