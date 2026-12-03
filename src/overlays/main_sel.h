@@ -29,4 +29,6 @@ typedef struct SelectionScreenOffsets {
 
 int func_8005D8C4(void);
 
+int func_8005D9B4(GsOT *tables, RECT *rect, short direction, short slot, POLY_FT4 *quad);
+
 #endif

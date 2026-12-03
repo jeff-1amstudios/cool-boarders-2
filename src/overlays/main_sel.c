@@ -46,6 +46,16 @@ extern SelectionScreenOffsets D_80079EDC;
 extern short D_8007AC18;
 extern DISPENV D_80058C00;
 
+extern short D_8007AE90[6];
+extern short D_8007AE9C[6];
+extern short D_8007AEA8[6];
+extern short D_8007AEB4[6];
+extern short D_8007AEC0[6];
+extern short D_8007AECC[6];
+extern short D_8007AED8[6];
+extern short D_8007AEE4[6];
+extern SVECTOR D_8007AEF0[6];
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -561,4 +571,89 @@ int func_8005D8C4(void)
     D_8007AC18 = index + 1;
     D_80058C00.screen.y = offsets[index];
     return D_8007AC18 == 15;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005D9B4
+int func_8005D9B4(GsOT *tables, RECT *rect, short direction, short slot, POLY_FT4 *quad)
+{
+    MATRIX matrix;
+    SVECTOR top_left, top_right, bottom_left, bottom_right;
+    SVECTOR corner;
+    short buffer;
+
+    buffer = GsGetActiveBuff();
+    if (D_8007AE90[slot] == 10) {
+        D_8007AEF0[slot].vx = 0;
+        D_8007AEF0[slot].vy = 0;
+        D_8007AEF0[slot].vz = 0;
+        D_8007AE90[slot] = 0;
+        D_8007AECC[slot] = rect->w;
+        D_8007AED8[slot] = rect->h;
+        D_8007AE9C[slot] = rect->x + 160;
+        D_8007AEA8[slot] = rect->y + 120;
+        D_8007AEB4[slot] = (160 - (D_8007AE9C[slot] + (short)(D_8007AECC[slot] / 2))) / 10;
+        D_8007AEC0[slot] = (120 - (D_8007AEA8[slot] + (short)(D_8007AED8[slot] / 2))) / 10;
+        if (direction == 0) {
+            D_8007AEE4[slot] = 0;
+        } else {
+            D_8007AEE4[slot] = 140;
+        }
+    }
+    if (direction == 0) {
+        D_8007AEF0[slot].vz += 410;
+        D_8007AEE4[slot] += 14;
+    } else {
+        D_8007AEF0[slot].vz -= 410;
+        D_8007AEE4[slot] -= 14;
+    }
+    RotMatrix(&D_8007AEF0[slot], &matrix);
+    corner.vx = -(short)(D_8007AECC[slot] / 2) - D_8007AEE4[slot];
+    corner.vy = -(short)(D_8007AED8[slot] / 2) - D_8007AEE4[slot];
+    corner.vz = 0;
+    ApplyMatrixSV(&matrix, &corner, &top_left);
+    corner.vx = (short)(D_8007AECC[slot] / 2) + D_8007AEE4[slot];
+    corner.vy = -(short)(D_8007AED8[slot] / 2) - D_8007AEE4[slot];
+    corner.vz = 0;
+    ApplyMatrixSV(&matrix, &corner, &top_right);
+    corner.vx = -(short)(D_8007AECC[slot] / 2) - D_8007AEE4[slot];
+    corner.vy = (short)(D_8007AED8[slot] / 2) + D_8007AEE4[slot];
+    corner.vz = 0;
+    ApplyMatrixSV(&matrix, &corner, &bottom_left);
+    corner.vx = (short)(D_8007AECC[slot] / 2) + D_8007AEE4[slot];
+    corner.vy = (short)(D_8007AED8[slot] / 2) + D_8007AEE4[slot];
+    corner.vz = 0;
+    ApplyMatrixSV(&matrix, &corner, &bottom_right);
+    quad->r0 = 127;
+    quad->g0 = 127;
+    quad->b0 = 127;
+    if (direction == 0) {
+        quad->x0 = top_left.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + D_8007AE90[slot] * D_8007AEB4[slot];
+        quad->y0 = top_left.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + D_8007AE90[slot] * D_8007AEC0[slot];
+        quad->x1 = top_right.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + D_8007AE90[slot] * D_8007AEB4[slot];
+        quad->y1 = top_right.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + D_8007AE90[slot] * D_8007AEC0[slot];
+        quad->x2 = bottom_left.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + D_8007AE90[slot] * D_8007AEB4[slot];
+        quad->y2 = bottom_left.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + D_8007AE90[slot] * D_8007AEC0[slot];
+        quad->x3 = bottom_right.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + D_8007AE90[slot] * D_8007AEB4[slot];
+        quad->y3 = bottom_right.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + D_8007AE90[slot] * D_8007AEC0[slot];
+    } else {
+        quad->x0 = top_left.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEB4[slot];
+        quad->y0 = top_left.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEC0[slot];
+        quad->x1 = top_right.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEB4[slot];
+        quad->y1 = top_right.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEC0[slot];
+        quad->x2 = bottom_left.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEB4[slot];
+        quad->y2 = bottom_left.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEC0[slot];
+        quad->x3 = bottom_right.vx + (short)(D_8007AE9C[slot] - 160) + (short)(D_8007AECC[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEB4[slot];
+        quad->y3 = bottom_right.vy + (short)(D_8007AEA8[slot] - 120) + (short)(D_8007AED8[slot] / 2) + (10 - D_8007AE90[slot]) * D_8007AEC0[slot];
+    }
+    ((PrimitiveTag *)quad)->address = ((GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables))->org[1].p;
+    ((GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables))->org[1].p = (unsigned int)quad;
+    if (++D_8007AE90[slot] == 10) {
+        if (direction == 1) {
+            if (slot < 4) {
+                func_80015B70(7, 127);
+            }
+        }
+        return 1;
+    }
+    return 0;
 }
