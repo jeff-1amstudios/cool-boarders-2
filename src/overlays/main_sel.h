@@ -105,4 +105,6 @@ typedef struct SelectionTimeTable {
 
 PACKET *func_8006733C(GsOT *tables, PACKET *cursor, short y);
 
+PACKET *func_80067B8C(GsOT *tables, PACKET *cursor, short y_offset);
+
 #endif
