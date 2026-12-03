@@ -107,4 +107,10 @@ PACKET *func_8006733C(GsOT *tables, PACKET *cursor, short y);
 
 PACKET *func_80067B8C(GsOT *tables, PACKET *cursor, short y_offset);
 
+typedef struct SelectionResultTable {
+    short values[3];
+} SelectionResultTable;
+
+PACKET *func_80067EF8(GsOT *tables, PACKET *cursor, short y);
+
 #endif

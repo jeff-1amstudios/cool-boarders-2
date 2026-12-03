@@ -214,6 +214,12 @@ extern unsigned short D_8005710A;
 extern unsigned short D_8005710C;
 extern PACKET *func_8006917C(GsOT *tables, PACKET *cursor, short y);
 
+extern SelectionResultTable D_8007A208;
+extern SelectionResultTable D_8007A210;
+extern unsigned int D_8007C178;
+extern char D_8007A218[5];
+extern CardGameResult card_game_results[3];
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2584,4 +2590,58 @@ PACKET *func_80067B8C(GsOT *tables, PACKET *cursor, short y_offset)
         i++;
     } while (i < 3);
     return (PACKET *)quad_cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80067EF8
+PACKET *func_80067EF8(GsOT *tables, PACKET *cursor, short y)
+{
+    char text[16];
+    SelectionResultTable scores = D_8007A208;
+    SelectionResultTable speeds = D_8007A210;
+    unsigned int value;
+    unsigned int limit;
+
+    if (D_8007C1B4 != D_8007C1B0) {
+        D_8007C178 = 0;
+        D_8007C1B4 = D_8007C1B0;
+    }
+    value = D_8007C178 >> 3;
+    if (D_800570E0 == 0)
+        limit = scores.values[D_8007AC90[(short)D_8007C1BC] - 10];
+    else
+        limit = scores.values[D_8007C1B0 - (short)D_8007C1BC];
+    if (limit < value)
+        value = limit;
+    sprintf(text, D_8007A1EC, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0x100, (short)(y + 0x17), 1, 1);
+
+    value = D_8007C178 / 12;
+    if (D_800570E0 == 0)
+        limit = speeds.values[D_8007AC90[(short)D_8007C1BC] - 10];
+    else
+        limit = speeds.values[D_8007C1B0 - (short)D_8007C1BC];
+    if (limit < value)
+        value = limit;
+    sprintf(text, D_8007A1F0, (short)((short)value / 10), (short)((short)value % 10));
+    cursor = func_8005E3F0(tables, cursor, text, 0x108, (short)(y + 0x2b), 1, 1);
+
+    sprintf(text, D_8007A218);
+    cursor = func_8005E3F0(tables, cursor, text, 0x108, (short)(y + 0x3f), 1, 1);
+
+    value = D_8007C178 / 6;
+    if (D_800570E0 == 0) {
+        limit = D_8007AC90[(short)D_8007C1BC];
+        limit -= 10;
+    }
+    else
+        limit = D_8007C1B0 - (short)D_8007C1BC;
+    limit = (short)card_game_results[limit].words[0];
+    if (limit < value)
+        value = limit;
+    sprintf(text, D_8007A1EC, (short)value);
+    cursor = func_8005E3F0(tables, cursor, text, 0xf8, (short)(y + 0x65), 1, 1);
+    D_8007C178 += 0x100;
+    if (D_8007C178 > 360000)
+        D_8007C178 = 360000;
+    return cursor;
 }
