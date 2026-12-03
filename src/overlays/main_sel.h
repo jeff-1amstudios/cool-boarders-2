@@ -123,4 +123,6 @@ PACKET *func_80068D80(GsOT *tables, PACKET *cursor, short y);
 
 PACKET *func_80068FB0(GsOT *tables, PACKET *cursor, short y);
 
+PACKET *func_8006917C(GsOT *tables, PACKET *cursor, short y);
+
 #endif
