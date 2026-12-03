@@ -594,6 +594,11 @@ extern int D_8009B888;
 extern int D_8009B88C;
 extern int D_8009B890;
 
+extern int D_8009B85C;
+extern int D_8009BC40;
+extern EVECTOR D_8009B560[];
+extern long func_8002014C(void);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8042,4 +8047,22 @@ int func_8008B880(DVECTOR *first, DVECTOR *second, DVECTOR *third)
         if (max_x < 1024) return -1;
     }
     return 0;
+}
+
+// FUNCTION: HP.BIN:0x8008EBCC
+void func_8008EBCC(int near_limit, int distance)
+{
+    long offset_x;
+    long offset_y;
+    long projection;
+
+    D_8009B85C = near_limit;
+    D_8009BC40 = distance;
+    ReadGeomOffset(&offset_x, &offset_y);
+    D_8009B884 = offset_x - D_80058E10 / 2;
+    D_8009B88C = offset_x + D_80058E10 / 2;
+    D_8009B888 = offset_y - D_80058E18 / 2;
+    D_8009B890 = offset_y + D_80058E18 / 2;
+    projection = func_8002014C();
+    InitClip(D_8009B560, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
