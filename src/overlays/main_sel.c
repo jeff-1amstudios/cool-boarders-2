@@ -1,6 +1,7 @@
 #include "main_sel.h"
 
 extern int D_800570E0;
+extern unsigned short D_80057100;
 extern unsigned short D_8007CDAE;
 extern unsigned short D_8007CDB0;
 extern unsigned short D_8007CDA6;
@@ -1787,4 +1788,75 @@ POLY_FT4 *func_8006375C(GsOT *tables, POLY_FT4 *cursor, short variant)
         i++;
     } while (i < 3);
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80063AE8
+short func_80063AE8(short selection, int direction)
+{
+    short choices[7];
+    unsigned short *mask;
+    short count = 0;
+    unsigned short i;
+
+    for (i = 0; (short)i < 7; i++) {
+        choices[(short)i] = -1;
+        mask = &D_80057100;
+        if ((*mask >> (short)i) & 1) {
+            choices[count] = i;
+            count++;
+        }
+    }
+
+    count = 0;
+    while (1) {
+        if ((short)choices[count] == selection) break;
+        count++;
+    }
+    if ((short)direction < 0) {
+        count++;
+        if (D_800570E0 == 2 || D_800570E0 == 8 || D_800570E0 == 5 ||
+            D_800570E0 == 3 || D_800570E0 == 4) {
+            if (count >= 7) {
+                count = 0;
+            }
+            if ((short)choices[count] < 0) {
+                count = 0;
+            }
+        } else if (D_800570E0 == 7) {
+            if (choices[count] == 6) {
+                count = 0;
+            }
+            if ((short)choices[count] < 0) {
+                count = 0;
+            }
+        } else {
+            if (count >= 4) {
+                count = 0;
+            }
+        }
+    } else {
+        count--;
+        if (count < 0) {
+            if (D_800570E0 == 2 || D_800570E0 == 8 || D_800570E0 == 5 ||
+                D_800570E0 == 3 || D_800570E0 == 4) {
+                count = 6;
+                while (1) {
+                    if ((short)choices[count] > 0) break;
+                    count--;
+                }
+            } else if (D_800570E0 == 7) {
+                count = 6;
+                while (1) {
+                    if ((short)choices[count] > 0) break;
+                    count--;
+                }
+                if (choices[count] == 6) {
+                    count--;
+                }
+            } else {
+                count = 3;
+            }
+        }
+    }
+    return choices[count];
 }
