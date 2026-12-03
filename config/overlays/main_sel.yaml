@@ -116,6 +116,8 @@ segments:
   - [0x13e78, asm, body_13e78]
   - [0x142bc, c, func_8006EE24]
   - [0x1447c, asm, body_1447c]
+  - [0x14dcc, c, func_8006F934]
+  - [0x15090, asm, body_15090]
   - [0x1f2e0, data, data]
   - start: 0x1f320
     type: .rodata
