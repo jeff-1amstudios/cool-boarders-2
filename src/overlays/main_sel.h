@@ -55,4 +55,6 @@ void func_8006040C(unsigned long *assets);
 
 PACKET *func_80062250(GsOT *tables, PACKET *cursor, unsigned short player, short *settings, short show_heading);
 
+PACKET *func_800624A8(GsOT *tables, PACKET *cursor, unsigned short player, short show_heading);
+
 #endif

@@ -77,6 +77,8 @@ extern PACKET *func_80063414(GsOT *tables, PACKET *cursor, short x, short y, sho
 extern PACKET *func_80062F94(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
 extern PACKET *func_80062748(GsOT *tables, PACKET *cursor, short selection);
 
+extern PACKET *func_80062DD0(GsOT *tables, PACKET *cursor);
+
 extern PACKET *D_80058ACC;
 extern SelectionCameraPosition D_8007C028;
 extern short D_8007C038[3];
@@ -1380,6 +1382,30 @@ PACKET *func_80062250(GsOT *tables, PACKET *cursor, unsigned short player, short
             cursor = func_8005C36C(tables, cursor, (short)(D_8007AFA4[i][0] + 80), D_8007AFA4[i][1], settings[i], 0, &D_8007AFBC + (short)(i % 3) * 8);
         } else {
             cursor = func_8005C36C(tables, cursor, D_8007AFA4[i][0], D_8007AFA4[i][1], settings[i], 1, &D_8007AFBC + (short)(i % 3) * 8);
+        }
+    }
+    D_80058ACC = cursor;
+    func_80064830(tables, D_8007AF38[(short)player], 0, 1, &D_8007C028, D_8007C038);
+    return D_80058ACC;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x800624A8
+PACKET *func_800624A8(GsOT *tables, PACKET *cursor, unsigned short player, short show_heading)
+{
+    short i;
+
+    if (show_heading != 0) {
+        cursor = func_8006299C(tables, cursor, 4, 16, 10);
+        cursor = func_80062DD0(tables, cursor);
+    }
+    cursor = func_80062F94(tables, cursor, 220, 16, 10, D_8007AF38[(short)player]);
+    cursor = func_80063414(tables, cursor, 257, 58, 10, D_8007AF38[(short)player]);
+    for (i = 0; i < 6; i++) {
+        cursor = func_8005C8F0(tables, cursor, D_8007AFA4[i][0], D_8007AFA4[i][1], D_8007AF44[i]);
+        if (i < 3) {
+            cursor = func_8005C36C(tables, cursor, (short)(D_8007AFA4[i][0] + 80), D_8007AFA4[i][1], (short)(D_8007AF50[D_8007AF38[(short)player]][i] * 9), 0, &D_8007AFBC + (short)(i % 3) * 8);
+        } else {
+            cursor = func_8005C36C(tables, cursor, D_8007AFA4[i][0], D_8007AFA4[i][1], (short)(D_8007AF50[D_8007AF38[(short)player]][i] * 9), 1, &D_8007AFBC + (short)(i % 3) * 8);
         }
     }
     D_80058ACC = cursor;
