@@ -59,4 +59,6 @@ PACKET *func_800624A8(GsOT *tables, PACKET *cursor, unsigned short player, short
 
 PACKET *func_80062F94(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
 
+PACKET *func_80063414(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
+
 #endif

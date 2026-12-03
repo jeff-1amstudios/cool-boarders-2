@@ -1620,3 +1620,76 @@ PACKET *func_80062F94(GsOT *tables, PACKET *cursor, short x, short y, short sele
     }
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80063414
+PACKET *func_80063414(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item)
+{
+    short u[8];
+    short v[8];
+    short buffer;
+    POLY_FT4 *poly;
+
+    u[0] = 0x50;
+    v[0] = 0xa0;
+    u[1] = 0xb0;
+    v[1] = 0xa0;
+    u[2] = 0x80;
+    v[2] = 0xa0;
+    u[3] = 0x50;
+    v[3] = 0xc0;
+    u[4] = 0x80;
+    v[4] = 0xc0;
+    u[5] = 0xb0;
+    v[5] = 0xc0;
+    u[6] = 0x80;
+    v[6] = 0xe0;
+    buffer = GsGetActiveBuff();
+    *(PACKET **)&D_8007AF34 = cursor;
+    ((PrimitiveTag *)D_8007AF34)->length = 9;
+    D_8007AF34->code = 0x2c;
+    D_8007AF34->tpage = GetTPage(0, 0, 0x140, 0);
+    cursor += sizeof(POLY_FT4);
+    D_8007AF34->clut = GetClut(0x300, 0x1d0);
+    if (item == 6) {
+        D_8007AF34->u0 = u[6];
+        D_8007AF34->v0 = v[6];
+        D_8007AF34->u1 = u[6] + 0x2f;
+        D_8007AF34->v1 = v[6];
+        D_8007AF34->u2 = u[6];
+        D_8007AF34->v2 = v[6] + 0x1f;
+        D_8007AF34->u3 = u[6] + 0x2f;
+        D_8007AF34->v3 = v[6] + 0x1f;
+    } else {
+        D_8007AF34->u0 = u[item];
+        D_8007AF34->v0 = v[item];
+        D_8007AF34->u1 = u[item] + 0x30;
+        D_8007AF34->v1 = v[item];
+        D_8007AF34->u2 = u[item];
+        D_8007AF34->v2 = v[item] + 0x20;
+        D_8007AF34->u3 = u[item] + 0x30;
+        D_8007AF34->v3 = v[item] + 0x20;
+    }
+    poly = D_8007AF34;
+    poly->x0 = x - 0xa0;
+    poly->y0 = y - 0x78;
+    poly->x1 = x - 0x70;
+    poly->y1 = y - 0x78;
+    poly->x2 = x - 0xa0;
+    poly->y2 = y - 0x58;
+    poly->x3 = x - 0x70;
+    poly->y3 = y - 0x58;
+    if (selection == 0 || selection == 10) {
+        poly->r0 = 127;
+        D_8007AF34->g0 = 127;
+        D_8007AF34->b0 = 127;
+        ((PrimitiveTag *)D_8007AF34)->address = tables[buffer].org[8183].p;
+        tables[buffer].org[8183].p = (unsigned int)D_8007AF34;
+    } else {
+        poly->r0 = 76;
+        D_8007AF34->g0 = 76;
+        D_8007AF34->b0 = 76;
+        ((PrimitiveTag *)D_8007AF34)->address = tables[buffer].org[8183].p;
+        tables[buffer].org[8183].p = (unsigned int)D_8007AF34;
+    }
+    return cursor;
+}
