@@ -234,3 +234,5 @@ card_game_progress = 0x80057F1C; // size:0x6C
 
 D_8007C180 = 0x8007C180; // size:0x4
 D_8007A230 = 0x8007A230; // size:0x4
+func_80069814 = 0x80069814; // type:func
+func_8001FF7C = 0x8001FF7C; // type:func

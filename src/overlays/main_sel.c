@@ -229,6 +229,9 @@ extern CardGameProgress card_game_progress;
 extern unsigned int D_8007C180;
 extern char D_8007A230[4];
 
+extern void func_80069814(GsF_LIGHT *lights, int mode);
+extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -2980,4 +2983,25 @@ PACKET *func_8006917C(GsOT *tables, PACKET *cursor, short y)
     ((PrimitiveTag *)poly)->address = ot->org[8187].p;
     ot->org[8187].p = (unsigned int)poly;
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80069350
+void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation)
+{
+    short buffer;
+    MATRIX matrix;
+    MATRIX light_matrix;
+
+    buffer = GsGetActiveBuff();
+    func_80069814(D_8007C1C8[D_8007C1B0 - (short)D_8007C1BC], 4);
+    matrix = D_80058E20;
+    RotMatrix(rotation, &matrix);
+    func_8001FF7C(&matrix, position);
+    D_8007C1C4[D_8007C1B0 - (short)D_8007C1BC].coord = matrix;
+    D_8007C1C4[D_8007C1B0 - (short)D_8007C1BC].flg = 0;
+    GsGetLs(&D_8007C1C4[D_8007C1B0 - (short)D_8007C1BC], &light_matrix);
+    GsSetLsMatrix(&light_matrix);
+    GsSetLightMatrix(&light_matrix);
+    GsSortObject4(&D_8007C1C0[D_8007C1B0 - (short)D_8007C1BC], &tables[buffer], 1,
+                  (unsigned long *)0x1F800000);
 }
