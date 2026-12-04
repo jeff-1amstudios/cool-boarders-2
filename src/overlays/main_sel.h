@@ -291,4 +291,7 @@ PACKET *func_8007926C(unsigned long *ordering_table, PACKET *packet,
 PACKET *func_80079690(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, unsigned char *record);
 
+PACKET *func_80079758(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, unsigned int value, int active, int mode);
+
 #endif

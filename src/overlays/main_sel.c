@@ -384,6 +384,9 @@ extern SelectionDetailTextures D_8007AB7C;
 extern RECT D_8007ABF4;
 extern CVECTOR D_8007ABFC;
 
+extern SpriteTexture D_8007AC00;
+extern SpriteTexture D_8007AC0C;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -5680,4 +5683,98 @@ PACKET *func_80079690(unsigned long *ordering_table, PACKET *packet,
     string[34] = 0;
     return func_80012C30(ordering_table, output, &texture, 0x73FA,
                          x, y + 2, string, &color, 0);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80079758
+PACKET *func_80079758(unsigned long *ordering_table, PACKET *packet,
+                             int x, int y, unsigned int value, int active, int mode)
+{
+    SpriteTexture texture = D_8007AC00;
+    SpriteTexture separator = D_8007AC0C;
+    int phase = (D_80047DC0 + 20) % 32;
+    int i;
+    unsigned char digit;
+    SPRT *sprite;
+
+    int draw_x;
+
+    draw_x = x + 56;
+    i = 2;
+    do {
+        draw_x -= 8;
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->w = 8;
+        sprite->h = 16;
+        sprite->x0 = draw_x;
+        sprite->y0 = y;
+        sprite->u0 = texture.u + i * 8;
+        sprite->v0 = texture.v;
+        if (active) {
+            if (mode == 1) {
+                sprite->g0 = 0xc0;
+                sprite->r0 = sprite->b0 = 0xc0 - phase * 5;
+            } else {
+                sprite->b0 = 0xc0;
+                sprite->r0 = sprite->g0 = 0xc0 - phase * 144 / 32;
+            }
+            phase = (phase + 2) % 32;
+        } else {
+            sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
+        }
+        sprite->clut = texture.clut;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
+    } while (--i >= 0);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1e);
+    i = 0;
+    draw_x -= 2;
+    do {
+        draw_x -= 8;
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        if (active) {
+            if (mode == 1) {
+                sprite->g0 = 0xc0;
+                sprite->r0 = sprite->b0 = 0xc0 - phase * 5;
+            } else {
+                sprite->b0 = 0xc0;
+                sprite->r0 = sprite->g0 = 0xc0 - phase * 144 / 32;
+            }
+            phase = (phase + 2) % 32;
+        } else {
+            sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
+        }
+        if (i != 1) {
+            sprite->x0 = draw_x;
+            sprite->y0 = y;
+            sprite->w = 8;
+            sprite->h = 16;
+            digit = value % 10;
+            sprite->u0 = digit * 8;
+            sprite->v0 = 0xb0;
+            sprite->clut = 0x73fa;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+            ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
+            value /= 10;
+            packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1c);
+        } else {
+            sprite->x0 = draw_x;
+            sprite->y0 = y + 3;
+            sprite->w = separator.w;
+            sprite->h = separator.h;
+            sprite->u0 = separator.u;
+            sprite->v0 = separator.v;
+            sprite->clut = separator.clut;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+            ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
+            packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, separator.tpage);
+        }
+        i++;
+    } while (value != 0 || i < 3);
+    return packet;
 }
