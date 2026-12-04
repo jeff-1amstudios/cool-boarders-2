@@ -204,4 +204,6 @@ EndingCoordinateEntry *func_80074AE0(EndingCoordinateTable *table, int id);
 
 EndingCoordinateEntry *func_80074B38(EndingCoordinateTable *table, int id);
 
+EndingCoordinateEntry *func_80074C28(EndingCoordinateTable *table, int id);
+
 #endif
