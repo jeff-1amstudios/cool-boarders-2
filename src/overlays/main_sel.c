@@ -322,6 +322,9 @@ extern int func_80019748(unsigned int slot, CardGhostPayload *data, unsigned int
 extern int func_80017DE8(void);
 extern PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
 
+extern void *func_80074EC4(void *command, EndingCoordinateTable *state,
+                           void *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -4788,4 +4791,22 @@ void func_80074D10(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
         i++;
         parameters++;
     }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80074E20
+unsigned long *func_80074E20(unsigned int frame_index, unsigned long *commands,
+                                EndingCoordinateTable *state, void *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    EndingAnimationFrame *frame = (EndingAnimationFrame *)commands;
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_80074EC4(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return (unsigned long *)frame;
 }

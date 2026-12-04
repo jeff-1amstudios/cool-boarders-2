@@ -211,4 +211,8 @@ unsigned long *func_80074CC8(unsigned long *model, int *ids, int id);
 void func_80074D10(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
                    GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int count);
 
+unsigned long *func_80074E20(unsigned int frame_index, unsigned long *commands,
+                            EndingCoordinateTable *state, void *coordinate_indices,
+                            unsigned long *pmd, int mode);
+
 #endif
