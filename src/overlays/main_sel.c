@@ -346,6 +346,7 @@ extern SelectionDetailTextures D_8007A978;
 extern SPRT_16 *func_80012AE8(unsigned long *, SPRT_16 *, short, short, Sprite16Texture *, unsigned char);
 
 extern SpriteTexture D_8007A9F0;
+extern SelectionCursorTextures D_8007A9FC;
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
@@ -5302,5 +5303,27 @@ unsigned char *func_80077654(unsigned long *ordering_table, unsigned char *packe
         ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
     } while (value != 0);
     packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1c);
+    return packet;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x800779A0
+unsigned char *func_800779A0(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, int spacing)
+{
+    SelectionCursorTextures textures = D_8007A9FC;
+    int i = 0;
+    int shade = 0x80;
+    Sprite16Texture *texture = textures.entries;
+    int draw_x = x - spacing / 2 - 8;
+
+    do {
+        packet = (unsigned char *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int,
+                                                Sprite16Texture *, int))func_80012AE8)(
+            ordering_table, (SPRT_16 *)packet, draw_x, y, texture, shade);
+        draw_x += spacing;
+        i++;
+        texture++;
+    } while (i < 2);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1d);
     return packet;
 }

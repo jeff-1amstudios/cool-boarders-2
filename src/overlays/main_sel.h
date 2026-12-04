@@ -252,4 +252,11 @@ unsigned char *func_800775CC(unsigned long *ordering_table, unsigned char *packe
 unsigned char *func_80077654(unsigned long *ordering_table, unsigned char *packet,
                              int x, int y, unsigned int value, int active, int mode);
 
+typedef struct SelectionCursorTextures {
+    Sprite16Texture entries[2];
+} SelectionCursorTextures;
+
+unsigned char *func_800779A0(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, int spacing);
+
 #endif
