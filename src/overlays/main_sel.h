@@ -285,4 +285,7 @@ typedef struct SelectionProgressTextures {
 PACKET *func_80078E10(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
+PACKET *func_8007926C(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int label, unsigned int *record_words, int selected);
+
 #endif
