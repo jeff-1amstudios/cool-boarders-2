@@ -288,4 +288,7 @@ PACKET *func_80078E10(unsigned long *ordering_table, PACKET *packet,
 PACKET *func_8007926C(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, int label, unsigned int *record_words, int selected);
 
+PACKET *func_80079690(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, unsigned char *record);
+
 #endif

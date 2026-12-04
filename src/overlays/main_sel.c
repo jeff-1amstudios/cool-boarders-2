@@ -381,6 +381,9 @@ extern SelectionIconTextures D_8007AB50;
 extern SelectionIconPages D_8007AB6C;
 extern SelectionDetailTextures D_8007AB7C;
 
+extern RECT D_8007ABF4;
+extern CVECTOR D_8007ABFC;
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -5656,4 +5659,25 @@ PACKET *func_8007926C(unsigned long *ordering_table, unsigned char *packet,
         packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, details.entries[((unsigned char *)record_words)[9]].tpage);
     }
     return packet;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80079690
+PACKET *func_80079690(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, unsigned char *record)
+{
+    PACKET *output = packet;
+    RECT texture = D_8007ABF4;
+    CVECTOR color = D_8007ABFC;
+    unsigned char string[35];
+    unsigned char *cursor = string;
+    unsigned char *source = record;
+
+    do {
+        *cursor = *source;
+        ++cursor;
+        ++source;
+    } while ((int)cursor < (int)(string + 34));
+    string[34] = 0;
+    return func_80012C30(ordering_table, output, &texture, 0x73FA,
+                         x, y + 2, string, &color, 0);
 }
