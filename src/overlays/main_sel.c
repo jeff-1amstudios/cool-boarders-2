@@ -21,6 +21,7 @@ extern void func_8005BE14(void);
 extern void func_8002F750(PACKET *work_base);
 extern int func_80079CD4(int index, EndingSelectionView *selection, short *settings, int fade);
 extern int func_80079E38(void);
+extern unsigned char D_8007CD98;
 extern void func_8001BF08(void);
 
 extern unsigned int func_8001B320(int port, unsigned char *state);
@@ -386,6 +387,12 @@ extern CVECTOR D_8007ABFC;
 
 extern SpriteTexture D_8007AC00;
 extern SpriteTexture D_8007AC0C;
+
+// FUNCTION: MAIN_SEL.BIN:0x80079E38
+int func_80079E38(void)
+{
+    return D_8007CD98;
+}
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)

@@ -294,4 +294,6 @@ PACKET *func_80079690(unsigned long *ordering_table, PACKET *packet,
 PACKET *func_80079758(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, unsigned int value, int active, int mode);
 
+int func_80079E38(void);
+
 #endif

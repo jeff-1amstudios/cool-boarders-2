@@ -395,3 +395,5 @@ D_8007ABFC = 0x8007ABFC; // size:0x4
 
 D_8007AC00 = 0x8007AC00; // size:0xA
 D_8007AC0C = 0x8007AC0C; // size:0xA
+
+D_8007CD98 = 0x8007CD98; // type:u8 size:0x1
