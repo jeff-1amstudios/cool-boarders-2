@@ -5420,3 +5420,14 @@ unsigned char *func_800783BC(unsigned long *ordering_table, unsigned char *packe
     }
     return packet;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x800787E0
+unsigned char *func_800787E0(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *string)
+{
+    RECT texture = D_8007AA10;
+    CVECTOR color = D_8007AA18;
+
+    return func_80012C30(ordering_table, packet, &texture, 0x73FA,
+                         x, y + 2, string, &color, 0);
+}
