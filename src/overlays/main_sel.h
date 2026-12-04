@@ -221,4 +221,7 @@ void *func_80074EC4(void *command, EndingCoordinateTable *state,
 unsigned char *func_80075688(unsigned long *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
+unsigned char *func_80075C08(unsigned long *ot, unsigned char *packet, int value,
+                             int selection, int time, int mode, int x, int y);
+
 #endif
