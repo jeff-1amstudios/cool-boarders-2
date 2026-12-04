@@ -268,4 +268,7 @@ unsigned char *func_800783BC(unsigned long *ordering_table, unsigned char *packe
 unsigned char *func_800787E0(unsigned long *ordering_table, unsigned char *packet,
                              int x, int y, unsigned char *string);
 
+unsigned char *func_80078868(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned int value, int active, int mode);
+
 #endif
