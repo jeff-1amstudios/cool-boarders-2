@@ -206,4 +206,6 @@ EndingCoordinateEntry *func_80074B38(EndingCoordinateTable *table, int id);
 
 EndingCoordinateEntry *func_80074C28(EndingCoordinateTable *table, int id);
 
+unsigned long *func_80074CC8(unsigned long *model, int *ids, int id);
+
 #endif

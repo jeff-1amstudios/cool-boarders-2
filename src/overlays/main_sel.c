@@ -4750,3 +4750,20 @@ EndingCoordinateEntry *func_80074C28(EndingCoordinateTable *table, int id)
     }
     return entry;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80074CC8
+unsigned long *func_80074CC8(unsigned long *model, int *ids, int id)
+{
+    int remaining;
+
+    model++;
+    remaining = *model++;
+    for (; remaining > 0 && id != *ids; ids++) {
+        model += 7;
+        remaining--;
+    }
+    if (remaining == 0) {
+        model = 0;
+    }
+    return model;
+}
