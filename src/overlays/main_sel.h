@@ -218,4 +218,7 @@ unsigned long *func_80074E20(unsigned int frame_index, unsigned long *commands,
 void *func_80074EC4(void *command, EndingCoordinateTable *state,
                     void *coordinate_indices, unsigned long *pmd, int mode);
 
+unsigned char *func_80075688(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y);
+
 #endif

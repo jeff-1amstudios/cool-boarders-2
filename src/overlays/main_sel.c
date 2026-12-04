@@ -324,6 +324,21 @@ extern PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, sho
 
 extern GsF_LIGHT D_8007CD68[];
 
+extern SpriteTexture D_8007A8C8;
+extern RECT D_8007A8D4;
+extern CVECTOR D_8007A8DC;
+extern unsigned char *D_80047DC4[];
+extern unsigned short D_80047DC0;
+extern SPRT *func_80012950(unsigned long *, SPRT *, short, short, SpriteTexture *, unsigned char);
+extern DR_TPAGE *func_80012B6C(unsigned long *, DR_TPAGE *, unsigned int);
+extern unsigned char *func_80012C30(unsigned long *, unsigned char *, RECT *, unsigned short,
+                                    int, int, unsigned char *, CVECTOR *, unsigned short);
+extern unsigned char *func_80075C08(unsigned long *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *func_80075E78(unsigned long *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *func_800764D4(unsigned long *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *func_80076B60(unsigned long *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *func_800779A0(unsigned long *, unsigned char *, int, int, int);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -4951,4 +4966,106 @@ void *func_80074EC4(void *command, EndingCoordinateTable *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80075688
+unsigned char *func_80075688(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y)
+{
+    SpriteTexture texture = D_8007A8C8;
+    RECT text_texture = D_8007A8D4;
+    CVECTOR color = D_8007A8DC;
+    int next_mode;
+    int transition;
+    int blink;
+    int selection;
+
+    selection = -1;
+    blink = -1;
+    next_mode = state[2];
+    transition = -1;
+    switch (next_mode) {
+    case 0:
+        if (buttons == -1U) break;
+        if (buttons & 0x830) {
+            next_mode = -1;
+        } else if (buttons & 0x40) {
+            func_80015B70(4, 0x80);
+            next_mode = 2;
+            transition = 20;
+        } else if ((buttons & 0x1000) && state[3] > 0) {
+            func_80015B70(1, 0x80);
+            state[5] = 0;
+            state[3]--;
+        } else if ((buttons & 0x4000) && state[3] < 2) {
+            func_80015B70(1, 0x80);
+            state[5] = 0;
+            state[3]++;
+        }
+        break;
+    case 1:
+        if (state[4] == 0) next_mode = 0;
+        break;
+    case 2:
+        if (state[4] == 0) next_mode = 3;
+        break;
+    case 3:
+        if (buttons & 0x70) {
+            func_80015B70(4, 0x80);
+            next_mode = 1;
+            transition = 20;
+            blink = 0;
+        }
+        break;
+    }
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                                           func_80012950)(ordering_table, (SPRT *)packet,
+                                            x + 16, y + 16, &texture, 0x80);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    color.r = color.g = color.b = 0x80;
+    packet = func_80012C30(ordering_table, packet, &text_texture, 0x73FA,
+                           x + 128, y + 24, D_80047DC4[state[0]], &color, 0x81);
+    switch (state[2]) {
+    case 0:
+        packet = func_80075E78(ordering_table, packet, state[0], x, y, 0, state[6], 0);
+        packet = func_800764D4(ordering_table, packet, state[0], x, y + 48, 0, state[6], 0);
+        packet = func_80076B60(ordering_table, packet, state[0], x, y + 96, 0, state[6], 0);
+        if (buttons != -1U && state[5] == 0) {
+            int row_y = state[3] * 48;
+            int cursor_y = y + 60;
+            packet = func_800779A0(ordering_table, packet, x + 56,
+                                   row_y + cursor_y,
+                                   100 - ((D_80047DC0 & 15) >> 1));
+        }
+        break;
+    case 1:
+        packet = func_80075C08(ordering_table, packet, state[3], state[0], state[4], state[6], x, y);
+        break;
+    case 2:
+        packet = func_80075C08(ordering_table, packet, state[3], state[0], 20 - state[4], state[6], x, y);
+        break;
+    case 3:
+        switch (state[3]) {
+        case 0:
+            packet = func_80075E78(ordering_table, packet, state[0], x, y, 256, state[6], 0);
+            break;
+        case 1:
+            packet = func_800764D4(ordering_table, packet, state[0], x, y, 256, state[6], 0);
+            break;
+        case 2:
+            packet = func_80076B60(ordering_table, packet, state[0], x, y, 256, state[6], 0);
+            break;
+        }
+        break;
+    }
+    if (selection >= 0) {
+        state[1] = state[0];
+        state[0] = selection;
+    }
+    if (transition >= 0) state[4] = transition;
+    if (blink >= 0) state[5] = blink;
+    if (state[4] > 0) state[4]--;
+    if (state[5] > 0) state[5]--;
+    state[2] = next_mode;
+    return packet;
 }
