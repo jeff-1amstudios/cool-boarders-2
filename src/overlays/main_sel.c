@@ -348,6 +348,12 @@ extern SPRT_16 *func_80012AE8(unsigned long *, SPRT_16 *, short, short, Sprite16
 extern SpriteTexture D_8007A9F0;
 extern SelectionCursorTextures D_8007A9FC;
 
+extern SpriteTexture D_8007AA04;
+extern RECT D_8007AA10;
+extern CVECTOR D_8007AA18;
+extern unsigned char *D_80047DEC[];
+extern unsigned char *func_80077E1C(unsigned long *, unsigned char *, int, int, int, int, int);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -5325,5 +5331,44 @@ unsigned char *func_800779A0(unsigned long *ordering_table, unsigned char *packe
         texture++;
     } while (i < 2);
     packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1d);
+    return packet;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80077C08
+unsigned char *func_80077C08(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y)
+{
+    SpriteTexture texture = D_8007AA04;
+    RECT text_texture = D_8007AA10;
+    CVECTOR color = D_8007AA18;
+    int next_mode;
+    int transition;
+    int blink;
+    int selection;
+
+    selection = -1;
+    blink = -1;
+    next_mode = state[2];
+    transition = -1;
+    if (buttons != -1U && (buttons & 0x870)) {
+        next_mode = -1;
+    }
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                                           func_80012950)(ordering_table, (SPRT *)packet,
+                                            x + 16, y + 16, &texture, 0x80);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    color.r = color.g = color.b = 0x80;
+    packet = func_80012C30(ordering_table, packet, &text_texture, 0x73FA,
+                           x + 128, y + 24, D_80047DEC[state[0]], &color, 0x81);
+    packet = func_80077E1C(ordering_table, packet, state[0], x, y, state[3], 0);
+    if (selection >= 0) {
+        state[1] = state[0];
+        state[0] = selection;
+    }
+    if (transition >= 0) state[4] = transition;
+    if (blink >= 0) state[5] = blink;
+    if (state[4] > 0) state[4]--;
+    if (state[5] > 0) state[5]--;
+    state[2] = next_mode;
     return packet;
 }

@@ -259,4 +259,7 @@ typedef struct SelectionCursorTextures {
 unsigned char *func_800779A0(unsigned long *ordering_table, unsigned char *packet,
                              int x, int y, int spacing);
 
+unsigned char *func_80077C08(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y);
+
 #endif
