@@ -243,4 +243,7 @@ typedef struct SelectionDetailTextures {
 unsigned char *func_80076FC0(unsigned long *ordering_table, unsigned char *packet,
                              int x, int y, int label, unsigned char *record);
 
+unsigned char *func_800773E4(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, int time, int active);
+
 #endif

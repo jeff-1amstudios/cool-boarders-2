@@ -5161,3 +5161,55 @@ unsigned char *func_80076FC0(unsigned long *ordering_table, unsigned char *packe
     }
     return packet;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x800773E4
+unsigned char *func_800773E4(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, int time, int active)
+{
+    int phase = (D_80047DC0 + 18) % 32;
+    int i;
+    int digit;
+    SPRT *sprite;
+
+    i = 7;
+    do {
+        switch (i) {
+        case 4:
+            digit = 11;
+            break;
+        case 1:
+            digit = 10;
+            break;
+        case 2:
+            digit = time % 6;
+            time /= 6;
+            break;
+        default:
+            digit = time % 10;
+            time /= 10;
+            break;
+        }
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->w = 8;
+        sprite->h = 16;
+        sprite->x0 = x + i * 8;
+        sprite->y0 = y;
+        sprite->u0 = digit * 8;
+        sprite->v0 = 0xb0;
+        sprite->clut = 0x747a;
+        if (active) {
+            sprite->r0 = 0xc0;
+            sprite->g0 = sprite->b0 = 0xc0 - phase * 144 / 32;
+            phase = (phase + 2) % 32;
+        } else {
+            sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
+        }
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
+    } while (--i >= 0);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1c);
+    return packet;
+}
