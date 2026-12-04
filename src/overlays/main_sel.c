@@ -361,6 +361,9 @@ extern SelectionDetailTextures D_8007AA84;
 
 extern SpriteTexture D_8007AAFC;
 
+extern SpriteTexture D_8007AB08;
+extern unsigned char *func_80078E10(unsigned long *, unsigned char *, int, int, int, int);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -5509,5 +5512,24 @@ unsigned char *func_80078868(unsigned long *ordering_table, unsigned char *packe
         ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
     } while (value != 0);
     packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1c);
+    return packet;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80078D18
+unsigned char *func_80078D18(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y)
+{
+    SpriteTexture texture = D_8007AB08;
+    int next_state = state[0];
+
+    if (buttons != -1U && (buttons & 0x870)) {
+        next_state = -1;
+    }
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                                           func_80012950)(ordering_table, (SPRT *)packet,
+                                            x + 16, y + 16, &texture, 0x80);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    packet = func_80078E10(ordering_table, packet, x, y, state[1], 0);
+    state[0] = next_state;
     return packet;
 }
