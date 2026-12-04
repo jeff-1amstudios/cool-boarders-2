@@ -224,4 +224,23 @@ unsigned char *func_80075688(unsigned long *ordering_table, unsigned char *packe
 unsigned char *func_80075C08(unsigned long *ot, unsigned char *packet, int value,
                              int selection, int time, int mode, int x, int y);
 
+typedef struct SelectionLabelTextures {
+    SpriteTexture entries[3];
+} SelectionLabelTextures;
+
+typedef struct SelectionIconTextures {
+    Sprite16Texture entries[7];
+} SelectionIconTextures;
+
+typedef struct SelectionIconPages {
+    unsigned short entries[7];
+} SelectionIconPages;
+
+typedef struct SelectionDetailTextures {
+    SpriteTexture entries[12];
+} SelectionDetailTextures;
+
+unsigned char *func_80076FC0(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, int label, unsigned char *record);
+
 #endif

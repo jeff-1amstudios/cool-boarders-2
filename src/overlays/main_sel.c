@@ -339,6 +339,12 @@ extern unsigned char *func_800764D4(unsigned long *, unsigned char *, int, int, 
 extern unsigned char *func_80076B60(unsigned long *, unsigned char *, int, int, int, int, int, int);
 extern unsigned char *func_800779A0(unsigned long *, unsigned char *, int, int, int);
 
+extern SelectionLabelTextures D_8007A92C;
+extern SelectionIconTextures D_8007A94C;
+extern SelectionIconPages D_8007A968;
+extern SelectionDetailTextures D_8007A978;
+extern SPRT_16 *func_80012AE8(unsigned long *, SPRT_16 *, short, short, Sprite16Texture *, unsigned char);
+
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short func_8005B6C8(short selection, short *state)
 {
@@ -5111,4 +5117,47 @@ unsigned char *func_80075C08(unsigned long *ot, unsigned char *packet, int value
     }
     return func_80076B60(ot + 1, packet, selection, offset_x + x,
                          offset_y + y, progress, mode, 0);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80076FC0
+unsigned char *func_80076FC0(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, int label, unsigned char *record)
+{
+    SelectionLabelTextures labels = D_8007A92C;
+    SelectionIconTextures icons = D_8007A94C;
+    SelectionIconPages pages = D_8007A968;
+    SelectionDetailTextures details = D_8007A978;
+    int i;
+    unsigned char character;
+    SPRT_16 *sprite;
+
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+        func_80012950)(ordering_table, (SPRT *)packet, x, y, &labels.entries[label], 0x80);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, labels.entries[label].tpage);
+    for (i = 0; i < 4; i++) {
+        character = (record + i)[4];
+        sprite = (SPRT_16 *)packet;
+        packet += sizeof(SPRT_16);
+        ((PrimitiveTag *)sprite)->length = 3;
+        sprite->code = 0x7c;
+        sprite->x0 = (short)(x + 0x60) + i * 16;
+        sprite->y0 = y;
+        sprite->clut = 0x7474;
+        sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
+        character -= 0x30;
+        sprite->u0 = (character % 16) * 16;
+        sprite->v0 = (character / 16) * 16 - 0x80;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
+    }
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x1c);
+    packet = (unsigned char *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
+        func_80012AE8)(ordering_table, (SPRT_16 *)packet, x + 0xa2, y, &icons.entries[record[8]], 0x80);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, pages.entries[record[8]]);
+    if (record[8] < 5) {
+        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+            func_80012950)(ordering_table, (SPRT *)packet, x + 0xb6, y - 3, &details.entries[record[9]], 0x80);
+        packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, details.entries[record[9]].tpage);
+    }
+    return packet;
 }
