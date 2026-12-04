@@ -4672,3 +4672,21 @@ PACKET *func_80073C78(GsOT *tables, PACKET *cursor, short *state, short slot)
     }
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80074AE0
+EndingCoordinateEntry *func_80074AE0(EndingCoordinateTable *table, int id)
+{
+    EndingCoordinateEntry *entry;
+    int index;
+
+    entry = table->entries;
+    for (index = 0; index < table->count; index++, entry++) {
+        if (id == entry->id) {
+            break;
+        }
+    }
+    if (index == table->count) {
+        entry = 0;
+    }
+    return entry;
+}

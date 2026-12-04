@@ -200,4 +200,6 @@ typedef struct SelectionCardMessages {
 
 PACKET *func_80073C78(GsOT *tables, PACKET *cursor, short *state, short slot);
 
+EndingCoordinateEntry *func_80074AE0(EndingCoordinateTable *table, int id);
+
 #endif
