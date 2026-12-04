@@ -5076,6 +5076,17 @@ unsigned char *func_80075688(unsigned long *ordering_table, unsigned char *packe
     return packet;
 }
 
+// FUNCTION: MAIN_SEL.BIN:0x800775CC
+unsigned char *func_800775CC(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *string)
+{
+    RECT texture = D_8007A8D4;
+    CVECTOR color = D_8007A8DC;
+
+    return func_80012C30(ordering_table, packet, &texture, 0x73FA,
+                         x, y + 2, string, &color, 0);
+}
+
 // FUNCTION: MAIN_SEL.BIN:0x80075C08
 unsigned char *func_80075C08(unsigned long *ot, unsigned char *packet, int value, int selection,
                              int time, int mode, int x, int y)
