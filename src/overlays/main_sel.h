@@ -215,4 +215,7 @@ unsigned long *func_80074E20(unsigned int frame_index, unsigned long *commands,
                             EndingCoordinateTable *state, void *coordinate_indices,
                             unsigned long *pmd, int mode);
 
+void *func_80074EC4(void *command, EndingCoordinateTable *state,
+                    void *coordinate_indices, unsigned long *pmd, int mode);
+
 #endif
