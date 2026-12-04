@@ -274,4 +274,15 @@ unsigned char *func_80078868(unsigned long *ordering_table, unsigned char *packe
 unsigned char *func_80078D18(unsigned long *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
+typedef struct SelectionMenuColors {
+    CVECTOR entries[2];
+} SelectionMenuColors;
+
+typedef struct SelectionProgressTextures {
+    SpriteTexture entries[2];
+} SelectionProgressTextures;
+
+PACKET *func_80078E10(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int selection, int phase);
+
 #endif
