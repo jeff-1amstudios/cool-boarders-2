@@ -538,4 +538,6 @@ int func_80074A0C(void);
 
 void func_80074A54(void);
 
+void func_80074B14(GsOT_TAG *tag, int x, int y);
+
 #endif

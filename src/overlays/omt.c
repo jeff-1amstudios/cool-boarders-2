@@ -366,6 +366,8 @@ extern void func_800748D8(int index, int texture_x, int texture_y,
 
 extern DR_MODE *D_8009AF3C;
 
+extern void func_80090874(GsOT_TAG *tag, SPRT *sprite);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5187,4 +5189,15 @@ void func_80074A54(void)
 {
     func_8001F378(D_8009AF38);
     func_8001F378(D_8009AF3C);
+}
+
+// FUNCTION: OMT.BIN:0x80074B14
+void func_80074B14(GsOT_TAG *tag, int x, int y)
+{
+    SPRT *sprite = D_8009AF38;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80090874(tag, sprite);
+    func_800908F8(tag, D_8009AF3C);
 }
