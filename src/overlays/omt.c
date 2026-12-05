@@ -646,3 +646,24 @@ int func_8005E5EC(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
     }
     return 0;
 }
+
+// FUNCTION: OMT.BIN:0x8005E718
+void func_8005E718(OmtPlayerResources *player)
+{
+    int scratch[2];
+    GsDOBJ3 *object = ((OmtRenderView *)player)->objects;
+    int count = ((OmtRenderView *)player)->object_count;
+    int i = 0;
+    GsCOORDINATE2 *coordinate;
+
+    ((OmtRenderView *)player)->coordinate.flg = 0;
+    *(int *)((unsigned char *)player + 0xC58) = 0;
+    if (count > 0) {
+        do {
+            coordinate = object->coord2;
+            object++;
+            i++;
+            coordinate->flg = 0;
+        } while (i < count);
+    }
+}

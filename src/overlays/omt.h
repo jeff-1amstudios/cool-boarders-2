@@ -42,4 +42,6 @@ void func_8005E4AC(GsOT *ot, OmtPlayerResources *player);
 
 int func_8005E5EC(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 
+void func_8005E718(OmtPlayerResources *player);
+
 #endif
