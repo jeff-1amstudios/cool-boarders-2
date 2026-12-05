@@ -5323,3 +5323,12 @@ void func_80075018(GsOT *ot)
     func_80090874(tag, D_8009AF38 + 16);
     func_800908F8(tag, D_8009AF3C + 16);
 }
+
+// FUNCTION: OMT.BIN:0x80075068
+void func_80075068(GsOT *ot)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    func_80090874(tag, D_8009AF38 + 17);
+    func_800908F8(tag, D_8009AF3C + 17);
+}
