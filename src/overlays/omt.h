@@ -640,4 +640,6 @@ int func_8007C658(int value, int divisor);
 
 int func_8007C6EC(int value, int divisor);
 
+int func_8007D988(short side, short first, short second, VECTOR *position, short reverse);
+
 #endif

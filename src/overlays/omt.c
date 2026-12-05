@@ -430,6 +430,9 @@ extern int func_8007C5C0(int value, int scale);
 extern int func_8007C658(int value, int scale);
 extern int func_8007C6EC(int value, int scale);
 
+extern BpPathRow *D_8009AFB0;
+extern int func_8007DAD4(int x1, int z1, int x2, int z2);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6169,4 +6172,29 @@ int func_8007C6EC(int value, int divisor)
         result = value - 86;
     }
     return result * 255 / divisor;
+}
+
+// FUNCTION: OMT.BIN:0x8007D988
+int func_8007D988(short side, short first, short second, VECTOR *position, short reverse)
+{
+    int result;
+
+    if (reverse) {
+        position->vx = -D_8009AFB0[first].x[side];
+    } else {
+        position->vx = D_8009AFB0[first].x[side];
+    }
+    position->vz = D_8009AFB0[first].z[side];
+    if (reverse) {
+        result = func_8007DAD4(-D_8009AFB0[first].x[side],
+                                  D_8009AFB0[first].z[side],
+                                  -D_8009AFB0[second].x[side],
+                                  D_8009AFB0[second].z[side]);
+    } else {
+        result = func_8007DAD4(D_8009AFB0[first].x[side],
+                                  D_8009AFB0[first].z[side],
+                                  D_8009AFB0[second].x[side],
+                                  D_8009AFB0[second].z[side]);
+    }
+    return (short)result;
 }
