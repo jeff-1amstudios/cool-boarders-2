@@ -638,4 +638,6 @@ int func_8007C5C0(int value, int divisor);
 
 int func_8007C658(int value, int divisor);
 
+int func_8007C6EC(int value, int divisor);
+
 #endif
