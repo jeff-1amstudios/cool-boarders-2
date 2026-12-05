@@ -5,4 +5,8 @@ int func_8005B3C8(short selection);
 
 void func_8005BF1C(short selection, short option);
 
+#include "sdk.h"
+
+unsigned char *func_8005C078(GsOT *buffers, unsigned char *packet);
+
 #endif

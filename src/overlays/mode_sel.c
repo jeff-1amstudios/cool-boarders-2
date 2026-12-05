@@ -207,3 +207,75 @@ void func_8005BF1C(short selection, short option)
         break;
     }
 }
+
+// FUNCTION: MODE_SEL.BIN:0x8005C078
+unsigned char *func_8005C078(GsOT *buffers, unsigned char *packet)
+{
+    short page_x[4];
+    short page_y[4];
+    short texture_u[4];
+    short texture_v[4];
+    short clut_x[4];
+    short clut_y[4];
+    short screen_x[4];
+    short screen_y[4];
+    short width[4];
+    short height[4];
+    short i;
+    GsOT *ot;
+    SPRT *sprite;
+    DR_TPAGE *page;
+    short active;
+
+    page_x[0] = 0x340;
+    page_y[0] = 0;
+    clut_x[0] = 0x300;
+    clut_y[0] = 0x1FF;
+    texture_u[0] = 0x40;
+    texture_v[0] = 0;
+    screen_x[0] = -160;
+    screen_y[0] = -120;
+    width[0] = 160;
+    height[0] = 240;
+    page_x[1] = 0x380;
+    page_y[1] = 0;
+    clut_x[1] = 0x300;
+    clut_y[1] = 0x1FF;
+    texture_u[1] = 0x60;
+    texture_v[1] = 0;
+    screen_x[1] = 0;
+    screen_y[1] = -120;
+    width[1] = 160;
+    height[1] = 240;
+
+    active = GsGetActiveBuff();
+    i = 0;
+    ot = (GsOT *)(active * sizeof(GsOT) + (unsigned int)buffers);
+    for (; i < 2; i++) {
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->r0 = 0x7F;
+        sprite->g0 = 0x7F;
+        sprite->b0 = 0x7F;
+        sprite->clut = GetClut(clut_x[i], clut_y[i]);
+        sprite->u0 = texture_u[i];
+        sprite->v0 = texture_v[i];
+        sprite->x0 = screen_x[i];
+        sprite->y0 = screen_y[i];
+        sprite->w = width[i];
+        sprite->h = height[i];
+        ((PrimitiveTag *)sprite)->address = ot->org[15].p;
+        ot->org[15].p = (unsigned long)sprite;
+        page = (DR_TPAGE *)packet;
+        packet += sizeof(DR_TPAGE);
+        ((PrimitiveTag *)page)->length = 1;
+        page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+            (0xE1001000 | (GetTPage(1, 0, page_x[i], page_y[i]) & 0x27FF)) :
+            (0xE1000400 | (GetTPage(1, 0, page_x[i], page_y[i]) & 0x09FF));
+        ((PrimitiveTag *)page)->address = ot->org[15].p;
+        ot->org[15].p = (unsigned long)page;
+    }
+    return packet;
+}
