@@ -235,4 +235,6 @@ int func_80064C44(BpRiderTuning *tuning, int mode);
 
 void func_80068814(BpPlayerCoordinates *player);
 
+int func_800689AC(BpStartPlayer *player, int start, short x, short y, short z);
+
 #endif
