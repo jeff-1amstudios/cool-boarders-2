@@ -6053,6 +6053,12 @@ PACKET *func_80079774(GsOT_TAG *tag, PACKET *cursor, int angle, int scale)
     return (PACKET *)(packet + 1);
 }
 
+// FUNCTION: OMT.BIN:0x8007C9C8
+void func_8007C9C8(int value)
+{
+    SpuSetKey(0, 0x600000);
+}
+
 // FUNCTION: OMT.BIN:0x8007C40C
 int func_8007C40C(int kind, int value)
 {
