@@ -2278,3 +2278,100 @@ unsigned char *func_80063FC4(GsOT *buffers, unsigned char *packet)
     buffers[(short)active].org[15].p = (unsigned long)page;
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x800641F0
+unsigned char *func_800641F0(GsOT *buffers, unsigned char *packet, short index, short selection)
+{
+    short page_x[4];
+    short page_y[4];
+    short clut_x[4];
+    short clut_y[4];
+    short texture_u[4];
+    short texture_v[4];
+    short width[4];
+    short height[4];
+    short screen_x[4];
+    short screen_y[4];
+    unsigned short enabled;
+    short active;
+    SPRT *sprite;
+    DR_TPAGE *page;
+
+    switch (index) {
+    case 0:
+        if ((selection & 0xF) == 0) {
+            enabled = D_80057106;
+        } else {
+            enabled = 0;
+        }
+        break;
+    case 1:
+        if ((selection & 0xF) == 0 || (selection & 0xF) == 3) {
+            enabled = D_80057104;
+        } else {
+            enabled = 0;
+        }
+        break;
+    default:
+        enabled = 0;
+        break;
+    }
+    page_x[0] = 704;
+    page_y[0] = 256;
+    clut_x[0] = 800;
+    clut_y[0] = 459;
+    texture_u[0] = 80;
+    texture_v[0] = 96;
+    screen_x[0] = -28;
+    screen_y[0] = 26;
+    width[0] = 80;
+    height[0] = 24;
+    page_x[1] = 704;
+    page_y[1] = 256;
+    clut_x[1] = 800;
+    clut_y[1] = 459;
+    texture_u[1] = 80;
+    texture_v[1] = 120;
+    screen_x[1] = -28;
+    screen_y[1] = 43;
+    width[1] = 80;
+    height[1] = 24;
+    page_x[2] = 704;
+    page_y[2] = 256;
+    clut_x[2] = 800;
+    clut_y[2] = 459;
+    texture_u[2] = 80;
+    texture_v[2] = 144;
+    screen_x[2] = -28;
+    screen_y[2] = 60;
+    width[2] = 80;
+    height[2] = 24;
+    if (enabled) {
+        active = GsGetActiveBuff();
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x66;
+        sprite->r0 = 0x7F;
+        sprite->g0 = 0x7F;
+        sprite->b0 = 0x7F;
+        sprite->clut = GetClut(clut_x[index], clut_y[index]);
+        sprite->u0 = texture_u[index];
+        sprite->v0 = texture_v[index];
+        sprite->x0 = screen_x[index];
+        sprite->y0 = screen_y[index];
+        sprite->w = width[index];
+        sprite->h = height[index];
+        ((PrimitiveTag *)sprite)->address = buffers[(short)active].org[15].p;
+        buffers[(short)active].org[15].p = (unsigned long)sprite;
+        page = (DR_TPAGE *)packet;
+        packet += sizeof(DR_TPAGE);
+        ((PrimitiveTag *)page)->length = 1;
+        page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+            (0xE1001000 | (GetTPage(0, 0, page_x[index], page_y[index]) & 0x27FF)) :
+            (0xE1000400 | (GetTPage(0, 0, page_x[index], page_y[index]) & 0x9FF));
+        ((PrimitiveTag *)page)->address = buffers[(short)active].org[15].p;
+        buffers[(short)active].org[15].p = (unsigned long)page;
+    }
+    return packet;
+}

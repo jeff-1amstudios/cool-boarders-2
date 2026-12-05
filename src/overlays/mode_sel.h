@@ -57,4 +57,6 @@ typedef struct ModeResourceRow {
 
 unsigned char *func_80063FC4(GsOT *buffers, unsigned char *packet);
 
+unsigned char *func_800641F0(GsOT *buffers, unsigned char *packet, short index, short selection);
+
 #endif
