@@ -109,6 +109,9 @@ extern int func_8008705C(int course, int first, int second, unsigned int value,
 extern int func_80015F68(void);
 extern void func_800172B8(void);
 
+extern int func_80015F98(void);
+extern void func_800173C0();
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -858,4 +861,11 @@ void func_8005F8E0(void)
     func_80015F68();
     func_800172B8();
     SpuSetKey(0, 0x780FF);
+}
+
+// FUNCTION: OMT.BIN:0x8005F918
+void func_8005F918(void)
+{
+    func_80015F98();
+    func_800173C0(14, 2);
 }
