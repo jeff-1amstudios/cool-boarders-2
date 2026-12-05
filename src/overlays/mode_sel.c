@@ -53,6 +53,12 @@ extern unsigned int func_8001B320(int port, unsigned char *state);
 extern short D_8007149C;
 extern int D_800714A8;
 
+extern ModeSelectionSequence D_8006FBC4;
+extern short D_80071440;
+extern short D_80071444;
+extern short D_80071448;
+extern short D_8007144C[8];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -438,4 +444,53 @@ void func_8005C93C(void)
     D_80082C7C = (unsigned int)D_800714A4 >> 16;
     D_80082C76 = D_800714A8;
     D_80082C78 = (unsigned int)D_800714A8 >> 16;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005CA78
+int func_8005CA78(short selection)
+{
+    ModeSelectionSequence sequence = D_8006FBC4;
+    unsigned short result = 0;
+    short i;
+    int index;
+
+    if (selection == 3 && D_80071448 < 6) {
+        D_80071448 = 0;
+        D_8007144C[D_80071448] = selection;
+        D_80071448++;
+        D_80071440 = 0;
+        D_80071444 = selection;
+    } else {
+        selection &= 0xF;
+        if (D_80071444 != selection) {
+            index = D_80071448;
+            D_8007144C[index] = selection;
+            D_80071448++;
+            if (D_80071448 > 7) {
+                D_80071448 = 0;
+            }
+        }
+        D_80071444 = selection;
+    }
+    D_80071440++;
+    if (D_80071448 == 7) {
+        for (i = 0; i < 7; i++) {
+            if (D_8007144C[i] != sequence.entries[i]) {
+                break;
+            }
+        }
+        result = 0;
+        if (i == 7) {
+            result = D_80071440;
+        }
+    }
+    if (D_80071440 > 120) {
+        result = 0;
+        D_80071448 = 0;
+        D_8007144C[D_80071448] = selection;
+        D_80071448++;
+        D_80071440 = 0;
+        D_80071444 = selection;
+    }
+    return (short)result;
 }

@@ -15,4 +15,10 @@ void func_8005C7D4(GsOT *buffers);
 
 void func_8005C93C(void);
 
+typedef struct ModeSelectionSequence {
+    short entries[7];
+} ModeSelectionSequence;
+
+int func_8005CA78(short selection);
+
 #endif
