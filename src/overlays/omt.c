@@ -440,6 +440,10 @@ extern DR_TWIN D_8009B158[2];
 extern BpQuadTemplate D_80092F54;
 extern BpQuadTemplate D_80092F84;
 
+extern void func_8007E90C(BpModelHeader *model);
+extern void func_8007EFC4(BpCoordinateHeader *coordinates);
+extern void func_8007F008(void *data);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6378,4 +6382,15 @@ void func_8007E30C(short reverse)
             D_8009B020[i].normals[3].vz = saved.vz;
         }
     }
+}
+
+// FUNCTION: OMT.BIN:0x8007E8BC
+void func_8007E8BC(BpModelResources *resources)
+{
+    BpCoordinateHeader *coordinates = resources->coordinates;
+    void *data = resources->data;
+
+    func_8007E90C(resources->model);
+    func_8007EFC4(coordinates);
+    func_8007F008(data);
 }
