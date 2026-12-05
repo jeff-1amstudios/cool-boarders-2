@@ -550,4 +550,6 @@ void func_80075018(GsOT *ot);
 
 void func_80075068(GsOT *ot);
 
+void func_800750B8(void);
+
 #endif
