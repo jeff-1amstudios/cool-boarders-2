@@ -650,4 +650,13 @@ void func_8007E8BC(BpModelResources *resources);
 
 void func_8007EFC4(BpCoordinateHeader *coordinates);
 
+typedef struct OmtRelativeVectorHeader {
+    unsigned int unknown_00;
+    short count;
+    short unknown_06;
+    unsigned int offset;
+} OmtRelativeVectorHeader;
+
+void func_8007F008(OmtRelativeVectorHeader *data);
+
 #endif

@@ -442,7 +442,7 @@ extern BpQuadTemplate D_80092F84;
 
 extern void func_8007E90C(BpModelHeader *model);
 extern void func_8007EFC4(BpCoordinateHeader *coordinates);
-extern void func_8007F008(void *data);
+extern void func_8007F008(OmtRelativeVectorHeader *data);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -6690,5 +6690,25 @@ void func_8007EFC4(BpCoordinateHeader *coordinates)
     coordinates++;
     for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
+
+// FUNCTION: OMT.BIN:0x8007F008
+void func_8007F008(OmtRelativeVectorHeader *data)
+{
+    short i = 0;
+    unsigned int offset = data->offset >> 2;
+    short count = data->count;
+    int *cursor;
+    int limit;
+
+    if (count > 0) {
+        limit = count;
+        cursor = (int *)((offset << 2) + (unsigned int)data);
+        do {
+            i++;
+            *cursor = -*cursor;
+            cursor += 2;
+        } while ((short)i < limit);
     }
 }
