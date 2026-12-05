@@ -46,7 +46,7 @@ extern int D_8005AB5C;
 extern EndingSelectionView ending_selection_view;
 extern void func_8005C93C(void);
 extern short func_8006EE30(short selection, short *source, short *destination, unsigned char state);
-extern unsigned char func_8006EF94(void);
+extern int func_8006EF94(void);
 extern void func_8001BF08(void);
 
 extern unsigned int func_8001B320(int port, unsigned char *state);
@@ -4928,4 +4928,10 @@ short func_8006EE30(short selection, short *source, short *destination, unsigned
         }
     }
     return selection;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006EF94
+int func_8006EF94(void)
+{
+    return D_80082C40;
 }

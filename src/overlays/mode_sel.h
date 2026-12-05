@@ -221,4 +221,6 @@ PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
 
 short func_8006EE30(short selection, short *source, short *destination, unsigned char state);
 
+int func_8006EF94(void);
+
 #endif
