@@ -165,4 +165,11 @@ PACKET *func_8006B6F0(unsigned long *ot, PACKET *packet, int x, int y, int spaci
 
 int func_8006B7DC(int mode, int option);
 
+typedef struct ModePageArrows {
+    SpriteTexture entries[2];
+} ModePageArrows;
+
+PACKET *func_8006BAB4(unsigned long *ot, PACKET *packet, unsigned int buttons,
+                      int *state, int x, int y);
+
 #endif

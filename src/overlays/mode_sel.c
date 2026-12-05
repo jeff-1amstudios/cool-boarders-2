@@ -226,6 +226,14 @@ extern ModePairIcons D_80070138;
 
 extern PACKET *func_8006BAB4(unsigned long *ot, PACKET *packet, unsigned int buttons, int *state, int mode, int flags);
 
+extern SpriteTexture D_80070140;
+extern RECT D_8007014C;
+extern CVECTOR D_80070154;
+extern ModePageArrows D_80070158;
+extern unsigned char *D_80047DEC[];
+extern PACKET *func_8006BFB0(unsigned long *ot, PACKET *packet, int selection,
+                             int x, int y, int option, int flags);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4196,4 +4204,90 @@ int func_8006B7DC(int mode, int option)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
     return state[0];
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006BAB4
+PACKET *func_8006BAB4(unsigned long *ot, PACKET *packet, unsigned int buttons,
+                      int *state, int x, int y)
+{
+    SpriteTexture title = D_80070140;
+    RECT font = D_8007014C;
+    CVECTOR color = D_80070154;
+    ModePageArrows arrows = D_80070158;
+    int result = state[2];
+    int selection = -1;
+    int timer = -1;
+    int transition = -1;
+    int offset;
+    int previous_x;
+
+    if (state[5] < 4 && buttons != -1) {
+        if (buttons & 0x870) {
+            result = -1;
+        } else if ((buttons & 0x8000) && state[0] > 0) {
+            func_80015B70(5, 128);
+            transition = 30;
+            selection = state[0] - 1;
+        } else if ((buttons & 0x2000) && state[0] < 2) {
+            func_80015B70(5, 128);
+            transition = 30;
+            selection = state[0] + 1;
+        }
+    }
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ot, (SPRT *)packet, x + 16, y + 16, &title, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, title.tpage);
+    if (state[5] > 0) {
+        color.r = color.g = color.b = state[5] * 128 / 30;
+        packet = func_80012C30(ot, packet, &font, 0x733e, x + 128, y + 24,
+                              D_80047DEC[state[1]], &color, 0x81);
+        color.r = color.g = color.b = 128 - state[5] * 128 / 30;
+    } else {
+        color.r = color.g = color.b = 128;
+    }
+    packet = func_80012C30(ot, packet, &font, 0x733e, x + 128, y + 24,
+                          D_80047DEC[state[0]], &color, 0x81);
+    if (state[5] == 0 && buttons != -1) {
+        if (state[0] > 0) {
+            packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                      func_80012950)(ot, (SPRT *)packet, x + 12, y + 40, &arrows.entries[0], 128);
+            packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, arrows.entries[0].tpage);
+        }
+        if (state[0] < 2) {
+            packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                      func_80012950)(ot, (SPRT *)packet, x + 292, y + 40, &arrows.entries[1], 128);
+            packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, arrows.entries[1].tpage);
+        }
+    }
+    if (state[5] > 0) {
+        offset = state[5] * state[5] * 320 / 900;
+        if (state[1] < state[0]) {
+            previous_x = offset - 320;
+        } else {
+            previous_x = 320 - offset;
+            offset = -offset;
+        }
+        packet = func_8006BFB0(ot, packet, state[1], previous_x + x, y, state[3], 0);
+    } else {
+        offset = 0;
+    }
+    packet = func_8006BFB0(ot, packet, state[0], offset + x, y, state[3], 0);
+    if (selection >= 0) {
+        state[1] = state[0];
+        state[0] = selection;
+    }
+    if (timer >= 0) {
+        state[4] = timer;
+    }
+    if (transition >= 0) {
+        state[5] = transition;
+    }
+    if (state[4] > 0) {
+        state[4]--;
+    }
+    if (state[5] > 0) {
+        state[5]--;
+    }
+    state[2] = result;
+    return packet;
 }
