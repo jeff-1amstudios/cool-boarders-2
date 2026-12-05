@@ -273,6 +273,14 @@ extern CardGameEntry card_game_entries[3];
 extern PACKET *func_8006E3AC(unsigned long *ot, PACKET *packet, int x, int y,
                             int row, CardGameEntry *entry, int selected);
 
+extern ModeEntryLabels D_80070388;
+extern PACKET *func_8006E604(unsigned long *ot, PACKET *packet, int x, int y,
+                            unsigned int value);
+extern PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
+                            unsigned int value, int selected);
+extern PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
+                            unsigned int first, unsigned int second);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4748,5 +4756,47 @@ PACKET *func_8006E0E8(unsigned long *ordering_table, PACKET *packet,
         ++row;
         row_y += 28;
     } while (row < 3);
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006E3AC
+PACKET *func_8006E3AC(unsigned long *ot, PACKET *packet, int x, int y,
+                      int row, CardGameEntry *entry, int selected)
+{
+    ModeEntryLabels labels = D_80070388;
+    SpriteTexture *texture;
+    SPRT_16 *sprite;
+    int i;
+    unsigned int digit;
+    unsigned char shade;
+
+    texture = &labels.entries[row];
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                       func_80012950)(ot, (SPRT *)packet, x, y + 3, texture, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+    i = 0;
+    do {
+        digit = (unsigned char)(((unsigned char *)entry)[i] - '0');
+        sprite = (SPRT_16 *)packet;
+        packet += sizeof(SPRT_16);
+        sprite->x0 = (short)(x + 217) + i * 16;
+        ((PrimitiveTag *)sprite)->length = 3;
+        sprite->code = 0x7C;
+        sprite->y0 = y + 3;
+        shade = 128;
+        sprite->clut = 0x73F1;
+        sprite->r0 = sprite->g0 = sprite->b0 = shade;
+        sprite->u0 = (digit & 15) << 4;
+        sprite->v0 = (digit / 16) * 16;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+        ++i;
+    } while (i < 4);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+    packet = func_8006E604(ot, packet, x + 151, y + 3, entry->words[3]);
+    packet = func_8006E778(ot, packet, x + 25, y + 3,
+                            ((unsigned short *)entry)[2], selected);
+    packet = func_8006EB50(ot, packet, x + 90, y,
+                            ((unsigned short *)entry)[3], ((unsigned short *)entry)[4]);
     return packet;
 }

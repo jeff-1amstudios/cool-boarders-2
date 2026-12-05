@@ -206,4 +206,7 @@ unsigned char *func_8006DFF0(unsigned long *ordering_table, unsigned char *packe
 PACKET *func_8006E0E8(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
+PACKET *func_8006E3AC(unsigned long *ot, PACKET *packet, int x, int y,
+                      int row, CardGameEntry *entry, int selected);
+
 #endif
