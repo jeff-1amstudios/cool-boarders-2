@@ -45,7 +45,7 @@ extern unsigned char D_800714BC;
 extern int D_8005AB5C;
 extern EndingSelectionView ending_selection_view;
 extern void func_8005C93C(void);
-extern short func_8006EE30(short selection, const short *source, short *destination, unsigned char state);
+extern short func_8006EE30(short selection, short *source, short *destination, unsigned char state);
 extern unsigned char func_8006EF94(void);
 extern void func_8001BF08(void);
 
@@ -293,6 +293,11 @@ extern unsigned char D_80070430[2];
 extern unsigned char *func_800130F0(unsigned long *ordering_table, unsigned char *packet,
                                    RECT *texture, unsigned short clut, int x, int y,
                                    unsigned int number, int max_digits, CVECTOR *color);
+
+extern unsigned char D_80082C40;
+extern unsigned char D_80082C44;
+extern int func_8001BDD8(int countdown);
+extern unsigned char func_8001BAFC(unsigned char length, unsigned char *data, unsigned char status);
 
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
@@ -4884,4 +4889,43 @@ PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
                             D_80070430, &color, 0);
     return func_800130F0(ot, packet, &digits, 0x74FB, x + 8, y + 12,
                           second, 4, 0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006EE30
+short func_8006EE30(short selection, short *source, short *destination, unsigned char state)
+{
+    int connection = D_8005AB5C;
+    unsigned char data[8];
+
+    D_80082C40 = 0;
+    D_80082C44 = 0;
+    if (connection == 0 || connection == 3) {
+        connection = func_8001BDD8(0xFF);
+    }
+    if ((unsigned int)(connection - 1) < 2) {
+        data[0] = state;
+        data[1] = source[0];
+        data[2] = source[1];
+        data[3] = source[2];
+        data[4] = source[3];
+        data[5] = source[4];
+        data[6] = selection;
+        data[7] = 0xBB;
+        D_80082C44 = func_8001BAFC(8, &data[0], 0xBB);
+        if (D_80082C44 == 0xBB) {
+            connection = D_8005AB5C;
+            destination[0] = data[1];
+            destination[1] = data[2];
+            destination[2] = data[3];
+            destination[3] = data[4];
+            destination[4] = data[5];
+            if (connection != 1) {
+                selection = data[6];
+            }
+            D_80082C40 = data[0];
+        } else {
+            D_8005AB5C = -1;
+        }
+    }
+    return selection;
 }

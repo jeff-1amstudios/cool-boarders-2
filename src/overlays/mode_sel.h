@@ -219,4 +219,6 @@ PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
 PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
                       unsigned int first, unsigned int second);
 
+short func_8006EE30(short selection, short *source, short *destination, unsigned char state);
+
 #endif
