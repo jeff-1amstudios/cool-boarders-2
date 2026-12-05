@@ -577,4 +577,6 @@ int func_800755BC(short texture_x, short texture_y, short clut_x, short clut_y,
 
 int func_8007574C(void);
 
+void func_800757AC(void);
+
 #endif

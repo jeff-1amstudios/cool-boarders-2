@@ -5497,3 +5497,11 @@ int func_8007574C(void)
     D_8009AF48 = func_8001F1A0(0x24);
     return -(D_8009AF48 != 0);
 }
+
+// FUNCTION: OMT.BIN:0x800757AC
+void func_800757AC(void)
+{
+    func_8001F378(D_8009AF40);
+    func_8001F378(D_8009AF44);
+    func_8001F378(D_8009AF48);
+}
