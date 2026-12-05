@@ -120,6 +120,8 @@ extern void func_8002EE40(long projection);
 extern void func_8008FE20(int *source, int *destination);
 extern int func_8008F0B0(short x, short z);
 
+extern VECTOR D_80091D58;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1510,4 +1512,54 @@ void func_80060C80(BpMotionPlayer *player, int *position)
     camera->view.vrx = position[0] - player->position[0];
     camera->view.vry = position[1] - player->position[1] - 150;
     camera->view.vrz = position[2] - player->position[2];
+}
+
+// FUNCTION: OMT.BIN:0x80060DA4
+void func_80060DA4(BpPosePlayer *player)
+{
+    VECTOR position;
+    VECTOR rotation;
+    BpPoseState *state = (BpPoseState *)player->player.motion;
+    int amount = player->pose->amount;
+    short *height = &player->player.height;
+    int threshold = 70;
+    int delta;
+    int angle;
+    int limit;
+    GsCOORDINATE2 *coordinate;
+
+    memset_800449E8((unsigned char *)&rotation, 0, sizeof(rotation));
+    rotation.vx = 0;
+    rotation.vy = -state->height;
+    rotation.vz = 0;
+    position = rotation;
+    rotation = D_80091D58;
+    state->transform.coordinate.coord = D_80058E20;
+    coordinate = &state->transform.coordinate;
+    if (amount > threshold) {
+        delta = amount - 70;
+        angle = 100;
+        angle *= delta;
+        position.vy -= angle;
+        angle = 17;
+        rotation.vz = delta * angle;
+    } else {
+        angle = 3072;
+        angle = ((threshold - amount) * angle) / threshold;
+        limit = 1024;
+        if (angle < 1025) limit = angle;
+        rotation.vx -= limit;
+    }
+    RotMatrixZ(rotation.vz, &coordinate->coord);
+    RotMatrixX(rotation.vx, &coordinate->coord);
+    coordinate->coord.t[0] = position.vx;
+    coordinate->coord.t[1] = position.vy;
+    coordinate->coord.t[2] = position.vz;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    state->transform.rotation.vx = rotation.vx;
+    state->transform.rotation.vy = rotation.vy;
+    state->transform.rotation.vz = rotation.vz;
+    *(int *)((unsigned char *)state + 0x24) = 0;
+    state->saved_height = *height;
 }
