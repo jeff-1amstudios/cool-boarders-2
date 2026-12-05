@@ -300,6 +300,8 @@ extern BpCoursePoint D_800941CC[3];
 extern BpCoursePoint D_80094208[4];
 extern BpCoursePoint D_80094258[2];
 
+extern int func_8006F080(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3598,4 +3600,32 @@ void func_8006B218(int course, int direction)
             }
         }
     }
+}
+
+// FUNCTION: OMT.BIN:0x8006BD20
+int func_8006BD20(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int index)
+{
+    int unused[2]; /* Preserves the reference stack frame. */
+    int matched = -1;
+    int segment = 0;
+
+    if (D_8009ADA8[list] - 1 > 0) {
+        do {
+            if (points[segment].index <= index && index <= points[segment + 1].index) {
+                matched = func_8006F080(&points[segment].position,
+                                      &points[segment + 1].position, position, 0);
+                if (matched != 0) {
+                    break;
+                }
+            } else {
+                matched = 0;
+            }
+            segment++;
+        } while (segment < D_8009ADA8[list] - 1);
+    }
+    if (matched == 0) {
+        segment = -1;
+    }
+    return segment;
 }
