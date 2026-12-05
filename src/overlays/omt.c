@@ -339,7 +339,7 @@ extern void func_80090228(void *coordinate);
 extern unsigned short D_8009995A;
 
 extern void func_8006B42C(BpPlayer *player);
-extern void func_80078A6C(void *effects, int x, int y, int z, int airborne);
+extern void func_80078A6C(OmtEffects *effects, int x, int y, int z, int active);
 
 extern int D_8009AED8;
 
@@ -5857,4 +5857,69 @@ OmtEffects *func_80078958(int count, CVECTOR *color)
         effects->entries[i].value_10 = 0;
     }
     return effects;
+}
+
+// FUNCTION: OMT.BIN:0x80078A6C
+void func_80078A6C(OmtEffects *state, int x, int y, int z, int active)
+{
+    OmtEffects *effects = state;
+    int dx, dz;
+    int previous;
+    int i;
+    int strength;
+    long length;
+
+    if (effects->value_12 == 0 && active != 0) {
+        dx = x;
+        dz = z;
+    } else {
+        dx = x - effects->value_0e;
+        dz = z - effects->value_10;
+    }
+    previous = effects->value_08;
+    effects->value_08 = (previous + 1) % effects->count;
+    for (i = 0; i < effects->count; i++) {
+        if ((effects->value_08 + i) % effects->count == 0) {
+            effects->entries[effects->value_08].position.vx = dx;
+            effects->entries[effects->value_08].position.vy = 0;
+            effects->entries[effects->value_08].position.vz = dz;
+            switch (active) {
+            case 0:
+                effects->entries[effects->value_08].value_08 = 0;
+                effects->entries[effects->value_08].value_0c = 0;
+                strength = effects->entries[previous].value_10 >> 1;
+                break;
+            case 1:
+                effects->entries[effects->value_08].value_08 = dx;
+                effects->entries[effects->value_08].value_0c = dz;
+                strength = SquareRoot0(x * x + y * y + z * z);
+                strength += SquareRoot0(dx * dx + dz * dz) * 8;
+                break;
+            case 2:
+                effects->entries[effects->value_08].value_08 = dx;
+                effects->entries[effects->value_08].value_0c = dz;
+                length = SquareRoot0(x * x + y * y + z * z);
+                strength = length * 2 + SquareRoot0(dx * dx + dz * dz) * 8;
+                break;
+            default:
+                strength = 0;
+                break;
+            }
+            if (strength < effects->unknown_0c) {
+                strength = (strength + effects->unknown_0c * 3) / 4;
+            }
+            if (strength > 0x300) {
+                strength = 0x300;
+            }
+            effects->unknown_0c = strength;
+            effects->entries[effects->value_08].value_10 = (short)strength;
+        } else {
+            effects->entries[i].position.vx -= x + effects->entries[i].value_08 * 8;
+            effects->entries[i].position.vy -= y;
+            effects->entries[i].position.vz -= z + effects->entries[i].value_0c * 8;
+        }
+    }
+    effects->value_0e = x;
+    effects->value_10 = z;
+    effects->value_12 = active;
 }
