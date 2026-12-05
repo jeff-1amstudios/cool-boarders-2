@@ -412,6 +412,13 @@ extern BpRandomPoint *D_8009BF28;
 
 extern CVECTOR D_8009BF74;
 
+extern POLY_FT4 *func_80013654(unsigned long *ordering_table, POLY_FT4 *packet,
+                                    int spacing, int x, int y, SpriteTexture *texture);
+extern PACKET *func_80079950(GsOT_TAG *tag, PACKET *packet, int frame);
+extern PACKET *func_80079774(GsOT_TAG *tag, PACKET *packet, int x, int scale);
+extern SpriteTexture D_80092D94;
+extern short D_80095EF0[11];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5946,4 +5953,46 @@ void func_8007941C(OmtEffects *effects)
 void func_800794A4(void *effects)
 {
     func_8001F378(effects);
+}
+
+// FUNCTION: OMT.BIN:0x800794C4
+PACKET *func_800794C4(GsOT_TAG *tag, PACKET *packet, int *frame, int paused)
+{
+    SpriteTexture texture = D_80092D94;
+    int time = *frame;
+
+    if (time < 0) {
+        return packet;
+    }
+    if (time < 5) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    6, (5 - time) * 223 / 5 - 63, -47, &texture);
+    } else if ((time -= 5) < 11) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    D_80095EF0[time], -63, -47, &texture);
+    } else if ((time -= 11) < 20) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    0, -63, -47, &texture);
+    } else if ((time -= 20) < 10) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    0, -63, -47, &texture);
+        packet = func_80079774(tag, packet, (time - 10) * 768, time * 1024);
+    } else if ((time -= 10) < 4) {
+        packet = func_80079950(tag, packet, time);
+        packet = func_80079774(tag, packet, 0, (4 - time) * 1024 + 6144);
+    } else if ((time -= 4) < 20) {
+        packet = func_80079950(tag, packet, time + 4);
+        packet = func_80079774(tag, packet, 0, 6144);
+    } else if ((time -= 20) < 10) {
+        packet = func_80079950(tag, packet, time + 24);
+        packet = func_80079774(tag, packet, -time * 768, (10 - time) * 6144 / 10);
+    } else if (time < 5) {
+        packet = func_80079950(tag, packet, time + 24);
+    } else {
+        *frame = -1;
+    }
+    if (*frame >= 0 && paused == 0) {
+        ++*frame;
+    }
+    return packet;
 }
