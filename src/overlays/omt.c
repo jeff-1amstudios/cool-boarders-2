@@ -47,6 +47,23 @@ extern unsigned char D_80093CC8;
 extern unsigned char D_80093CC9;
 extern unsigned char D_80093CCA;
 
+extern void func_8005E874(GsOT *ot, OmtPlayerResources *player);
+extern void func_8005FAAC(OmtPlayerResources *player);
+extern void func_8005FB18(OmtPlayerResources *player, int state);
+extern void func_80060FCC(OmtPlayerResources *player, int changed);
+extern void func_8005D91C(GsOT *ot, short *state, void *position, int mode, int value);
+extern int func_8005D878(int camera, int player);
+extern void func_80077800(GsOT *ot, void *scratch, int distance);
+extern void func_800784D8(GsOT *ot, int x, int y, int z, int mode, void *scratch, int changed);
+extern void func_80078E9C(GsOT *ot, void *allocation, void *matrix);
+extern void func_8005E138(GsOT *ot, OmtPlayerResources *player, int index);
+extern void func_8005E4AC(GsOT *ot, OmtPlayerResources *player);
+extern unsigned short D_80099944;
+extern SVECTOR D_80099960;
+extern short *D_8009BF7C;
+extern int D_800938C4;
+extern int D_8009ACA8;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -258,4 +275,115 @@ void func_8005D1CC(int mode, int next_mode, int value)
     } while (index < 1);
     func_80016748();
     func_80016AEC();
+}
+
+// FUNCTION: OMT.BIN:0x8005D394
+int func_8005D394(GsOT *ot, int player_index, int mode, int next_mode, int value)
+{
+    OmtPlayerResources *player;
+    OmtPlayerResources *other;
+    OmtPlayerResources **entry;
+    unsigned char *view;
+    short *state;
+    int state_id;
+    int active;
+    int update;
+    int changed;
+    int reset;
+    int result;
+
+    player = (&D_8009BD38)[player_index];
+    changed = -(mode != next_mode);
+    state = *(short **)(player->unknown_0000 + 0x6d8);
+    state_id = state[0];
+    active = *(int *)(player->unknown_0000 + 0x738);
+    view = player->unknown_0000 + 0x28;
+    func_8005E874(ot, player);
+    if (mode == next_mode && mode != 3) {
+        update = 0;
+        if (*(short *)(player->unknown_0000 + 0x48fe) == 0) {
+            if (((*(unsigned int *)(player->unknown_0000 + 0x80) ^
+                  *(unsigned int *)(player->unknown_0000 + 0xd8)) &
+                 *(unsigned int *)(player->unknown_0000 + 0x80) & D_80099944) != 0) {
+                if (mode == 0 && (unsigned int)(state_id - 3) >= 2) {
+                    update = -(active == 0);
+                }
+            } else {
+                if (mode == 5) goto check_state;
+                if (*(short *)(player->unknown_0000 + 0x4900) != 0) {
+                    if (state[2] != state_id && active == 0) update = -1;
+                } else if (active != 0) {
+                    reset = *(int *)(player->unknown_0000 + 0x73c);
+                    goto check_reset;
+                } else {
+                    if (*(int *)(player->unknown_0000 + 0x73c) != 0 && state[2] != state_id)
+                        update = -1;
+                }
+            }
+        } else {
+            reset = *(short *)(player->unknown_0000 + 0x4900);
+check_reset:
+            if (reset == 0) {
+                state[2] = state_id;
+check_state:
+                if (state_id == 1) update = -1;
+            }
+        }
+        if (update == -1 && *(short *)(*(unsigned char **)((unsigned char *)player + 0x4918) + 0x64) < 0) {
+            func_8005FAAC(player);
+            do {
+                state_id = state[0];
+            } while (0);
+            func_8005FB18(player, state_id);
+        }
+    }
+    func_80060FCC(player, changed);
+    func_8005D91C(ot, state, view + 4, 1, *(int *)((unsigned char *)state + 0x1a4));
+    GsScaleScreen(&D_80099960);
+    result = func_8005D878(D_8009BF7C[10], *(short *)(view + 0x14));
+    if (result == -1) {
+        int distance = 150;
+        if (next_mode != 3) distance = -1;
+        func_80077800(ot, (void *)(D_800938C4 * 4 + 0x1f800000), distance);
+    }
+    if (D_8009ACA8 != 0) {
+        if (state_id != 3 && state_id != 5) {
+            func_800784D8(ot, *(int *)(view + 0x5c) - *(int *)(view + 0xb4),
+                         *(int *)(view + 0x60) - *(int *)(view + 0xb8),
+                         *(int *)(view + 0x64) - *(int *)(view + 0xbc),
+                         1, (void *)(D_800938C4 * 4 + 0x1f800000), mode != next_mode);
+        } else {
+            func_800784D8(ot, 0, 0, 0, 1, (void *)(D_800938C4 * 4 + 0x1f800000), 0);
+        }
+    }
+    update = 0;
+    entry = &D_8009BD38;
+    do {
+        other = *entry;
+        if (*(int *)(other->unknown_0000 + 0xcbc) != 0) {
+            if (update == player_index) {
+                if (state_id != 1 || state[4] >= 0 || active != 0 ||
+                    *(short *)(player->unknown_0000 + 0x48fe) == 3) {
+                    *(int *)(other->unknown_0000 + 0x1a0) = 0;
+                    *(int *)(other->unknown_0000 + 0x1a4) = 0;
+                    *(int *)(other->unknown_0000 + 0x1a8) = 0;
+                    goto render_player;
+                }
+            } else if (value != 0) {
+                *(int *)(other->unknown_0000 + 0x1a0) = *(int *)(other->unknown_0000 + 0x2c) - *(int *)(view + 4);
+                *(int *)(other->unknown_0000 + 0x1a4) = *(int *)(other->unknown_0000 + 0x30) - *(int *)(view + 8);
+                *(int *)(other->unknown_0000 + 0x1a8) = *(int *)(other->unknown_0000 + 0x34) - *(int *)(view + 12);
+render_player:
+                func_80078E9C(ot, other->allocation_490c, other->unknown_0000 + 0x188);
+                func_8005E138(ot, other, update);
+                *(int *)(other->unknown_0000 + 0x1a0) = 0;
+                *(int *)(other->unknown_0000 + 0x1a4) = 0;
+                *(int *)(other->unknown_0000 + 0x1a8) = 0;
+            }
+        }
+        update++;
+        entry++;
+    } while (update < 1);
+    func_8005E4AC(ot, player);
+    return result;
 }
