@@ -5482,3 +5482,18 @@ int func_800755BC(short texture_x, short texture_y, short clut_x, short clut_y,
     }
     return index;
 }
+
+// FUNCTION: OMT.BIN:0x8007574C
+int func_8007574C(void)
+{
+    D_8009AF40 = func_8001F1A0(0xB4);
+    if (D_8009AF40 == 0) {
+        return 0;
+    }
+    D_8009AF44 = func_8001F1A0(0x6C);
+    if (D_8009AF44 == 0) {
+        return 0;
+    }
+    D_8009AF48 = func_8001F1A0(0x24);
+    return -(D_8009AF48 != 0);
+}
