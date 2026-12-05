@@ -330,7 +330,7 @@ extern unsigned int D_8009ADD8[];
 extern int func_80070338(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *point, int surface);
 extern int func_80070BF8(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
 
-extern void func_8007941C(void *allocation);
+extern void func_8007941C(OmtEffects *effects);
 extern unsigned int func_800743E8(void);
 extern unsigned int func_8007449C(unsigned int buttons);
 extern void func_80072190(OmtPlayerResources *player, int animation, int step, int end);
@@ -5922,4 +5922,22 @@ void func_80078A6C(OmtEffects *state, int x, int y, int z, int active)
     effects->value_0e = x;
     effects->value_10 = z;
     effects->value_12 = active;
+}
+
+// FUNCTION: OMT.BIN:0x8007941C
+void func_8007941C(OmtEffects *effects)
+{
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
 }

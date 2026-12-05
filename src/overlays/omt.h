@@ -626,4 +626,6 @@ OmtEffects *func_80078958(int count, CVECTOR *color);
 
 void func_80078A6C(OmtEffects *effects, int x, int y, int z, int active);
 
+void func_8007941C(OmtEffects *effects);
+
 #endif
