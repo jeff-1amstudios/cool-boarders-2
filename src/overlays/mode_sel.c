@@ -115,6 +115,12 @@ extern short D_800714F4;
 extern short D_800714F8;
 extern short D_800714FC;
 
+extern short D_80071500;
+extern short D_80071504;
+extern short D_80071508;
+extern unsigned char *func_80063FC4(GsOT *buffers, unsigned char *packet);
+extern unsigned char *func_800641F0(GsOT *buffers, unsigned char *packet, short index, short selection);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -2175,5 +2181,64 @@ unsigned char *func_8006348C(GsOT *buffers, unsigned char *packet, short selecti
         ((PrimitiveTag *)prim)->address = buffers[(short)active].org[8].p;
         buffers[(short)active].org[8].p = (unsigned long)prim;
     }
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80063C58
+unsigned char *func_80063C58(GsOT *buffers, unsigned char *packet, short selection)
+{
+    int mode = selection & 0xF;
+    short i;
+    short active;
+    SPRT *sprite;
+    DR_TPAGE *page;
+
+    if (D_80071508 != mode) {
+        int *resource = ((ModeResourceRow *)D_80071510)[mode].entries[0];
+        D_80071500 = 0;
+        D_80071504 = 0;
+        D_80071508 = selection & 0xF;
+        func_80064504(resource, 0, 0, 0, 0);
+    }
+    D_80071500++;
+    if (D_80071500 > 2) {
+        D_80071500 = 0;
+        D_80071504++;
+        if (D_80071504 >= (&D_80071BD0)[mode]) {
+            D_80071504 = 0;
+        }
+        func_80064504(((ModeResourceRow *)D_80071510)[mode].entries[D_80071504], 0, 0, 0, 0);
+    }
+    if (rand() % 15 == 0) {
+        packet = func_80063FC4(buffers, packet);
+    }
+    for (i = 0; i < 3; i++) {
+        packet = func_800641F0(buffers, packet, i, (short)selection);
+    }
+    active = GsGetActiveBuff();
+    sprite = (SPRT *)packet;
+    packet += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 0x7F;
+    sprite->g0 = 0x7F;
+    sprite->b0 = 0x7F;
+    sprite->clut = GetClut(768, 457);
+    sprite->u0 = 128;
+    sprite->v0 = 0;
+    sprite->x0 = -28;
+    sprite->y0 = 12;
+    sprite->w = 80;
+    sprite->h = 80;
+    ((PrimitiveTag *)sprite)->address = buffers[(short)active].org[15].p;
+    buffers[(short)active].org[15].p = (unsigned long)sprite;
+    page = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+        (0xE1001000 | (GetTPage(0, 0, 640, 256) & 0x27FF)) :
+        (0xE1000400 | (GetTPage(0, 0, 640, 256) & 0x9FF));
+    ((PrimitiveTag *)page)->address = buffers[(short)active].org[15].p;
+    buffers[(short)active].org[15].p = (unsigned long)page;
     return packet;
 }
