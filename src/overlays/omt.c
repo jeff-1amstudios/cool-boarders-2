@@ -447,6 +447,8 @@ extern void func_8007F008(OmtRelativeVectorHeader *data);
 extern short D_80095FA8;
 extern u_long D_8009B170[];
 
+extern u_long D_8009B2B8[16];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6736,4 +6738,19 @@ void func_8007F05C(void)
         LoadImage(&rect, D_8009B170);
         D_80095FA8 = 0;
     }
+}
+
+// FUNCTION: OMT.BIN:0x8007F11C
+void func_8007F11C(void)
+{
+    RECT rect;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    StoreImage(&rect, D_8009B2B8);
+    rect.x = 0x310;
+    StoreImage(&rect, D_8009B2B8 + 16);
+    DrawSync(0);
 }

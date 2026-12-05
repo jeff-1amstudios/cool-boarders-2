@@ -659,4 +659,6 @@ typedef struct OmtRelativeVectorHeader {
 
 void func_8007F008(OmtRelativeVectorHeader *data);
 
+void func_8007F11C(void);
+
 #endif
