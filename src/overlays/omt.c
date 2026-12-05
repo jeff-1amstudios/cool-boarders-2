@@ -5941,3 +5941,9 @@ void func_8007941C(OmtEffects *effects)
         effects->entries[i].value_10 = 0;
     }
 }
+
+// FUNCTION: OMT.BIN:0x800794A4
+void func_800794A4(void *effects)
+{
+    func_8001F378(effects);
+}
