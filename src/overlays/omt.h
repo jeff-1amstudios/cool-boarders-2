@@ -225,4 +225,6 @@ typedef struct OmtSoundTable {
 
 void func_80064888(void);
 
+void func_80064998(int first_bank, int second_bank);
+
 #endif

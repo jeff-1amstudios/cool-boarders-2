@@ -214,6 +214,10 @@ extern OmtSelectionSounds D_80092498;
 extern OmtSoundTable D_800924A8;
 extern void func_80064998(int sound, int value);
 
+extern void func_80015FC8(void);
+extern void func_80016010();
+extern int func_80016220(void);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2547,4 +2551,15 @@ void func_80064888(void)
     extra_sounds = D_800924A8;
     func_80064998(0x3D, sounds.values[*D_8009BF7C]);
     func_80016804();
+}
+
+// FUNCTION: OMT.BIN:0x80064998
+void func_80064998(int first_bank, int second_bank)
+{
+    func_80015FC8();
+    VSync(3);
+    func_80016010(first_bank, second_bank, -1);
+    while (func_80016220() != 0) {
+        VSync(0);
+    }
 }
