@@ -309,8 +309,8 @@ extern void func_800711EC(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, in
 
 extern int func_8006CB50(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
 
-extern unsigned char *D_8009ADB0;
-extern unsigned char *D_8009ADB4;
+extern OmtEdgePoint *D_8009ADB0;
+extern OmtCourseEdge *D_8009ADB4;
 extern unsigned short D_8009ADB8;
 extern unsigned short D_8009ADBC;
 
@@ -324,6 +324,11 @@ extern int D_8009BF30;
 extern int D_8009BF40;
 extern int D_8009BF50;
 extern void func_80070A64(void);
+
+extern int D_8009ADD4;
+extern unsigned int D_8009ADD8[];
+extern int func_80070338(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *point, int surface);
+extern int func_80070BF8(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -4157,4 +4162,156 @@ void func_8006F5E4(void)
         break;
     }
     func_80070A64();
+}
+
+// FUNCTION: OMT.BIN:0x8006F730
+unsigned short func_8006F730(BpPlayer *player, VECTOR *start, VECTOR *end, int height)
+{
+    VECTOR first;
+    VECTOR second;
+    VECTOR intersection;
+    SVECTOR movement;
+    SVECTOR direction;
+    unsigned short count;
+    short mode;
+    int flag;
+    int state;
+    unsigned short *indices;
+    int surface;
+    int result;
+    OmtCourseEdge *edge;
+    OmtEdgeState *edge_state;
+    OmtEdgePoint *a;
+    OmtEdgePoint *b;
+    int i;
+    int hit;
+    int limit;
+    int distance;
+    int dz;
+
+    flag = 0;
+    state = *(int *)((char *)player + 0x48B0);
+    indices = (*(OmtEdgeList **)player)->indices;
+    count = (*(OmtEdgeList **)player)->count;
+    hit = end->vx - start->vx;
+    mode = *(signed char *)((char *)player + 0x4916);
+    result = 0;
+    movement.vy = 0;
+    movement.vx = hit;
+    dz = end->vz - start->vz;
+    movement.vz = dz;
+    edge_state = (OmtEdgeState *)((char *)player + 0x734);
+    if (*(short *)((char *)player + 0xC4C) == 0) {
+        ratan2(-(short)hit, -(short)dz);
+    } else {
+        ratan2((short)hit, (short)dz);
+    }
+    distance = func_8008F108(movement.vx, movement.vz) * 0x1A5E0 / 0x29A04;
+    if (distance < D_8009ADC4 && mode <= 0) {
+        D_8009ADC4 = distance;
+    }
+    for (i = 0; i < count; i++) {
+        edge = &D_8009ADB4[indices[i]];
+        if (D_80093EEC != -1) {
+            a = &D_8009ADB0[edge->first];
+            b = &D_8009ADB0[edge->second];
+        } else {
+            a = &D_8009ADB0[edge->second];
+            b = &D_8009ADB0[edge->first];
+        }
+        surface = edge->surface;
+        if (result == 0 && edge->first == edge->second) {
+            if (edge_state->cooldown == 0 || edge_state->previous != indices[i]) {
+                dz = edge->first;
+                for (limit = result; limit < D_8009ADD4; limit++) {
+                    if (dz == D_8009ADD8[limit]) break;
+                }
+                if (limit < D_8009ADD4) continue;
+                first.vx = a->x;
+                first.vy = height;
+                first.vz = a->z;
+                hit = func_80070338(player, start, end, &first, surface);
+                D_8009ADD8[D_8009ADD4++] = edge->first;
+                if (hit) {
+                    edge_state->cooldown = 300;
+                    edge_state->previous = indices[i];
+                    result = surface;
+                }
+            }
+            continue;
+        }
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result != 0) break;
+        case 18: case 19:
+            first.vx = a->x;
+            first.vy = 0;
+            first.vz = a->z;
+            second.vx = b->x;
+            second.vy = 0;
+            second.vz = b->z;
+            dz = func_80070BF8(&first, &second, start, end, &intersection);
+            if (dz != -1 && (dz != -2 || surface != 17)) break;
+            limit = 0;
+            switch (surface) {
+            case 9:
+                limit = 0x100;
+            case 10:
+                limit = limit ? limit : 0x200;
+            case 11:
+                limit = limit ? limit : 0x200;
+            case 12:
+                distance = limit ? limit : 0x400;
+                limit = *(int *)((char *)player + 0xCC) - start->vy;
+                if (limit <= distance) {
+                    dz = 0;
+                    goto check_hit;
+                }
+                break;
+            case 17:
+            check_hit:
+                if (dz == -1) {
+                    flag = -1;
+                    break;
+                }
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                first.vx = second.vx - first.vx;
+                first.vy = 0;
+                first.vz = second.vz - first.vz;
+                direction.vx = first.vx;
+                direction.vy = 0;
+                direction.vz = first.vz;
+                func_800711EC(player, &movement, &direction, surface);
+                result = surface;
+                break;
+            case 6: case 76:
+                first.vx = second.vx - first.vx;
+                first.vy = 0;
+                first.vz = second.vz - first.vz;
+                direction.vx = first.vx;
+                direction.vy = 0;
+                direction.vz = first.vz;
+                func_80071B54(player, &movement, &direction, surface);
+                result = surface;
+                break;
+            case 18:
+                state = -1;
+                break;
+            case 19:
+                state = 0;
+                break;
+            }
+            break;
+        }
+    }
+    if (result == 0) {
+        int countdown = D_8009ADC0;
+        *(short *)((char *)player + 0x48B8) = flag;
+        *(int *)((char *)player + 0x48B0) = state;
+        if (countdown != 0 && mode <= 0) {
+            D_8009ADC0 = countdown - 1;
+        }
+    }
+    return result;
 }

@@ -338,4 +338,30 @@ typedef struct OmtCourseRecord {
 
 void func_8006F5E4(void);
 
+typedef struct OmtEdgePoint {
+    int x;
+    int z;
+} OmtEdgePoint;
+
+typedef struct OmtCourseEdge {
+    unsigned short first;
+    unsigned short second;
+    unsigned short surface;
+} OmtCourseEdge;
+
+typedef struct OmtEdgeList {
+    unsigned char unknown_00[0x14];
+    unsigned short count;
+    unsigned char unknown_16[2];
+    unsigned short *indices;
+} OmtEdgeList;
+
+typedef struct OmtEdgeState {
+    unsigned char unknown_00[0x2E];
+    short cooldown;
+    unsigned int previous;
+} OmtEdgeState;
+
+unsigned short func_8006F730(BpPlayer *player, VECTOR *start, VECTOR *end, int height);
+
 #endif
