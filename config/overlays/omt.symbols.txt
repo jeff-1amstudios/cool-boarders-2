@@ -124,3 +124,8 @@ SpuSetKey = 0x8003F3F4; // type:func
 func_8005F918 = 0x8005F918; // type:func
 func_80015F98 = 0x80015F98; // type:func
 func_800173C0 = 0x800173C0; // type:func
+
+func_8005F98C = 0x8005F98C; // type:func
+ReadGeomOffset = 0x8002012C; // type:func
+D_8009BF80 = 0x8009BF80; // size:0x4
+D_8009BF88 = 0x8009BF88; // size:0x4
