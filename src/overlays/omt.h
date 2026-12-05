@@ -556,4 +556,8 @@ void func_80075340(int index, int texture_x, int texture_y, int clut_x,
                    int clut_y, int width, int height,
                    int display_width, int display_height, int blend);
 
+void func_80075480(POLY_GT4 *polygon, int texture_x, int texture_y,
+                   int clut_x, int clut_y, int width, int height,
+                   int display_width, int display_height);
+
 #endif
