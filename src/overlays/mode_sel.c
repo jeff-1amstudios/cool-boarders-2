@@ -190,6 +190,8 @@ extern void func_8004392C(unsigned long mask, unsigned long start_frame, unsigne
 extern void func_800435A4(void);
 extern int func_8001F378(void *allocation);
 
+extern unsigned long *func_8006898C(EndingMovieState *state);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3673,4 +3675,22 @@ void func_80068708(DiscFileRecord *file)
         }
         VSync(3);
     } while (CdRead2(read_mode) == 0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x800688FC
+int func_800688FC(EndingMovieState *state)
+{
+    unsigned long *bitstream;
+    int retries = 2000;
+
+    for (; retries != 0; retries--) {
+        bitstream = func_8006898C(state);
+        if (bitstream != 0) {
+            state->input_index = !state->input_index;
+            DecDCTvlc2(bitstream, state->input[state->input_index], D_80071C38);
+            StFreeRing(bitstream);
+            return 0;
+        }
+    }
+    return -1;
 }

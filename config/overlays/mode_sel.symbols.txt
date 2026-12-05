@@ -204,3 +204,6 @@ func_80068788 = 0x80068788; // type:func
 func_800688FC = 0x800688FC; // type:func
 func_80068708 = 0x80068708; // type:func
 func_80068AB4 = 0x80068AB4; // type:func
+
+func_8006898C = 0x8006898C; // type:func
+DecDCTvlc2 = 0x8006F738; // type:func
