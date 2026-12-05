@@ -431,4 +431,44 @@ void func_800736D8(void);
 
 void func_800738EC(BpRunScore *run);
 
+typedef struct OmtImpactState {
+    short mode;
+    short kind;
+    unsigned char unknown_004[0x1A0];
+    int saved_height;
+} OmtImpactState;
+
+typedef struct OmtImpactSettings {
+    unsigned char unknown_00[3];
+    unsigned char sound_mode;
+} OmtImpactSettings;
+
+typedef struct OmtImpactPlayer {
+    unsigned char unknown_0000[0x3C];
+    short height;
+    unsigned char unknown_003e[0x69A];
+    OmtImpactState *state;
+    unsigned char unknown_06dc[0xE6];
+    short timer;
+    unsigned char unknown_07c4[0x4E4];
+    short secondary_pitch;
+    unsigned char unknown_0caa[0x24];
+    unsigned short count;
+    unsigned char unknown_0cd0[0x3BE4];
+    int value;
+    unsigned char unknown_48b8[4];
+    VECTOR vector;
+    int saved_height;
+    VECTOR acceleration;
+    VECTOR velocity;
+    unsigned char unknown_48f0[0x20];
+    short active;
+    unsigned char unknown_4912[4];
+    signed char status;
+    unsigned char sound_enabled;
+    OmtImpactSettings *settings;
+} OmtImpactPlayer;
+
+void func_800739F0(OmtImpactPlayer *player, int value, VECTOR *vector);
+
 #endif

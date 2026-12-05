@@ -4809,3 +4809,40 @@ void func_800738EC(BpRunScore *run)
     score->origin_z = 0;
     score->reverse = 0;
 }
+
+// FUNCTION: OMT.BIN:0x800739F0
+void func_800739F0(OmtImpactPlayer *player, int value, VECTOR *vector)
+{
+    OmtImpactState *state;
+    short *height;
+    unsigned int sound_enabled;
+    int status;
+    unsigned int sound_mode;
+
+    state = player->state;
+    sound_enabled = player->sound_enabled;
+    status = player->status;
+    sound_mode = player->settings->sound_mode;
+    height = &player->height;
+    if (state->mode != 3) {
+        if (state->kind == 1 || state->kind == 5) {
+            state->mode = 3;
+        } else {
+            func_8005FB18((OmtPlayerResources *)player, 3);
+            state->saved_height = player->height;
+        }
+        player->saved_height = *height;
+        player->vector = *vector;
+        player->velocity.vx >>= 1;
+        player->secondary_pitch = 0;
+        player->value = value;
+        player->timer = 0;
+        player->velocity.vz >>= 1;
+        if (player->active != 0) {
+            player->count++;
+        }
+        if (status == 0 && sound_enabled != 0) {
+            func_80068C64(-7, sound_mode);
+        }
+    }
+}
