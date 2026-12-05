@@ -169,6 +169,11 @@ extern char D_8006FCD0[4];
 extern short D_80071BF0;
 extern char D_8006FFB8[31];
 
+extern EndingFileChoices D_8006FFD8;
+extern EndingFileChoices D_8006FFE4;
+extern DiscFileRecord disc_file_records[];
+extern int func_80068230(DiscFileRecord *file, int count);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3501,4 +3506,15 @@ PACKET *func_80068140(GsOT *buffers, PACKET *packet)
     } else {
         return func_800672D0(buffers, packet, D_8006FFB8, 40, 176);
     }
+}
+
+// FUNCTION: MODE_SEL.BIN:0x800681B0
+void func_800681B0(int mode)
+{
+    EndingFileChoices files;
+    EndingFileChoices counts;
+
+    files = D_8006FFD8;
+    counts = D_8006FFE4;
+    func_80068230(&disc_file_records[files.values[mode]], counts.values[mode]);
 }

@@ -187,3 +187,7 @@ D_8006FCD0 = 0x8006FCD0; // size:0x4
 func_80068140 = 0x80068140; // type:func
 D_80071BF0 = 0x80071BF0; // type:s16 size:0x2
 D_8006FFB8 = 0x8006FFB8; // type:char size:0x1F
+D_8006FFD8 = 0x8006FFD8; // size:0xc
+D_8006FFE4 = 0x8006FFE4; // size:0xc
+disc_file_records = 0x800580A8;
+func_80068230 = 0x80068230; // type:func

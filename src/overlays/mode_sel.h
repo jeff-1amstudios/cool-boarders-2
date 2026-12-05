@@ -97,4 +97,6 @@ PACKET *func_80067594(GsOT *buffers, PACKET *packet, short x, short y, short but
 
 PACKET *func_80068140(GsOT *buffers, PACKET *packet);
 
+void func_800681B0(int mode);
+
 #endif
