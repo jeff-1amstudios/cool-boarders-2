@@ -183,4 +183,31 @@ void func_8006364C(BpRider *rider, int player, int character, int tuning, int op
 
 void func_80063A58(BpPlayer *player, int reverse);
 
+typedef struct OmtSetupData {
+    unsigned int word_00;
+    unsigned char *data;
+} OmtSetupData;
+
+typedef struct OmtSetupRecord {
+    unsigned int word_00;
+    int count;
+    OmtSetupData *next;
+} OmtSetupRecord;
+
+typedef struct OmtSetupWork {
+    BpSetupValues values;
+    unsigned int word_0c;
+    BpSetupInputs inputs;
+    OmtSetupRecord *records[101];
+    int *order;
+    int counts[101];
+    unsigned char *data[101];
+    int selected;
+    int previous;
+    int progress;
+    int active;
+} OmtSetupWork;
+
+void func_80064324(BpSetupState *first, void *second, int player, int special);
+
 #endif

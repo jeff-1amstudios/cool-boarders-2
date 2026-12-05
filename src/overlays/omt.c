@@ -184,13 +184,24 @@ extern BpStartOffsets D_80091FC4;
 extern int func_800689AC(BpStartPlayer *player, int start, short x, short y, short z);
 
 extern void func_80064C44(BpRiderTuning *tuning, int mode);
-extern void func_80064324(void *first, void *second, int player, int special);
+extern void func_80064324(BpSetupState *first, void *second, int player, int special);
 extern BpRiderCourseValues D_80092084;
 extern BpRiderBaseValues D_800920A4;
 extern BpRiderCourseFlags D_80092324;
 extern BpRiderCourseScales D_80092464;
 extern BpRiderProfile D_80093E00[8];
 extern int D_80093EF0;
+
+extern OmtSetupRecord **D_8009ACC8;
+extern OmtSetupRecord **D_8009ACCC;
+extern unsigned int D_8009ACE0;
+extern unsigned int D_8009ACE8;
+extern int D_80093DB4[12];
+extern int D_80093DE4[7];
+extern unsigned char D_80093E84[];
+extern void func_80090B28(void *state, void *first, void *second, void *third,
+                          int count, unsigned int coordinate);
+extern void func_800644D4(void *state, void *second, int index, int start, int end);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -2362,4 +2373,54 @@ void func_80063A58(BpPlayer *player, int reverse)
     state->byte_490a = 0;
     state->byte_490b = 0;
     state->value_48fc = 0;
+}
+
+// FUNCTION: OMT.BIN:0x80064324
+void func_80064324(BpSetupState *first, void *second, int player, int special)
+{
+    unsigned int coordinate = 0;
+    int start;
+    int end;
+    int *order;
+    int i;
+    OmtSetupRecord **source;
+
+    switch (player) {
+    case 0:
+        coordinate = D_8009ACE0;
+        break;
+    case 1:
+        coordinate = D_8009ACE8;
+        break;
+    }
+    start = 0;
+    if (special == 0) {
+        order = D_80093DB4;
+        start = -120;
+        end = 120;
+        source = D_8009ACC8;
+        for (i = 1; i < 101; i++) {
+            ((OmtSetupWork *)first)->records[i] = source[i];
+        }
+    } else {
+        order = D_80093DE4;
+        end = 100;
+        for (i = 1; i < 101; i++) {
+            ((OmtSetupWork *)first)->records[i] = D_8009ACCC[D_80093E84[i]];
+        }
+    }
+    ((OmtSetupWork *)first)->selected = -1;
+    ((OmtSetupWork *)first)->previous = -1;
+    ((OmtSetupWork *)first)->active = 1;
+    ((OmtSetupWork *)first)->word_0c = coordinate;
+    ((OmtSetupWork *)first)->order = order;
+    ((OmtSetupWork *)first)->progress = 0;
+    func_80090B28(first, ((OmtSetupWork *)first)->inputs.first, ((OmtSetupWork *)first)->inputs.second,
+                   ((OmtSetupWork *)first)->inputs.third, 32, ((OmtSetupWork *)first)->word_0c);
+    for (i = 1; i < 101; i++) {
+        ((OmtSetupWork *)first)->counts[i] = ((OmtSetupWork *)first)->records[i]->count;
+        ((OmtSetupWork *)first)->data[i] = ((OmtSetupWork *)first)->records[i]->next->data;
+        ((OmtSetupWork *)first)->records[i] = (OmtSetupRecord *)((unsigned char *)((OmtSetupWork *)first)->records[i] + 8);
+    }
+    func_800644D4(first, second, 1, start, end);
 }
