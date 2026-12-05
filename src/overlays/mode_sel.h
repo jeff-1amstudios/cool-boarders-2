@@ -102,4 +102,7 @@ void func_800681B0(int mode);
 struct DiscFileRecord;
 int func_80068230(struct DiscFileRecord *file, int count);
 
+struct EndingMovieState;
+void func_800685A8(struct EndingMovieState *state);
+
 #endif

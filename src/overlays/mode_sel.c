@@ -3612,3 +3612,28 @@ int func_80068230(DiscFileRecord *file, int count)
     CdControlB(9, 0, 0);
     return 0;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x800685A8
+void func_800685A8(EndingMovieState *state)
+{
+    state->input[0] = func_8001F1A0(0x10000);
+    state->input[1] = func_8001F1A0(0x10000);
+    state->output[0] = func_8001F1A0(0x3000);
+    state->output[1] = func_8001F1A0(0x3000);
+    state->input_index = 0;
+    state->output_index = 0;
+    state->display_index = 0;
+    state->complete = 0;
+    state->display[0].x = 0;
+    state->display[0].y = 0;
+    state->display[0].w = 480;
+    state->display[0].h = 240;
+    state->display[1].x = 0;
+    state->display[1].y = 256;
+    state->display[1].w = 480;
+    state->display[1].h = 240;
+    state->slice.x = 0;
+    state->slice.y = 0;
+    state->slice.w = 24;
+    state->slice.h = 240;
+}
