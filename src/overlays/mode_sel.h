@@ -31,4 +31,6 @@ int func_8005CE90(short selection);
 
 void func_8005D078(unsigned int selection);
 
+void func_8005D0FC(int resource);
+
 #endif
