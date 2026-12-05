@@ -162,6 +162,8 @@ extern void func_8006CD48(int mode, int option);
 extern void func_8006B7DC(int mode, int option);
 extern void func_8006DE8C(int mode);
 
+extern unsigned char *D_800704E4;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3026,6 +3028,75 @@ void func_80066018(GsOT *buffers)
             } else {
                 func_80015B70(0, 127);
             }
+        }
+    }
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80066208
+void func_80066208(GsOT *buffers)
+{
+    unsigned char name[8];
+    short indices[4];
+    short selection = 1;
+    short i;
+    short j;
+
+    if (*(unsigned char *)&card_game_settings == 0) {
+        for (i = 0; i < 4; i++) {
+            name[i] = '?';
+            indices[i] = 46;
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            name[i] = ((unsigned char *)&card_game_settings)[i];
+            if (name[i] == '@') {
+                name[i] = '?';
+            }
+            for (j = 0; j < 48; j++) {
+                if (name[i] == D_800704E4[j]) {
+                    indices[i] = j;
+                    break;
+                }
+            }
+        }
+    }
+    for (;;) {
+        D_80058ACC = func_800648B4(buffers, D_80058ACC, 5);
+        D_80058ACC = func_8006717C(buffers, D_80058ACC, (CardGameSettings *)name, selection);
+        func_8005C7D4(buffers);
+        if (D_80082C7A & 0x40) {
+            func_80015B70(4, 127);
+            if (++selection > 4) {
+                for (i = 0; i < 4; i++) {
+                    if (name[i] != '?') break;
+                }
+                if (i == 4) {
+                    for (i = 0; i < 4; i++) {
+                        ((unsigned char *)&card_game_settings)[i] = 0;
+                    }
+                } else {
+                    for (i = 0; i < 4; i++) {
+                        if (name[i] == '?') name[i] = '@';
+                        ((unsigned char *)&card_game_settings)[i] = name[i];
+                    }
+                }
+                return;
+            }
+        }
+        if (D_80082C76 & 0x8000) {
+            func_80015B70(1, 127);
+            if (--indices[selection - 1] < 0) indices[selection - 1] = 46;
+        }
+        if (D_80082C76 & 0x2000) {
+            func_80015B70(1, 127);
+            if (++indices[selection - 1] > 46) indices[selection - 1] = 0;
+        }
+        if (D_80082C7A & 0x30) {
+            func_80015B70(5, 127);
+            if (--selection <= 0) return;
+        }
+        for (i = 0; i < 4; i++) {
+            name[i] = D_800704E4[indices[i]];
         }
     }
 }

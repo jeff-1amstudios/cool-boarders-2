@@ -83,4 +83,6 @@ void func_80065D70(GsOT *buffers);
 
 void func_80066018(GsOT *buffers);
 
+void func_80066208(GsOT *buffers);
+
 #endif
