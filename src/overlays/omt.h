@@ -122,4 +122,6 @@ void func_80060618(BpMotionPlayer *player, int progress, int unchanged);
 
 void func_80060BE8(BpMotionPlayer *player, int *position);
 
+void func_80060C34(BpMotionPlayer *player, int *position);
+
 #endif
