@@ -55,4 +55,6 @@ typedef struct ModeResourceRow {
     int *entries[72];
 } ModeResourceRow;
 
+unsigned char *func_80063FC4(GsOT *buffers, unsigned char *packet);
+
 #endif

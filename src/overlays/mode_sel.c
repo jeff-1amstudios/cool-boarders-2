@@ -2242,3 +2242,39 @@ unsigned char *func_80063C58(GsOT *buffers, unsigned char *packet, short selecti
     buffers[(short)active].org[15].p = (unsigned long)page;
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x80063FC4
+unsigned char *func_80063FC4(GsOT *buffers, unsigned char *packet)
+{
+    short active;
+    SPRT *sprite;
+    DR_TPAGE *page;
+
+    func_80064504(D_80071AB0[rand() % 3], 0x2C0, 0x160, 0x340, 0x1CB);
+    active = GsGetActiveBuff();
+    sprite = (SPRT *)packet;
+    packet += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x66;
+    sprite->r0 = 0x7F;
+    sprite->g0 = 0x7F;
+    sprite->b0 = 0x7F;
+    sprite->clut = GetClut(0x340, 0x1CB);
+    sprite->u0 = 0;
+    sprite->v0 = 0x60;
+    sprite->x0 = -28;
+    sprite->y0 = 12;
+    sprite->w = 80;
+    sprite->h = 80;
+    ((PrimitiveTag *)sprite)->address = buffers[(short)active].org[15].p;
+    buffers[(short)active].org[15].p = (unsigned long)sprite;
+    page = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+        (0xE1001000 | (GetTPage(0, 0, 0x2C0, 0x100) & 0x27FF)) :
+        (0xE1000400 | (GetTPage(0, 0, 0x2C0, 0x100) & 0x9FF));
+    ((PrimitiveTag *)page)->address = buffers[(short)active].org[15].p;
+    buffers[(short)active].org[15].p = (unsigned long)page;
+    return packet;
+}
