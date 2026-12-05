@@ -148,4 +148,7 @@ typedef struct ModeEntryRecord {
 PACKET *func_8006AD0C(unsigned long *ot, PACKET *packet, int x, int y,
                       int label, ModeEntryRecord *entry);
 
+PACKET *func_8006B12C(unsigned long *ot, PACKET *packet, int x, int y,
+                      int value, int highlight);
+
 #endif

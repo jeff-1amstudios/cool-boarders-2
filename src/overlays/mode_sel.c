@@ -3948,3 +3948,53 @@ PACKET *func_8006AD0C(unsigned long *ot, PACKET *packet, int x, int y,
     }
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x8006B12C
+PACKET *func_8006B12C(unsigned long *ot, PACKET *packet, int x, int y,
+                      int value, int highlight)
+{
+    int phase = (D_80047DC0 + 18) % 32;
+    int i = 7;
+    int digit;
+    SPRT *sprite;
+
+    for (; i >= 0; i--) {
+        switch (i) {
+        case 4:
+            digit = 11;
+            break;
+        case 1:
+            digit = 10;
+            break;
+        case 2:
+            digit = value % 6;
+            value /= 6;
+            break;
+        default:
+            digit = value % 10;
+            value /= 10;
+            break;
+        }
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->w = 8;
+        sprite->h = 16;
+        sprite->u0 = digit * 8 + 128;
+        sprite->v0 = 64;
+        sprite->x0 = x + i * 8;
+        sprite->y0 = y;
+        sprite->clut = 0x7434;
+        if (highlight) {
+            sprite->r0 = 192;
+            sprite->g0 = sprite->b0 = 192 - phase * 144 / 32;
+            phase = (phase + 2) % 32;
+        } else {
+            sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        }
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    }
+    return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+}
