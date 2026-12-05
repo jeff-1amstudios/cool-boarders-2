@@ -102,7 +102,7 @@ extern int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x
 
 extern int D_80093D8C[10];
 
-extern void func_8006A800(BpRunScore *score, char *text, int mode);
+extern int func_8006A800(BpRunScore *score, char *text, int mode);
 extern int func_8008705C(int course, int first, int second, unsigned int value,
                           char *first_text, char *second_text);
 
@@ -278,6 +278,14 @@ extern void func_80074FC0(GsOT *ot, int x, int y);
 
 extern SVECTOR D_80092538;
 extern MATRIX D_80058EE0;
+
+extern char D_800926E0[10];
+extern char D_800926EC[10];
+extern char D_800926F8[4];
+extern char D_800926FC[5];
+extern char *D_80094078[13];
+extern char *D_800940AC[6];
+extern void *memcpy(void *destination, const void *source, unsigned int size);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -3451,4 +3459,59 @@ void func_80069B5C(GsOT *ot, OmtPlayerResources *player, unsigned int shift)
     }
     D_80058ACC = (PACKET *)quad;
     PopMatrix();
+}
+
+// FUNCTION: OMT.BIN:0x8006A800
+int func_8006A800(BpRunScore *score, char *text, int mode)
+{
+    int value;
+    char number[16];
+
+    text[0] = 0;
+    if (mode == 0) {
+        if (score->score.reverse &&
+            (*(int *)score->score.rotations != 0 || score->score.move_index[0] >= 0)) {
+            memcpy(text, D_800926E0, 10);
+        }
+        if (score->score.reverse_bonus) {
+            strcat(text, D_800926EC);
+        }
+        if (score->score.rotations[1] != 0) {
+            value = score->score.rotations[1] < 0;
+            if (score->score.rotations[0] != 0) {
+                value += 2;
+                if (score->score.combined_flag != 0) {
+                    value += 2;
+                }
+            }
+            strcat(text, D_800940AC[value]);
+        }
+        value = score->score.rotations[0];
+        if (value != 0) {
+            if (value < 0) {
+                value = -value;
+            }
+            sprintf(number, D_800926F8, value * 180);
+            strcat(text, number);
+        }
+    } else {
+        value = score->score.move_index[0];
+        if (value >= 0) {
+            strcpy(text, D_80094078[value]);
+        }
+        value = score->score.move_index[1];
+        if (value >= 0) {
+            strcat(text, D_800926FC);
+            strcat(text, D_80094078[value]);
+        }
+    }
+    value = strlen(text);
+    while (value != 0) {
+        if (text[value - 1] != ' ') {
+            break;
+        }
+        text[value - 1] = 0;
+        value--;
+    }
+    return value;
 }

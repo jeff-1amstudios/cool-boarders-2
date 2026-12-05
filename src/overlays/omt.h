@@ -295,4 +295,6 @@ typedef struct OmtSurfaceMotionPlayer {
 
 void func_80069B5C(GsOT *ot, OmtPlayerResources *player, unsigned int shift);
 
+int func_8006A800(BpRunScore *score, char *text, int mode);
+
 #endif
