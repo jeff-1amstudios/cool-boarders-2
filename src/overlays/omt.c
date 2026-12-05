@@ -252,6 +252,14 @@ extern unsigned short D_80099954;
 extern unsigned short D_80099956;
 extern unsigned short D_80099958;
 
+extern unsigned short D_8009993C;
+extern unsigned short D_8009993E;
+extern unsigned short D_80099940;
+extern unsigned short D_80099942;
+extern unsigned short D_80099946;
+extern int func_80069620(BpResetEntry *entry, int amount,
+                        unsigned int positive, unsigned int negative, unsigned int held);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3143,4 +3151,68 @@ int func_80069168(BpMovePlayer *player)
         } while (i < 13);
     }
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x800693D8
+void func_800693D8(OmtInputPlayer *player, unsigned int side)
+{
+    BpResetEntry *first_y = &player->entries[0][0];
+    BpResetEntry *second_y = &player->entries[0][1];
+    BpResetEntry *first_x = &player->entries[1][0];
+    BpResetEntry *second_x = &player->entries[1][1];
+    OmtInputMotion *motion = &player->motion;
+    unsigned int buttons = player->buttons;
+    unsigned int held;
+    int x, y;
+    int first, second;
+    int original_first, original_second;
+
+    if (player->airborne == 0) {
+        held = buttons & ((unsigned int)D_80099946 << (side << 4));
+    } else {
+        held = 0;
+    }
+    {
+        OmtInputResults result_y = {0, 0};
+        OmtInputResults result_x = {0, 0};
+        result_y.first = func_80069620(first_y, motion->y,
+            buttons & ((unsigned int)D_80099942 << (side << 4)),
+            buttons & ((unsigned int)D_80099940 << (side << 4)), held);
+        result_x.first = func_80069620(first_x, motion->x,
+            buttons & ((unsigned int)D_8009993C << (side << 4)),
+            buttons & ((unsigned int)D_8009993E << (side << 4)), held);
+        if (held == 0) {
+            y = motion->y;
+            x = motion->x;
+        } else {
+            first = first_y->word_04 * motion->y;
+            y = motion->y & (first >> 31);
+            first = first_x->word_04 * motion->x;
+            x = motion->x & (first >> 31);
+        }
+        result_y.second = func_80069620(second_y, y,
+            buttons & ((unsigned int)D_80099942 << (side << 4)),
+            buttons & ((unsigned int)D_80099940 << (side << 4)), held);
+        result_x.second = func_80069620(second_x, x,
+            buttons & ((unsigned int)D_8009993C << (side << 4)),
+            buttons & ((unsigned int)D_8009993E << (side << 4)), held);
+        first = result_y.first < 0 ? -result_y.first : result_y.first;
+        second = result_y.second < 0 ? -result_y.second : result_y.second;
+        if (first >= second) {
+            motion->y = result_y.first;
+        } else {
+            motion->y = result_y.second;
+        }
+        original_first = result_x.first;
+        first = original_first;
+        if (first < 0) first = -first;
+        original_second = result_x.second;
+        second = original_second;
+        if (second < 0) second = -second;
+        if (first >= second) {
+            motion->x = original_first;
+        } else {
+            motion->x = original_second;
+        }
+    }
 }
