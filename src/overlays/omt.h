@@ -308,4 +308,6 @@ int func_8006DA5C(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
 
 int func_8006E3CC(BpSurfacePlayer *player);
 
+int func_8006E4B8(VECTOR *position, int start, BpSurfaceState *surface, int mode);
+
 #endif
