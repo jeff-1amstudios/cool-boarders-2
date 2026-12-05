@@ -163,4 +163,6 @@ typedef struct ModePairIcons {
 
 PACKET *func_8006B6F0(unsigned long *ot, PACKET *packet, int x, int y, int spacing);
 
+int func_8006B7DC(int mode, int option);
+
 #endif
