@@ -316,4 +316,6 @@ int func_8006EC14(BpSurfaceState *surface, int heading);
 
 int func_8006EE34(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
 
+int func_8006F080(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
+
 #endif
