@@ -312,4 +312,6 @@ int func_8006E4B8(VECTOR *position, int start, BpSurfaceState *surface, int mode
 
 void func_8006E5AC(BpSurfaceState *surface, VECTOR *position);
 
+int func_8006EC14(BpSurfaceState *surface, int heading);
+
 #endif
