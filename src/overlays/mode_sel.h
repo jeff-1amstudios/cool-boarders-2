@@ -33,4 +33,6 @@ void func_8005D078(unsigned int selection);
 
 void func_8005D0FC(int resource);
 
+unsigned char *func_8005E7D4(GsOT *buffers, unsigned char *packet, short selection, const short *offset);
+
 #endif

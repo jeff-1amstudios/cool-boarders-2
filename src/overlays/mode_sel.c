@@ -87,6 +87,11 @@ extern short D_80071BD8;
 extern short D_80071BDA;
 extern void func_80064504(int *resource, int x, int y, int z, int flags);
 
+extern unsigned char *func_800630C0(GsOT *buffers, unsigned char *packet, const short *offset);
+extern unsigned char *func_8006348C(GsOT *buffers, unsigned char *packet, int selection, const short *offset);
+extern unsigned char *func_80062544(GsOT *buffers, unsigned char *packet, int selection, const short *offset);
+extern unsigned char *func_80062B00(GsOT *buffers, unsigned char *packet, int selection, const short *offset);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -854,4 +859,16 @@ void func_8005D0FC(int resource)
     D_80071BDA = 3;
     func_80064504(D_80071510[0], 0, 0, 0, 0);
     return;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005E7D4
+unsigned char *func_8005E7D4(GsOT *buffers, unsigned char *packet, short selection, const short *offset)
+{
+    int selected;
+
+    packet = func_800630C0(buffers, packet, offset);
+    selected = selection;
+    packet = func_8006348C(buffers, packet, selected, offset);
+    packet = func_80062544(buffers, packet, selected, offset);
+    return func_80062B00(buffers, packet, selected, offset);
 }
