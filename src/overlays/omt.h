@@ -596,4 +596,7 @@ typedef struct OmtPointsSuffix {
 void func_80076CC4(GsOT *ot, int x, int y, unsigned int first_time,
                    unsigned int second_time, int score);
 
+void func_800775D4(unsigned char red, unsigned char green, unsigned char blue,
+                   int heading, int pitch);
+
 #endif
