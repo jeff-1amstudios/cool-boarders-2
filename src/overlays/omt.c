@@ -78,7 +78,7 @@ extern void func_8005DA6C(GsOT *ot, short *state, void *position,
 extern int D_800938C0;
 extern long D_80099970;
 extern void func_8005E718(OmtPlayerResources *player);
-extern void func_80069B5C(GsOT *ot, OmtPlayerResources *player, int shift);
+extern void func_80069B5C(GsOT *ot, OmtPlayerResources *player, unsigned int shift);
 
 extern short D_80091C5C;
 extern short D_80091C5E;
@@ -275,6 +275,9 @@ extern int D_80094074;
 extern void func_80075018(GsOT *ot);
 
 extern void func_80074FC0(GsOT *ot, int x, int y);
+
+extern SVECTOR D_80092538;
+extern MATRIX D_80058EE0;
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -3393,4 +3396,59 @@ int func_80069AF4(GsOT *ot, int move_left, int position, int x, int y)
     }
     func_80074FC0(ot, position + x, y - 52);
     return position;
+}
+
+// FUNCTION: OMT.BIN:0x80069B5C
+void func_80069B5C(GsOT *ot, OmtPlayerResources *player, unsigned int shift)
+{
+    SVECTOR v0, v1, v2, v3;
+    long p, flag;
+    BpSurfaceState *surface = &((OmtSurfaceMotionPlayer *)player)->surface;
+    int *position = &surface->x;
+    int selected = ((OmtSurfaceMotionPlayer *)player)->alternate_surface.word_18;
+    POLY_FT4 *quad;
+    long depth;
+    int height;
+
+    memset_800449E8((unsigned char *)&v0, 0, sizeof(v0));
+    v0.vx = 96;
+    v0.vy = 0;
+    v0.vz = 96;
+    memset_800449E8((unsigned char *)&v1, 0, sizeof(v1));
+    v1.vx = 96;
+    v1.vy = 0;
+    v1.vz = -96;
+    memset_800449E8((unsigned char *)&v2, 0, sizeof(v2));
+    v2.vx = -96;
+    v2.vy = 0;
+    v2.vz = 96;
+    v3 = D_80092538;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    quad = (POLY_FT4 *)D_80058ACC;
+    *quad = D_8009AD58;
+    if (surface->mode == 0) {
+        height = position[1];
+    } else if (selected == -1) {
+        height = ((OmtSurfaceMotionPlayer *)player)->alternate_surface.height;
+    } else {
+        height = surface->height;
+    }
+    height -= position[1];
+    v0.vy = height;
+    v1.vy = height;
+    v2.vy = height;
+    v3.vy = height;
+    depth = RotTransPers4(&v0, &v1, &v2, &v3,
+                         (long *)&quad->x0, (long *)&quad->x1,
+                         (long *)&quad->x2, (long *)&quad->x3, &p, &flag);
+    if (flag >= 0) {
+        depth >>= shift;
+        quad->code |= 2;
+        ((GsOT_TAG *)quad)->p = ot->org[depth].p;
+        ot->org[depth].p = (unsigned long)quad;
+        quad++;
+    }
+    D_80058ACC = (PACKET *)quad;
+    PopMatrix();
 }

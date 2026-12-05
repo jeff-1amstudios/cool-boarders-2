@@ -286,4 +286,13 @@ void func_80069A74(GsOT *ot, int different);
 
 int func_80069AF4(GsOT *ot, int move_left, int position, int x, int y);
 
+typedef struct OmtSurfaceMotionPlayer {
+    unsigned char unknown_000[0x80];
+    BpSurfaceState surface;
+    unsigned char unknown_0d8[0x58];
+    BpSurfaceState alternate_surface;
+} OmtSurfaceMotionPlayer;
+
+void func_80069B5C(GsOT *ot, OmtPlayerResources *player, unsigned int shift);
+
 #endif
