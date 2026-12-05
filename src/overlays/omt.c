@@ -6680,3 +6680,15 @@ void func_8007E90C(BpModelHeader *model)
         }
     }
 }
+
+// FUNCTION: OMT.BIN:0x8007EFC4
+void func_8007EFC4(BpCoordinateHeader *coordinates)
+{
+    unsigned short count = coordinates->coordinate_count;
+    short i;
+
+    coordinates++;
+    for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+        ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}

@@ -648,4 +648,6 @@ void func_8007E30C(short reverse);
 
 void func_8007E8BC(BpModelResources *resources);
 
+void func_8007EFC4(BpCoordinateHeader *coordinates);
+
 #endif
