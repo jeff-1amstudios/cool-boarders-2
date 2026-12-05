@@ -191,3 +191,16 @@ D_8006FFD8 = 0x8006FFD8; // size:0xc
 D_8006FFE4 = 0x8006FFE4; // size:0xc
 disc_file_records = 0x800580A8;
 func_80068230 = 0x80068230; // type:func
+
+D_80082C3C = 0x80082C3C; // size:0x4
+D_80082C38 = 0x80082C38; // size:0x4
+D_80071BF8 = 0x80071BF8; // size:0x4
+D_80071BFC = 0x80071BFC; // size:0x4
+D_80071C00 = 0x80071C00; // size:0x38
+D_80071C38 = 0x80071C38; // size:0x11000
+func_800685A8 = 0x800685A8; // type:func
+func_8006864C = 0x8006864C; // type:func
+func_80068788 = 0x80068788; // type:func
+func_800688FC = 0x800688FC; // type:func
+func_80068708 = 0x80068708; // type:func
+func_80068AB4 = 0x80068AB4; // type:func

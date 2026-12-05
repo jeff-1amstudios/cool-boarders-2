@@ -99,4 +99,7 @@ PACKET *func_80068140(GsOT *buffers, PACKET *packet);
 
 void func_800681B0(int mode);
 
+struct DiscFileRecord;
+int func_80068230(struct DiscFileRecord *file, int count);
+
 #endif
