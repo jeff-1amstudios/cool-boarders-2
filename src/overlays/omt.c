@@ -5170,3 +5170,14 @@ void func_800748D8(int index, int texture_x, int texture_y,
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
+
+// FUNCTION: OMT.BIN:0x80074A0C
+int func_80074A0C(void)
+{
+    D_8009AF38 = func_8001F1A0(18 * sizeof(SPRT));
+    if (D_8009AF38 == 0) {
+        return 0;
+    }
+    D_8009AF3C = func_8001F1A0(18 * sizeof(DR_MODE));
+    return -(D_8009AF3C != 0);
+}
