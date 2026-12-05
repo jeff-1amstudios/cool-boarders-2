@@ -3637,3 +3637,24 @@ void func_800685A8(EndingMovieState *state)
     state->slice.w = 24;
     state->slice.h = 240;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x8006864C
+unsigned long *func_8006864C(DiscFileRecord *file, void (*callback)(void))
+{
+    unsigned long *ring;
+    RECT clear;
+
+    clear.w = 480;
+    clear.x = 0;
+    clear.y = 0;
+    clear.h = 512;
+    ClearImage(&clear, 32, 32, 255);
+    DrawSync(0);
+    ring = func_8001F1A0(0x18000);
+    DecDCTReset(0);
+    DecDCToutCallback(callback);
+    StSetRing(ring, 48);
+    StSetStream(1, 1, 0xFFFFFFFF, 0, 0);
+    func_80068708(file);
+    return ring;
+}
