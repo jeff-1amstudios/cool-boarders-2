@@ -247,4 +247,6 @@ void func_80069080(BpScore *score);
 
 int func_80069110(BpScore *score);
 
+int func_80069168(BpMovePlayer *player);
+
 #endif
