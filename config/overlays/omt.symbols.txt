@@ -249,3 +249,13 @@ D_80093DE4 = 0x80093DE4; // size:0x1C
 D_80093E84 = 0x80093E84;
 
 func_8006459C = 0x8006459C; // type:func
+func_800646B0 = 0x800646B0; // type:func
+func_800139C4 = 0x800139C4; // type:func
+func_80013A20 = 0x80013A20; // type:func
+StoreImage = 0x80029B10; // type:func
+LoadImage = 0x80029AAC; // type:func
+DrawSync = 0x800297E8; // type:func
+D_80092478 = 0x80092478; // size:0x8
+D_80092480 = 0x80092480; // size:0x8
+D_80092488 = 0x80092488; // size:0x8
+D_80092490 = 0x80092490; // size:0x8

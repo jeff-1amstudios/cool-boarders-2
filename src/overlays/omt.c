@@ -203,6 +203,13 @@ extern void func_80090B28(void *state, void *first, void *second, void *third,
                           int count, unsigned int coordinate);
 extern void func_800644D4(void *state, void *second, int index, int start, int end);
 
+extern void func_800139C4(unsigned char *buffer);
+extern void func_80013A20(unsigned char *data);
+extern RECT D_80092478;
+extern RECT D_80092480;
+extern RECT D_80092488;
+extern RECT D_80092490;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2489,4 +2496,39 @@ check_index:
     D_8009BD14 = flags;
 done:
     return root;
+}
+
+// FUNCTION: OMT.BIN:0x800646B0
+void func_800646B0(int flip_first, int flip_second)
+{
+    RECT first_image = D_80092478;
+    RECT second_image = D_80092480;
+    RECT first_detail = D_80092488;
+    RECT second_detail = D_80092490;
+    u_long pixels[2048];
+
+    if (flip_first == -1) {
+        StoreImage(&first_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&first_image, pixels);
+        DrawSync(0);
+        StoreImage(&first_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&first_detail, pixels);
+        DrawSync(0);
+    }
+    if (flip_second == -1) {
+        StoreImage(&second_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&second_image, pixels);
+        DrawSync(0);
+        StoreImage(&second_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&second_detail, pixels);
+        DrawSync(0);
+    }
 }
