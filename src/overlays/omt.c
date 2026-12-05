@@ -356,6 +356,9 @@ extern unsigned int D_8009AEE8;
 extern int D_8009C0CC;
 extern int D_8009C0D0;
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern unsigned char D_8009AEEC[];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5076,4 +5079,27 @@ void func_800743C8(void)
     D_8009AEE8 = 0;
     D_8009C0CC = 0;
     D_8009C0D0 = 0;
+}
+
+// FUNCTION: OMT.BIN:0x800743E8
+unsigned int func_800743E8(void)
+{
+    BpControllerResult first;
+    unsigned int second;
+
+    first.value = func_8001B320(0, D_8009AEEC);
+    second = func_8001B320(1, D_8009AEEC + 0x24);
+    if (first.value & 0xFFFF0000) {
+        D_8009C0CC = -1;
+    } else {
+        D_8009C0CC = 0;
+    }
+    if (second & 0xFFFF0000) {
+        D_8009C0D0 = -1;
+    } else {
+        D_8009C0D0 = 0;
+    }
+    second <<= 16;
+    first.value = first.buttons;
+    return D_8009AEE8 = first.buttons | second;
 }
