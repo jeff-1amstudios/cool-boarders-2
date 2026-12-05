@@ -3401,3 +3401,87 @@ PACKET *func_800672D0(GsOT *buffers, PACKET *packet, const char *text, short x, 
     buffers[(short)active].org[1].p = (unsigned long)page;
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x80067594
+PACKET *func_80067594(GsOT *buffers, PACKET *packet, short x, short y, short button)
+{
+    short page_x = 0;
+    short page_y = 0;
+    short clut_x = 0;
+    short clut_y = 0;
+    unsigned char u = 0;
+    unsigned char v = 0;
+    short active;
+    SPRT *sprite;
+    DR_TPAGE *page;
+    unsigned long tpage;
+
+    active = GsGetActiveBuff();
+    switch (button) {
+    case 0x10:
+        page_x = 704;
+        page_y = 256;
+        clut_x = 848;
+        clut_y = 459;
+        u = 240;
+        v = 0;
+        break;
+    case 0x40:
+        page_x = 704;
+        page_y = 256;
+        clut_x = 864;
+        clut_y = 459;
+        u = 240;
+        do {
+            v = 16;
+        } while (0);
+        break;
+    case 0x80:
+        page_x = 704;
+        page_y = 256;
+        clut_x = 880;
+        clut_y = 459;
+        u = 240;
+        v = 32;
+        break;
+    case 0x20:
+    case 0x30:
+        page_x = 704;
+        page_y = 256;
+        clut_x = 896;
+        clut_y = 459;
+        u = 240;
+        v = 48;
+        break;
+    }
+    sprite = (SPRT *)packet;
+    packet += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 128;
+    sprite->g0 = 128;
+    sprite->b0 = 128;
+    sprite->clut = GetClut(clut_x, clut_y);
+    sprite->u0 = u;
+    sprite->v0 = v;
+    sprite->x0 = x - 160;
+    sprite->y0 = y - 120;
+    sprite->w = 16;
+    sprite->h = 16;
+    ((PrimitiveTag *)sprite)->address = buffers[(short)active].org[1].p;
+    buffers[(short)active].org[1].p = (unsigned long)sprite;
+    page = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        do {
+            tpage = (GetTPage(0, 0, page_x, page_y & 0xFFFF) & 0x27FF) | 0xE1000000;
+        } while (0);
+    } else {
+        tpage = (GetTPage(0, 0, page_x, page_y & 0xFFFF) & 0x9FF) | 0xE1000000;
+    }
+    page->code[0] = tpage;
+    ((PrimitiveTag *)page)->address = buffers[(short)active].org[1].p;
+    buffers[(short)active].org[1].p = (unsigned long)page;
+    return packet;
+}

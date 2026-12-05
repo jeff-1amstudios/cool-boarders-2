@@ -93,4 +93,6 @@ PACKET *func_80066DA0(GsOT *buffers, PACKET *packet, short selection);
 
 PACKET *func_800672D0(GsOT *buffers, PACKET *packet, const char *text, short x, short y);
 
+PACKET *func_80067594(GsOT *buffers, PACKET *packet, short x, short y, short button);
+
 #endif
