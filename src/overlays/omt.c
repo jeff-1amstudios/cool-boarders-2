@@ -5103,3 +5103,9 @@ unsigned int func_800743E8(void)
     first.value = first.buttons;
     return D_8009AEE8 = first.buttons | second;
 }
+
+// FUNCTION: OMT.BIN:0x8007449C
+unsigned int func_8007449C(unsigned int buttons)
+{
+    return 0;
+}
