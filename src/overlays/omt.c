@@ -1083,3 +1083,16 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         break;
     }
 }
+
+// FUNCTION: OMT.BIN:0x8005FDB0
+void func_8005FDB0(BpMotionState *state, int *position)
+{
+    unsigned int selected;
+
+    selected = state->selected + 1;
+    selected &= -(unsigned int)((int)selected < 4);
+    state->selected = selected;
+    state->samples[selected].x = position[0];
+    state->samples[selected].y = position[1];
+    state->samples[selected].z = position[2];
+}
