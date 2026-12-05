@@ -102,3 +102,5 @@ D_80093EEC = 0x80093EEC; // size:0x4
 D_8009BF4C = 0x8009BF4C; // size:0x4
 func_8007F5CC = 0x8007F5CC; // type:func
 func_8005E5EC = 0x8005E5EC; // type:func
+func_8005E758 = 0x8005E758; // type:func
+func_8007C9EC = 0x8007C9EC; // type:func

@@ -44,4 +44,6 @@ int func_8005E5EC(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 
 void func_8005E718(OmtPlayerResources *player);
 
+void func_8005E758(OmtPlayerResources *player, int distance);
+
 #endif
