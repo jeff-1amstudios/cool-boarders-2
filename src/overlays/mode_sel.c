@@ -164,6 +164,8 @@ extern void func_8006DE8C(int mode);
 
 extern unsigned char *D_800704E4;
 
+extern char D_8006FCD0[4];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3215,6 +3217,47 @@ PACKET *func_800665D0(GsOT *buffers, PACKET *packet, short selection)
         }
         ((PrimitiveTag *)D_80071BF4)->address = buffers[(short)active].org[1].p;
         buffers[(short)active].org[1].p = (unsigned long)D_80071BF4;
+    }
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80066B4C
+PACKET *func_80066B4C(GsOT *buffers, PACKET *packet, short *volumes, short selection)
+{
+    char text[8];
+    int active;
+    short i;
+    int selected;
+    POLY_F4 *quad;
+
+    active = GsGetActiveBuff();
+    for (i = 0; i < 3; i++) {
+        selected = i == selection;
+        sprintf(text, D_8006FCD0, volumes[i]);
+        packet = func_80065978(buffers, packet, text, 260, i * 30 + 62, selected);
+        quad = (POLY_F4 *)packet;
+        packet += sizeof(POLY_F4);
+        ((PrimitiveTag *)quad)->length = 5;
+        quad->code = 0x28;
+        if ((short)selected) {
+            quad->r0 = 192;
+            quad->g0 = 192;
+            quad->b0 = 0;
+        } else {
+            quad->r0 = 64;
+            quad->g0 = 64;
+            quad->b0 = 0;
+        }
+        quad->x0 = -10;
+        quad->y0 = i * 30 - 58;
+        quad->x1 = volumes[i] * 100 / 255 - 10;
+        quad->y1 = i * 30 - 58;
+        quad->x2 = -10;
+        quad->y2 = i * 30 - 46;
+        quad->x3 = volumes[i] * 100 / 255 - 10;
+        quad->y3 = i * 30 - 46;
+        ((PrimitiveTag *)quad)->address = buffers[(short)active].org[1].p;
+        buffers[(short)active].org[1].p = (unsigned long)quad;
     }
     return packet;
 }
