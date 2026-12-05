@@ -398,4 +398,29 @@ typedef struct OmtTransitionPlayer {
 
 void func_80071CD0(OmtPlayerResources *player, OmtPlayerResources *second, int mode);
 
+typedef struct OmtFramePlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0x58];
+    int coordinate_dirty;
+    MATRIX matrix;
+    unsigned char unknown_01ac[0x2C];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x4E4];
+    int animation;
+    unsigned char unknown_06c8[0x10];
+    BpMotionState *motion;
+    unsigned char unknown_06dc[0x57C];
+    int secondary_dirty;
+    MATRIX secondary_matrix;
+    unsigned char unknown_0c7c[0x2C];
+    short pitch;
+    unsigned char unknown_0caa[0x3C26];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0x18];
+    void *effects;
+} OmtFramePlayer;
+
 #endif

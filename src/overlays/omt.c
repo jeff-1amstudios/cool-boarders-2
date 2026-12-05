@@ -338,6 +338,9 @@ extern void func_8007F248(short mode);
 extern void func_80090228(void *coordinate);
 extern unsigned short D_8009995A;
 
+extern void func_8006B42C(BpPlayer *player);
+extern void func_80078A6C(void *effects, int x, int y, int z, int airborne);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4655,4 +4658,81 @@ void func_80071CD0(OmtPlayerResources *player, OmtPlayerResources *second, int m
         func_8005D1CC(mode, mode, 0);
     } while (frame < 30);
     func_800743C8();
+}
+
+// FUNCTION: OMT.BIN:0x80072190
+void func_80072190(OmtPlayerResources *player, int animation, int step, int mode)
+{
+    BpMotionState *state;
+    BpSurfaceState surface;
+    int x;
+    int saved_y;
+    int *position;
+    int *previous;
+
+    state = ((OmtFramePlayer *)player)->motion;
+    ((OmtFramePlayer *)player)->acceleration.vx = 0;
+    ((OmtFramePlayer *)player)->acceleration.vy = 0;
+    ((OmtFramePlayer *)player)->acceleration.vz = 0;
+    surface.x = 0;
+    surface.y = 0x800;
+    surface.z = 0;
+    surface.surface = -1;
+    surface.mode = 2;
+    surface.height = 0;
+    surface.word_18 = 0;
+    surface.word_54 = 0;
+    surface.word_50 = 0;
+    func_80090228(&((OmtFramePlayer *)player)->rotation);
+    func_8006E3CC((BpSurfacePlayer *)player);
+    position = &((OmtFramePlayer *)player)->surfaces[0].x;
+    previous = &((OmtFramePlayer *)player)->surfaces[1].x;
+    if (mode == -1) {
+        x = (((OmtFramePlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+        mode = x * x;
+        x = (((OmtFramePlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        ((OmtFramePlayer *)player)->speed = SquareRoot12(mode + x * x);
+        func_80061450((BpPlayer *)player);
+        func_8006B42C((BpPlayer *)player);
+    } else {
+        mode = func_8006CB50((VECTOR *)position, ((OmtFramePlayer *)player)->surfaces[0].surface, &surface, 0);
+        surface.x = 0;
+        surface.y = 0x800;
+        surface.z = 0;
+        surface.surface = -1;
+        surface.mode = 2;
+        surface.height = 0;
+        surface.word_18 = 0;
+        surface.word_54 = 0;
+        surface.word_50 = 0;
+        x = func_8006CB50((VECTOR *)position, ((OmtFramePlayer *)player)->surfaces[0].surface, &surface, 1);
+        if (surface.surface >= 0 && x < mode && x >= ((OmtFramePlayer *)player)->surfaces[0].y) {
+            mode = x;
+        }
+        position[1] = mode;
+    }
+    func_8005FDB0(state, position);
+    func_80064A04((BpAnimationPlayback *)((unsigned char *)player + 0x1E4), animation, step, 0);
+    saved_y = ((OmtFramePlayer *)player)->secondary_matrix.t[1];
+    ((OmtFramePlayer *)player)->animation = animation;
+    ((OmtFramePlayer *)player)->matrix = D_80058E20;
+    ((OmtFramePlayer *)player)->secondary_matrix = D_80058E20;
+    RotMatrixY(((OmtFramePlayer *)player)->rotation.vy, &((OmtFramePlayer *)player)->matrix);
+    RotMatrixX(((OmtFramePlayer *)player)->pitch, &((OmtFramePlayer *)player)->secondary_matrix);
+    ((OmtFramePlayer *)player)->secondary_matrix.t[1] = saved_y;
+    ((OmtFramePlayer *)player)->coordinate_dirty = 0;
+    ((OmtFramePlayer *)player)->secondary_dirty = 0;
+    if (((OmtFramePlayer *)player)->surfaces[0].mode == 0) {
+        mode = 1;
+    } else {
+        mode = 1;
+        if (((OmtFramePlayer *)player)->surfaces[0].mode >= 0) {
+            mode = ((OmtFramePlayer *)player)->surfaces[0].mode > 2;
+        }
+    }
+    func_80078A6C(((OmtFramePlayer *)player)->effects, position[0] - previous[0],
+                  position[1] - previous[1], position[2] - previous[2], mode);
+    for (mode = 2; mode != 0; mode--) {
+        ((OmtFramePlayer *)player)->surfaces[mode] = ((OmtFramePlayer *)player)->surfaces[mode - 1];
+    }
 }
