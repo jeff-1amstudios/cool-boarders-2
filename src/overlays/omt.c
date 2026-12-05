@@ -127,6 +127,8 @@ extern int D_80091D8C;
 extern int D_80091D90;
 extern void func_8006E5AC(BpSurfaceState *surface, VECTOR *position);
 
+extern int func_8006EC14(BpSurfaceState *surface, int heading);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1768,4 +1770,55 @@ int func_80061A7C(BpMotionPlayer *player, int limit, int divisor)
     *(int *)((unsigned char *)player + 0x48E0) = x >> 12;
     *(int *)((unsigned char *)player + 0x48E8) = z >> 12;
     return -(magnitude < 0x400);
+}
+
+// FUNCTION: OMT.BIN:0x80061C30
+unsigned int func_80061C30(BpMotionPlayer *player)
+{
+    int index;
+    BpSurfaceState *surface;
+    int heading;
+    int *history_a;
+    int *history_b;
+    int first;
+    int second;
+    int *read_a;
+    int *read_b;
+    int count;
+    int value_a;
+    int value_b;
+
+    index = *(int *)((unsigned char *)player + 0xCB8) % 16;
+    if (*(int *)((unsigned char *)player + 0x148) == 0)
+        surface = (BpSurfaceState *)((unsigned char *)player + 0x28);
+    else
+        surface = (BpSurfaceState *)((unsigned char *)player + 0x130);
+    heading = (player->heading << 20) >> 20;
+    history_a = player->motion->history_a;
+    history_b = player->motion->history_b;
+    first = (short)func_8006EC14(surface, heading);
+    second = (short)func_8006EC14(surface,
+        heading = ((heading - 0x400) << 20) >> 20);
+    if (surface->mode == 0) {
+        history_a[index] = first;
+        history_b[index] = second;
+    } else {
+        history_b[index] = 0;
+    }
+    first = 0;
+    second = 0;
+    count = 0;
+    read_b = history_b;
+    read_a = history_a;
+    do {
+        value_b = *read_b++;
+        value_a = *read_a++;
+        count++;
+        first += value_a;
+        second += value_b;
+    } while (count < 16);
+    first /= 16;
+    second /= 16;
+    second = (second << 20) >> 20;
+    return ((first << 20) >> 4) | (second & 0xFFFFU);
 }
