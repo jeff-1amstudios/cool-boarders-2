@@ -274,6 +274,8 @@ extern int D_80094070;
 extern int D_80094074;
 extern void func_80075018(GsOT *ot);
 
+extern void func_80074FC0(GsOT *ot, int x, int y);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3372,4 +3374,23 @@ void func_80069A74(GsOT *ot, int different)
         D_80094074 = 10;
         D_80094070 = -(D_80094070 == 0);
     }
+}
+
+// FUNCTION: OMT.BIN:0x80069AF4
+int func_80069AF4(GsOT *ot, int move_left, int position, int x, int y)
+{
+    if (move_left != 0) {
+        position -= 4;
+    } else {
+        position += 4;
+    }
+    if (position < 80) {
+        position = 80;
+    }
+
+    if (position > 160) {
+        position = 160;
+    }
+    func_80074FC0(ot, position + x, y - 52);
+    return position;
 }
