@@ -46,4 +46,6 @@ void func_8005E718(OmtPlayerResources *player);
 
 void func_8005E758(OmtPlayerResources *player, int distance);
 
+void func_8005E9C8(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode);
+
 #endif

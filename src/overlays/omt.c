@@ -94,6 +94,10 @@ extern void func_8007F5CC(GsOT *ot, int kind, int flags, int index,
 
 extern void func_8007C9EC(int distance, short angle, int enabled, int mode, int value);
 
+extern void func_8006AA00(GsOT *ot, void *data, int changed);
+extern void func_80069A74(GsOT *ot, int changed);
+extern int D_80099974;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -698,4 +702,18 @@ void func_8005E758(OmtPlayerResources *player, int distance)
         enabled = 0;
     }
     func_8007C9EC(distance, (short)angle, enabled, mode, value);
+}
+
+// FUNCTION: OMT.BIN:0x8005E9C8
+void func_8005E9C8(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode)
+{
+    int changed = -(mode != next_mode);
+
+    func_8006AA00(ot, player->unknown_0000 + 0x7C8, changed);
+    if (next_mode == 3 && D_80099974 < 8) {
+        if (D_80099974 < 6) {
+            return;
+        }
+        func_80069A74(ot, changed);
+    }
 }
