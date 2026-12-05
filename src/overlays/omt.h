@@ -12,4 +12,6 @@ typedef struct OmtPlayerResources {
 
 void func_8005B6F4(void);
 
+void func_8005B7B8(void);
+
 #endif
