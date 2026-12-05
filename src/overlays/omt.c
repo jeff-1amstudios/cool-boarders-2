@@ -392,6 +392,7 @@ extern DVECTOR *D_8009AF48;
 
 extern int D_8009BD54;
 extern OmtHudFontInit D_8009BD58[8];
+extern void func_8008F804(GsOT_TAG *tag, int font);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -5562,5 +5563,70 @@ int func_800759B0(GsOT_TAG *tag, int value, int x, int y)
     D_8009AF40->r0 = 0x80;
     D_8009AF40->g0 = 0x80;
     D_8009AF40->b0 = 0x80;
+    return count;
+}
+
+// FUNCTION: OMT.BIN:0x80075BB0
+int func_80075BB0(GsOT_TAG *tag, int value, int x, int y, int requested_places, int requested_empty)
+{
+    short digits[16];
+    OmtHudFontInit *font = &D_8009BD58[D_8009BF48];
+    unsigned char saved_v = font->sprite.v0;
+    int width = D_8009BD58[D_8009BF48].width;
+    int places;
+    int empty;
+    GsOT_TAG *draw_tag;
+    int padding;
+    int i;
+    int count;
+    unsigned char saved_u;
+
+    font->sprite.v0 += (unsigned char)font->sprite.h;
+    places = requested_places;
+    empty = requested_empty;
+    draw_tag = tag;
+    if (value < 0) {
+        value = -value;
+    }
+    if (places < 0) {
+        padding = -1;
+        places = 16;
+        empty = -1;
+    } else {
+        padding = places;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = empty;
+    }
+    count = 0;
+    font->sprite.x0 = x;
+    font->sprite.y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = font->sprite.u0;
+            font->sprite.u0 += font->sprite.w * digits[i];
+            func_80090874(draw_tag, &font->sprite);
+            font->sprite.u0 = saved_u;
+            count++;
+            font->sprite.x0 += width;
+        } else if (padding >= 0) {
+            count++;
+            font->sprite.x0 += width;
+        }
+    }
+    func_8008F804(draw_tag, D_8009BF48);
+    font->sprite.v0 = saved_v;
     return count;
 }

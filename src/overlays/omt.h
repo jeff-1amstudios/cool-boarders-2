@@ -581,4 +581,6 @@ void func_800757AC(void);
 
 int func_800759B0(GsOT_TAG *tag, int value, int x, int y);
 
+int func_80075BB0(GsOT_TAG *tag, int value, int x, int y, int places, int empty);
+
 #endif
