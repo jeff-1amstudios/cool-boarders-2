@@ -177,6 +177,8 @@ extern char D_80091E0C[30];
 extern BpLightingTable D_80091E2C;
 extern int D_8009C120;
 
+extern int D_8009C118;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2134,4 +2136,15 @@ void func_8006313C(GsOT *ot, GsOT_TAG *tags, unsigned long length)
     ot->tag = tags + (1UL << length) - 1;
     ot->offset = 0;
     ot->point = 0;
+}
+
+// FUNCTION: OMT.BIN:0x80063164
+void func_80063164(OmtPlayerResources *player)
+{
+    OmtCameraState *camera = *(OmtCameraState **)((unsigned char *)player + 0x6D8);
+
+    D_8009C118 = 0;
+    GsInitCoordinate2(0, &camera->coordinate);
+    func_8005FB18(player, 0);
+    GsSetRefView2(&camera->view);
 }
