@@ -165,6 +165,15 @@ extern BpCoordinateHeader *D_8009ACD8;
 extern GsDOBJ2 *D_8009BD34;
 extern GsCOORDINATE2 *D_8009BF38;
 
+extern unsigned int D_8009BD14;
+extern unsigned int D_8009BF60;
+extern unsigned int D_8009BF68;
+extern unsigned int D_8009BFC0;
+extern unsigned int D_8009BF58;
+extern unsigned int D_8009BF5C;
+extern char *D_8009BF3C;
+extern char D_80091E0C[30];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2044,4 +2053,18 @@ void func_80062E74(void)
 {
     func_8001F378(D_8009BD34);
     func_8001F378(D_8009BF38);
+}
+
+// FUNCTION: OMT.BIN:0x80062EAC
+void func_80062EAC(int mode)
+{
+    char *record_path = D_80091E0C;
+
+    D_8009BD14 = 0;
+    D_8009BF60 = 0;
+    D_8009BF68 = 0;
+    D_8009BFC0 = 0;
+    D_8009BF58 = 0;
+    D_8009BF5C = 0;
+    D_8009BF3C = record_path;
 }

@@ -168,4 +168,6 @@ void func_80062548(short *settings, int kind, int mode, int fourth);
 
 int func_80062DFC(void);
 
+void func_80062EAC(int mode);
+
 #endif
