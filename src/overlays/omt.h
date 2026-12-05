@@ -50,4 +50,6 @@ void func_8005E9C8(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode
 
 void func_8005F04C(int mode, unsigned int flags);
 
+int func_8005F118(int index, int value, int distance, int penalty);
+
 #endif

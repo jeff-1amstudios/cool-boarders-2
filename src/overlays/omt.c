@@ -100,6 +100,8 @@ extern int D_80099974;
 
 extern int func_800698CC(GsOT *ot, OmtPlayerResources *resource, unsigned int flags, int fourth, int fifth);
 
+extern int D_80093D8C[10];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -749,4 +751,22 @@ void func_8005F04C(int mode, unsigned int flags)
         result = func_800698CC(*ot, resource, selected, zero, zero);
         *(int *)(resource->unknown_0000 + 0x1e0) = result;
     } while (index < 1);
+}
+
+// FUNCTION: OMT.BIN:0x8005F118
+int func_8005F118(int index, int value, int distance, int penalty)
+{
+    int result;
+
+    value += 2500;
+    value += (D_80093D8C[index] - distance) / 20;
+    if (penalty != 0) {
+        result = value - penalty * 10;
+    } else {
+        result = value + 500;
+    }
+    if (result < 0) {
+        result = 0;
+    }
+    return result;
 }
