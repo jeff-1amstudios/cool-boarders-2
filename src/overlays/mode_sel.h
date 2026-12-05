@@ -200,4 +200,7 @@ PACKET *func_8006D100(unsigned long *ordering_table, PACKET *packet,
 PACKET *func_8006D97C(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, unsigned char *record);
 
+unsigned char *func_8006DFF0(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y);
+
 #endif
