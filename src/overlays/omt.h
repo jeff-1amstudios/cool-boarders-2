@@ -278,4 +278,6 @@ int func_80069620(BpResetEntry *entry, int amount, unsigned int positive_input,
 
 void func_80069754(BpMotionPlayer *player);
 
+void func_80069788(int mode);
+
 #endif

@@ -260,6 +260,12 @@ extern unsigned short D_80099946;
 extern int func_80069620(BpResetEntry *entry, int amount,
                         unsigned int positive, unsigned int negative, unsigned int held);
 
+extern POLY_FT4 D_8009AD58;
+extern char D_8009252C[9];
+extern char D_8009AD80[9];
+extern int D_8009AD90;
+extern int D_8009BF44;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3288,4 +3294,40 @@ void func_80069754(BpMotionPlayer *player)
         i++;
         history_a++;
     } while (i < 16);
+}
+
+// FUNCTION: OMT.BIN:0x80069788
+void func_80069788(int mode)
+{
+    int texture_index = 4;
+    int texture_stride;
+    int u;
+
+    if (mode != 0) {
+        D_8009AD90 = -1;
+    } else {
+        D_8009AD90 = 0;
+    }
+
+    __builtin_memcpy(D_8009AD80, D_8009252C, sizeof(D_8009252C));
+    D_8009BF44 = 0;
+    D_8009AD80[4] = '"';
+
+    SetPolyFT4(&D_8009AD58);
+    D_8009AD58.r0 = 128;
+    D_8009AD58.g0 = 128;
+    D_8009AD58.b0 = 128;
+    D_8009AD58.clut = GetClut(816, 464);
+    D_8009AD58.tpage = GetTPage(0, 2, 384, 256);
+
+    texture_stride = 24;
+    D_8009AD58.v0 = 0;
+    D_8009AD58.v1 = 0;
+    D_8009AD58.v2 = 47;
+    D_8009AD58.v3 = 47;
+    u = texture_index * texture_stride;
+    D_8009AD58.u0 = u;
+    D_8009AD58.u1 = u + 47;
+    D_8009AD58.u2 = u;
+    D_8009AD58.u3 = u + 47;
 }
