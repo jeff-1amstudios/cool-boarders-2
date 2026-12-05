@@ -3658,3 +3658,19 @@ unsigned long *func_8006864C(DiscFileRecord *file, void (*callback)(void))
     func_80068708(file);
     return ring;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x80068708
+void func_80068708(DiscFileRecord *file)
+{
+    unsigned char mode[8];
+    int read_mode = 0x1E0;
+
+    mode[0] = 0x80;
+    do {
+        while (CdControl(2, (unsigned char *)&file->pos, 0) == 0) {
+        }
+        while (CdControl(14, mode, 0) == 0) {
+        }
+        VSync(3);
+    } while (CdRead2(read_mode) == 0);
+}

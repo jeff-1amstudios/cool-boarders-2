@@ -107,4 +107,6 @@ void func_800685A8(struct EndingMovieState *state);
 
 unsigned long *func_8006864C(struct DiscFileRecord *file, void (*callback)(void));
 
+void func_80068708(struct DiscFileRecord *file);
+
 #endif
