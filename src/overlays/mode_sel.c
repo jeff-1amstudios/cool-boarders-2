@@ -258,6 +258,9 @@ extern unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char
                             short x, short y, short width, int height, int border,
                             CVECTOR *color, unsigned int shade, unsigned int flags);
 
+extern RECT D_80070344;
+extern CVECTOR D_8007034C;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4607,5 +4610,26 @@ PACKET *func_8006D100(unsigned long *ordering_table, PACKET *packet,
                   (ordering_table, packet, x + 24, row_y, 272, 16, 3, &colors.entries[1], 128, 0);
         ++row;
     }
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006D97C
+PACKET *func_8006D97C(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, unsigned char *record)
+{
+    RECT texture = D_80070344;
+    CVECTOR color = D_8007034C;
+    unsigned char text[35];
+    unsigned char *cursor = text;
+    unsigned char *source = record;
+
+    do {
+        *cursor = *source;
+        cursor++;
+        source++;
+    } while ((int)cursor < (int)(text + 34));
+    text[34] = 0;
+    packet = func_80012C30(ordering_table, packet, &texture, 0x733e,
+                         x, y + 2, text, &color, 0);
     return packet;
 }

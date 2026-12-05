@@ -197,4 +197,7 @@ typedef struct ModeProgressTextures {
 PACKET *func_8006D100(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
+PACKET *func_8006D97C(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, unsigned char *record);
+
 #endif
