@@ -299,4 +299,6 @@ int func_8006A800(BpRunScore *score, char *text, int mode);
 
 void func_8006AA00(GsOT *ot, void *data, int different);
 
+void func_8006B218(int course, int direction);
+
 #endif

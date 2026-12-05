@@ -289,6 +289,17 @@ extern void *memcpy(void *destination, const void *source, unsigned int size);
 
 extern PACKET *func_800794C4(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
+extern int D_8009AD98;
+extern int D_8009AD9C;
+extern BpCoursePoint *D_8009ADA0[2];
+extern int D_8009ADA8[2];
+extern BpCoursePoint D_800940C8[2];
+extern BpCoursePoint D_800940F0[5];
+extern BpCoursePoint D_80094154[6];
+extern BpCoursePoint D_800941CC[3];
+extern BpCoursePoint D_80094208[4];
+extern BpCoursePoint D_80094258[2];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3522,4 +3533,69 @@ int func_8006A800(BpRunScore *score, char *text, int mode)
 void func_8006AA00(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_800794C4(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: OMT.BIN:0x8006B218
+void func_8006B218(int course, int direction)
+{
+    int limit;
+    int list;
+    int point;
+
+    switch (course) {
+    case 0:
+    case 9:
+    case 15:
+        limit = 0x7FFF;
+        break;
+    default:
+        limit = 0x200;
+        break;
+    }
+    D_8009AD98 = limit;
+
+    switch (course) {
+    case 3:
+        D_8009ADA0[0] = D_800940C8;
+        D_8009ADA8[0] = 2;
+        D_8009ADA8[1] = 0;
+        D_8009AD9C = 1;
+        break;
+    case 5:
+        D_8009ADA0[0] = D_800940F0;
+        D_8009ADA0[1] = D_80094154;
+        D_8009ADA8[1] = 6;
+        D_8009ADA8[0] = course;
+        D_8009AD9C = 2;
+        break;
+    case 9:
+        D_8009ADA0[0] = D_800941CC;
+        D_8009ADA8[0] = 3;
+        D_8009ADA8[1] = 0;
+        D_8009AD9C = 1;
+        break;
+    case 15:
+        D_8009ADA0[0] = D_80094208;
+        D_8009ADA0[1] = D_80094258;
+        D_8009ADA8[0] = 4;
+        D_8009ADA8[1] = 2;
+        D_8009AD9C = 2;
+        break;
+    default:
+        D_8009ADA8[0] = 0;
+        D_8009ADA8[1] = 0;
+        D_8009AD9C = 0;
+        break;
+    }
+
+    if (direction == -1) {
+        for (list = 0; list < D_8009AD9C; list++) {
+            for (point = 0; point < D_8009ADA8[list]; point++) {
+                BpCoursePoint *entry = (BpCoursePoint *)(
+                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)D_8009ADA0[list]);
+                long *x = &entry->position.vx;
+                *x = -*x;
+            }
+        }
+    }
 }
