@@ -410,6 +410,8 @@ extern unsigned char D_8009AF86;
 extern int D_8009BD20;
 extern BpRandomPoint *D_8009BF28;
 
+extern CVECTOR D_8009BF74;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5826,4 +5828,33 @@ void func_8007840C(int count)
 void func_80078930(void)
 {
     func_8001F378(D_8009BF28);
+}
+
+// FUNCTION: OMT.BIN:0x80078958
+OmtEffects *func_80078958(int count, CVECTOR *color)
+{
+    OmtEffects *effects;
+    int i;
+
+    effects = func_8001F1A0(count * sizeof(OmtEffectEntry) + sizeof(OmtEffects));
+    effects->entries = (OmtEffectEntry *)(effects + 1);
+    effects->count = count;
+    effects->value_08 = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    if (color == 0) {
+        D_8009BF74.b = 0x7F;
+        D_8009BF74.g = 0x7F;
+        D_8009BF74.r = 0x7F;
+    } else {
+        D_8009BF74 = *color;
+    }
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
+    return effects;
 }

@@ -605,4 +605,23 @@ void func_8007840C(int count);
 
 void func_80078930(void);
 
+typedef struct OmtEffectEntry {
+    SVECTOR position;
+    int value_08;
+    int value_0c;
+    int value_10;
+} OmtEffectEntry;
+
+typedef struct OmtEffects {
+    OmtEffectEntry *entries;
+    int count;
+    int value_08;
+    short unknown_0c;
+    short value_0e;
+    short value_10;
+    short value_12;
+} OmtEffects;
+
+OmtEffects *func_80078958(int count, CVECTOR *color);
+
 #endif
