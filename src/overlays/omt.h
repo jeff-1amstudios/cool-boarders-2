@@ -579,4 +579,6 @@ int func_8007574C(void);
 
 void func_800757AC(void);
 
+int func_800759B0(GsOT_TAG *tag, int value, int x, int y);
+
 #endif
