@@ -154,4 +154,6 @@ typedef struct OmtVelocityPlayer {
 
 void func_8006180C(OmtVelocityPlayer *player, int braking, int slow, int strong);
 
+int func_80061A7C(BpMotionPlayer *player, int limit, int divisor);
+
 #endif
