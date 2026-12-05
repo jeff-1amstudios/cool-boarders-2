@@ -52,4 +52,17 @@ void func_8005F04C(int mode, unsigned int flags);
 
 int func_8005F118(int index, int value, int distance, int penalty);
 
+typedef struct OmtCameraState {
+    short mode;
+    unsigned char unknown_02[8];
+    unsigned short projection;
+    GsRVIEW2 view;
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short height;
+    short width;
+} OmtCameraState;
+
+void func_8005FB18(OmtPlayerResources *player, int mode);
+
 #endif

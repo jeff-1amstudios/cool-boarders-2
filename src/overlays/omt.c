@@ -115,6 +115,8 @@ extern void func_800173C0();
 extern long D_8009BF80;
 extern long D_8009BF88;
 
+extern void func_8002EE40(long projection);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -940,4 +942,144 @@ void func_8005FAAC(OmtPlayerResources *player)
     }
     *(int *)((unsigned char *)state + 0x118) = heading;
     state[4] = 0;
+}
+
+// FUNCTION: OMT.BIN:0x8005FB18
+void func_8005FB18(OmtPlayerResources *player, int mode)
+{
+    OmtCameraState *state;
+    int update_projection;
+
+    state = *(OmtCameraState **)(player->unknown_0000 + 0x6d8);
+    update_projection = -(*(signed char *)((unsigned char *)player + 0x4916) < 1);
+    switch (mode) {
+    case 5:
+        state = *(OmtCameraState **)(player->unknown_0000 + 0x6d8);
+        state->mode = 5;
+        state->projection = 600;
+        state->height = 350;
+        state->width = 200;
+        state->view.vpx = *(int *)(player->unknown_0000 + 4);
+        state->view.vpy = (*(int *)(player->unknown_0000 + 8) +
+                           *(int *)(player->unknown_0000 + 0x30)) >> 1;
+        state->view.vpz = *(int *)(player->unknown_0000 + 12);
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        state->view.super = 0;
+        if (update_projection == -1) {
+            func_8002EE40(state->projection);
+        }
+        state->rotation.vx = 0;
+        state->rotation.vy = 0;
+        state->rotation.vz = 0;
+        break;
+    case 2:
+        state->mode = 2;
+        state->projection = 150;
+        state->height = 350;
+        state->width = 200;
+        state->view.vpz = 512;
+        state->view.super = &state->coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (update_projection == -1) {
+            func_8002EE40(state->projection);
+        }
+        state->rotation.vx = 0;
+        state->rotation.vy = 0;
+        state->rotation.vz = 0;
+        break;
+    case 1:
+        state->mode = 1;
+        state->projection = 150;
+        state->height = 250;
+        state->width = 250;
+        state->view.vrz = -512;
+        state->view.super = &state->coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vpz = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.rz = 0;
+        if (update_projection == -1) {
+            func_8002EE40(state->projection);
+        }
+        break;
+    case 0:
+        state->projection = 150;
+        state->height = 350;
+        state->width = 200;
+        state->view.vpz = 512;
+        state->view.super = &state->coordinate;
+        state->mode = 0;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (update_projection == -1) {
+            func_8002EE40(state->projection);
+        }
+        break;
+    case 6:
+        state->mode = 6;
+        state->projection = 250;
+        state->height = 350;
+        state->width = 200;
+        state->view.vpz = 1024;
+        state->view.super = &state->coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (update_projection == -1) {
+            func_8002EE40(state->projection);
+        }
+        break;
+    case 3:
+        state->mode = 3;
+        state->projection = 150;
+        state->height = 350;
+        state->width = 200;
+        state->view.vpz = 512;
+        state->view.super = &state->coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (update_projection == -1) {
+            func_8002EE40(state->projection);
+        }
+        break;
+    case 4:
+        state->projection = 150;
+        state->height = 350;
+        state->width = 200;
+        state->view.vpz = 512;
+        state->view.super = &state->coordinate;
+        state->mode = 0;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (update_projection == -1) {
+            func_8002EE40(state->projection);
+        }
+        state->mode = 4;
+        break;
+    }
 }
