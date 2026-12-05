@@ -243,4 +243,6 @@ void func_80068C64(int sample_index, int mode);
 
 int func_80068CE0(BpScorePlayer *player, BpScore *score);
 
+void func_80069080(BpScore *score);
+
 #endif
