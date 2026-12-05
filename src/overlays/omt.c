@@ -350,6 +350,8 @@ extern int *D_8009BD10;
 
 extern void func_8007405C(OmtRespawnPlayer *player, unsigned int side, int index);
 
+extern void func_80074214(OmtRespawnPlayer *player, unsigned int side);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4978,4 +4980,50 @@ void func_80073B30(OmtRespawnPlayer *player, unsigned int side)
             surface--;
         } while (work != 0);
     }
+}
+
+// FUNCTION: OMT.BIN:0x8007405C
+void func_8007405C(OmtRespawnPlayer *player, unsigned int side, int index)
+{
+    short status;
+    unsigned char sound_enabled;
+    int count;
+    int work;
+    BpSurfaceState *surface;
+
+    status = (signed char)player->status;
+    sound_enabled = ((OmtImpactPlayer *)player)->sound_enabled;
+    if (index >= 0 && ((OmtRespawnStart *)D_8009AEE0.entries)[index].course >= 0) {
+        func_8005FB18((OmtPlayerResources *)player, 0);
+        ((OmtFramePlayer *)player)->rotation.vx = 0;
+        ((OmtFramePlayer *)player)->rotation.vz = 0;
+        func_80090228(&((OmtFramePlayer *)player)->rotation);
+        if ((signed char)((OmtRespawnStart *)D_8009AEE0.entries)[index].unknown_05 != 0) {
+            func_80061F90((BpMotionPlayer *)player, 0);
+            func_80061F90((BpMotionPlayer *)player, 0);
+            func_80061F90((BpMotionPlayer *)player, 0);
+            func_80061F90((BpMotionPlayer *)player, 0);
+        }
+        if (status == 0 && sound_enabled != 0)
+            func_80068C20(-1);
+    } else {
+        func_80074214(player, side);
+    }
+    *(int *)player->unknown_48b0 = 0;
+    if ((status << 16) <= 0)
+        player->fade = 0;
+    func_80078A6C(player->effects, 0, 0, 0, 1);
+    count = player->input_count;
+    if (count < 7500) {
+        player->input_count = count + 1;
+        player->input_history[count] = player->surfaces[0].kind;
+    }
+    work = 2;
+    surface = (BpSurfaceState *)((unsigned char *)&player->surfaces[1] + 0x30);
+    do {
+        *(BpSurfaceState *)((unsigned char *)surface + 0x28) =
+            *(BpSurfaceState *)((unsigned char *)surface - 0x30);
+        work--;
+        surface--;
+    } while (work != 0);
 }
