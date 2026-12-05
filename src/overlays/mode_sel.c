@@ -4347,3 +4347,14 @@ PACKET *func_8006C550(unsigned long *ot, PACKET *packet, int x, int y,
     }
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x8006C970
+unsigned char *func_8006C970(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *text)
+{
+    RECT texture = D_8007014C;
+    CVECTOR color = D_80070154;
+
+    return func_80012C30(ordering_table, packet, &texture, 0x733e,
+                         x, y + 2, text, &color, 0);
+}
