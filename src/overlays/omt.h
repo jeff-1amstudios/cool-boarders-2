@@ -120,4 +120,6 @@ int func_8005FFEC(OmtBoardPlayer *player, int remaining, int skip);
 
 void func_80060618(BpMotionPlayer *player, int progress, int unchanged);
 
+void func_80060BE8(BpMotionPlayer *player, int *position);
+
 #endif
