@@ -603,4 +603,6 @@ void func_800783E4(void);
 
 void func_8007840C(int count);
 
+void func_80078930(void);
+
 #endif

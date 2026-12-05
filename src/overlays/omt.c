@@ -5821,3 +5821,9 @@ void func_8007840C(int count)
         D_8009BF28[i].previous_screen.packed = 0x7FFF7FFF;
     }
 }
+
+// FUNCTION: OMT.BIN:0x80078930
+void func_80078930(void)
+{
+    func_8001F378(D_8009BF28);
+}
