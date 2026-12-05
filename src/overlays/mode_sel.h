@@ -63,4 +63,6 @@ void func_80064504(int *resource, short x, short y, short clut_x, short clut_y);
 
 int func_80064668(GsOT *buffers);
 
+PACKET *func_800648B4(GsOT *buffers, PACKET *packet, short selection);
+
 #endif

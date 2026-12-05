@@ -151,3 +151,10 @@ func_80066018 = 0x80066018; // type:func
 func_80066208 = 0x80066208; // type:func
 func_80017074 = 0x80017074; // type:func
 func_80018264 = 0x80018264; // type:func
+
+func_80064940 = 0x80064940; // type:func
+func_80064B04 = 0x80064B04; // type:func
+func_80065094 = 0x80065094; // type:func
+func_800652E0 = 0x800652E0; // type:func
+func_80065530 = 0x80065530; // type:func
+func_80065780 = 0x80065780; // type:func

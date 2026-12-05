@@ -135,6 +135,13 @@ extern void func_80066208(GsOT *buffers);
 extern void func_80017074(int track, int mode);
 extern void func_80018264(void);
 
+extern PACKET *func_80064940(GsOT *buffers, PACKET *packet);
+extern PACKET *func_80064B04(GsOT *buffers, PACKET *packet, short selection);
+extern PACKET *func_80065094(GsOT *buffers, PACKET *packet, short selection);
+extern PACKET *func_800652E0(GsOT *buffers, PACKET *packet, short selection);
+extern PACKET *func_80065530(GsOT *buffers, PACKET *packet, short selection);
+extern PACKET *func_80065780(GsOT *buffers, PACKET *packet, short selection);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -2508,4 +2515,15 @@ update_transition:
     }
     D_80082C7E = 0;
     return result;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x800648B4
+PACKET *func_800648B4(GsOT *buffers, PACKET *packet, short selection)
+{
+    packet = func_80064940(buffers, packet);
+    packet = func_80064B04(buffers, packet, selection);
+    packet = func_80065094(buffers, packet, selection);
+    packet = func_800652E0(buffers, packet, selection);
+    packet = func_80065530(buffers, packet, selection);
+    return func_80065780(buffers, packet, selection);
 }
