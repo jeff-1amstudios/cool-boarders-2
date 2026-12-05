@@ -273,4 +273,7 @@ typedef struct OmtInputResults {
 
 void func_800693D8(OmtInputPlayer *player, unsigned int side);
 
+int func_80069620(BpResetEntry *entry, int amount, unsigned int positive_input,
+                  unsigned int negative_input, unsigned int held);
+
 #endif
