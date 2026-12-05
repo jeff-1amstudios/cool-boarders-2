@@ -98,6 +98,8 @@ extern void func_8006AA00(GsOT *ot, void *data, int changed);
 extern void func_80069A74(GsOT *ot, int changed);
 extern int D_80099974;
 
+extern int func_800698CC(GsOT *ot, OmtPlayerResources *resource, unsigned int flags, int fourth, int fifth);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -716,4 +718,35 @@ void func_8005E9C8(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode
         }
         func_80069A74(ot, changed);
     }
+}
+
+// FUNCTION: OMT.BIN:0x8005F04C
+void func_8005F04C(int mode, unsigned int flags)
+{
+    OmtPlayerResources *resource;
+    OmtPlayerResources **current;
+    int index;
+    int zero;
+    int result;
+    unsigned int selected;
+    GsOT **ot;
+
+    index = 0;
+    zero = 0;
+    ot = &D_8009BF2C;
+    current = &D_8009BD38;
+    do {
+        resource = *current;
+        selected = 0;
+        if (index == 0) {
+            result = 2;
+            if (mode == result) {
+                selected = flags & -(**(short **)(resource->unknown_0000 + 0x6d8) != 3);
+            }
+        }
+        current++;
+        index++;
+        result = func_800698CC(*ot, resource, selected, zero, zero);
+        *(int *)(resource->unknown_0000 + 0x1e0) = result;
+    } while (index < 1);
 }
