@@ -75,6 +75,11 @@ extern void func_8005DA6C(GsOT *ot, short *state, void *position,
                           int index, int fifth, int sixth, int seventh,
                           int mode, int ninth);
 
+extern int D_800938C0;
+extern long D_80099970;
+extern void func_8005E718(OmtPlayerResources *player);
+extern void func_80069B5C(GsOT *ot, OmtPlayerResources *player, int shift);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -466,4 +471,63 @@ void func_8005D91C(GsOT *ot, short *state, void *position, int mode, int data)
     } while (index < 3);
     D_8009ACC0 = data;
     func_8005DA6C(ot, state, position, data, -1, 0, D_8009BF84, mode, 2);
+}
+
+// FUNCTION: OMT.BIN:0x8005E138
+void func_8005E138(GsOT *ot, OmtPlayerResources *player, int index)
+{
+    MATRIX local_screen;
+    MATRIX local_world;
+    MATRIX saved;
+    VECTOR scale;
+    VECTOR temporary;
+    int count = ((OmtRenderView *)player)->object_count;
+    GsDOBJ3 *objects = ((OmtRenderView *)player)->objects;
+    int forward = ((OmtRenderView *)player)->forward_order;
+    int shift;
+    int i;
+    int offset;
+    GsDOBJ3 *object;
+    SVECTOR rotation;
+    int value;
+    int invalid;
+
+    saved = ((OmtRenderView *)player)->coordinate.coord;
+    shift = D_800938C0 + 3;
+    memset_800449E8((unsigned char *)&temporary, 0, sizeof(temporary));
+    temporary.vx = (&D_80099970)[index];
+    temporary.vy = (&D_80099970)[index];
+    temporary.vz = (&D_80099970)[index];
+    i = 0;
+    scale = temporary;
+    ScaleMatrix(&((OmtRenderView *)player)->coordinate.coord, &scale);
+    func_8005E718(player);
+    if (count > 0) {
+        offset = 0;
+        do {
+            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            if (forward == 0) {
+                value = count - 1;
+                value -= i;
+                invalid = value * 24;
+                object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
+            }
+            value = object->id;
+            invalid = -1;
+            if (value != invalid && object->pmd != 0) {
+                object->attribute = 0;
+                GsGetLws(object->coord2, &local_world, &local_screen);
+                GsSetLsMatrix(&local_screen);
+                GsSortObject3(object, ot, shift);
+            }
+            i++;
+            offset += sizeof(GsDOBJ3);
+        } while (i < count);
+    }
+    GsGetLs(&((OmtRenderView *)player)->coordinate, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    ot->org += 4;
+    func_80069B5C(ot, player, shift);
+    ot->org -= 4;
+    ((OmtRenderView *)player)->coordinate.coord = saved;
 }

@@ -26,4 +26,14 @@ void func_8005BAC0(int mode);
 
 void func_8005D1CC(int mode, int next_mode, int value);
 
+typedef struct OmtRenderView {
+    unsigned char unknown_000[0x188];
+    GsCOORDINATE2 coordinate;
+    unsigned char unknown_1d8[12];
+    GsDOBJ3 *objects;
+    int object_count;
+    unsigned char unknown_1ec[0xA60];
+    short forward_order;
+} OmtRenderView;
+
 #endif
