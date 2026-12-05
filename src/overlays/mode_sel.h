@@ -27,4 +27,6 @@ typedef struct ModeButtonSequence {
 
 void func_8005CC60(short reset);
 
+int func_8005CE90(short selection);
+
 #endif

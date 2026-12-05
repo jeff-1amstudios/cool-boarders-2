@@ -65,6 +65,12 @@ extern short D_80071460;
 extern short D_80071464;
 extern short D_800570EA;
 
+extern ModeSelectionSequence D_8006FBF8;
+extern short D_80071468;
+extern short D_8007146C;
+extern short D_80071470;
+extern short D_80071474[8];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -539,4 +545,53 @@ void func_8005CC60(short reset)
             D_80071464 = 0;
         }
     }
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005CE90
+int func_8005CE90(short selection)
+{
+    ModeSelectionSequence sequence = D_8006FBF8;
+    unsigned short result = 0;
+    short i;
+    int index;
+
+    if (selection == 3 && D_80071470 < 6) {
+        D_80071470 = 0;
+        D_80071474[D_80071470] = selection;
+        D_80071470++;
+        D_80071468 = 0;
+        D_8007146C = selection;
+    } else {
+        selection &= 0xF;
+        if (D_8007146C != selection) {
+            index = D_80071470;
+            D_80071474[index] = selection;
+            D_80071470++;
+            if (D_80071470 > 7) {
+                D_80071470 = 0;
+            }
+        }
+        D_8007146C = selection;
+    }
+    D_80071468++;
+    if (D_80071470 == 7) {
+        for (i = 0; i < 7; i++) {
+            if (D_80071474[i] != sequence.entries[i]) {
+                break;
+            }
+        }
+        result = 0;
+        if (i == 7) {
+            result = D_80071468;
+        }
+    }
+    if (D_80071468 > 120) {
+        result = 0;
+        D_80071470 = 0;
+        D_80071474[D_80071470] = selection;
+        D_80071470++;
+        D_80071468 = 0;
+        D_8007146C = selection;
+    }
+    return (short)result;
 }
