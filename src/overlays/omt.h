@@ -542,4 +542,6 @@ void func_80074B14(GsOT_TAG *tag, int x, int y);
 
 void func_80074BD0(GsOT *ot, int x, int y, int state);
 
+void func_80074E68(GsOT *ot, int mode);
+
 #endif

@@ -5264,3 +5264,41 @@ void func_80074BD0(GsOT *ot, int x, int y, int state)
         break;
     }
 }
+
+// FUNCTION: OMT.BIN:0x80074E68
+void func_80074E68(GsOT *ot, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int index;
+    SPRT *sprite;
+    int x, y;
+
+    func_80090874(tag, D_8009AF38 + 3);
+    func_800908F8(tag, D_8009AF3C + 3);
+    func_80090874(tag, D_8009AF38 + 4);
+    func_800908F8(tag, D_8009AF3C + 4);
+    switch (mode) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_8009AF38 + index;
+    x = sprite->x0;
+    y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_80090874(tag, sprite);
+    func_800908F8(tag, D_8009AF3C + index);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80090874(tag, D_8009AF38 + 8);
+    func_800908F8(tag, D_8009AF3C + 8);
+}
