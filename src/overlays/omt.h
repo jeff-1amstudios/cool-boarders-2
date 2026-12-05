@@ -210,4 +210,7 @@ typedef struct OmtSetupWork {
 
 void func_80064324(BpSetupState *first, void *second, int player, int special);
 
+GsCOORDINATE2 *func_8006459C(BpAnimationState *state, GsCOORDINATE2 *parent,
+                            int offset, int extent);
+
 #endif
