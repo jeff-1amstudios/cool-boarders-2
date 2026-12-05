@@ -142,6 +142,8 @@ extern PACKET *func_800652E0(GsOT *buffers, PACKET *packet, short selection);
 extern PACKET *func_80065530(GsOT *buffers, PACKET *packet, short selection);
 extern PACKET *func_80065780(GsOT *buffers, PACKET *packet, short selection);
 
+extern POLY_FT4 *D_80071BF4;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -2526,4 +2528,39 @@ PACKET *func_800648B4(GsOT *buffers, PACKET *packet, short selection)
     packet = func_800652E0(buffers, packet, selection);
     packet = func_80065530(buffers, packet, selection);
     return func_80065780(buffers, packet, selection);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80064940
+PACKET *func_80064940(GsOT *buffers, PACKET *packet)
+{
+    int active = GsGetActiveBuff();
+
+    D_80071BF4 = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_80071BF4)->length = 9;
+    D_80071BF4->code = 0x2C;
+    D_80071BF4->tpage = GetTPage(0, 0, 576, 256);
+    D_80071BF4->clut = GetClut(896, 457);
+    D_80071BF4->r0 = 0x7F;
+    D_80071BF4->g0 = 0x7F;
+    D_80071BF4->b0 = 0x7F;
+    D_80071BF4->u0 = 0;
+    D_80071BF4->v0 = 160;
+    D_80071BF4->u1 = 88;
+    D_80071BF4->v1 = 160;
+    D_80071BF4->u2 = 0;
+    D_80071BF4->v2 = 184;
+    D_80071BF4->u3 = 88;
+    D_80071BF4->v3 = 184;
+    D_80071BF4->x0 = -144;
+    D_80071BF4->y0 = -104;
+    D_80071BF4->x1 = -56;
+    D_80071BF4->y1 = -104;
+    D_80071BF4->x2 = -144;
+    D_80071BF4->y2 = -80;
+    D_80071BF4->x3 = -56;
+    D_80071BF4->y3 = -80;
+    ((PrimitiveTag *)D_80071BF4)->address = buffers[(short)active].org[1].p;
+    buffers[(short)active].org[1].p = (unsigned long)D_80071BF4;
+    return packet;
 }
