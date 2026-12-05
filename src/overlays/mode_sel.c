@@ -157,7 +157,7 @@ extern char D_8006FCC8[5];
 extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
 
 extern PACKET *func_80066DA0(GsOT *buffers, PACKET *packet, short selection);
-extern void func_80068B2C(int mode, int option, int page, int flags);
+extern int func_80068B2C(int mode, int option, int page, int flags);
 extern void func_8006CD48(int mode, int option);
 extern void func_8006B7DC(int mode, int option);
 extern void func_8006DE8C(int mode);
@@ -191,6 +191,11 @@ extern void func_800435A4(void);
 extern int func_8001F378(void *allocation);
 
 extern unsigned long *func_8006898C(EndingMovieState *state);
+
+extern short D_8004534C;
+extern unsigned short D_80047DC0;
+extern void func_80012868(RenderBuffer *buffers, unsigned int size);
+extern PACKET *func_80068E34(unsigned long *ot, PACKET *packet, unsigned int buttons, int *state, int mode, int flags);
 
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
@@ -3746,4 +3751,89 @@ void func_80068AB4(EndingMovieState *state)
         }
     }
     state->complete = 0;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80068B2C
+int func_80068B2C(int mode, int option, int page, int flags)
+{
+    RenderBuffer buffers[2];
+    unsigned long ot[2][3];
+    int state[8];
+    unsigned short palette[20];
+    RECT rect;
+    int buffer;
+    unsigned int previous;
+    unsigned int buttons;
+    unsigned int pressed;
+    unsigned int old;
+    DR_LOAD *load;
+    RenderBuffer *current;
+    int i;
+    int index;
+    int phase;
+
+    rect.x = 0x330;
+    rect.y = 0x1d0;
+    rect.w = 16;
+    rect.h = 1;
+    StoreImage(&rect, (unsigned long *)palette);
+    func_80012868(buffers, 0x4000);
+    *(unsigned long **)buffers[0].unknown_70 = ot[0];
+    *(unsigned long **)buffers[1].unknown_70 = ot[1];
+    if (mode == 1) {
+        func_80015B70(4, 0x80);
+        state[2] = mode;
+        state[4] = 20;
+    } else {
+        state[2] = 0;
+        state[4] = 0;
+    }
+    buffer = D_8004534C;
+    previous = -1;
+    state[3] = page;
+    state[0] = option;
+    state[1] = option;
+    state[6] = flags;
+    state[5] = 0;
+    while (state[2] >= 0) {
+        buttons = func_8001B320(0, 0);
+        old = previous;
+        previous = buttons;
+        current = &buffers[buffer];
+        pressed = previous ^ (old & previous);
+        *(PACKET **)current->unknown_78 = current->allocation;
+        ClearOTag(*(unsigned long **)current->unknown_70, 3);
+        rect.x = 0x330;
+        rect.y = 0x1d0;
+        rect.w = 16;
+        rect.h = 1;
+        load = (*(DR_LOAD **)current->unknown_78)++;
+        SetDrawLoad(load, &rect);
+        ((unsigned short *)load->p)[0] = 0;
+        phase = D_80047DC0;
+        for (i = 1; i < 13; i++) {
+            index = i - 16;
+            index = phase - index;
+            ((unsigned short *)load->p)[i] = palette[1 + index % 12];
+        }
+        for (i = 13; i < 16; i++) {
+            ((unsigned short *)load->p)[i] = palette[i];
+        }
+        ((PrimitiveTag *)load)->address = ((PrimitiveTag *)*(unsigned long **)current->unknown_70)->address;
+        ((PrimitiveTag *)*(unsigned long **)current->unknown_70)->address = (unsigned long)load;
+        *(PACKET **)current->unknown_78 = func_80068E34(*(unsigned long **)current->unknown_70,
+            *(PACKET **)current->unknown_78, pressed, state, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(unsigned long **)current->unknown_70);
+        buffer = (buffer + 1) % 2;
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer;
+    return state[0];
 }

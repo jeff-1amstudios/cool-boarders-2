@@ -115,4 +115,6 @@ unsigned long *func_8006898C(struct EndingMovieState *state);
 
 void func_80068AB4(struct EndingMovieState *state);
 
+int func_80068B2C(int mode, int option, int page, int flags);
+
 #endif
