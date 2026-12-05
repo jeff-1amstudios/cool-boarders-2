@@ -41,4 +41,6 @@ unsigned char *func_8005F9C0(GsOT *buffers, unsigned char *packet, short selecti
 
 unsigned char *func_80060F38(GsOT *buffers, unsigned char *packet, short selection);
 
+unsigned char *func_80062544(GsOT *buffers, unsigned char *packet, short selection, const short *offset);
+
 #endif
