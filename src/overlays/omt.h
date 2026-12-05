@@ -176,4 +176,6 @@ void func_8006313C(GsOT *ot, GsOT_TAG *tags, unsigned long length);
 
 void func_80063164(OmtPlayerResources *player);
 
+void func_800634E8(BpStartPlayer *player, int course, int side);
+
 #endif

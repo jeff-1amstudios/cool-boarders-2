@@ -222,3 +222,8 @@ func_80063164 = 0x80063164; // type:func
 D_8009C118 = 0x8009C118; // size:0x4
 GsInitCoordinate2 = 0x8002E558; // type:func
 GsSetRefView2 = 0x8002F760; // type:func
+
+func_800634E8 = 0x800634E8; // type:func
+func_800689AC = 0x800689AC; // type:func
+D_80091F04 = 0x80091F04; // size:0xC0
+D_80091FC4 = 0x80091FC4; // size:0xC0

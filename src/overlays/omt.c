@@ -179,6 +179,10 @@ extern int D_8009C120;
 
 extern int D_8009C118;
 
+extern BpStartOffsets D_80091F04;
+extern BpStartOffsets D_80091FC4;
+extern int func_800689AC(BpStartPlayer *player, int start, short x, short y, short z);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2147,4 +2151,30 @@ void func_80063164(OmtPlayerResources *player)
     GsInitCoordinate2(0, &camera->coordinate);
     func_8005FB18(player, 0);
     GsSetRefView2(&camera->view);
+}
+
+// FUNCTION: OMT.BIN:0x800634E8
+void func_800634E8(BpStartPlayer *player, int course, int side)
+{
+    BpStartOffsets x_offsets;
+    BpStartOffsets z_offsets;
+    int column;
+    int x;
+    short z;
+
+    x_offsets = D_80091F04;
+    z_offsets = D_80091FC4;
+
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_80093EEC == -1)
+        x = -x;
+
+    func_800689AC(player, 1, x, 0, z);
+    player->initial_surface = player->surface;
 }
