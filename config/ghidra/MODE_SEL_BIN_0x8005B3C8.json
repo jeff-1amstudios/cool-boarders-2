@@ -1,0 +1,78 @@
+{
+  "image": "MODE_SEL.BIN",
+  "address": "0x8005B3C8",
+  "ranges": [
+    [
+      "0x8005B3C8",
+      "0x8005B7D4"
+    ]
+  ],
+  "body_sha256": "46da6567c6c8f5bf482bc73b354abd7260cb92fab746be25937742d60ea8e885",
+  "schema_version": 1,
+  "references": {
+    "SCUS_943.58": "5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4",
+    "BDEDIT.BIN": "1dfa57a92188ebc15370de2eb6f583283c4225ab6aca6d5fb4377e5a18fff6bc",
+    "BP.BIN": "b5422780197f468835494e495079871823470f9fe314f2666d1e32c431ddb797",
+    "COMB.BIN": "f0ca82e2b50e12013001893d481df64e8037d97f9461b0361b1e3d110ceeb0b4",
+    "ENDING.BIN": "4aebf02df55c2a9cfb4bd1d86c297e4bddb705f6823377b3f056cb2c66404312",
+    "FREE.BIN": "3160df738e593c2a8c695c5a97b223074bc99342006d10c59af222929f4b832e",
+    "HP.BIN": "9e041531c37cb497cc505dd579aa4cb1c90de7a20b13966d373c1affc0bb8757",
+    "INIT.BIN": "870537bf4310495e022e10b6870e0429a9b468441f5420879b05826adb4d959f",
+    "MAIN_SEL.BIN": "4504dbff01a927157b76e4d366c81690a0817a4d0bb0e292cc498b19e22fecde",
+    "MODE_SEL.BIN": "5f817fa3170159e4d193bd25a2e277844f0268bf15a9a433966c702e73c10334",
+    "OMT.BIN": "59f677326310d0c0c90391e20b2f61d9420bd60debf71bcfa433a88f109f9f52",
+    "SBC1.BIN": "8474cc337395402dfa3c910aaa3e8f2c781accfcc38b66b86a96b66204a44af5",
+    "SBC2.BIN": "1837f2d8ca994310346c7ed6644d995c85280dcf4043f2621766416b12fa157b",
+    "TM.BIN": "86a2ad48d483eabbffaafdc6b321ad3ab4cd5f11807befd5bb164647c441a927",
+    "VS.BIN": "034388773372b829104acb024fe4f846bd998553fcad414e89a57a281c092642"
+  },
+  "name": "func_8005B3C8",
+  "declarations": "\n\n\n\nint func_8005B3C8(short selection);\n\n\nextern volatile unsigned short D_80082C7A;\nextern unsigned short D_80082C72;\nextern short D_800714A0;\nextern short D_80057106;\nextern short D_80057104;\nextern short D_800570F0;\nextern short D_800570EE;\nextern volatile short card_extra_setting_5;\nextern short card_extra_mode;\nextern int rand(void);\nextern int func_80015B70(int sample, int volume);\nextern void func_80015E18(unsigned long voices, int sample);\nint func_8005B3C8(short selection);\ntypedef volatile unsigned short CB2GlobalType_D_80082C7A;\ntypedef unsigned short CB2GlobalType_D_80082C72;\ntypedef short CB2GlobalType_D_800714A0;\ntypedef short CB2GlobalType_D_80057106;\ntypedef short CB2GlobalType_D_80057104;\ntypedef short CB2GlobalType_D_800570F0;",
+  "globals": [
+    {
+      "image": "MODE_SEL.BIN",
+      "address": "0x80082C7A",
+      "name": "D_80082C7A",
+      "evidence": "lhu at 0x8005B3F4, 0x8005B5F4 and 0x8005B778 supplies unsigned 16-bit button masks. Authored volatile unsigned short extern; volatility preserves observed reads, with original qualifier uncertain.",
+      "type_alias": "CB2GlobalType_D_80082C7A"
+    },
+    {
+      "image": "MODE_SEL.BIN",
+      "address": "0x80082C72",
+      "name": "D_80082C72",
+      "evidence": "Repeated lhu followed by masks 4 and 8 supports an unsigned short input-mask object; authored unsigned short extern.",
+      "type_alias": "CB2GlobalType_D_80082C72"
+    },
+    {
+      "image": "MODE_SEL.BIN",
+      "address": "0x800714A0",
+      "name": "D_800714A0",
+      "evidence": "lh at 0x8005B5BC tests a signed 16-bit flag before playing sound 6; authored short extern.",
+      "type_alias": "CB2GlobalType_D_800714A0"
+    },
+    {
+      "image": "SCUS_943.58",
+      "address": "0x80057106",
+      "name": "D_80057106",
+      "evidence": "lh at 0x8005B458 tests a signed halfword enable flag; authored short extern with same-address overlay symbol.",
+      "type_alias": "CB2GlobalType_D_80057106"
+    },
+    {
+      "image": "SCUS_943.58",
+      "address": "0x80057104",
+      "name": "D_80057104",
+      "evidence": "lh at 0x8005B4A0 and 0x8005B538 tests a signed halfword enable flag; authored short extern with same-address overlay symbol.",
+      "type_alias": "CB2GlobalType_D_80057104"
+    },
+    {
+      "image": "SCUS_943.58",
+      "address": "0x800570F0",
+      "name": "D_800570F0",
+      "evidence": "lh at 0x8005B518 tests a signed halfword flag before resident sound call; authored short extern with same-address overlay symbol.",
+      "type_alias": "CB2GlobalType_D_800570F0"
+    }
+  ],
+  "function_evidence": "Takes one selection/flags value in a0. Entry sign-extends its low halfword, returns that signed value immediately when bit 15 is set, and otherwise processes menu navigation/confirmation. Authored int func_8005B3C8(short selection) with unsigned-short result matches all 1036 text bytes diagnostically. Every exit returns the low halfword sign-extended to int; source-level short versus int return ABI remains uncertain. Calls rand(void), func_80015E18(unsigned long voices, int sample), and func_80015B70(int sample, int volume) agree with accepted resident prototypes. Input mask D_80082C7A is represented volatile to preserve the distinct entry read, navigation snapshot read, and post-sound reread visible in assembly; volatility is an implementation choice, not proof of original qualifier. Two six-entry switches map selectors 0..5 in table order, with cases 4 and 5 sharing destinations. No strings referenced. Both neighboring boundaries are complete return/prologue boundaries; indirect-jump warnings are explained by these switches. Generated 48-byte rodata corresponds to pinned data offsets 0x15018..0x15048; full-image table ownership is pending supervisor review.",
+  "sequence": 1796429750821319000,
+  "identity": "MODE_SEL.BIN:0x8005B3C8"
+}

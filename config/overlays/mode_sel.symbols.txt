@@ -1,3 +1,16 @@
 // MODE_SEL.BIN; reference SHA-256 is pinned in config/overlays.json.
 D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
+func_8005B3C8 = 0x8005B3C8; // type:func
+D_80082C7A = 0x80082C7A; // size:0x2
+D_80082C72 = 0x80082C72; // size:0x2
+D_800714A0 = 0x800714A0; // size:0x2
+D_80057106 = 0x80057106; // size:0x2
+D_80057104 = 0x80057104; // size:0x2
+D_800570F0 = 0x800570F0; // size:0x2
+D_800570EE = 0x800570EE; // size:0x2
+card_extra_setting_5 = 0x800570EC; // size:0x2
+card_extra_mode = 0x800570F2; // size:0x2
+rand = 0x800449F8; // type:func
+func_80015B70 = 0x80015B70; // type:func
+func_80015E18 = 0x80015E18; // type:func
