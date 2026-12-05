@@ -270,6 +270,10 @@ extern int func_8008F108(short x, short z);
 extern int func_800759B0(GsOT_TAG *tag, int value, int x, int y);
 extern void func_80074B14(GsOT_TAG *tag, int x, int y);
 
+extern int D_80094070;
+extern int D_80094074;
+extern void func_80075018(GsOT *ot);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3356,4 +3360,16 @@ int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y
         func_80074B14(tag, x + 112, number_y);
     }
     return distance;
+}
+
+// FUNCTION: OMT.BIN:0x80069A74
+void func_80069A74(GsOT *ot, int different)
+{
+    if (D_80094070 != 0) {
+        func_80075018(ot);
+    }
+    if (different == 0 && --D_80094074 == 0) {
+        D_80094074 = 10;
+        D_80094070 = -(D_80094070 == 0);
+    }
 }

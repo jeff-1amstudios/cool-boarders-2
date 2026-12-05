@@ -282,4 +282,6 @@ void func_80069788(int mode);
 
 int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y);
 
+void func_80069A74(GsOT *ot, int different);
+
 #endif
