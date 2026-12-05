@@ -129,6 +129,9 @@ extern void func_8006E5AC(BpSurfaceState *surface, VECTOR *position);
 
 extern int func_8006EC14(BpSurfaceState *surface, int heading);
 
+extern int D_80091D94;
+extern int D_80091D98;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1821,4 +1824,17 @@ unsigned int func_80061C30(BpMotionPlayer *player)
     second /= 16;
     second = (second << 20) >> 20;
     return ((first << 20) >> 4) | (second & 0xFFFFU);
+}
+
+// FUNCTION: OMT.BIN:0x80061D98
+void func_80061D98(BpMotionPlayer *player, int alternate)
+{
+    int acceleration;
+
+    if (alternate != 0)
+        acceleration = -D_80091D98;
+    else
+        acceleration = -D_80091D94;
+    acceleration *= **(int **)((unsigned char *)player + 0xC30) >> 6;
+    *(int *)((unsigned char *)player + 0x48D4) += acceleration / 64;
 }
