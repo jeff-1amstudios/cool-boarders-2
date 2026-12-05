@@ -129,7 +129,8 @@ segments:
   - [0xde44, c, func_800689AC]
   - [0xe058, asm, body_e058]
   - [0xe0b8, c, func_80068C20]
-  - [0xe0fc, asm, body_e0fc]
+  - [0xe0fc, c, func_80068C64]
+  - [0xe178, asm, body_e178]
   - [0x370a0, data, data]
   # Seven-entry switch table at 0x80091D1C owned by func_8005FAAC.
   - start: 0x371b4

@@ -239,4 +239,6 @@ int func_800689AC(BpStartPlayer *player, int start, short x, short y, short z);
 
 int func_80068C20(int sample_index);
 
+void func_80068C64(int sample_index, int mode);
+
 #endif

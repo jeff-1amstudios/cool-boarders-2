@@ -2832,3 +2832,36 @@ int func_80068C20(int sample_index)
     }
     return result;
 }
+
+// FUNCTION: OMT.BIN:0x80068C64
+void func_80068C64(int sample_index, int mode)
+{
+    if (sample_index < 0) {
+        return;
+    }
+    if (mode == 5) {
+        if (sample_index < 0x2a) {
+            if (sample_index < 0x25) {
+                sample_index = 0x22;
+            } else {
+                sample_index = 0x21;
+            }
+            goto play;
+        }
+    } else {
+        if (mode != 6) {
+            goto play;
+        }
+        if (sample_index < 0x2a) {
+            if (sample_index >= 0x25) {
+                sample_index = 0x21;
+            } else {
+                sample_index = 0x22;
+            }
+            goto play;
+        }
+    }
+    sample_index = 0x22;
+play:
+    func_80016A24(0x10000, sample_index);
+}
