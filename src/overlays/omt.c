@@ -3,6 +3,14 @@
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
 
+extern void func_800794A4(void *allocation);
+extern void func_800783E4(void);
+extern OmtPlayerResources *D_8009BD38;
+extern void *D_80099984;
+extern void *D_8009AC3C;
+extern void *D_8009AC40;
+extern void *D_8009AC5C;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -21,4 +29,32 @@ void func_8005AEB8(FileLoadState *state)
             entry++;
         } while (index < 16);
     }
+}
+
+// FUNCTION: OMT.BIN:0x8005B6F4
+void func_8005B6F4(void)
+{
+    OmtPlayerResources **player;
+    void **allocation;
+    int index;
+    int offset;
+
+    index = 0;
+    player = &D_8009BD38;
+    allocation = &D_80099984;
+    do {
+        index++;
+        func_800794A4((*player)->allocation_490c);
+        func_8001F378(*allocation++);
+        func_8001F378(*player++);
+    } while (index < 1);
+
+    offset = 0;
+    do {
+        func_8001F378(*(void **)((unsigned char *)&D_8009AC3C + offset));
+        func_8001F378(*(void **)((unsigned char *)&D_8009AC40 + offset));
+        offset += 8;
+    } while (offset < 1);
+    func_8001F378(D_8009AC5C);
+    func_800783E4();
 }

@@ -5,4 +5,11 @@
 
 void func_8005AEB8(FileLoadState *state);
 
+typedef struct OmtPlayerResources {
+    unsigned char unknown_0000[0x490c];
+    void *allocation_490c;
+} OmtPlayerResources;
+
+void func_8005B6F4(void);
+
 #endif
