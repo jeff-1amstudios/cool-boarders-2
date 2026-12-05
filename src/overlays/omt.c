@@ -394,6 +394,8 @@ extern int D_8009BD54;
 extern OmtHudFontInit D_8009BD58[8];
 extern void func_8008F804(GsOT_TAG *tag, int font);
 
+#include "omt_time_digits.h"
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5629,4 +5631,49 @@ int func_80075BB0(GsOT_TAG *tag, int value, int x, int y, int requested_places, 
     func_8008F804(draw_tag, D_8009BF48);
     font->sprite.v0 = saved_v;
     return count;
+}
+
+// FUNCTION: OMT.BIN:0x80075FB8
+void func_80075FB8(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char digit_u;
+    unsigned char separator_u;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_8009AF48;
+    sprite = D_8009AF40;
+    width = size->vx;
+    digit_u = sprite->u0;
+    separator_u = digit_u + sprite->w * 10;
+    D_8009AF40->r0 = 0x60;
+    D_8009AF40->g0 = 0x80;
+    D_8009AF40->b0 = 0x60;
+    value = (time / 60000) % 10;
+    OmtDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+    sprite->u0 = separator_u;
+    OmtDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = (time / 1000) % 60;
+    OmtDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+    sprite->u0 = separator_u;
+    OmtDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = time % 1000;
+    OmtDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+    func_800908F8(tag, D_8009AF44);
+    D_8009AF40->r0 = 0x80;
+    D_8009AF40->g0 = 0x80;
+    D_8009AF40->b0 = 0x80;
 }
