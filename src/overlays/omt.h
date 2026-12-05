@@ -427,4 +427,6 @@ void func_80072BB0(void);
 
 void func_8007368C(int course);
 
+void func_800736D8(void);
+
 #endif

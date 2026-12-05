@@ -4756,3 +4756,26 @@ void func_8007368C(int course)
     D_8009AEE0.entries = D_80094300[course];
     D_8009BD10 = D_80095E30[course];
 }
+
+// FUNCTION: OMT.BIN:0x800736D8
+void func_800736D8(void)
+{
+    int course = 0;
+    short *base = D_80094300[0];
+    int offset = 0;
+    short *entry;
+    short *current;
+
+    do {
+        entry = base;
+        while (1) {
+            current = (short *)(offset + (int)entry);
+            entry += 6;
+            if (current[0] < 0) break;
+            current[3] = -current[3];
+            current[4] = -current[4];
+        }
+        course++;
+        offset += 0x2B8;
+    } while (course < 10);
+}
