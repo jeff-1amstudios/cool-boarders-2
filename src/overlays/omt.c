@@ -2125,3 +2125,13 @@ void func_80062EF4(int course)
         GsSetLightMode(0);
     }
 }
+
+// FUNCTION: OMT.BIN:0x8006313C
+void func_8006313C(GsOT *ot, GsOT_TAG *tags, unsigned long length)
+{
+    ot->org = tags;
+    ot->length = length;
+    ot->tag = tags + (1UL << length) - 1;
+    ot->offset = 0;
+    ot->point = 0;
+}

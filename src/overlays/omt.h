@@ -172,4 +172,6 @@ void func_80062EAC(int mode);
 
 void func_80062EF4(int course);
 
+void func_8006313C(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+
 #endif
