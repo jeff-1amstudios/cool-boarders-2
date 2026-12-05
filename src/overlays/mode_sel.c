@@ -2742,3 +2742,57 @@ PACKET *func_800652E0(GsOT *buffers, PACKET *packet, short selection)
     buffers[(short)active].org[1].p = (unsigned long)D_80071BF4;
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x80065530
+PACKET *func_80065530(GsOT *buffers, PACKET *packet, short selection)
+{
+    int active = GsGetActiveBuff();
+    int current;
+
+    D_80071BF4 = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_80071BF4)->length = 9;
+    D_80071BF4->code = 0x2C;
+    D_80071BF4->tpage = GetTPage(0, 0, 640, 0);
+    D_80071BF4->clut = GetClut(816, 457);
+    current = (short)selection;
+    if (current == 2 || current == 6) {
+        D_80071BF4->r0 = 127;
+        D_80071BF4->g0 = 127;
+        D_80071BF4->b0 = 127;
+    } else {
+        D_80071BF4->r0 = 38;
+        D_80071BF4->g0 = 38;
+        D_80071BF4->b0 = 38;
+    }
+    D_80071BF4->u0 = 184;
+    D_80071BF4->v0 = 96;
+    D_80071BF4->u1 = 255;
+    D_80071BF4->v1 = 96;
+    D_80071BF4->u2 = 184;
+    D_80071BF4->v2 = 119;
+    D_80071BF4->u3 = 255;
+    D_80071BF4->v3 = 119;
+    if (selection == 6) {
+        D_80071BF4->x0 = -144;
+        D_80071BF4->y0 = -104;
+        D_80071BF4->x1 = -72;
+        D_80071BF4->y1 = -104;
+        D_80071BF4->x2 = -144;
+        D_80071BF4->y2 = -80;
+        D_80071BF4->x3 = -72;
+        D_80071BF4->y3 = -80;
+    } else {
+        D_80071BF4->x0 = -128;
+        D_80071BF4->y0 = -10;
+        D_80071BF4->x1 = -56;
+        D_80071BF4->y1 = -10;
+        D_80071BF4->x2 = -128;
+        D_80071BF4->y2 = 14;
+        D_80071BF4->x3 = -56;
+        D_80071BF4->y3 = 14;
+    }
+    ((PrimitiveTag *)D_80071BF4)->address = buffers[(short)active].org[1].p;
+    buffers[(short)active].org[1].p = (unsigned long)D_80071BF4;
+    return packet;
+}
