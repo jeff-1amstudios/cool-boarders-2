@@ -181,4 +181,6 @@ void func_800634E8(BpStartPlayer *player, int course, int side);
 void func_8006364C(BpRider *rider, int player, int character, int tuning, int option,
                    void *first, void *second, void *third);
 
+void func_80063A58(BpPlayer *player, int reverse);
+
 #endif
