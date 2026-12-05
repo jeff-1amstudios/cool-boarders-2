@@ -661,4 +661,6 @@ void func_8007F008(OmtRelativeVectorHeader *data);
 
 void func_8007F11C(void);
 
+void func_8007F18C(short mode);
+
 #endif
