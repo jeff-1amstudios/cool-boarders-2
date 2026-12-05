@@ -214,6 +214,12 @@ extern SPRT_16 *func_80012AE8(unsigned long *ot, SPRT_16 *sprite, short x, short
                             Sprite16Texture *texture, unsigned char shade);
 extern DR_TPAGE *func_80012B6C(unsigned long *ot, DR_TPAGE *packet, unsigned int tpage);
 
+extern RECT D_8006FFFC;
+extern CVECTOR D_80070004;
+extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet,
+                                  RECT *texture, unsigned short clut, int x, int y,
+                                  unsigned char *text, CVECTOR *color, unsigned short mode);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3997,4 +4003,15 @@ PACKET *func_8006B12C(unsigned long *ot, PACKET *packet, int x, int y,
         ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
     }
     return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006B318
+unsigned char *func_8006B318(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *text)
+{
+    RECT texture = D_8006FFFC;
+    CVECTOR color = D_80070004;
+
+    return func_80012C30(ordering_table, packet, &texture, 0x733e,
+                         x, y + 2, text, &color, 0);
 }

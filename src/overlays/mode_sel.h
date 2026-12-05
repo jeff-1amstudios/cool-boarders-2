@@ -151,4 +151,7 @@ PACKET *func_8006AD0C(unsigned long *ot, PACKET *packet, int x, int y,
 PACKET *func_8006B12C(unsigned long *ot, PACKET *packet, int x, int y,
                       int value, int highlight);
 
+unsigned char *func_8006B318(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *text);
+
 #endif
