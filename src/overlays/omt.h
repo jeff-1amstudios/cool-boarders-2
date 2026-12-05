@@ -24,4 +24,6 @@ void func_8005B9E8(GsOT *ot, unsigned char intensity);
 
 void func_8005BAC0(int mode);
 
+void func_8005D1CC(int mode, int next_mode, int value);
+
 #endif

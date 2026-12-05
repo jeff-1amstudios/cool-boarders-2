@@ -36,6 +36,17 @@ extern short D_8009AC4A;
 extern short D_8009AC4C;
 extern short D_8009AC4E;
 
+extern void func_8005E9C8(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode);
+extern int func_8005D394(GsOT *ot, int player, int mode, int next_mode, int value);
+extern void func_8007F05C(void);
+extern void func_8005D7B8(GsOT *ot, int player, RECT *clip, unsigned char r, unsigned char g, unsigned char b);
+extern void func_80016748(void);
+extern void func_80016AEC(void);
+extern short D_8009AC6C;
+extern unsigned char D_80093CC8;
+extern unsigned char D_80093CC9;
+extern unsigned char D_80093CCA;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -198,4 +209,53 @@ void func_8005BAC0(int mode)
         D_8009AC4E = D_80058E18;
         break;
     }
+}
+
+// FUNCTION: OMT.BIN:0x8005D1CC
+void func_8005D1CC(int mode, int next_mode, int value)
+{
+    int result[2];
+    int index;
+    int offset;
+    int color_offset;
+    RECT *clip;
+    GsOT *ot;
+    GsOT **tables;
+    GsOT **initial_tables;
+
+    initial_tables = &D_8009BF2C;
+    func_8005E9C8(*initial_tables, D_8009BD38, mode, next_mode);
+    result[0] = func_8005D394(*initial_tables, 0, mode, next_mode, value);
+    if (mode == next_mode) {
+        func_8007F05C();
+    }
+    if (next_mode == 3 && *(short *)(D_8009BD38->unknown_0000 + 0x96) == 0) {
+        D_80099980 = 2;
+    }
+    VSync(D_80099980);
+    index = 0;
+    tables = &D_8009BF2C;
+    offset = 0;
+    ResetGraph(1);
+    GsSwapDispBuff();
+    do {
+        GsSetOffset(*(short *)((unsigned char *)&D_8009AC44.vx + offset),
+                    *(short *)((unsigned char *)&D_8009AC44.vy + offset));
+        clip = (RECT *)(&D_8009AC48 + index * 4);
+        GsSetClip(clip);
+        if (*(int *)((unsigned char *)result + offset) == -1) {
+            color_offset = D_8009AC6C * 8;
+            GsSortClear((&D_80093CC8)[color_offset], (&D_80093CC9)[color_offset],
+                        (&D_80093CCA)[color_offset], D_8009BF2C);
+        } else {
+            func_8005D7B8(*tables, index, clip, 0, 0, 0);
+        }
+        ot = *tables;
+        tables++;
+        offset += 4;
+        index++;
+        DrawOTag((u_long *)(ot->org + 0x7ff));
+    } while (index < 1);
+    func_80016748();
+    func_80016AEC();
 }
