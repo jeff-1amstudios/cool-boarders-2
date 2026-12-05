@@ -79,4 +79,6 @@ PACKET *func_80065780(GsOT *buffers, PACKET *packet, short selection);
 
 PACKET *func_80065978(GsOT *buffers, PACKET *packet, const char *text, short x, short y, unsigned short style);
 
+void func_80065D70(GsOT *buffers);
+
 #endif

@@ -148,6 +148,14 @@ extern char D_8006FCC0[3];
 extern char D_8006FCC4[4];
 extern PACKET *func_80065978(GsOT *buffers, PACKET *packet, const char *text, short x, short y, unsigned short style);
 
+extern CardAudioSettings card_audio_settings;
+extern PACKET *func_800665D0(GsOT *buffers, PACKET *packet, short selection);
+extern PACKET *func_80066B4C(GsOT *buffers, PACKET *packet, short *volumes, short selection);
+extern PACKET *func_800672D0(GsOT *buffers, PACKET *packet, const char *text, short x, short y);
+extern PACKET *func_80067594(GsOT *buffers, PACKET *packet, short x, short y, short width);
+extern char D_8006FCC8[5];
+extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -2896,4 +2904,65 @@ PACKET *func_80065978(GsOT *buffers, PACKET *packet, const char *text, short x, 
         } while (i < length);
     }
     return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80065D70
+void func_80065D70(GsOT *buffers)
+{
+    short volumes[4];
+    short selection = 0;
+    short was_adjusting = 0;
+    short adjusting;
+    unsigned short buttons;
+
+    volumes[0] = card_audio_settings.saved_cd_volume;
+    volumes[1] = card_audio_settings.effect_volume;
+    volumes[2] = card_audio_settings.music_volume;
+    for (;;) {
+        D_80058ACC = func_80065094(buffers, D_80058ACC, 6);
+        D_80058ACC = func_800665D0(buffers, D_80058ACC, (short)selection);
+        D_80058ACC = func_80066B4C(buffers, D_80058ACC, volumes, (short)selection);
+        D_80058ACC = func_800672D0(buffers, D_80058ACC, D_8006FCC8, 156, 192);
+        D_80058ACC = func_80067594(buffers, D_80058ACC, 132, 190, 64);
+        func_8005C7D4(buffers);
+        func_80015EC8(volumes[2], volumes[1], volumes[0]);
+        adjusting = (D_80082C72 & 0xA000) != 0;
+        if (!adjusting && was_adjusting) {
+            switch ((short)selection) {
+            case 1:
+                func_80015E18(0x20000, 1);
+                break;
+            case 2:
+                func_80015B70(4, 127);
+                break;
+            }
+        }
+        was_adjusting = adjusting;
+        buttons = D_80082C7A;
+        if (buttons & 0x40) {
+            func_80015B70(4, 127);
+            return;
+        }
+        if (D_80082C76 & 0x2000) {
+            if (++volumes[selection] > 255) {
+                volumes[selection] = 255;
+            }
+        } else if (D_80082C76 & 0x8000) {
+            if (--volumes[selection] < 0) {
+                volumes[selection] = 0;
+            }
+        } else if (buttons & 0x1000) {
+            if (--selection < 0) {
+                selection = 0;
+            } else {
+                func_80015B70(0, 127);
+            }
+        } else if (buttons & 0x4000) {
+            if (++selection >= 3) {
+                selection = 2;
+            } else {
+                func_80015B70(0, 127);
+            }
+        }
+    }
 }

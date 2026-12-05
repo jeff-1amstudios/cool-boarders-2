@@ -166,3 +166,11 @@ D_8006FCC0 = 0x8006FCC0; // size:0x3
 D_8006FCC4 = 0x8006FCC4; // size:0x4
 
 strlen = 0x800449B8; // type:func
+
+card_audio_settings = 0x80057FB8; // size:0xa
+func_800665D0 = 0x800665D0; // type:func
+func_80066B4C = 0x80066B4C; // type:func
+func_800672D0 = 0x800672D0; // type:func
+func_80067594 = 0x80067594; // type:func
+func_80015EC8 = 0x80015EC8; // type:func
+D_8006FCC8 = 0x8006FCC8; // size:0x5
