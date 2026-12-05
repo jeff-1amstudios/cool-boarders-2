@@ -364,6 +364,8 @@ extern void func_800748D8(int index, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int x, int y, int blend);
 
+extern DR_MODE *D_8009AF3C;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5141,4 +5143,30 @@ void func_800744A4(void)
   func_800748D8(0x10,0x140,0xd8,0x3e0,0x1d2,0x58,0x18,0x38,-104,0);
   func_800748D8(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
   return;
+}
+
+// FUNCTION: OMT.BIN:0x800748D8
+void func_800748D8(int index, int texture_x, int texture_y,
+                   int clut_x, int clut_y, int width, int height,
+                   int x, int y, int blend)
+{
+    SPRT *sprite = D_8009AF38 + index;
+    DR_MODE *mode = D_8009AF3C + index;
+    int page_x;
+    int page_y;
+
+    SetSprt(sprite);
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+    sprite->clut = GetClut(clut_x, clut_y);
+    page_x = texture_x & 0xFFC0;
+    page_y = texture_y & 0xFF00;
+    sprite->u0 = (texture_x - page_x) * 4;
+    sprite->v0 = texture_y;
+    sprite->w = width;
+    sprite->h = height;
+    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    sprite->x0 = (short)x;
+    sprite->y0 = (short)y;
 }

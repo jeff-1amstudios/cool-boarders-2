@@ -530,4 +530,8 @@ void func_80074214(OmtRespawnPlayer *player, int side);
 
 void func_800744A4(void);
 
+void func_800748D8(int index, int texture_x, int texture_y,
+                   int clut_x, int clut_y, int width, int height,
+                   int x, int y, int blend);
+
 #endif
