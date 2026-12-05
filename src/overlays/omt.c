@@ -330,6 +330,14 @@ extern unsigned int D_8009ADD8[];
 extern int func_80070338(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *point, int surface);
 extern int func_80070BF8(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
 
+extern void func_8007941C(void *allocation);
+extern unsigned int func_800743E8(void);
+extern unsigned int func_8007449C(unsigned int buttons);
+extern void func_80072190(OmtPlayerResources *player, int animation, int step, int end);
+extern void func_8007F248(short mode);
+extern void func_80090228(void *coordinate);
+extern unsigned short D_8009995A;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4534,4 +4542,117 @@ void func_80071B54(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
     if ((status << 16) <= 0) {
         D_8009ADC8 = 0;
     }
+}
+
+// FUNCTION: OMT.BIN:0x80071CD0
+void func_80071CD0(OmtPlayerResources *player, OmtPlayerResources *second, int mode)
+{
+    int animation;
+    unsigned int old_buttons;
+    unsigned int old_secondary;
+    unsigned int buttons = 0;
+    int frame;
+    unsigned int secondary = 0;
+    int x, z;
+
+    func_8007941C(player->allocation_490c);
+    if (second != 0) {
+        func_8007941C(second->allocation_490c);
+    }
+    if (mode == 4) {
+        animation = 0x60;
+        frame = 0;
+        do {
+            old_buttons = buttons;
+            old_secondary = secondary;
+            func_8005B7B8();
+            buttons = func_800743E8();
+            secondary = func_8007449C(buttons);
+            ((OmtTransitionPlayer *)player)->buttons = buttons;
+            if (((buttons ^ old_buttons) & buttons & D_8009995A) != 0 ||
+                ((secondary ^ old_secondary) & secondary & D_8009995A) != 0) {
+                break;
+            }
+            if (((buttons ^ old_buttons) & buttons & ((unsigned int)D_80099952 << 16)) != 0) {
+                D_8009BF5C = ~D_8009BF5C;
+            }
+            func_80072190(player, animation, 1, 0);
+            if (second != 0) {
+                func_80072190(second, animation, 1, 0);
+            }
+            func_8005D1CC(mode, mode, 0);
+            frame++;
+        } while (frame < 60);
+        func_80016860(0x10, 0x80);
+        frame = 0;
+        do {
+            old_buttons = buttons;
+            func_8005B7B8();
+            buttons = func_800743E8();
+            func_8007449C(buttons);
+            ((OmtTransitionPlayer *)player)->buttons = buttons;
+            if (((buttons ^ old_buttons) & buttons & ((unsigned int)D_80099952 << 16)) != 0) {
+                D_8009BF5C = ~D_8009BF5C;
+            }
+            animation = 99;
+            if (((OmtTransitionPlayer *)player)->alternate == 0) animation = 97;
+            if (((BpSelectionView *)D_8009BF7C)->mode != 3) animation = 97;
+            func_80072190(player, animation, 1, 0);
+            if (second != 0) {
+                animation = 99;
+                if (((OmtTransitionPlayer *)second)->alternate == 0) animation = 97;
+                if (((BpSelectionView *)D_8009BF7C)->mode != 3) animation = 97;
+                func_80072190(second, animation, 1, 0);
+            }
+            func_8005D1CC(mode, mode, 0);
+            frame++;
+        } while (frame < 30);
+        frame = 0;
+        do {
+            frame++;
+            func_8005B7B8();
+            func_8005D1CC(mode, mode, 0);
+        } while (frame < 8);
+        func_80016860(0x19, 0x80);
+    }
+    func_8007F248(*(short *)&D_8009BD3C);
+    func_80090228(player->unknown_0000 + 0x1D8);
+    func_80061DFC((BpMotionPlayer *)player, 0);
+    if (second != 0) func_80061DFC((BpMotionPlayer *)second, 0);
+    frame = 0;
+    do {
+        old_buttons = buttons;
+        func_8005B7B8();
+        buttons = func_800743E8();
+        func_8007449C(buttons);
+        ((OmtTransitionPlayer *)player)->buttons = buttons;
+        if (((buttons ^ old_buttons) & buttons & ((unsigned int)D_80099952 << 16)) != 0) {
+            D_8009BF5C = ~D_8009BF5C;
+        }
+        if (frame < 20) {
+            animation = 100;
+            if (((OmtTransitionPlayer *)player)->alternate == 0) animation = 98;
+            if (((BpSelectionView *)D_8009BF7C)->mode != 3) animation = 98;
+            func_80072190(player, animation, 1, -1);
+            if (second != 0) {
+                animation = 100;
+                if (((OmtTransitionPlayer *)second)->alternate == 0) animation = 98;
+                if (((BpSelectionView *)D_8009BF7C)->mode != 3) animation = 98;
+                func_80072190(second, animation, 1, -1);
+            }
+        } else {
+            func_80072190(player, ((BpMotionPlayer *)player)->reverse + 36, 1, -1);
+            if (second != 0) {
+                func_80072190(second, ((BpMotionPlayer *)second)->reverse + 36, 1, -1);
+            }
+        }
+        x = (((OmtTransitionPlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+        z = x * x;
+        x = (((OmtTransitionPlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        x = x * x;
+        frame++;
+        func_8005E758(player, SquareRoot12(z + x) >> 12);
+        func_8005D1CC(mode, mode, 0);
+    } while (frame < 30);
+    func_800743C8();
 }

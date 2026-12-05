@@ -383,4 +383,19 @@ typedef struct OmtEdgeCollisionPlayer {
 
 void func_80071B54(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+typedef struct OmtTransitionPlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0xC20];
+    short reverse;
+    unsigned char unknown_0c4e[2];
+    int alternate;
+    unsigned char unknown_0c54[0x3C8C];
+    VECTOR velocity;
+    unsigned char unknown_48f0[0x1C];
+    void *allocation;
+} OmtTransitionPlayer;
+
+void func_80071CD0(OmtPlayerResources *player, OmtPlayerResources *second, int mode);
+
 #endif
