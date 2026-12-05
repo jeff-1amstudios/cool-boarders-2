@@ -234,6 +234,11 @@ extern unsigned char *D_80047DEC[];
 extern PACKET *func_8006BFB0(unsigned long *ot, PACKET *packet, int selection,
                              int x, int y, int option, int flags);
 
+extern ModeEntryLabels D_80070188;
+extern ModeEntryIcons D_800701A8;
+extern ModeEntryPages D_800701C4;
+extern ModeEntryExtras D_800701D4;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4289,5 +4294,56 @@ PACKET *func_8006BAB4(unsigned long *ot, PACKET *packet, unsigned int buttons,
         state[5]--;
     }
     state[2] = result;
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006C550
+PACKET *func_8006C550(unsigned long *ot, PACKET *packet, int x, int y,
+                      int label, ModeEntryRecord *entry)
+{
+    ModeEntryLabels labels;
+    ModeEntryIcons icons;
+    ModeEntryPages pages;
+    ModeEntryExtras extras;
+    SpriteTexture *texture;
+    SPRT_16 *sprite;
+    int i;
+    unsigned int digit;
+
+    labels = D_80070188;
+    icons = D_800701A8;
+    pages = D_800701C4;
+    extras = D_800701D4;
+    texture = &labels.entries[label];
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                       func_80012950)(ot, (SPRT *)packet, x, y, texture, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+    for (i = 0; i < 4; i++) {
+        digit = (unsigned char)(entry->digits[i] - '0');
+        sprite = (SPRT_16 *)packet;
+        packet += sizeof(SPRT_16);
+        sprite->x0 = (short)(x + 96) + i * 16;
+        ((PrimitiveTag *)sprite)->length = 3;
+        sprite->code = 0x7C;
+        sprite->y0 = y;
+        sprite->clut = 0x73F1;
+        sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        sprite->u0 = (digit & 15) << 4;
+        sprite->v0 = (digit / 16) * 16;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    }
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+    packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
+                       func_80012AE8)(ot, (SPRT_16 *)packet, x + 162, y,
+                                      &icons.entries[entry->icon], 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, pages.entries[entry->icon]);
+    if (entry->icon < 5) {
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                           func_80012950)(ot, (SPRT *)packet, x + 182, y - 3,
+                                          &extras.entries[entry->extra], 128);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet,
+                                        extras.entries[entry->extra].tpage);
+    }
     return packet;
 }

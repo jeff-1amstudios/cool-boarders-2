@@ -172,4 +172,7 @@ typedef struct ModePageArrows {
 PACKET *func_8006BAB4(unsigned long *ot, PACKET *packet, unsigned int buttons,
                       int *state, int x, int y);
 
+PACKET *func_8006C550(unsigned long *ot, PACKET *packet, int x, int y,
+                      int label, ModeEntryRecord *entry);
+
 #endif
