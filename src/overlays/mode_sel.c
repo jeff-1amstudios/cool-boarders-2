@@ -261,6 +261,9 @@ extern unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char
 extern RECT D_80070344;
 extern CVECTOR D_8007034C;
 
+extern PACKET *func_8006DFF0(unsigned long *ot, PACKET *packet, unsigned int buttons,
+                             int *state, int x, int y);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4632,4 +4635,50 @@ PACKET *func_8006D97C(unsigned long *ordering_table, PACKET *packet,
     packet = func_80012C30(ordering_table, packet, &texture, 0x733e,
                          x, y + 2, text, &color, 0);
     return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006DE8C
+void func_8006DE8C(int mode)
+{
+    RenderBuffer buffers[2];
+    unsigned long ot[2][3];
+    int state[3];
+    int buffer;
+    unsigned int previous;
+    unsigned int buttons;
+    unsigned int pressed;
+    unsigned int old;
+    RenderBuffer *current;
+
+    func_80012868(buffers, 0x4000);
+    buffer = D_8004534C;
+    previous = -1;
+    *(unsigned long **)buffers[0].unknown_70 = ot[0];
+    *(unsigned long **)buffers[1].unknown_70 = ot[1];
+    state[0] = 1;
+    state[2] = 0;
+    state[1] = mode;
+    do {
+        buttons = func_8001B320(0, 0);
+        old = previous;
+        previous = buttons;
+        current = &buffers[buffer];
+        pressed = previous ^ (old & previous);
+        *(PACKET **)current->unknown_78 = current->allocation;
+        ClearOTag(*(unsigned long **)current->unknown_70, 3);
+        *(PACKET **)current->unknown_78 = func_8006DFF0(
+            *(unsigned long **)current->unknown_70,
+            *(PACKET **)current->unknown_78, pressed, state, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(unsigned long **)current->unknown_70);
+        buffer = (buffer + 1) % 2;
+        D_80047DC0++;
+    } while (state[0] >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer;
 }
