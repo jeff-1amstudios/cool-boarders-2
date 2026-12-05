@@ -2038,3 +2038,10 @@ int func_80062DFC(void)
     D_8009BF38 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
     return -(D_8009BF38 != 0);
 }
+
+// FUNCTION: OMT.BIN:0x80062E74
+void func_80062E74(void)
+{
+    func_8001F378(D_8009BD34);
+    func_8001F378(D_8009BF38);
+}
