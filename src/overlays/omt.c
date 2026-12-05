@@ -287,6 +287,8 @@ extern char *D_80094078[13];
 extern char *D_800940AC[6];
 extern void *memcpy(void *destination, const void *source, unsigned int size);
 
+extern PACKET *func_800794C4(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3514,4 +3516,10 @@ int func_8006A800(BpRunScore *score, char *text, int mode)
         value--;
     }
     return value;
+}
+
+// FUNCTION: OMT.BIN:0x8006AA00
+void func_8006AA00(GsOT *ot, void *data, int different)
+{
+    D_80058ACC = func_800794C4(&ot->org[3], D_80058ACC, data, different);
 }

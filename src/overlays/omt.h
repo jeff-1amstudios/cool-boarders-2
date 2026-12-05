@@ -297,4 +297,6 @@ void func_80069B5C(GsOT *ot, OmtPlayerResources *player, unsigned int shift);
 
 int func_8006A800(BpRunScore *score, char *text, int mode);
 
+void func_8006AA00(GsOT *ot, void *data, int different);
+
 #endif
