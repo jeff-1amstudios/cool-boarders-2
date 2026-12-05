@@ -18,4 +18,6 @@ unsigned int func_8005B850(unsigned int value, int mode);
 
 void func_8005B8F0(int value);
 
+void func_8005B910(GsOT *ot, unsigned char intensity);
+
 #endif
