@@ -222,6 +222,8 @@ extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char
 
 extern SpriteTexture D_8007012C;
 
+extern ModePairIcons D_80070138;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4090,5 +4092,28 @@ PACKET *func_8006B3A0(unsigned long *ot, PACKET *packet, int x, int y,
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
         ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
     } while (value != 0);
+    return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006B6F0
+PACKET *func_8006B6F0(unsigned long *ot, PACKET *packet, int x, int y, int spacing)
+{
+    ModePairIcons icons = D_80070138;
+    int i;
+    Sprite16Texture *texture;
+    int position;
+    int shade;
+
+    i = 0;
+    shade = 128;
+    texture = icons.entries;
+    position = x - spacing / 2 - 8;
+    do {
+        packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
+                  func_80012AE8)(ot, (SPRT_16 *)packet, position, y, texture, shade);
+        position += spacing;
+        i++;
+        texture++;
+    } while (i < 2);
     return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
 }

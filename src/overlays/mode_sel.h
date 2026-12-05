@@ -157,4 +157,10 @@ unsigned char *func_8006B318(unsigned long *ordering_table, unsigned char *packe
 PACKET *func_8006B3A0(unsigned long *ot, PACKET *packet, int x, int y,
                       unsigned int value, int highlight, int mode);
 
+typedef struct ModePairIcons {
+    Sprite16Texture entries[2];
+} ModePairIcons;
+
+PACKET *func_8006B6F0(unsigned long *ot, PACKET *packet, int x, int y, int spacing);
+
 #endif
