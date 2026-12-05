@@ -630,4 +630,6 @@ void func_8007941C(OmtEffects *effects);
 
 PACKET *func_80079774(GsOT_TAG *tag, PACKET *cursor, int angle, int scale);
 
+int func_8007C40C(int kind, int value);
+
 #endif

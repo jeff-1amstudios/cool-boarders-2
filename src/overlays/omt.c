@@ -419,6 +419,17 @@ extern PACKET *func_80079774(GsOT_TAG *tag, PACKET *packet, int x, int scale);
 extern SpriteTexture D_80092D94;
 extern short D_80095EF0[11];
 
+extern int D_80095F10[];
+extern int D_80095F14[];
+extern int D_80095F3C;
+extern int D_80095F44;
+extern int D_80095F54;
+extern int D_80095F5C;
+extern int func_8007C534(int value, int scale);
+extern int func_8007C5C0(int value, int scale);
+extern int func_8007C658(int value, int scale);
+extern int func_8007C6EC(int value, int scale);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6040,4 +6051,34 @@ PACKET *func_80079774(GsOT_TAG *tag, PACKET *cursor, int angle, int scale)
     ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)packet;
     return (PACKET *)(packet + 1);
+}
+
+// FUNCTION: OMT.BIN:0x8007C40C
+int func_8007C40C(int kind, int value)
+{
+    int result;
+    if (value < 0) {
+        result = 0;
+    } else if (value > D_80095F10[kind * 2]) {
+        result = 255;
+    } else {
+        switch (kind) {
+        case 5:
+            result = func_8007C534(value, D_80095F3C);
+            break;
+        case 6:
+            result = func_8007C5C0(value, D_80095F44);
+            break;
+        case 8:
+            result = func_8007C658(value, D_80095F54);
+            break;
+        case 9:
+            result = func_8007C6EC(value, D_80095F5C);
+            break;
+        default:
+            result = (value * 255) / D_80095F14[kind * 2];
+            break;
+        }
+    }
+    return result;
 }
