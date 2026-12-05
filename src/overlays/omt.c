@@ -350,7 +350,7 @@ extern int *D_8009BD10;
 
 extern void func_8007405C(OmtRespawnPlayer *player, unsigned int side, int index);
 
-extern void func_80074214(OmtRespawnPlayer *player, unsigned int side);
+extern void func_80074214(OmtRespawnPlayer *player, int side);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -5026,4 +5026,42 @@ void func_8007405C(OmtRespawnPlayer *player, unsigned int side, int index)
         work--;
         surface--;
     } while (work != 0);
+}
+
+// FUNCTION: OMT.BIN:0x80074214
+void func_80074214(OmtRespawnPlayer *player, int side)
+{
+    BpMotionState *motion = ((BpMotionPlayer *)player)->motion;
+    unsigned int buttons = ((BpMovePlayer *)player)->input;
+    unsigned int previous_buttons = ((BpMovePlayer *)player)->previous_input;
+    int shift;
+    int animation;
+
+    ((BpPlayerCoordinates *)player)->body_rotation.vx = 0;
+    ((BpPlayerCoordinates *)player)->body_rotation.vz = 0;
+    func_80090228(&((BpPlayerCoordinates *)player)->body_rotation);
+    shift = side << 4;
+    if (buttons & (D_80099942 << shift)) {
+        ((BpPlayerCoordinates *)player)->body_rotation.vy += 40;
+    }
+    if (buttons & (D_80099940 << shift)) {
+        ((BpPlayerCoordinates *)player)->body_rotation.vy -= 40;
+    }
+    ((BpPlayerCoordinates *)player)->body_coordinate.coord = D_80058E20;
+    RotMatrixY(((BpPlayerCoordinates *)player)->body_rotation.vy,
+               &((BpPlayerCoordinates *)player)->body_coordinate.coord);
+    animation = ((BpMotionPlayer *)player)->reverse + 7;
+    ((BpPlayerCoordinates *)player)->body_coordinate.flg = 0;
+    ((BpAnimationPlayback *)((unsigned char *)player + 0x1E4))->animation.word_4e0 = animation;
+    func_80061C30((BpMotionPlayer *)player);
+    func_80064A04((BpAnimationPlayback *)((unsigned char *)player + 0x1E4), animation, 2, 0);
+    func_80060618((BpMotionPlayer *)player, 0, 0);
+    **(int **)((unsigned char *)motion + 0x28) = 0;
+    if (((buttons ^ previous_buttons) & buttons) & (D_80099946 << shift)) {
+        func_8005FB18((OmtPlayerResources *)player, 0);
+        func_80061F90((BpMotionPlayer *)player, 0);
+        func_80061F90((BpMotionPlayer *)player, 0);
+        func_80061F90((BpMotionPlayer *)player, 0);
+        func_80061F90((BpMotionPlayer *)player, 0);
+    }
 }

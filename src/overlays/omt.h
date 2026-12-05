@@ -526,4 +526,6 @@ typedef struct OmtRespawnPlayer {
 
 void func_80073B30(OmtRespawnPlayer *player, unsigned int side);
 
+void func_80074214(OmtRespawnPlayer *player, int side);
+
 #endif
