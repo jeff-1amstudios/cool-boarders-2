@@ -20,4 +20,6 @@ void func_8005B8F0(int value);
 
 void func_8005B910(GsOT *ot, unsigned char intensity);
 
+void func_8005B9E8(GsOT *ot, unsigned char intensity);
+
 #endif

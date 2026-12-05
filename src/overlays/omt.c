@@ -25,6 +25,9 @@ extern TILE D_8009AC70;
 extern DR_MODE D_8009AC90;
 extern void func_800908F8(GsOT_TAG *tag, DR_MODE *mode);
 
+extern TILE D_8009AC80;
+extern DR_MODE D_8009AC9C;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -128,5 +131,20 @@ void func_8005B910(GsOT *ot, unsigned char intensity)
         ot->org[3].p = (unsigned long)D_80058ACC;
         D_80058ACC += sizeof(TILE);
         func_800908F8(&ot->org[3], &D_8009AC90);
+    }
+}
+
+// FUNCTION: OMT.BIN:0x8005B9E8
+void func_8005B9E8(GsOT *ot, unsigned char intensity)
+{
+    if (intensity != 0) {
+        D_8009AC80.r0 = intensity;
+        D_8009AC80.g0 = intensity;
+        D_8009AC80.b0 = intensity;
+        *(TILE *)D_80058ACC = D_8009AC80;
+        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+        ot->org[3].p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+        func_800908F8(&ot->org[3], &D_8009AC9C);
     }
 }
