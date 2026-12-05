@@ -314,4 +314,6 @@ void func_8006E5AC(BpSurfaceState *surface, VECTOR *position);
 
 int func_8006EC14(BpSurfaceState *surface, int heading);
 
+int func_8006EE34(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
+
 #endif
