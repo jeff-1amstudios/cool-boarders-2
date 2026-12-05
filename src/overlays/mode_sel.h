@@ -120,4 +120,32 @@ int func_80068B2C(int mode, int option, int page, int flags);
 unsigned char *func_80069954(u_long *ot, unsigned char *packet, int value, int selection,
                              int time, int mode, int x, int y);
 
+#include "main.h"
+
+typedef struct ModeEntryLabels {
+    SpriteTexture entries[3];
+} ModeEntryLabels;
+
+typedef struct ModeEntryIcons {
+    Sprite16Texture entries[7];
+} ModeEntryIcons;
+
+typedef struct ModeEntryPages {
+    unsigned short entries[7];
+} ModeEntryPages;
+
+typedef struct ModeEntryExtras {
+    SpriteTexture entries[12];
+} ModeEntryExtras;
+
+typedef struct ModeEntryRecord {
+    unsigned char unknown_00[4];
+    unsigned char digits[4];
+    unsigned char icon;
+    unsigned char extra;
+} ModeEntryRecord;
+
+PACKET *func_8006AD0C(unsigned long *ot, PACKET *packet, int x, int y,
+                      int label, ModeEntryRecord *entry);
+
 #endif

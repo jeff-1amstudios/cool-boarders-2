@@ -204,6 +204,16 @@ extern unsigned char *func_8006A220(u_long *ot, unsigned char *packet, int selec
 extern unsigned char *func_8006A8AC(u_long *ot, unsigned char *packet, int selection, int x,
     int y, int scale, int mode, int flags);
 
+extern ModeEntryLabels D_80070068;
+extern ModeEntryIcons D_80070088;
+extern ModeEntryPages D_800700A4;
+extern ModeEntryExtras D_800700B4;
+extern SPRT *func_80012950(unsigned long *ot, SPRT *sprite, short x, short y,
+                          SpriteTexture *texture, unsigned char shade);
+extern SPRT_16 *func_80012AE8(unsigned long *ot, SPRT_16 *sprite, short x, short y,
+                            Sprite16Texture *texture, unsigned char shade);
+extern DR_TPAGE *func_80012B6C(unsigned long *ot, DR_TPAGE *packet, unsigned int tpage);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3886,4 +3896,55 @@ unsigned char *func_80069954(u_long *ot, unsigned char *packet, int value, int s
     }
     return func_8006A8AC(ot + 1, packet, selection, offset_x + x,
                          offset_y + y, progress, mode, 0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006AD0C
+PACKET *func_8006AD0C(unsigned long *ot, PACKET *packet, int x, int y,
+                      int label, ModeEntryRecord *entry)
+{
+    ModeEntryLabels labels;
+    ModeEntryIcons icons;
+    ModeEntryPages pages;
+    ModeEntryExtras extras;
+    SpriteTexture *texture;
+    SPRT_16 *sprite;
+    int i;
+    unsigned int digit;
+
+    labels = D_80070068;
+    icons = D_80070088;
+    pages = D_800700A4;
+    extras = D_800700B4;
+    texture = &labels.entries[label];
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                       func_80012950)(ot, (SPRT *)packet, x, y, texture, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+    for (i = 0; i < 4; i++) {
+        digit = (unsigned char)(entry->digits[i] - '0');
+        sprite = (SPRT_16 *)packet;
+        packet += sizeof(SPRT_16);
+        sprite->x0 = (short)(x + 96) + i * 16;
+        ((PrimitiveTag *)sprite)->length = 3;
+        sprite->code = 0x7C;
+        sprite->y0 = y;
+        sprite->clut = 0x73F1;
+        sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        sprite->u0 = (digit & 15) << 4;
+        sprite->v0 = (digit / 16) * 16;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    }
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+    packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
+                       func_80012AE8)(ot, (SPRT_16 *)packet, x + 162, y,
+                                      &icons.entries[entry->icon], 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, pages.entries[entry->icon]);
+    if (entry->icon < 5) {
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                           func_80012950)(ot, (SPRT *)packet, x + 182, y - 3,
+                                          &extras.entries[entry->extra], 128);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet,
+                                        extras.entries[entry->extra].tpage);
+    }
+    return packet;
 }
