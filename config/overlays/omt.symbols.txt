@@ -100,3 +100,4 @@ D_80091C5C = 0x80091C5C; // size:0x2
 D_80091C5E = 0x80091C5E; // size:0x2
 D_80093EEC = 0x80093EEC; // size:0x4
 D_8009BF4C = 0x8009BF4C; // size:0x4
+func_8007F5CC = 0x8007F5CC; // type:func

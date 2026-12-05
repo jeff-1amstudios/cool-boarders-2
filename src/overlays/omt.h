@@ -38,4 +38,6 @@ typedef struct OmtRenderView {
 
 void func_8005E374(GsOT *ot, int shift, int mode, int value);
 
+void func_8005E4AC(GsOT *ot, OmtPlayerResources *player);
+
 #endif
