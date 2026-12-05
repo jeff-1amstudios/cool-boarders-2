@@ -210,6 +210,10 @@ extern RECT D_80092480;
 extern RECT D_80092488;
 extern RECT D_80092490;
 
+extern OmtSelectionSounds D_80092498;
+extern OmtSoundTable D_800924A8;
+extern void func_80064998(int sound, int value);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2531,4 +2535,16 @@ void func_800646B0(int flip_first, int flip_second)
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
+}
+
+// FUNCTION: OMT.BIN:0x80064888
+void func_80064888(void)
+{
+    OmtSelectionSounds sounds;
+    OmtSoundTable extra_sounds;
+
+    sounds = D_80092498;
+    extra_sounds = D_800924A8;
+    func_80064998(0x3D, sounds.values[*D_8009BF7C]);
+    func_80016804();
 }

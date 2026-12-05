@@ -215,4 +215,14 @@ GsCOORDINATE2 *func_8006459C(BpAnimationState *state, GsCOORDINATE2 *parent,
 
 void func_800646B0(int flip_first, int flip_second);
 
+typedef struct OmtSelectionSounds {
+    short values[7];
+} OmtSelectionSounds;
+
+typedef struct OmtSoundTable {
+    short values[16];
+} OmtSoundTable;
+
+void func_80064888(void);
+
 #endif
