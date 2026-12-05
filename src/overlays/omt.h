@@ -540,4 +540,6 @@ void func_80074A54(void);
 
 void func_80074B14(GsOT_TAG *tag, int x, int y);
 
+void func_80074BD0(GsOT *ot, int x, int y, int state);
+
 #endif

@@ -5201,3 +5201,66 @@ void func_80074B14(GsOT_TAG *tag, int x, int y)
     func_80090874(tag, sprite);
     func_800908F8(tag, D_8009AF3C);
 }
+
+// FUNCTION: OMT.BIN:0x80074BD0
+void func_80074BD0(GsOT *ot, int x, int y, int state)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    if (state == 0) {
+        func_80090874(tag, &D_8009AF38[9]);
+        func_800908F8(tag, &D_8009AF3C[9]);
+        func_80090874(tag, &D_8009AF38[5]);
+        func_800908F8(tag, &D_8009AF3C[5]);
+        func_80090874(tag, &D_8009AF38[6]);
+        func_800908F8(tag, &D_8009AF3C[6]);
+        func_80090874(tag, &D_8009AF38[7]);
+        func_800908F8(tag, &D_8009AF3C[7]);
+    }
+    switch (state) {
+    case 0:
+        func_80090874(tag, &D_8009AF38[10]);
+        func_800908F8(tag, &D_8009AF3C[10]);
+        break;
+    case 5:
+        D_8009AF38[9].x0 = x;
+        D_8009AF38[9].y0 = y;
+        func_80090874(tag, &D_8009AF38[9]);
+        func_800908F8(tag, &D_8009AF3C[9]);
+        y += 16;
+        D_8009AF38[14].x0 = x;
+        D_8009AF38[14].y0 = y;
+        func_80090874(tag, &D_8009AF38[14]);
+        func_800908F8(tag, &D_8009AF3C[14]);
+        y += 16;
+        D_8009AF38[15].x0 = x;
+        D_8009AF38[15].y0 = y;
+        func_80090874(tag, &D_8009AF38[15]);
+        func_800908F8(tag, &D_8009AF3C[15]);
+        break;
+    case 3:
+        D_8009AF38[10].x0 = x;
+        D_8009AF38[10].y0 = y;
+        func_80090874(tag, &D_8009AF38[10]);
+        func_800908F8(tag, &D_8009AF3C[10]);
+        break;
+    case 4:
+        D_8009AF38[12].x0 = x;
+        D_8009AF38[12].y0 = y;
+        func_80090874(tag, &D_8009AF38[12]);
+        func_800908F8(tag, &D_8009AF3C[12]);
+        break;
+    case 2:
+        D_8009AF38[11].x0 = x;
+        D_8009AF38[11].y0 = y;
+        func_80090874(tag, &D_8009AF38[11]);
+        func_800908F8(tag, &D_8009AF3C[11]);
+        break;
+    default:
+        D_8009AF38[9].x0 = x;
+        D_8009AF38[9].y0 = y;
+        func_80090874(tag, &D_8009AF38[9]);
+        func_800908F8(tag, &D_8009AF3C[9]);
+        break;
+    }
+}
