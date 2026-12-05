@@ -306,4 +306,6 @@ int func_8006BD20(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
 
 int func_8006DA5C(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
 
+int func_8006E3CC(BpSurfacePlayer *player);
+
 #endif
