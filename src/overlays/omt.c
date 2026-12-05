@@ -102,6 +102,10 @@ extern int func_800698CC(GsOT *ot, OmtPlayerResources *resource, unsigned int fl
 
 extern int D_80093D8C[10];
 
+extern void func_8006A800(BpRunScore *score, char *text, int mode);
+extern int func_8008705C(int course, int first, int second, unsigned int value,
+                          char *first_text, char *second_text);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -780,4 +784,67 @@ void func_8005F598(BpSetupState *state, BpSetupSource *source, int *progress)
     state->link = source->link;
     state->link->value = state->value;
     state->link->progress = progress;
+}
+
+// FUNCTION: OMT.BIN:0x8005F6E8
+int func_8005F6E8(BpRunPlayer *player)
+{
+    int differences[4];
+    char text[2][64];
+    int total;
+    unsigned int maximum;
+    int selected;
+    int distance;
+    int course;
+    int first;
+    int second;
+    int i;
+    int value;
+    int result;
+
+    total = 0;
+    maximum = 0;
+    selected = 0;
+    distance = player->record.offsets[3];
+    course = D_8009BF7C[10];
+    first = D_8009BF7C[0];
+    second = D_8009BF7C[1];
+    for (i = 0; i < 6; i++) {
+        total += player->current_score[i].score.total;
+        if (maximum < player->current_score[i].score.total) {
+            selected = i;
+            maximum = player->current_score[i].score.total;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        func_8006A800(&player->current_score[selected], text[i], i);
+    }
+    value = total + 2500;
+    value += (D_80093D8C[D_8009BF7C[10]] - distance) / 20;
+    if (player->record.value_12 != 0) {
+        value -= player->record.value_12 * 10;
+    } else {
+        value += 500;
+    }
+    if (value < 0) {
+        value = 0;
+    }
+    for (i = 0; i < 3; i++) {
+        differences[i] = player->record.offsets[i + 1] - player->record.offsets[i];
+    }
+    result = func_8008705C(course, first, second, maximum, text[0], text[1]);
+    if (result < 3) {
+        if (result < 1) {
+            if (result == 0) {
+                result = 2;
+            } else {
+                result = 0;
+            }
+        } else {
+            result = 1;
+        }
+    } else {
+        result = 0;
+    }
+    return result;
 }
