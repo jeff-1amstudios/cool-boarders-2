@@ -59,6 +59,12 @@ extern short D_80071444;
 extern short D_80071448;
 extern short D_8007144C[8];
 
+extern ModeButtonSequence D_8006FBD4;
+extern short D_8007145C;
+extern short D_80071460;
+extern short D_80071464;
+extern short D_800570EA;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -493,4 +499,44 @@ int func_8005CA78(short selection)
         D_80071444 = selection;
     }
     return (short)result;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005CC60
+void func_8005CC60(short reset)
+{
+    ModeButtonSequence sequence = D_8006FBD4;
+    unsigned short buttons;
+    short *enabled;
+
+    if (reset != 0) {
+        D_8007145C = 0;
+        D_80071460 = 0;
+        D_80071464 = 0;
+    }
+    enabled = &D_800570EA;
+    if (*enabled == 0) {
+        buttons = D_80082C7A;
+        if (buttons != 0) {
+            if (buttons & sequence.entries[D_8007145C][D_80071460]) {
+                D_80071460++;
+                D_80071464 = 0;
+                if (D_80071460 == 3 || sequence.entries[D_8007145C][D_80071460] == 0) {
+                    D_8007145C++;
+                    D_80071460 = 0;
+                    func_80015E18(0x20000, 1);
+                    if (D_8007145C == 6) {
+                        func_80015E18(0x20000, 1);
+                        *enabled = 1;
+                    }
+                }
+            } else {
+                D_80071460 = 0;
+            }
+        }
+        D_80071464++;
+        if (D_80071464 > 15) {
+            D_80071460 = 0;
+            D_80071464 = 0;
+        }
+    }
 }

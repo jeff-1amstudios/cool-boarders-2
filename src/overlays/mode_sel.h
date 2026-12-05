@@ -21,4 +21,10 @@ typedef struct ModeSelectionSequence {
 
 int func_8005CA78(short selection);
 
+typedef struct ModeButtonSequence {
+    unsigned short entries[6][3];
+} ModeButtonSequence;
+
+void func_8005CC60(short reset);
+
 #endif
