@@ -455,3 +455,7 @@ D_8009AF80 = 0x8009AF80; // size:0x4
 D_8009AF84 = 0x8009AF84; // size:0x1
 D_8009AF85 = 0x8009AF85; // size:0x1
 D_8009AF86 = 0x8009AF86; // size:0x1
+
+func_8007840C = 0x8007840C; // type:func
+D_8009BD20 = 0x8009BD20; // type:s32 size:0x4
+D_8009BF28 = 0x8009BF28; // size:0x4

@@ -601,4 +601,6 @@ void func_800775D4(unsigned char red, unsigned char green, unsigned char blue,
 
 void func_800783E4(void);
 
+void func_8007840C(int count);
+
 #endif
