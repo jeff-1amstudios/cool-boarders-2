@@ -396,6 +396,8 @@ extern void func_8008F804(GsOT_TAG *tag, int font);
 
 #include "omt_time_digits.h"
 
+extern void func_8008FA10(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5676,4 +5678,28 @@ void func_80075FB8(GsOT *ot, int x, int y, unsigned int time)
     D_8009AF40->r0 = 0x80;
     D_8009AF40->g0 = 0x80;
     D_8009AF40->b0 = 0x80;
+}
+
+// FUNCTION: OMT.BIN:0x80076738
+void func_80076738(GsOT *ot, int x, int y, unsigned int time)
+{
+    char text[9];
+    unsigned int minutes;
+    unsigned int seconds;
+    int remainder;
+
+    minutes = time / 60000;
+    seconds = time / 1000;
+    remainder = seconds - minutes * 60;
+    text[0] = minutes % 10 + '0';
+    text[8] = 0;
+    text[1] = '\'';
+    text[2] = remainder / 10 + '0';
+    text[3] = remainder - remainder / 10 * 10 + '0';
+    text[4] = '"';
+    remainder = time - seconds * 1000;
+    text[5] = remainder / 100 + '0';
+    text[6] = remainder / 10 - remainder / 100 * 10 + '0';
+    text[7] = remainder - remainder / 10 * 10 + '0';
+    func_8008FA10(ot->org + 3, D_8009BF48, text, x, y, 0);
 }
