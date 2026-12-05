@@ -95,4 +95,6 @@ PACKET *func_800672D0(GsOT *buffers, PACKET *packet, const char *text, short x, 
 
 PACKET *func_80067594(GsOT *buffers, PACKET *packet, short x, short y, short button);
 
+PACKET *func_80068140(GsOT *buffers, PACKET *packet);
+
 #endif

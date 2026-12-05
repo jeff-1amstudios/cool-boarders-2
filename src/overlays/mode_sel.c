@@ -166,6 +166,9 @@ extern unsigned char *D_800704E4;
 
 extern char D_8006FCD0[4];
 
+extern short D_80071BF0;
+extern char D_8006FFB8[31];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3484,4 +3487,18 @@ PACKET *func_80067594(GsOT *buffers, PACKET *packet, short x, short y, short but
     ((PrimitiveTag *)page)->address = buffers[(short)active].org[1].p;
     buffers[(short)active].org[1].p = (unsigned long)page;
     return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80068140
+PACKET *func_80068140(GsOT *buffers, PACKET *packet)
+{
+    D_80071BF0++;
+    if (D_80071BF0 >= 21) {
+        if (D_80071BF0 > 40) {
+            D_80071BF0 = 0;
+        }
+        return packet;
+    } else {
+        return func_800672D0(buffers, packet, D_8006FFB8, 40, 176);
+    }
 }
