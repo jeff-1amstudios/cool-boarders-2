@@ -536,4 +536,6 @@ void func_800748D8(int index, int texture_x, int texture_y,
 
 int func_80074A0C(void);
 
+void func_80074A54(void);
+
 #endif

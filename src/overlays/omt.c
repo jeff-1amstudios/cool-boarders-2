@@ -5181,3 +5181,10 @@ int func_80074A0C(void)
     D_8009AF3C = func_8001F1A0(18 * sizeof(DR_MODE));
     return -(D_8009AF3C != 0);
 }
+
+// FUNCTION: OMT.BIN:0x80074A54
+void func_80074A54(void)
+{
+    func_8001F378(D_8009AF38);
+    func_8001F378(D_8009AF3C);
+}
