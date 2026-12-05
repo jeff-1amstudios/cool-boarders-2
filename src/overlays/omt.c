@@ -238,6 +238,8 @@ extern unsigned char D_80093FED;
 
 extern int func_8006E4B8(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
+extern int func_80016A24(unsigned long voice_bit, int sample_index);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2812,6 +2814,21 @@ int func_800689AC(BpStartPlayer *player, int start, short x, short y, short z)
         location->z = ((int *)location->entry->unknown_00)[2];
         surface->y = height;
         surface->mode = 0;
+    }
+    return result;
+}
+
+// FUNCTION: OMT.BIN:0x80068C20
+int func_80068C20(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
     }
     return result;
 }

@@ -287,3 +287,5 @@ D_80093FED = 0x80093FED;
 func_80068814 = 0x80068814; // type:func
 
 func_8006E4B8 = 0x8006E4B8; // type:func
+func_80068C20 = 0x80068C20; // type:func
+func_80016A24 = 0x80016A24; // type:func
