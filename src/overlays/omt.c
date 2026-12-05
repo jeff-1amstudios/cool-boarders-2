@@ -400,6 +400,8 @@ extern void func_8008FA10(GsOT_TAG *tag, int font, char *text, int x, int y, int
 
 #include "omt_digits.h"
 
+extern char D_80092D90[4];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5723,4 +5725,21 @@ void func_800768A8(GsOT *ot, int x, int y, int value, int draw_mode)
     if (draw_mode) {
         func_800908F8(tag, D_8009AF44 + 5);
     }
+}
+
+// FUNCTION: OMT.BIN:0x80076CC4
+void func_80076CC4(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, int score)
+{
+    char suffix[4];
+    GsOT_TAG *tag = ot->org + 3;
+
+    *(OmtPointsSuffix *)suffix = *(OmtPointsSuffix *)D_80092D90;
+    func_80076738(ot, x, y, first_time);
+    y += 9;
+    func_80076738(ot, x, y, second_time);
+    y += 9;
+    func_80075BB0(tag, score, x, y, 5, -1);
+    x += 40;
+    func_8008FA10(ot->org + 3, D_8009BF48, suffix, x, y, 0);
 }
