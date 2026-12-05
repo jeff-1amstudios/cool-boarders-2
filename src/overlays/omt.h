@@ -160,4 +160,6 @@ unsigned int func_80061C30(BpMotionPlayer *player);
 
 void func_80061D98(BpMotionPlayer *player, int alternate);
 
+void func_80061DFC(BpMotionPlayer *player, int direction);
+
 #endif
