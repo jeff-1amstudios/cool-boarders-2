@@ -13,4 +13,6 @@ void func_8005C5C0(GsOT *buffers);
 
 void func_8005C7D4(GsOT *buffers);
 
+void func_8005C93C(void);
+
 #endif

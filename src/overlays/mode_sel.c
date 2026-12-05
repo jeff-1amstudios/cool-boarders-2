@@ -49,6 +49,10 @@ extern short func_8006EE30(short selection, const short *source, short *destinat
 extern unsigned char func_8006EF94(void);
 extern void func_8001BF08(void);
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern short D_8007149C;
+extern int D_800714A8;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -398,4 +402,40 @@ void func_8005C7D4(GsOT *buffers)
             D_800714BC = func_8006EF94();
         }
     }
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005C93C
+void func_8005C93C(void)
+{
+    unsigned int buttons;
+    unsigned int second;
+
+    buttons = func_8001B320(0, 0);
+    if (buttons == 0xFFFF0000) {
+        buttons = 0;
+    }
+    second = func_8001B320(1, 0);
+    if (second == 0xFFFF0000) {
+        D_800714A0 = -1;
+    } else {
+        D_800714A0 = 0;
+    }
+    buttons += second << 16;
+    D_800714A4 = (buttons ^ D_800714AC) & buttons;
+    D_800714A8 = D_800714A4;
+    if (D_8007149C > 8) {
+        D_800714A8 = buttons;
+    } else {
+        D_8007149C++;
+    }
+    if (D_800714AC != buttons) {
+        D_8007149C = 0;
+    }
+    D_80082C74 = buttons >> 16;
+    D_800714AC = buttons;
+    D_80082C72 = buttons;
+    D_80082C7A = D_800714A4;
+    D_80082C7C = (unsigned int)D_800714A4 >> 16;
+    D_80082C76 = D_800714A8;
+    D_80082C78 = (unsigned int)D_800714A8 >> 16;
 }
