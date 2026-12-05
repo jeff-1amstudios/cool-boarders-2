@@ -2659,3 +2659,9 @@ inactive:
         playback->animation.word_4dc = -1;
     }
 }
+
+// FUNCTION: OMT.BIN:0x80064C3C
+void func_80064C3C(int mode)
+{
+    return;
+}

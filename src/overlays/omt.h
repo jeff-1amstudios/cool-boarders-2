@@ -229,4 +229,6 @@ void func_80064998(int first_bank, int second_bank);
 
 void func_80064A04(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
+void func_80064C3C(int mode);
+
 #endif
