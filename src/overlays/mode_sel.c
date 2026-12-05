@@ -285,6 +285,15 @@ extern ModeStripTextures D_800703A8;
 extern SPRT *func_800129E8(unsigned long *ot, SPRT *sprite, short x, short y,
                           SpriteTexture *texture, CVECTOR *color, int semitransparent);
 
+extern RECT D_80070418;
+extern RECT D_80070420;
+extern CVECTOR D_80070428;
+extern unsigned char D_8007042C[2];
+extern unsigned char D_80070430[2];
+extern unsigned char *func_800130F0(unsigned long *ordering_table, unsigned char *packet,
+                                   RECT *texture, unsigned short clut, int x, int y,
+                                   unsigned int number, int max_digits, CVECTOR *color);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4857,4 +4866,22 @@ PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
         packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[value].tpage);
     }
     return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006EB50
+PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int first, unsigned int second)
+{
+    RECT font = D_80070418;
+    RECT digits = D_80070420;
+    CVECTOR color = D_80070428;
+
+    packet = func_80012C30(ot, packet, &font, 0x74FB, x, y + 2,
+                            D_8007042C, &color, 0);
+    packet = func_800130F0(ot, packet, &digits, 0x74FB, x + 8, y + 2,
+                            first, 4, 0);
+    packet = func_80012C30(ot, packet, &font, 0x74FB, x, y + 12,
+                            D_80070430, &color, 0);
+    return func_800130F0(ot, packet, &digits, 0x74FB, x + 8, y + 12,
+                          second, 4, 0);
 }

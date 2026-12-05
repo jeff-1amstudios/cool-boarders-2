@@ -216,4 +216,7 @@ typedef struct ModeStripTextures {
 PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
                       unsigned int value, int selected);
 
+PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int first, unsigned int second);
+
 #endif
