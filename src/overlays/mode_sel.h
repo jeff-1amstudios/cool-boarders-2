@@ -209,4 +209,11 @@ PACKET *func_8006E0E8(unsigned long *ordering_table, PACKET *packet,
 PACKET *func_8006E3AC(unsigned long *ot, PACKET *packet, int x, int y,
                       int row, CardGameEntry *entry, int selected);
 
+typedef struct ModeStripTextures {
+    SpriteTexture entries[11];
+} ModeStripTextures;
+
+PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int value, int selected);
+
 #endif

@@ -281,6 +281,10 @@ extern PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
 extern PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
                             unsigned int first, unsigned int second);
 
+extern ModeStripTextures D_800703A8;
+extern SPRT *func_800129E8(unsigned long *ot, SPRT *sprite, short x, short y,
+                          SpriteTexture *texture, CVECTOR *color, int semitransparent);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4798,5 +4802,59 @@ PACKET *func_8006E3AC(unsigned long *ot, PACKET *packet, int x, int y,
                             ((unsigned short *)entry)[2], selected);
     packet = func_8006EB50(ot, packet, x + 90, y,
                             ((unsigned short *)entry)[3], ((unsigned short *)entry)[4]);
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006E778
+PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int value, int selected)
+{
+    SpriteTexture texture;
+    CVECTOR color;
+    ModeStripTextures textures = D_800703A8;
+    int phase = D_80047DC0 & 31;
+    int i;
+    int draw_x = x;
+
+    if (value == 0) {
+        texture = textures.entries[0];
+        texture.w /= 16;
+        i = 0;
+        do {
+            texture.u = textures.entries[0].u + textures.entries[0].w * i / 16;
+            if (selected) {
+                color.b = 144;
+                color.g = color.r = 144 - phase * 3;
+                phase = (phase + 31) % 32;
+            } else {
+                color.r = color.g = color.b = 127;
+            }
+            packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int,
+                               SpriteTexture *, CVECTOR *, int))func_800129E8)
+                               (ot, (SPRT *)packet, draw_x, y, &texture, &color, 0);
+            draw_x += textures.entries[0].w / 16;
+            ++i;
+        } while (i < 16);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    } else {
+        texture = textures.entries[value];
+        texture.w /= 16;
+        i = 0;
+        do {
+            texture.u = textures.entries[value].u + textures.entries[value].w * i / 16;
+            if (selected) {
+                color.r = color.g = color.b = 144 - phase * 3;
+                phase = (phase + 31) % 32;
+            } else {
+                color.r = color.g = color.b = 127;
+            }
+            packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int,
+                               SpriteTexture *, CVECTOR *, int))func_800129E8)
+                               (ot, (SPRT *)packet, draw_x, y, &texture, &color, 0);
+            draw_x += textures.entries[value].w / 16;
+            ++i;
+        } while (i < 16);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[value].tpage);
+    }
     return packet;
 }
