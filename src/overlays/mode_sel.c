@@ -197,6 +197,13 @@ extern unsigned short D_80047DC0;
 extern void func_80012868(RenderBuffer *buffers, unsigned int size);
 extern PACKET *func_80068E34(unsigned long *ot, PACKET *packet, unsigned int buttons, int *state, int mode, int flags);
 
+extern unsigned char *func_80069BC4(u_long *ot, unsigned char *packet, int selection, int x,
+    int y, int scale, int mode, int flags);
+extern unsigned char *func_8006A220(u_long *ot, unsigned char *packet, int selection, int x,
+    int y, int scale, int mode, int flags);
+extern unsigned char *func_8006A8AC(u_long *ot, unsigned char *packet, int selection, int x,
+    int y, int scale, int mode, int flags);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -3836,4 +3843,47 @@ int func_80068B2C(int mode, int option, int page, int flags)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
     return state[0];
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80069954
+unsigned char *func_80069954(u_long *ot, unsigned char *packet, int value, int selection,
+                             int time, int mode, int x, int y)
+{
+    int offset_x;
+    int offset_y;
+    int progress;
+
+    if (value != 0) {
+        offset_x = (time * 320) * time / 400;
+        offset_y = 0;
+        progress = 0;
+    } else {
+        offset_x = 0;
+        offset_y = 0;
+        progress = (time << 8) / 20;
+    }
+    packet = func_80069BC4(ot + 1, packet, selection, offset_x + x,
+                           offset_y + y, progress, mode, 0);
+    if (value != 1) {
+        offset_x = (time * 320) * time / 400;
+        offset_y = 48;
+        progress = 0;
+    } else {
+        offset_x = 0;
+        offset_y = (20 - time) * 48 / 20;
+        progress = (time << 8) / 20;
+    }
+    packet = func_8006A220(ot + 1, packet, selection, offset_x + x,
+                           offset_y + y, progress, mode, 0);
+    if (value != 2) {
+        offset_x = (time * 320) * time / 400;
+        offset_y = 96;
+        progress = 0;
+    } else {
+        offset_x = 0;
+        offset_y = (20 - time) * 96 / 20;
+        progress = (time << 8) / 20;
+    }
+    return func_8006A8AC(ot + 1, packet, selection, offset_x + x,
+                         offset_y + y, progress, mode, 0);
 }

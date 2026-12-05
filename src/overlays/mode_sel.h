@@ -117,4 +117,7 @@ void func_80068AB4(struct EndingMovieState *state);
 
 int func_80068B2C(int mode, int option, int page, int flags);
 
+unsigned char *func_80069954(u_long *ot, unsigned char *packet, int value, int selection,
+                             int time, int mode, int x, int y);
+
 #endif
