@@ -9,4 +9,6 @@ void func_8005BF1C(short selection, short option);
 
 unsigned char *func_8005C078(GsOT *buffers, unsigned char *packet);
 
+void func_8005C5C0(GsOT *buffers);
+
 #endif

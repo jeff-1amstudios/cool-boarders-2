@@ -21,6 +21,23 @@ extern short D_800570CE;
 extern short D_800570D6;
 extern SelectionHalfwords D_800570D8;
 
+extern GsOT_TAG *D_80071488[2];
+extern PACKET *D_80071490[2];
+extern short D_80071498;
+extern int D_800714A4;
+extern int D_800714AC;
+extern int D_800714B0;
+extern short D_800714B4;
+extern unsigned short D_80082C7E;
+extern unsigned short D_80082C7C;
+extern unsigned short D_80082C74;
+extern unsigned short D_80082C76;
+extern unsigned short D_80082C78;
+extern void func_80012770(int width, int height);
+extern void func_8002EE40(long projection);
+extern void *func_8001F1A0(unsigned int size);
+extern void func_8002F750(PACKET *work_base);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -278,4 +295,62 @@ unsigned char *func_8005C078(GsOT *buffers, unsigned char *packet)
         ot->org[15].p = (unsigned long)page;
     }
     return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005C5C0
+void func_8005C5C0(GsOT *buffers)
+{
+    GsF_LIGHT lights[3];
+    GsRVIEW2 view;
+    short i;
+    short active;
+
+    func_80012770(320, 240);
+    func_8002EE40(512);
+    view.vpx = 0;
+    view.vpy = 0;
+    view.vpz = -1000;
+    view.vrx = 0;
+    view.vry = 0;
+    view.vrz = 0;
+    view.rz = 0;
+    view.super = 0;
+    GsSetRefView2(&view);
+    for (i = 0; i < 2; i++) {
+        D_80071488[i] = func_8001F1A0(64);
+        buffers[i].length = 4;
+        buffers[i].point = 0;
+        buffers[i].offset = 0;
+        buffers[i].org = D_80071488[i];
+        buffers[i].tag = D_80071488[i] + 15;
+    }
+    i = 0;
+    active = GsGetActiveBuff();
+    GsClearOt(0, 0, &buffers[active]);
+    D_80071490[0] = func_8001F1A0(24000);
+    D_80071490[1] = func_8001F1A0(24000);
+    func_8002F750(D_80071490[active]);
+    D_800714B4 = 2;
+    D_80071498 = 0;
+    GsSetLightMode(0);
+    lights[0].vz = 1;
+    lights[0].vx = 0;
+    lights[0].vy = 0;
+    lights[0].r = 127;
+    lights[0].g = 127;
+    lights[0].b = 127;
+    for (; i < 3; i++) {
+        GsSetFlatLight(i, &lights[i]);
+    }
+    GsSetAmbient(0x800, 0x800, 0x800);
+    D_800714A4 = 0;
+    D_800714AC = 0;
+    D_800714B0 = 0;
+    D_80082C7E = 0;
+    D_80082C7A = 0;
+    D_80082C72 = 0;
+    D_80082C7C = 0;
+    D_80082C74 = 0;
+    D_80082C76 = 0;
+    D_80082C78 = 0;
 }
