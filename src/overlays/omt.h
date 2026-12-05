@@ -364,4 +364,7 @@ typedef struct OmtEdgeState {
 
 unsigned short func_8006F730(BpPlayer *player, VECTOR *start, VECTOR *end, int height);
 
+int func_80070EEC(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+                  SVECTOR *edge_end, SVECTOR *intersection);
+
 #endif
