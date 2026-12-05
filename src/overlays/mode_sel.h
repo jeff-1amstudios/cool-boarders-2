@@ -11,4 +11,6 @@ unsigned char *func_8005C078(GsOT *buffers, unsigned char *packet);
 
 void func_8005C5C0(GsOT *buffers);
 
+void func_8005C7D4(GsOT *buffers);
+
 #endif

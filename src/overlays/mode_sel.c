@@ -38,6 +38,17 @@ extern void func_8002EE40(long projection);
 extern void *func_8001F1A0(unsigned int size);
 extern void func_8002F750(PACKET *work_base);
 
+#include "ending.h"
+
+extern unsigned char D_800714B8;
+extern unsigned char D_800714BC;
+extern int D_8005AB5C;
+extern EndingSelectionView ending_selection_view;
+extern void func_8005C93C(void);
+extern short func_8006EE30(short selection, const short *source, short *destination, unsigned char state);
+extern unsigned char func_8006EF94(void);
+extern void func_8001BF08(void);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -353,4 +364,38 @@ void func_8005C5C0(GsOT *buffers)
     D_80082C74 = 0;
     D_80082C76 = 0;
     D_80082C78 = 0;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005C7D4
+void func_8005C7D4(GsOT *buffers)
+{
+    int active;
+    GsOT *ot;
+
+    active = GsGetActiveBuff();
+    func_8005C93C();
+    if (D_80071498 != 0) {
+        FntFlush(-1);
+    }
+    DrawSync(0);
+    VSync(D_800714B4);
+    GsSwapDispBuff();
+    ot = &buffers[(short)active];
+    GsSortClear(0, 0, 0, ot);
+    GsDrawOt(ot);
+    active = GsGetActiveBuff();
+    GsClearOt(0, 0, &buffers[(short)active]);
+    func_8002F750(D_80071490[(short)active]);
+    if (D_800714BC != 0xFF) {
+        if (D_8005AB5C == -1) {
+            D_800714B8 = 0xFF;
+            func_8006EE30(0, (short *)&ending_selection_view,
+                         (short *)&ending_selection_view + 5, 0xFF);
+            func_8001BF08();
+        } else {
+            func_8006EE30(0, (short *)&ending_selection_view,
+                         (short *)&ending_selection_view + 5, D_800714B8);
+            D_800714BC = func_8006EF94();
+        }
+    }
 }
