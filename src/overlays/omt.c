@@ -9,7 +9,7 @@ extern OmtPlayerResources *D_8009BD38;
 extern void *D_80099984;
 extern void *D_8009AC3C;
 extern void *D_8009AC40;
-extern void *D_8009AC5C;
+extern int *D_8009AC5C;
 
 extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_8009AC50[2];
@@ -63,6 +63,17 @@ extern SVECTOR D_80099960;
 extern short *D_8009BF7C;
 extern int D_800938C4;
 extern int D_8009ACA8;
+
+#include "bp.h"
+
+extern int D_8009AC58;
+extern int D_8009ACC0;
+extern MATRIX D_80058E20;
+extern BpRenderEntry *D_8009BD18;
+extern int D_8009BF84;
+extern void func_8005DA6C(GsOT *ot, short *state, void *position,
+                          int index, int fifth, int sixth, int seventh,
+                          int mode, int ninth);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -430,4 +441,29 @@ int func_8005D878(int mode, int player_mode)
         break;
     }
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x8005D91C
+void func_8005D91C(GsOT *ot, short *state, void *position, int mode, int data)
+{
+    int related;
+    int index;
+    int empty = -1;
+
+    D_8009AC58 = 0;
+    for (index = 19; index >= 0; index--) {
+        D_8009AC5C[index] = empty;
+    }
+    index = 0;
+    GsSetLightMatrix(&D_80058E20);
+    D_8009ACC0 = -1;
+    do {
+        related = D_8009BD18[data].related[index];
+        if (related >= 0) {
+            func_8005DA6C(ot, state, position, related, -1, 0, 1, 0, 0);
+        }
+        index++;
+    } while (index < 3);
+    D_8009ACC0 = data;
+    func_8005DA6C(ot, state, position, data, -1, 0, D_8009BF84, mode, 2);
 }
