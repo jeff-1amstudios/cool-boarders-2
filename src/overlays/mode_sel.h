@@ -183,4 +183,7 @@ PACKET *func_8006C9F8(unsigned long *ot, PACKET *packet, int x, int y,
 
 void func_8006CD48(int mode, int option);
 
+unsigned char *func_8006D008(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y);
+
 #endif

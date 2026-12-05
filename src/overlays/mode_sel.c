@@ -242,6 +242,9 @@ extern ModeEntryExtras D_800701D4;
 
 extern SpriteTexture D_8007024C;
 
+extern SpriteTexture D_80070258;
+extern unsigned char *func_8006D100(unsigned long *, unsigned char *, int, int, int, int);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4509,4 +4512,23 @@ void func_8006CD48(int mode, int option)
     func_8001F378(buffers[0].allocation);
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006D008
+unsigned char *func_8006D008(unsigned long *ordering_table, unsigned char *packet,
+                             unsigned int buttons, int *state, int x, int y)
+{
+    SpriteTexture texture = D_80070258;
+    int next_state = state[0];
+
+    if (buttons != -1U && (buttons & 0x870)) {
+        next_state = -1;
+    }
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                                           func_80012950)(ordering_table, (SPRT *)packet,
+                                            x + 16, y + 16, &texture, 0x80);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    packet = func_8006D100(ordering_table, packet, x, y, state[1], 0);
+    state[0] = next_state;
+    return packet;
 }
