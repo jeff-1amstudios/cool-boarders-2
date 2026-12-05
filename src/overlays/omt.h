@@ -663,4 +663,6 @@ void func_8007F11C(void);
 
 void func_8007F18C(short mode);
 
+void func_8007F248(short mode);
+
 #endif
