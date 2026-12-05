@@ -98,7 +98,7 @@ extern void func_8006AA00(GsOT *ot, void *data, int changed);
 extern void func_80069A74(GsOT *ot, int changed);
 extern int D_80099974;
 
-extern int func_800698CC(GsOT *ot, OmtPlayerResources *resource, unsigned int flags, int fourth, int fifth);
+extern int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y);
 
 extern int D_80093D8C[10];
 
@@ -265,6 +265,10 @@ extern char D_8009252C[9];
 extern char D_8009AD80[9];
 extern int D_8009AD90;
 extern int D_8009BF44;
+
+extern int func_8008F108(short x, short z);
+extern int func_800759B0(GsOT_TAG *tag, int value, int x, int y);
+extern void func_80074B14(GsOT_TAG *tag, int x, int y);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -3330,4 +3334,26 @@ void func_80069788(int mode)
     D_8009AD58.u1 = u + 47;
     D_8009AD58.u2 = u;
     D_8009AD58.u3 = u + 47;
+}
+
+// FUNCTION: OMT.BIN:0x800698CC
+int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y)
+{
+    BpDistancePlayer *player = (BpDistancePlayer *)resource;
+    GsOT_TAG *tag = &ot->org[4];
+    int distance;
+    int value;
+    int number_x = x + 88;
+    int number_y = y + 80;
+
+    distance = func_8008F108((short)(player->x - player->previous_x),
+                             (short)(player->z - player->previous_z));
+    value = (distance * 108000) / 170500;
+    value = (value * 100) / 110;
+    value = (value * 100) / 160;
+    if (draw != 0) {
+        func_800759B0(tag, value, number_x, number_y);
+        func_80074B14(tag, x + 112, number_y);
+    }
+    return distance;
 }

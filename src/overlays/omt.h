@@ -280,4 +280,6 @@ void func_80069754(BpMotionPlayer *player);
 
 void func_80069788(int mode);
 
+int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y);
+
 #endif
