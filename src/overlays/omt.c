@@ -159,6 +159,12 @@ extern void func_8007FAC4(int mode);
 extern void func_800166A4(void);
 extern void func_80016804(void);
 
+extern void *func_8001F1A0(unsigned int size);
+extern BpModelHeader *D_8009ACD4;
+extern BpCoordinateHeader *D_8009ACD8;
+extern GsDOBJ2 *D_8009BD34;
+extern GsCOORDINATE2 *D_8009BF38;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2016,4 +2022,19 @@ void func_80062548(short *settings, int kind, int mode, int fourth)
     func_8007FAC4(index);
     func_800166A4();
     func_80016804();
+}
+
+// FUNCTION: OMT.BIN:0x80062DFC
+int func_80062DFC(void)
+{
+    unsigned int object_count;
+    unsigned short coordinate_count;
+
+    object_count = D_8009ACD4->object_count;
+    coordinate_count = D_8009ACD8->coordinate_count;
+    D_8009BD34 = func_8001F1A0(object_count * sizeof(GsDOBJ2));
+    if (D_8009BD34 == 0)
+        return 0;
+    D_8009BF38 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
+    return -(D_8009BF38 != 0);
 }

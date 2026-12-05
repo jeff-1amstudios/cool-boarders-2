@@ -166,4 +166,6 @@ void func_80061F90(BpMotionPlayer *player, int direction);
 
 void func_80062548(short *settings, int kind, int mode, int fourth);
 
+int func_80062DFC(void);
+
 #endif
