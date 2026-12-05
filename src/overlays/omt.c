@@ -18,6 +18,8 @@ extern GsOT *D_8009BF2C;
 
 extern unsigned int D_80093D88;
 
+extern int D_80099980;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -99,4 +101,12 @@ unsigned int func_8005B850(unsigned int value, int mode)
         break;
     }
     return D_80093D88;
+}
+
+// FUNCTION: OMT.BIN:0x8005B8F0
+void func_8005B8F0(int value)
+{
+    if (value >= 0 && value != 1) {
+        D_80099980 = value;
+    }
 }

@@ -16,4 +16,6 @@ void func_8005B7B8(void);
 
 unsigned int func_8005B850(unsigned int value, int mode);
 
+void func_8005B8F0(int value);
+
 #endif

@@ -48,5 +48,7 @@ segments:
   - [0xc50, c, func_8005B7B8]
   - [0xce8, c, func_8005B850]
   - [0xd40, asm, body_d40]
+  - [0xd88, c, func_8005B8F0]
+  - [0xda8, asm, body_da8]
   - [0x370a0, data, data]
 - [0x415c0]
