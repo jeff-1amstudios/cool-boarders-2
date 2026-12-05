@@ -118,4 +118,6 @@ typedef union OmtPitchWork {
 
 int func_8005FFEC(OmtBoardPlayer *player, int remaining, int skip);
 
+void func_80060618(BpMotionPlayer *player, int progress, int unchanged);
+
 #endif
