@@ -3261,3 +3261,98 @@ PACKET *func_80066B4C(GsOT *buffers, PACKET *packet, short *volumes, short selec
     }
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x80066DA0
+PACKET *func_80066DA0(GsOT *buffers, PACKET *packet, short selection)
+{
+    short page_x[4];
+    short page_y[4];
+    short clut_x[4];
+    short clut_y[4];
+    short u[4];
+    short v[4];
+    short x[4];
+    short y[4];
+    short width[4];
+    short height[4];
+    short active;
+    short i;
+
+    page_x[0] = 512;
+    page_y[0] = 0;
+    clut_x[0] = 816;
+    clut_y[0] = 459;
+    u[0] = 176;
+    v[0] = 128;
+    x[0] = -40;
+    y[0] = -60;
+    width[0] = 80;
+    height[0] = 16;
+    page_x[1] = 512;
+    page_y[1] = 0;
+    clut_x[1] = 832;
+    clut_y[1] = 463;
+    u[1] = 0;
+    v[1] = 128;
+    x[1] = -40;
+    y[1] = -30;
+    width[1] = 80;
+    height[1] = 16;
+    page_x[2] = 512;
+    page_y[2] = 0;
+    clut_x[2] = 832;
+    clut_y[2] = 463;
+    u[2] = 128;
+    v[2] = 96;
+    x[2] = -40;
+    y[2] = 0;
+    width[2] = 80;
+    height[2] = 16;
+    page_x[3] = 512;
+    page_y[3] = 0;
+    clut_x[3] = 816;
+    clut_y[3] = 459;
+    u[3] = 128;
+    v[3] = 48;
+    x[3] = -40;
+    y[3] = 30;
+    width[3] = 96;
+    height[3] = 16;
+    active = GsGetActiveBuff();
+    for (i = 0; i < 4; i++) {
+        D_80071BF4 = (POLY_FT4 *)packet;
+        packet += sizeof(POLY_FT4);
+        ((PrimitiveTag *)D_80071BF4)->length = 9;
+        D_80071BF4->code = 0x2C;
+        D_80071BF4->tpage = GetTPage(0, 0, page_x[i], page_y[i]);
+        D_80071BF4->clut = GetClut(clut_x[i], clut_y[i]);
+        D_80071BF4->u0 = u[i];
+        D_80071BF4->v0 = v[i];
+        D_80071BF4->u1 = u[i] + width[i] - 1;
+        D_80071BF4->v1 = v[i];
+        D_80071BF4->u2 = u[i];
+        D_80071BF4->v2 = v[i] + height[i] - 1;
+        D_80071BF4->u3 = u[i] + width[i] - 1;
+        D_80071BF4->v3 = v[i] + height[i] - 1;
+        D_80071BF4->x0 = x[i];
+        D_80071BF4->y0 = y[i];
+        D_80071BF4->x1 = x[i] + width[i] - 1;
+        D_80071BF4->y1 = y[i];
+        D_80071BF4->x2 = x[i];
+        D_80071BF4->y2 = y[i] + height[i] - 1;
+        D_80071BF4->x3 = x[i] + width[i] - 1;
+        D_80071BF4->y3 = y[i] + height[i] - 1;
+        if (i == selection) {
+            D_80071BF4->r0 = 127;
+            D_80071BF4->g0 = 127;
+            D_80071BF4->b0 = 127;
+        } else {
+            D_80071BF4->r0 = 38;
+            D_80071BF4->g0 = 38;
+            D_80071BF4->b0 = 38;
+        }
+        ((PrimitiveTag *)D_80071BF4)->address = buffers[(short)active].org[1].p;
+        buffers[(short)active].org[1].p = (unsigned long)D_80071BF4;
+    }
+    return packet;
+}

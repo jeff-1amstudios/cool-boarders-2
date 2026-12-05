@@ -89,4 +89,6 @@ PACKET *func_800665D0(GsOT *buffers, PACKET *packet, short selection);
 
 PACKET *func_80066B4C(GsOT *buffers, PACKET *packet, short *volumes, short selection);
 
+PACKET *func_80066DA0(GsOT *buffers, PACKET *packet, short selection);
+
 #endif
