@@ -423,4 +423,6 @@ typedef struct OmtFramePlayer {
     void *effects;
 } OmtFramePlayer;
 
+void func_80072BB0(void);
+
 #endif

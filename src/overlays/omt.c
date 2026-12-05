@@ -341,6 +341,8 @@ extern unsigned short D_8009995A;
 extern void func_8006B42C(BpPlayer *player);
 extern void func_80078A6C(void *effects, int x, int y, int z, int airborne);
 
+extern int D_8009AED8;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4735,4 +4737,10 @@ void func_80072190(OmtPlayerResources *player, int animation, int step, int mode
     for (mode = 2; mode != 0; mode--) {
         ((OmtFramePlayer *)player)->surfaces[mode] = ((OmtFramePlayer *)player)->surfaces[mode - 1];
     }
+}
+
+// FUNCTION: OMT.BIN:0x80072BB0
+void func_80072BB0(void)
+{
+    D_8009AED8 = 0;
 }
