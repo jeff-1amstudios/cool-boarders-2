@@ -186,4 +186,15 @@ void func_8006CD48(int mode, int option);
 unsigned char *func_8006D008(unsigned long *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
+typedef struct ModeMenuColors {
+    CVECTOR entries[2];
+} ModeMenuColors;
+
+typedef struct ModeProgressTextures {
+    SpriteTexture entries[2];
+} ModeProgressTextures;
+
+PACKET *func_8006D100(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int selection, int phase);
+
 #endif
