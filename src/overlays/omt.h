@@ -644,4 +644,6 @@ int func_8007D988(short side, short first, short second, VECTOR *position, short
 
 PACKET *func_8007DB28(GsOT *ot, int index, PACKET *packets, int shift);
 
+void func_8007E30C(short reverse);
+
 #endif
