@@ -71,6 +71,8 @@ extern short D_8007146C;
 extern short D_80071470;
 extern short D_80071474[8];
 
+extern short D_80071484;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -594,4 +596,21 @@ int func_8005CE90(short selection)
         D_8007146C = selection;
     }
     return (short)result;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005D078
+void func_8005D078(unsigned int selection)
+{
+    if ((selection & 0xF) == 3 && (selection & 0x30) != 0) {
+        if (D_80082C7A & 0x80) {
+            D_80071484++;
+        }
+        if (D_80071484 == 4) {
+            D_800570F0 = 1;
+            return;
+        }
+    } else {
+        D_80071484 = 0;
+    }
+    D_800570F0 = 0;
 }

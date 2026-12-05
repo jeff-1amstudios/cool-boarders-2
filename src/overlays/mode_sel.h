@@ -29,4 +29,6 @@ void func_8005CC60(short reset);
 
 int func_8005CE90(short selection);
 
+void func_8005D078(unsigned int selection);
+
 #endif
