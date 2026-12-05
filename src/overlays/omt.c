@@ -5797,3 +5797,9 @@ void func_800775D4(unsigned char red, unsigned char green, unsigned char blue, i
         second_latitude += 0x80;
     } while (ring < 7);
 }
+
+// FUNCTION: OMT.BIN:0x800783E4
+void func_800783E4(void)
+{
+    func_8001F378(D_8009AF80);
+}

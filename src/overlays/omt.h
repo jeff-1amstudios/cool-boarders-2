@@ -599,4 +599,6 @@ void func_80076CC4(GsOT *ot, int x, int y, unsigned int first_time,
 void func_800775D4(unsigned char red, unsigned char green, unsigned char blue,
                    int heading, int pitch);
 
+void func_800783E4(void);
+
 #endif
