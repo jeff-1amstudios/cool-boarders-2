@@ -1,4 +1,5 @@
 #include "mode_sel.h"
+#include "main.h"
 
 extern volatile unsigned short D_80082C7A;
 extern unsigned short D_80082C72;
@@ -12,6 +13,13 @@ extern short card_extra_mode;
 extern int rand(void);
 extern int func_80015B70(int sample, int volume);
 extern void func_80015E18(unsigned long voices, int sample);
+
+extern int D_800570E0;
+extern short D_800570DC;
+extern short D_800570CC;
+extern short D_800570CE;
+extern short D_800570D6;
+extern SelectionHalfwords D_800570D8;
 
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
@@ -152,4 +160,50 @@ confirm_done:
     }
 done:
     return (short)result;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005BF1C
+void func_8005BF1C(short selection, short option)
+{
+    switch (selection) {
+    case 0:
+        if (option == 1) {
+            D_800570E0 = 0;
+            D_800570DC = 0;
+        } else {
+            D_800570E0 = 0;
+        }
+        break;
+    case 1:
+        if (option == 1) {
+            D_800570E0 = 5;
+            D_800570DC = 10;
+        } else {
+            D_800570E0 = 6;
+            D_800570DC = 13;
+        }
+        break;
+    case 2:
+        D_800570E0 = 7;
+        D_800570DC = 14;
+        break;
+    case 3:
+        if (option == 1) {
+            D_800570E0 = 2;
+        } else if (option == 2) {
+            D_800570E0 = 3;
+            D_800570CC = 0;
+            D_800570CE = 0;
+            D_800570D6 = 1;
+            D_800570D8.low = 1;
+        } else {
+            D_800570E0 = 4;
+        }
+        D_800570DC = 0;
+        break;
+    case 4:
+        D_800570DC = 15;
+        D_800570E0 = 8;
+        break;
+    }
 }

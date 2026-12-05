@@ -3,4 +3,6 @@
 
 int func_8005B3C8(short selection);
 
+void func_8005BF1C(short selection, short option);
+
 #endif
