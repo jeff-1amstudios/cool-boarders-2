@@ -22,7 +22,7 @@ options:
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.rodata, .text, .data, .bss]
+  section_order: [.text, .rodata, .data, .bss]
   symbol_addrs_path: [config/overlays/omt.symbols.txt]
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/omt/undefined_funcs.txt
@@ -40,7 +40,10 @@ segments:
   start: 0x0
   vram: 0x8005ab68
   subsegments:
-  - [0x0, rodata, header]
+  - start: 0x0
+    type: rodata
+    name: header
+    linker_section_order: .text
   - [0x4, asm, body]
   - [0x350, c, func_8005AEB8]
   - [0x3dc, asm, body_3dc]
@@ -78,6 +81,13 @@ segments:
   - [0x4db0, c, func_8005F918]
   - [0x4ddc, asm, body_4ddc]
   - [0x4e24, c, func_8005F98C]
-  - [0x4f44, asm, body_4f44]
+  - [0x4f44, c, func_8005FAAC]
+  - [0x4fb0, asm, body_4fb0]
   - [0x370a0, data, data]
+  # Seven-entry switch table at 0x80091D1C owned by func_8005FAAC.
+  - start: 0x371b4
+    type: .rodata
+    name: func_8005FAAC
+    linker_section_order: .data
+  - [0x371d0, data, data_371D0]
 - [0x415c0]

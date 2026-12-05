@@ -910,3 +910,34 @@ void func_8005F98C(BpMotionState *state, short mode, int value, int x, int y, in
     state->word_1a0 = 0;
     ReadGeomOffset(&D_8009BF80, &D_8009BF88);
 }
+
+// FUNCTION: OMT.BIN:0x8005FAAC
+void func_8005FAAC(OmtPlayerResources *player)
+{
+    short *state;
+    int state_id;
+    int heading;
+
+    state = *(short **)(player->unknown_0000 + 0x6d8);
+    state_id = state[0];
+    switch (state_id) {
+    case 0:
+        state_id = 1;
+        break;
+    case 2:
+        state_id = 6;
+        break;
+    case 1:
+    case 5:
+    case 6:
+        state_id = 0;
+        break;
+    }
+    state[0] = state_id;
+    heading = *(short *)(player->unknown_0000 + 0x1da);
+    if (*(short *)(player->unknown_0000 + 0xc4c) != 0) {
+        heading += 0x800;
+    }
+    *(int *)((unsigned char *)state + 0x118) = heading;
+    state[4] = 0;
+}
