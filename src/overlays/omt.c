@@ -398,6 +398,8 @@ extern void func_8008F804(GsOT_TAG *tag, int font);
 
 extern void func_8008FA10(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
 
+#include "omt_digits.h"
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5702,4 +5704,23 @@ void func_80076738(GsOT *ot, int x, int y, unsigned int time)
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
     func_8008FA10(ot->org + 3, D_8009BF48, text, x, y, 0);
+}
+
+// FUNCTION: OMT.BIN:0x800768A8
+void func_800768A8(GsOT *ot, int x, int y, int value, int draw_mode)
+{
+    int suffix_zero = 0;
+    int suffix_one = 1;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_8009AF40 + 5;
+    int width = D_8009AF48[5].vx;
+    SPRT *suffix = D_8009AF40 + 6;
+
+    OmtDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
+    x += width * 6;
+    OmtDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
+    OmtDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    if (draw_mode) {
+        func_800908F8(tag, D_8009AF44 + 5);
+    }
 }

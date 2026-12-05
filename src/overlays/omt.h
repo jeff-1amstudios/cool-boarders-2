@@ -587,4 +587,6 @@ void func_80075FB8(GsOT *ot, int x, int y, unsigned int time);
 
 void func_80076738(GsOT *ot, int x, int y, unsigned int time);
 
+void func_800768A8(GsOT *ot, int x, int y, int value, int draw_mode);
+
 #endif
