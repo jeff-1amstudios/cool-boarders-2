@@ -85,7 +85,7 @@ extern short D_80071BD4;
 extern short D_80071BD6;
 extern short D_80071BD8;
 extern short D_80071BDA;
-extern void func_80064504(int *resource, int x, int y, int z, int flags);
+extern void func_80064504(int *resource, short x, short y, short clut_x, short clut_y);
 
 extern unsigned char *func_800630C0(GsOT *buffers, unsigned char *packet, const short *offset);
 extern unsigned char *func_8006348C(GsOT *buffers, unsigned char *packet, short selection, const short *offset);
@@ -2374,4 +2374,43 @@ unsigned char *func_800641F0(GsOT *buffers, unsigned char *packet, short index, 
         buffers[(short)active].org[15].p = (unsigned long)page;
     }
     return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80064504
+void func_80064504(int *resource, short x, short y, short clut_x, short clut_y)
+{
+    RECT rect;
+
+    resource++;
+
+    if (*resource++ & 8) {
+        resource++;
+        rect.x = *resource;
+        rect.y = ((short *)resource)[1];
+        resource++;
+        rect.w = *resource;
+        rect.h = ((short *)resource)[1];
+        resource++;
+        if (clut_x != 0 || clut_y != 0) {
+            rect.x = clut_x;
+            rect.y = clut_y;
+        }
+        LoadImage(&rect, (u_long *)resource);
+        resource += (rect.h * rect.w) / 2;
+    }
+    resource++;
+    rect.x = *resource;
+    rect.y = ((short *)resource)[1];
+    resource++;
+    rect.w = *resource;
+    rect.h = ((short *)resource)[1];
+    resource++;
+    if (x != 0 || y != 0) {
+        rect.x = x;
+        rect.y = y;
+    }
+    if (rect.w > 0 && rect.h > 0) {
+        LoadImage(&rect, (u_long *)resource);
+    }
+    DrawSync(0);
 }
