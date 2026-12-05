@@ -318,4 +318,6 @@ int func_8006EE34(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
 
 int func_8006F080(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
 
+int func_8006F2DC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
+
 #endif
