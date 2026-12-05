@@ -80,6 +80,15 @@ extern long D_80099970;
 extern void func_8005E718(OmtPlayerResources *player);
 extern void func_80069B5C(GsOT *ot, OmtPlayerResources *player, int shift);
 
+extern short D_80091C5C;
+extern short D_80091C5E;
+extern int D_80093EEC;
+extern void *D_8009BF4C;
+extern PACKET *func_8007DB28(GsOT *ot, int value, PACKET *packet, int shift);
+extern void func_8007F82C(void);
+extern void func_8007F918(void);
+extern void func_8007F9D8(void *data);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -530,4 +539,32 @@ void func_8005E138(GsOT *ot, OmtPlayerResources *player, int index)
     func_80069B5C(ot, player, shift);
     ot->org -= 4;
     ((OmtRenderView *)player)->coordinate.coord = saved;
+}
+
+// FUNCTION: OMT.BIN:0x8005E374
+void func_8005E374(GsOT *ot, int shift, int mode, int value)
+{
+    int offset = 0;
+
+    do {
+        if (mode == *(short *)((unsigned char *)&D_80091C5C + offset) &&
+            value == *(short *)((unsigned char *)&D_80091C5E + offset)) {
+            switch (mode) {
+            case 2:
+                D_80058ACC = func_8007DB28(ot, *(short *)&D_80093EEC, D_80058ACC, shift);
+                break;
+            case 7:
+                func_8007F82C();
+                break;
+            case 9:
+                func_8007F918();
+                break;
+            }
+        }
+        offset += 4;
+    } while (offset < 16);
+    if (mode == 9 && ((unsigned int)(value - 0x8E) < 3 ||
+                      (unsigned int)(value - 0xB4) < 5)) {
+        func_8007F9D8(D_8009BF4C);
+    }
 }

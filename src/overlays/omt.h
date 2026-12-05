@@ -36,4 +36,6 @@ typedef struct OmtRenderView {
     short forward_order;
 } OmtRenderView;
 
+void func_8005E374(GsOT *ot, int shift, int mode, int value);
+
 #endif
