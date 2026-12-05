@@ -770,3 +770,14 @@ int func_8005F118(int index, int value, int distance, int penalty)
     }
     return result;
 }
+
+// FUNCTION: OMT.BIN:0x8005F598
+void func_8005F598(BpSetupState *state, BpSetupSource *source, int *progress)
+{
+    state->values = source->values;
+    state->word_0c = source->word_0c;
+    state->value = source->value;
+    state->link = source->link;
+    state->link->value = state->value;
+    state->link->progress = progress;
+}
