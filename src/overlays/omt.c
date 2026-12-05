@@ -2726,3 +2726,41 @@ int func_80064C44(BpRiderTuning *tuning, int mode)
     ((int *)tuning)[19] = kind;
     return mode;
 }
+
+// FUNCTION: OMT.BIN:0x80068814
+void func_80068814(BpPlayerCoordinates *player)
+{
+    int airborne = ((BpMotionPlayer *)player)->airborne;
+    long saved_y = player->secondary_coordinate.coord.t[1];
+    MATRIX *body;
+    MATRIX *secondary;
+    int angle;
+
+    player->secondary_coordinate.coord = D_80058E20;
+    player->body_coordinate.coord = D_80058E20;
+    body = &player->body_coordinate.coord;
+    secondary = &player->secondary_coordinate.coord;
+    if (airborne == 0) {
+        RotMatrixX(player->body_rotation.vx, body);
+        RotMatrixZ(player->body_rotation.vz, body);
+        RotMatrixY(player->body_rotation.vy, body);
+    } else {
+        RotMatrixY(player->body_rotation.vy, body);
+        if (((BpPlayerReset *)player)->value_48fc == 0) {
+            angle = player->body_rotation.vx;
+            if (((BpMotionPlayer *)player)->reverse != 0)
+                angle = -angle;
+            RotMatrixX(angle, body);
+        }
+        angle = player->body_rotation.vz;
+        if (((BpMotionPlayer *)player)->reverse != 0)
+            angle = -angle;
+        RotMatrixZ(angle, body);
+    }
+    RotMatrixY(player->body_rotation.vy - player->secondary_heading, secondary);
+    RotMatrixX(player->secondary_pitch, secondary);
+    RotMatrixY(player->secondary_heading - player->body_rotation.vy, secondary);
+    secondary->t[1] = saved_y;
+    player->secondary_coordinate.flg = 0;
+    player->body_coordinate.flg = 0;
+}

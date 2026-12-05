@@ -233,4 +233,6 @@ void func_80064C3C(int mode);
 
 int func_80064C44(BpRiderTuning *tuning, int mode);
 
+void func_80068814(BpPlayerCoordinates *player);
+
 #endif
