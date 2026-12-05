@@ -404,3 +404,6 @@ func_800738EC = 0x800738EC; // type:func
 func_800739F0 = 0x800739F0; // type:func
 func_8007405C = 0x8007405C; // type:func
 func_80074214 = 0x80074214; // type:func
+D_8009AEE8 = 0x8009AEE8; // type:u32
+D_8009C0CC = 0x8009C0CC; // type:u32
+D_8009C0D0 = 0x8009C0D0; // type:u32

@@ -352,6 +352,10 @@ extern void func_8007405C(OmtRespawnPlayer *player, unsigned int side, int index
 
 extern void func_80074214(OmtRespawnPlayer *player, int side);
 
+extern unsigned int D_8009AEE8;
+extern int D_8009C0CC;
+extern int D_8009C0D0;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5064,4 +5068,12 @@ void func_80074214(OmtRespawnPlayer *player, int side)
         func_80061F90((BpMotionPlayer *)player, 0);
         func_80061F90((BpMotionPlayer *)player, 0);
     }
+}
+
+// FUNCTION: OMT.BIN:0x800743C8
+void func_800743C8(void)
+{
+    D_8009AEE8 = 0;
+    D_8009C0CC = 0;
+    D_8009C0D0 = 0;
 }
