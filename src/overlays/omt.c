@@ -343,6 +343,11 @@ extern void func_80078A6C(void *effects, int x, int y, int z, int airborne);
 
 extern int D_8009AED8;
 
+extern short D_80094300[][348];
+extern int D_80095E30[][3];
+extern BpCourseStartSelection D_8009AEE0;
+extern int *D_8009BD10;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4743,4 +4748,11 @@ void func_80072190(OmtPlayerResources *player, int animation, int step, int mode
 void func_80072BB0(void)
 {
     D_8009AED8 = 0;
+}
+
+// FUNCTION: OMT.BIN:0x8007368C
+void func_8007368C(int course)
+{
+    D_8009AEE0.entries = D_80094300[course];
+    D_8009BD10 = D_80095E30[course];
 }

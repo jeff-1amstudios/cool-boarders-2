@@ -425,4 +425,6 @@ typedef struct OmtFramePlayer {
 
 void func_80072BB0(void);
 
+void func_8007368C(int course);
+
 #endif
