@@ -634,4 +634,6 @@ int func_8007C40C(int kind, int value);
 
 int func_8007C534(int value, int divisor);
 
+int func_8007C5C0(int value, int divisor);
+
 #endif
