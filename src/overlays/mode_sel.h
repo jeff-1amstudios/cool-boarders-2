@@ -181,4 +181,6 @@ unsigned char *func_8006C970(unsigned long *ordering_table, unsigned char *packe
 PACKET *func_8006C9F8(unsigned long *ot, PACKET *packet, int x, int y,
                       unsigned int value, int highlight, int mode);
 
+void func_8006CD48(int mode, int option);
+
 #endif
