@@ -6114,3 +6114,18 @@ int func_8007C5C0(int value, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: OMT.BIN:0x8007C658
+int func_8007C658(int value, int divisor)
+{
+    int result;
+
+    if (value < 83) {
+        result = value;
+    } else if (value < 129) {
+        result = (value - 82) * 59 / 46 + 82;
+    } else {
+        result = value - 46;
+    }
+    return result * 255 / divisor;
+}
