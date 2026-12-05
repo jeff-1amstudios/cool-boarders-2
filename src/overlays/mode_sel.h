@@ -85,4 +85,6 @@ void func_80066018(GsOT *buffers);
 
 void func_80066208(GsOT *buffers);
 
+PACKET *func_800665D0(GsOT *buffers, PACKET *packet, short selection);
+
 #endif
