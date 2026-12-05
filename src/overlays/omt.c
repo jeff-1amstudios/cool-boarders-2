@@ -174,6 +174,9 @@ extern unsigned int D_8009BF5C;
 extern char *D_8009BF3C;
 extern char D_80091E0C[30];
 
+extern BpLightingTable D_80091E2C;
+extern int D_8009C120;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -2067,4 +2070,58 @@ void func_80062EAC(int mode)
     D_8009BF58 = 0;
     D_8009BF5C = 0;
     D_8009BF3C = record_path;
+}
+
+// FUNCTION: OMT.BIN:0x80062EF4
+void func_80062EF4(int course)
+{
+    GsFOGPARAM fog;
+    BpLightingTable table;
+    BpLightColor *colors;
+    int offset;
+
+    table = D_80091E2C;
+
+    ((GsF_LIGHT *)D_8009BEF8)[0].vx = 0;
+    ((GsF_LIGHT *)D_8009BEF8)[0].vy = 1;
+    ((GsF_LIGHT *)D_8009BEF8)[0].vz = -1;
+    offset = course * sizeof(table.colors[0]);
+    colors = (BpLightColor *)((unsigned char *)&table + offset);
+    ((GsF_LIGHT *)D_8009BEF8)[0].r = colors[0].r;
+    ((GsF_LIGHT *)D_8009BEF8)[0].g = colors[0].g;
+    ((GsF_LIGHT *)D_8009BEF8)[0].b = colors[0].b;
+    GsSetFlatLight(0, &((GsF_LIGHT *)D_8009BEF8)[0]);
+
+    ((GsF_LIGHT *)D_8009BEF8)[1].vx = -2;
+    ((GsF_LIGHT *)D_8009BEF8)[1].vy = 1;
+    ((GsF_LIGHT *)D_8009BEF8)[1].vz = 1;
+    ((GsF_LIGHT *)D_8009BEF8)[1].r = colors[1].r;
+    ((GsF_LIGHT *)D_8009BEF8)[1].g = colors[1].g;
+    ((GsF_LIGHT *)D_8009BEF8)[1].b = colors[1].b;
+    GsSetFlatLight(1, &((GsF_LIGHT *)D_8009BEF8)[1]);
+
+    ((GsF_LIGHT *)D_8009BEF8)[2].vx = 1;
+    ((GsF_LIGHT *)D_8009BEF8)[2].vy = 1;
+    ((GsF_LIGHT *)D_8009BEF8)[2].vz = 1;
+    ((GsF_LIGHT *)D_8009BEF8)[2].r = colors[2].r;
+    ((GsF_LIGHT *)D_8009BEF8)[2].g = colors[2].g;
+    ((GsF_LIGHT *)D_8009BEF8)[2].b = colors[2].b;
+    GsSetFlatLight(2, &((GsF_LIGHT *)D_8009BEF8)[2]);
+
+    GsSetAmbient(colors[0].ambient | 0x400, colors[1].ambient | 0x400,
+                 colors[2].ambient | 0x400);
+
+    if (course == 6) {
+        D_8009C120 = 1;
+        GsSetLightMode(1);
+        fog.dqa = -0x1C00;
+        fog.dqb = 0x147AE14;
+        fog.rfc = 0;
+        fog.gfc = 0;
+        fog.bfc = 0;
+        GsSetFogParam(&fog);
+    } else {
+        D_8009C120 = 0;
+        GsSetLightMode(0);
+    }
 }

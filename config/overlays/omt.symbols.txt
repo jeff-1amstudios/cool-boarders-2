@@ -210,3 +210,10 @@ D_8009BF58 = 0x8009BF58; // size:0x4
 D_8009BF5C = 0x8009BF5C; // size:0x4
 D_8009BF3C = 0x8009BF3C; // size:0x4
 D_80091E0C = 0x80091E0C; // type:char size:0x1E
+
+D_80091E2C = 0x80091E2C; // size:0xC0
+D_8009C120 = 0x8009C120; // size:0x4
+GsSetFlatLight = 0x8002EE70; // type:func
+GsSetAmbient = 0x8002F640; // type:func
+GsSetLightMode = 0x8002F434; // type:func
+GsSetFogParam = 0x8002F4C0; // type:func

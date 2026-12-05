@@ -170,4 +170,6 @@ int func_80062DFC(void);
 
 void func_80062EAC(int mode);
 
+void func_80062EF4(int course);
+
 #endif
