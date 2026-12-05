@@ -309,6 +309,11 @@ extern void func_800711EC(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, in
 
 extern int func_8006CB50(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
 
+extern unsigned char *D_8009ADB0;
+extern unsigned char *D_8009ADB4;
+extern unsigned short D_8009ADB8;
+extern unsigned short D_8009ADBC;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4087,4 +4092,14 @@ int func_8006F2DC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: OMT.BIN:0x8006F598
+void func_8006F598(unsigned char *scene, OmtGeometryHeader *geometry)
+{
+    D_8009BD18 = (BpRenderEntry *)(scene + 8);
+    D_8009ADB0 = (unsigned char *)geometry + geometry->offset_08;
+    D_8009ADB4 = (unsigned char *)geometry + geometry->offset_0c;
+    D_8009ADB8 = geometry->count_04;
+    D_8009ADBC = geometry->count_06;
 }

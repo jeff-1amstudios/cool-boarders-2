@@ -320,4 +320,14 @@ int func_8006F080(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
 
 int func_8006F2DC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
 
+typedef struct OmtGeometryHeader {
+    unsigned int unknown_00;
+    short count_04;
+    short count_06;
+    int offset_08;
+    int offset_0c;
+} OmtGeometryHeader;
+
+void func_8006F598(unsigned char *scene, OmtGeometryHeader *geometry);
+
 #endif
