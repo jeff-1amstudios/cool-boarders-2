@@ -106,6 +106,9 @@ extern void func_8006A800(BpRunScore *score, char *text, int mode);
 extern int func_8008705C(int course, int first, int second, unsigned int value,
                           char *first_text, char *second_text);
 
+extern int func_80015F68(void);
+extern void func_800172B8(void);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -847,4 +850,12 @@ int func_8005F6E8(BpRunPlayer *player)
         result = 0;
     }
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x8005F8E0
+void func_8005F8E0(void)
+{
+    func_80015F68();
+    func_800172B8();
+    SpuSetKey(0, 0x780FF);
 }
