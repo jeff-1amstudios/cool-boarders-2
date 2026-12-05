@@ -203,4 +203,7 @@ PACKET *func_8006D97C(unsigned long *ordering_table, PACKET *packet,
 unsigned char *func_8006DFF0(unsigned long *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
+PACKET *func_8006E0E8(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int selection, int phase);
+
 #endif

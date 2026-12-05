@@ -267,6 +267,12 @@ extern PACKET *func_8006DFF0(unsigned long *ot, PACKET *packet, unsigned int but
 extern SpriteTexture D_80070368;
 extern unsigned char *func_8006E0E8(unsigned long *, unsigned char *, int, int, int, int);
 
+extern ModeMenuColors D_80070374;
+extern SpriteTexture D_8007037C;
+extern CardGameEntry card_game_entries[3];
+extern PACKET *func_8006E3AC(unsigned long *ot, PACKET *packet, int x, int y,
+                            int row, CardGameEntry *entry, int selected);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4702,5 +4708,45 @@ unsigned char *func_8006DFF0(unsigned long *ordering_table, unsigned char *packe
     packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
     packet = func_8006E0E8(ordering_table, packet, x, y, state[1], 0);
     state[0] = next_state;
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006E0E8
+PACKET *func_8006E0E8(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int selection, int phase)
+{
+    ModeMenuColors colors = D_80070374;
+    CVECTOR highlight;
+    SpriteTexture texture = D_8007037C;
+    int row_y = y + 60;
+    int row;
+    int draw_x;
+
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ordering_table, (SPRT *)packet, x + 20, row_y,
+                             &texture, 144);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+              int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+              (ordering_table, packet, x + 20, row_y, texture.w,
+               texture.h, 3, &colors.entries[0], 128, 0);
+    row_y = y + 82;
+    row = 0;
+    draw_x = x + 20;
+    do {
+        packet = func_8006E3AC(ordering_table, packet, draw_x, row_y, row,
+                               &card_game_entries[row], selection == row);
+        highlight = colors.entries[0];
+        if (selection == row) {
+            highlight.r += (255 - highlight.r) * phase / 255;
+            highlight.g += (255 - highlight.g) * phase / 255;
+            highlight.b += (255 - highlight.b) * phase / 255;
+        }
+        packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+                  int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+                  (ordering_table, packet, draw_x, row_y, 280, 22, 3, &highlight, 128, 0);
+        ++row;
+        row_y += 28;
+    } while (row < 3);
     return packet;
 }

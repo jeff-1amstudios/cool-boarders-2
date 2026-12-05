@@ -269,3 +269,8 @@ func_8006DFF0 = 0x8006DFF0; // type:func
 
 D_80070368 = 0x80070368; // size:0xA
 func_8006E0E8 = 0x8006E0E8; // type:func
+
+D_80070374 = 0x80070374; // size:0x8
+D_8007037C = 0x8007037C; // size:0xA
+card_game_entries = 0x80057F88; // size:0x30
+func_8006E3AC = 0x8006E3AC; // type:func
