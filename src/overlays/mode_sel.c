@@ -3730,3 +3730,20 @@ ready:
     state->slice.h = header->height;
     return bitstream;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x80068AB4
+void func_80068AB4(EndingMovieState *state)
+{
+    int retries;
+
+    retries = 0x80000000;
+    while (state->complete == 0) {
+        if (--retries == 0) {
+            state->complete = 1;
+            state->display_index = !state->display_index;
+            state->slice.x = state->display[state->display_index].x;
+            state->slice.y = state->display[state->display_index].y;
+        }
+    }
+    state->complete = 0;
+}
