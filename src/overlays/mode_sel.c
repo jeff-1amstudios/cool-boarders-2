@@ -220,6 +220,8 @@ extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char
                                   RECT *texture, unsigned short clut, int x, int y,
                                   unsigned char *text, CVECTOR *color, unsigned short mode);
 
+extern SpriteTexture D_8007012C;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4014,4 +4016,79 @@ unsigned char *func_8006B318(unsigned long *ordering_table, unsigned char *packe
 
     return func_80012C30(ordering_table, packet, &texture, 0x733e,
                          x, y + 2, text, &color, 0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006B3A0
+PACKET *func_8006B3A0(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int value, int highlight, int mode)
+{
+    SpriteTexture texture = D_8007012C;
+    int phase = (D_80047DC0 + 20) % 32;
+    int i;
+    int position;
+    unsigned char digit;
+    SPRT *sprite;
+
+    position = x + 56;
+    for (i = 2; i >= 0; i--) {
+        position -= 8;
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->w = 8;
+        sprite->h = 16;
+        sprite->x0 = position;
+        sprite->y0 = y;
+        sprite->u0 = texture.u + i * 8;
+        sprite->v0 = texture.v;
+        if (highlight) {
+            if (mode == 1) {
+                sprite->g0 = 192;
+                sprite->r0 = sprite->b0 = 192 - phase * 5;
+            } else {
+                sprite->b0 = 192;
+                sprite->r0 = sprite->g0 = 192 - phase * 144 / 32;
+            }
+            phase = (phase + 2) % 32;
+        } else {
+            sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        }
+        sprite->clut = texture.clut;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    }
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+    position -= 2;
+    do {
+        position -= 8;
+        digit = value % 10;
+        value /= 10;
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->w = 8;
+        sprite->h = 16;
+        sprite->x0 = position;
+        sprite->y0 = y;
+        sprite->v0 = 64;
+        sprite->u0 = digit * 8 + 128;
+        if (highlight) {
+            if (mode == 1) {
+                sprite->g0 = 192;
+                sprite->r0 = sprite->b0 = 192 - phase * 5;
+            } else {
+                sprite->b0 = 192;
+                sprite->r0 = sprite->g0 = 192 - phase * 144 / 32;
+            }
+            phase = (phase + 2) % 32;
+        } else {
+            sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        }
+        sprite->clut = 0x733E;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    } while (value != 0);
+    return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
 }
