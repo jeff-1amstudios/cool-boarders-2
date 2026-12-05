@@ -146,7 +146,7 @@ extern POLY_FT4 *D_80071BF4;
 
 extern char D_8006FCC0[3];
 extern char D_8006FCC4[4];
-extern PACKET *func_80065978(GsOT *buffers, PACKET *packet, const char *text, short x, short y, short style);
+extern PACKET *func_80065978(GsOT *buffers, PACKET *packet, const char *text, short x, short y, unsigned short style);
 
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
@@ -2835,5 +2835,65 @@ PACKET *func_80065780(GsOT *buffers, PACKET *packet, short selection)
     D_80071BF4->y3 = 14;
     ((PrimitiveTag *)D_80071BF4)->address = buffers[(short)active].org[1].p;
     buffers[(short)active].org[1].p = (unsigned long)D_80071BF4;
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80065978
+PACKET *func_80065978(GsOT *buffers, PACKET *packet, const char *text, short x, short y, unsigned short style)
+{
+    int active = GsGetActiveBuff();
+    short length = strlen(text);
+    short i;
+    short glyph;
+    short top;
+    POLY_FT4 *quad;
+    GsOT *ot;
+
+    i = 0;
+    if (length > 0) {
+        top = y - 120;
+        do {
+            glyph = (unsigned char)text[i] - '0';
+            if (glyph >= 0) {
+                quad = (POLY_FT4 *)packet;
+                packet += sizeof(POLY_FT4);
+                ((PrimitiveTag *)quad)->length = 9;
+                quad->code = 0x2C;
+                quad->tpage = GetTPage(0, 0, 512, 0);
+                quad->clut = GetClut(784, 463);
+                if (style) {
+                    quad->r0 = 127;
+                    quad->g0 = 127;
+                    quad->b0 = 127;
+                } else {
+                    quad->r0 = 38;
+                    quad->g0 = 38;
+                    quad->b0 = 38;
+                }
+                quad->u0 = (short)(glyph % 16) * 16;
+                quad->v0 = (glyph / 16) * 16;
+                quad->u1 = (short)(glyph % 16) * 16 + 15;
+                quad->v1 = (glyph / 16) * 16;
+                quad->u2 = (short)(glyph % 16) * 16;
+                quad->v2 = (glyph / 16) * 16 + 15;
+                quad->u3 = (short)(glyph % 16) * 16 + 15;
+                quad->v3 = (glyph / 16) * 16 + 15;
+                quad->x0 = x + (short)(i * 16 - 160);
+                quad->y0 = top;
+                quad->x1 = x + (short)(i * 16 - 160) + 16;
+                quad->y1 = top;
+                quad->x2 = x + (short)(i * 16 - 160);
+                quad->y2 = y - 104;
+                quad->x3 = x + (short)(i * 16 - 160) + 16;
+                quad->y3 = y - 104;
+                ot = (GsOT *)((short)active * 20 + (int)buffers);
+                ((PrimitiveTag *)quad)->address = ot->org[1].p;
+                *(unsigned int *)&ot->org[1] =
+                    (*(unsigned int *)&ot->org[1] & 0xFF000000) |
+                    ((unsigned int)quad & 0xFFFFFF);
+            }
+            i++;
+        } while (i < length);
+    }
     return packet;
 }
