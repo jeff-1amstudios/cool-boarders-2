@@ -61,4 +61,6 @@ unsigned char *func_800641F0(GsOT *buffers, unsigned char *packet, short index, 
 
 void func_80064504(int *resource, short x, short y, short clut_x, short clut_y);
 
+int func_80064668(GsOT *buffers);
+
 #endif

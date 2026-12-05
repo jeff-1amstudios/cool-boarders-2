@@ -74,7 +74,8 @@ segments:
   - [0x945c, c, func_80063FC4]
   - [0x9688, c, func_800641F0]
   - [0x999c, c, func_80064504]
-  - [0x9b00, asm, body_after_80064504]
+  - [0x9b00, c, func_80064668]
+  - [0x9d4c, asm, body_after_80064668]
   - start: 0x15018
     type: .rodata
     name: func_8005B3C8
@@ -84,4 +85,9 @@ segments:
     name: func_8005BF1C
     linker_section_order: .data
   - [0x1505c, data, data]
+  - start: 0x15140
+    type: .rodata
+    name: func_80064668
+    linker_section_order: .data
+  - [0x15158, data, data_after_80064668_table]
 - [0x28118]

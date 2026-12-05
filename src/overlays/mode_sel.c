@@ -121,6 +121,20 @@ extern short D_80071508;
 extern unsigned char *func_80063FC4(GsOT *buffers, unsigned char *packet);
 extern unsigned char *func_800641F0(GsOT *buffers, unsigned char *packet, short index, short selection);
 
+extern PACKET *D_80058ACC;
+extern unsigned short D_80047D10;
+extern CardGameSettings card_game_settings;
+extern PACKET *func_80067878(GsOT *buffers, PACKET *packet, short *transition);
+extern PACKET *func_800648B4(GsOT *buffers, PACKET *packet, short selection);
+extern PACKET *func_8006717C(GsOT *buffers, PACKET *packet, CardGameSettings *settings, int mode);
+extern void func_800681B0(int mode);
+extern short func_80065BD4(short selection);
+extern void func_80065D70(GsOT *buffers);
+extern void func_80066018(GsOT *buffers);
+extern void func_80066208(GsOT *buffers);
+extern void func_80017074(int track, int mode);
+extern void func_80018264(void);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -2413,4 +2427,85 @@ void func_80064504(int *resource, short x, short y, short clut_x, short clut_y)
         LoadImage(&rect, (u_long *)resource);
     }
     DrawSync(0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80064668
+int func_80064668(GsOT *buffers)
+{
+    short selection = 0;
+    short result = 0;
+    short music_changed = 0;
+    short transition[4];
+    CardGameSettings *settings = &card_game_settings;
+
+    D_80082C7E = 1;
+    transition[0] = 0;
+    for (;;) {
+        if (transition[0] != 0) {
+update_transition:
+            D_80058ACC = func_80067878(buffers, D_80058ACC, transition);
+        }
+        D_80058ACC = func_800648B4(buffers, D_80058ACC, (short)selection);
+        D_80058ACC = func_8006717C(buffers, D_80058ACC, settings, 0);
+        func_8005C7D4(buffers);
+        if (transition[0] == -1) {
+            break;
+        }
+        if (transition[0] != 0) {
+            goto update_transition;
+        }
+        if (music_changed) {
+            music_changed = 0;
+            continue;
+        }
+        if ((D_80082C7C & 0x100) && D_80057104) {
+            func_800681B0(2);
+            func_80017074(2, 2);
+            music_changed = 1;
+            continue;
+        }
+        if (result != 0) {
+            break;
+        }
+        selection = func_80065BD4((short)selection);
+        if (selection & 0x4000) {
+            if (D_80047D10 == 0) {
+                break;
+            }
+            transition[0] = 2;
+            result = 1;
+        } else if (selection & 0x8000) {
+            selection &= 0xF;
+            switch ((short)selection) {
+            case 0:
+                func_80065D70(buffers);
+                break;
+            case 1:
+                if (D_80047D10 != 0) {
+                    transition[0] = 2;
+                }
+                result = 2;
+                break;
+            case 2:
+                func_80066018(buffers);
+                break;
+            case 3:
+                func_80066208(buffers);
+                break;
+            case 4:
+                if (D_80047D10 != 0) {
+                    transition[0] = 0;
+                    func_80018264();
+                } else {
+                    transition[0] = 1;
+                }
+                break;
+            case 5:
+                result = 3;
+                break;
+            }
+        }
+    }
+    D_80082C7E = 0;
+    return result;
 }
