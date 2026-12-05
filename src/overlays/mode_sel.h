@@ -81,4 +81,6 @@ PACKET *func_80065978(GsOT *buffers, PACKET *packet, const char *text, short x, 
 
 void func_80065D70(GsOT *buffers);
 
+void func_80066018(GsOT *buffers);
+
 #endif

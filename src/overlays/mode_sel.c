@@ -156,6 +156,12 @@ extern PACKET *func_80067594(GsOT *buffers, PACKET *packet, short x, short y, sh
 extern char D_8006FCC8[5];
 extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
 
+extern PACKET *func_80066DA0(GsOT *buffers, PACKET *packet, short selection);
+extern void func_80068B2C(int mode, int option, int page, int flags);
+extern void func_8006CD48(int mode, int option);
+extern void func_8006B7DC(int mode, int option);
+extern void func_8006DE8C(int mode);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -2960,6 +2966,63 @@ void func_80065D70(GsOT *buffers)
         } else if (buttons & 0x4000) {
             if (++selection >= 3) {
                 selection = 2;
+            } else {
+                func_80015B70(0, 127);
+            }
+        }
+    }
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80066018
+void func_80066018(GsOT *buffers)
+{
+    short suppress_input = 0;
+    short selection = 0;
+    unsigned short buttons;
+
+    for (;;) {
+        D_80058ACC = func_80065530(buffers, D_80058ACC, 6);
+        D_80058ACC = func_80066DA0(buffers, D_80058ACC, (short)selection);
+        func_8005C7D4(buffers);
+        if (suppress_input) {
+            suppress_input = 0;
+            continue;
+        }
+        buttons = D_80082C7A;
+        if (buttons & 0x40) {
+            func_80015B70(4, 127);
+            switch ((short)selection) {
+            case 0:
+                func_80068B2C(0, 0, 0, 0);
+                break;
+            case 1:
+                func_8006CD48(-1, 0);
+                break;
+            case 2:
+                func_8006B7DC(10, -1);
+                break;
+            case 3:
+                func_8006DE8C(-1);
+                break;
+            }
+            func_80015B70(5, 127);
+            suppress_input = 1;
+            continue;
+        }
+        if (buttons & 0x30) {
+            func_80015B70(5, 127);
+            return;
+        }
+        if (buttons & 0x1000) {
+            if (--selection < 0) {
+                selection = 0;
+            } else {
+                func_80015B70(0, 127);
+            }
+        }
+        if (D_80082C7A & 0x4000) {
+            if (++selection >= 4) {
+                selection = 3;
             } else {
                 func_80015B70(0, 127);
             }
