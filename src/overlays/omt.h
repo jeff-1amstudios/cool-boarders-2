@@ -429,4 +429,6 @@ void func_8007368C(int course);
 
 void func_800736D8(void);
 
+void func_800738EC(BpRunScore *run);
+
 #endif
