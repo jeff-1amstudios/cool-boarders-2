@@ -330,4 +330,12 @@ typedef struct OmtGeometryHeader {
 
 void func_8006F598(unsigned char *scene, OmtGeometryHeader *geometry);
 
+typedef struct OmtCourseRecord {
+    short value;
+    short unknown_02;
+    short active;
+} OmtCourseRecord;
+
+void func_8006F5E4(void);
+
 #endif

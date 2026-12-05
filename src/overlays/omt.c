@@ -314,6 +314,17 @@ extern unsigned char *D_8009ADB4;
 extern unsigned short D_8009ADB8;
 extern unsigned short D_8009ADBC;
 
+extern OmtCourseRecord D_80094280[][2];
+extern int D_8009ADC0;
+extern int D_8009ADC4;
+extern int D_8009ADC8;
+extern int D_8009ADCC;
+extern OmtCourseRecord *D_8009ADD0;
+extern int D_8009BF30;
+extern int D_8009BF40;
+extern int D_8009BF50;
+extern void func_80070A64(void);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4102,4 +4113,48 @@ void func_8006F598(unsigned char *scene, OmtGeometryHeader *geometry)
     D_8009ADB4 = (unsigned char *)geometry + geometry->offset_0c;
     D_8009ADB8 = geometry->count_04;
     D_8009ADBC = geometry->count_06;
+}
+
+// FUNCTION: OMT.BIN:0x8006F5E4
+void func_8006F5E4(void)
+{
+    int i;
+    OmtCourseRecord *record;
+
+    i = 0;
+    D_8009ADC0 = 0;
+    D_8009ADD0 = D_80094280[D_8009BF7C[10]];
+    record = D_8009ADD0;
+    do {
+        i++;
+        record->active = ~record->value >> 31;
+        record++;
+    } while (i < 2);
+    D_8009ADC4 = 0;
+    D_8009ADC8 = -1;
+    D_8009ADCC = 0;
+    D_8009BF30 = 0;
+    switch (D_8009BF7C[10]) {
+    case 0:
+        D_8009BF40 = 1;
+        D_8009BF50 = 1;
+        break;
+    case 1:
+        D_8009BF40 = 1;
+        D_8009BF50 = 4;
+        break;
+    case 10:
+        D_8009BF40 = 3;
+        D_8009BF50 = 3;
+        break;
+    case 14:
+        D_8009BF40 = 76;
+        D_8009BF50 = 76;
+        break;
+    default:
+        D_8009BF40 = 1;
+        D_8009BF50 = 4;
+        break;
+    }
+    func_80070A64();
 }
