@@ -304,4 +304,6 @@ void func_8006B218(int course, int direction);
 int func_8006BD20(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
                   int list, int index);
 
+int func_8006DA5C(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+
 #endif
