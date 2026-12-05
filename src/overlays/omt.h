@@ -178,4 +178,7 @@ void func_80063164(OmtPlayerResources *player);
 
 void func_800634E8(BpStartPlayer *player, int course, int side);
 
+void func_8006364C(BpRider *rider, int player, int character, int tuning, int option,
+                   void *first, void *second, void *third);
+
 #endif
