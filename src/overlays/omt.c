@@ -134,6 +134,31 @@ extern int D_80091D98;
 
 extern void func_80090100(SVECTOR *input, SVECTOR *output);
 
+extern short D_80010CE4[];
+extern short *D_8009BF70;
+extern int D_8009BEF8[12];
+extern int D_8009BD3C;
+extern void *D_8009AD50;
+extern int D_80093E80;
+extern void func_80062EAC(int mode);
+extern void func_80062EF4(int mode);
+extern void func_80090BF4(int *first, int *second, int *third);
+extern void func_80073734(OmtPlayerResources *resource, short *settings, int mode);
+extern void func_8006F5E4(void);
+extern void func_8005AF44(int mode, int enabled, int flag, int fourth, int fifth);
+extern void func_80064C3C(int mode);
+extern void func_80069788(int flag);
+extern void func_80072BB0(void);
+extern void func_8007368C(int mode);
+extern void func_800743C8(void);
+extern void func_8007F18C(short mode);
+extern void func_8007F304(void *resource, int mode, int state, int index);
+extern void func_8007E30C(short reverse);
+extern void func_8007FAC4(int mode);
+
+extern void func_800166A4(void);
+extern void func_80016804(void);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1911,4 +1936,84 @@ void func_80061F90(BpMotionPlayer *player, int direction)
     *(int *)((unsigned char *)player + 0x48D0) += velocity.vx * 0x3840;
     *(int *)((unsigned char *)player + 0x48D4) += velocity.vy * 0x3840;
     *(int *)((unsigned char *)player + 0x48D8) += velocity.vz * 0x3840;
+}
+
+// FUNCTION: OMT.BIN:0x80062548
+void func_80062548(short *settings, int kind, int mode, int fourth)
+{
+    OmtPlayerResources **base;
+    OmtPlayerResources **resource;
+    int enabled;
+    int course;
+    short flag;
+    short second_flag;
+    int extra;
+    int index;
+    unsigned char initial;
+
+    enabled = -(D_80010CE4[settings[0]] != 0);
+    course = settings[10];
+    extra = -1;
+    if (mode == 0) {
+        flag = -(D_8009BF70[0] != 0);
+    } else {
+        flag = -1;
+    }
+    second_flag = -(D_8009BF70[1] != 0);
+    func_80062EAC(course);
+    func_80062EF4(course);
+    func_80090BF4(D_8009BEF8, D_8009BEF8 + 4, D_8009BEF8 + 8);
+    switch (kind) {
+    case 2: case 3: case 4: case 5: case 7: case 8: case 9:
+        base = &D_8009BD38;
+        index = 0;
+        initial = 'U';
+        resource = base;
+        for (; index < 1; index++, resource++) {
+            if (index == 0) {
+                func_80073734(*base, settings, 0);
+                (*base)->unknown_0000[0xcbc] = initial;
+                (*base)->unknown_0000[0xcbd] = 'S';
+                (*base)->unknown_0000[0xcbe] = 'E';
+                (*base)->unknown_0000[0xcbf] = 'R';
+            } else {
+                func_80073734((*resource), settings + 5, 0);
+                (*resource)->unknown_0000[0xcbc] = 'C';
+                (*resource)->unknown_0000[0xcbd] = 'P';
+                (*resource)->unknown_0000[0xcbe] = initial;
+                (*resource)->unknown_0000[0xcbf] = ' ';
+            }
+        }
+        break;
+    case 6:
+        extra = 0;
+        break;
+    }
+    func_8006F5E4();
+    func_8005AF44(course, enabled, flag, fourth, extra);
+    func_80064C3C(mode);
+    func_80069788(second_flag);
+    func_80072BB0();
+    func_8007368C(course);
+    func_800743C8();
+    *(short *)&D_8009BD3C = 0;
+    func_8007F18C(0);
+    if (course < 5) {
+      if (course > 2 && D_8009AD50 != 0) {
+        func_8007F304(D_8009AD50, course, (short)D_80093E80, (short)D_80093EEC);
+        D_80093E80 = 1;
+    }
+    }
+    func_8007E30C((short)D_80093EEC);
+    if (mode != 0) {
+        index = 1;
+        if (D_80093EEC == -1) {
+            index = -1;
+        }
+    } else {
+        index = 0;
+    }
+    func_8007FAC4(index);
+    func_800166A4();
+    func_80016804();
 }
