@@ -152,3 +152,5 @@ func_8006E5AC = 0x8006E5AC; // type:func
 D_80091D88 = 0x80091D88; // type:s32 size:0x4
 D_80091D8C = 0x80091D8C; // type:s32 size:0x4
 D_80091D90 = 0x80091D90; // type:s32 size:0x4
+func_8006180C = 0x8006180C; // type:func
+SquareRoot12 = 0x8001FBDC; // type:func

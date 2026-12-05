@@ -1646,3 +1646,74 @@ void func_80061450(BpPlayer *player)
     *(int *)((unsigned char *)player + 0x48D4) += delta.vy;
     *(int *)((unsigned char *)player + 0x48D8) += delta.vz;
 }
+
+// FUNCTION: OMT.BIN:0x8006180C
+void func_8006180C(OmtVelocityPlayer *player, int braking, int slow, int strong)
+{
+    int limit = player->speed_limit;
+    OmtSpeedTuning *tuning = player->tuning;
+    int limit_state = player->limit_state;
+    int active = player->mode_active;
+    int mode = player->mode;
+    int percent = tuning->percent;
+    int drag = 98;
+    int x, speed;
+    int scaled_x, scaled_z;
+
+    if (slow != 0) {
+        limit >>= 1;
+    } else if (limit_state < 0 && braking == 0) {
+        limit = limit * percent / 100;
+    }
+    x = player->velocity.vx >> 6;
+    speed = x * x;
+    x = player->velocity.vz >> 6;
+    speed = SquareRoot12(speed + x * x);
+    if (active != 0) {
+        do {
+            switch (mode) {
+            case 3:
+            case 4:
+                limit = 0;
+                x = 1;
+                if (strong != 0)
+                    x = 4;
+                drag = player->drag * x / 100;
+                break;
+            default:
+            case 0:
+                if (speed < 0x3983)
+                    break;
+            case 1:
+            case 2:
+                limit = 0;
+                drag = player->drag / 100;
+                break;
+            }
+        } while (0);
+    }
+    if (limit <= speed || braking != 0) {
+        if (speed - limit >= 0x5C1) {
+            player->acceleration.vx = 0;
+            player->acceleration.vz = 0;
+            if (slow != 0)
+                do {
+                    limit = speed - drag * 8;
+                } while (0);
+            else
+                do {
+                    limit = speed - drag;
+                } while (0);
+        } else if (braking != 0) {
+            limit = speed - 0x170;
+        }
+        speed >>= 6;
+        limit >>= 6;
+        if (speed > 0 && limit > 0) {
+            scaled_x = player->velocity.vx * limit / speed;
+            scaled_z = player->velocity.vz * limit / speed;
+            player->velocity.vx = scaled_x;
+            player->velocity.vz = scaled_z;
+        }
+    }
+}

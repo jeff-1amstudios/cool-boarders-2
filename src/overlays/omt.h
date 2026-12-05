@@ -130,4 +130,28 @@ void func_80060DA4(BpPosePlayer *player);
 
 void func_80061450(BpPlayer *player);
 
+typedef struct OmtSpeedTuning {
+    unsigned char unknown_00[0xE];
+    short percent;
+} OmtSpeedTuning;
+
+typedef struct OmtVelocityPlayer {
+    unsigned char unknown_0000[0x6FC];
+    int speed_limit;
+    unsigned char unknown_0700[0x34];
+    int mode;
+    int mode_active;
+    unsigned char unknown_073c[0x4F4];
+    OmtSpeedTuning *tuning;
+    unsigned char unknown_0c34[0x20];
+    int limit_state;
+    unsigned char unknown_0c58[0x3C78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int word_48f0;
+    int drag;
+} OmtVelocityPlayer;
+
+void func_8006180C(OmtVelocityPlayer *player, int braking, int slow, int strong);
+
 #endif
