@@ -92,6 +92,13 @@ extern unsigned char *func_8006348C(GsOT *buffers, unsigned char *packet, int se
 extern unsigned char *func_80062544(GsOT *buffers, unsigned char *packet, int selection, const short *offset);
 extern unsigned char *func_80062B00(GsOT *buffers, unsigned char *packet, int selection, const short *offset);
 
+extern ModeSelectionSequence D_8006FC60;
+extern short D_800714C4;
+extern short D_800714C8[1];
+extern short D_800714CC[1];
+extern short D_800714CE[1];
+extern POLY_FT4 *D_8007150C;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -871,4 +878,270 @@ unsigned char *func_8005E7D4(GsOT *buffers, unsigned char *packet, short selecti
     packet = func_8006348C(buffers, packet, selected, offset);
     packet = func_80062544(buffers, packet, selected, offset);
     return func_80062B00(buffers, packet, selected, offset);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005E85C
+unsigned char *func_8005E85C(GsOT *buffers, unsigned char *packet, short selection)
+{
+    ModeSelectionSequence offsets = D_8006FC60;
+    int active;
+    unsigned short clut;
+    POLY_FT4 *quad;
+    unsigned short next;
+
+    if (!(selection & 0xF)) {
+        if (D_800714C4 & 0xF) {
+            D_800714C8[0] = 0;
+        } else {
+            D_800714C8[0] += 1;
+        }
+        {
+            if (D_800714C8[0] > 6) {
+                D_800714C8[0] = 6;
+            }
+        }
+    } else {
+        D_800714C8[0] = 0;
+    }
+    active = GsGetActiveBuff();
+    D_8007150C = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_8007150C)->length = 9;
+    D_8007150C->code = 0x2C;
+    D_8007150C->tpage = GetTPage(0, 0, 640, 0);
+    clut = GetClut(768, 449);
+    quad = D_8007150C;
+    quad->clut = clut;
+    if (!(selection & 0xF)) {
+        D_8007150C->r0 = 0x7F;
+        D_8007150C->g0 = 0x7F;
+        D_8007150C->b0 = 0x7F;
+        D_8007150C->code &= ~2;
+    } else {
+        int shade = selection & 0xF;
+        if (shade == 6) {
+            shade = 0x13;
+        } else {
+            shade = 0x3F;
+        }
+        quad->r0 = shade;
+        D_8007150C->g0 = shade;
+        D_8007150C->b0 = shade;
+        D_8007150C->code |= 2;
+    }
+    D_8007150C->u0 = 0;
+    D_8007150C->v0 = 0;
+    D_8007150C->u1 = 151;
+    D_8007150C->v1 = 0;
+    D_8007150C->u2 = 0;
+    D_8007150C->v2 = 23;
+    D_8007150C->u3 = 151;
+    D_8007150C->v3 = 23;
+    {
+        *(short *)&D_8007150C->x0 = -128 - offsets.entries[D_800714C8[0]];
+        *(short *)&D_8007150C->y0 = -96 - offsets.entries[D_800714C8[0]];
+        *(short *)&D_8007150C->x1 = offsets.entries[D_800714C8[0]] + (24);
+        *(short *)&D_8007150C->y1 = -96 - offsets.entries[D_800714C8[0]];
+        *(short *)&D_8007150C->x2 = -128 - offsets.entries[D_800714C8[0]];
+        *(short *)&D_8007150C->y2 = offsets.entries[D_800714C8[0]] + (-72);
+        *(short *)&D_8007150C->x3 = offsets.entries[D_800714C8[0]] + (24);
+        *(short *)&D_8007150C->y3 = offsets.entries[D_800714C8[0]] + (-72);
+    }
+    if (!(selection & 0xF)) {
+        ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[10].p;
+        buffers[(short)active].org[10].p = (unsigned long)D_8007150C;
+    } else {
+        ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[13].p;
+        buffers[(short)active].org[13].p = (unsigned long)D_8007150C;
+    }
+    if (D_800714C8[0] && (selection & 0xF0)) {
+        if (selection != D_800714C4) {
+            if (!(D_800714C4 & 32) && (D_800714C4 & 0xF0)) {
+                D_800714CC[0] = 0;
+                goto counter_cc_updated;
+            } else {
+                next = 7;
+            }
+        } else {
+            next = D_800714CC[0] + 1;
+        }
+        D_800714CC[0] = next;
+    counter_cc_updated:
+        {
+            if (D_800714CC[0] > 13) {
+                if (selection & 16) {
+                    D_800714CC[0] = 13;
+                } else {
+                    D_800714CC[0] = 0;
+                }
+            }
+            if (D_800714CC[0] < 7) {
+                D_800714CC[0] = 0;
+            }
+        }
+    } else {
+        D_800714CC[0] = 0;
+    }
+    D_8007150C = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_8007150C)->length = 9;
+    D_8007150C->code = 0x2C;
+    D_8007150C->tpage = GetTPage(0, 0, 512, 256);
+    clut = GetClut(784, 456);
+    quad = D_8007150C;
+    quad->clut = clut;
+    if (!(selection & 0xF)) {
+        D_8007150C->code &= ~2;
+        if (selection & 16) {
+            D_8007150C->r0 = 0x7F;
+            D_8007150C->g0 = 0x7F;
+            D_8007150C->b0 = 0x7F;
+        } else {
+            D_8007150C->r0 = 0x3F;
+            D_8007150C->g0 = 0x3F;
+            D_8007150C->b0 = 0x3F;
+        }
+    } else {
+        int shade = selection & 0xF;
+        if (shade == 6) {
+            shade = 0x13;
+        } else {
+            shade = 0x3F;
+        }
+        quad->r0 = shade;
+        D_8007150C->g0 = shade;
+        D_8007150C->b0 = shade;
+        D_8007150C->code |= 2;
+    }
+    D_8007150C->u0 = 112;
+    D_8007150C->v0 = 208;
+    D_8007150C->u1 = 167;
+    D_8007150C->v1 = 208;
+    D_8007150C->u2 = 112;
+    D_8007150C->v2 = 239;
+    D_8007150C->u3 = 167;
+    D_8007150C->v3 = 239;
+    {
+        *(short *)&D_8007150C->x0 = 32 - offsets.entries[(short)(D_800714CC[0] % 7)];
+        *(short *)&D_8007150C->y0 = -91 - offsets.entries[(short)(D_800714CC[0] % 7)];
+        *(short *)&D_8007150C->x1 = offsets.entries[(short)(D_800714CC[0] % 7)] + (88);
+        *(short *)&D_8007150C->y1 = -91 - offsets.entries[(short)(D_800714CC[0] % 7)];
+        *(short *)&D_8007150C->x2 = 32 - offsets.entries[(short)(D_800714CC[0] % 7)];
+        *(short *)&D_8007150C->y2 = offsets.entries[(short)(D_800714CC[0] % 7)] + (-59);
+        *(short *)&D_8007150C->x3 = offsets.entries[(short)(D_800714CC[0] % 7)] + (88);
+        *(short *)&D_8007150C->y3 = offsets.entries[(short)(D_800714CC[0] % 7)] + (-59);
+    }
+    if (!(selection & 0xF)) {
+        if (selection & 0xF0) {
+            if (selection & 16) {
+                ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[7].p;
+                buffers[(short)active].org[7].p = (unsigned long)D_8007150C;
+            } else {
+                ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[8].p;
+                buffers[(short)active].org[8].p = (unsigned long)D_8007150C;
+            }
+        } else {
+            ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[11].p;
+            buffers[(short)active].org[11].p = (unsigned long)D_8007150C;
+        }
+    } else {
+        ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[12].p;
+        buffers[(short)active].org[12].p = (unsigned long)D_8007150C;
+    }
+    if (D_800714C8[0] && (selection & 0xF0)) {
+        if (selection != D_800714C4) {
+            if (!(D_800714C4 & 16) && (D_800714C4 & 0xF0)) {
+                D_800714CE[0] = 0;
+                goto counter_ce_updated;
+            } else {
+                next = 7;
+            }
+        } else {
+            next = D_800714CE[0] + 1;
+        }
+        D_800714CE[0] = next;
+    counter_ce_updated:
+        {
+            if (D_800714CE[0] > 13) {
+                if (selection & 32) {
+                    D_800714CE[0] = 13;
+                } else {
+                    D_800714CE[0] = 0;
+                }
+            }
+            if (D_800714CE[0] < 7) {
+                D_800714CE[0] = 0;
+            }
+        }
+    } else {
+        D_800714CE[0] = 0;
+    }
+    D_8007150C = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_8007150C)->length = 9;
+    D_8007150C->code = 0x2C;
+    D_8007150C->tpage = GetTPage(0, 0, 640, 256);
+    clut = GetClut(800, 456);
+    quad = D_8007150C;
+    quad->clut = clut;
+    if (!(selection & 0xF)) {
+        D_8007150C->code &= ~2;
+        if (selection & 32) {
+            D_8007150C->r0 = 0x7F;
+            D_8007150C->g0 = 0x7F;
+            D_8007150C->b0 = 0x7F;
+        } else {
+            D_8007150C->r0 = 0x3F;
+            D_8007150C->g0 = 0x3F;
+            D_8007150C->b0 = 0x3F;
+        }
+    } else {
+        int shade = selection & 0xF;
+        if (shade == 6) {
+            shade = 0x13;
+        } else {
+            shade = 0x3F;
+        }
+        quad->r0 = shade;
+        D_8007150C->g0 = shade;
+        D_8007150C->b0 = shade;
+        D_8007150C->code |= 2;
+    }
+    D_8007150C->u0 = 48;
+    D_8007150C->v0 = 112;
+    D_8007150C->u1 = 103;
+    D_8007150C->v1 = 112;
+    D_8007150C->u2 = 48;
+    D_8007150C->v2 = 143;
+    D_8007150C->u3 = 103;
+    D_8007150C->v3 = 143;
+    {
+        *(short *)&D_8007150C->x0 = 81 - offsets.entries[(short)(D_800714CE[0] % 7)];
+        *(short *)&D_8007150C->y0 = -91 - offsets.entries[(short)(D_800714CE[0] % 7)];
+        *(short *)&D_8007150C->x1 = offsets.entries[(short)(D_800714CE[0] % 7)] + (137);
+        *(short *)&D_8007150C->y1 = -91 - offsets.entries[(short)(D_800714CE[0] % 7)];
+        *(short *)&D_8007150C->x2 = 81 - offsets.entries[(short)(D_800714CE[0] % 7)];
+        *(short *)&D_8007150C->y2 = offsets.entries[(short)(D_800714CE[0] % 7)] + (-59);
+        *(short *)&D_8007150C->x3 = offsets.entries[(short)(D_800714CE[0] % 7)] + (137);
+        *(short *)&D_8007150C->y3 = offsets.entries[(short)(D_800714CE[0] % 7)] + (-59);
+    }
+    if (!(selection & 0xF)) {
+        if (selection & 0xF0) {
+            if (selection & 32) {
+                ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[7].p;
+                buffers[(short)active].org[7].p = (unsigned long)D_8007150C;
+            } else {
+                ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[8].p;
+                buffers[(short)active].org[8].p = (unsigned long)D_8007150C;
+            }
+        } else {
+            ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[11].p;
+            buffers[(short)active].org[11].p = (unsigned long)D_8007150C;
+        }
+    } else {
+        ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[12].p;
+        buffers[(short)active].org[12].p = (unsigned long)D_8007150C;
+    }
+    D_800714C4 = selection;
+    return packet;
 }
