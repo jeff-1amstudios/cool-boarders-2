@@ -140,3 +140,5 @@ catan = 0x8001F748; // type:func
 RotMatrixX = 0x8002093C; // type:func
 RotMatrixY = 0x80020ADC; // type:func
 func_80060C34 = 0x80060C34; // type:func
+
+func_80060C80 = 0x80060C80; // type:func

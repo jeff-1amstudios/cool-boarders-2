@@ -124,4 +124,6 @@ void func_80060BE8(BpMotionPlayer *player, int *position);
 
 void func_80060C34(BpMotionPlayer *player, int *position);
 
+void func_80060C80(BpMotionPlayer *player, int *position);
+
 #endif
