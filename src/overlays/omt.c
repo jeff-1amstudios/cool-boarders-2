@@ -6082,3 +6082,18 @@ int func_8007C40C(int kind, int value)
     }
     return result;
 }
+
+// FUNCTION: OMT.BIN:0x8007C534
+int func_8007C534(int value, int divisor)
+{
+    int result;
+
+    if (value < 62) {
+        result = value;
+    } else if (value < 72) {
+        result = (value - 61) * 12 / 10 + 61;
+    } else {
+        result = value - 10;
+    }
+    return result * 255 / divisor;
+}

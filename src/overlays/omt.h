@@ -632,4 +632,6 @@ PACKET *func_80079774(GsOT_TAG *tag, PACKET *cursor, int angle, int scale);
 
 int func_8007C40C(int kind, int value);
 
+int func_8007C534(int value, int divisor);
+
 #endif
