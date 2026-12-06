@@ -133,6 +133,9 @@ extern int D_8008E664;
 extern int func_80015F68(void);
 extern void func_800172B8(void);
 
+extern int func_80015F98(void);
+extern void func_800173C0();
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1040,4 +1043,11 @@ void func_8005FC64(void)
     func_80015F68();
     func_800172B8();
     SpuSetKey(0, 0x780FF);
+}
+
+// FUNCTION: SBC1.BIN:0x8005FC9C
+void func_8005FC9C(void)
+{
+    func_80015F98();
+    func_800173C0(14, 2);
 }
