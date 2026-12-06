@@ -7726,3 +7726,15 @@ int func_8008F8A0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
     }
     return count;
 }
+
+// FUNCTION: OMT.BIN:0x8008FA10
+void func_8008FA10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite = &D_8009BD58[font].sprite;
+    DR_MODE *mode = &D_8009BD58[font].mode;
+    int width = D_8009BD58[font].width;
+    int height = D_8009BD58[font].height;
+
+    func_8008F8A0(tag, sprite, (unsigned char *)text, x, y, width, height, wrap);
+    func_800908F8(tag, mode);
+}
