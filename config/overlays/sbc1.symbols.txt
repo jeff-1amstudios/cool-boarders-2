@@ -77,3 +77,9 @@ D_8008F958 = 0x8008F958; // size:0x2
 D_8008C2F0 = 0x8008C2F0; // size:0x1
 D_8008C2F1 = 0x8008C2F1; // size:0x1
 D_8008C2F2 = 0x8008C2F2; // size:0x1
+
+D_8008E5F4 = 0x8008E5F4; // size:0x2
+D_8008E610 = 0x8008E610; // size:0x8
+D_8008BEEC = 0x8008BEEC; // size:0x4
+D_8008F994 = 0x8008F994; // size:0x4
+GsScaleScreen = 0x8003078C; // type:func

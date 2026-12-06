@@ -70,6 +70,22 @@ extern unsigned char D_8008C2F0;
 extern unsigned char D_8008C2F1;
 extern unsigned char D_8008C2F2;
 
+extern void func_8005E754(GsOT *ot, BpPlayer *player, int mode, int next_mode);
+extern void func_8005FE30(BpPlayer *player);
+extern void func_8005FE9C(BpPlayer *player, int state);
+extern void func_80061350(BpPlayer *player, int different);
+extern void func_8005D8E8(GsOT *ot, BpViewState *view, int *position, int draw, void *data);
+extern int func_8005D844(int selection, int mode);
+extern void func_800785E4(GsOT *ot, int *scratch, int value);
+extern void func_800792BC(GsOT *ot, int x, int y, int z, int draw, int *scratch, int different);
+extern void func_80079C80(GsOT *ot, void *effects, GsCOORDINATE2 *coordinate);
+extern void func_8005E104(GsOT *ot, BpPlayer *player, int index);
+extern void func_8005E38C(GsOT *ot, BpPlayer *player);
+extern unsigned short D_8008E5F4;
+extern SVECTOR D_8008E610;
+extern int D_8008BEEC;
+extern int D_8008F994;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -385,4 +401,107 @@ void func_8005D1C4(int mode, int next_mode, int value)
     } while (player < 1);
     func_80016748();
     func_80016AEC();
+}
+
+// FUNCTION: SBC1.BIN:0x8005D360
+int func_8005D360(GsOT *ot, int player_index, int mode, int next_mode, int value)
+{
+    BpPlayer *player;
+    BpViewState *view;
+    BpMotion *motion;
+    int state;
+    int active;
+    int different;
+    int result;
+    int i;
+    BpPlayer **entry;
+    BpPlayer *other;
+
+    player = (&D_80090A00)[player_index];
+    view = *(BpViewState **)(player->unknown_0200 + 0x4D8);
+    state = view->state;
+    active = *(int *)(player->unknown_0200 + 0x538);
+    different = -(mode != next_mode);
+    motion = (BpMotion *)(player->unknown_0000 + 0x28);
+    func_8005E754(ot, player, mode, next_mode);
+    if (mode == next_mode && mode != 3) {
+        i = 0;
+        if (*(short *)(player->unknown_0200 + 0x46FE) == 0) {
+            if (((*(unsigned int *)(player->unknown_0000 + 0x80) ^
+                   *(unsigned int *)(player->unknown_0000 + 0xD8)) &
+                  *(unsigned int *)(player->unknown_0000 + 0x80) & D_8008E5F4) != 0) {
+                if (mode == 0 && (unsigned int)(state - 3) >= 2) {
+                    i = -(active == 0);
+                }
+            } else if (mode == 5) {
+                if (state == 1) i = -1;
+            } else if (*(short *)(player->unknown_0200 + 0x4700) != 0) {
+                if (view->previous_state != state && active == 0) i = -1;
+            } else if (active != 0) {
+                if (*(int *)(player->unknown_0200 + 0x53C) == 0) {
+                    view->previous_state = state;
+                    if (state == 1) i = -1;
+                }
+            } else if (*(int *)(player->unknown_0200 + 0x53C) != 0 && view->previous_state != state) {
+                i = -1;
+            }
+        } else if (*(short *)(player->unknown_0200 + 0x4700) == 0) {
+            view->previous_state = state;
+            if (state == 1) i = -1;
+        }
+        if (i == -1 && (*(BpPoseInput **)(player->unknown_4910 + 8))->amount < 0) {
+            func_8005FE30(player);
+            state = view->state;
+            func_8005FE9C(player, state);
+        }
+    }
+    func_80061350(player, different);
+    func_8005D8E8(ot, view, &motion->x, 1, view->data);
+    GsScaleScreen(&D_8008E610);
+    result = func_8005D844(D_80090C44->selection, motion->mode);
+    if (result == -1) {
+        int fade;
+        fade = 150;
+        if (next_mode != 3) fade = -1;
+        func_800785E4(ot, (int *)(D_8008BEEC * 4 + 0x1F800000), fade);
+    }
+    if (D_8008F994 != 0) {
+        if (state != 3 && state != 5) {
+            func_800792BC(ot, motion->camera_x - motion->previous_x,
+                         motion->camera_y - motion->previous_y,
+                         motion->camera_z - motion->previous_z,
+                         1, (int *)(D_8008BEEC * 4 + 0x1F800000), mode != next_mode);
+        } else {
+            func_800792BC(ot, 0, 0, 0, 1, (int *)(D_8008BEEC * 4 + 0x1F800000), 0);
+        }
+    }
+    i = 0;
+    entry = &D_80090A00;
+    do {
+        other = *entry;
+        if (*(int *)(other->unknown_0200 + 0xABC) != 0) {
+            if (i == player_index) {
+                if (state == 1 && view->timer < 0 && active == 0 &&
+                    *(short *)(player->unknown_0200 + 0x46FE) != 3) goto next;
+                *(int *)(other->unknown_0000 + 0x1A0) = 0;
+                *(int *)(other->unknown_0000 + 0x1A4) = 0;
+                *(int *)(other->unknown_0000 + 0x1A8) = 0;
+            } else {
+                if (value == 0) goto next;
+                *(int *)(other->unknown_0000 + 0x1A0) = *(int *)(other->unknown_0000 + 0x2C) - motion->x;
+                *(int *)(other->unknown_0000 + 0x1A4) = *(int *)(other->unknown_0000 + 0x30) - motion->y;
+                *(int *)(other->unknown_0000 + 0x1A8) = *(int *)(other->unknown_0000 + 0x34) - motion->z;
+            }
+            func_80079C80(ot, other->effects, (GsCOORDINATE2 *)(other->unknown_0000 + 0x188));
+            func_8005E104(ot, other, i);
+            *(int *)(other->unknown_0000 + 0x1A0) = 0;
+            *(int *)(other->unknown_0000 + 0x1A4) = 0;
+            *(int *)(other->unknown_0000 + 0x1A8) = 0;
+        }
+next:
+        i++;
+        entry++;
+    } while (i < 1);
+    func_8005E38C(ot, player);
+    return result;
 }
