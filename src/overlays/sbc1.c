@@ -1,4 +1,5 @@
 #include "sbc1.h"
+#include "bp.h"
 
 extern void func_8001BF08(void);
 extern void SpuSetKey(long on_off, unsigned long voices);
@@ -24,6 +25,14 @@ extern int D_80090C34;
 
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
+
+extern void func_8007A288(void *effects);
+extern void func_800791C8(void);
+extern BpPlayer *D_80090A00;
+extern void *D_8008E670;
+extern void *D_8008F928;
+extern void *D_8008F92C;
+extern void *D_8008F948;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -149,4 +158,31 @@ void func_8005AEB4(FileLoadState *state)
             entry++;
         } while (index < 16);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8005B6B8
+void func_8005B6B8(void)
+{
+    int index;
+    int offset;
+    BpPlayer **player;
+    void **allocation;
+
+    index = 0;
+    player = &D_80090A00;
+    allocation = &D_8008E670;
+    do {
+        index++;
+        func_8007A288((*player)->effects);
+        func_8001F378(*allocation++);
+        func_8001F378(*player++);
+    } while (index < 1);
+    offset = 0;
+    do {
+        func_8001F378(*(void **)((char *)&D_8008F928 + offset));
+        func_8001F378(*(void **)((char *)&D_8008F92C + offset));
+        offset += 8;
+    } while (offset < 1);
+    func_8001F378(D_8008F948);
+    func_800791C8();
 }
