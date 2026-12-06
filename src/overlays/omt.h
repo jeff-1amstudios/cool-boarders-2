@@ -785,4 +785,6 @@ GsDOBJ3 *func_800914FC(BpAnimationState *state, unsigned long id);
 void func_80091598(BpAnimationState *state, const int *indices,
                    unsigned long source_id, int target_index);
 
+int func_800916C4(unsigned int *entry);
+
 #endif
