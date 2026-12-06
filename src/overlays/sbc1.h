@@ -10,4 +10,10 @@ typedef struct SbcSelectionState {
     int mode;
 } SbcSelectionState;
 
+typedef struct SbcProgress {
+    int status;
+    int active;
+    int difference;
+} SbcProgress;
+
 #endif

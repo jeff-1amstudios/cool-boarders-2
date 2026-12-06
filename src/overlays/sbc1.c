@@ -126,6 +126,10 @@ extern int func_8006A638(GsOT *ot, BpPlayer *resource, unsigned int flags, int f
 
 extern int D_8008C3B4[];
 
+extern int *D_800909D8;
+extern int D_8008F998[];
+extern int D_8008E664;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -930,4 +934,55 @@ void func_8005F478(BpSetupState *state, BpSetupSource *source, int *progress)
     state->link = source->link;
     state->link->value = state->value;
     state->link->progress = progress;
+}
+
+// FUNCTION: SBC1.BIN:0x8005F4C4
+int func_8005F4C4(int total, int value)
+{
+    int index;
+    BpPlayer *player;
+    int stage;
+    int previous;
+    unsigned int *baseline;
+    int *times;
+    int delta;
+    SbcProgress *progress;
+
+    for (index = 0; index < 1; index++) {
+        player = (&D_80090A00)[index];
+        stage = *(short *)(player->unknown_0200 + 0xAAE);
+        previous = *(short *)(player->unknown_0200 + 0xAB0);
+        if (stage < 4) {
+            ((int *)(player->unknown_0200 + 0xC08))[previous] = value;
+            if (*(short *)(player->unknown_4910 + 4) == 1) {
+                D_8008F998[previous] = value;
+            }
+        }
+        if (stage >= 2 && previous < stage) {
+            previous = stage < 4;
+            if (previous) {
+                progress = (SbcProgress *)(player->unknown_0200 + 0x5E0);
+                times = (int *)player + stage;
+                baseline = &D_800909F8->words[stage - 2];
+                progress->status = 0;
+                progress->active = 0;
+                delta = value - times[0x380];
+                delta -= *baseline;
+                progress->difference = delta;
+            }
+            if (index == 0) {
+                if (previous) {
+                    ((int *)(player->unknown_0200 + 0xC08))[stage] = value;
+                    total += D_800909D8[stage - 1];
+                } else {
+                    D_8008E664 = 5;
+                }
+            }
+        } else {
+            if (*(int *)(player->unknown_0200 + 0x5E4) == 0) {
+                *(int *)(player->unknown_0200 + 0x5E4) = -1;
+            }
+        }
+    }
+    return total;
 }
