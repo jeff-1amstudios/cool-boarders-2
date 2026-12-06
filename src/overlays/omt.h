@@ -767,4 +767,6 @@ void func_80090434(GsDOBJ3 *object);
 
 void func_80090874(GsOT_TAG *tag, SPRT *sprite);
 
+void func_800908F8(GsOT_TAG *tag, DR_MODE *mode);
+
 #endif

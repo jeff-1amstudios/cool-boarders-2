@@ -8053,3 +8053,12 @@ void func_80090874(GsOT_TAG *tag, SPRT *sprite)
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(SPRT);
 }
+
+// FUNCTION: OMT.BIN:0x800908F8
+void func_800908F8(GsOT_TAG *tag, DR_MODE *mode)
+{
+    *(DR_MODE *)D_80058ACC = *mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
