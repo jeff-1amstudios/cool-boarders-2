@@ -773,4 +773,7 @@ BpAnimationFrame *func_80090C9C(unsigned int frame_index, BpAnimationFrame *fram
                                 BpAnimationState *state, const int *coordinate_indices,
                                 unsigned long *pmd, int mode);
 
+void *func_80090D40(void *command, BpAnimationState *state,
+                      const int *coordinate_indices, unsigned long *pmd, int mode);
+
 #endif

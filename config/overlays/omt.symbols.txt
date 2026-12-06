@@ -609,3 +609,11 @@ D_8009BF90 = 0x8009BF90; // size:0x20
 func_80090434 = 0x80090434; // type:func
 
 func_80090D40 = 0x80090D40; // type:func
+
+func_80091328 = 0x80091328; // type:func
+func_80091430 = 0x80091430; // type:func
+func_800914FC = 0x800914FC; // type:func
+func_80091598 = 0x80091598; // type:func
+D_8009BCE0 = 0x8009BCE0;
+
+TransMatrix = 0x8001FF7C; // type:func
