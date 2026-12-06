@@ -703,4 +703,20 @@ unsigned char *func_80086C84(unsigned long *ordering_table, unsigned char *packe
 DR_TPAGE *func_80086D0C(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
                         unsigned int value, int highlighted, int mode);
 
+typedef struct OmtRankingEntry {
+    unsigned int value;
+    unsigned int initials;
+    unsigned char first;
+    unsigned char second;
+    unsigned char unknown_0a[2];
+} OmtRankingEntry;
+
+typedef struct OmtCourseRanking {
+    OmtRankingEntry entries[3];
+    unsigned char texts[2][34];
+} OmtCourseRanking;
+
+int func_8008705C(int course, int first, int second, unsigned int value,
+                  char *first_text, char *second_text);
+
 #endif

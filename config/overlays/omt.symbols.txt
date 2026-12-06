@@ -558,3 +558,15 @@ D_800934B4 = 0x800934B4; // size:0x78
 
 D_8009352C = 0x8009352C; // size:0xA
 D_80047DC0 = 0x80047DC0; // size:0x2
+
+card_game_records = 0x80057664;
+D_80047D14 = 0x80047D14;
+D_80093538 = 0x80093538; // size:0x12
+func_8001DAD4 = 0x8001DAD4; // type:func
+func_8001E968 = 0x8001E968; // type:func
+func_80017074 = 0x80017074; // type:func
+func_80015E18 = 0x80015E18; // type:func
+func_8001728C = 0x8001728C; // type:func
+func_80087288 = 0x80087288; // type:func
+func_80085F24 = 0x80085F24; // type:func
+func_80087DAC = 0x80087DAC; // type:func

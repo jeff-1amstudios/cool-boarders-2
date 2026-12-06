@@ -522,6 +522,18 @@ extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
 extern SpriteTexture D_8009352C;
 extern unsigned short D_80047DC0;
 
+extern CardGameRecord card_game_records[10];
+extern int D_80047D14;
+extern char D_80093538[18];
+extern int func_8001DAD4(unsigned int *records, unsigned int value);
+extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
+extern void func_80017074(int track, int mode);
+extern void func_80015E18(unsigned long voices, int sample);
+extern void func_8001728C(void);
+extern void func_80087288(SelectionRecord *data, unsigned int *entry, int course, int rank);
+extern void func_80085F24(int course, int rank);
+extern int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7281,4 +7293,71 @@ DR_TPAGE *func_80086D0C(unsigned long *ordering_table, SPRT *sprite, int start_x
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     } while (value != 0);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+}
+
+// FUNCTION: OMT.BIN:0x8008705C
+int func_8008705C(int course, int first, int second, unsigned int value,
+                  char *first_text, char *second_text)
+{
+    char *texts[2];
+    SelectionRecord *loaded[2];
+    unsigned int *records;
+    unsigned int *entry;
+    OmtRankingEntry *shift;
+    int rank;
+    int row;
+    int column;
+    int copying;
+    int result;
+
+    records = card_game_records[4].words + course * 26 + 28;
+    texts[0] = first_text;
+    texts[1] = second_text;
+    rank = func_8001DAD4(records, value);
+    if (rank == 0) {
+        row = 0;
+        do {
+            copying = 1;
+            column = 0;
+            do {
+                if (copying) {
+                    if ((((OmtCourseRanking *)records)->texts[row][column] = texts[row][column]) == 0) {
+                        copying = 0;
+                    }
+                } else {
+                    ((OmtCourseRanking *)records)->texts[row][column] = 0;
+                }
+                column++;
+            } while (column < 34);
+            row++;
+        } while (row < 2);
+    }
+    if (rank >= 0) {
+        D_80047D14 = 1;
+        row = 2;
+        if (rank < 2) {
+            shift = (OmtRankingEntry *)(records + 6);
+            do {
+                *shift = shift[-1];
+                row--;
+                shift--;
+            } while (rank < row);
+        }
+        entry = &((OmtRankingEntry *)records)[rank].initials;
+        entry[-1] = value;
+        entry[0] = 0x40404040;
+        ((unsigned char *)entry)[4] = first;
+        ((unsigned char *)entry)[5] = second;
+        func_8001E968(D_80093538, loaded, 0);
+        func_80017074(18, 2);
+        func_80015E18(0x20000, 46);
+        func_80087288(loaded[0], entry, course, rank);
+        func_8001F378(loaded[0]);
+    } else {
+        func_80017074(18, 2);
+        func_80085F24(course, -1);
+    }
+    result = func_80087DAC(course, rank, value, first_text, second_text);
+    func_8001728C();
+    return result;
 }
