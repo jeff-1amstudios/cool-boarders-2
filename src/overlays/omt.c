@@ -576,6 +576,9 @@ extern GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id);
 extern GsDOBJ3 *func_800914FC(BpAnimationState *state, unsigned long id);
 extern GsF_LIGHT D_8009BCE0[];
 
+extern void *func_800917BC(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8349,4 +8352,21 @@ int func_800916C4(unsigned int *entry)
         header->type = -header->type;
     }
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x80091718
+BpAnimationFrame *func_80091718(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_800917BC(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }

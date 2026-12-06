@@ -618,3 +618,4 @@ D_8009BCE0 = 0x8009BCE0;
 
 TransMatrix = 0x8001FF7C; // type:func
 func_800916C4 = 0x800916C4; // type:func
+func_800917BC = 0x800917BC; // type:func

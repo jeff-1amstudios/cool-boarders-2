@@ -787,4 +787,8 @@ void func_80091598(BpAnimationState *state, const int *indices,
 
 int func_800916C4(unsigned int *entry);
 
+BpAnimationFrame *func_80091718(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode);
+
 #endif
