@@ -593,3 +593,10 @@ D_8009BD48 = 0x8009BD48; // size:0x4
 D_8009BD4C = 0x8009BD4C; // size:0x4
 D_8009BD50 = 0x8009BD50; // size:0x4
 func_8008BC7C = 0x8008BC7C; // type:func
+
+func_8008EFC8 = 0x8008EFC8; // type:func
+func_8002014C = 0x8002014C; // type:func
+InitClip = 0x80020E1C; // type:func
+D_8009BD1C = 0x8009BD1C; // size:0x4
+D_8009C0F8 = 0x8009C0F8; // size:0x4
+D_8009BA20 = 0x8009BA20;

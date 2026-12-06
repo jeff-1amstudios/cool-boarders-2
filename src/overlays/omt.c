@@ -557,6 +557,11 @@ extern int D_8009BD48;
 extern int D_8009BD4C;
 extern int D_8009BD50;
 
+extern int D_8009BD1C;
+extern int D_8009C0F8;
+extern EVECTOR D_8009BA20[];
+extern long func_8002014C(void);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7614,4 +7619,22 @@ int func_8008BC7C(DVECTOR *first, DVECTOR *second, DVECTOR *third)
         if (max_x < 1024) return -1;
     }
     return 0;
+}
+
+// FUNCTION: OMT.BIN:0x8008EFC8
+void func_8008EFC8(int near_limit, int distance)
+{
+    long offset_x;
+    long offset_y;
+    long projection;
+
+    D_8009BD1C = near_limit;
+    D_8009C0F8 = distance;
+    ReadGeomOffset(&offset_x, &offset_y);
+    D_8009BD44 = offset_x - D_80058E10 / 2;
+    D_8009BD4C = offset_x + D_80058E10 / 2;
+    D_8009BD48 = offset_y - D_80058E18 / 2;
+    D_8009BD50 = offset_y + D_80058E18 / 2;
+    projection = func_8002014C();
+    InitClip(D_8009BA20, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
