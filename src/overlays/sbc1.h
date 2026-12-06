@@ -129,4 +129,6 @@ void func_80063794(BpStartPlayer *player, int course, int side);
 
 void func_80063CE0(BpPlayer *player, int reverse);
 
+void func_80064C9C(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+
 #endif
