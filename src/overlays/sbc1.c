@@ -2246,3 +2246,13 @@ void func_80063158(void)
     D_80090C24 = 0;
     D_80090C04 = record_path;
 }
+
+// FUNCTION: SBC1.BIN:0x800633E8
+void func_800633E8(GsOT *ot, GsOT_TAG *tags, unsigned long length)
+{
+    ot->org = tags;
+    ot->length = length;
+    ot->tag = tags + (1UL << length) - 1;
+    ot->offset = 0;
+    ot->point = 0;
+}
