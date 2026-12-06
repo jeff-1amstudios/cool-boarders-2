@@ -675,4 +675,7 @@ void func_8007FAC4(int mode);
 
 PACKET *func_8008574C(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter);
 
+unsigned char *func_800860A0(unsigned long *ordering_table, unsigned char *packet,
+                            unsigned int buttons, int *state, int x, int y);
+
 #endif

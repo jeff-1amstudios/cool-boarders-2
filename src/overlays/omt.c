@@ -498,6 +498,20 @@ extern POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
                               SpriteTexture *texture, int x, int y, int angle,
                               int scale, CVECTOR *color);
 
+extern SpriteTexture D_80093434;
+extern RECT D_80093440;
+extern CVECTOR D_80093448;
+extern unsigned char *D_80047DEC[];
+extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
+                          short x, short y, SpriteTexture *texture, unsigned char shade);
+extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
+                              unsigned int tpage);
+extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet,
+                                   RECT *texture, unsigned short clut, int x, int y,
+                                   unsigned char *string, CVECTOR *color, unsigned short mode);
+extern unsigned char *func_800862C4(unsigned long *ordering_table, unsigned char *packet,
+                                   int course, int x, int y, int value, int mode);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7078,4 +7092,44 @@ PACKET *func_80085D54(GsOT_TAG *tag, PACKET *cursor, int x, int y,
         x -= (digit.w * scale) >> 8;
     }
     return cursor;
+}
+
+// FUNCTION: OMT.BIN:0x800860A0
+unsigned char *func_800860A0(unsigned long *ordering_table, unsigned char *packet,
+                            unsigned int buttons, int *state, int x, int y)
+{
+    SpriteTexture texture = D_80093434;
+    RECT text_texture = D_80093440;
+    CVECTOR color = D_80093448;
+    int next_mode;
+    int transition;
+    int blink;
+    int selection;
+
+    selection = -1;
+    blink = -1;
+    next_mode = state[2];
+    transition = -1;
+    if (buttons != -1U && (buttons & 0x870)) {
+        func_80015B70(0x12, 0x80);
+        next_mode = -1;
+    }
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                                           func_80012950)(ordering_table, (SPRT *)packet,
+                                            x + 16, y + 16, &texture, 0x80);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    color.r = color.g = color.b = 0x80;
+    packet = func_80012C30(ordering_table, packet, &text_texture, 0x733E,
+                           x + 128, y + 24, D_80047DEC[state[0]], &color, 0x81);
+    packet = func_800862C4(ordering_table, packet, state[0], x, y, state[3], 0);
+    if (selection >= 0) {
+        state[1] = state[0];
+        state[0] = selection;
+    }
+    if (transition >= 0) state[4] = transition;
+    if (blink >= 0) state[5] = blink;
+    if (state[4] > 0) state[4]--;
+    if (state[5] > 0) state[5]--;
+    state[2] = next_mode;
+    return packet;
 }
