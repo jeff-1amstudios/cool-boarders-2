@@ -115,3 +115,9 @@ func_800803B0 = 0x800803B0; // type:func
 func_8005E4CC = 0x8005E4CC; // type:func
 func_8005E638 = 0x8005E638; // type:func
 func_8007D7D0 = 0x8007D7D0; // type:func
+
+func_8005E754 = 0x8005E754; // type:func
+func_8006A860 = 0x8006A860; // type:func
+func_8006B174 = 0x8006B174; // type:func
+func_8006BA60 = 0x8006BA60; // type:func
+D_8008F94C = 0x8008F94C; // type:u16 size:0x2

@@ -112,6 +112,12 @@ extern void func_800803B0(GsOT *ot, int kind, int flags, int index,
 
 extern void func_8007D7D0(int distance, short angle, int enabled, int mode, int value);
 
+extern int func_8006A860(GsOT *ot, int direction, int value, int fourth, int fifth);
+extern void func_8006B174(GsOT *ot, BpScore *score, void *work, int different, int value);
+extern void func_8006BA60(GsOT *ot, void *work, short value, BpRunScore *score,
+                          short count, int sixth, int seventh, int eighth, unsigned short ninth);
+extern short D_8008F94C;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -801,4 +807,45 @@ void func_8005E638(BpPlayer *player, int distance)
         enabled = 0;
     }
     func_8007D7D0(distance, (short)angle, enabled, mode, value);
+}
+
+// FUNCTION: SBC1.BIN:0x8005E754
+void func_8005E754(GsOT *ot, BpPlayer *player, int mode, int next_mode)
+{
+    int index;
+    int draw_value;
+    unsigned char *work;
+    int different;
+    unsigned int saved_value;
+
+    different = -(mode != next_mode);
+    index = *(short *)((unsigned char *)player + 0x882) - 1;
+    work = (unsigned char *)player + 0x7C8;
+    if (index < 0) {
+        index = 0;
+    }
+    saved_value = *(unsigned short *)((unsigned char *)player + 0x76C);
+    if ((*(BpViewState **)((unsigned char *)player + 0x6D8))->state == 1 ||
+        D_80090C44->mode == 6) {
+        *(short *)((unsigned char *)player + 0x7BA) =
+            func_8006A860(ot, *(short *)((unsigned char *)player + 0x7C0),
+                          *(short *)((unsigned char *)player + 0x7BA), 0, 0);
+    } else {
+        *(short *)((unsigned char *)player + 0x7BA) = 200;
+    }
+    draw_value = 120;
+    if (D_8008F94C != 0) {
+        func_8006B174(ot, &((BpRunPlayer *)player)->current_score[index].score,
+                      work + 0x44, different, draw_value);
+    }
+    draw_value = -1;
+    if (next_mode != 3) {
+        int value = *(short *)((unsigned char *)player + 0xCAE);
+        int count = *(short *)((unsigned char *)player + 0x882);
+        func_8006BA60(ot, (unsigned char *)player + 0xE08,
+                      value,
+                      ((BpRunPlayer *)player)->current_score,
+                      count,
+                      0, 0, draw_value, saved_value);
+    }
 }
