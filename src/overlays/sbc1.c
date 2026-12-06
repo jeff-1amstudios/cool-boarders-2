@@ -212,6 +212,19 @@ extern BpRiderCourseScales D_8008AEA0;
 extern BpRiderProfile D_8008C428[8];
 extern int D_8008C518;
 
+extern void func_80089554(BpAnimationState *state, GsDOBJ3 *objects,
+                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                          int count, unsigned long *pmd);
+extern void func_8006475C(BpAnimationState *state, int mode, int animation,
+                          int first, int last);
+extern BpAnimationHeader **D_8008F9B0;
+extern BpAnimationHeader **D_8008F9B4;
+extern unsigned long *D_8008F9C8;
+extern unsigned long *D_8008F9D0;
+extern const int D_8008C3DC[];
+extern const int D_8008C40C[];
+extern unsigned char D_8008C4AC[];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2478,4 +2491,50 @@ void func_80063CE0(BpPlayer *player, int reverse)
     state->byte_490a = 0;
     state->byte_490b = 0;
     state->value_48fc = 0;
+}
+
+// FUNCTION: SBC1.BIN:0x800645AC
+void func_800645AC(BpSetupState *state, int mode, int alternate, int fourth)
+{
+    unsigned long *pmd = 0;
+    const int *indices;
+    int first;
+    int last;
+    int i;
+
+    switch (alternate) {
+    case 0:
+        pmd = D_8008F9C8;
+        break;
+    case 1:
+        pmd = D_8008F9D0;
+        break;
+    }
+    first = 0;
+    if (fourth == 0) {
+        indices = D_8008C3DC;
+        first = -120;
+        last = 120;
+        for (i = 1; i < 101; i++)
+            ((BpAnimationState *)state)->animations[i].header = D_8008F9B0[i];
+    } else {
+        indices = D_8008C40C;
+        last = 100;
+        for (i = 1; i < 101; i++)
+            ((BpAnimationState *)state)->animations[i].header = D_8008F9B4[D_8008C4AC[i]];
+    }
+    ((BpAnimationState *)state)->word_4dc = -1;
+    ((BpAnimationState *)state)->word_4e0 = -1;
+    ((BpAnimationState *)state)->word_4e8 = 1;
+    ((BpAnimationState *)state)->pmd = pmd;
+    ((BpAnimationState *)state)->coordinate_indices = indices;
+    ((BpAnimationState *)state)->word_4e4 = 0;
+    func_80089554((BpAnimationState *)state, ((BpAnimationState *)state)->object_buffer, ((BpAnimationState *)state)->coordinates,
+                  ((BpAnimationState *)state)->parameters, 32, ((BpAnimationState *)state)->pmd);
+    for (i = 1; i < 101; i++) {
+        ((BpAnimationState *)state)->frame_counts[i] = ((BpAnimationState *)state)->animations[i].header->frame_count;
+        ((BpAnimationState *)state)->first_frame_starts[i] = ((BpAnimationState *)state)->animations[i].header->first_frame->start;
+        ((BpAnimationState *)state)->animations[i].frames = &((BpAnimationState *)state)->animations[i].header->first_frame;
+    }
+    func_8006475C((BpAnimationState *)state, mode, 1, first, last);
 }
