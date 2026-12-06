@@ -251,3 +251,7 @@ D_80090C24 = 0x80090C24; // size:0x4
 D_80090C04 = 0x80090C04; // size:0x4
 D_8008A848 = 0x8008A848; // size:0x1E
 func_800633E8 = 0x800633E8; // type:func
+func_80063410 = 0x80063410; // type:func
+D_80090DE0 = 0x80090DE0; // size:0x4
+GsInitCoordinate2 = 0x8002E558; // type:func
+GsSetRefView2 = 0x8002F760; // type:func

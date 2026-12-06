@@ -197,6 +197,8 @@ extern unsigned int D_80090C24;
 extern char *D_80090C04;
 extern char D_8008A848[30];
 
+extern int D_80090DE0;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2255,4 +2257,15 @@ void func_800633E8(GsOT *ot, GsOT_TAG *tags, unsigned long length)
     ot->tag = tags + (1UL << length) - 1;
     ot->offset = 0;
     ot->point = 0;
+}
+
+// FUNCTION: SBC1.BIN:0x80063410
+void func_80063410(BpPlayer *player)
+{
+    BpCameraState *camera = *(BpCameraState **)((unsigned char *)player + 0x6D8);
+
+    D_80090DE0 = 0;
+    GsInitCoordinate2(0, &((BpMotionTransform *)camera)->coordinate);
+    func_8005FE9C(player, 0);
+    GsSetRefView2(&camera->view);
 }
