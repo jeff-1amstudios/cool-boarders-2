@@ -231,6 +231,13 @@ extern BpAnimationFrame *func_800896C8(unsigned int frame_index, BpAnimationFram
 extern GsCOORDINATE2 *func_80064824(BpAnimationState *state, int parent,
                                  int offset, int extent);
 
+extern void func_800139C4(unsigned char *buffer);
+extern void func_80013A20(unsigned char *data);
+extern RECT D_8008AEB4;
+extern RECT D_8008AEBC;
+extern RECT D_8008AEC4;
+extern RECT D_8008AECC;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2566,4 +2573,39 @@ void func_8006475C(BpAnimationState *state, int parent, int animation,
     coordinate = func_80064824(state, parent, offset, extent);
     ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
     ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
+}
+
+// FUNCTION: SBC1.BIN:0x80064938
+void func_80064938(int flip_first, int flip_second)
+{
+    RECT first_image = D_8008AEB4;
+    RECT second_image = D_8008AEBC;
+    RECT first_detail = D_8008AEC4;
+    RECT second_detail = D_8008AECC;
+    u_long pixels[2048];
+
+    if (flip_first == -1) {
+        StoreImage(&first_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&first_image, pixels);
+        DrawSync(0);
+        StoreImage(&first_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&first_detail, pixels);
+        DrawSync(0);
+    }
+    if (flip_second == -1) {
+        StoreImage(&second_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&second_image, pixels);
+        DrawSync(0);
+        StoreImage(&second_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&second_detail, pixels);
+        DrawSync(0);
+    }
 }
