@@ -59,6 +59,17 @@ extern short D_8008F936;
 extern short D_8008F938;
 extern short D_8008F93A;
 
+extern void func_8005E8A8(GsOT *ot, BpPlayer *player, int mode, int next_mode);
+extern int func_8005D360(GsOT *ot, int player, int mode, int next_mode, int value);
+extern void func_8007FE40(void);
+extern void func_8005D784(GsOT *ot, int player, RECT *clip, unsigned char r, unsigned char g, unsigned char b);
+extern void func_80016748(void);
+extern void func_80016AEC(void);
+extern short D_8008F958;
+extern unsigned char D_8008C2F0;
+extern unsigned char D_8008C2F1;
+extern unsigned char D_8008C2F2;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -329,4 +340,49 @@ void func_8005BA84(int mode)
         D_8008F93A = D_80058E18;
         break;
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8005D1C4
+void func_8005D1C4(int mode, int next_mode, int value)
+{
+    int player;
+    GsOT **current;
+    GsOT **base;
+    int offset;
+    int result[2];
+    RECT *clip;
+    int color;
+    GsOT *ot;
+
+    player = 0;
+    base = &D_80090BF4;
+    func_8005E8A8(*base, D_80090A00, mode, next_mode);
+    result[0] = func_8005D360(*base, 0, mode, next_mode, value);
+    if (mode == next_mode) {
+        func_8007FE40();
+    }
+    VSync(D_8008E66C);
+    current = base;
+    offset = 0;
+    ResetGraph(1);
+    GsSwapDispBuff();
+    do {
+        GsSetOffset(*(short *)((char *)&D_8008F930.vx + offset),
+                    *(short *)((char *)&D_8008F930.vy + offset));
+        clip = (RECT *)&D_8008F934 + player;
+        GsSetClip(clip);
+        if (*(int *)((char *)result + offset) == -1) {
+            color = D_8008F958 * 8;
+            GsSortClear((&D_8008C2F0)[color], (&D_8008C2F1)[color],
+                        (&D_8008C2F2)[color], D_80090BF4);
+        } else {
+            func_8005D784(*current, player, clip, 0, 0, 0);
+        }
+        ot = *current++;
+        offset += 4;
+        player++;
+        DrawOTag((u_long *)(ot->org + 0x7FF));
+    } while (player < 1);
+    func_80016748();
+    func_80016AEC();
 }
