@@ -203,7 +203,7 @@ extern BpStartOffsets D_8008A940;
 extern BpStartOffsets D_8008AA00;
 extern int func_80068C10(BpStartPlayer *player, int start, short x, short y, short z);
 
-extern void func_80064EDC(BpRiderTuning *tuning, int mode);
+extern int func_80064EDC(BpRiderTuning *tuning, int mode);
 extern void func_800645AC(BpSetupState *state, int mode, int alternate, int fourth);
 extern BpRiderCourseValues D_8008AAC0;
 extern BpRiderBaseValues D_8008AAE0;
@@ -253,6 +253,17 @@ extern int func_80016220(void);
 extern BpAnimationFrame *func_8008A144(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
+
+extern unsigned char D_8008C60C[];
+extern unsigned char D_8008C60D[];
+extern unsigned char D_8008C60E[];
+extern unsigned char D_8008C60F[];
+extern unsigned char D_8008C610[];
+extern unsigned char D_8008C611[];
+extern unsigned char D_8008C612[];
+extern unsigned char D_8008C613[];
+extern unsigned char D_8008C614[];
+extern signed char D_8008C615[];
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -2741,4 +2752,56 @@ inactive:
 void func_80064ED4(int mode)
 {
     return;
+}
+
+// FUNCTION: SBC1.BIN:0x80064EDC
+int func_80064EDC(BpRiderTuning *tuning, int mode)
+{
+    int index = tuning->index;
+    int speed;
+    int handling;
+    int category;
+    int fixed_a = 0xC94E;
+    int fixed_b = 0x7308;
+
+    /* Reserved tuning fields are accessed as 32-bit parameter slots. */
+    switch (mode) {
+    case 1:
+        handling = D_8008C611[index * 10];
+        ((int *)tuning)[15] = D_8008C614[index * 10] * 4096 / 360;
+        speed = D_8008C60E[index * 10] * 40960 / 36 * 11 / 17;
+        category = 1;
+        break;
+    case 2:
+    case 3:
+        handling = D_8008C610[index * 10];
+        ((int *)tuning)[15] = D_8008C613[index * 10] * 4096 / 360;
+        speed = D_8008C60D[index * 10] * 40960 / 36 * 11 / 17;
+        category = 2;
+        break;
+    case 0:
+    default:
+        handling = D_8008C60F[index * 10];
+        ((int *)tuning)[15] = D_8008C612[index * 10] * 4096 / 360;
+        speed = D_8008C60C[index * 10] * 40960 / 36 * 11 / 17;
+        category = 0;
+        break;
+    }
+    ((int *)tuning)[9] = fixed_a;
+    ((int *)tuning)[10] = fixed_b;
+    ((int *)tuning)[12] = 65536;
+    ((int *)tuning)[14] = 4;
+    ((int *)tuning)[11] = (handling + 4) * 61440 / 324000;
+    ((int *)tuning)[8] = speed = speed * 110 / 100;
+    ((int *)tuning)[13] = handling * 102400 / 324000;
+    ((int *)tuning)[4] = speed / 2;
+    ((int *)tuning)[1] = speed / 12;
+    ((int *)tuning)[2] = speed / 6;
+    ((int *)tuning)[3] = speed / 3;
+    ((int *)tuning)[5] = speed * 2 / 3;
+    ((int *)tuning)[6] = speed * 5 / 6;
+    ((int *)tuning)[7] = speed * 11 / 12;
+    ((int *)tuning)[16] = D_8008C615[index * 10];
+    ((int *)tuning)[19] = category;
+    return mode;
 }
