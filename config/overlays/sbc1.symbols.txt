@@ -167,3 +167,8 @@ ratan2 = 0x80025560; // type:func
 func_80060F6C = 0x80060F6C; // type:func
 
 func_80060FB8 = 0x80060FB8; // type:func
+
+func_80061128 = 0x80061128; // type:func
+D_8008A794 = 0x8008A794; // size:0x10
+RotMatrixZ = 0x80020C7C; // type:func
+memset_800449E8 = 0x800449E8; // type:func
