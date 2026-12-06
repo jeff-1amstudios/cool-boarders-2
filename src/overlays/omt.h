@@ -669,4 +669,6 @@ void func_8007F304(BpModelHeader *model, short course, short skip, short reverse
 
 void func_8007F918(void);
 
+void func_8007F9D8(void *data);
+
 #endif
