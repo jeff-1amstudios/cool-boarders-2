@@ -7777,3 +7777,270 @@ void func_80090100(SVECTOR *input, SVECTOR *output)
     ApplyMatrixSV(&D_8009BF90, input, output);
     PopMatrix();
 }
+
+// FUNCTION: OMT.BIN:0x80090434
+void func_80090434(GsDOBJ3 *object)
+{
+    OmtPrimitiveWork work;
+    unsigned long *offsets;
+    unsigned char *base;
+    int remaining;
+    unsigned long header;
+    unsigned char *data;
+    int code;
+
+    work.object = object;
+    offsets = work.object->base;
+    base = (unsigned char *)work.object->pmd;
+    remaining = *offsets++;
+
+    while (--remaining != -1) {
+        data = base + *offsets++;
+        header = *(unsigned long *)data;
+        work.flags = (header >> 16) & 0x10;
+        code = (header >> 16) & 0xF;
+        data += 4;
+        switch (code) {
+        case 0: {
+            int i;
+            unsigned char *cursor;
+            code = 0x25;
+            if (work.flags) {
+                code = 0x24;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x27;
+                cursor[-0x20] = code;
+                *cursor = code;
+                data += 0x58;
+            }
+            break;
+        }
+        case 1: {
+            int i;
+            unsigned char *cursor;
+            code = 0x2D;
+            if (work.flags) {
+                code = 0x2C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x2F;
+                cursor[-0x28] = code;
+                *cursor = code;
+                data += 0x70;
+            }
+            break;
+        }
+        case 2: {
+            int i;
+            unsigned char *cursor;
+            code = 0x35;
+            if (work.flags) {
+                code = 0x34;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x2F;
+                cursor[-0x28] = code;
+                *cursor = code;
+                data += 0x68;
+            }
+            break;
+        }
+        case 3: {
+            int i;
+            unsigned char *cursor;
+            code = 0x3D;
+            if (work.flags) {
+                code = 0x3C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x3B;
+                cursor[-0x34] = code;
+                *cursor = code;
+                data += 0x88;
+            }
+            break;
+        }
+        case 4: {
+            int i;
+            unsigned char *cursor;
+            code = 0x21;
+            if (work.flags) {
+                code = 0x20;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x1B;
+                cursor[-0x14] = code;
+                *cursor = code;
+                data += 0x40;
+            }
+            break;
+        }
+        case 5: {
+            int i;
+            unsigned char *cursor;
+            code = 0x29;
+            if (work.flags) {
+                code = 0x28;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x1F;
+                cursor[-0x18] = code;
+                *cursor = code;
+                data += 0x50;
+            }
+            break;
+        }
+        case 6: {
+            int i;
+            unsigned char *cursor;
+            code = 0x31;
+            if (work.flags) {
+                code = 0x30;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x23;
+                cursor[-0x1C] = code;
+                *cursor = code;
+                data += 0x50;
+            }
+            break;
+        }
+        case 7: {
+            int i;
+            unsigned char *cursor;
+            code = 0x39;
+            if (work.flags) {
+                code = 0x38;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x2B;
+                cursor[-0x24] = code;
+                *cursor = code;
+                data += 0x68;
+            }
+            break;
+        }
+        case 8: {
+            int i;
+            unsigned char *cursor;
+            code = 0x25;
+            if (work.flags) {
+                code = 0x24;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x27;
+                cursor[-0x20] = code;
+                *cursor = code;
+                data += 0x4C;
+            }
+            break;
+        }
+        case 9: {
+            int i;
+            unsigned char *cursor;
+            code = 0x2D;
+            if (work.flags) {
+                code = 0x2C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x2F;
+                cursor[-0x28] = code;
+                *cursor = code;
+                data += 0x60;
+            }
+            break;
+        }
+        case 10: {
+            int i;
+            unsigned char *cursor;
+            code = 0x35;
+            if (work.flags) {
+                code = 0x34;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x2F;
+                cursor[-0x28] = code;
+                *cursor = code;
+                data += 0x5C;
+            }
+            break;
+        }
+        case 11: {
+            int i;
+            unsigned char *cursor;
+            code = 0x3D;
+            if (work.flags) {
+                code = 0x3C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x3B;
+                cursor[-0x34] = code;
+                *cursor = code;
+                data += 0x78;
+            }
+            break;
+        }
+        case 12: {
+            int i;
+            unsigned char *cursor;
+            code = 0x21;
+            if (work.flags) {
+                code = 0x20;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x1B;
+                cursor[-0x14] = code;
+                *cursor = code;
+                data += 0x34;
+            }
+            break;
+        }
+        case 13: {
+            int i;
+            unsigned char *cursor;
+            code = 0x29;
+            if (work.flags) {
+                code = 0x28;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x1F;
+                cursor[-0x18] = code;
+                *cursor = code;
+                data += 0x40;
+            }
+            break;
+        }
+        case 14: {
+            int i;
+            unsigned char *cursor;
+            code = 0x31;
+            if (work.flags) {
+                code = 0x30;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x23;
+                cursor[-0x1C] = code;
+                *cursor = code;
+                data += 0x44;
+            }
+            break;
+        }
+        case 15: {
+            int i;
+            unsigned char *cursor;
+            code = 0x39;
+            if (work.flags) {
+                code = 0x38;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                cursor = data + 0x2B;
+                cursor[-0x24] = code;
+                *cursor = code;
+                data += 0x58;
+            }
+            break;
+        }
+        }
+    }
+}

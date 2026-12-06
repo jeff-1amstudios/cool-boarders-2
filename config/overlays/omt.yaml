@@ -286,6 +286,8 @@ segments:
   - [0x352b8, asm, body_352B8]
   - [0x35598, c, func_80090100]
   - [0x356c0, asm, body_356C0]
+  - [0x358cc, c, func_80090434]
+  - [0x35d0c, asm, body_35D0C]
   - [0x370a0, data, data]
   # Seven-entry switch table at 0x80091D1C owned by func_8005FAAC.
   - start: 0x371b4
@@ -323,4 +325,10 @@ segments:
     name: func_80074BD0
     linker_section_order: .data
   - [0x38228, data, data_38228]
+  # Sixteen-entry switch table at 0x80093834 owned by func_80090434.
+  - start: 0x38ccc
+    type: .rodata
+    name: func_80090434
+    linker_section_order: .data
+  - [0x38d0c, data, data_38D0C]
 - [0x415c0]

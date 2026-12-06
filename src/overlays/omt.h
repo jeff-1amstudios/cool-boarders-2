@@ -758,4 +758,11 @@ int func_8008F8A0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
 
 void func_8008FA10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
 
+typedef union OmtPrimitiveWork {
+    unsigned int flags;
+    GsDOBJ3 *object;
+} OmtPrimitiveWork;
+
+void func_80090434(GsDOBJ3 *object);
+
 #endif
