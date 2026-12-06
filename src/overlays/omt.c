@@ -471,6 +471,9 @@ extern short D_8009B3D8;
 extern short D_80095FAA;
 extern u_long D_8009B3E0[];
 
+extern short D_80095FAC;
+extern u_long D_8009B6E0[];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6922,5 +6925,27 @@ void func_8007F82C(void)
         rect.y = 0x100;
         LoadImage(&rect, D_8009B3E0);
         D_80095FAA = 0;
+    }
+}
+
+// FUNCTION: OMT.BIN:0x8007F918
+void func_8007F918(void)
+{
+    RECT rect;
+
+    D_80095FAC++;
+    if (D_80095FAC > 1) {
+        rect.x = 0x360;
+        rect.y = 0x100;
+        rect.w = 2;
+        rect.h = 0x60;
+        StoreImage(&rect, D_8009B6E0);
+        rect.x = 0x362;
+        rect.w = 0x1E;
+        MoveImage(&rect, 0x360, 0x100);
+        rect.x = 0x37E;
+        rect.w = 2;
+        LoadImage(&rect, D_8009B6E0);
+        D_80095FAC = 0;
     }
 }
