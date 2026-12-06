@@ -118,7 +118,7 @@ extern long D_8009BF88;
 extern void func_8002EE40(long projection);
 
 extern void func_8008FE20(int *source, int *destination);
-extern int func_8008F0B0(short x, short z);
+extern long func_8008F0B0(short x, short z);
 
 extern VECTOR D_80091D58;
 
@@ -7637,4 +7637,20 @@ void func_8008EFC8(int near_limit, int distance)
     D_8009BD50 = offset_y + D_80058E18 / 2;
     projection = func_8002014C();
     InitClip(D_8009BA20, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
+}
+
+// FUNCTION: OMT.BIN:0x8008F0B0
+long func_8008F0B0(short x, short z)
+{
+    int absolute_x = x;
+    int absolute_z;
+
+    if (absolute_x < 0) {
+        absolute_x = -absolute_x;
+    }
+    absolute_z = z;
+    if (absolute_z < 0) {
+        absolute_z = -absolute_z;
+    }
+    return SquareRoot0(absolute_x * absolute_x + absolute_z * absolute_z);
 }

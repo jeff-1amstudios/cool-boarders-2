@@ -747,4 +747,6 @@ int func_8008BC7C(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
 void func_8008EFC8(int near_limit, int distance);
 
+long func_8008F0B0(short x, short z);
+
 #endif
