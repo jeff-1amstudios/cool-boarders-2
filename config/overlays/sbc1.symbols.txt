@@ -93,3 +93,11 @@ D_8008F944 = 0x8008F944; // size:0x4
 D_8008F9AC = 0x8008F9AC; // size:0x4
 D_800909E0 = 0x800909E0; // size:0x4
 D_80090C4C = 0x80090C4C; // size:0x4
+
+func_8005E5F8 = 0x8005E5F8; // type:func
+func_8006A8C8 = 0x8006A8C8; // type:func
+D_8008BEE8 = 0x8008BEE8; // size:0x4
+GsGetLws = 0x8003046C; // type:func
+GsSetLsMatrix = 0x8002E600; // type:func
+GsSortObject3 = 0x80031344; // type:func
+GsGetLs = 0x80030198; // type:func

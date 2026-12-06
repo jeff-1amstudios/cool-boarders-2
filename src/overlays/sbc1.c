@@ -95,6 +95,10 @@ extern void func_8005DA38(GsOT *ot, BpViewState *state, int *position,
                           int index, int fifth, int sixth, int seventh,
                           int mode, int ninth);
 
+extern void func_8005E5F8(BpPlayer *player);
+extern void func_8006A8C8(GsOT *ot, BpPlayer *player, int shift);
+extern int D_8008BEE8;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -582,4 +586,51 @@ void func_8005D8E8(GsOT *ot, BpViewState *state, int *position, int mode, void *
     } while (index < 3);
     D_8008F9AC = (int)data;
     func_8005DA38(ot, state, position, (int)data, -1, 0, D_80090C4C, mode, 2);
+}
+
+// FUNCTION: SBC1.BIN:0x8005E104
+void func_8005E104(GsOT *ot, BpPlayer *player, int index)
+{
+    int shift = D_8008BEE8 + 3;
+    int i;
+    MATRIX local_screen;
+    MATRIX local_world;
+    SVECTOR rotation;
+    int count = ((BpRenderView *)player)->object_count;
+    GsDOBJ3 *objects = ((BpRenderView *)player)->objects;
+    int forward = ((BpRenderView *)player)->forward_order;
+    int offset;
+    GsDOBJ3 *object;
+    int value;
+    int invalid;
+
+    func_8005E5F8(player);
+    i = 0;
+    if (count > 0) {
+        offset = 0;
+        do {
+            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            if (forward == 0) {
+                value = count - 1;
+                value -= i;
+                invalid = value * 24;
+                object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
+            }
+            value = object->id;
+            invalid = -1;
+            if (value != invalid && object->pmd != 0) {
+                object->attribute = 0;
+                GsGetLws(object->coord2, &local_world, &local_screen);
+                GsSetLsMatrix(&local_screen);
+                GsSortObject3(object, ot, shift);
+            }
+            i++;
+            offset += sizeof(GsDOBJ3);
+        } while (i < count);
+    }
+    GsGetLs(&((BpRenderView *)player)->coordinate, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    ot->org += 4;
+    func_8006A8C8(ot, player, shift);
+    ot->org -= 4;
 }
