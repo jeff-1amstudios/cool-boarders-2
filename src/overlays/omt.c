@@ -468,6 +468,9 @@ extern short D_8009B3D4;
 extern short D_8009B3D6;
 extern short D_8009B3D8;
 
+extern short D_80095FAA;
+extern u_long D_8009B3E0[];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6890,5 +6893,34 @@ void func_8007F304(BpModelHeader *model, short course, short skip, short reverse
         GsLinkObject4((u_long)model, &D_8009B3B8, 0);
         D_8009B3B8.coord2 = &D_8009B368;
         D_8009B3B8.attribute = 0;
+    }
+}
+
+// FUNCTION: OMT.BIN:0x8007F82C
+void func_8007F82C(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_80095FAA++;
+    if (D_80095FAA > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_8009B3E0);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_8009B3E0);
+        D_80095FAA = 0;
     }
 }
