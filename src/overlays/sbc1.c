@@ -155,6 +155,9 @@ extern long SquareRoot12(long a);
 
 extern int func_8006F980(BpSurfaceState *surface, int heading);
 
+extern int D_8008A7D0;
+extern int D_8008A7D4;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2000,4 +2003,17 @@ unsigned int func_80061FA0(BpMotionPlayer *player)
     second /= 16;
     second = (second << 20) >> 20;
     return ((first << 20) >> 4) | (second & 0xFFFFU);
+}
+
+// FUNCTION: SBC1.BIN:0x80062108
+void func_80062108(BpMotionPlayer *player, int alternate)
+{
+    int acceleration;
+
+    if (alternate != 0)
+        acceleration = -D_8008A7D4;
+    else
+        acceleration = -D_8008A7D0;
+    acceleration *= **(int **)((unsigned char *)player + 0xC30) >> 6;
+    *(int *)((unsigned char *)player + 0x48D4) += acceleration / 64;
 }
