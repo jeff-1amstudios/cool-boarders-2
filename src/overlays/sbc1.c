@@ -34,6 +34,11 @@ extern void *D_8008F928;
 extern void *D_8008F92C;
 extern void *D_8008F948;
 
+extern void func_8002F750(PACKET *work_base);
+extern PACKET *D_8008F93C[2];
+extern GsOT D_8008F900[2];
+extern GsOT *D_80090BF4;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -185,4 +190,27 @@ void func_8005B6B8(void)
     } while (offset < 1);
     func_8001F378(D_8008F948);
     func_800791C8();
+}
+
+// FUNCTION: SBC1.BIN:0x8005B77C
+void func_8005B77C(void)
+{
+    GsOT *ot;
+    int buffer = GsGetActiveBuff();
+    GsOT **current;
+    int index;
+    GsOT_TAG *tags;
+
+    func_8002F750(D_8008F93C[buffer]);
+    index = 0;
+    current = &D_80090BF4;
+    ot = &D_8008F900[buffer];
+    do {
+        *current = ot;
+        current++;
+        tags = ot->org;
+        ot += 2;
+        index++;
+        ClearOTagR((u_long *)tags, 0x800);
+    } while (index < 1);
 }
