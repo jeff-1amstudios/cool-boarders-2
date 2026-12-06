@@ -182,6 +182,12 @@ extern void func_8007F0F0(short value);
 extern void func_800166A4(void);
 extern void func_80016804(void);
 
+extern void *func_8001F1A0(unsigned int size);
+extern BpModelHeader *D_8008F9BC;
+extern BpCoordinateHeader *D_8008F9C0;
+extern GsDOBJ2 *D_800909FC;
+extern GsCOORDINATE2 *D_80090C00;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2194,4 +2200,19 @@ finished:
     func_8007F0F0(*(short *)&D_8008C514);
     func_800166A4();
     func_80016804();
+}
+
+// FUNCTION: SBC1.BIN:0x800630A8
+int func_800630A8(void)
+{
+    unsigned int object_count;
+    unsigned short coordinate_count;
+
+    object_count = D_8008F9BC->object_count;
+    coordinate_count = D_8008F9C0->coordinate_count;
+    D_800909FC = func_8001F1A0(object_count * sizeof(GsDOBJ2));
+    if (D_800909FC == 0)
+        return 0;
+    D_80090C00 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
+    return -(D_80090C00 != 0);
 }
