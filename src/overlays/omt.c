@@ -486,6 +486,11 @@ extern int D_800998A4[];
 extern short *D_8009B9FC;
 extern int D_8009B9F8;
 
+extern PACKET *func_80085D54(GsOT_TAG *tag, PACKET *cursor, int x, int y,
+                               int value, int scale);
+extern PACKET *func_80085878(GsOT_TAG *tag, PACKET *cursor, int *values,
+                               int offset, int frame);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6996,4 +7001,46 @@ void func_8007FAC4(int mode)
     D_8009B9FC = D_800998A8[D_8009BF7C[10] * 2];
     D_8009B9F8 = D_800998A4[D_8009BF7C[10] * 2];
     D_80099924++;
+}
+
+// FUNCTION: OMT.BIN:0x8008574C
+PACKET *func_8008574C(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter)
+{
+    int frame;
+    int total;
+    int i;
+    int offset;
+    int scale;
+
+    if (*counter >= 0) {
+        frame = (*counter)++;
+        total = 0;
+        for (i = 0; i < 6; i++) {
+            total += values[i];
+        }
+        if (frame > 40) {
+            if (frame < 56) {
+                scale = (56 - frame) * 64 + 256;
+                offset = -28 - (50 - frame) * (50 - frame);
+            } else {
+                offset = -64;
+                scale = 256;
+            }
+            cursor = func_80085D54(tag, cursor, 0, offset, total, scale);
+        }
+        if (frame < 16) {
+            scale = 16;
+            scale -= frame;
+            scale *= scale * 320;
+            offset = scale >> 8;
+            if (scale < 0) {
+                scale += 255;
+                offset = scale >> 8;
+            }
+        } else {
+            offset = 0;
+        }
+        cursor = func_80085878(tag, cursor, values, offset, frame - 16);
+    }
+    return cursor;
 }

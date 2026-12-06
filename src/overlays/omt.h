@@ -673,4 +673,6 @@ void func_8007F9D8(void *data);
 
 void func_8007FAC4(int mode);
 
+PACKET *func_8008574C(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter);
+
 #endif
