@@ -160,6 +160,28 @@ extern int D_8008A7D4;
 
 extern void func_80088B2C(SVECTOR *input, SVECTOR *output);
 
+extern short D_80010CE4[];
+extern int D_80090BC0;
+extern int D_80090A04;
+extern void *D_8008FA38;
+extern int D_8008C4A8;
+extern void func_80063158(int selection);
+extern void func_800631A0(int selection);
+extern void func_80089620(void *first, void *second, void *third);
+extern void func_80074518(BpPlayer *player, short *settings, int mode);
+extern void func_80070350(void);
+extern void func_8005AF40(int selection, int enabled, short option, int fourth, int fifth);
+extern void func_80064ED4(int mode);
+extern void func_8006A4F4(short enabled);
+extern void func_80073994(void);
+extern void func_80074470(int selection);
+extern void func_800751AC(void);
+extern void func_8007FF70(int mode);
+extern void func_800800E8(void *data, int selection, short first, short second);
+extern void func_8007F0F0(short value);
+extern void func_800166A4(void);
+extern void func_80016804(void);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2090,4 +2112,86 @@ void func_80062300(BpMotionPlayer *player, int direction)
     *(int *)((unsigned char *)player + 0x48D0) += velocity.vx * 0x3840;
     *(int *)((unsigned char *)player + 0x48D4) += velocity.vy * 0x3840;
     *(int *)((unsigned char *)player + 0x48D8) += velocity.vz * 0x3840;
+}
+
+// FUNCTION: SBC1.BIN:0x800628B8
+void func_800628B8(short *settings, int mode, int active, int fourth)
+{
+    int enabled;
+    int selection;
+    short option;
+    short second_option;
+    int load_mode;
+    int index;
+    int letter;
+    BpPlayer **player;
+    BpPlayer **base;
+
+    enabled = -(D_80010CE4[settings[0]] != 0);
+    selection = settings[10];
+    load_mode = -1;
+    if (active == 0) {
+        option = -(D_80090C38->values[0] != 0);
+    } else {
+        option = -1;
+    }
+    second_option = -(D_80090C38->values[1] != 0);
+    func_80063158(selection);
+    func_800631A0(selection);
+    func_80089620(&D_80090BC0, (char *)&D_80090BC0 + 0x10,
+                 (char *)&D_80090BC0 + 0x20);
+    switch (mode) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+        base = &D_80090A00;
+        index = 0;
+        letter = 'U';
+        player = base;
+        do {
+            if (index == 0) {
+                func_80074518(*base, settings, 0);
+                (*base)->unknown_0200[0xABC] = letter;
+                (*base)->unknown_0200[0xABD] = 'S';
+                (*base)->unknown_0200[0xABE] = 'E';
+                (*base)->unknown_0200[0xABF] = 'R';
+            } else {
+                func_80074518(*player, settings + 5, 0);
+                (*player)->unknown_0200[0xABC] = 'C';
+                (*player)->unknown_0200[0xABD] = 'P';
+                (*player)->unknown_0200[0xABE] = letter;
+                (*player)->unknown_0200[0xABF] = ' ';
+            }
+            index++;
+            player++;
+        } while (index < 1);
+        break;
+    case 6:
+        load_mode = 0;
+        break;
+    }
+    func_80070350();
+    func_8005AF40(selection, enabled, option, fourth, load_mode);
+    func_80064ED4(active);
+    func_8006A4F4(second_option);
+    func_80073994();
+    func_80074470(selection);
+    func_800751AC();
+    *(short *)&D_80090A04 = 0;
+    func_8007FF70(0);
+    if (selection >= 5) goto finished;
+    if (selection < 3) goto finished;
+    if (D_8008FA38 != 0) {
+        func_800800E8(D_8008FA38, selection, *(short *)&D_8008C4A8,
+                      *(short *)&D_8008C514);
+        D_8008C4A8 = 1;
+    }
+finished:
+    func_8007F0F0(*(short *)&D_8008C514);
+    func_800166A4();
+    func_80016804();
 }
