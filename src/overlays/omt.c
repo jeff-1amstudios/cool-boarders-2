@@ -8044,3 +8044,12 @@ void func_80090434(GsDOBJ3 *object)
         }
     }
 }
+
+// FUNCTION: OMT.BIN:0x80090874
+void func_80090874(GsOT_TAG *tag, SPRT *sprite)
+{
+    *(SPRT *)D_80058ACC = *sprite;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(SPRT);
+}

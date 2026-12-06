@@ -765,4 +765,6 @@ typedef union OmtPrimitiveWork {
 
 void func_80090434(GsDOBJ3 *object);
 
+void func_80090874(GsOT_TAG *tag, SPRT *sprite);
+
 #endif
