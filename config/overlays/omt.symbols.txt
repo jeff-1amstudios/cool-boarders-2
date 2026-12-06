@@ -600,3 +600,4 @@ InitClip = 0x80020E1C; // type:func
 D_8009BD1C = 0x8009BD1C; // size:0x4
 D_8009C0F8 = 0x8009C0F8; // size:0x4
 D_8009BA20 = 0x8009BA20;
+func_8008F8A0 = 0x8008F8A0; // type:func
