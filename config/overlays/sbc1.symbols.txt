@@ -295,3 +295,8 @@ D_8008AEB4 = 0x8008AEB4; // size:0x8
 D_8008AEBC = 0x8008AEBC; // size:0x8
 D_8008AEC4 = 0x8008AEC4; // size:0x8
 D_8008AECC = 0x8008AECC; // size:0x8
+
+func_80064B10 = 0x80064B10; // type:func
+func_80064C30 = 0x80064C30; // type:func
+D_8008AED4 = 0x8008AED4; // size:0xE
+D_8008AEE4 = 0x8008AEE4; // size:0x20

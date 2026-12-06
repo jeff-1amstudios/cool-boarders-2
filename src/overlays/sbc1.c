@@ -238,6 +238,12 @@ extern RECT D_8008AEBC;
 extern RECT D_8008AEC4;
 extern RECT D_8008AECC;
 
+#include "comb.h"
+
+extern CombCharacterBanks D_8008AED4;
+extern CombCourseBanks D_8008AEE4;
+extern void func_80064C30(int course_bank, int character_bank);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2608,4 +2614,15 @@ void func_80064938(int flip_first, int flip_second)
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x80064B10
+void func_80064B10(void)
+{
+    CombCharacterBanks characters = D_8008AED4;
+    CombCourseBanks courses = D_8008AEE4;
+
+    func_80064C30(courses.values[D_80090C44->selection],
+                  characters.values[*(short *)D_80090C44->unknown_00]);
+    func_80016804();
 }
