@@ -749,4 +749,6 @@ void func_8008EFC8(int near_limit, int distance);
 
 long func_8008F0B0(short x, short z);
 
+int func_8008F108(short x, short z);
+
 #endif
