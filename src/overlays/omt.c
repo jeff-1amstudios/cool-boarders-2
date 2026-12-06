@@ -552,6 +552,11 @@ extern OmtMenuTextures D_80093590;
 extern OmtScoreLabelPositions D_800935B0;
 extern PACKET *func_80088568(GsOT_TAG *tag, PACKET *packet, int x, int y, int width);
 
+extern int D_8009BD44;
+extern int D_8009BD48;
+extern int D_8009BD4C;
+extern int D_8009BD50;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7570,4 +7575,21 @@ unsigned int func_8008AFA4(OmtRelativeTableHeader *table)
         table->relocation = 0;
     }
     return count;
+}
+
+// FUNCTION: OMT.BIN:0x8008BC04
+short func_8008BC04(short x, short y)
+{
+    short result = x < D_8009BD44;
+
+    if (D_8009BD4C < x) {
+        result |= 2;
+    }
+    if (y < D_8009BD48) {
+        result |= 4;
+    }
+    if (D_8009BD50 < y) {
+        result |= 8;
+    }
+    return result;
 }

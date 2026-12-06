@@ -741,4 +741,6 @@ typedef struct OmtRelativeTableHeader {
 
 unsigned int func_8008AFA4(OmtRelativeTableHeader *table);
 
+short func_8008BC04(short x, short y);
+
 #endif
