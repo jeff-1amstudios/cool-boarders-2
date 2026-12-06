@@ -569,7 +569,7 @@ extern MATRIX D_8009BF90;
 extern void *func_80090D40(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
-extern GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned int id);
+extern GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id);
 extern void func_80091598(BpAnimationState *state, const int *indices, unsigned int id, unsigned short value);
 extern void func_80091430(BpAnimationState *state, unsigned int id);
 extern void func_800914FC(BpAnimationState *state, unsigned int id);
@@ -8220,4 +8220,21 @@ void *func_80090D40(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: OMT.BIN:0x80091328
+GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id)
+{
+    GsDOBJ3 *object = state->objects;
+    int index;
+
+    for (index = 0; index < state->active_count; index++, object++) {
+        if (id == object->id) {
+            break;
+        }
+    }
+    if (index == state->active_count) {
+        object = 0;
+    }
+    return object;
 }
