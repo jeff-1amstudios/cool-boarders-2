@@ -725,4 +725,12 @@ typedef struct OmtMenuResults {
 
 int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second);
 
+typedef struct OmtScoreLabelPositions {
+    struct { int x, y; } entries[3];
+} OmtScoreLabelPositions;
+
+PACKET *func_80088260(unsigned long *ordering_table, PACKET *packet,
+                       int x, int y, int selected, int rank, unsigned int score,
+                       char *first, char *second);
+
 #endif
