@@ -920,3 +920,14 @@ int func_8005EFF8(int selection, int score, int elapsed, int penalty)
     }
     return result;
 }
+
+// FUNCTION: SBC1.BIN:0x8005F478
+void func_8005F478(BpSetupState *state, BpSetupSource *source, int *progress)
+{
+    state->values = source->values;
+    state->word_0c = source->word_0c;
+    state->value = source->value;
+    state->link = source->link;
+    state->link->value = state->value;
+    state->link->progress = progress;
+}
