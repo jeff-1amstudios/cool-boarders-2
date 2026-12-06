@@ -125,3 +125,4 @@ D_8008F94C = 0x8008F94C; // type:u16 size:0x2
 func_8006B76C = 0x8006B76C; // type:func
 func_8006A7E0 = 0x8006A7E0; // type:func
 D_8008E660 = 0x8008E660; // size:0x4
+func_8006A638 = 0x8006A638; // type:func

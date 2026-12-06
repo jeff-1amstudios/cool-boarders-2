@@ -122,6 +122,8 @@ extern void func_8006B76C(GsOT *ot, void *data, int changed);
 extern void func_8006A7E0(GsOT *ot, int changed);
 extern int D_8008E660;
 
+extern int func_8006A638(GsOT *ot, BpPlayer *resource, unsigned int flags, int fourth, int fifth);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -866,4 +868,35 @@ void func_8005E8A8(GsOT *ot, BpPlayer *player, int mode, int next_mode)
         }
         func_8006A7E0(ot, changed);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8005EF2C
+void func_8005EF2C(int mode, unsigned int flags)
+{
+    BpPlayer *resource;
+    BpPlayer **current;
+    int index;
+    int zero;
+    int result;
+    unsigned int selected;
+    GsOT **ot;
+
+    index = 0;
+    zero = 0;
+    ot = &D_80090BF4;
+    current = &D_80090A00;
+    do {
+        resource = *current;
+        selected = 0;
+        if (index == 0) {
+            result = 2;
+            if (mode == result) {
+                selected = flags & -(**(short **)(resource->unknown_0200 + 0x4d8) != 3);
+            }
+        }
+        current++;
+        index++;
+        result = func_8006A638(*ot, resource, selected, zero, zero);
+        *(int *)(resource->unknown_0000 + 0x1e0) = result;
+    } while (index < 1);
 }
