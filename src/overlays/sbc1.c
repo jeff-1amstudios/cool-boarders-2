@@ -203,6 +203,15 @@ extern BpStartOffsets D_8008A940;
 extern BpStartOffsets D_8008AA00;
 extern int func_80068C10(BpStartPlayer *player, int start, short x, short y, short z);
 
+extern void func_80064EDC(BpRiderTuning *tuning, int mode);
+extern void func_800645AC(BpSetupState *state, int mode, int alternate, int fourth);
+extern BpRiderCourseValues D_8008AAC0;
+extern BpRiderBaseValues D_8008AAE0;
+extern BpRiderCourseFlags D_8008AD60;
+extern BpRiderCourseScales D_8008AEA0;
+extern BpRiderProfile D_8008C428[8];
+extern int D_8008C518;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2298,4 +2307,82 @@ void func_80063794(BpStartPlayer *player, int course, int side)
 
     func_80068C10(player, 1, x, 0, z);
     player->initial_surface = player->surface;
+}
+
+// FUNCTION: SBC1.BIN:0x800638F8
+void func_800638F8(BpRider *rider, int player, int character, int tuning, int option,
+                   void *first, void *second, void *third)
+{
+    BpRiderCourseValues course_values;
+    BpRiderBaseValues base_values;
+    BpRiderCourseFlags course_flags;
+    BpRiderCourseScales course_scales;
+    BpRiderTuning *rider_tuning;
+    BpSetupState *setup;
+    BpSetupInputs *inputs;
+    int course;
+    int alternate;
+    int course_flag;
+    short course_value;
+    int scaled_value;
+    int base_value;
+
+    course_values = D_8008AAC0;
+    base_values = D_8008AAE0;
+    course_flags = D_8008AD60;
+    course_scales = D_8008AEA0;
+
+    course = D_80090C44->selection;
+    rider_tuning = &rider->tuning;
+    setup = func_8001F1A0(sizeof(*setup));
+
+    if (character >= 0) {
+        alternate = 0;
+    } else {
+        alternate = -character;
+        character = ~character;
+    }
+
+    course_flag = course_flags.values[D_8008C518][course][character];
+    base_value = base_values.values[D_8008C518][course][character];
+
+    rider->unknown_66 = -1;
+    rider->active = 1;
+    rider->flags = 0xFF;
+    rider->profile = &D_8008C428[character];
+    rider->character = character;
+    rider->variant = alternate + 1;
+    rider->alternate = alternate;
+    rider->unknown_5b = 0;
+
+    rider_tuning->index = tuning;
+    rider_tuning->word_44 = 0;
+    rider_tuning->word_48 = 0;
+    func_80064EDC(rider_tuning, 0);
+
+    course_value = course_values.values[course];
+    rider->course_flag = course_flag;
+    rider->course_value = course_value;
+    scaled_value = base_value * course_scales.values[course] / 100;
+    rider->unknown_6c = 0;
+    rider->unknown_62 = 0;
+    rider->interval = 30;
+    rider->scaled_value = scaled_value;
+
+    if (option != 0)
+        rider->option = option;
+    else
+        rider->option = -1;
+
+    inputs = (BpSetupInputs *)setup->unknown_0010;
+    inputs->first = first;
+    inputs->second = second;
+    inputs->third = third;
+    func_800645AC(setup, 0, alternate != 0, 0);
+
+    rider->values = setup->values;
+    rider->word_7c = setup->word_0c;
+    rider->value = setup->value;
+    rider->link = setup->link;
+    func_8001F378(setup);
 }
