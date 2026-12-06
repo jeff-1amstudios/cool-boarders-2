@@ -780,4 +780,6 @@ GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id);
 
 GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id);
 
+GsDOBJ3 *func_800914FC(BpAnimationState *state, unsigned long id);
+
 #endif
