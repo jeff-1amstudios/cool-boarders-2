@@ -124,6 +124,8 @@ extern int D_8008E660;
 
 extern int func_8006A638(GsOT *ot, BpPlayer *resource, unsigned int flags, int fourth, int fifth);
 
+extern int D_8008C3B4[];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -899,4 +901,22 @@ void func_8005EF2C(int mode, unsigned int flags)
         result = func_8006A638(*ot, resource, selected, zero, zero);
         *(int *)(resource->unknown_0000 + 0x1e0) = result;
     } while (index < 1);
+}
+
+// FUNCTION: SBC1.BIN:0x8005EFF8
+int func_8005EFF8(int selection, int score, int elapsed, int penalty)
+{
+    int result;
+
+    score += 2500;
+    score += (D_8008C3B4[selection] - elapsed) / 20;
+    if (penalty != 0) {
+        result = score - penalty * 10;
+    } else {
+        result = score + 500;
+    }
+    if (result < 0) {
+        result = 0;
+    }
+    return result;
 }
