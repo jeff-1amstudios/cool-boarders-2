@@ -118,6 +118,10 @@ extern void func_8006BA60(GsOT *ot, void *work, short value, BpRunScore *score,
                           short count, int sixth, int seventh, int eighth, unsigned short ninth);
 extern short D_8008F94C;
 
+extern void func_8006B76C(GsOT *ot, void *data, int changed);
+extern void func_8006A7E0(GsOT *ot, int changed);
+extern int D_8008E660;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -847,5 +851,19 @@ void func_8005E754(GsOT *ot, BpPlayer *player, int mode, int next_mode)
                       ((BpRunPlayer *)player)->current_score,
                       count,
                       0, 0, draw_value, saved_value);
+    }
+}
+
+// FUNCTION: SBC1.BIN:0x8005E8A8
+void func_8005E8A8(GsOT *ot, BpPlayer *player, int mode, int next_mode)
+{
+    int changed = -(mode != next_mode);
+
+    func_8006B76C(ot, (unsigned char *)player + 0x7C8, changed);
+    if (next_mode == 3 && D_8008E660 < 8) {
+        if (D_8008E660 < 6) {
+            return;
+        }
+        func_8006A7E0(ot, changed);
     }
 }
