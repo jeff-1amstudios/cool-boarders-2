@@ -45,7 +45,8 @@ segments:
     name: header
     linker_section_order: .text
   - [0x4, c, func_8005AB6C]
-  - [0x34c, asm, body]
+  - [0x34c, c, func_8005AEB4]
+  - [0x3d8, asm, body]
   # Two nine-entry switch tables and their four-byte alignment gap.
   - start: 0x2facc
     type: .rodata

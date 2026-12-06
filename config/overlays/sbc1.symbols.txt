@@ -22,3 +22,5 @@ D_80090C44 = 0x80090C44; // size:0x4
 D_80090BFC = 0x80090BFC; // size:0x4
 D_800909F8 = 0x800909F8; // size:0x4
 D_80090C34 = 0x80090C34; // size:0x4
+func_8001F378 = 0x8001F378; // type:func
+D_800570E0 = 0x800570E0; // type:u32 size:0x4

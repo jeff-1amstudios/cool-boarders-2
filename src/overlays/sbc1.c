@@ -22,6 +22,9 @@ extern volatile int *D_80090BFC;
 extern CardGameRecord *D_800909F8;
 extern int D_80090C34;
 
+extern int func_8001F378(void *allocation);
+extern int D_800570E0;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -126,4 +129,24 @@ reset:
     func_8001BF08();
     func_8001C130(state, 1);
     return 3;
+}
+
+// FUNCTION: SBC1.BIN:0x8005AEB4
+void func_8005AEB4(FileLoadState *state)
+{
+    void *allocation;
+    void **entry;
+    int index;
+
+    if (D_800570E0 < 2 && (index = 2, D_800570E0 >= 0)) {
+        entry = (void **)&state->file_5c;
+        do {
+            allocation = *entry;
+            if (allocation != 0 && (unsigned int)allocation < (unsigned int)state->unknown_04) {
+                func_8001F378(allocation);
+            }
+            index++;
+            entry++;
+        } while (index < 16);
+    }
 }
