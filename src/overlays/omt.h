@@ -778,4 +778,6 @@ void *func_80090D40(void *command, BpAnimationState *state,
 
 GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id);
 
+GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id);
+
 #endif

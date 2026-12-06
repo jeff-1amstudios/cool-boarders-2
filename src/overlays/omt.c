@@ -571,7 +571,7 @@ extern void *func_80090D40(void *command, BpAnimationState *state,
 
 extern GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id);
 extern void func_80091598(BpAnimationState *state, const int *indices, unsigned int id, unsigned short value);
-extern void func_80091430(BpAnimationState *state, unsigned int id);
+extern GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id);
 extern void func_800914FC(BpAnimationState *state, unsigned int id);
 extern GsF_LIGHT D_8009BCE0[];
 
@@ -8236,5 +8236,35 @@ GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id)
     if (index == state->active_count) {
         object = 0;
     }
+    return object;
+}
+
+// FUNCTION: OMT.BIN:0x80091430
+GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id)
+{
+    GsDOBJ3 *object = state->objects;
+    int index;
+    int count;
+
+    for (index = 0; index < state->active_count; index++, object++) {
+        if (object->id == -1 || object->id == id) {
+            break;
+        }
+    }
+    if (index >= state->object_count) {
+        object = 0;
+        goto done;
+    }
+    if (object->id == -1) {
+        count = state->active_count;
+        if (index >= count) {
+            state->active_count = count + 1;
+            object = &state->objects[count];
+        }
+        object->id = id;
+        object->attribute = 0;
+        GsInitCoordinate2(0, object->coord2);
+    }
+done:
     return object;
 }
