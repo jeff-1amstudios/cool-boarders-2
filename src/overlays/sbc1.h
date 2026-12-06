@@ -50,4 +50,57 @@ typedef struct SbcCameraSetup {
     short height;
 } SbcCameraSetup;
 
+#include "bp.h"
+
+typedef struct SbcBoardState {
+    unsigned char unknown_000[0x10];
+    int elevation;
+    unsigned char unknown_014[0x18];
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short height;
+    unsigned char unknown_086[0x8A];
+    short *angle_buffer;
+    short pitch;
+    short unknown_116;
+    int heading;
+    unsigned char unknown_11c[0x10];
+    BpMotionSample samples[4];
+    int selected;
+    int word_190;
+    int enabled;
+    int amount;
+    int countdown;
+    int phase;
+    int saved_height;
+} SbcBoardState;
+
+typedef struct SbcBoardPlayer {
+    unsigned char unknown_000[0x2c];
+    int position[3];
+    unsigned char unknown_038[4];
+    short height;
+    short airborne;
+    unsigned char unknown_040[0x19a];
+    short heading;
+    unsigned char unknown_1dc[0x4fc];
+    SbcBoardState *board;
+    unsigned char unknown_6dc[0x6c];
+    int word_748;
+    unsigned char unknown_74c[0x500];
+    short reverse;
+    unsigned char unknown_c4e[0x5a];
+    short secondary_pitch;
+    short unknown_caa;
+    short secondary_heading;
+} SbcBoardPlayer;
+
+typedef union SbcPitchWork {
+    int value;
+    unsigned int bits;
+    short *cursor;
+} SbcPitchWork;
+
+int func_80060370(SbcBoardPlayer *player, int active, int frozen);
+
 #endif

@@ -152,3 +152,9 @@ func_8002EE40 = 0x8002EE40; // type:func
 func_80060134 = 0x80060134; // type:func
 
 func_80060180 = 0x80060180; // type:func
+func_80060370 = 0x80060370; // type:func
+func_8008884C = 0x8008884C; // type:func
+func_80087ADC = 0x80087ADC; // type:func
+catan = 0x8001F748; // type:func
+RotMatrixX = 0x8002093C; // type:func
+RotMatrixY = 0x80020ADC; // type:func
