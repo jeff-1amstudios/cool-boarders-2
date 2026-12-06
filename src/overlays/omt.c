@@ -570,7 +570,8 @@ extern void *func_80090D40(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
 extern GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id);
-extern void func_80091598(BpAnimationState *state, const int *indices, unsigned int id, unsigned short value);
+extern void func_80091598(BpAnimationState *state, const int *indices,
+                           unsigned long source_id, int target_index);
 extern GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id);
 extern GsDOBJ3 *func_800914FC(BpAnimationState *state, unsigned long id);
 extern GsF_LIGHT D_8009BCE0[];
@@ -8291,4 +8292,42 @@ GsDOBJ3 *func_800914FC(BpAnimationState *state, unsigned long id)
         return object;
     }
     return 0;
+}
+
+// FUNCTION: OMT.BIN:0x80091598
+void func_80091598(BpAnimationState *state, const int *indices,
+                   unsigned long source_id, int target_index)
+{
+    int count = (int)state->objects->pmd[3];
+    int index;
+    int source_index;
+    GsDOBJ3 *source;
+    GsDOBJ3 *target;
+    GsDOBJ3 saved;
+
+    for (index = 0; index < count; index++, indices++) {
+        if (target_index == *indices) {
+            break;
+        }
+    }
+    if (index < count) {
+        target = &state->objects[index];
+        source = state->objects;
+        for (source_index = 0; source_index < state->active_count;
+             source_index++, source++) {
+            if (source_id == source->id) {
+                break;
+            }
+        }
+        if (source_index == state->active_count) {
+            source = 0;
+        }
+        saved = *target;
+        target->attribute = source->attribute;
+        target->coord2 = source->coord2;
+        target->id = source->id;
+        source->attribute = saved.attribute;
+        source->coord2 = saved.coord2;
+        source->id = saved.id;
+    }
 }
