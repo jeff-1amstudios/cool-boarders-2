@@ -678,4 +678,23 @@ PACKET *func_8008574C(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter);
 unsigned char *func_800860A0(unsigned long *ordering_table, unsigned char *packet,
                             unsigned int buttons, int *state, int x, int y);
 
+typedef struct OmtMenuTextures {
+    SpriteTexture entries[3];
+} OmtMenuTextures;
+
+typedef struct OmtStatusIcons {
+    Sprite16Texture entries[7];
+} OmtStatusIcons;
+
+typedef struct OmtStatusPages {
+    unsigned short entries[7];
+} OmtStatusPages;
+
+typedef struct OmtStatusTextures {
+    SpriteTexture entries[12];
+} OmtStatusTextures;
+
+PACKET *func_80086864(unsigned long *ordering_table, PACKET *packet,
+                     int x, int y, int index, unsigned int *record, int selected);
+
 #endif
