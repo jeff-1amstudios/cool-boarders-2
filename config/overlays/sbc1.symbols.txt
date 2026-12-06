@@ -158,3 +158,9 @@ func_80087ADC = 0x80087ADC; // type:func
 catan = 0x8001F748; // type:func
 RotMatrixX = 0x8002093C; // type:func
 RotMatrixY = 0x80020ADC; // type:func
+
+func_8006099C = 0x8006099C; // type:func
+
+SquareRoot0 = 0x8001F8AC; // type:func
+
+ratan2 = 0x80025560; // type:func
