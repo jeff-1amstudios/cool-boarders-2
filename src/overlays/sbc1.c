@@ -165,7 +165,7 @@ extern int D_80090BC0;
 extern int D_80090A04;
 extern void *D_8008FA38;
 extern int D_8008C4A8;
-extern void func_80063158(int selection);
+extern void func_80063158();
 extern void func_800631A0(int selection);
 extern void func_80089620(void *first, void *second, void *third);
 extern void func_80074518(BpPlayer *player, short *settings, int mode);
@@ -187,6 +187,15 @@ extern BpModelHeader *D_8008F9BC;
 extern BpCoordinateHeader *D_8008F9C0;
 extern GsDOBJ2 *D_800909FC;
 extern GsCOORDINATE2 *D_80090C00;
+
+extern unsigned int D_800909DC;
+extern unsigned int D_80090C28;
+extern unsigned int D_80090C30;
+extern unsigned int D_80090C88;
+extern unsigned int D_80090C20;
+extern unsigned int D_80090C24;
+extern char *D_80090C04;
+extern char D_8008A848[30];
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -2222,4 +2231,18 @@ void func_80063120(void)
 {
     func_8001F378(D_800909FC);
     func_8001F378(D_80090C00);
+}
+
+// FUNCTION: SBC1.BIN:0x80063158
+void func_80063158(void)
+{
+    char *record_path = D_8008A848;
+
+    D_800909DC = 0;
+    D_80090C28 = 0;
+    D_80090C30 = 0;
+    D_80090C88 = 0;
+    D_80090C20 = 0;
+    D_80090C24 = 0;
+    D_80090C04 = record_path;
 }
