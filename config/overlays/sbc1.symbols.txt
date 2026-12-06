@@ -177,3 +177,7 @@ func_8006F318 = 0x8006F318; // type:func
 D_8008A7C4 = 0x8008A7C4; // size:0x4
 D_8008A7C8 = 0x8008A7C8; // size:0x4
 D_8008A7CC = 0x8008A7CC; // size:0x4
+func_80061DEC = 0x80061DEC; // type:func
+SquareRoot12 = 0x8001FBDC; // type:func
+rsin = 0x8001F5DC; // type:func
+rcos = 0x8001F6A8; // type:func
