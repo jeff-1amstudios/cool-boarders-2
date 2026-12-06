@@ -164,3 +164,4 @@ func_8006099C = 0x8006099C; // type:func
 SquareRoot0 = 0x8001F8AC; // type:func
 
 ratan2 = 0x80025560; // type:func
+func_80060F6C = 0x80060F6C; // type:func
