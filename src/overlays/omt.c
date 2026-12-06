@@ -7677,3 +7677,12 @@ int func_8008F108(short x, short z)
     root = SquareRoot12(absolute_z << 12);
     return ((root >> 11) & 1) + (root >> 12);
 }
+
+// FUNCTION: OMT.BIN:0x8008F804
+void func_8008F804(GsOT_TAG *tag, int font)
+{
+    *(DR_MODE *)D_80058ACC = D_8009BD58[font].mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}

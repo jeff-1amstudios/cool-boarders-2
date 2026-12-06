@@ -751,4 +751,6 @@ long func_8008F0B0(short x, short z);
 
 int func_8008F108(short x, short z);
 
+void func_8008F804(GsOT_TAG *tag, int font);
+
 #endif
