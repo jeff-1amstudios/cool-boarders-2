@@ -700,4 +700,7 @@ PACKET *func_80086864(unsigned long *ordering_table, PACKET *packet,
 unsigned char *func_80086C84(unsigned long *ordering_table, unsigned char *packet,
                             int x, int y, unsigned char *text);
 
+DR_TPAGE *func_80086D0C(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
+                        unsigned int value, int highlighted, int mode);
+
 #endif

@@ -519,6 +519,9 @@ extern OmtStatusTextures D_800934B4;
 extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
                              short x, short y, Sprite16Texture *texture, unsigned char shade);
 
+extern SpriteTexture D_8009352C;
+extern unsigned short D_80047DC0;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7206,4 +7209,76 @@ unsigned char *func_80086C84(unsigned long *ordering_table, unsigned char *packe
 
     return func_80012C30(ordering_table, packet, &texture, 0x733e,
                          x, y + 2, text, &color, 0);
+}
+
+// FUNCTION: OMT.BIN:0x80086D0C
+DR_TPAGE *func_80086D0C(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
+                        unsigned int value, int highlighted, int mode)
+{
+    SpriteTexture texture = D_8009352C;
+    int phase = (D_80047DC0 + 20) % 32;
+    int x = start_x + 56;
+    int i;
+    unsigned char digit;
+    SPRT *packet;
+
+    for (i = 2; i >= 0; i--) {
+        x -= 8;
+        packet = sprite++;
+        ((PrimitiveTag *)packet)->length = 4;
+        packet->code = 0x64;
+        packet->w = 8;
+        packet->h = 16;
+        packet->x0 = x;
+        packet->y0 = y;
+        packet->u0 = texture.u + i * 8;
+        packet->v0 = texture.v;
+        if (highlighted) {
+            if (mode == 1) {
+                packet->g0 = 192;
+                packet->r0 = packet->b0 = 192 - phase * 5;
+            } else {
+                packet->b0 = 192;
+                packet->r0 = packet->g0 = 192 - phase * 144 / 32;
+            }
+            phase = (phase + 2) % 32;
+        } else {
+            packet->r0 = packet->g0 = packet->b0 = 128;
+        }
+        packet->clut = texture.clut;
+        ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
+    }
+    sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
+    x -= 2;
+    do {
+        x -= 8;
+        digit = value % 10;
+        packet = sprite++;
+        ((PrimitiveTag *)packet)->length = 4;
+        packet->code = 0x64;
+        packet->w = 8;
+        packet->h = 16;
+        packet->x0 = x;
+        packet->y0 = y;
+        packet->v0 = 60;
+        packet->u0 = digit * 8 + 80;
+        value /= 10;
+        if (highlighted) {
+            if (mode == 1) {
+                packet->g0 = 192;
+                packet->r0 = packet->b0 = 192 - phase * 5;
+            } else {
+                packet->b0 = 192;
+                packet->r0 = packet->g0 = 192 - phase * 144 / 32;
+            }
+            phase = (phase + 2) % 32;
+        } else {
+            packet->r0 = packet->g0 = packet->b0 = 128;
+        }
+        packet->clut = 0x733e;
+        ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
+    } while (value != 0);
+    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
