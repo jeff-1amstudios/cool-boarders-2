@@ -2216,3 +2216,10 @@ int func_800630A8(void)
     D_80090C00 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
     return -(D_80090C00 != 0);
 }
+
+// FUNCTION: SBC1.BIN:0x80063120
+void func_80063120(void)
+{
+    func_8001F378(D_800909FC);
+    func_8001F378(D_80090C00);
+}
