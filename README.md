@@ -17,14 +17,14 @@ Snapshot: **5 December 2026**. Counts cover non-SDK function instances across al
 | `FREE.BIN` | 220 / 291 | 75.60% | 71 |
 | `HP.BIN` | 207 / 269 | 76.95% | 62 |
 | `INIT.BIN` | 6 / 8 | 75.00% | 2 |
-| `MAIN_SEL.BIN` | 80 / 121 | 66.12% | 29 |
-| `MODE_SEL.BIN` | 0 / 90 | 0.00% | 0 |
+| `MAIN_SEL.BIN` | 90 / 121 | 74.38% | 31 |
+| `MODE_SEL.BIN` | 61 / 90 | 67.78% | 14 |
 | `OMT.BIN` | 0 / 252 | 0.00% | 0 |
 | `SBC1.BIN` | 0 / 248 | 0.00% | 0 |
 | `SBC2.BIN` | 0 / 278 | 0.00% | 0 |
 | `TM.BIN` | 0 / 278 | 0.00% | 0 |
 | `VS.BIN` | 0 / 257 | 0.00% | 0 |
-| **Total** | **1,179 / 2,920** | **40.38%** | **325** |
+| **Total** | **1,250 / 2,920** | **42.81%** | **341** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 1 curated hold remains outside the deferred count.
 
