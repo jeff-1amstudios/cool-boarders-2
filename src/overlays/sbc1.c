@@ -1,0 +1,129 @@
+#include "sbc1.h"
+
+extern void func_8001BF08(void);
+extern void SpuSetKey(long on_off, unsigned long voices);
+extern void func_800839D0(void *data);
+extern void func_80012770(int width, int height);
+extern int func_80062494(FileLoadState *state, int mode);
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern int func_8001EC78(void *data);
+extern int DrawSync(int mode);
+extern void func_8005AEB4(FileLoadState *state);
+extern int func_8001C67C(unsigned int *state, int mode);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern EndingSelectionView ending_selection_view;
+extern short D_800570DC;
+extern short D_80047CF8[10];
+extern CardGameSettings *D_80090A08;
+extern CardGameSettings *D_80090C38;
+extern SbcSelectionState *D_80090C44;
+extern volatile int *D_80090BFC;
+extern CardGameRecord *D_800909F8;
+extern int D_80090C34;
+
+// FUNCTION: SBC1.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    short saved_course;
+    int result;
+    void **assets;
+    char *base;
+    SbcSelectionState *selection;
+
+    func_8001BF08();
+    base = (char *)&ending_selection_view;
+    D_80090C44 = (SbcSelectionState *)base;
+    D_80090A08 = (CardGameSettings *)((char *)&ending_selection_view + 0x2C);
+    D_80090C38 = (CardGameSettings *)((char *)&ending_selection_view + 0x46);
+    D_80090BFC = (volatile int *)((char *)&ending_selection_view + 0x50);
+    D_800909F8 = (CardGameRecord *)((char *)&ending_selection_view + 0x59C) + D_800570DC;
+    SpuSetKey(0, 0x800000);
+    assets = 0;
+    if (D_80090C44->mode == 0) {
+        assets = (void **)state->file_18;
+        func_800839D0(assets);
+        state->file_5c = 0;
+    }
+    func_80012770(320, 240);
+    D_80090C34 = state->unknown_04;
+    saved_course = D_80090C44->course;
+    switch (D_80090C44->mode) {
+    case 0:
+    case 5:
+        D_80090C44->course = 14;
+        break;
+    case 1:
+        D_80090C44->course = D_80047CF8[D_80090C44->selection];
+        break;
+    case 2:
+    case 3:
+    case 4:
+        selection = D_80090C44;
+        if (saved_course != 10) {
+            selection->course = D_80047CF8[saved_course];
+        } else {
+            selection->course = 0;
+        }
+        break;
+    case 7:
+        D_80090C44->course = 15;
+        break;
+    case 8:
+        D_80090C44->course = 20;
+        break;
+    default:
+        D_80090C44->course = 0;
+        break;
+    }
+    result = func_80062494(state, 0);
+    D_80090C44->course = saved_course;
+    if (result < 5) {
+        if (result >= 2) {
+            goto handle;
+        }
+        goto reset;
+    } else if (result != 5) {
+        goto reset;
+    }
+    return 3;
+handle:
+    switch (D_80090C44->mode) {
+    case 0:
+        D_80090C44->mode = 1;
+        func_80015C8C(0xDC9, 0x800000, 12, 192);
+        func_8001EC78(assets[3]);
+        DrawSync(0);
+        func_8001EC78(assets[4]);
+        DrawSync(0);
+        func_8005AEB4(state);
+        return func_8001C67C((unsigned int *)state, 2);
+    case 1:
+        func_80015C8C(0xDC9, 0x800000, 12, 192);
+        D_80090C44->mode = 0;
+        *D_80090BFC = *D_80090BFC + 1;
+        if (result == 2) {
+            func_8005AEB4(state);
+            result = func_8001C67C((unsigned int *)state, 1);
+            state->file_5c = 0;
+            return result;
+        }
+        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        return 6;
+    case 2: goto load_mode;
+    case 3: goto load_mode;
+    case 4: goto load_mode;
+    case 5: goto load_mode;
+    case 6: goto load_mode;
+    case 7: goto load_mode;
+    case 8: goto load_mode;
+    default: goto load_mode;
+    }
+load_mode:
+    func_8001C208((ModeAssetLoadState *)state, 0);
+    return 3;
+reset:
+    func_8001BF08();
+    func_8001C130(state, 1);
+    return 3;
+}

@@ -1,3 +1,24 @@
 // SBC1.BIN; reference SHA-256 is pinned in config/overlays.json.
 D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
+func_8001BF08 = 0x8001BF08; // type:func
+SpuSetKey = 0x8003F3F4; // type:func
+func_800839D0 = 0x800839D0; // type:func
+func_80012770 = 0x80012770; // type:func
+func_80062494 = 0x80062494; // type:func
+func_80015C8C = 0x80015C8C; // type:func
+func_8001EC78 = 0x8001EC78; // type:func
+DrawSync = 0x800297E8; // type:func
+func_8005AEB4 = 0x8005AEB4; // type:func
+func_8001C67C = 0x8001C67C; // type:func
+func_8001C208 = 0x8001C208; // type:func
+func_8001C130 = 0x8001C130; // type:func
+ending_selection_view = 0x800570C8;
+D_800570DC = 0x800570DC; // size:0x2
+D_80047CF8 = 0x80047CF8; // size:0x14
+D_80090A08 = 0x80090A08; // size:0x4
+D_80090C38 = 0x80090C38; // size:0x4
+D_80090C44 = 0x80090C44; // size:0x4
+D_80090BFC = 0x80090BFC; // size:0x4
+D_800909F8 = 0x800909F8; // size:0x4
+D_80090C34 = 0x80090C34; // size:0x4
