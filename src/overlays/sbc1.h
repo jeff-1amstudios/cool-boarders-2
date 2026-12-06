@@ -39,4 +39,15 @@ typedef struct SbcResetView {
     SbcResetRecord record;
 } SbcResetView;
 
+typedef struct SbcCameraSetup {
+    short state;
+    unsigned char unknown_02[8];
+    unsigned short projection;
+    GsRVIEW2 view;
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short distance;
+    short height;
+} SbcCameraSetup;
+
 #endif
