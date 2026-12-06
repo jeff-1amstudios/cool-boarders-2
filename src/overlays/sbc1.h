@@ -125,4 +125,6 @@ typedef struct SbcSpeedPlayer {
     int braking;
 } SbcSpeedPlayer;
 
+void func_80063794(BpStartPlayer *player, int course, int side);
+
 #endif

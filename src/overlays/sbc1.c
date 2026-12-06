@@ -199,6 +199,10 @@ extern char D_8008A848[30];
 
 extern int D_80090DE0;
 
+extern BpStartOffsets D_8008A940;
+extern BpStartOffsets D_8008AA00;
+extern int func_80068C10(BpStartPlayer *player, int start, short x, short y, short z);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2268,4 +2272,30 @@ void func_80063410(BpPlayer *player)
     GsInitCoordinate2(0, &((BpMotionTransform *)camera)->coordinate);
     func_8005FE9C(player, 0);
     GsSetRefView2(&camera->view);
+}
+
+// FUNCTION: SBC1.BIN:0x80063794
+void func_80063794(BpStartPlayer *player, int course, int side)
+{
+    BpStartOffsets x_offsets;
+    BpStartOffsets z_offsets;
+    int column;
+    int x;
+    short z;
+
+    x_offsets = D_8008A940;
+    z_offsets = D_8008AA00;
+
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_8008C514 == -1)
+        x = -x;
+
+    func_80068C10(player, 1, x, 0, z);
+    player->initial_surface = player->surface;
 }
