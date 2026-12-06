@@ -566,6 +566,9 @@ extern SVECTOR D_8009BD28;
 extern SVECTOR D_8009BFB8;
 extern MATRIX D_8009BF90;
 
+extern void *func_80090D40(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8061,4 +8064,21 @@ void func_800908F8(GsOT_TAG *tag, DR_MODE *mode)
     ((GsOT_TAG *)D_80058ACC)->p = tag->p;
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(DR_MODE);
+}
+
+// FUNCTION: OMT.BIN:0x80090C9C
+BpAnimationFrame *func_80090C9C(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_80090D40(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }
