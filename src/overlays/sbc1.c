@@ -151,6 +151,8 @@ extern int D_8008A7C4;
 extern int D_8008A7C8;
 extern int D_8008A7CC;
 
+extern long SquareRoot12(long a);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1823,4 +1825,74 @@ void func_800617C0(BpPlayer *player)
     *(int *)((unsigned char *)player + 0x48D0) += delta.vx;
     *(int *)((unsigned char *)player + 0x48D4) += delta.vy;
     *(int *)((unsigned char *)player + 0x48D8) += delta.vz;
+}
+
+// FUNCTION: SBC1.BIN:0x80061B7C
+void func_80061B7C(SbcSpeedPlayer *player, int force, int half, int strong)
+{
+    int limit = player->speed_limit;
+    SbcSpeedParameters *parameters = player->parameters;
+    int status = player->status;
+    int active = player->active;
+    int mode = player->mode;
+    int percent = parameters->percent;
+    int reduction = 98;
+    int x, z, speed;
+    int scale;
+    int vx, vz;
+
+    if (half != 0) {
+        limit >>= 1;
+    } else if (status < 0 && force == 0) {
+        limit = limit * percent / 100;
+    }
+    scale = player->velocity.vx >> 6;
+    x = scale * scale;
+    scale = player->velocity.vz >> 6;
+    z = scale * scale;
+    speed = SquareRoot12(x + z);
+    if (active != 0) {
+        do {
+            switch (mode) {
+            case 3:
+            case 4:
+                limit = 0;
+                scale = 1;
+                if (strong != 0) scale = 4;
+                reduction = player->braking * scale / 100;
+                break;
+            case 0:
+            default:
+                if (speed < 0x3983) break;
+            case 1:
+            case 2:
+                limit = 0;
+                reduction = player->braking / 100;
+                break;
+            }
+        } while (0);
+    }
+    if (limit <= speed || force != 0) {
+        if (speed - limit >= 0x5C1) {
+            player->acceleration.vx = 0;
+            player->acceleration.vz = 0;
+            if (half != 0) {
+                limit = speed - reduction * 8;
+            } else {
+                do {
+                    limit = speed - reduction;
+                } while (0);
+            }
+        } else if (force != 0) {
+            limit = speed - 0x170;
+        }
+        speed >>= 6;
+        limit >>= 6;
+        if (speed > 0 && limit > 0) {
+            vx = player->velocity.vx * limit / speed;
+            vz = player->velocity.vz * limit / speed;
+            player->velocity.vx = vx;
+            player->velocity.vz = vz;
+        }
+    }
 }

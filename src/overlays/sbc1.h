@@ -103,4 +103,26 @@ typedef union SbcPitchWork {
 
 int func_80060370(SbcBoardPlayer *player, int active, int frozen);
 
+typedef struct SbcSpeedParameters {
+    unsigned char unknown_00[0xE];
+    short percent;
+} SbcSpeedParameters;
+
+typedef struct SbcSpeedPlayer {
+    unsigned char unknown_000[0x6FC];
+    int speed_limit;
+    unsigned char unknown_700[0x34];
+    int mode;
+    int active;
+    unsigned char unknown_73c[0x4F4];
+    SbcSpeedParameters *parameters;
+    unsigned char unknown_c34[0x20];
+    int status;
+    unsigned char unknown_c58[0x3C78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int unknown_48f0;
+    int braking;
+} SbcSpeedPlayer;
+
 #endif

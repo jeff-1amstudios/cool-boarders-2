@@ -96,7 +96,8 @@ segments:
   - [0x65c0, c, func_80061128]
   - [0x67e8, asm, body_67E8]
   - [0x6c58, c, func_800617C0]
-  - [0x7014, asm, body_7014]
+  - [0x7014, c, func_80061B7C]
+  - [0x7284, asm, body_7284]
   # Two nine-entry switch tables and their four-byte alignment gap.
   - start: 0x2facc
     type: .rodata
@@ -115,4 +116,10 @@ segments:
     name: func_8005FE9C
     linker_section_order: .data
   - [0x2fc2c, data, data_2FC2C]
+  # Five-entry switch table owned by func_80061B7C.
+  - start: 0x2fc74
+    type: .rodata
+    name: func_80061B7C
+    linker_section_order: .data
+  - [0x2fc88, data, data_2FC88]
 - [0x36288]
