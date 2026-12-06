@@ -85,3 +85,11 @@ D_8008F994 = 0x8008F994; // size:0x4
 GsScaleScreen = 0x8003078C; // type:func
 
 func_8005D844 = 0x8005D844; // type:func
+func_8005D8E8 = 0x8005D8E8; // type:func
+func_8005DA38 = 0x8005DA38; // type:func
+GsSetLightMatrix = 0x8002E630; // type:func
+D_80058E20 = 0x80058E20; // size:0x20
+D_8008F944 = 0x8008F944; // size:0x4
+D_8008F9AC = 0x8008F9AC; // size:0x4
+D_800909E0 = 0x800909E0; // size:0x4
+D_80090C4C = 0x80090C4C; // size:0x4
