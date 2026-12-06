@@ -697,4 +697,7 @@ typedef struct OmtStatusTextures {
 PACKET *func_80086864(unsigned long *ordering_table, PACKET *packet,
                      int x, int y, int index, unsigned int *record, int selected);
 
+unsigned char *func_80086C84(unsigned long *ordering_table, unsigned char *packet,
+                            int x, int y, unsigned char *text);
+
 #endif

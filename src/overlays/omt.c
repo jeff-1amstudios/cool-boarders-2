@@ -7196,3 +7196,14 @@ PACKET *func_80086864(unsigned long *ordering_table, PACKET *packet,
     }
     return packet;
 }
+
+// FUNCTION: OMT.BIN:0x80086C84
+unsigned char *func_80086C84(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *text)
+{
+    RECT texture = D_80093440;
+    CVECTOR color = D_80093448;
+
+    return func_80012C30(ordering_table, packet, &texture, 0x733e,
+                         x, y + 2, text, &color, 0);
+}
