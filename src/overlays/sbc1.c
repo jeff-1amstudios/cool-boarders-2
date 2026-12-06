@@ -130,6 +130,9 @@ extern int *D_800909D8;
 extern int D_8008F998[];
 extern int D_8008E664;
 
+extern int func_80015F68(void);
+extern void func_800172B8(void);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1029,4 +1032,12 @@ void func_8005FBB0(void)
         } while (index >= 0);
         offset += 0xA8;
     } while (offset < 0x540);
+}
+
+// FUNCTION: SBC1.BIN:0x8005FC64
+void func_8005FC64(void)
+{
+    func_80015F68();
+    func_800172B8();
+    SpuSetKey(0, 0x780FF);
 }
