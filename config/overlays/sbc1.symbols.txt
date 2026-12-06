@@ -101,3 +101,11 @@ GsGetLws = 0x8003046C; // type:func
 GsSetLsMatrix = 0x8002E600; // type:func
 GsSortObject3 = 0x80031344; // type:func
 GsGetLs = 0x80030198; // type:func
+
+func_8007E90C = 0x8007E90C; // type:func
+func_80080610 = 0x80080610; // type:func
+func_800806FC = 0x800806FC; // type:func
+func_800807BC = 0x800807BC; // type:func
+D_8008A698 = 0x8008A698; // size:0x10
+D_8008C514 = 0x8008C514; // size:0x4
+D_80090C14 = 0x80090C14; // size:0x4

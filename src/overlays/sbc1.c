@@ -99,6 +99,14 @@ extern void func_8005E5F8(BpPlayer *player);
 extern void func_8006A8C8(GsOT *ot, BpPlayer *player, int shift);
 extern int D_8008BEE8;
 
+extern PACKET *func_8007E90C(GsOT *ot, int selection, PACKET *packet, int value);
+extern void func_80080610(void);
+extern void func_800806FC(void);
+extern void func_800807BC(void *data);
+extern short D_8008A698[8];
+extern int D_8008C514;
+extern void *D_80090C14;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -633,4 +641,33 @@ void func_8005E104(GsOT *ot, BpPlayer *player, int index)
     ot->org += 4;
     func_8006A8C8(ot, player, shift);
     ot->org -= 4;
+}
+
+// FUNCTION: SBC1.BIN:0x8005E254
+void func_8005E254(GsOT *ot, int value, int selection, int index)
+{
+    int offset = 0;
+
+    do {
+        if (selection == *(short *)((char *)D_8008A698 + offset) &&
+            index == *(short *)((char *)D_8008A698 + offset + 2)) {
+            switch (selection) {
+            case 2:
+                D_80058ACC = func_8007E90C(ot, *(short *)&D_8008C514,
+                                          D_80058ACC, value);
+                break;
+            case 7:
+                func_80080610();
+                break;
+            case 9:
+                func_800806FC();
+                break;
+            }
+        }
+        offset += 4;
+    } while (offset < 16);
+    if (selection == 9 &&
+        ((unsigned int)(index - 142) < 3 || (unsigned int)(index - 180) < 5)) {
+        func_800807BC(D_80090C14);
+    }
 }
