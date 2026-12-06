@@ -733,4 +733,12 @@ PACKET *func_80088260(unsigned long *ordering_table, PACKET *packet,
                        int x, int y, int selected, int rank, unsigned int score,
                        char *first, char *second);
 
+typedef struct OmtRelativeTableHeader {
+    unsigned short unknown_00;
+    unsigned char relocation;
+    unsigned char count;
+} OmtRelativeTableHeader;
+
+unsigned int func_8008AFA4(OmtRelativeTableHeader *table);
+
 #endif
