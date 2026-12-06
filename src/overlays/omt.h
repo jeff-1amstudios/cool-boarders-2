@@ -719,4 +719,10 @@ typedef struct OmtCourseRanking {
 int func_8008705C(int course, int first, int second, unsigned int value,
                   char *first_text, char *second_text);
 
+typedef struct OmtMenuResults {
+    int entries[3];
+} OmtMenuResults;
+
+int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second);
+
 #endif

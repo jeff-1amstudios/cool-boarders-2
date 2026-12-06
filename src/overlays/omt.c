@@ -534,6 +534,19 @@ extern void func_80087288(SelectionRecord *data, unsigned int *entry, int course
 extern void func_80085F24(int course, int rank);
 extern int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second);
 
+extern RECT D_80093558;
+extern SpriteTexture D_8009354C;
+extern CVECTOR D_80093560;
+extern OmtMenuResults D_80093564;
+extern short D_8004534C;
+extern unsigned char *D_80047DC4[];
+extern void func_80012868(RenderBuffer *buffers, unsigned int size);
+extern unsigned char *func_8001DE20(unsigned long *ordering_table, SPRT *sprite,
+                                    int x, int y, int offset_x, int offset_y);
+extern unsigned char *func_80088260(unsigned long *ordering_table, unsigned char *packet,
+                                    int x, int y, int selected, int rank,
+                                    unsigned int value, char *first, char *second);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -7360,4 +7373,116 @@ int func_8008705C(int course, int first, int second, unsigned int value,
     result = func_80087DAC(course, rank, value, first_text, second_text);
     func_8001728C();
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x80087DAC
+int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second)
+{
+    RenderBuffer buffers[2];
+    unsigned long ordering_tables[2][3];
+    int x = 0;
+    int y = 0;
+    RECT texture = D_80093558;
+    SpriteTexture sprite_texture = D_8009354C;
+    CVECTOR color = D_80093560;
+    OmtMenuResults results = D_80093564;
+    int state;
+    int timer;
+    int progress;
+    int selected;
+    unsigned int previous;
+    int buffer_index;
+    int next_state;
+    int next_timer;
+    unsigned int buttons;
+    unsigned int pressed;
+    RenderBuffer *buffer;
+
+    func_80012868(buffers, 0x2000);
+    *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
+    func_80015B70(15, 200);
+    state = 0;
+    timer = 28;
+    selected = 0;
+    previous = -1;
+    buffer_index = D_8004534C;
+    do {
+        next_state = state;
+        next_timer = -1;
+        buttons = previous;
+        previous = func_8001B320(0, 0);
+        pressed = previous ^ (buttons & previous);
+        switch (state) {
+        case 0:
+            if (timer < 3) {
+                x = (timer - 2) * (timer - 2) - 4;
+                y = -x;
+            } else if ((progress = timer - 3) < 7) {
+                x = (timer - 7) * (timer - 7) - 16;
+                y = -x;
+            } else {
+                progress = timer - 10;
+                x = progress * -256 / 19;
+                y = progress * 240 / 19;
+            }
+            if (timer == 0) {
+                next_state = 1;
+                next_timer = -1;
+            }
+            break;
+        case 1:
+            y = 0;
+            x = 0;
+            if (pressed & 0x40) {
+                func_80015B70(18, 128);
+                next_state = -1;
+            } else if ((pressed & 0x1000) && selected > 0) {
+                func_80015B70(17, 128);
+                selected--;
+            } else if ((pressed & 0x4000) && selected < 2) {
+                func_80015B70(17, 128);
+                selected++;
+            }
+            break;
+        }
+        buffer = &buffers[buffer_index];
+        *(unsigned char **)buffer->unknown_78 = buffer->allocation;
+        ClearOTag(*(unsigned long **)buffer->unknown_70, 3);
+        if (state == 0) {
+            *(SPRT **)buffer->unknown_78 = func_80012950(
+                *(unsigned long **)buffer->unknown_70, *(SPRT **)buffer->unknown_78,
+                16, 16, &sprite_texture, 128);
+            *(DR_TPAGE **)buffer->unknown_78 = func_80012B6C(
+                *(unsigned long **)buffer->unknown_70, *(DR_TPAGE **)buffer->unknown_78,
+                sprite_texture.tpage);
+            *(unsigned char **)buffer->unknown_78 = func_80012C30(
+                *(unsigned long **)buffer->unknown_70, *(unsigned char **)buffer->unknown_78,
+                &texture, 0x733e, 128, 24, D_80047DC4[course], &color, 0);
+            *(unsigned char **)buffer->unknown_78 = func_800862C4(
+                *(unsigned long **)buffer->unknown_70, *(unsigned char **)buffer->unknown_78,
+                course - 10, 0, 0, rank, 0);
+        }
+        *(unsigned char **)buffer->unknown_78 = func_8001DE20(
+            *(unsigned long **)buffer->unknown_70 + 1, *(SPRT **)buffer->unknown_78,
+            x, y, 0, 0);
+        *(unsigned char **)buffer->unknown_78 = func_80088260(
+            *(unsigned long **)buffer->unknown_70 + 2, *(unsigned char **)buffer->unknown_78,
+            x, y, state == 0 ? -1 : selected, rank, value, first, second);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(unsigned long **)buffer->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
+        if (timer >= 0) timer--;
+        state = next_state;
+        if (next_timer >= 0) timer = next_timer;
+        D_80047DC0++;
+    } while (state >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer_index;
+    return results.entries[selected];
 }
