@@ -48,6 +48,9 @@ extern TILE D_8008F95C;
 extern DR_MODE D_8008F97C;
 extern void func_80089324(GsOT_TAG *tag, DR_MODE *mode);
 
+extern TILE D_8008F96C;
+extern DR_MODE D_8008F988;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -259,5 +262,20 @@ void func_8005B8D4(GsOT *ot, unsigned char intensity)
         ot->org[3].p = (unsigned long)D_80058ACC;
         D_80058ACC += sizeof(TILE);
         func_80089324(&ot->org[3], &D_8008F97C);
+    }
+}
+
+// FUNCTION: SBC1.BIN:0x8005B9AC
+void func_8005B9AC(GsOT *ot, unsigned char intensity)
+{
+    if (intensity != 0) {
+        D_8008F96C.r0 = intensity;
+        D_8008F96C.g0 = intensity;
+        D_8008F96C.b0 = intensity;
+        *(TILE *)D_80058ACC = D_8008F96C;
+        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+        ot->org[3].p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+        func_80089324(&ot->org[3], &D_8008F988);
     }
 }
