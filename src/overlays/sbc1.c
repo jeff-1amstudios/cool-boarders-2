@@ -107,6 +107,9 @@ extern short D_8008A698[8];
 extern int D_8008C514;
 extern void *D_80090C14;
 
+extern void func_800803B0(GsOT *ot, int kind, int flags, int index,
+                          int *position, int shift, void *scratch);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -669,5 +672,44 @@ void func_8005E254(GsOT *ot, int value, int selection, int index)
     if (selection == 9 &&
         ((unsigned int)(index - 142) < 3 || (unsigned int)(index - 180) < 5)) {
         func_800807BC(D_80090C14);
+    }
+}
+
+// FUNCTION: SBC1.BIN:0x8005E38C
+void func_8005E38C(GsOT *ot, BpPlayer *player)
+{
+    int offset = 0;
+    int kind = -1;
+    int flags = 0;
+    int shift = D_8008BEE8 + 3;
+    BpMotion *motion = (BpMotion *)((unsigned char *)player + 0x28);
+    int mode = motion->mode;
+    int *position = &motion->x;
+
+    switch (D_80090C44->selection) {
+    case 3:
+        if ((unsigned int)(mode - 99) < 12) {
+            kind = 0;
+        } else {
+            offset = 8;
+            if (mode < 148) break;
+            kind = 1;
+        }
+        flags = -1;
+        offset = 8;
+        break;
+    case 4:
+        if (mode == 83) {
+            kind = 0;
+            flags = -1;
+            offset = 48;
+        }
+        break;
+    }
+    if ((unsigned int)(D_80090C44->mode - 1) < 2 && kind >= 0) {
+        ot->org += offset;
+        func_800803B0(ot, kind, (short)flags >> 15, (short)D_8008C514,
+                      position, shift, (void *)(D_8008BEEC * 4 + 0x1F800000));
+        ot->org -= offset;
     }
 }
