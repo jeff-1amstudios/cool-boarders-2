@@ -5,11 +5,11 @@ A matching decompilation of the USA PS1 release (`SCUS_943.58`) and its 14 known
 ## Progress
 
 <!-- progress:start -->
-Snapshot: **5 December 2026**. Counts cover non-SDK function instances across all 15 images.
+Snapshot: **8 December 2026**. Counts cover non-SDK function instances across all 15 images.
 
 | Binary | Functions | Percent | Deferred |
 | --- | ---: | ---: | ---: |
-| `SCUS_943.58` | 167 / 187 | 89.30% | 19 |
+| `SCUS_943.58` | 168 / 187 | 89.84% | 18 |
 | `BDEDIT.BIN` | 78 / 81 | 96.30% | 3 |
 | `BP.BIN` | 173 / 246 | 70.33% | 73 |
 | `COMB.BIN` | 214 / 273 | 78.39% | 59 |
@@ -18,13 +18,13 @@ Snapshot: **5 December 2026**. Counts cover non-SDK function instances across al
 | `HP.BIN` | 207 / 269 | 76.95% | 62 |
 | `INIT.BIN` | 6 / 8 | 75.00% | 2 |
 | `MAIN_SEL.BIN` | 90 / 121 | 74.38% | 31 |
-| `MODE_SEL.BIN` | 61 / 90 | 67.78% | 14 |
-| `OMT.BIN` | 0 / 252 | 0.00% | 0 |
-| `SBC1.BIN` | 0 / 248 | 0.00% | 0 |
+| `MODE_SEL.BIN` | 73 / 90 | 81.11% | 17 |
+| `OMT.BIN` | 196 / 252 | 77.78% | 56 |
+| `SBC1.BIN` | 64 / 248 | 25.81% | 16 |
 | `SBC2.BIN` | 0 / 278 | 0.00% | 0 |
 | `TM.BIN` | 0 / 278 | 0.00% | 0 |
 | `VS.BIN` | 0 / 257 | 0.00% | 0 |
-| **Total** | **1,250 / 2,920** | **42.81%** | **341** |
+| **Total** | **1,523 / 2,920** | **52.16%** | **415** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 1 curated hold remains outside the deferred count.
 

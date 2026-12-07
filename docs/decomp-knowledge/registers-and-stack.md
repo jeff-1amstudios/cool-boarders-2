@@ -36,21 +36,28 @@ Baseline recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`; maspsx
 -mabi=32 -O1 -G0 -no-pad-sections`. Other trial flags are not fully enumerated in
 the durable review; inspect numbered trial records before asserting they failed.
 
-## REG-H001 — Unresolved: frame and color-expression allocation interact
+## REG-H001 — Resolved: an optimized loop comparison leaves an unused spill slot
 
-Historical `SCUS_943.58:0x800143E0` review left 33 full-file byte differences:
-frame `0x22A8` versus target `0x22B0`, four color instructions using `a3` versus
-`t0`, and add/move versus add/mask. Inline absolute value, signed texture-index
-scaling and color assignment order improved the candidate without matching.
-See [remaining candidate](../deferred-function-review.md#remaining-candidate).
-Recipe baseline as above; the review also tried available GCC 2.7.2/2.8.1,
-O2/O3 and scheduling/CSE/frame-pointer variations without an accepted replacement.
-No general rule that declaration order selects registers or padding repairs
-frames is established. Next: check later resolution records, then isolate the
-color expression's width/masking and live ranges under the fixed recipe. Exact
-failed C must be recovered from trial archives, not reconstructed from this note.
+In `SCUS_943.58:0x800143E0` the six live spill slots end at SP+0x2278.
+Changing the label loop's entry guard from `count != 0` to `i < count`,
+with `i = 0` and count always 1, 2 or 4, preserved the branch instructions
+and added eight bytes after those six slots. GCC's combine pass left a
+bookkeeping `USE` of the comparison temporary. Reload gave the temporary a
+four-byte slot at SP+0x2280, rounded to eight bytes. The marker emits no
+load or store. For a similar frame difference, inspect residual `USE` nodes
+in the combine and global-allocation dumps before adding a scoped array.
 
-Both hypotheses seeded 2026-11-23; recheck later evidence before retrying.
+The matching C captures the byte result of the chained RGB assignment in
+`shade`. The raw intensity stays in `v0`, the saved shade in `s1`, and the
+counter in `t0`. Naming the first number draw's digit count and the earlier
+prompt sprite's Y coordinate also mattered. Omitting the latter reproduced
+the pulse but hoisted a rank-texture address and introduced another spill.
+
+Main commit `619fc016`. All 266,240 executable bytes matched under the
+old-gcc 0.17 PSX 2.7.2 recipe above with maspsx pin
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`. The attempt's
+`flag-identification/astra-signed-guard.i.{combine,greg}` and
+`validation.json` record the compiler and full-file evidence.
 
 ## REG-H002 — Resolved by REG-002: packet grouping and scratch reuse
 

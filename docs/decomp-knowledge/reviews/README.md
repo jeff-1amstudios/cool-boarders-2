@@ -72,3 +72,5 @@ Historical intermediate trials remain explicitly worker-reported where overwritt
 Reviewed 2026-12-01: [switch-boundary retry 1796105013705720000](1796105013705720000.md), two notes, and [BP donor retry 1796111467424291000](1796111467424291000.md), one note. Duplicate LAYOUT-001 / REG-002 / REG-W001 and function-specific evidence; no new topic IDs. FREE’s original deferral remains distinguished from its later exact recovery.
 
 Reviewed 2026-12-01: [xhigh switch retry 1796113426114357000](1796113426114357000.md), twelve notes including seven service-limit COMB interruptions. Resident and BDEDIT subsequently recovered exactly; three large candidates remain deferred. Extended SCHED-003 with resident evidence; other findings remain function-specific.
+
+The 2026-12-08 review of interactive session `1796582843477983000` resolved [REG-H001](../registers-and-stack.md#reg-h001--resolved-an-optimized-loop-comparison-leaves-an-unused-spill-slot). Main commit `619fc016` integrated `SCUS_943.58:0x800143E0` after an exact full-file comparison. The attempt's `validation.json` and compiler traces document the stack slot and pulse-register findings.
