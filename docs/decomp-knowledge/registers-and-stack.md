@@ -57,7 +57,10 @@ Main commit `619fc016`. All 266,240 executable bytes matched under the
 old-gcc 0.17 PSX 2.7.2 recipe above with maspsx pin
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`. The attempt's
 `flag-identification/astra-signed-guard.i.{combine,greg}` and
-`validation.json` record the compiler and full-file evidence.
+`validation.json` record the compiler and full-file evidence. See the
+[0x800143E0 candidate comparisons](reviews/1796582843477983000.md) for the
+archive search, the two scheduling passes and the lower-scoring candidates
+that isolated the final difference.
 
 ## REG-H002 — Resolved by REG-002: packet grouping and scratch reuse
 
