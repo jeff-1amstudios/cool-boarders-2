@@ -1,0 +1,4 @@
+interface:
+  display_name: "Solve Deferred Function"
+  short_description: "Match one PS1 function interactively in this chat"
+  default_prompt: "Use $decomp-function to solve the next deferred Cool Boarders 2 function in this chat, reviewing progress between experiment groups."

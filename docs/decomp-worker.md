@@ -144,6 +144,51 @@ existing source checks, exact acceptance gate and transactional feedback intact.
 
 ## Retry deferred functions
 
+For interactive work in the current Codex chat, invoke `$decomp-function` with
+an image-qualified identity. The project-authored skill lives under
+`tools/skills/decomp-function/`; its discoverable installation is a symlink in
+`~/.codex/skills/`, following the existing knowledge-curation skill convention.
+Select xhigh effort for that chat. Prepare the function and print its invocation with:
+
+```sh
+tools/.venv/bin/python tools/next_deferred.py
+```
+
+Start on main so unaccepted branch C cannot look matched. The script refreshes
+the byte-checked target inventory, skips matched/SDK/held entries, and chooses
+the first eligible persistent deferral in inventory order. Before printing, it
+runs `decomp_function.py`'s preparation: structural preflight, current donor
+selection, switching to the persistent function branch, and incorporating main.
+Ordinary candidates merge main; donor restarts preserve WIP history and use the
+existing authorized donor supersession. Fresh saved-candidate diagnostics and,
+when required, Ghidra evidence are prepared before stdout prints exactly
+`$decomp-function IMAGE:0xADDRESS`. Progress and a console-log pointer go to stderr.
+The skill continues directly in that workspace without preparing it again.
+
+A repeated invocation verifies and reprints an already ready interactive attempt
+without rerunning preparation. Other active/interrupted attempts stop for
+inspection. Use `--after IMAGE:0xADDRESS` to select a later entry when no attempt
+is active. `--identity-only` changes output to just the identity, still preparing
+by default. `--select-only` retains selection-only behavior on main; `--sync-types`
+refreshes Ghidra types during new preparation. Neither mode removes the deferral.
+Exhaustion exits 1, invalid arguments 2, and preparation failures print no
+paste-ready invocation. Existing checkout/merge/reference/acceptance gates remain.
+
+For an explicit identity not already prepared, the skill uses
+`tools/decomp_function.py --quiet prepare IMAGE:0xADDRESS`. Once prepared it
+works directly in the chat with `decomp_step.py`. Review points stay within that
+chat; they do not automatically defer the function. `--quiet accept ID` reuses
+source audits, the exact containing-file gate, Ghidra feedback planning/import,
+matching commits and final all-image validation. Failed comparisons retain the
+open candidate for further editing, including layout repair in the same chat.
+`--quiet defer ID --reason '...'` deliberately checkpoints WIP and restores main.
+An integrated attempt whose final all-image validation failed can retry it with
+`--quiet finish-validation`; this also completes validation after recovered Ghidra
+feedback. Review knowledge and README maintenance separately. Do not operate
+another matching chat or batch against the same checkout while an attempt is open.
+New untracked tooling must be committed or otherwise preserved outside the
+candidate checkout before preparation, as with other supervisor maintenance.
+
 Use `--deferred` to run only persistent deferred functions that are still eligible
 for C matching, in inventory order. The default limit is 10; use `--limit` to
 change it. Already matched functions, SDK functions and curated holds are skipped.

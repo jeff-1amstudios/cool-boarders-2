@@ -34,6 +34,8 @@
 !/tools/decomp_runtime.py
 !/tools/decomp_metrics.py
 !/tools/decomp_step.py
+!/tools/decomp_function.py
+!/tools/next_deferred.py
 !/tools/requirements.lock
 !/tools/target_queue.py
 !/tools/test_boundary_audit.py
@@ -49,6 +51,7 @@
 !/tools/skills/
 /tools/skills/*
 !/tools/skills/curate-decomp-knowledge/
+!/tools/skills/decomp-function/
 
 # Project-authored Docker recipes, Ghidra scripts and Splat extensions.
 !/tools/ghidra-docker/
