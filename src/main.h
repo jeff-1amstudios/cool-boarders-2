@@ -456,4 +456,41 @@ typedef union CourseSelectionScratch {
     short *cursor;
 } CourseSelectionScratch;
 
+typedef struct DisplayTextureSet3 {
+    SpriteTexture entries[3];
+} DisplayTextureSet3;
+
+typedef struct DisplayTextureSet4 {
+    SpriteTexture entries[4];
+} DisplayTextureSet4;
+
+typedef struct DisplayTextureSet2 {
+    SpriteTexture entries[2];
+} DisplayTextureSet2;
+
+typedef struct DisplayText30 {
+    unsigned char bytes[30];
+} DisplayText30;
+
+typedef struct DisplayText10 {
+    unsigned char bytes[10];
+} DisplayText10;
+
+typedef struct DisplayText4 {
+    unsigned char bytes[4];
+} DisplayText4;
+
+typedef struct DisplayPositions {
+    int xy[4][2];
+} DisplayPositions;
+
+extern void func_8001507C(DRAWENV *draw, DISPENV *disp);
+extern unsigned char *func_8001514C(unsigned long *ot, unsigned char *packet,
+    SpriteTexture *texture, int mode, int delay, int x, int y,
+    unsigned char *text, int count, int frame);
+extern SPRT *func_800129E8(unsigned long *ot, SPRT *packet, short x, short y,
+    SpriteTexture *texture, CVECTOR *color, int semitransparent);
+extern unsigned char *func_800130F0(unsigned long *ot, unsigned char *packet, RECT *texture,
+    unsigned short clut, int x, int y, unsigned int number, int max_digits, CVECTOR *color);
+
 #endif

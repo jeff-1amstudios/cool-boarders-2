@@ -491,6 +491,22 @@ extern volatile int D_80054C6C[1];
 extern unsigned char * volatile D_80054C70;
 extern volatile int D_80054C74;
 extern volatile unsigned int D_80054C78;
+extern unsigned short D_80047DC0;
+extern DisplayTextureSet3 D_800100E8;
+extern DisplayText30 D_80010108;
+extern DisplayText10 D_80010128;
+extern DisplayText4 D_80010134;
+extern DisplayTextureSet4 D_80010138;
+extern DisplayTextureSet4 D_80010160;
+extern DisplayPositions D_80010188;
+extern RECT D_800101A8;
+extern SpriteTexture D_800101B0;
+extern SpriteTexture D_800101BC;
+extern DisplayTextureSet2 D_800101C8;
+extern RECT D_800101DC;
+extern SpriteTexture D_800101E4;
+extern SpriteTexture D_800101F0;
+extern unsigned char D_800101FC[];
 extern unsigned char cd_audio_result[8];
 
 #include "cd_audio_callback.h"
@@ -1232,6 +1248,201 @@ void func_80014388(void)
         rand();
         VSync(0);
     }
+}
+
+// FUNCTION: SCUS_943.58:0x800143E0
+void func_800143E0(int mode, ModeDisplayData *data)
+{
+    DRAWENV draw[2];
+    DISPENV disp[2];
+    unsigned long ordering_tables[2][2];
+    unsigned char packets[2][4096];
+    CVECTOR colors[2];
+    DisplayTextureSet3 fonts;
+    DisplayText30 title;
+    DisplayText10 subtitle;
+    DisplayText4 digits;
+    DisplayTextureSet4 variants;
+    DisplayTextureSet4 labels;
+    DisplayPositions positions;
+    RECT number_texture;
+    SpriteTexture prompt;
+    SpriteTexture marker;
+    DisplayTextureSet2 ranks;
+    RECT missing_texture;
+    SpriteTexture banner;
+    SpriteTexture emblem;
+    int pending = -1;
+    int frame = 0;
+    unsigned int previous = -1;
+    SpriteTexture *variant_textures;
+    CVECTOR *pulse_color;
+    int buffer;
+    unsigned long *ot;
+    unsigned char *packet;
+    unsigned int buttons, pressed;
+    int count, digit_count, i, value;
+    unsigned int old_buttons;
+    int *position;
+    SpriteTexture *texture;
+    int shade;
+    register RECT *number;
+    register CVECTOR *base_color;
+    register SpriteTexture *marker_texture;
+
+    fonts = D_800100E8;
+    title = D_80010108;
+    subtitle = D_80010128;
+    digits = D_80010134;
+    variants = D_80010138;
+    labels = D_80010160;
+    positions = D_80010188;
+    number_texture = D_800101A8;
+    prompt = D_800101B0;
+    marker = D_800101BC;
+    ranks = D_800101C8;
+    missing_texture = D_800101DC;
+    banner = D_800101E4;
+    emblem = D_800101F0;
+    func_8001507C(draw, disp);
+    variant_textures = variants.entries;
+    pulse_color = &colors[1];
+    buffer = D_8004534C;
+    draw[0].dtd = 1;
+    draw[1].dtd = 1;
+    for (;;) {
+        int prompt_y = 64;
+
+        buttons = func_8001B320(0, 0);
+        old_buttons = previous;
+        previous = buttons;
+        pressed = buttons ^ (old_buttons & buttons);
+        if (mode == 0) {
+            pending = func_80013C70() - 1;
+            if (pending < 0 && (pressed & 0x840))
+                break;
+        }
+        if (mode == 1 && frame > 180 && (pressed & 0x840))
+            break;
+        packet = packets[buffer];
+        ot = ordering_tables[buffer];
+        ClearOTag(ot, 2);
+        packet = func_8001514C(ot, packet, fonts.entries, 5, 20, 32, 24,
+            title.bytes, 15, frame);
+        packet = func_8001514C(ot, packet, &fonts.entries[1], 0, 25, 110, 48,
+            subtitle.bytes, 5, frame - 130);
+        if (data->index < 9) {
+            digits.bytes[0] = data->index + 1;
+            digit_count = 1;
+        } else {
+            digits.bytes[0] = (data->index + 1) / 10;
+            digits.bytes[2] = (data->index + 1) % 10;
+            digit_count = 2;
+        }
+        packet = func_8001514C(ot, packet, &fonts.entries[2], 0, 25, 188, 48,
+            digits.bytes, digit_count, frame - 150);
+        packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 16, 64,
+            &variant_textures[data->variant * 2], 128);
+        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet,
+            *(unsigned short *)((unsigned char *)variant_textures + ((data->variant * 5) << 2) + 8));
+        packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 16, 80,
+            &variant_textures[data->variant * 2 + 1], 128);
+        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet,
+            *(unsigned short *)((unsigned char *)variant_textures + (((data->variant * 2 + 1) * 5) << 1) + 8));
+        if (data->variant == 0) {
+            count = 2;
+            if (data->index == 0)
+                count = 1;
+        } else {
+            count = 4;
+        }
+        i = 0;
+        if (i < count) {
+            position = positions.xy[0];
+            texture = labels.entries;
+            do {
+                packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))func_80012950)(ot, (SPRT *)packet,
+                    position[0], position[1], texture, 128);
+                position += 2;
+                i++;
+                packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet,
+                    texture->tpage);
+                texture++;
+            } while (i < count);
+        }
+        if (((mode == 0 && pending < 0) || mode == 1) && frame > 180) {
+            value = (D_80047DC0 & 31) - 16;
+            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 224, prompt_y,
+                &prompt, __builtin_abs(value) * 132 / 16 + 64);
+            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, prompt.tpage);
+        }
+        number = &number_texture;
+        base_color = &colors[0];
+        marker_texture = &marker;
+        {
+            int intensity;
+            int max_digits;
+
+            colors[0].r = colors[0].g = 128;
+            colors[0].b = 48;
+            colors[1].cd = 32;
+            intensity = (16 - (D_80047DC0 & 15)) * 6 + 64;
+            max_digits = 2;
+            shade = colors[1].r = colors[1].g = colors[1].b = intensity;
+            packet = func_800130F0(ot, packet, number, 0x733E, 129, 178,
+                data->value_08, max_digits, pulse_color);
+        }
+        packet = (unsigned char *)func_800129E8(ot, (SPRT *)packet, 146, 179,
+            marker_texture, base_color, 0);
+        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, marker.tpage);
+        if (count > 1) {
+            packet = func_800130F0(ot, packet, number, 0x733E, 129, 194,
+                data->value_0c, 2, pulse_color);
+            packet = (unsigned char *)func_800129E8(ot, (SPRT *)packet, 146, 195,
+                marker_texture, base_color, 0);
+            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, marker.tpage);
+        }
+        if (count > 2) {
+            ranks.entries[0].u = data->value_10 * 16 - 128;
+            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 264, 176,
+                &ranks.entries[0], shade);
+            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, ranks.entries[0].tpage);
+            if (data->value_14 >= 0) {
+                ranks.entries[0].u = data->value_14 * 16 - 128;
+                packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 264, 192,
+                    &ranks.entries[0], shade);
+                packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, ranks.entries[0].tpage);
+                packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 284, 192,
+                    &ranks.entries[1], shade);
+                packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, ranks.entries[1].tpage);
+            } else {
+                packet = func_80012C30(ot, packet, &missing_texture, 0x733E, 260, 195,
+                    D_800101FC, pulse_color, 0);
+            }
+        }
+        shade = frame - 180;
+        if (frame > 180) {
+            if (shade > 128)
+                shade = 128;
+            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 32, 56,
+                &banner, shade);
+            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, banner.tpage);
+            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 184, 88,
+                &emblem, shade);
+            func_80012B6C(ot, (DR_TPAGE *)packet, emblem.tpage);
+        }
+        rand();
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&disp[buffer]);
+        PutDrawEnv(&draw[buffer]);
+        DrawOTag(ordering_tables[buffer]);
+        frame++;
+        D_80047DC0++;
+        buffer = (buffer + 1) % 2;
+    }
+    DrawSync(0);
+    D_8004534C = buffer;
 }
 
 // FUNCTION: SCUS_943.58:0x8001507C
