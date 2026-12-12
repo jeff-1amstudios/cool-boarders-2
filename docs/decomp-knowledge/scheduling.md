@@ -122,3 +122,37 @@ representation; the alias/dependency explanation remains an inference.
 The public `unsigned int *` interface and all accepted callers are preserved.
 See the [retry review](reviews/1796113426114357000.md) and preserved trial C
 in that session; no volatility or compiler-option change is implied.
+
+## SCHED-004 — Verified: independent subtotal scopes can restore arithmetic order
+
+Scope: `SCUS_943.58:0x8001D5C8`, accepted main commit `1c261b2e`, reviewed
+2026-12-13. The complete 266240-byte EXE matches pinned SHA-256
+`5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4`.
+The [controlled retry](reviews/1797069622283796000.md) preserves source and RTL.
+
+The best historical sum expression scored 99.786% but attached the constant
+bias to the index product and coalesced the variant subtotal with its input.
+Grouping the named subtotal alone fixed the arithmetic association and registers,
+leaving the bias add one instruction early. A separate block for the index
+product restored the target order:
+
+```c
+do {
+    base_file = variant * 2;
+    base_file += variant;
+    base_file += subvariant;
+} while (0);
+do { index_base = index * 9; } while (0);
+base_file += 0xB4;
+variant_file = index_base + base_file;
+```
+
+Trial 07 versus trial 08 changes index references in `.lreg` from
+12 to 14; the emitted index add moves before the bias add at function offsets
+`+0x94/+0x98`. This verifies a source/output relationship, not an original macro
+or a general scheduling barrier. Grouping the entire expression instead swapped
+saved registers; broad equivalent-expression permutations had failed.
+
+Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`; maspsx pin
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
+GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

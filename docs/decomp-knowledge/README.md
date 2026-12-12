@@ -6,7 +6,7 @@ viable matching C, not proof of the original source or a universal compiler reci
 
 | Topic | Search terms / entries |
 | --- | --- |
-| [Scheduling and C constructs](scheduling.md) | inline, return cursor, delay slot, constant load, store order, short reload, lvalue view, pointer reload; SCHED-001, SCHED-002, SCHED-003 |
+| [Scheduling and C constructs](scheduling.md) | inline, return cursor, delay slot, constant load, store order, short reload, lvalue view, pointer reload, independent subtotal scopes; SCHED-001, SCHED-002, SCHED-003, SCHED-004 |
 | [Types and pointer arithmetic](types-and-pointers.md) | CdlLOC, alignment, struct copy, lw/sw, stride, narrow field, widened local; TYPE-001, TYPE-002 |
 | [Registers and stack layout](registers-and-stack.md) | lifetime, buffer scopes, frame size, saved registers, allocation priority, selective scratch reuse, separate table/filename intermediates, cursor/integer reuse, indexed traversal, unused spill slot, argument register live before scheduling, loop hoisting, RTL/LLDB workflow; STACK-H001, STACK-001, REG-H001, REG-H002, REG-002, REG-003, REG-W001 |
 | [Optimization and toolchain](optimization.md) | division, traps, maspsx, provisional flags; OPT-001 |
