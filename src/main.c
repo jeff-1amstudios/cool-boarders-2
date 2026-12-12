@@ -5804,3 +5804,104 @@ void func_80017470(unsigned char status, unsigned char *result)
         break;
     }
 }
+
+// FUNCTION: SCUS_943.58:0x8001D5C8
+void func_8001D5C8(CourseLoadState *state, short *selection, int course)
+{
+    PlayerFileIndices file_indices;
+    int index;
+    int variant;
+    int subvariant;
+    int data_file;
+    int preload_file;
+    int random_file;
+    int common_file;
+    int variant_file;
+    int random_value;
+    int random_offset;
+    int random_base;
+    int selected_file;
+    int base_file;
+    int index_base;
+
+    index = selection[0];
+    variant = selection[2];
+    subvariant = selection[3];
+    file_indices = player_file_indices;
+    data_file = course + 0xEF;
+    preload_file = course + 0x101;
+    do {
+        base_file = variant * 2;
+        base_file += variant;
+        base_file += subvariant;
+    } while (0);
+    do {
+        index_base = index * 9;
+    } while (0);
+    base_file += 0xB4;
+    variant_file = index_base + base_file;
+    random_value = rand();
+    random_base = course_file_variants[index] * 4;
+    random_offset = random_value % 4 + 0xE5;
+    random_file = random_base + random_offset;
+    func_80013B60(preload_file, 0, 0, 0x104);
+    common_file = 0xED;
+    switch (*(int *)(selection + 12)) {
+    case 5:
+        func_80013B60(0x128, 0, 0, 0x104);
+        func_80013B60(0x127, 0, 0, 0x104);
+        break;
+    case 6:
+        func_80013B60(0x12A, 0, 0, 0x104);
+        break;
+    case 7:
+        func_80013B60(0x12B, 0, 0, 0x104);
+        break;
+    case 8:
+        func_80013B60(0x12C, 0, 0, 0x104);
+        break;
+    default:
+        func_80013B60(0x129, 0, 0, 0x104);
+        break;
+    }
+    func_80013B60(data_file, 0, (int)&((CourseRandomLoadState *)state)->course_data, 1);
+    func_80013B60(file_indices.entries[index], 0, (int)&((CourseRandomLoadState *)state)->geometry, 1);
+    switch (*(int *)(selection + 12)) {
+    case 6:
+        func_80013B60(random_file, 0, (int)&((CourseRandomLoadState *)state)->workspace, 1);
+        break;
+    case 8:
+        if (index < 6) {
+            func_80013B60(random_file, 0, (int)&((CourseRandomLoadState *)state)->workspace, 1);
+        } else {
+            func_80013B60(common_file, 0, (int)&((CourseRandomLoadState *)state)->alternate_data, 1);
+        }
+        break;
+    default:
+        func_80013B60(random_file, 0, (int)&((CourseRandomLoadState *)state)->workspace, 1);
+        func_80013B60(common_file, 0, (int)&((CourseRandomLoadState *)state)->alternate_data, 1);
+        break;
+    }
+    switch (index) {
+    case 4:
+        selected_file = 0xD8;
+        break;
+    case 5:
+        selected_file = 0xDA;
+        break;
+    case 6:
+        selected_file = 0xDC;
+        break;
+    default:
+        selected_file = variant_file;
+        if (D_800570EA != 0) {
+            switch (index) {
+            case 2: selected_file = selection[2] + 0xDE; break;
+            case 3: selected_file = selection[2] + 0xE1; break;
+            }
+        }
+        break;
+    }
+    func_80013B60(selected_file, 0, (int)&((CourseRandomLoadState *)state)->variant_data, 1);
+    func_80013B60(0xE4, 0, (int)&((CourseRandomLoadState *)state)->common_data, 1);
+}

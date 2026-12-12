@@ -514,4 +514,15 @@ typedef struct PlayerAssetLoadState {
     unsigned int mode;
 } PlayerAssetLoadState;
 
+/* Completion slots used by the randomized loader; differs after offset 0x18. */
+typedef struct CourseRandomLoadState {
+    unsigned int unknown_00[3];
+    char *course_data;
+    char *geometry;
+    char *workspace;
+    char *alternate_data;
+    char *common_data;
+    char *variant_data;
+} CourseRandomLoadState;
+
 #endif
