@@ -104,8 +104,9 @@ def finalize_validation(session):
                    full_validation_passed=False, full_validation_skipped=False)
     worker.save_state(session)
     try:
+        # Rebuilding all 15 images can exceed the per-image command deadline.
         worker.command(['make', 'validate'], 'batch-final',
-                       directory=worker.ROOT / session['directory'])
+                       directory=worker.ROOT / session['directory'], timeout=1800)
         session.update(full_validation_passed=True, phase='finished')
     except (RuntimeError, OSError, subprocess.CalledProcessError):
         session.update(phase='validation_failed', stop_reason='Final all-image validation failed')
