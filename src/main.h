@@ -493,4 +493,25 @@ extern SPRT *func_800129E8(unsigned long *ot, SPRT *packet, short x, short y,
 extern unsigned char *func_800130F0(unsigned long *ot, unsigned char *packet, RECT *texture,
     unsigned short clut, int x, int y, unsigned int number, int max_digits, CVECTOR *color);
 
+/* File-index tables copied by the two-player asset loader. */
+typedef struct PlayerFileIndices {
+    int entries[7];
+} PlayerFileIndices;
+
+typedef struct PlayerAltFileIndices {
+    int entries[5];
+} PlayerAltFileIndices;
+
+/* Observed prefix: queued assets and the mode checked by this loader. */
+typedef struct PlayerAssetLoadState {
+    unsigned int unknown_00[3];
+    char *course_data;
+    char *player_data[2];
+    char *variant_data;
+    char *extra_data;
+    char *common_data;
+    char *player_variants[2];
+    unsigned int mode;
+} PlayerAssetLoadState;
+
 #endif

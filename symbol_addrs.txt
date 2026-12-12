@@ -673,3 +673,5 @@ course_selection_indices = 0x80010D3C; // size:0x14
 course_score_thresholds = 0x80010CD4;
 course_score_limits = 0x80047D20;
 D_80010CD6 = 0x80010CD6;
+player_file_indices = 0x80011158; // size:0x1C
+player_alt_file_indices = 0x80011174; // size:0x14

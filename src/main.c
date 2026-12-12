@@ -524,6 +524,9 @@ extern void func_8001D5C8(CourseLoadState *state, short *selection, int course);
 extern unsigned int func_8001D8B4(SelectionRecord *record);
 extern int func_8001D968(void);
 
+extern PlayerFileIndices player_file_indices;
+extern PlayerAltFileIndices player_alt_file_indices;
+
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
 {
@@ -4415,6 +4418,181 @@ restored:
     if (mode == 2) {
         func_80013B60(0x91, 0, (int)&state->extra_data, 1);
     }
+}
+
+// FUNCTION: SCUS_943.58:0x8001D0EC
+
+void func_8001D0EC(CourseLoadState *state, short *selection)
+
+{
+  int player;
+  int second_player;
+  unsigned int side;
+  int file;
+  int course;
+  int first;
+  int second;
+  int file_index;
+  int table_contribution;
+  PlayerFileIndices files;
+  PlayerAltFileIndices alt_files;
+  int random_file;
+  int remainder;
+  int course_file;
+  int alternate_file;
+  int global_file;
+  int first_variant, second_variant;
+  int first_category, first_detail, second_category, second_detail;
+  int first_base, second_base;
+  int first_variant_file;
+  int second_variant_file;
+
+  course = (int)selection[10];
+  first = (int)*selection;
+  first_category = selection[2];
+  first_detail = selection[3];
+  second = (int)selection[5];
+  second_category = selection[7];
+  second_detail = selection[8];
+  files = player_file_indices;
+  alt_files = player_alt_file_indices;
+  /* Preserve the matching compiler's allocation of the two variant calculations. */
+  do {
+    do {
+      first_variant = first_category * 3 + first_detail;
+    } while (0);
+  } while (0);
+  second_variant = second_category + second_category;
+  second_variant += second_category;
+  second_variant += second_detail;
+  do {
+    first_base = first * 9;
+  } while (0);
+  do {
+    first_variant += 0xb4;
+  } while (0);
+  first_base += first_variant;
+  /* Equivalent paths keep the second calculation ahead of the spill copies. */
+  if (first_base != 0) {
+    second_base = second * 9;
+    do {
+      second_variant += 0xb4;
+    } while (0);
+    second_base += second_variant;
+  } else {
+    second_base = second * 9;
+    do {
+      second_variant += 0xb4;
+    } while (0);
+    second_base += second_variant;
+  }
+  first_variant_file = first_base;
+  second_variant_file = second_base;
+  course_file = course + 0xef;
+  alternate_file = course + 0x11b;
+  global_file = course + 0x101;
+  /* The random choice is retained even when mode 3 overrides its file. */
+  side = (unsigned int)rand();
+  table_contribution = course_file_variants[first] * 4;
+  player = (int)side;
+  if (player < 0) {
+    player += 3;
+  }
+  remainder = (int)side - (player >> 2) * 4;
+  remainder += 0xe5;
+  random_file = table_contribution + remainder;
+  if (*(int *)(selection + 12) == 3 && (course == 0 || course == 9))
+    file_index = course == 0 ? 0x125 : 0x126;
+  else
+    file_index = global_file;
+  func_80013B60(file_index,(char *)0x0,0,0x104);
+  func_80013B60(0x129,(char *)0x0,0,0x104);
+  if (*(int *)(selection + 0xc) == 3) {
+    func_80013B60(alternate_file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->course_data,1);
+    if (first < 5) {
+      file = alt_files.entries[first];
+    }
+    else {
+      file = files.entries[first];
+    }
+    func_80013B60(file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[0],1);
+    if (second < 5) {
+      file = alt_files.entries[second] + 5;
+    }
+    else {
+      file = files.entries[second] + 7;
+    }
+    func_80013B60(file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[1],1);
+    file = 0xee;
+  }
+  else {
+    func_80013B60(course_file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->course_data,1);
+    func_80013B60(files.entries[first],(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[0],1);
+    func_80013B60(files.entries[second] + 7,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[1],1);
+    file = random_file;
+  }
+  func_80013B60(file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->variant_data,1);
+  func_80013B60(0xed,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->extra_data,1);
+  file = D_8005AB5C;
+  side = 0;
+  if (1 < (unsigned int)file) {
+    side = (unsigned int)(file != 3);
+  }
+  switch (first) {
+  case 4: func_80013B60(side + 0xd8, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1); break;
+  case 5: func_80013B60(side + 0xda, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1); break;
+  case 6: func_80013B60(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1); break;
+  default:
+    file = first_variant_file;
+    if (((PlayerAssetLoadState *)state)->mode < 2 && D_800570EA != 0) {
+      player = side == 0 ? first : second;
+      switch (player) {
+      case 2: {
+        short *variant_selection = selection;
+        variant_selection += side * 5;
+        file = variant_selection[2] + 0xde;
+        break;
+      }
+      case 3: {
+        short *variant_selection = selection;
+        variant_selection += side * 5;
+        file = variant_selection[2] + 0xe1;
+        break;
+      }
+      }
+    }
+    func_80013B60(file, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1);
+    break;
+  }
+  side = D_8005AB5C != 2;
+  switch (second) {
+  case 4: func_80013B60(side + 0xd8, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1); break;
+  case 5: func_80013B60(side + 0xda, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1); break;
+  case 6: func_80013B60(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1); break;
+  default:
+    file = second_variant_file;
+    if (((PlayerAssetLoadState *)state)->mode < 2 && D_800570EA != 0) {
+      second_player = side == 0 ? first : second;
+      switch (second_player) {
+      case 2: {
+        short *variant_selection = selection;
+        variant_selection += side * 5;
+        file = variant_selection[2] + 0xde;
+        break;
+      }
+      case 3: {
+        short *variant_selection = selection;
+        variant_selection += side * 5;
+        file = variant_selection[2] + 0xe1;
+        break;
+      }
+      }
+    }
+    func_80013B60(file, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1);
+    break;
+  }
+  func_80013B60(0xe4,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->common_data,1);
+  return;
 }
 
 // FUNCTION: SCUS_943.58:0x8001D8B4
