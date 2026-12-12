@@ -82,6 +82,12 @@ controlled failed candidates, related-loader evidence and the limits of the
 allocator explanation; other findings duplicate existing guidance or remain
 function-specific.
 
+Reviewed 2026-12-13: [interactive session 1797110330922166000](1797110330922166000.md),
+one accepted note for `SCUS_943.58:0x8001DB10`. Promoted REG-004 for tail call
+scope and weighted register references; extended REG-H001 with an independently
+traced unused comparison spill. Preserved indexed-face constant scheduling and
+rejected lifetime/scope experiments in the review.
+
 Reviewed 2026-12-13: [interactive session 1797069622283796000](1797069622283796000.md),
 one accepted note for `SCUS_943.58:0x8001D5C8`, with its historical candidate and
 merge-recovery evidence. Promoted SCHED-004 for independently scoped arithmetic

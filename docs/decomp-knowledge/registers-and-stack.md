@@ -62,6 +62,15 @@ old-gcc 0.17 PSX 2.7.2 recipe above with maspsx pin
 archive search, the two scheduling passes and the lower-scoring candidates
 that isolated the final difference.
 
+Independent evidence: `SCUS_943.58:0x8001DB10`, accepted `1ee93a78` on
+2026-12-13, uses a scalar four-byte fallback `CVECTOR`. Changing the initial
+guard from `count > 0` to `index < count`, with `index = 0`, leaves a comparison
+`USE` in `.combine`; `.greg` assigns it `mem:SI(sp+24)` without an emitted load
+or store. This supplies the extra eight-byte slot needed for the target's
+48-byte frame. The earlier inferred `CVECTOR[4]` is unnecessary. The
+[controlled review](reviews/1797110330922166000.md) links the dumps and exact
+266240-byte EXE comparison under the recipe above.
+
 ## REG-H002 — Resolved by REG-002: packet grouping and scratch reuse
 
 Historical `BP.BIN:0x8008510C` candidates scored 99.641% with a saved-register
@@ -201,6 +210,38 @@ which register another function will receive.
 
 Recipe: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
 maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
+`--aspsx-version 2.56 --expand-div -G0`; GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## REG-004 — Verified: a final call block can change loop register allocation
+
+Scope: `SCUS_943.58:0x8001DB10`, main acceptance `1ee93a78`, 2026-12-13.
+The complete 266240-byte EXE matches pinned SHA-256
+`5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4`.
+The [review](reviews/1797110330922166000.md) preserves controlled source/RTL
+trials 19 and 29. Both have identical instruction order, size and frame; only
+packet/color/counter registers differ before the final change:
+
+```c
+/* Before: */
+func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x20);
+/* Accepted: */
+do {
+    func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x20);
+} while (0);
+```
+
+In `.lreg`, packet references rise from 9 to 10 across 110 instructions;
+ordering-table references rise from 8 to 9 across 109. Color stays 9/108 and
+counter 8/96. GCC's `floor_log2(refs)*refs/live_length` ranking now gives
+packet `t2`, color `t3`, counter `t4`, table `t5`, matching the target.
+Scoping the primitive capture also fixed allocation, but trapped an address
+copy at loop entry rather than its target final-multiply delay slot. Scope
+the operation supplying the needed reference change, then inspect scheduling;
+this does not establish original macro spelling or a universal rule.
+
+Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`; maspsx pin
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
 `--aspsx-version 2.56 --expand-div -G0`; GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 
