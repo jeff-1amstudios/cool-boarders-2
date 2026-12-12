@@ -122,6 +122,20 @@ filled clamp-loop delay slots at `0x80061038/0x80061094`. The
 exact full COMB validation under the recipe below. Scalar reuse can suffice;
 this case does not independently establish the allocator mechanism traced above.
 
+Selective reuse matters: `SCUS_943.58:0x8001D0EC`, accepted in main `ef35f719`
+on 2026-12-12, keeps the early table contribution separate from the later queued
+filename. Splitting those roles moved `sll v0,s2,1` from function offset `+0x10C`
+to target `+0x118`, but exchanged the bias/table registers. Reusing the bias
+scratch for **only the first** later player selection then gave target `a1`
+for bias, `a0` for the contribution and `v1` for side. The second selection stays
+separate. Reusing a different filename scratch restored the early shift;
+an earlier broader player-reuse candidate displaced side. Compare individual
+semantic lifetimes rather than applying reuse to every similar integer.
+The [controlled trials and review](reviews/1797040272726719000.md) preserve
+minimal before/after C. The final allocator mechanism was not independently
+traced; the source/output comparison and exact 266,240-byte EXE acceptance are
+verified under the same pinned recipe below.
+
 Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`; maspsx pin
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
