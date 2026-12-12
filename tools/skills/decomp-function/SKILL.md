@@ -52,9 +52,10 @@ At 100% on a freshly compiled saved candidate it skips reconstruction/export and
 goes directly to containing-file validation and, when needed, layout repair.
 Donor restart takes precedence over that optimization.
 
-If preparation fails, inspect its console log and recorded phase before retrying.
-Do not automatically repeat a partial preparation or invent a fresh branch. The
-existing automatic recovery machinery must be inspected for the recorded phase;
+If preparation fails, rerun `next_deferred.py` to use the existing guarded recovery
+path and freshly prepare the same identity, preserving the prior attempt and
+branch history. Unsafe checkout/index states and unsupported phases stop for
+inspection; do not clear active state or invent a fresh branch to bypass them.
 post-commit Ghidra interruptions use `decomp.py recover-ghidra` before continuing.
 
 ## Choose the starting C

@@ -166,8 +166,11 @@ when required, Ghidra evidence are prepared before stdout prints exactly
 The skill continues directly in that workspace without preparing it again.
 
 A repeated invocation verifies and reprints an already ready interactive attempt
-without rerunning preparation. Other active/interrupted attempts stop for
-inspection. Use `--after IMAGE:0xADDRESS` to select a later entry when no attempt
+without rerunning preparation. Unfinished attempts use the existing guarded
+recovery path, archive the previous state, and freshly prepare that same function.
+Unsafe Git/index states and post-commit phases stop with the recovery reason;
+the script never clears active state merely to select another function.
+Use `--after IMAGE:0xADDRESS` to select a later entry when no attempt
 is active. `--identity-only` changes output to just the identity, still preparing
 by default. `--select-only` retains selection-only behavior on main; `--sync-types`
 refreshes Ghidra types during new preparation. Neither mode removes the deferral.

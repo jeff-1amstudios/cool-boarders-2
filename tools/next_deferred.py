@@ -15,7 +15,30 @@ import sys
 from rebuild import ROOT
 from target_queue import rebuild
 import decomp as worker
-from decomp_function import current, prepare
+from decomp_function import current, prepare, runner
+
+
+def ensure_ready(session, sync_types=False):
+    """Reuse a ready checkout or recover and freshly prepare an interrupted one.
+
+    Caller holds the worker lock. Runner.resume owns all recovery/ref/index
+    guards; do not clear active state to bypass a failed or unsafe recovery.
+    """
+    active = session['active']
+    identity = active['identity']
+    ready = (session.get('mode') == 'interactive'
+             and active.get('phase') == 'working' and active.get('interactive_ready')
+             and worker.git('branch', '--show-current') == active.get('branch'))
+    if ready:
+        current(identity)
+        return identity
+    print(f'Recovering interrupted preparation for {identity}...', flush=True)
+    runner().resume(session)
+    # Preserve the recovered previous session before prepare replaces state.json.
+    worker.write(worker.ROOT / session['directory'] / 'state.json', session)
+    prepare(identity, sync_types)
+    current(identity)
+    return identity
 
 
 def select(args, parser):
@@ -62,9 +85,9 @@ def main():
             if args.after or args.sync_types:
                 raise RuntimeError('An attempt is active; finish or deliberately defer it before selecting another')
             identity = active['identity']
-            # Check ready phase, branch, HEAD, index and pinned references.
-            # Never silently convert an interrupted automatic attempt.
-            current(identity)
+            # Keep native recovery/build output out of paste-ready stdout.
+            with redirect_stdout(sys.stderr), worker.batch_output(True):
+                identity = ensure_ready(session)
         else:
             identity = select(args, parser)
             if identity is None:
