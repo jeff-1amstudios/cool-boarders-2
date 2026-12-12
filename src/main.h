@@ -525,4 +525,22 @@ typedef struct CourseRandomLoadState {
     char *variant_data;
 } CourseRandomLoadState;
 
+/* Offsets are relative to the start of the serialized triangle image. */
+typedef struct TriangleImageGroup {
+    short first_triangle;
+    short triangle_count;
+} TriangleImageGroup;
+
+typedef struct TriangleImageFace {
+    short vertex0;
+    short vertex1;
+    short vertex2;
+} TriangleImageFace;
+
+typedef struct TriangleImage {
+    unsigned int unknown_00;
+    int faces_offset;
+    int vertices_offset;
+} TriangleImage;
+
 #endif

@@ -401,6 +401,8 @@ extern char *demo_paths[3];
 extern int demo_index;
 extern short D_800570DC;
 
+extern CVECTOR D_80011258;
+
 extern BackgroundTextures D_8001125C;
 
 extern int D_80058000;
@@ -4691,6 +4693,58 @@ int func_8001DAD4(unsigned int *records, unsigned int value)
         }
     }
     return result;
+}
+
+// FUNCTION: SCUS_943.58:0x8001DB10
+void func_8001DB10(unsigned long *ordering_table, unsigned char *packet,
+                   TriangleImage *image, int x, int y, int group_index,
+                   int scale, CVECTOR *color)
+{
+    CVECTOR default_color;
+    TriangleImageGroup *group;
+    char *face_base;
+    TriangleImageFace *face;
+    TriangleImageFace *faces;
+    DVECTOR *vertices;
+    POLY_F3 *primitive;
+    int index;
+    int first;
+
+    default_color = D_80011258;
+    if (color == 0)
+        color = &default_color;
+    group = (TriangleImageGroup *)((char *)image + 12);
+    group += group_index;
+    face_base = (char *)image + image->faces_offset;
+    vertices = (DVECTOR *)((char *)image + image->vertices_offset);
+    first = group->first_triangle;
+    index = 0;
+    if (index < group->triangle_count) {
+        faces = (TriangleImageFace *)(first * 6 + (int)face_base);
+        do {
+            face = &faces[index];
+            primitive = (POLY_F3 *)packet;
+            packet += sizeof(POLY_F3);
+            ((PrimitiveTag *)primitive)->length = 4;
+            primitive->code = 0x20;
+            primitive->x0 = x + ((vertices[face->vertex0].vx * scale) >> 12);
+            primitive->y0 = y + ((vertices[face->vertex0].vy * scale) >> 12);
+            primitive->x1 = x + ((vertices[face->vertex1].vx * scale) >> 12);
+            primitive->y1 = y + ((vertices[face->vertex1].vy * scale) >> 12);
+            primitive->x2 = x + ((vertices[face->vertex2].vx * scale) >> 12);
+            primitive->y2 = y + ((vertices[face->vertex2].vy * scale) >> 12);
+            primitive->r0 = color->r;
+            primitive->g0 = color->g;
+            primitive->b0 = color->b;
+            primitive->code |= 2;
+            ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
+            ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+        } while (++index < group->triangle_count);
+    }
+    /* Keep this block: it preserves the packet cursor allocation. */
+    do {
+        func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x20);
+    } while (0);
 }
 
 // FUNCTION: SCUS_943.58:0x8001DD60

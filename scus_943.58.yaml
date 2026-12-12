@@ -216,7 +216,7 @@ segments:
       - [0xE168, c, func_8001D968]
       - [0xE298, c, func_8001DA98]
       - [0xE2D4, c, func_8001DAD4]
-      - [0xE310, asm, after_record_find_less]
+      - [0xE310, c, func_8001DB10]
       - [0xE560, c, func_8001DD60]
       - [0xE620, c, func_8001DE20]
       - [0xE7CC, c, func_8001DFCC]

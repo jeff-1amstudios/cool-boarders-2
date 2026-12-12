@@ -677,3 +677,6 @@ player_file_indices = 0x80011158; // size:0x1C
 player_alt_file_indices = 0x80011174; // size:0x14
 
 func_8001D5C8 = 0x8001D5C8; // type:func size:0x2EC
+
+func_8001DB10 = 0x8001DB10; // type:func size:0x250
+D_80011258 = 0x80011258; // size:0x4
