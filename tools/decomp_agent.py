@@ -1,5 +1,6 @@
 """Bridge a single Codex app-server turn to the decomp worker's JSONL log."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -32,9 +33,20 @@ def run(budget, server_command):
             raise RuntimeError(message["error"]["message"])
         if request_id == 1:
             send(method="initialized")
-            send(id=2, method="thread/start", params={
+            thread_params = {
                 "cwd": str(Path.cwd()), "approvalPolicy": "never",
-                "sandbox": "workspace-write", "ephemeral": True})
+                "sandbox": "workspace-write", "ephemeral": True}
+            if os.environ.get('CB2_AGENT_ROLE') == 'merge-repair':
+                # The complete project/scope brief is supplied separately as
+                # developer instructions. Generic coding-agent instructions and
+                # their discovery workflows dwarf this narrow reconciliation.
+                thread_params['baseInstructions'] = (
+                    'You are a coding assistant resolving one bounded Git merge. '
+                    'Follow the supplied developer instructions and task exactly. '
+                    'Use focused shell reads and file edits, keep output compact, '
+                    'preserve unrelated content, and stop once the assigned files '
+                    'are resolved. Do not stage, commit, change refs, or spawn agents.')
+            send(id=2, method="thread/start", params=thread_params)
         if request_id == 2:
             emit("worker.started", model=message["result"].get("model"),
                  effort=message["result"].get("reasoningEffort"))

@@ -157,10 +157,22 @@ def usage(path):
     if budget_stop:
         result['budget_stop'] = budget_stop
     for phase in ('merge-repair', 'layout-repair'):
-        repair_log = path.parent / phase / 'agent.log'
-        if path.name != 'agent.log' or not repair_log.is_file():
+        repair_directory = path.parent / phase
+        repair_logs = [repair_directory / 'agent.log',
+                       *sorted(repair_directory.glob('attempt-*/agent.log'))]
+        repair_logs = [log for log in repair_logs if log.is_file()]
+        if path.name != 'agent.log' or not repair_logs:
             continue
-        repair = usage(repair_log)
+        attempts = [usage(log) for log in repair_logs]
+        # A successful retry supersedes an earlier incomplete repair outcome,
+        # while all attempts' token usage and individual outcomes remain visible.
+        repair = dict(attempts[-1])
+        repair['tokens'] = {}
+        for attempt in attempts:
+            for name, count in attempt['tokens'].items():
+                repair['tokens'][name] = repair['tokens'].get(name, 0) + count
+        if len(attempts) > 1:
+            repair['attempts'] = attempts
         result[phase.replace('-', '_')] = repair
         counts = dict(result['tokens'])
         for name, count in repair['tokens'].items():

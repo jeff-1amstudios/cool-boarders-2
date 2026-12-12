@@ -32,6 +32,33 @@ class AgentUsageLimited(AgentUnavailable):
     """The worker can be retried after waiting for Codex usage to reset."""
 
 
+def merge_conflict_paths(root, paths):
+    """Inspect working files before passing them to YAML or source audits."""
+    marker = re.compile(r'(?m)^(?:<{7}|={7}|>{7})(?: |$)')
+    return [name for name in paths if marker.search((root / name).read_text())]
+
+
+def merge_repair_evidence(worker, directory, active, head, main, conflicts):
+    """Give the repair worker the small candidate delta, not the entire merge."""
+    base = worker.git('merge-base', head, main)
+    patch = subprocess.check_output(
+        ['git', 'diff', '--no-ext-diff', base, head, '--', *conflicts], cwd=worker.ROOT)
+    (directory / 'candidate.patch').write_bytes(patch)
+    source = source_file(active)
+    candidate = subprocess.check_output(['git', 'show', f'{head}:{source}'], cwd=worker.ROOT).decode()
+    block = sections(candidate)[1].get(key(active))
+    if block is None:
+        raise RuntimeError('Saved merge candidate has no selected function; inspect branch history')
+    (directory / 'candidate.c').write_text(block)
+    # These full snapshots are for programmatic reconstruction, not prompt dumps.
+    # In particular, append candidate types to main's exact header prefix.
+    for name in conflicts:
+        destination = directory / 'accepted' / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(subprocess.check_output(
+            ['git', 'show', f'{main}:{name}'], cwd=worker.ROOT))
+
+
 USAGE_LIMIT = re.compile(
     r'usage[ _-]limit|quota exceeded|insufficient_quota|rate[ _-]limit[ _-]exceeded'
     r'|out of (?:codex )?credits|insufficient credits|credits? (?:exhausted|depleted)', re.I
@@ -708,18 +735,33 @@ class Runner:
             except subprocess.CalledProcessError:
                 pending = subprocess.run(['git', 'rev-parse', '--verify', '-q', 'MERGE_HEAD'],
                                          cwd=self.w.ROOT, capture_output=True, text=True)
-        conflicts = self.w.git('diff', '--name-only', '--diff-filter=U').splitlines()
-        if pending.returncode or pending.stdout.strip() != main or not conflicts:
+        unmerged = self.w.git('diff', '--name-only', '--diff-filter=U').splitlines()
+        if pending.returncode or pending.stdout.strip() != main:
             raise RuntimeError('Branch merge failed without the expected conflicts; inspect Git state')
         directory = self.w.ROOT / active['context'] / 'merge-repair'
-        saved_repair = (directory / 'agent.log').exists()
         directory.mkdir(parents=True, exist_ok=True)
+        head = self.w.git('rev-parse', 'HEAD')
+        # The index may already be resolved if staging succeeded but checking or
+        # committing was interrupted. Keep the original scope from the manifest.
+        manifest = directory / 'merge.json'
+        if manifest.exists():
+            merge = self.w.read(manifest)
+            conflicts = merge['conflicts']
+            if (merge['head'] != head or merge['main'] != main
+                    or not set(unmerged) <= set(conflicts)):
+                raise RuntimeError('Saved merge repair refs or conflicts changed; preserving checkout')
+        else:
+            conflicts = unmerged
+            if not conflicts:
+                raise RuntimeError('Branch merge has no recorded conflicts; inspect Git state')
+            self.w.write(manifest, dict(head=head, main=main, conflicts=conflicts))
+            (directory / 'before.patch').write_bytes(subprocess.check_output(
+                ['git', 'diff', '--cc'], cwd=self.w.ROOT))
         tracked = set(self.w.git('ls-tree', '-r', '--name-only', main).splitlines())
         permitted = {source_file(active), str(Path(source_file(active)).with_suffix('.h')),
                      active['build_config'], active['symbol_file']}
         if not set(conflicts) <= permitted:
             raise RuntimeError('Merge conflicts outside the selected image; preserving checkout')
-        head = self.w.git('rev-parse', 'HEAD')
         index = subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=self.w.ROOT)
         # Preserve supervisor maintenance already present before this audit/run.
         # Candidate scope still uses changes(); compare maintenance bytes below
@@ -728,13 +770,27 @@ class Runner:
         existing.update(self.w.git('ls-files', '--others', '--exclude-standard').splitlines())
         maintenance = existing - self.w.changes(main)
         maintenance_hashes = self.w.content_hashes(maintenance)
-        merge = dict(head=head, main=main, conflicts=conflicts)
-        if saved_repair:
-            if self.w.read(directory / 'merge.json') != merge:
-                raise RuntimeError('Saved merge repair refs or conflicts changed; preserving checkout')
-        else:
-            self.w.write(directory / 'merge.json', merge)
-            (directory / 'before.patch').write_bytes(subprocess.check_output(['git', 'diff', '--cc'], cwd=self.w.ROOT))
+        before = yaml.safe_load(self.w.git('show', f'{main}:{active["build_config"]}'))
+        symbols = self.w.git('show', f'{main}:{active["symbol_file"]}')
+        unresolved = merge_conflict_paths(self.w.ROOT, conflicts)
+        audit_error = None
+        paths = None
+        if not unresolved:
+            try:
+                paths, _ = self.review_candidate(session, tracked, before, symbols)
+            except (Rejected, ValueError) as error:
+                audit_error = str(error)
+        # An existing log is not proof of a completed repair. Retry incomplete
+        # or rejected output once per invocation, retaining every prior log.
+        needs_agent = bool(unresolved or audit_error)
+        attempt = directory
+        if needs_agent:
+            number = 1
+            while (directory / f'attempt-{number:03d}').exists():
+                number += 1
+            attempt = directory / f'attempt-{number:03d}'
+            attempt.mkdir()
+            merge_repair_evidence(self.w, attempt, active, head, main, conflicts)
         instructions = (
             f'Your only workspace is {self.w.ROOT.resolve()}. Use existing project tools only.\n'
             'Resolve this existing Git merge by editing only the supplied conflicted files. '
@@ -746,6 +802,13 @@ class Runner:
             'append candidate-only types and prototypes immediately before its final #endif. '
             'Reconcile compatible additions; do not choose one whole file over the other. '
             'Preserve the selected algorithm; reconcile candidate-only type names/prototypes when needed. '
+            'Reuse accepted symbols and types for the same address/layout; do not introduce duplicate aliases. '
+            'Read candidate.patch first; candidate.c is an optional selected-function reference, not another '
+            'required dump. Use accepted/ snapshots programmatically to preserve '
+            'all accepted content; do not print whole image source/header files. '
+            'Do not run unfiltered git status, git diff, git ls-files, or broad log dumps: this old branch '
+            'imports thousands of unrelated main changes. Scope searches and excerpts to the supplied files '
+            'and selected candidate; keep command output compact. '
             'Do not change compiler settings, tools, references, or unrelated source. '
             'If the changes are genuinely incompatible, report the blocker and leave evidence. '
             'Python audits the result, stages the resolution, completes and rechecks the merge, '
@@ -754,40 +817,59 @@ class Runner:
         prompt = (f'Resolve conflicts for {key(active)} on {active["branch"]}.\n'
                   f'Accepted main: {main}\nSaved candidate HEAD: {head}\n'
                   f'Conflicted files: {json.dumps(conflicts)}\n'
-                  f'Read {directory / "merge.json"}, the conflict markers, git show HEAD:<path> '
-                  f'and git show {main}:<path>. Preserve both compatible changes.\n'
-                  f'Write resolution evidence to {directory / "resolution.md"}. '
+                  f'Read {directory / "merge.json"} and {attempt / "candidate.patch"}. '
+                  f'The selected function alone is in {attempt / "candidate.c"}; accepted main snapshots '
+                  f'are under {attempt / "accepted"}. Preserve both compatible changes.\n'
+                  f'Previous audit blocker: {audit_error or ("conflict markers in " + ", ".join(unresolved))}.\n'
+                  f'Write resolution evidence to {attempt / "resolution.md"}. '
                   f'Allowance: {self.args.agent_seconds} seconds, {self.agent_tokens} tokens '
                   '(0 means no token limit). Leave files resolved and unstaged.\n')
         active['phase'] = 'repairing_merge'
         self.w.save_state(session)
-        if saved_repair:
+        budget_stop = None
+        if not needs_agent:
             print('Re-auditing saved merge resolution without another agent run.', flush=True)
         else:
-            self.run_agent(session, directory, instructions, prompt)
+            budget_stop = self.run_agent(session, attempt, instructions, prompt)
         if (self.w.git('rev-parse', 'HEAD') != head
                 or self.w.git('branch', '--show-current') != active['branch']
                 or self.w.git('rev-parse', 'refs/heads/main') != main
                 or self.w.git('rev-parse', 'MERGE_HEAD') != main
                 or subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=self.w.ROOT) != index):
             raise RuntimeError('Merge agent changed Git state; preserving checkout for inspection')
-        before = yaml.safe_load(self.w.git('show', f'{main}:{active["build_config"]}'))
-        symbols = self.w.git('show', f'{main}:{active["symbol_file"]}')
-        paths, _ = self.review_candidate(session, tracked, before, symbols)
+        unresolved = merge_conflict_paths(self.w.ROOT, conflicts)
+        if unresolved:
+            reason = (f'token budget reached ({budget_stop["spent"]:,}/{budget_stop["budget"]:,})'
+                      if budget_stop else 'worker left conflict markers')
+            raise RuntimeError(f'Merge repair incomplete: {reason}; unresolved: {", ".join(unresolved)}. '
+                               f'Merge and candidate preserved; rerun next_deferred.py to retry. '
+                               f'Details: {attempt.relative_to(self.w.ROOT)}/agent.log')
+        try:
+            paths, _ = self.review_candidate(session, tracked, before, symbols)
+        except Rejected as error:
+            reason = (f'; token budget reached ({budget_stop["spent"]:,}/{budget_stop["budget"]:,})'
+                      if budget_stop else '')
+            raise RuntimeError(f'Merge repair rejected: {error}{reason}. Merge preserved; '
+                               'rerun next_deferred.py to retry the repair.') from error
         raw_paths = set(self.w.git('diff', '--name-only', main).splitlines())
         raw_paths.update(self.w.git('ls-files', '--others', '--exclude-standard').splitlines())
         if (raw_paths != set(paths) | maintenance
                 or self.w.content_hashes(maintenance) != maintenance_hashes):
             raise RuntimeError('Merge agent changed files outside candidate scope')
-        # git diff --check does not inspect a resolved working file until its
-        # unmerged index entries have been replaced. Check markers explicitly.
-        for name in conflicts:
-            if re.search(r'(?m)^(?:<{7}|={7}|>{7})(?: |$)', (self.w.ROOT / name).read_text()):
-                raise RuntimeError('Merge repair left conflict markers: ' + name)
+        # Compare whitespace against accepted main, not the ancient candidate
+        # HEAD: unchanged imported documentation is not a candidate defect.
+        self.w.git('diff', '--check', main, '--', *paths)
         self.w.git('add', '--', *conflicts)
-        self.w.git('diff', '--cached', '--check')
+        self.w.git('diff', '--cached', '--check', main, '--', *paths)
         if self.w.git('diff', '--name-only', '--diff-filter=U'):
             raise RuntimeError('Merge repair left unresolved index entries')
+        staged = set(self.w.git('diff', '--cached', '--name-only', main).splitlines())
+        if not staged <= set(paths) | maintenance:
+            raise RuntimeError('Merge index contains unaudited files; preserving checkout')
+        for name in paths:
+            content = subprocess.check_output(['git', 'show', f':{name}'], cwd=self.w.ROOT)
+            if content != (self.w.ROOT / name).read_bytes():
+                raise RuntimeError('Staged merge differs from audited candidate: ' + name)
         self.w.git('commit', '--no-edit')
         session['head'] = self.w.git('rev-parse', 'HEAD')
         active.update(working_head=session['head'], phase='working')
@@ -926,6 +1008,10 @@ class Runner:
         temporary.mkdir(parents=True, exist_ok=True)
         env.update(TMPDIR=str(temporary), CB2_DECOMP_CONTEXT=str(context_directory / "context.json"),
                    CB2_AGENT_REPORT=str(directory / "agent-last-message.txt"))
+        if directory.is_relative_to(context_directory / 'merge-repair'):
+            env['CB2_AGENT_ROLE'] = 'merge-repair'
+        else:
+            env.pop('CB2_AGENT_ROLE', None)
         argv = list(self.launcher)
         if self.args.agent_command is None:
             cache = self.w.ROOT / "tools/cache/decomp-agents" / Path(session["directory"]).name / slug(active)
@@ -940,6 +1026,16 @@ class Runner:
                      "--config", f"developer_instructions={json.dumps(instructions)}",
                      "--config", f"log_dir={json.dumps(str(cache / 'logs'))}",
                      "--config", f"sqlite_home={json.dumps(str(cache / 'state'))}"]
+            if directory.is_relative_to(context_directory / 'merge-repair'):
+                # A narrow file reconciliation needs shell/edit tools only.
+                # Host skill catalogs and app/plugin tools can consume almost
+                # the whole interactive repair budget before the first edit.
+                # These settings affect this child process, never user config.
+                for feature in ('apps', 'plugins', 'remote_plugin', 'multi_agent',
+                                'multi_agent_v2', 'browser_use', 'computer_use', 'image_generation'):
+                    config += ['--config', f'features.{feature}=false']
+                for feature in ('skip_host_skill_discovery', 'omit_skill_descriptions'):
+                    config += ['--config', f'features.{feature}=true']
             if self.model:
                 config += ["--config", f"model={json.dumps(self.model)}"]
             if self.effort:
@@ -1005,7 +1101,8 @@ class Runner:
             after = yaml.safe_load((self.w.ROOT / session["active"].get("build_config", "scus_943.58.yaml")).read_text())
             entry = review_split(before, after, session["active"])
         except (yaml.YAMLError, KeyError, TypeError, IndexError) as error:
-            raise Rejected("Invalid candidate split configuration") from error
+            config = active.get('build_config', 'scus_943.58.yaml')
+            raise Rejected(f"Invalid candidate split configuration ({config}): {error}") from error
         symbols = (self.w.ROOT / session["active"].get("symbol_file", "symbol_addrs.txt")).read_text()
         review_symbol_additions(old_symbols, symbols)
         review_source(self.w.ROOT, paths, entry, session["active"]["name"])

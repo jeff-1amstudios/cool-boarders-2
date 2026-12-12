@@ -170,6 +170,21 @@ without rerunning preparation. Unfinished attempts use the existing guarded
 recovery path, archive the previous state, and freshly prepare that same function.
 Unsafe Git/index states and post-commit phases stop with the recovery reason;
 the script never clears active state merely to select another function.
+Merge repair receives the saved candidate delta and selected function separately,
+with accepted main snapshots for preserving unrelated content. Repair workers
+also disable unrelated app/plugin tools and host skill discovery for that child
+process only and use a short merge-specific base prompt instead of the generic
+coding-agent instructions. The complete project/scope brief remains in developer
+instructions; the 20,000-token interactive repair cap is unchanged. They
+must use bounded, file-scoped reads rather than dumping the entire old-branch
+merge. Conflict markers are checked before parsing the split configuration;
+an incomplete repair reports its token-budget or unresolved-conflict reason.
+Rerunning retries unfinished or rejected resolutions once per invocation, keeping
+earlier logs under the same attempt. Already resolved output is audited without
+another worker; an interrupted staged resolution can also resume. Whitespace
+checks compare the candidate against accepted main, so unchanged imported
+documentation does not block completing the merge. All scope, ref, index and
+exact binary acceptance guards remain in place.
 Use `--after IMAGE:0xADDRESS` to select a later entry when no attempt
 is active. `--identity-only` changes output to just the identity, still preparing
 by default. `--select-only` retains selection-only behavior on main; `--sync-types`
