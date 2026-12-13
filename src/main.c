@@ -6004,3 +6004,62 @@ void func_8001D5C8(CourseLoadState *state, short *selection, int course)
     func_80013B60(selected_file, 0, (int)&((CourseRandomLoadState *)state)->variant_data, 1);
     func_80013B60(0xE4, 0, (int)&((CourseRandomLoadState *)state)->common_data, 1);
 }
+
+// FUNCTION: SCUS_943.58:0x8003D498
+int func_8003D498(unsigned char *source, int count)
+{
+    int attempt = 0;
+    int sent;
+    int chunk_size;
+    unsigned char *cursor;
+    SerialWriteState *state;
+    volatile int *remaining;
+
+    if (D_80054C6C[0] != 0) {
+        return -1;
+    }
+    chunk_size = D_8004F3FC[(D_80054C62[0] & 0x300) >> 8];
+    ((SerialWriteState *)D_80054C6C)->remaining = count;
+    ((SerialWriteState *)D_80054C6C)->cursor = source;
+    sent = 0;
+    if (((SerialWriteState *)D_80054C6C)->remaining == 0) {
+        goto done;
+    }
+    do {
+        state = (SerialWriteState *)D_80054C6C;
+        while ((((volatile SerialIoRegisters *)D_8004F3CC)->status & 5) != 5) {
+            if (D_80054C68 != 0 && D_80054C68(2, attempt++) == 0) {
+                DeliverEvent(0xF000000B, 0x100);
+                goto done;
+            }
+        }
+        if (sent == 0) {
+            D_80054C78 = ((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x80;
+        }
+        cursor = D_80054C70;
+        ((volatile SerialIoRegisters *)D_8004F3CC)->data = *cursor;
+        state->cursor++;
+        sent++;
+        state->remaining--;
+        if (sent == chunk_size) {
+            int status = ((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x80;
+            int saved = *(volatile int *)&state->parity;
+
+            if (status == saved) {
+                volatile unsigned int *parity = &D_80054C78;
+                do {
+                    if (D_80054C68 != 0 && D_80054C68(2, attempt++) == 0) {
+                        DeliverEvent(0xF000000B, 0x100);
+                        remaining = &D_80054C74;
+                        return count - *remaining - 1;
+                    }
+                } while ((((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x80) == *parity);
+            }
+            sent = 0;
+        }
+        remaining = &D_80054C74;
+    } while (*remaining != 0);
+done:
+    remaining = &D_80054C74;
+    return count - *remaining;
+}

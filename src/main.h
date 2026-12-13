@@ -543,4 +543,12 @@ typedef struct TriangleImage {
     int vertices_offset;
 } TriangleImage;
 
+/* State used by the polled serial transmitter. */
+typedef struct SerialWriteState {
+    volatile int active;
+    unsigned char *volatile cursor;
+    volatile int remaining;
+    int parity;
+} SerialWriteState;
+
 #endif
