@@ -360,7 +360,7 @@ extern int D_800506B4;
 extern char sio_filename[5];
 extern void func_8003D0D4(void);
 /* Command-dependent third argument: serial settings or a callback. */
-extern int func_8003D714(int command, int selector, ...);
+extern int func_8003D714(int command, int selector, unsigned int value);
 extern int func_8001C068(int event);
 extern void func_8001BF08(void);
 
@@ -528,6 +528,9 @@ extern int func_8001D968(void);
 
 extern PlayerFileIndices player_file_indices;
 extern PlayerAltFileIndices player_alt_file_indices;
+
+extern volatile SerialIoRegisters D_80054C58;
+extern short D_8004F3E8[9];
 
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
@@ -3814,7 +3817,7 @@ void func_8001B9A4(void)
     func_8003CB3C();
     func_8003D714(1, 3, 0x1FA400);
     func_8003D714(1, 4, 8);
-    func_8003D714(4, 0, func_8001C068);
+    func_8003D714(4, 0, (unsigned int)func_8001C068);
     func_8001BF08();
 }
 
@@ -6062,4 +6065,148 @@ int func_8003D498(unsigned char *source, int count)
 done:
     remaining = &D_80054C74;
     return count - *remaining;
+}
+
+
+// FUNCTION: SCUS_943.58:0x8003D714
+int func_8003D714(int command, int selector, unsigned int value)
+{
+    int result = 0;
+    volatile SerialIoRegisters *serial;
+    volatile int *active;
+    unsigned int divisor;
+    unsigned int control;
+
+    switch (command) {
+    case 0:
+        switch (selector) {
+        case 0:
+            result = ((volatile SerialIoRegisters *)D_8004F3CC)->status;
+            break;
+        case 1:
+            {
+                volatile SerialRegisters *query = D_8004F3CC;
+                result = (query->control >> 1) & 1;
+                if (query->control & 0x20) result |= 2;
+            }
+            break;
+        case 2:
+            result = D_80054C58.mode;
+            break;
+        case 3:
+            result = 0x1fa400 / D_80054C58.baud;
+            break;
+        case 4:
+            result = 1;
+            break;
+        case 5:
+            if (value == 0) result = (*(volatile int (*)[1])&D_80054C74)[0];
+            else result = serial_read_state.remaining;
+            break;
+        case 6:
+            active = &serial_read_state.active;
+            if (value == 0) active = D_80054C6C;
+            result = *active != 0;
+            break;
+        }
+        break;
+    case 1:
+        switch (selector) {
+        case 0:
+            break;
+        case 1:
+            D_80054C58.control = D_8004F3CC->control & 0xffdd;
+            D_80054C58.control |= (value & 1 ? 2 : 0) | (value & 2 ? 0x20 : 0);
+            D_8004F3CC->control = D_80054C58.control;
+            break;
+        case 2:
+            serial = (volatile SerialIoRegisters *)D_8004F3CC;
+            D_80054C58.mode = value;
+            serial->mode = D_80054C58.mode;
+            break;
+        case 3:
+            divisor = 0x1fa400 / value;
+            if (0x1fa400 % value) result = -1;
+            else {
+                volatile SerialIoRegisters *port;
+                D_80054C58.baud = divisor;
+                port = (volatile SerialIoRegisters *)D_8004F3CC;
+                port->baud = D_80054C58.baud;
+                port->control |= 0x10;
+            }
+            break;
+        case 4:
+            if (value == 0 || value >= 9) break;
+            result = D_8004F3E8[value];
+            if (result < 0) break;
+            D_80054C58.control &= 0xfcff;
+            control = D_80054C58.control;
+            serial = (volatile SerialIoRegisters *)D_8004F3CC;
+            D_80054C58.control = control | result;
+            serial->control = D_80054C58.control;
+            break;
+        }
+        break;
+    case 2:
+        switch ((unsigned int)selector) {
+        case 0:
+            func_8003CB2C();
+            serial = (volatile SerialIoRegisters *)D_8004F3CC;
+            serial->control |= 0x50;
+            serial->mode = D_80054C58.mode;
+            serial->control = D_80054C58.control;
+            serial->baud = D_80054C58.baud;
+            serial->control |= 0x10;
+            result = 0;
+            func_8003CB3C();
+            break;
+        case 1:
+            serial = (volatile SerialIoRegisters *)D_8004F3CC;
+            result = 0;
+            serial->control |= 0x10;
+            break;
+        case 2:
+            func_8003CB2C();
+            {
+                volatile SerialRegisters *receive = D_8004F3CC;
+                receive->control &= 0xfbff;
+            }
+            D_80054C6C[0] = 0;
+            D_80054C74 = 0;
+            func_8003CB3C();
+            break;
+        case 3:
+            func_8003CB2C();
+            D_8004F3CC->control &= 0xf7df;
+            serial_read_state.active = 0;
+            serial_read_state.remaining = 0;
+            func_8003CB3C();
+            break;
+        }
+        break;
+    case 3:
+        switch (selector) {
+        case 0:
+            if (value) D_8004F3CC->control |= 0x20;
+            else D_8004F3CC->control &= 0xffdf;
+            break;
+        case 1:
+            if (((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x100) result = 1;
+            break;
+        }
+        break;
+    case 4:
+        if (selector != 0) return result;
+        {
+            SerialPollCallback *slot = &D_80054C68;
+            result = (unsigned int)*(SerialPollCallback volatile *)slot;
+            *slot = (SerialPollCallback)value;
+        }
+        break;
+    case 5:
+        if (selector != 0) return result;
+        ResetGraph(5);
+        break;
+    }
+    return result;
 }

@@ -77,6 +77,12 @@ segments:
         name: func_8001C6EC
         linker_section_order: .rodata
       - [0x1578, rodata, after_func_8001C6EC_table]
+      # Three serial command tables, including one alignment word.
+      - start: 0x224C
+        type: .rodata
+        name: func_8003D714
+        linker_section_order: .rodata
+      - [0x2298, rodata, after_func_8003D714_tables]
       # 0x283C..0x28F4 is a pointer table, not code. First code is a return stub.
       - [0x28F4, asm, boot]
       - [0x29B8, c, boot_main]
@@ -283,7 +289,8 @@ segments:
       - [0x2D9B4, c, func_8003D1B4]
       - [0x2DC34, c, func_8003D434]
       - [0x2DC98, c, func_8003D498]
-      - [0x2DF14, asm, after_func_8003D498]
+      - [0x2DF14, c, func_8003D714]
+      - [0x2E428, asm, after_func_8003D714]
       - [0x2E95C, c, func_8003E15C]
       - [0x2E964, c, func_8003E164]
       - [0x2E96C, asm, after_func_8003E164]
