@@ -2909,3 +2909,11 @@ int func_80068E84(int sample_index)
     }
     return result;
 }
+
+// FUNCTION: SBC1.BIN:0x80068EC8
+void func_80068EC8(int sample_index)
+{
+    if (sample_index >= 0) {
+        func_80016A24(0x10000, sample_index);
+    }
+}
