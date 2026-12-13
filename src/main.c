@@ -1,4 +1,5 @@
 #include "main.h"
+#include "psx_macros.h"
 
 extern void boot_noop(void);
 extern void func_8001228C(void);
@@ -531,6 +532,9 @@ extern PlayerAltFileIndices player_alt_file_indices;
 
 extern volatile SerialIoRegisters D_80054C58;
 extern short D_8004F3E8[9];
+
+extern void func_800256E0(void);
+extern void *D_8004862C;
 
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
@@ -5387,6 +5391,35 @@ void *func_8001F4A8(void *allocation, unsigned int size)
         ((HeapBlock *)allocation)[-1].size = aligned_size;
     }
     return block + 1;
+}
+
+// FUNCTION: SCUS_943.58:0x8001F824
+void func_8001F824(void)
+{
+    unsigned int status;
+    GTE_CONTROL_TEMP(control);
+
+    CALL_WITH_GLOBAL_RA(func_800256E0, D_8004862C);
+
+    READ_COP0_STATUS(status);
+    status |= 0x40000000;
+    WRITE_COP0_STATUS(status);
+    control = 0x155;
+    __asm__ volatile("ctc2 %0, $29\n\tnop" : : "r"(control));
+    control = 0x100;
+    __asm__ volatile("ctc2 %0, $30\n\tnop" : : "r"(control));
+    control = 1000;
+    __asm__ volatile("ctc2 %0, $26\n\tnop" : : "r"(control));
+    control = -0x1062;
+    __asm__ volatile("ctc2 %0, $27\n\tnop" : : "r"(control));
+    control = 0x01400000;
+    __asm__ volatile("ctc2 %0, $28\n\tnop" : : "r"(control));
+
+    /* Clear the screen offsets OFX and OFY. */
+    __asm__ volatile(
+        "ctc2 $zero, $24\n\t"
+        "ctc2 $zero, $25\n\t"
+        "nop" : : );
 }
 
 // FUNCTION: SCUS_943.58:0x8002014C
