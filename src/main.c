@@ -5325,6 +5325,15 @@ void func_800248F8(long *sz1, long *sz2, long *sz3)
         : : "r"(sz1), "r"(sz2), "r"(sz3) : "memory");
 }
 
+// FUNCTION: SCUS_943.58:0x8002E27C
+void func_8002E27C(int x, int y)
+{
+    __asm__ volatile(
+        "ctc2 %0, $24\n\t"
+        "ctc2 %1, $25"
+        : : "r"((unsigned int)x << 16), "r"((unsigned int)y << 16));
+}
+
 // FUNCTION: SCUS_943.58:0x8002ECA0
 void func_8002ECA0(int value)
 {

@@ -252,6 +252,8 @@ segments:
       - [0x1CBCC, asm, after_func_8002C3BC]
       - [0x1E958, asm, func_8002E158]
       - [0x1E968, asm, after_func_8002E158]
+      - [0x1EA7C, c, func_8002E27C]
+      - [0x1EA94, asm, after_func_8002E27C]
       - [0x1F4A0, c, func_8002ECA0]
       - [0x1F4B0, c, func_8002ECB0]
       - [0x1F550, asm, after_func_8002ECB0]
