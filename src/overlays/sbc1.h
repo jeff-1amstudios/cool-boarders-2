@@ -355,4 +355,11 @@ typedef struct SbcEdgeCollisionPlayer {
     signed char status;
 } SbcEdgeCollisionPlayer;
 
+typedef struct SbcResultAnimation {
+    int animations[2];
+    int index;
+    int step;
+    int end;
+} SbcResultAnimation;
+
 #endif

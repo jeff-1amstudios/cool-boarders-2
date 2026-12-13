@@ -410,6 +410,12 @@ extern unsigned short D_8008E60A;
 #include "omt.h"
 extern void func_80079850(OmtEffects *effects, int x, int y, int z, int active);
 
+extern void func_80065290(BpPlayer *player, int mode, int flags);
+extern PACKET *func_800808A8(GsOT_TAG *tag, PACKET *packets, int *bonuses, int *timer);
+extern void func_80015D84(unsigned long voices, int volume);
+extern unsigned short D_8008E5F8;
+extern unsigned char D_80090C78;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6254,4 +6260,173 @@ void func_80072EFC(BpPlayer *player, int animation, int step, int mode)
     for (mode = 2; mode != 0; mode--) {
         ((OmtFramePlayer *)player)->surfaces[mode] = ((OmtFramePlayer *)player)->surfaces[mode - 1];
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8007325C
+int func_8007325C(BpPlayer *player, BpPlayer *second)
+{
+    SbcResultAnimation animations[1];
+    int bonuses[6];
+    int timer;
+    int remaining;
+    int sample;
+    int volume;
+    short *airborne = &((SbcInputPlayer *)player)->airborne;
+    unsigned int previous;
+    int delay = 0;
+    int sound;
+    unsigned int buttons;
+    int frame;
+    int i;
+    BpScore *score;
+    BpScore *result;
+    int total, side;
+
+    remaining = 30;
+    sample = -1;
+    volume = 128;
+    sound = 13;
+    timer = sample;
+    score = &((BpRunPlayer *)player)->current_score->score;
+    result = score;
+    total = score->total;
+    /* The two selection tests survive even though every path keeps -1.
+       The inner score test is inferred and compiles away. */
+    side = -1;
+    if (D_80090C44->selection < 12) {
+        if (D_80090C44->selection >= 10) {
+            if (total) {
+                side = -1;
+            }
+        } else {
+            side = -1;
+        }
+    } else {
+        side = -1;
+    }
+
+    ((SbcImpactPlayer *)player)->count_impacts = 0;
+    *(int *)((unsigned char *)player + 0x7CC) = 0;
+    *(int *)((unsigned char *)player + 0x7D0) = 0;
+    if (result->unknown_26 == -1 && *(short *)((unsigned char *)player + 0x882)) {
+        animations[0].animations[0] = 90;
+        animations[0].animations[1] = 91;
+        animations[0].end = 0;
+        animations[0].index = 0;
+        animations[0].step = 1;
+        sample = rand() & 1 ? 33 : 34;
+    } else {
+        sound = 14;
+        animations[0].animations[0] = 94;
+        animations[0].animations[1] = 95;
+        animations[0].end = 0;
+        animations[0].index = 0;
+        animations[0].step = 1;
+        sample = rand() & 1 ? 35 : 36;
+    }
+    if (total) {
+        bonuses[0] = score->height_bonus;
+        bonuses[1] = score->rotation_bonus[0] + score->rotation_bonus[1] +
+                     score->reverse_bonus + score->combined_bonus;
+        bonuses[2] = score->reverse;
+        bonuses[3] = score->move_bonus[0] + score->move_bonus[1] + score->duration_bonus;
+        bonuses[4] = score->distance_bonus;
+        bonuses[5] = score->heading_bonus;
+    } else {
+        bonuses[0] = 0;
+        bonuses[1] = 0;
+        bonuses[2] = 0;
+        bonuses[3] = 0;
+        bonuses[4] = 0;
+        bonuses[5] = 0;
+    }
+    if (side == -1) {
+        ((SbcSpeedPlayer *)player)->velocity.vx /= 2;
+        ((SbcSpeedPlayer *)player)->velocity.vz /= 2;
+    }
+    func_80015C8C(0x5CE, 0x100000, sound, volume);
+    ((BpPlayerReset *)player)->word_0754 = 0;
+    ((BpPlayerReset *)player)->value_001a = 0;
+    if (D_80090C44->selection == 12 && *(short *)((unsigned char *)player + 0x882)) {
+        delay = 30;
+    }
+    frame = 0;
+    buttons = 0;
+    D_80090C78 = 0;
+    for (;;) {
+        func_8005B77C();
+        previous = buttons;
+        buttons = func_800751CC();
+        func_80075280(buttons);
+        func_8005B8D4(D_80090BF4, D_80090C78);
+        if (remaining) {
+            unsigned int second_buttons;
+            if (delay) {
+                delay--;
+                buttons = 0;
+                second_buttons = 0;
+            } else {
+                if (!*airborne) {
+                    remaining--;
+                    buttons = D_8008E5F0 | D_8008E5F8;
+                } else {
+                    buttons = D_8008E5F8;
+                }
+                second_buttons = buttons;
+            }
+            ((SbcInputPlayer *)player)->buttons = buttons;
+            if (second) {
+                ((SbcInputPlayer *)second)->buttons = second_buttons;
+            }
+            func_80065290(player, 0, 0);
+            if (second) {
+                func_80065290(second, 0, 0);
+            }
+            if (!remaining) {
+                func_80068EC8(sample, *(short *)D_80090C44->unknown_00);
+                timer = 0;
+            }
+        } else {
+            for (i = 0; i < 1; i++) {
+                SbcResultAnimation *anim = &animations[i];
+                if (((OmtFramePlayer *)(&D_80090A00)[i])->animation == anim->animations[0] &&
+                    ((BpAnimationPlayback *)((unsigned char *)(&D_80090A00)[i] + 0x1E4))->animation.word_4dc == -1) {
+                    anim->index = 1;
+                    anim->step = 2;
+                }
+                func_80072EFC((&D_80090A00)[i], anim->animations[anim->index], anim->step, 0);
+            }
+        }
+        D_80058ACC = func_800808A8(D_80090BF4->org + 3, D_80058ACC, bonuses, &timer);
+        func_8005EF2C(2, 0);
+        func_8005E638(player, ((BpPlayerReset *)player)->distance);
+        func_8005D1C4(5, 5, -1);
+        if ((buttons ^ previous) & buttons & D_8008E60A) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (D_80090C78 == 255) {
+            break;
+        }
+        if (frame >= 180) {
+            int fade = D_80090C78 + 5;
+            if (fade > 255) {
+                fade = 255;
+            }
+            D_80090C78 = fade;
+        }
+        if (D_80090C78 && volume) {
+            func_80015D84(0x100000, volume);
+            volume -= 3;
+            if (volume < 0) {
+                volume = 0;
+            }
+        }
+        frame++;
+    }
+    SpuSetKey(0, 0x100000);
+    if (!total) {
+        func_80069DEC(result);
+        score->total = 0;
+    }
+    return -1;
 }
