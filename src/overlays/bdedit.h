@@ -90,4 +90,8 @@ static __inline__ int bdedit_update_menu(int selection, int *cursor,
     return next;
 }
 
+unsigned char *func_8005F4AC(unsigned long *ot, unsigned char *packet,
+                          int x, int y, int w, int h,
+                          CVECTOR *border, CVECTOR *fill, unsigned char flags);
+
 #endif

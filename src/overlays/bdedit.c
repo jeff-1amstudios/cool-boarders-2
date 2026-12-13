@@ -18,7 +18,7 @@ extern unsigned char *func_8005D200(unsigned long *ot, unsigned char *packet,
                                   int x, int y, CVECTOR *palette, int selection);
 extern unsigned char *func_8005F4AC(unsigned long *ot, unsigned char *packet,
                                   int x, int y, int w, int h,
-                                  CVECTOR *border, CVECTOR *fill, int flags);
+                                  CVECTOR *border, CVECTOR *fill, unsigned char flags);
 
 extern void func_8005C328(unsigned char **planes, int plane);
 extern int D_800631FC;
@@ -241,6 +241,9 @@ extern void func_8005ECC8(unsigned short **source_planes, unsigned short **desti
 extern void func_8005ED3C(unsigned short **first_planes, unsigned short **second_planes,
                    unsigned short *first_palette, unsigned short *second_palette);
 extern unsigned char *func_8005F7E8(unsigned long *ot, unsigned char *packet);
+
+extern unsigned char *func_8005F058(unsigned long *ot, unsigned char *packet,
+                                  int x, int y, int w, int h, CVECTOR *color, int flags);
 
 // FUNCTION: BDEDIT.BIN:0x8005AC10
 int func_8005AC10(void)
@@ -2282,6 +2285,58 @@ unsigned char *func_8005F238(unsigned long *ot, unsigned char *packet,
         ((PrimitiveTag *)ot)->address = (unsigned long)mode;
     }
     return next;
+}
+
+// FUNCTION: BDEDIT.BIN:0x8005F4AC
+unsigned char *func_8005F4AC(unsigned long *ot, unsigned char *packet,
+                          int x, int y, int w, int h,
+                          CVECTOR *border, CVECTOR *fill, unsigned char flags)
+{
+    LINE_F3 *line;
+    int left, top;
+    short right;
+    int bottom;
+
+    left = x - 1;
+    top = y - 1;
+    line = (LINE_F3 *)packet;
+
+    ((PrimitiveTag *)line)->length = 5;
+    line->code = 0x48;
+    line->pad = 0x55555555;
+    line->x0 = left;
+    line->y0 = top;
+    line->y1 = top;
+    right = left + (short)(w + 1);
+    {
+        int height = h + 1;
+        bottom = top + height;
+    }
+    line->x1 = right;
+    line->x2 = right;
+    line->y2 = bottom;
+    line->r0 = border->r;
+    line->g0 = border->g;
+    line->b0 = border->b;
+    ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ot)->address;
+    ((PrimitiveTag *)ot)->address = (unsigned long)line;
+
+    line++;
+    ((PrimitiveTag *)line)->length = 5;
+    line->code = 0x48;
+    line->pad = 0x55555555;
+    line->x0 = left;
+    line->y0 = top;
+    line->x1 = left;
+    line->y1 = bottom;
+    line->x2 = right;
+    line->y2 = bottom;
+    line->r0 = border->r;
+    line->g0 = border->g;
+    line->b0 = border->b;
+    ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ot)->address;
+    ((PrimitiveTag *)ot)->address = (unsigned long)line;
+    return func_8005F058(ot, (unsigned char *)(line + 1), x, y, w, h, fill, flags);
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005F634
