@@ -472,6 +472,21 @@ def review_header_extension(before, after):
         raise Rejected('Existing header declarations or guard changed; append before the final #endif')
 
 
+def review_cast_insertions(before, after):
+    """Recognize inserted built-in scalar/pointer casts, pending exact validation.
+
+    Keep every pre-existing byte; do not strip parentheses or normalize whole
+    functions, which could hide changed expressions or calls.
+    """
+    cast = re.compile(r'(?:\([ \t]*(?:(?:const|volatile|signed|unsigned|short|long|'
+                      r'int|char|float|double|void)\b[ \t]*)+(?:\*[ \t]*(?:const[ \t]*|'
+                      r'volatile[ \t]*)*)*\)[ \t]*)+')
+    edits = difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes()
+    return all(operation == 'equal' or
+               (operation == 'insert' and cast.fullmatch(after[start:end]))
+               for operation, _, _, start, end in edits)
+
+
 def review_shared_extension(before, after, *, selected_symbol=None, selected_source=''):
     """Protect shared code while allowing evidenced selected-function type recovery.
 
@@ -800,6 +815,10 @@ class Runner:
             'Do not stage, commit, switch branches, reset, abort, invoke decomp.py, or spawn agents. '
             'Do not install tools, read outside the repository, or discover instruction files. '
             'Preserve every accepted function, declaration, type, symbol, and data/code boundary from main. '
+            'Accepted FUNCTION blocks must remain byte-for-byte unchanged apart from trailing separator '
+            'whitespace and inserted built-in scalar/pointer casts needed for type reconciliation. '
+            'Such casts are provisional until the exact full-file comparison passes. '
+            'Keep all other caller edits out of the repair. '
             'Carry forward the selected function candidate, its types/declarations and its measured table splits. '
             'Preserve the accepted main header prefix byte-for-byte, including blank lines; '
             'append candidate-only types and prototypes immediately before its final #endif. '
@@ -1138,11 +1157,23 @@ class Runner:
             identity = key(active)
             # Appending a FUNCTION marker can add separator whitespace to the
             # preceding block. Ignore only that trailing whitespace; preserve
-            # exact comparisons of all declarations and function contents.
+            # exact comparisons except for provisional inserted casts below.
             preserved = {name: block.rstrip(' \t\r\n') for name, block in blocks.items()}
             proposed = {name: block.rstrip(' \t\r\n') for name, block in new_blocks.items()}
-            if proposed != {**preserved, identity: proposed.get(identity)} or identity in blocks:
-                raise Rejected('Existing overlay source or unrelated function blocks changed')
+            changed = sorted(name for name in preserved
+                             if proposed.get(name) != preserved[name]
+                             and not review_cast_insertions(preserved[name], proposed.get(name, '')))
+            added = sorted(set(proposed) - set(preserved) - {identity})
+            if changed or added or identity in blocks:
+                details = []
+                if changed:
+                    details.append('changed or removed: ' + ', '.join(changed))
+                if added:
+                    details.append('unexpected additions: ' + ', '.join(added))
+                if identity in blocks:
+                    details.append('selected function already accepted: ' + identity)
+                raise Rejected('Existing overlay source or unrelated function blocks changed ('
+                               + '; '.join(details) + ')')
             function_source(text, identity)
         except ValueError as error:
             raise Rejected(str(error)) from error

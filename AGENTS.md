@@ -20,6 +20,11 @@ Commit project-authored C decompilations, analysis configuration, build/install 
 
 # C decompilation validation loop
 
+User-authorized cast exception: inserted built-in scalar/pointer casts in
+accepted function blocks may reconcile types, provided the entire containing
+file still matches the pinned reference exactly. Other edits to accepted blocks
+remain outside candidate scope; a successful scope audit is only provisional.
+
 Inline assembly in C is allowed only for PSX GTE operations: GTE commands, COP2 register/memory transfers and pipeline `nop`s. Use literal instruction templates with explicit operands/clobbers and keep surrounding logic in C. Other inline assembly, embedded instruction bytes, section attributes and preprocessor tricks remain prohibited. The exact full-file comparison remains the acceptance gate.
 
 Keep one authored C file per image: `src/main.c` for `SCUS_943.58`, and `src/overlays/<overlay>.c` for each overlay (lowercase config stem). Do not create a C file per function. Start each function block with `// FUNCTION: <image>:0x<ADDRESS>`, for example `// FUNCTION: INIT.BIN:0x8005AB6C`. Keep all extern declarations together at the top of the C file, before the first function annotation, and reuse existing declarations. Text before the first annotation is shared. Define structs and unions once in guarded `.h` files, reuse existing types, and include the image header (`main.h` or `<overlay>.h`) from the C file. Do not duplicate struct definitions between function blocks. The build extracts annotated blocks into generated C under `build/` and retains independent Splat object boundaries for matching. Preserve existing blocks when adding a function.

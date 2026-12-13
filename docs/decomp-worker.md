@@ -45,6 +45,11 @@ Candidate C and header files have trailing blank lines removed after source
 scope review, before the whitespace check and content hashing. Other whitespace
 errors still fail review. Exact full-file validation remains required.
 
+Accepted function blocks may receive inserted built-in scalar/pointer casts for
+type reconciliation. The scope audit preserves every other byte and reports
+image-qualified IDs for rejected block edits. Cast permission is provisional:
+only the exact full-containing-file comparison can establish acceptance.
+
 Session input fingerprints are informational snapshots, not stop conditions.
 Edits to tracked tools, documentation, `AGENTS.md` and `FUNCTION_AGENTS.md` may
 remain in the checkout during a batch. They are excluded from candidate scope
