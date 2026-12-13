@@ -105,9 +105,11 @@ do not install dependencies, change tools or perform repository maintenance.
 - Inline assembly is allowed only for PSX GTE operations: GTE commands, COP2
   register/memory transfers and pipeline `nop`s. Use literal instruction
   templates with explicit operands/clobbers; keep surrounding logic in C.
-  Other inline assembly, embedded instruction bytes, section attributes and
-  preprocessor tricks remain prohibited. Only quoted local headers and simple header guards are
-  accepted. Initialized arrays require manual review; use uninitialized local
+  User-authorized exception: any macros defined under `src/` may be used,
+  including assembly macros such as the COP0 Status and calling/register helpers
+  in `psx_macros.h`. Other direct inline assembly, embedded instruction bytes,
+  section attributes and preprocessor tricks remain prohibited. Quoted local
+  headers, source macros and simple header guards are accepted. Initialized arrays require manual review; use uninitialized local
   arrays and explicit element assignments instead.
 
 ## Types and analysis evidence

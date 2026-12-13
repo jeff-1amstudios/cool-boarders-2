@@ -25,7 +25,7 @@ accepted function blocks may reconcile types, provided the entire containing
 file still matches the pinned reference exactly. Other edits to accepted blocks
 remain outside candidate scope; a successful scope audit is only provisional.
 
-Inline assembly in C is allowed only for PSX GTE operations: GTE commands, COP2 register/memory transfers and pipeline `nop`s. Use literal instruction templates with explicit operands/clobbers and keep surrounding logic in C. Other inline assembly, embedded instruction bytes, section attributes and preprocessor tricks remain prohibited. The exact full-file comparison remains the acceptance gate.
+Inline assembly directly in C is allowed for PSX GTE operations: GTE commands, COP2 register/memory transfers and pipeline `nop`s. User-authorized macro exception: any macros defined in the source tree (`src/`) may be used, including assembly macros. Keep literal assembly templates and explicit operands/clobbers; keep surrounding logic in C. `src/psx_macros.h` provides COP0 Status access and PSX calling/register helpers. Other direct inline assembly, embedded instruction bytes, section attributes and preprocessor tricks remain prohibited. The exact full-file comparison remains the acceptance gate.
 
 User-authorized breakpoint exception: `src/main.h` may define `BREAK_1_7()` as
 `__asm__ volatile ("break 0x407" ::: "memory")` for the allocation-failure paths

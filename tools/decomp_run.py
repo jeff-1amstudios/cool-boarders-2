@@ -360,8 +360,8 @@ def review_overlay_table_order(expected, after, unit, target):
     rows[0] = dict(start=0, type='rodata', name='header', linker_section_order='.text')
 
 
-def without_gte_asm(source):
-    """Remove reviewed literal GTE asm statements before the general asm ban."""
+def without_gte_asm(source, *, source_macro=False):
+    """Remove literal GTE asm, or user-authorized source-macro assembly."""
     commands = {
         'rtps', 'nclip', 'op', 'dpcs', 'intpl', 'mvmva', 'ncds', 'cdp',
         'ncdt', 'nccs', 'cc', 'ncs', 'nct', 'sqr', 'dcpl', 'dpct',
@@ -401,6 +401,8 @@ def without_gte_asm(source):
             count += 1
             fields = instruction.strip().split(None, 1)
             mnemonic, operands = fields[0].lower(), fields[1] if len(fields) > 1 else ''
+            if source_macro and mnemonic.startswith('.'):
+                raise Rejected('Assembler directives and embedded bytes remain prohibited in source macros')
             allowed = mnemonic in commands | {'mfc2', 'mtc2', 'cfc2', 'ctc2', 'lwc2', 'swc2'}
             if mnemonic == 'nop':
                 allowed = not operands
@@ -412,7 +414,7 @@ def without_gte_asm(source):
                         1, 6, 12, 16, 17, 18, 19, 20, 22, 27, 28, 30, 32,
                         40, 41, 42, 45, 46, 48, 61, 62, 63,
                     }
-            if not allowed or not re.fullmatch(r'[\w$%,()\[\] +\-]*', operands):
+            if not source_macro and (not allowed or not re.fullmatch(r'[\w$%,()\[\] +\-]*', operands)):
                 raise Rejected('Only PSX GTE instructions and pipeline nops are allowed in inline assembly')
         if not count:
             raise Rejected('Empty GTE instruction template')
@@ -447,17 +449,12 @@ def review_source(root, paths, entry, symbol, *, checkpoint=False):
             body = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', ''.join(blocks.values()), flags=re.S)
             if re.search(r'\bextern\b', body):
                 raise Rejected(f"Extern declarations belong at the top before FUNCTION annotations: {path.name}")
-        # Explicit user exception for the two heap allocation failure paths.
-        # Accept only the exact macro definition, not arbitrary break assembly.
-        if path == root / 'src/main.h':
-            clean = re.sub(
-                r'^#define BREAK_1_7\(\) __asm__ volatile \("break 0x407" ::: "memory"\)\s*$',
-                '', clean, flags=re.M)
-        if path.suffix == '.c':
-            for identity, block in blocks.items():
-                if ('BREAK_1_7' in block and identity not in {
-                        'SCUS_943.58:0x8001F1A0', 'SCUS_943.58:0x8001F28C'}):
-                    raise Rejected('BREAK_1_7 is authorized only for the two heap allocators')
+        # User-authorized: any macros defined in the source tree may be used.
+        # Inspect their literal asm separately, retaining operand expressions
+        # and the remaining syntax for the ordinary embedding/scope guards.
+        clean = re.sub(r'^\s*#\s*define\s+\w+[^\n]*',
+                       lambda match: without_gte_asm(match[0], source_macro=True),
+                       clean, flags=re.M)
         clean = without_gte_asm(clean)
         if re.search(r"\b(?:asm|__asm|__asm__|INCLUDE_ASM|GLOBAL_ASM|__attribute__)\b|\.(?:incbin|word|byte)\b|##", clean):
             raise Rejected(f"Assembly/byte embedding or section attributes in {path.name}")
@@ -469,7 +466,7 @@ def review_source(root, paths, entry, symbol, *, checkpoint=False):
             include = re.fullmatch(r'\s*#\s*include\s+"([A-Za-z_]\w*\.h)"\s*', line)
             if include:
                 pending.append(header_path(path, include[1]))
-            elif not re.fullmatch(r"\s*#\s*(?:ifndef\s+\w+|define\s+\w+|endif)\s*", line):
+            elif not re.fullmatch(r"\s*#\s*(?:ifndef\s+\w+|define\s+\w+[^\n]*|endif)\s*", line):
                 raise Rejected(f"Unsupported preprocessor directive in {path.name}")
         if not checkpoint and path == root / entry and not re.search(r"\b" + re.escape(symbol) + r"\s*\([^;{}]*\)\s*\{", clean):
             raise Rejected("Selected function definition is missing from its C unit")

@@ -98,7 +98,9 @@ def declarations(root, active):
         if path.is_symlink() or not path.resolve().is_relative_to((root / 'src').resolve()):
             raise RuntimeError('Feedback header leaves source tree')
         seen.add(path)
-        text = strip_comments(path.read_text())
+        # Drop complete macro definitions, including continued assembly
+        # templates, before handing declarations to Ghidra's C parser.
+        text = strip_comments(path.read_text().replace('\\\n', ''))
         included = ''.join(header(header_path(path, name)) for name in re.findall(r'^\s*#\s*include\s+"(\w+\.h)"', text, re.M))
         return included + '\n' + re.sub(r'^\s*#.*$', '', text, flags=re.M)
 
