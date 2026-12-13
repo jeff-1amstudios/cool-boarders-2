@@ -487,6 +487,27 @@ extern GsF_LIGHT D_8009F9F0[3];
 
 extern BpModelResources *D_8009E9B8;
 
+extern int D_8009D664;
+extern int D_8009D668;
+extern void *D_8009D674;
+extern int D_8009E954;
+extern unsigned char D_8009D6D3;
+extern short D_8009D650;
+extern short D_8009D652;
+extern short D_8009D654;
+extern short D_8009E94C;
+extern BpRider D_8009D678[1];
+extern BpMenuEntry D_80097580[];
+extern BpMenuEntry * D_8009E950;
+extern char * D_8009FEAC;
+extern char * D_8009FEB0;
+extern char * D_8009FEB4;
+extern int D_8009E998[5];
+extern char D_800958E0[9];
+extern char D_800958EC[5];
+extern char D_800958F4[8];
+extern char D_800958FC[7];
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -6657,4 +6678,140 @@ void func_80063080(void *data, BpRenderEntry *entries, int count)
     } else {
         func_8006B088(D_8009FC94[10], 0);
     }
+}
+
+// FUNCTION: BP.BIN:0x8005AF34
+void func_8005AF34(int selection, int value, int mode, int state, int flags)
+{
+    int i;
+    int offset;
+    int index;
+    int option;
+    int input;
+    int input_mode;
+    int value_copy;
+    GsOT *first, *second, *tables;
+    BpInputEntry *entry;
+    BpMenuEntry *menu;
+    char **text;
+    int *clear;
+    unsigned short tpage;
+    int zero = 0;
+
+    D_8009D664 = 0;
+    func_8005B87C(0, 0);
+    D_8009D668 = -1;
+    func_8005B91C(2);
+    i = 0;
+    tables = D_8009E900;
+    second = tables + 1;
+    offset = 0;
+    first = tables;
+    D_8009757C = 0;
+    do {
+        func_80063000(first, *(GsOT_TAG **)((char *)&D_8009E928 + offset), 11);
+        first += 2;
+        i++;
+        func_80063000(second, *(GsOT_TAG **)((char *)&D_8009E92C + offset), 11);
+        second += 2;
+        offset += 8;
+    } while (i < 1);
+    func_8005BAEC(0);
+    i = 0;
+    do {
+        index = 0;
+        if (i != 0) index = i != 2;
+        entry = (BpInputEntry *)D_8009FC94 + index;
+        input = entry->value;
+        input_mode = entry->mode;
+        option = -1;
+        if (i != 0) input = ~input;
+        func_80063510(&D_8009D678[i], i, input, input_mode, option,
+                      (char *)&D_8009D678[i] + 0x80,
+                      (char *)&D_8009D678[i] + 0x380,
+                      (char *)&D_8009D678[i] + 0xd80);
+        if (i == 0) D_8009D6D3 = 0x80;
+        i++;
+    } while (i < 1);
+    i = 0;
+    value_copy = value;
+    D_8009D674 = D_8009D670[0];
+    for (i = 0; i < 1; i++) {
+        func_80063A58(D_8009FA4C[i], D_8009D670[i], value_copy, 6, zero, flags);
+        func_8005F158(D_8009FA4C[i], &D_8009D678[i], 0, 0);
+    }
+    D_8009E950 = (BpMenuEntry *)((char *)D_80097580 + selection * 60);
+    i = 0;
+    menu = D_8009E950;
+    do {
+        menu->enabled = ~menu->value >> 31;
+        i++;
+        menu++;
+    } while (i < 10);
+    D_8009E954 = -1;
+    D_8009FCC8 = 0;
+    ((unsigned char *)&D_8009E95C.tag)[3] = 3;
+    D_8009E95C.code = 0x60;
+    D_8009E95C.r0 = 0;
+    D_8009E95C.g0 = 0;
+    D_8009E95C.b0 = 0;
+    D_8009E95C.code = 0x62;
+    D_8009E95C.x0 = -D_80058E10 / 2;
+    D_8009E95C.y0 = -D_80058E18 / 2;
+    D_8009E95C.w = D_80058E10;
+    D_8009E95C.h = D_80058E18;
+    tpage = GetTPage(0, 1, 0, 0);
+    i = 5;
+    SetDrawMode(&D_8009E97C, 0, 0, tpage, 0);
+    D_8009FC90 = 0;
+    ((unsigned char *)&D_8009E96C.tag)[3] = 3;
+    D_8009E96C.code = 0x60;
+    D_8009E96C.r0 = 0;
+    D_8009E96C.g0 = 0;
+    D_8009E96C.b0 = 0;
+    D_8009E96C.code = 0x62;
+    D_8009E96C.x0 = -D_80058E10 / 2;
+    D_8009E96C.y0 = -D_80058E18 / 2;
+    D_8009E96C.w = D_80058E10;
+    D_8009E96C.h = D_80058E18;
+    SetDrawMode(&D_8009E988, 0, 0, GetTPage(0, 2, 0, 0), 0);
+    text = &D_8009FEB4;
+    do {
+        *text = 0;
+        i--;
+        text--;
+    } while (i >= 0);
+    D_8009FEA8 = (int)D_800958E0;
+    D_8009FEB4 = D_800958EC;
+    D_8009FEAC = D_800958F4;
+    D_8009FEB0 = D_800958FC;
+    D_8009E94C = mode;
+    D_8009E994 = state;
+    i = 6;
+    switch (selection) {
+    case 2: D_8009FC9C = i; break;
+    case 8: D_8009FC9C = 10; break;
+    default: D_8009FC9C = 12; break;
+    }
+    i = 0;
+    D_8009D648.vx = 0x1000;
+    D_8009D648.vy = 0x1000;
+    D_8009D648.vz = 0x1000;
+    D_8009D650 = 0x1000 >> D_80097578;
+    D_8009D652 = D_8009D650;
+    D_8009D654 = D_8009D650;
+    do {
+        if ((*(unsigned char **)((unsigned char *)D_8009FA4C[i] + 0x4918))[3] == 5) (&D_8009D658)[i] = 0xc00;
+        else (&D_8009D658)[i] = 0x1000;
+
+        i++;
+    } while (i < 1);
+    i = 4;
+    clear = &D_8009E998[4];
+    do {
+        *clear = 0;
+        i--;
+        clear--;
+    } while (i >= 0);
+    D_8009D65C = 0;
 }

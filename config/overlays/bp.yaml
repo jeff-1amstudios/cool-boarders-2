@@ -46,7 +46,7 @@ segments:
     linker_section_order: .text
   - [0x4, c, func_8005AB6C]
   - [0x340, c, func_8005AEA8]
-  - [0x3cc, asm, body_3cc]
+  - [0x3cc, c, func_8005AF34]
   - [0x93c, c, func_8005B4A4]
   - [0xbb8, c, func_8005B720]
   - [0xc7c, c, func_8005B7E4]

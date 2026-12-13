@@ -833,4 +833,19 @@ typedef union BpSceneModelScratch {
 void func_80063080(void *data, BpRenderEntry *entries, int count);
 
 
+typedef struct BpMenuEntry {
+    short value;
+    short unknown;
+    short enabled;
+} BpMenuEntry;
+
+typedef struct BpInputEntry {
+    short value;
+    short mode;
+    short unknown[3];
+} BpInputEntry;
+
+void func_8005AF34(int selection, int value, int mode, int state, int flags);
+void func_80063A58(void *, void *, int, int, int, int);
+void func_8005F158(void *, void *, int, int);
 #endif
