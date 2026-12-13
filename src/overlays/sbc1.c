@@ -370,6 +370,8 @@ extern void func_80071F58(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, in
 
 extern int func_80071C58(SVECTOR *a, SVECTOR *b, SVECTOR *start, SVECTOR *end, SVECTOR *hit);
 
+extern int func_8006D8BC(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4853,6 +4855,30 @@ int func_8006F138(BpSurfacePlayer *player)
         player->location.z = ((int *)player->location.entry->unknown_00)[2];
     } else {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: SBC1.BIN:0x8006F224
+int func_8006F224(VECTOR *position, int start, BpSurfaceState *surface, int mode)
+{
+    VECTOR local_position;
+    BpRenderEntry *entry;
+    int result;
+    int i;
+
+    entry = &D_800909E0[start];
+    local_position = *position;
+    result = func_8006D8BC(&local_position, start, surface, mode);
+    if (surface->surface < 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry->related[2 - i] >= 0) {
+                result = func_8006D8BC(&local_position, entry->related[2 - i], surface, mode);
+                if (surface->surface >= 0) {
+                    break;
+                }
+            }
+        }
     }
     return result;
 }
