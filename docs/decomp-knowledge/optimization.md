@@ -37,8 +37,9 @@ without expansion is not reproduced here. Seeded from existing evidence 2026-11-
 
 ## OPT-002 — Verified: explicitly authorized resumable heap breakpoint
 
-Scope: `SCUS_943.58:0x8001F1A0` (236 bytes), accepted 2026-12-14 in
-`5f56d4d1`. The previous C returned null on exhaustion but omitted the reference's
+Scope: `SCUS_943.58:0x8001F1A0` and `SCUS_943.58:0x8001F28C`
+(236 bytes each), accepted 2026-12-14 in `5f56d4d1` and `10467c2e`.
+The previous C returned null on exhaustion but omitted the reference's
 `break 1,7`, leaving a 232-byte object and shifting subsequent code. The user
 explicitly authorized this exception to the non-GTE assembly prohibition:
 
@@ -52,7 +53,8 @@ return 0;
 The unchanged algorithm plus this macro passed the pinned full-executable
 comparison (266,240 bytes, SHA-256
 `5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4`).
-Evidence: `reports/decomp/sessions/1797181817006379000/SCUS_943_58_0x8001F1A0/validation.json`,
+Evidence: `reports/decomp/sessions/1797181817006379000/SCUS_943_58_0x8001F1A0/validation.json`
+and `reports/decomp/sessions/1797182481453236000/SCUS_943_58_0x8001F28C/validation.json`,
 selected-object diagnostics and accepted `src/main.c` / `src/main.h`.
 Prior builtin attempts emitted calls; this result does not establish a C intrinsic.
 The exception permits this exact macro for the two named heap allocators only.
