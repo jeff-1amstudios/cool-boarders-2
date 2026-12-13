@@ -157,7 +157,8 @@ segments:
   - [0x11f24, c, func_8006CA8C]
   - [0x12034, asm, body_12034]
   - [0x13058, c, func_8006DBC0]
-  - [0x13c60, asm, body_13C60]
+  - [0x13c60, c, func_8006E7C8]
+  - [0x13fb8, asm, body_13FB8]
   # Two nine-entry switch tables and their four-byte alignment gap.
   - start: 0x2facc
     type: .rodata
