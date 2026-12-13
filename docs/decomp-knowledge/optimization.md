@@ -34,3 +34,30 @@ and [compiler evidence](../compiler-identification.md).
 Original compiler/ASPSX version and project-wide flags remain provisional;
 O2/O3 ties in independent probes must remain ties. Historical failed output
 without expansion is not reproduced here. Seeded from existing evidence 2026-11-23.
+
+## OPT-002 — Verified: explicitly authorized resumable heap breakpoint
+
+Scope: `SCUS_943.58:0x8001F1A0` (236 bytes), accepted 2026-12-14 in
+`5f56d4d1`. The previous C returned null on exhaustion but omitted the reference's
+`break 1,7`, leaving a 232-byte object and shifting subsequent code. The user
+explicitly authorized this exception to the non-GTE assembly prohibition:
+
+```c
+#define BREAK_1_7() __asm__ volatile ("break 0x407" ::: "memory")
+/* Allocation failure, before returning null if execution resumes: */
+BREAK_1_7();
+return 0;
+```
+
+The unchanged algorithm plus this macro passed the pinned full-executable
+comparison (266,240 bytes, SHA-256
+`5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4`).
+Evidence: `reports/decomp/sessions/1797181817006379000/SCUS_943_58_0x8001F1A0/validation.json`,
+selected-object diagnostics and accepted `src/main.c` / `src/main.h`.
+Prior builtin attempts emitted calls; this result does not establish a C intrinsic.
+The exception permits this exact macro for the two named heap allocators only.
+
+Recipe: old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`; maspsx pin
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
+GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+32-bit pointers and a 16-byte `HeapBlock`; original toolchain identity remains provisional.

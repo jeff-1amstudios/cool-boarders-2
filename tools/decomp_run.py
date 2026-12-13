@@ -447,6 +447,17 @@ def review_source(root, paths, entry, symbol, *, checkpoint=False):
             body = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', ''.join(blocks.values()), flags=re.S)
             if re.search(r'\bextern\b', body):
                 raise Rejected(f"Extern declarations belong at the top before FUNCTION annotations: {path.name}")
+        # Explicit user exception for the two heap allocation failure paths.
+        # Accept only the exact macro definition, not arbitrary break assembly.
+        if path == root / 'src/main.h':
+            clean = re.sub(
+                r'^#define BREAK_1_7\(\) __asm__ volatile \("break 0x407" ::: "memory"\)\s*$',
+                '', clean, flags=re.M)
+        if path.suffix == '.c':
+            for identity, block in blocks.items():
+                if ('BREAK_1_7' in block and identity not in {
+                        'SCUS_943.58:0x8001F1A0', 'SCUS_943.58:0x8001F28C'}):
+                    raise Rejected('BREAK_1_7 is authorized only for the two heap allocators')
         clean = without_gte_asm(clean)
         if re.search(r"\b(?:asm|__asm|__asm__|INCLUDE_ASM|GLOBAL_ASM|__attribute__)\b|\.(?:incbin|word|byte)\b|##", clean):
             raise Rejected(f"Assembly/byte embedding or section attributes in {path.name}")

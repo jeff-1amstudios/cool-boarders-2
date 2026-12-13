@@ -92,3 +92,8 @@ Reviewed 2026-12-13: [interactive session 1797069622283796000](17970696222837960
 one accepted note for `SCUS_943.58:0x8001D5C8`, with its historical candidate and
 merge-recovery evidence. Promoted SCHED-004 for independently scoped arithmetic
 subtotals; preserved rejected lifetime/type trials and public-interface repair.
+
+Reviewed 2026-12-14: [session 1797180718077778000](1797180718077778000.md),
+five deferred notes. Preserved instruction-policy blockers, register allocation
+experiments and BIOS-stub limitations as function-specific evidence. Subsequent
+explicit breakpoint authorization and exact acceptance are recorded in OPT-002.

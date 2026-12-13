@@ -5,11 +5,11 @@ A matching decompilation of the USA PS1 release (`SCUS_943.58`) and its 14 known
 ## Progress
 
 <!-- progress:start -->
-Snapshot: **13 December 2026**. Counts cover non-SDK function instances across all 15 images.
+Snapshot: **14 December 2026**. Counts cover non-SDK function instances across all 15 images.
 
 | Binary | Functions | Percent | Deferred |
 | --- | ---: | ---: | ---: |
-| `SCUS_943.58` | 178 / 187 | 95.19% | 8 |
+| `SCUS_943.58` | 179 / 187 | 95.72% | 7 |
 | `BDEDIT.BIN` | 81 / 81 | 100.00% | 0 |
 | `BP.BIN` | 174 / 246 | 70.73% | 72 |
 | `COMB.BIN` | 214 / 273 | 78.39% | 59 |
@@ -24,7 +24,7 @@ Snapshot: **13 December 2026**. Counts cover non-SDK function instances across a
 | `SBC2.BIN` | 0 / 278 | 0.00% | 0 |
 | `TM.BIN` | 0 / 278 | 0.00% | 0 |
 | `VS.BIN` | 0 / 257 | 0.00% | 0 |
-| **Total** | **1,537 / 2,920** | **52.64%** | **401** |
+| **Total** | **1,538 / 2,920** | **52.67%** | **400** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 1 curated hold remains outside the deferred count.
 
