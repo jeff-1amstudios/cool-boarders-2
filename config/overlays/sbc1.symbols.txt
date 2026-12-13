@@ -360,3 +360,6 @@ D_8008FA50 = 0x8008FA50; // size:0x28
 D_8008FA78 = 0x8008FA78; // size:0x9
 D_8008FA88 = 0x8008FA88; // size:0x4
 D_80090C0C = 0x80090C0C; // size:0x4
+func_800758F8 = 0x800758F8; // type:func
+func_80076794 = 0x80076794; // type:func
+func_80087B34 = 0x80087B34; // type:func

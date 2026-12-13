@@ -304,6 +304,10 @@ extern char D_8008FA78[9];
 extern int D_8008FA88;
 extern int D_80090C0C;
 
+extern void func_800758F8(GsOT_TAG *tag, int x, int y);
+extern int func_80076794(GsOT_TAG *tag, int value, int x, int y);
+extern int func_80087B34(short x, short z);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3627,4 +3631,26 @@ void func_8006A4F4(int mode)
     D_8008FA50.u1 = u + 47;
     D_8008FA50.u2 = u;
     D_8008FA50.u3 = u + 47;
+}
+
+// FUNCTION: SBC1.BIN:0x8006A638
+int func_8006A638(GsOT *ot, BpPlayer *resource, unsigned int draw, int x, int y)
+{
+    BpDistancePlayer *player = (BpDistancePlayer *)resource;
+    GsOT_TAG *tag = &ot->org[4];
+    int distance;
+    int value;
+    int number_x = x + 88;
+    int number_y = y + 80;
+
+    distance = func_80087B34((short)(player->x - player->previous_x),
+                             (short)(player->z - player->previous_z));
+    value = (distance * 108000) / 170500;
+    value = (value * 100) / 110;
+    value = (value * 100) / 160;
+    if (draw != 0) {
+        func_80076794(tag, value, number_x, number_y);
+        func_800758F8(tag, x + 112, number_y);
+    }
+    return distance;
 }
