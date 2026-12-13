@@ -5306,6 +5306,15 @@ void *func_8001F4A8(void *allocation, unsigned int size)
     return block + 1;
 }
 
+// FUNCTION: SCUS_943.58:0x8002014C
+long func_8002014C(void)
+{
+    long screenDistance;
+
+    __asm__ volatile("cfc2 %0, $26" : "=r"(screenDistance));
+    return screenDistance;
+}
+
 // FUNCTION: SCUS_943.58:0x8002ECA0
 void func_8002ECA0(int value)
 {
