@@ -243,6 +243,8 @@ segments:
       - [0xFDDC, asm, after_func_8001F4A8]
       - [0x1094C, c, func_8002014C]
       - [0x10958, asm, after_func_8002014C]
+      - [0x150F8, c, func_800248F8]
+      - [0x1510C, asm, after_func_800248F8]
       - [0x19ED0, asm, GetGraphType]
       - [0x19EE0, asm, func_800296E0]
       - [0x19EF0, asm, after_func_800296E0]

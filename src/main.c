@@ -5315,6 +5315,16 @@ long func_8002014C(void)
     return screenDistance;
 }
 
+// FUNCTION: SCUS_943.58:0x800248F8
+void func_800248F8(long *sz1, long *sz2, long *sz3)
+{
+    __asm__ volatile(
+        "swc2 $17, 0(%0)\n\t"
+        "swc2 $18, 0(%1)\n\t"
+        "swc2 $19, 0(%2)"
+        : : "r"(sz1), "r"(sz2), "r"(sz3) : "memory");
+}
+
 // FUNCTION: SCUS_943.58:0x8002ECA0
 void func_8002ECA0(int value)
 {

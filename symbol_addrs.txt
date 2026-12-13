@@ -566,6 +566,7 @@ func_8001F378 = 0x8001F378; // type:func size:0x130
 
 func_8001F4A8 = 0x8001F4A8; // type:func
 func_8002014C = 0x8002014C; // type:func
+func_800248F8 = 0x800248F8; // type:func size:0x14
 
 func_8002ECB0 = 0x8002ECB0; // type:func size:0xA0
 GsSetDrawBuffClip = 0x8002E29C; // type:func
