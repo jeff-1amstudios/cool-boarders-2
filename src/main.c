@@ -5252,6 +5252,46 @@ void *func_8001F1A0(unsigned int size)
     return block + 1;
 }
 
+// FUNCTION: SCUS_943.58:0x8001F28C
+void *func_8001F28C(unsigned int size)
+{
+    HeapBlock *block = D_8005AB1C;
+    HeapBlock *previous;
+
+    size = (size + 15) & ~15U;
+    do {
+        if (block->allocated == 0 && block->size >= size) {
+            goto found;
+        }
+        previous = block->previous;
+        if (previous == 0) {
+            BREAK_1_7();
+            return 0;
+        }
+        block = previous;
+    } while (1);
+
+found:
+    if (size + sizeof(HeapBlock) < block->size) {
+        previous = block;
+        block = (HeapBlock *)((char *)block + (block->size - size));
+        block->previous = previous;
+        block->next = previous->next;
+        block->size = size;
+        previous->next = block;
+        previous->allocated = 0;
+        previous->size = previous->size - size - sizeof(HeapBlock);
+        if (block->next == 0) {
+            D_8005AB1C = block;
+        } else {
+            block->next->previous = block;
+        }
+    }
+    block->allocated = 1;
+    D_80058C14++;
+    return block + 1;
+}
+
 // FUNCTION: SCUS_943.58:0x8001F378
 int func_8001F378(void *allocation)
 {

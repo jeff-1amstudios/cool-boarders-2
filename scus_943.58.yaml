@@ -244,7 +244,7 @@ segments:
       - [0xF7E4, c, func_8001EFE4]
       - [0xF950, c, func_8001F150]
       - [0xF9A0, c, func_8001F1A0]
-      - [0xFA8C, asm, after_func_8001F1A0]
+      - [0xFA8C, c, func_8001F28C]
       - [0xFB78, c, func_8001F378]
       - [0xFCA8, c, func_8001F4A8]
       - [0xFDDC, asm, after_func_8001F4A8]
