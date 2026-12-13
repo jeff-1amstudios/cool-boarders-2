@@ -3825,3 +3825,45 @@ unsigned char *func_8005F77C(unsigned long *ot, unsigned char *packet,
 
     return func_800130F0(ot, packet, &texture, 0x7333, x, y, value, digits, color);
 }
+
+// FUNCTION: BDEDIT.BIN:0x800609EC
+unsigned char *func_800609EC(unsigned long *ot, unsigned char *packet,
+                          int offset, int x, int y, int dx, int dy,
+                          int shade)
+{
+    int error;
+    int step;
+    TILE *tile;
+    unsigned char brightness;
+
+    error = -dy / 2;
+    step = 0;
+    if (step >= dy) {
+        do {
+            if (x >= offset && x < offset + 40) {
+                tile = (TILE *)packet;
+                packet += sizeof(TILE);
+                ((PrimitiveTag *)tile)->length = 3;
+                tile->code = 0x60;
+                tile->h = 4;
+                tile->w = 4;
+                tile->x0 = (x - offset) * 4 + 106;
+                tile->y0 = y * 4 + 63;
+                brightness = shade;
+                tile->b0 = brightness;
+                tile->g0 = brightness;
+                tile->r0 = brightness;
+                ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ot)->address;
+                ((PrimitiveTag *)ot)->address = (unsigned long)tile;
+            }
+            error += dx;
+            if (error >= -dy) {
+                error -= -dy;
+                x++;
+            }
+            step--;
+            y--;
+        } while (step >= dy);
+    }
+    return packet;
+}
