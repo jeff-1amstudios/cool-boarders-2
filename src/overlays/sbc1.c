@@ -397,6 +397,10 @@ extern int func_80016860(int sample_index, unsigned char volume);
 extern void func_800746D0(BpRunScore *score);
 extern short D_8008B63C[3];
 
+extern SbcImpactTable D_8008B7BC;
+extern SbcImpactTable D_8008B7DC;
+extern void func_80068EC8();
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5759,4 +5763,244 @@ int func_80071C58(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
         }
     }
     return result;
+}
+
+// FUNCTION: SBC1.BIN:0x80071F58
+void func_80071F58(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    SbcImpactPlayer *player = (SbcImpactPlayer *)base;
+    SbcImpactMotion *motion = &player->motion;
+    short state = *player->board_state;
+    int volume = player->volume;
+    int mode = player->mode;
+    int setting = player->settings[3];
+    SbcImpactTable losses, thresholds;
+    int angle, distance, edge_angle, direction, speed, backwards, difference;
+    int reflected, group, sample, rate, degrees, impact_angle, severity;
+    int i, response, scale, turn;
+
+    losses = D_8008B7BC;
+    thresholds = D_8008B7DC;
+
+    if (!player->reverse)
+        angle = ratan2(-movement->vx, -movement->vz);
+    else
+        angle = ratan2(movement->vx, movement->vz);
+
+    /* This scope keeps the distance accumulator in s3. */
+    do {
+        angle = ((angle - player->heading) << 20) >> 20;
+        backwards = (angle < -1024 || angle > 1024) ? -1 : 0;
+
+        angle = movement->vx;
+        distance = angle * angle;
+        angle = movement->vz;
+        distance += angle * angle;
+        distance = SquareRoot0(distance) * 480;
+    } while (0);
+    edge_angle = ratan2(edge->vx, edge->vz);
+    direction = ratan2(movement->vx, movement->vz);
+
+    angle = player->velocity.vx >> 6;
+    speed = angle * angle;
+    angle = player->velocity.vz >> 6;
+    speed += angle * angle;
+    speed = SquareRoot12(speed);
+
+    angle = ((direction - edge_angle) << 20) >> 20;
+    reflected = edge_angle - angle;
+    difference = __builtin_abs(angle);
+    if (difference > 1024)
+        angle = 2048 - difference;
+    else
+        angle = difference;
+
+    switch (surface) {
+    case 5: case 7: case 29: case 34: case 35:
+        if (D_80090C44->selection == 5) {
+            group = 1;
+            sample = 30;
+            break;
+        }
+        /* fall through */
+    case 3: case 9: case 10: case 27: case 30:
+        group = 1;
+        sample = 11;
+        break;
+    case 4:
+        group = 2;
+        sample = 30;
+        break;
+    case 11: case 12: case 28: case 31: case 33: case 57: case 58: case 59:
+        group = 3;
+        sample = 30;
+        break;
+    case 70:
+        group = 4;
+        sample = 12;
+        break;
+    case 1: case 2:
+    default:
+        group = 0;
+        sample = 10;
+        break;
+    }
+
+    if (sample >= 0 && !D_8008FAB8) {
+        if (!mode && state != 3) {
+            func_80016860(sample, player->volume);
+            D_8008FAB8 = 15;
+        }
+        sample = -1;
+    }
+
+    rate = (distance * 36 / 10) * 17 / 45056;
+    degrees = angle * 90 / 1024;
+    impact_angle = D_80090BF8;
+    if (!impact_angle)
+        impact_angle = degrees;
+    severity = (rate - 40) * 75 + (impact_angle - 15) * 100;
+    for (i = 0; i < 3; i++) {
+        if (severity < thresholds.values[group][i])
+            break;
+    }
+    switch (i) {
+    case 0:
+        response = 0;
+        break;
+    case 1:
+        response = 1;
+        break;
+    case 2:
+        response = 3;
+        sample = 8;
+        break;
+    default:
+        if (surface == 70) {
+            response = 3;
+            sample = 8;
+        } else {
+            response = 4;
+            sample = 7;
+        }
+        break;
+    }
+    if (rate > 40 && degrees > 75 && surface != 70) {
+        sample = 9;
+        response = 5;
+    }
+    if (impact_angle <= 15 || rate < 40)
+        response = 0;
+
+    i = rate / 40;
+    if (i > 2)
+        i = 2;
+    angle = degrees / 5;
+    scale = 9000 - angle * losses.values[group][i];
+    if (scale < 100)
+        scale = 100;
+
+    if (i != 2) {
+        if (degrees < 60)
+            turn = i == 0 ? 1 : 2;
+        else
+            turn = 3;
+    } else {
+        turn = degrees < 45 ? 2 : 3;
+    }
+    switch (turn) {
+    case 1:
+        angle = player->heading;
+        break;
+    case 2: case 3:
+        angle = reflected;
+        if (turn == 3) {
+            motion->timer = 90;
+            angle -= 2048;
+        }
+        if (!player->reverse)
+            angle -= 2048;
+        if (backwards)
+            angle -= 2048;
+        break;
+    }
+    if (!motion->previous_event)
+        player->heading = (angle << 20) >> 20;
+
+    /* Reuse the angle scratch for the optional sound sample. */
+    angle = -1;
+    switch (response) {
+    case 0:
+        break;
+    case 1:
+        motion->initial_input = difference > 1024 ? -30 : 30;
+        motion->input = motion->initial_input;
+        angle = 43;
+        break;
+    case 2:
+        motion->initial_input = difference > 1024 ? -15 : 15;
+        motion->input = motion->initial_input;
+        angle = 43;
+        break;
+    case 3:
+        if (!player->motion.state.active) {
+            player->motion.state.active = 1;
+            player->motion.state.mode = difference <= 1024 ? 2 : 1;
+            player->saved_speed = player->speed;
+            if (player->count_impacts && *player->board_state != 3)
+                player->impacts++;
+        }
+        if (player->volume)
+            func_80016860(7, player->volume);
+        angle = 43;
+        break;
+    case 4:
+        if (!player->motion.state.active) {
+            player->motion.state.active = 2;
+            player->motion.state.mode = 3;
+            player->saved_speed = player->speed;
+            if (player->count_impacts && *player->board_state != 3)
+                player->impacts++;
+        }
+        if (player->volume)
+            func_80016860(8, player->volume);
+        break;
+    case 5:
+        if (!player->motion.state.active) {
+            player->motion.state.active = 2;
+            player->motion.state.mode = 4;
+            player->saved_speed = player->speed;
+            if (player->count_impacts && *player->board_state != 3)
+                player->impacts++;
+        }
+        if (player->volume)
+            func_80016860(8, player->volume);
+        break;
+    }
+    if (!mode && volume && state != 3 && angle >= 0)
+        func_80068EC8(angle, setting);
+
+    motion->x = motion->y = 0;
+    if (!motion->previous_event)
+        motion->word_20 = 0;
+    speed = speed * scale / 10000;
+    if (speed <= 0x3983)
+        speed = 0x3983;
+    player->velocity.vx = (speed >> 6) * (rsin(reflected) >> 6);
+    player->velocity.vz = (speed >> 6) * (rcos(reflected) >> 6);
+    angle = player->velocity.vx >> 6;
+    distance = angle * angle;
+    angle = player->velocity.vz >> 6;
+    distance += angle * angle;
+    player->speed = SquareRoot12(distance);
+
+    if (sample >= 0 && !D_8008FAB8) {
+        if (!mode && state != 3) {
+            func_80016860(sample, player->volume);
+            D_8008FAB8 = 15;
+        }
+    }
+    if (mode <= 0)
+        D_8008FAC0 = 0;
+    motion->event = -1;
 }

@@ -297,4 +297,48 @@ typedef struct SbcEventPlayer {
     unsigned char *settings;
 } SbcEventPlayer;
 
+typedef struct SbcImpactTable {
+    short values[5][3];
+} SbcImpactTable;
+
+typedef struct SbcImpactMotion {
+    SbcEventMotion state;
+    int unknown_08;
+    short input;
+    short initial_input;
+    int x;
+    int y;
+    unsigned char unknown_18[8];
+    int word_20;
+    unsigned char unknown_24[8];
+    short timer;
+    unsigned char unknown_2e[12];
+    short previous_event;
+    short event;
+    short unknown_3e;
+} SbcImpactMotion;
+
+typedef struct SbcImpactPlayer {
+    unsigned char unknown_000[0x1DA];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    short *board_state;
+    unsigned char unknown_6dc[0x58];
+    SbcImpactMotion motion;
+    unsigned char unknown_774[0x4D8];
+    short reverse;
+    unsigned char unknown_c4e[0x80];
+    short impacts;
+    unsigned char unknown_cd0[0x3C10];
+    VECTOR velocity;
+    int speed;
+    int saved_speed;
+    unsigned char unknown_48f8[0x18];
+    short count_impacts;
+    unsigned char unknown_4912[4];
+    signed char mode;
+    unsigned char volume;
+    unsigned char *settings;
+} SbcImpactPlayer;
+
 #endif
