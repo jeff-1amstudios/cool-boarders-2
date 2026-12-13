@@ -255,4 +255,46 @@ typedef struct SbcContactState {
     int edge;
 } SbcContactState;
 
+typedef struct SbcEdgeHistory {
+    short scored[12];
+    short scored_count;
+    short collected[5];
+    short collected_count;
+} SbcEdgeHistory;
+
+typedef struct SbcEventMotion {
+    int mode;
+    int active;
+} SbcEventMotion;
+
+typedef struct SbcEventPlayer {
+    BpStartLocation location;
+    unsigned char unknown_01c[0xC];
+    BpSurfaceState current;
+    unsigned char unknown_080[0x65C];
+    BpRiderTuning tuning;
+    short surface_mode;
+    short surface_value;
+    short surface_a;
+    short surface_b;
+    SbcEventMotion motion;
+    unsigned char unknown_73c[0x9C];
+    int word_7d8;
+    int word_7dc;
+    unsigned char unknown_7e0[0x40];
+    SbcEdgeHistory history;
+    short unknown_846;
+    BpRunScore *scores;
+    BpRunScore score;
+    short limit;
+    short count;
+    int blocked;
+    unsigned char unknown_888[0x426];
+    short state;
+    unsigned char unknown_cb0[0x3C66];
+    signed char mode;
+    unsigned char volume;
+    unsigned char *settings;
+} SbcEventPlayer;
+
 #endif

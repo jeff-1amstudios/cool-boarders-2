@@ -392,6 +392,11 @@ extern int func_800710A4(SbcCoursePlayer *player, VECTOR *previous, VECTOR *curr
                          VECTOR *point, int surface);
 extern int func_80071964(VECTOR *a, VECTOR *b, VECTOR *previous, VECTOR *current, VECTOR *hit);
 
+extern int func_80068E84(int sample_index);
+extern int func_80016860(int sample_index, unsigned char volume);
+extern void func_800746D0(BpRunScore *score);
+extern short D_8008B63C[3];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5400,4 +5405,172 @@ unsigned short func_8007049C(SbcCoursePlayer *player, VECTOR *previous, VECTOR *
             D_8008FAB8 = countdown - 1;
     }
     return result;
+}
+
+// FUNCTION: SBC1.BIN:0x800709D4
+void func_800709D4(SbcCoursePlayer *player, VECTOR *previous, VECTOR *current)
+{
+    SbcEventPlayer *events = (SbcEventPlayer *)player;
+    BpRenderEntry *entry = events->location.entry;
+    unsigned short *indices = *(unsigned short **)(entry->unknown_12 + 10);
+    unsigned short count = *(unsigned short *)(entry->unknown_12 + 4);
+    SbcEventMotion *motion = &events->motion;
+    SbcEdgeHistory *history = &events->history;
+    short mode = events->mode;
+    short volume = events->volume;
+    short samples[3];
+    VECTOR a, b, hit;
+    int i;
+
+    __builtin_memcpy(samples, D_8008B63C, sizeof(samples));
+    for (i = 0; i < count; i++) {
+        SbcCourseEdge *segment = &D_8008FAAC[indices[i]];
+        SbcCourseVertex *first, *second;
+        int surface, index, j;
+
+        if (D_8008C514 != -1) {
+            first = &D_8008FAA8[segment->first];
+            second = &D_8008FAA8[segment->second];
+        } else {
+            first = &D_8008FAA8[segment->second];
+            second = &D_8008FAA8[segment->first];
+        }
+        surface = segment->surface;
+        switch (surface) {
+        case 25: case 26: case 27: case 28: case 29: case 30: case 31:
+        case 33: case 34: case 35: case 36:
+        case 41: case 42: case 43:
+        case 49: case 50: case 51: case 52: case 53: case 54: case 55:
+            a.vx = first->x;
+            a.vy = 0;
+            a.vz = first->z;
+            b.vx = second->x;
+            b.vy = 0;
+            b.vz = second->z;
+            index = func_80071964(&a, &b, previous, current, &hit);
+            if (index == -1) {
+                switch (surface) {
+                case 52:
+                    if (events->state == 3)
+                        events->state++;
+                    if (events->mode >= 0)
+                        *(short *)(events->settings + 0x66) = 0;
+                    break;
+                case 51:
+                    if (mode > 0)
+                        break;
+                    index = indices[i];
+                    for (j = 0; j < history->scored_count; j++) {
+                        if (history->scored[j] == index)
+                            break;
+                    }
+                    if (j != history->scored_count)
+                        break;
+                    if (!events->blocked && events->count < events->limit) {
+                        if (events->current.mode && !motion->active) {
+                            events->blocked = -1;
+                        } else {
+                            int slot = events->count++;
+                            func_800746D0(&events->scores[slot]);
+                            events->scores[slot].score.origin_x = previous->vx;
+                            events->scores[slot].score.origin_z = previous->vz;
+                            events->scores[slot].score.unknown_26 = 0;
+                            events->word_7d8 = 0;
+                            events->word_7dc = 0;
+                        }
+                    }
+                    j = history->scored_count;
+                    history->scored[j] = index;
+                    if (j < 11)
+                        history->scored_count = ++j;
+                    break;
+                case 41:
+                    events->surface_mode = 2;
+                    break;
+                case 42:
+                    events->surface_mode = 1;
+                    break;
+                case 43:
+                    events->surface_mode = 3;
+                    break;
+                case 55:
+                    if (mode > 0)
+                        break;
+                    switch (D_80090C44->selection) {
+                    case 2:
+                        if (history->collected_count < 5) {
+                            index = indices[i];
+                            for (j = 0; j < history->collected_count; j++) {
+                                if (history->collected[j] == index)
+                                    break;
+                            }
+                            if (j == history->collected_count) {
+                                history->collected[j] = index;
+                                history->collected_count++;
+                            }
+                            if (!mode && volume && history->collected_count == 5)
+                                func_80068E84(33);
+                        }
+                        j = 32;
+                        break;
+                    case 8:
+                        j = samples[rand() % 3];
+                        break;
+                    case 6:
+                    default:
+                        j = 32;
+                        break;
+                    }
+                    if (j >= 0)
+                        func_80016860(j, events->volume);
+                    break;
+                case 53:
+                    if (mode <= 0) {
+                        D_8008FAC0 = -1;
+                        D_8008FABC = 4096;
+                    }
+                    break;
+                case 54:
+                    if (!mode && volume) {
+                        int offset = D_8008FAC4 * sizeof(SbcCourseRecord);
+                        SbcCourseRecord *record = (SbcCourseRecord *)(offset + (int)D_8008FAC8);
+                        if (record->value < D_8008FABC && D_8008FAC0 && record->active)
+                            func_80068E84(record->unknown_02);
+                        D_8008FAC8[D_8008FAC4].active = 0;
+                        D_8008FAC4++;
+                        if (D_8008FAC4 > 1)
+                            D_8008FAC4 = 1;
+                    }
+                    break;
+                case 25: case 26: case 27: case 28: case 29: case 30: case 31:
+                    events->surface_a = surface;
+                    break;
+                case 33: case 34: case 35: case 36:
+                    events->surface_b = surface;
+                    break;
+                }
+            } else if (index == -2) {
+                switch (surface) {
+                case 41: case 42: case 43:
+                    events->surface_mode = 0;
+                    break;
+                case 54:
+                    if (mode <= 0 && --D_8008FAC4 < 0)
+                        D_8008FAC4 = 0;
+                    break;
+                case 25: case 26: case 27: case 28: case 29: case 30: case 31:
+                    events->surface_a = D_80090C08;
+                    break;
+                case 33: case 34: case 35: case 36:
+                    events->surface_b = D_80090C18;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    if (!events->current.mode)
+        events->surface_value = func_80064EDC(&events->tuning, events->surface_mode);
+    if (D_8008FAB8 && mode <= 0)
+        D_8008FAB8--;
 }
