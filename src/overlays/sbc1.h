@@ -224,4 +224,12 @@ typedef struct SbcCoursePlayer {
         "swc2 $27, 8(%0)" : : "r"(result) : "memory"); \
 } while (0)
 
+typedef struct SbcGeometryHeader {
+    unsigned int unknown_00;
+    short count_04;
+    short count_06;
+    int offset_08;
+    int offset_0c;
+} SbcGeometryHeader;
+
 #endif

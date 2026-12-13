@@ -372,6 +372,11 @@ extern int func_80071C58(SVECTOR *a, SVECTOR *b, SVECTOR *start, SVECTOR *end, S
 
 extern int func_8006D8BC(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
 
+extern unsigned char *D_8008FAA8;
+extern unsigned char *D_8008FAAC;
+extern unsigned short D_8008FAB0;
+extern unsigned short D_8008FAB4;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5182,4 +5187,14 @@ int func_80070048(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: SBC1.BIN:0x80070304
+void func_80070304(unsigned char *scene, SbcGeometryHeader *geometry)
+{
+    D_800909E0 = (BpRenderEntry *)(scene + 8);
+    D_8008FAA8 = (unsigned char *)geometry + geometry->offset_08;
+    D_8008FAAC = (unsigned char *)geometry + geometry->offset_0c;
+    D_8008FAB0 = geometry->count_04;
+    D_8008FAB4 = geometry->count_06;
 }
