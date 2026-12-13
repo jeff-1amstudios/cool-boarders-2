@@ -203,4 +203,25 @@ typedef struct SbcCoursePlayer {
     short action;
 } SbcCoursePlayer;
 
+/* Load the diagonal and IR registers for the GTE outer product. */
+#define SBC_OUTER_PRODUCT(a, b, result) do { \
+    __asm__ volatile ( \
+        "lw $12, 0(%0)\n\t" \
+        "lw $13, 4(%0)\n\t" \
+        "ctc2 $12, $0\n\t" \
+        "lw $14, 8(%0)\n\t" \
+        "ctc2 $13, $2\n\t" \
+        "ctc2 $14, $4" \
+        : : "r"(a) : "$12", "$13", "$14", "memory"); \
+    __asm__ volatile ( \
+        "lwc2 $11, 8(%0)\n\t" \
+        "lwc2 $9, 0(%0)\n\t" \
+        "lwc2 $10, 4(%0)" : : "r"(b) : "memory"); \
+    __asm__ volatile ("nop\n\tnop\n\tcop2 0x170000C"); \
+    __asm__ volatile ( \
+        "swc2 $25, 0(%0)\n\t" \
+        "swc2 $26, 4(%0)\n\t" \
+        "swc2 $27, 8(%0)" : : "r"(result) : "memory"); \
+} while (0)
+
 #endif
