@@ -4312,3 +4312,31 @@ void func_8006C198(SbcCoursePlayer *player)
     player->state = state;
     current->kind = buttons;
 }
+
+// FUNCTION: SBC1.BIN:0x8006CA8C
+int func_8006CA8C(SbcCoursePlayer *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int index)
+{
+    int unused[2]; /* Preserves the reference stack frame. */
+    int matched = -1;
+    int segment = 0;
+
+    if (D_8008FAA0[list] - 1 > 0) {
+        do {
+            if (points[segment].index <= index && index <= points[segment + 1].index) {
+                matched = func_8006FDEC(&points[segment].position,
+                                      &points[segment + 1].position, position, 0);
+                if (matched != 0) {
+                    break;
+                }
+            } else {
+                matched = 0;
+            }
+            segment++;
+        } while (segment < D_8008FAA0[list] - 1);
+    }
+    if (matched == 0) {
+        segment = -1;
+    }
+    return segment;
+}
