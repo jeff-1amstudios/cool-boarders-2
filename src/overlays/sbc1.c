@@ -422,6 +422,9 @@ extern short D_8008C920;
 extern short D_8008C922;
 extern char D_8008B938[2];
 extern void func_800884D0(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+extern short D_8008C928[10][348];
+extern int D_8008E458[16][3];
+extern BpCourseStartSelection D_8008FBD8;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6617,4 +6620,11 @@ int func_80073EB4(GsOT *ot, char **items, short count, short x, short y,
         }
     }
     return result;
+}
+
+// FUNCTION: SBC1.BIN:0x80074470
+void func_80074470(int course)
+{
+    D_8008FBD8.entries = D_8008C928[course];
+    D_800909D8 = D_8008E458[course];
 }
