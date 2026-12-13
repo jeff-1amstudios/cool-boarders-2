@@ -172,7 +172,7 @@ extern void func_80074518(BpPlayer *player, short *settings, int mode);
 extern void func_80070350(void);
 extern void func_8005AF40(int selection, int enabled, short option, int fourth, int fifth);
 extern void func_80064ED4(int mode);
-extern void func_8006A4F4(short enabled);
+extern void func_8006A4F4(int enabled);
 extern void func_80073994(void);
 extern void func_80074470(int selection);
 extern void func_800751AC(void);
@@ -297,6 +297,12 @@ extern unsigned short D_8008E5F2;
 extern unsigned short D_8008E5F6;
 extern int func_8006A38C(BpResetEntry *entry, int amount,
                         unsigned int positive, unsigned int negative, unsigned int held);
+
+extern char D_8008B0F0[9];
+extern POLY_FT4 D_8008FA50;
+extern char D_8008FA78[9];
+extern int D_8008FA88;
+extern int D_80090C0C;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3585,4 +3591,40 @@ void func_8006A4C0(BpMotionPlayer *player)
         i++;
         history_a++;
     } while (i < 16);
+}
+
+// FUNCTION: SBC1.BIN:0x8006A4F4
+void func_8006A4F4(int mode)
+{
+    int texture_index = 4;
+    int texture_stride;
+    int u;
+
+    if (mode != 0) {
+        D_8008FA88 = -1;
+    } else {
+        D_8008FA88 = 0;
+    }
+
+    __builtin_memcpy(D_8008FA78, D_8008B0F0, sizeof(D_8008B0F0));
+    D_80090C0C = 0;
+    D_8008FA78[4] = '"';
+
+    SetPolyFT4(&D_8008FA50);
+    D_8008FA50.r0 = 128;
+    D_8008FA50.g0 = 128;
+    D_8008FA50.b0 = 128;
+    D_8008FA50.clut = GetClut(816, 464);
+    D_8008FA50.tpage = GetTPage(0, 2, 384, 256);
+
+    texture_stride = 24;
+    D_8008FA50.v0 = 0;
+    D_8008FA50.v1 = 0;
+    D_8008FA50.v2 = 47;
+    D_8008FA50.v3 = 47;
+    u = texture_index * texture_stride;
+    D_8008FA50.u0 = u;
+    D_8008FA50.u1 = u + 47;
+    D_8008FA50.u2 = u;
+    D_8008FA50.u3 = u + 47;
 }
