@@ -183,3 +183,30 @@ required volatile writes to hardware registers.
 Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc` `--aspsx-version 2.56 --expand-div -G0`,
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## SCHED-006 — Verified: preparing a stack argument before a branch
+
+Scope: `BP.BIN:0x8005AF34`, main commit `cbb3cd21`, 2026-12-13.
+The full 283,488-byte overlay matched pinned SHA-256
+`b5422780197f468835494e495079871823470f9fe314f2666d1e32c431ddb797`.
+
+When a stack argument is constant across both paths, try assigning it to
+a local before the conditional. In session `1797152959813000000`, trial 10
+passed literal `-1` as the fifth argument. GCC filled the branch delay slot at
+`0x8005B05C` with `move a0,s1` and loaded the constant at `0x8005B068`.
+Trial 11 assigned a local after the conditional and changed saved registers.
+Trial 12 moved only that assignment, yielding this accepted order (abridged):
+
+```c
+option = -1;
+if (i != 0) input = ~input;
+func_80063510(&D_8009D678[i], i, input, input_mode, option, ...);
+```
+
+The delay slot now loads `addiu v0,zero,-1`, followed by the conditional
+`nor a2,zero,a2`. The argument moves follow the join. Check register allocation
+as well as scheduling when varying the assignment point.
+
+Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc` `--aspsx-version 2.56 --expand-div -G0`,
+GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
