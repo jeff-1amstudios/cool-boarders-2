@@ -92,3 +92,8 @@ tools/.venv/bin/python tools/decomp_reuse.py
 
 The preview is diagnostic; automatic selection rebuilds the inventory before
 choosing donors so newly accepted matches become available to later attempts.
+
+Automatic batches also use these fingerprints to skip eligible copies of
+persistently deferred functions in other overlays, unless an accepted C donor
+is available. This is queue triage, not an acceptance or impossibility finding.
+See [retry controls and skip records](decomp-worker.md#retry-deferred-functions).

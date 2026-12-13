@@ -284,7 +284,18 @@ def choose(report, session, identity=None):
     from decomp_backlog import key
     attempted = {key(r) for r in session["completed"] + session["deferred"]}
     if not session.get("selected_functions"):
-        attempted.update(deferred_targets())
+        failed = set(deferred_targets()) | {key(r) for r in session['deferred']}
+        attempted.update(failed)
+        # Explicit targets (including interrupted-attempt recovery) bypass
+        # duplicate triage. Named/deferred function lists bypass it below too.
+        if identity is None and failed:
+            from decomp_reuse import failed_duplicates, fingerprints as body_fingerprints
+            skipped = failed_duplicates(report['targets'], failed, body_fingerprints(ROOT))
+            session['skipped_duplicates'] = skipped
+            if skipped:
+                print(f"Skipping {len(skipped)} cross-overlay duplicates of failed attempts; "
+                      "see skipped_duplicates in reports/decomp/state.json", flush=True)
+            attempted.update(skipped)
     else:
         by_identity = {key(row): row for row in report["targets"]}
         if identity is not None and by_identity.get(identity, {}).get("status") == "c":
@@ -499,8 +510,8 @@ def main():
     targets.add_argument("--functions", help="Comma-separated identities/names/addresses, or quoted multiline identity,name CSV rows")
     targets.add_argument("--deferred", action="store_true",
                          help="Retry only deferred functions still eligible for C matching (default limit: 10)")
-    batch.add_argument("--effort", help="Codex reasoning effort, for example medium or high (default: Codex configuration)")
-    batch.add_argument("--model", help="Codex model for this invocation, for example gpt-6.1-luna (default: Codex configuration)")
+    batch.add_argument("--effort", help="Main decomp worker reasoning effort (default: Codex configuration; repair workers always use medium)")
+    batch.add_argument("--model", help="Main decomp worker model (default: Codex configuration; repair workers always use gpt-6.1-sol)")
     batch.add_argument("--agent-seconds", type=int, default=900, help="Hard timeout for the worker subprocess only; excludes supervisor Ghidra and validation")
     batch.add_argument("--agent-tokens", type=int, help=f"Stop Codex at {DEFAULT_AGENT_TOKENS:,} uncached input plus output tokens by default; 0 disables the budget")
     batch.add_argument("--sync-types", action="store_true",

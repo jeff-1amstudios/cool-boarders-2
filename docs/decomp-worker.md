@@ -273,6 +273,18 @@ remains the acceptance gate.
 
 Deferrals persist across batches in ignored `reports/decomp/deferred.json`, keyed by image-qualified identity with the reason and preserved attempt links. Repeated `start --limit 1` runs move on to other eligible targets. Exhausting the eligible queue stops the batch; it does not automatically retry deferred work. The last batch's deferrals are imported automatically when upgrading from the previous worker. Keep this file to preserve queue progress.
 
+Automatic selection also skips cross-overlay exact/normalized duplicates of
+currently deferred functions, using the same live fingerprints as accepted donor
+reuse. This includes failures earlier in the current batch. An available accepted
+C donor takes priority and keeps an otherwise eligible copy in the queue. The
+session state's `skipped_duplicates` records each skipped identity, failed
+representative, match kind and fingerprint; skips consume no attempt slots and
+do not create deferrals or change C/SDK progress. Explicit `--functions`,
+`--deferred` and interrupted-target recovery bypass duplicate triage. Requeueing
+a failed representative releases copies unless another deferred representative
+still blocks them. As with donor reuse, this covers overlays only and does not
+claim equivalent behavior or prove that a copy cannot be matched.
+
 To make deferred work eligible again, run `tools/.venv/bin/python tools/decomp.py retry-deferred --target INIT.BIN:0x8005AB6C`, or use `retry-deferred --all`. These commands requeue targets without launching a batch or removing preserved attempts. A later `start` selects eligible targets in the usual recorded order.
 
 The selected target gets `context.json`, `target.s`, `ghidra/target.ghidra.c`, `ghidra/ghidra-types.h` and `agent-prompt.md` in its attempt directory. The fresh decompilation uses existing SDK names, prototypes and structs, plus accepted prior discoveries. Context includes byte fingerprints, stored/inferred prototypes, parameter storage, referenced typed globals, named callees, the containing span, neighbours and bounded caller/callee evidence. On a retry, the launcher finds the latest archived candidate for the exact image-qualified identity across batches, skipping attempts with no saved function. It supplies the selected annotated block as `resume-candidate.c` and a `resume.json` linking prior source snapshots, diagnostics, notes and body fingerprints. The worker resumes the function already present on its persistent branch; the archive supplies prior diagnostics and notes. If the branch has no function candidate, the saved annotated block is the recovery starting point. Reconcile declarations, headers, symbols and splits with current main, and use fresh pseudocode as updated reference. Whole archived image files are never restored over current sources. Discarding prior work requires a concrete reason in `knowledge.md`. An accepted cross-overlay C donor now takes precedence over both branch and archived deferred candidates: the worker starts over from `reuse-candidate.c`, preserves the old block as `superseded-candidate.c` when present, and records the donor/replacement reason and first-check result. `reuse.json` supplies exact/normalized fingerprint provenance, compiler settings and address hints; `reuse-donor.c` and `reuse-headers.json` supply declarations and types for reconciliation. Donors are chosen on clean integration main from current accepted C, exact before normalized, and the minimally adapted donor is compiled before algorithm changes. With no accepted donor or saved candidate, the worker starts from fresh pseudocode. See [accepted C reuse](overlay-duplicates.md#accepted-c-reuse-in-automatic-attempts). Assembly resolves uncertainties and guides matching. Cached type declarations are reference material (and may predate later accepted game types; source headers remain current); authored types belong in guarded source headers.
@@ -451,13 +463,19 @@ timing source, session and attempt directory. The `model` column records the
 resolved model reported by Codex. `requested_model` records the explicit
 override, when supplied. Historical attempts without model metadata stay blank.
 
-Use `--model gpt-6.1-luna` to select a model for a batch. Omit the argument to
+Use `--model gpt-6.1-luna` to select a model for the main decomp worker. Omit the argument to
 use the Codex configuration. The model ID must be available to the account.
 The default launcher records the resolved model even with `--agent-tokens 0`.
 Use `--effort medium` (or another effort supported by the chosen model) to
-override reasoning effort for the invocation. Omit it to use Codex configuration.
+override reasoning effort for the main decomp worker. Omit it to use Codex configuration.
 The function CSV records `requested_effort` and the resolved `effort` reported
 by Codex. The batch summary includes requested and observed efforts.
+
+With the default Codex launcher, merge-conflict repair and layout repair agents
+always use hardcoded `gpt-6.1-sol` with `medium` effort, regardless of the batch's
+`--model` and `--effort`. This applies to both ordinary and `--deferred` batches,
+which share the same script and launcher. Ghidra export, validation and feedback
+do not launch model agents. Repair logs record their resolved model and effort.
 
 Custom launchers manage their own model and effort selection.
 

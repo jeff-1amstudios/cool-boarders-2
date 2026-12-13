@@ -19,6 +19,9 @@ from decomp_backlog import key, slug, source_dir, source_file, coverage
 from c_sources import sections, function_source, header_path
 from decomp_runtime import DEFAULT_AGENT_TOKENS, usage
 
+SUPPORT_MODEL = 'gpt-6.1-sol'
+SUPPORT_EFFORT = 'medium'
+
 
 class Rejected(RuntimeError):
     """An ordinary unsuccessful candidate, which can be archived and restored."""
@@ -830,7 +833,7 @@ class Runner:
         if not needs_agent:
             print('Re-auditing saved merge resolution without another agent run.', flush=True)
         else:
-            budget_stop = self.run_agent(session, attempt, instructions, prompt)
+            budget_stop = self.run_agent(session, attempt, instructions, prompt, supporting=True)
         if (self.w.git('rev-parse', 'HEAD') != head
                 or self.w.git('branch', '--show-current') != active['branch']
                 or self.w.git('rev-parse', 'refs/heads/main') != main
@@ -995,9 +998,9 @@ class Runner:
             f"You have at most {int(seconds)} seconds. Leave your best candidate and finish once "
             + ("the layout repair is ready for supervisor full-file verification and evidence is written.\n"
                if layout_repair else "the selected object matches and evidence is written.\n"))
-        return self.run_agent(session, directory, instructions, prompt)
+        return self.run_agent(session, directory, instructions, prompt, supporting=layout_repair)
 
-    def run_agent(self, session, directory, instructions, prompt):
+    def run_agent(self, session, directory, instructions, prompt, *, supporting=False):
         """Shared launcher for reconstruction, layout and Git-conflict repair."""
         active = session['active']
         context_directory = self.w.ROOT / active['context']
@@ -1036,10 +1039,12 @@ class Runner:
                     config += ['--config', f'features.{feature}=false']
                 for feature in ('skip_host_skill_discovery', 'omit_skill_descriptions'):
                     config += ['--config', f'features.{feature}=true']
-            if self.model:
-                config += ["--config", f"model={json.dumps(self.model)}"]
-            if self.effort:
-                config += ["--config", f"model_reasoning_effort={json.dumps(self.effort)}"]
+            model = SUPPORT_MODEL if supporting else self.model
+            effort = SUPPORT_EFFORT if supporting else self.effort
+            if model:
+                config += ["--config", f"model={json.dumps(model)}"]
+            if effort:
+                config += ["--config", f"model_reasoning_effort={json.dumps(effort)}"]
             argv = [sys.executable, str(self.w.ROOT / "tools/decomp_agent.py"),
                     str(self.agent_tokens), *argv, "app-server", *config]
         try:

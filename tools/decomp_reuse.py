@@ -1,4 +1,4 @@
-"""Accepted cross-overlay C starting points; fingerprints never establish acceptance."""
+"""Cross-overlay donor reuse and failed-attempt triage; fingerprints are not acceptance."""
 import argparse
 from collections import defaultdict
 import json
@@ -32,6 +32,41 @@ def donors(target, targets, hashes):
         if mode:
             found.append((mode, row))
     return sorted(found, key=lambda pair: (pair[0] != 'exact', pair[1]['identity']))
+
+
+def failed_duplicates(targets, failed, hashes):
+    """Queue hints only: accepted donors override a duplicate's previous failure.
+
+    Use current inventory identities so obsolete/accepted deferrals cannot block
+    work. Do not persist synthetic deferrals: requeueing the failed representative
+    must release its copies as well, without losing their independent histories.
+    """
+    buckets = {mode: defaultdict(list) for mode in ('exact', 'normalized')}
+    for row in targets:
+        other = hashes.get(row['identity'])
+        if (row['identity'] not in failed or row['status'] != 'needs_review'
+                or other is None or other['sdk']):
+            continue
+        for mode, index in buckets.items():
+            if other[mode] is not None:
+                index[other[mode]].append(row)
+    skipped = {}
+    for target in targets:
+        selected = hashes.get(target['identity'])
+        if (target['status'] != 'needs_review' or target['identity'] in failed
+                or selected is None or selected['sdk']):
+            continue
+        for mode, index in buckets.items():
+            matches = [row for row in index.get(selected[mode], ())
+                       if row['image'] != target['image']]
+            if not matches:
+                continue
+            if not donors(target, targets, hashes):
+                previous = min(matches, key=lambda row: row['identity'])
+                skipped[target['identity']] = dict(failed=previous['identity'], match=mode,
+                                                    fingerprint=selected[mode])
+            break
+    return skipped
 
 
 def references(root, row):
