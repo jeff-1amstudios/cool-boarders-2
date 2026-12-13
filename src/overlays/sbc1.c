@@ -416,6 +416,7 @@ extern void func_80015D84(unsigned long voices, int volume);
 extern unsigned short D_8008E5F8;
 extern unsigned char D_80090C78;
 extern unsigned char D_80090C40;
+extern int D_8008FBD0;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6494,4 +6495,10 @@ void func_8007377C(BpPlayer *player, BpPlayer *second)
         }
         frame++;
     }
+}
+
+// FUNCTION: SBC1.BIN:0x80073994
+void func_80073994(void)
+{
+    D_8008FBD0 = 0;
 }
