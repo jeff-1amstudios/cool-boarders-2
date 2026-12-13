@@ -311,6 +311,7 @@ extern int func_80087B34(short x, short z);
 extern int D_8008C698;
 extern int D_8008C69C;
 extern void func_80075DFC(GsOT *ot);
+extern void func_80075DA4(GsOT *ot, int x, int y);
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3669,4 +3670,23 @@ void func_8006A7E0(GsOT *ot, int different)
         D_8008C69C = 10;
         D_8008C698 = -(D_8008C698 == 0);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8006A860
+int func_8006A860(GsOT *ot, int move_left, int position, int x, int y)
+{
+    if (move_left != 0) {
+        position -= 4;
+    } else {
+        position += 4;
+    }
+    if (position < 80) {
+        position = 80;
+    }
+
+    if (position > 160) {
+        position = 160;
+    }
+    func_80075DA4(ot, position + x, y - 52);
+    return position;
 }
