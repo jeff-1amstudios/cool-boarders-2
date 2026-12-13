@@ -2200,6 +2200,90 @@ unsigned char *func_8005F058(unsigned long *ot, unsigned char *packet,
     return packet;
 }
 
+// FUNCTION: BDEDIT.BIN:0x8005F238
+unsigned char *func_8005F238(unsigned long *ot, unsigned char *packet,
+                          int x, int y, int w, int h,
+                          CVECTOR *border, CVECTOR *fill, int flags)
+{
+    LINE_F3 *line;
+    DR_TPAGE *mode;
+    int left, top;
+    short right;
+    int bottom;
+    int translucent;
+    unsigned char *next;
+
+    left = x - 1;
+    top = y - 1;
+    line = (LINE_F3 *)packet;
+
+    ((PrimitiveTag *)line)->length = 5;
+    line->code = 0x48;
+    line->pad = 0x55555555;
+    line->x0 = left;
+    line->y0 = top;
+    line->y1 = top;
+    right = left + (short)(w + 1);
+    {
+        int height = h + 1;
+        bottom = top + height;
+    }
+    line->x1 = right;
+    line->x2 = right;
+    line->y2 = bottom;
+    line->r0 = border->r;
+    line->g0 = border->g;
+    line->b0 = border->b;
+    ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ot)->address;
+    ((PrimitiveTag *)ot)->address = (unsigned long)line;
+
+    line++;
+    ((PrimitiveTag *)line)->length = 5;
+    line->code = 0x48;
+    line->pad = 0x55555555;
+    line->x0 = left;
+    line->y0 = top;
+    line->x1 = left;
+    line->y1 = bottom;
+    line->x2 = right;
+    line->y2 = bottom;
+    line->r0 = border->r;
+    line->g0 = border->g;
+    line->b0 = border->b;
+    ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ot)->address;
+    ((PrimitiveTag *)ot)->address = (unsigned long)line;
+
+    packet = (unsigned char *)(line + 1);
+    next = packet + sizeof(TILE);
+    ((PrimitiveTag *)packet)->length = 3;
+    ((TILE *)packet)->code = 0x60;
+    ((TILE *)packet)->x0 = x;
+    ((TILE *)packet)->y0 = y;
+    ((TILE *)packet)->w = w;
+    ((TILE *)packet)->h = h;
+    translucent = flags & 0x80;
+    ((TILE *)packet)->r0 = fill->r;
+    ((TILE *)packet)->g0 = fill->g;
+    ((TILE *)packet)->b0 = fill->b;
+    if (translucent) {
+        ((TILE *)packet)->code |= 2;
+    }
+    ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ot)->address;
+    ((PrimitiveTag *)ot)->address = (unsigned long)packet;
+
+    if (translucent) {
+        mode = (DR_TPAGE *)next;
+        next = (unsigned char *)(mode + 1);
+        ((PrimitiveTag *)mode)->length = 1;
+        mode->code[0] = 0xE1000000 |
+            ((GetGraphType() == 1 || GetGraphType() == 2) ?
+             (((flags & 3) << 5) & 0x27FF) : (((flags & 3) << 5) & 0x09FF));
+        ((PrimitiveTag *)mode)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)mode;
+    }
+    return next;
+}
+
 // FUNCTION: BDEDIT.BIN:0x8005F634
 void func_8005F634(unsigned short *packed, CVECTOR *palette, int count)
 {
