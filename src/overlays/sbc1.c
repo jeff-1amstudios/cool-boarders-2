@@ -368,6 +368,8 @@ extern int func_8006EB20(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR 
 extern void func_800728C0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_80071F58(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+extern int func_80071C58(SVECTOR *a, SVECTOR *b, SVECTOR *start, SVECTOR *end, SVECTOR *hit);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4670,4 +4672,152 @@ int func_8006E7C8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
         surface = 0;
     }
     return surface;
+}
+
+// FUNCTION: SBC1.BIN:0x8006EB20
+int func_8006EB20(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode)
+{
+    BpModelObject *object = (BpModelObject *)geometry;
+    unsigned int *primitive;
+    unsigned int count, i;
+    SVECTOR *vertices;
+    SVECTOR hit;
+    SVECTOR *triangle[4];
+    int j, dx, dz, distance;
+    int best = -1;
+
+    primitive = object->primitives;
+    count = object->primitive_count;
+    vertices = object->vertices;
+    for (i = 0; i < count; i++) {
+        switch (*primitive >> 24) {
+        case 0x20:
+            triangle[0] = &vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[6]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[7]];
+            primitive += 4;
+            break;
+        case 0x24:
+            triangle[0] = &vertices[((unsigned short *)primitive)[9]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[10]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[11]];
+            primitive += 6;
+            break;
+        case 0x30:
+            triangle[0] = &vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[7]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[9]];
+            primitive += 5;
+            break;
+        case 0x34:
+            triangle[0] = &vertices[((unsigned short *)primitive)[9]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 7;
+            break;
+        case 0x28:
+            triangle[0] = &vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[6]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[7]];
+            primitive += 5;
+            break;
+        case 0x2C:
+            triangle[0] = &vertices[((unsigned short *)primitive)[11]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[12]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 8;
+            break;
+        case 0x38:
+            triangle[0] = &vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[7]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[9]];
+            primitive += 6;
+            break;
+        case 0x3C:
+            triangle[0] = &vertices[((unsigned short *)primitive)[9]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 9;
+            break;
+        case 0x21:
+            triangle[0] = &vertices[((unsigned short *)primitive)[4]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[5]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x25:
+            triangle[0] = &vertices[((unsigned short *)primitive)[10]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x31:
+            triangle[0] = &vertices[((unsigned short *)primitive)[8]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[9]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[10]];
+            primitive += 6;
+            break;
+        case 0x35:
+            triangle[0] = &vertices[((unsigned short *)primitive)[14]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[15]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[16]];
+            primitive += 9;
+            break;
+        case 0x29:
+            triangle[0] = &vertices[((unsigned short *)primitive)[4]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[5]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x2D:
+            triangle[0] = &vertices[((unsigned short *)primitive)[12]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[13]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[14]];
+            primitive += 8;
+            break;
+        case 0x39:
+            triangle[0] = &vertices[((unsigned short *)primitive)[10]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x3D:
+            triangle[0] = &vertices[((unsigned short *)primitive)[18]];
+            triangle[1] = &vertices[((unsigned short *)primitive)[19]];
+            triangle[2] = &vertices[((unsigned short *)primitive)[20]];
+            primitive += 11;
+            break;
+        }
+
+        triangle[3] = triangle[0];
+        if (mode == 1) {
+            for (j = 0; j < 3; j++) {
+                if (func_80071C58(triangle[j], triangle[j + 1], start, end, &hit) == -1) {
+                    dx = triangle[j]->vx - triangle[j + 1]->vx;
+                    dz = triangle[j]->vz - triangle[j + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (distance > best || best < 0) {
+                        *hit_start = *triangle[j];
+                        *hit_end = *triangle[j + 1];
+                        best = distance;
+                    }
+                }
+            }
+        } else {
+            for (j = 0; j < 3; j++) {
+                if (func_80071C58(triangle[j + 1], triangle[j], start, end, &hit) == -1) {
+                    dx = triangle[j]->vx - triangle[j + 1]->vx;
+                    dz = triangle[j]->vz - triangle[j + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (distance < best || best < 0) {
+                        *hit_start = *triangle[j + 1];
+                        *hit_end = *triangle[j];
+                        best = distance;
+                    }
+                }
+            }
+        }
+    }
+    return best;
 }
