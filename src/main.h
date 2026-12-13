@@ -551,4 +551,7 @@ typedef struct SerialWriteState {
     int parity;
 } SerialWriteState;
 
+/* Resumable allocation-failure breakpoint, explicitly authorized for these heaps. */
+#define BREAK_1_7() __asm__ volatile ("break 0x407" ::: "memory")
+
 #endif
