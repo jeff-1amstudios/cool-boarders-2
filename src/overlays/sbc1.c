@@ -265,6 +265,7 @@ extern unsigned char D_8008C613[];
 extern unsigned char D_8008C614[];
 extern signed char D_8008C615[];
 extern int func_8006F224(VECTOR *position, int start, BpSurfaceState *surface, int mode);
+extern int func_80016A24(unsigned long voice_bit, int sample_index);
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -2890,6 +2891,21 @@ int func_80068C10(BpStartPlayer *player, int start, short x, short y, short z)
         location->z = ((int *)location->entry->unknown_00)[2];
         surface->y = height;
         surface->mode = 0;
+    }
+    return result;
+}
+
+// FUNCTION: SBC1.BIN:0x80068E84
+int func_80068E84(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
     }
     return result;
 }
