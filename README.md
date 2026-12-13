@@ -9,7 +9,7 @@ Snapshot: **14 December 2026**. Counts cover non-SDK function instances across a
 
 | Binary | Functions | Percent | Deferred |
 | --- | ---: | ---: | ---: |
-| `SCUS_943.58` | 179 / 187 | 95.72% | 7 |
+| `SCUS_943.58` | 180 / 187 | 96.26% | 6 |
 | `BDEDIT.BIN` | 81 / 81 | 100.00% | 0 |
 | `BP.BIN` | 174 / 246 | 70.73% | 72 |
 | `COMB.BIN` | 214 / 273 | 78.39% | 59 |
@@ -24,13 +24,13 @@ Snapshot: **14 December 2026**. Counts cover non-SDK function instances across a
 | `SBC2.BIN` | 0 / 278 | 0.00% | 0 |
 | `TM.BIN` | 0 / 278 | 0.00% | 0 |
 | `VS.BIN` | 0 / 257 | 0.00% | 0 |
-| **Total** | **1,538 / 2,920** | **52.67%** | **400** |
+| **Total** | **1,539 / 2,920** | **52.71%** | **399** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 1 curated hold remains outside the deferred count.
 
 The inventory contains **3,967** detected function instances, including **1,047 SDK signature matches** excluded from the table. Boundaries are provisional and duplicate bodies are counted per image. Counts come from `reports/decomp/targets.json` and the persistent `reports/decomp/deferred.json`, excluding targets already covered by C.
 
-**Binary rebuild: 15/15 files exact (100%).** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. Latest results: `reports/boot-rebuild.json` and `reports/overlay-rebuild.json`. The compiler recipe remains provisional.
+**Latest accepted-image rebuild: `SCUS_943.58` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
 <!-- progress:end -->
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
@@ -51,8 +51,8 @@ Keep authored C in `src/main.c` or `src/overlays/<overlay>.c`, with image-qualif
 
 ```sh
 make target-list                  # refresh the function inventory
-make validate IMAGE=SCUS_943.58   # validate the containing file during iteration
-make validate                    # required all-image check at batch end
+make validate IMAGE=SCUS_943.58   # exact full-file check; use once per accepted image at batch end
+make validate                    # explicit all-image audit, including shared build changes
 ```
 
 Use the [headless decomp workflow](docs/decomp-worker.md) for selected-object diagnostics, automatic batches and accepted Ghidra feedback. Only full-file byte comparison establishes correctness.

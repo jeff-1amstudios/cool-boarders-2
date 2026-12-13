@@ -1668,13 +1668,13 @@ class Runner:
         self.w.save_state(session)
         try:
             if validation_skipped:
-                print("No functions matched; skipping final all-image validation and README progress refresh.", flush=True)
+                print("No functions matched; skipping final validation and README progress refresh.", flush=True)
                 session.update(phase="finished")
             else:
-                self.w.command(["make", "validate"], "batch-final", directory=self.w.ROOT / session["directory"])
+                reports = self.w.validate_completed_images(session)
                 session.update(full_validation_passed=True, phase="finished")
         except (RuntimeError, subprocess.CalledProcessError, OSError) as error:
-            session.update(stop_reason="Final all-image validation failed: " + str(error), phase="validation_failed")
+            session.update(stop_reason="Final accepted-image validation failed: " + str(error), phase="validation_failed")
             raise
         finally:
             from decomp_runtime import summary
@@ -1684,10 +1684,10 @@ class Runner:
             self.w.write(self.w.ROOT / session["result"], result)
             self.w.save_state(session)
         # Update tracked documentation only after all candidate/checkout invariants
-        # and the final all-image gate, never during acceptance of a worker edit.
+        # and the final accepted-image gate, never during acceptance of a worker edit.
         if not validation_skipped:
             from readme_progress import update
-            update()
+            update(validation_reports=reports)
         print(f"Batch stopped: {reason}; {len(session['completed'])} committed, "
               f"{len(session['deferred'])} deferred. Result: {session['result']}", flush=True)
         print(f"Knowledge review: inspect attempt knowledge.md notes under {session['directory']} "

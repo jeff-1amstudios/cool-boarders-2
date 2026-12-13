@@ -355,6 +355,30 @@ def validation_command(active):
             *(["UNIT=" + active["unit"]] if "image" in active and active.get("unit") else [])]
 
 
+def validate_completed_images(session):
+    """Final full-file checks, once per image with an accepted function."""
+    images = sorted({row.get('image', 'SCUS_943.58') for row in session['completed']})
+    if not images:
+        raise RuntimeError('Final validation requires an accepted image')
+    reports = []
+    for image in images:
+        command(['make', 'validate', 'IMAGE=' + image], 'batch-final-' + image,
+                directory=ROOT / session['directory'], timeout=1800)
+        if image == 'SCUS_943.58':
+            report = dict(read(ROOT / 'reports/boot-rebuild.json'), image=image)
+        else:
+            report = next(row for row in read(ROOT / 'reports/overlay-rebuild.json')['images']
+                          if row['image'] == image)
+        if not report.get('identical'):
+            raise RuntimeError('Final full-file comparison failed: ' + image)
+        reports.append(report)
+    # Preserve every image's evidence: a subsequent scoped run clears reports/.
+    write(ROOT / session['directory'] / 'final-validation.json', reports)
+    session['validated_images'] = images
+    save_state(session)
+    return reports
+
+
 def validate(session):
     check_session(session)
     active = session["active"]

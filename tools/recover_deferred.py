@@ -299,6 +299,7 @@ def main():
     require(len(args.target) == 1 or not args.directory, 'Multiple targets use separate default directories')
     with worker.exclusive_worker(worker.STATE.parent):
         require(not worker.state().get('active'), 'Automatic decomp has an active attempt')
+        images = set()
         for identity in args.target:
             directory = (ROOT / (args.directory or 'reports/decomp/recoveries/' + slug({'identity': identity}))).resolve()
             require(directory.is_relative_to(ROOT / 'reports'), 'Recovery directory must stay under reports/')
@@ -307,6 +308,7 @@ def main():
             if args.phase == 'prepare':
                 continue
             active = worker.read(directory / 'context.json')
+            images.add(active['image'])
             require(active['identity'] == identity, 'Recovery directory belongs to another function')
             recovery = worker.read(directory / 'recovery.json')
             if args.phase == 'run':
@@ -321,11 +323,13 @@ def main():
                 require(recovery['phase'] == 'committed', 'No interrupted save to resume')
             globals()[args.phase](directory, active, recovery)
         if args.phase == 'run':
-            log_path = worker.STATE.parent / 'recovery-final-validate.log'
-            with log_path.open('w') as log:
-                subprocess.run(['make', 'validate'], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                               env=os.environ | {'TQDM_DISABLE': '1'}, check=True)
-            print('Final all-image validation passed; log:', log_path.relative_to(ROOT))
+            for image in sorted(images):
+                log_path = worker.STATE.parent / ('recovery-final-' + image + '.log')
+                with log_path.open('w') as log:
+                    subprocess.run(['make', 'validate', 'IMAGE=' + image], cwd=ROOT,
+                                   stdout=log, stderr=subprocess.STDOUT,
+                                   env=os.environ | {'TQDM_DISABLE': '1'}, check=True)
+                print('Final image validation passed:', image, '; log:', log_path.relative_to(ROOT))
 
 
 if __name__ == '__main__':

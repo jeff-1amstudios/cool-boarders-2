@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh README progress after an exact all-image validation."""
+"""Refresh README progress after exact validation of the accepted images."""
 from collections import Counter
 from datetime import datetime
 import json
@@ -13,18 +13,27 @@ START = '<!-- progress:start -->'
 END = '<!-- progress:end -->'
 
 
-def update():
-    """Called by the supervisor only after its final all-image gate succeeds."""
+def update(*, validation_reports=None):
+    """Use scoped supervisor evidence, or require all-image reports for manual use."""
     path = ROOT / 'README.md'
     text = path.read_text()
     if text.count(START) != 1 or text.count(END) != 1:
         raise RuntimeError('README must contain exactly one progress marker pair')
     before, rest = text.split(START)
     _, after = rest.split(END)
-    boot = json.loads((ROOT / 'reports/boot-rebuild.json').read_text())
-    overlays = json.loads((ROOT / 'reports/overlay-rebuild.json').read_text())
-    if not (boot['identical'] and overlays['identical'] and overlays['validated_all_overlays']):
-        raise RuntimeError('Progress requires successful full-file validation of all images')
+    if validation_reports is None:
+        boot = json.loads((ROOT / 'reports/boot-rebuild.json').read_text())
+        overlays = json.loads((ROOT / 'reports/overlay-rebuild.json').read_text())
+        if not (boot['identical'] and overlays['identical'] and overlays['validated_all_overlays']):
+            raise RuntimeError('Progress requires successful full-file validation of all images')
+        validation_text = (
+            f'**Binary rebuild: {1 + overlays["matching_overlays"]} files exact (100%).** '
+            'Latest results: `reports/boot-rebuild.json` and `reports/overlay-rebuild.json`. ')
+    else:
+        if not validation_reports or not all(r.get('identical') for r in validation_reports):
+            raise RuntimeError('Progress requires successful full-file validation of accepted images')
+        names = ', '.join('`' + r['image'] + '`' for r in validation_reports)
+        validation_text = f'**Latest accepted-image rebuild: {names} exact.** '
     inventory = rebuild()
     targets = inventory['targets']
     non_sdk = {r['identity']: r for r in targets if r['status'] != 'sdk'}
@@ -58,9 +67,9 @@ def update():
               'Boundaries are provisional and duplicate bodies are counted per image. '
               'Counts come from `reports/decomp/targets.json` and the persistent '
               '`reports/decomp/deferred.json`, excluding targets already covered by C.', '',
-              f'**Binary rebuild: {1 + overlays["matching_overlays"]}/{inventory["summary"]["images"]} files exact (100%).** '
+              validation_text +
               'This includes retained assembly and data, so it measures build reproducibility separately from C decomp. '
-              'Latest results: `reports/boot-rebuild.json` and `reports/overlay-rebuild.json`. The compiler recipe remains provisional.']
+              'The compiler recipe remains provisional.']
     updated = before + START + '\n' + '\n'.join(lines) + '\n' + END + after
     if updated != text:
         path.write_text(updated)

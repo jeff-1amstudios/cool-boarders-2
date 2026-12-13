@@ -202,10 +202,10 @@ For an explicit identity not already prepared, the skill uses
 works directly in the chat with `decomp_step.py`. Review points stay within that
 chat; they do not automatically defer the function. `--quiet accept ID` reuses
 source audits, the exact containing-file gate, Ghidra feedback planning/import,
-matching commits and final all-image validation. Failed comparisons retain the
+matching commits and final accepted-image validation. Failed comparisons retain the
 open candidate for further editing, including layout repair in the same chat.
 `--quiet defer ID --reason '...'` deliberately checkpoints WIP and restores main.
-An integrated attempt whose final all-image validation failed can retry it with
+An integrated attempt whose final accepted-image validation failed can retry it with
 `--quiet finish-validation`; this also completes validation after recovered Ghidra
 feedback. Review knowledge and README maintenance separately. Do not operate
 another matching chat or batch against the same checkout while an attempt is open.
@@ -320,8 +320,8 @@ review. The object score only selects candidates for recovery.
 Recovery runs the existing source/split checks, exact containing-file validation,
 a rollback-only feedback plan, an audited matching commit, transactional Ghidra
 saving and a confirming fresh export. Only then is the deferral removed. Each
-target is accepted before the next export. `run` finishes with plain
-`make validate` for all 15 images. Documentation/tool edits remain outside
+target is accepted before the next export. Recovery `run` finishes with
+`make validate IMAGE=<EXE-or-BIN>` once per distinct recovered image. Documentation/tool edits remain outside
 matching commits.
 
 Resumable state and artifacts live under
@@ -332,7 +332,7 @@ with one `--target`; `sync` retries a save after an accepted commit. A partial
 preparation without `recovery.json` needs manual inspection; authored-file
 rollback inputs, if edits began, are archived in `before.json`. Use a fresh
 `--directory` after resolving a partial preparation. After phased recovery,
-run plain `make validate` at batch end if any functions were accepted. Skip final validation and README progress refresh when none matched. Refresh README progress only after validation
+run `make validate IMAGE=<EXE-or-BIN>` once per accepted image at batch end. Skip final validation and README progress refresh when none matched. Refresh README progress only after validation
 succeeds, and commit maintenance separately.
 
 ## Analysis feedback
@@ -432,9 +432,9 @@ until a reconstruction worker actually needs an export.
 
 Python accepts only a new annotated function block in the image's shared C file (`src/main.c` or `src/overlays/<overlay>.c`), additions to the image header or new local headers, the exact selected asm/c/asm split with narrowly audited selected-unit read-only data ownership, and new symbols in the selected image. New symbol definitions may be inserted anywhere in that image's symbol file; existing lines and their order must remain unchanged, and duplicate symbol names are rejected. Use `// FUNCTION: <image>:0x<ADDRESS>` to begin the function block. Keep all extern declarations together at the top of the C file, before the first annotation, and reuse existing declarations. New externs and local includes may be appended to that shared top block; existing standalone data externs may be refined for globals used by the selected function when their names/positions are preserved and global feedback evidence is supplied. The selected function’s prototype may evolve; unrelated declarations must stay unchanged. Define structs once in guarded headers and reuse existing layouts. New definitions may be appended before the image header’s final `#endif`; existing definitions must stay unchanged. The build extracts that block into generated C and compiles its independent Splat object. Existing blocks and unrelated shared declarations, unrelated boundaries, game configuration, SDK policy and previous symbols stay protected by the candidate scope audit. Source checks allow literal PSX GTE inline assembly templates containing GTE commands (named mnemonics or numeric `cop2` commands), COP2 register/memory transfers and pipeline `nop`s, with explicit operands/clobbers. Surrounding logic stays in C. Other assembly, byte embedding and unsupported source forms remain rejected. Python runs fresh `make validate IMAGE=<EXE-or-BIN> UNIT=<unit>` and independently compares the **entire containing file** to its pinned unchanged reference. Candidate/staged/committed hashes and prior C coverage are checked. Only then are the audited candidate files committed on `main`; function-branch WIP history stays on the function branch. Scope and coverage checks compare the complete candidate against current `main`, including edits committed in earlier attempts.
 
-Startup checks the branch, clean checkout, saved attempt state and reference fingerprints, refreshes the target inventory, and prepares the selected function's context. It does not rebuild or check matching before the first attempt. When at least one function was accepted, plain `make validate` checks the boot EXE and all 14 overlays at batch end. If none matched, skip final validation and README progress refresh, retaining attempt results and knowledge review. A nonmatching candidate cannot enter `main`. Object diagnostics and full-file failure reports remain available for the next edit. Objdiff runs with `-L warn`. No interactive diff viewer is used.
+Startup checks the branch, clean checkout, saved attempt state and reference fingerprints, refreshes the target inventory, and prepares the selected function's context. It does not rebuild or check matching before the first attempt. When at least one function was accepted, `make validate IMAGE=<EXE-or-BIN>` checks each distinct accepted image at batch end. Plain `make validate` remains the explicit all-image check for shared build inputs and clean audits. If none matched, skip final validation and README progress refresh, retaining attempt results and knowledge review. A nonmatching candidate cannot enter `main`. Object diagnostics and full-file failure reports remain available for the next edit. Objdiff runs with `-L warn`. No interactive diff viewer is used.
 
-After successful final all-image validation, the supervisor runs `tools/readme_progress.py`'s updater to refresh the marked progress block in `README.md`. Counts use a fresh target inventory and persistent deferrals, excluding SDK entries and already reconstructed targets. This happens after the worker acceptance checks, so documentation changes cannot interfere with candidate review. Review and commit the README snapshot before starting another batch, which requires a clean checkout. For a manual refresh (including after requeueing deferrals), run `make progress`; it validates all images before updating the snapshot and leaves the README untouched if validation fails.
+After successful final accepted-image validation, the supervisor runs `tools/readme_progress.py`'s updater to refresh the marked progress block in `README.md`. Counts use a fresh target inventory and persistent deferrals, excluding SDK entries and already reconstructed targets. Scoped final evidence is archived as `final-validation.json` in the session, and the README names the images actually validated. This happens after the worker acceptance checks, so documentation changes cannot interfere with candidate review. Review and commit the README snapshot before starting another batch, which requires a clean checkout. For a manual refresh (including after requeueing deferrals), run `make progress`; it validates all images before updating the snapshot and leaves the README untouched if validation fails.
 
 Each attempt retains its prompt, context, agent/build logs, candidate patch/sources, diagnostics and one `result.json`. A blocked, timed-out or nonmatching attempt gets a clearly marked WIP checkpoint on its function branch; prohibited source forms stay only in the ignored archive, with an empty WIP marker. Python restores the clean `main` checkout before continuing; it skips the restored-baseline full-file check while the batch has no accepted functions. Each function has one persistent `codex/match-<identity>` branch. Retries switch to that existing branch and merge current `main` into it, retaining candidate C, headers, symbols, split configuration and WIP history. Ordinary merge conflicts invoke the bounded merge-repair agent described below before reconstruction starts. The worker edits the existing function directly in the regular image source. Archived candidates are fallback recovery material when no function exists on the branch; they do not replace existing branch source. The harness never deletes or recreates a function branch on retry. WIP commits never enter `main`.
 

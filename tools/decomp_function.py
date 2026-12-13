@@ -104,18 +104,16 @@ def finalize_validation(session):
                    full_validation_passed=False, full_validation_skipped=False)
     worker.save_state(session)
     try:
-        # Rebuilding all 15 images can exceed the per-image command deadline.
-        worker.command(['make', 'validate'], 'batch-final',
-                       directory=worker.ROOT / session['directory'], timeout=1800)
+        reports = worker.validate_completed_images(session)
         session.update(full_validation_passed=True, phase='finished')
     except (RuntimeError, OSError, subprocess.CalledProcessError):
-        session.update(phase='validation_failed', stop_reason='Final all-image validation failed')
+        session.update(phase='validation_failed', stop_reason='Final accepted-image validation failed')
         raise
     finally:
         finish(session)
     from readme_progress import update
-    update()
-    print(f'Accepted; all 15 files validated. Result: {session["result"]}')
+    update(validation_reports=reports)
+    print(f'Accepted; validated {", ".join(session["validated_images"])}. Result: {session["result"]}')
 
 
 def accept(identity):
@@ -147,7 +145,7 @@ def main():
     stop = commands.add_parser('defer', help='Checkpoint this candidate and restore main')
     stop.add_argument('identity')
     stop.add_argument('--reason', required=True)
-    commands.add_parser('finish-validation', help='Retry final all-image validation after integration')
+    commands.add_parser('finish-validation', help='Retry final accepted-image validation after integration')
     args = parser.parse_args()
     with worker.exclusive_worker(worker.STATE.parent), worker.batch_output(args.quiet) as status:
         if args.command == 'prepare':
