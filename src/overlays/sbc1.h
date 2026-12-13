@@ -139,4 +139,28 @@ typedef struct SbcSuccessTable {
     short values[2][8];
 } SbcSuccessTable;
 
+typedef struct SbcInputMotion {
+    unsigned char unknown_00[0x10];
+    int x;
+    int y;
+} SbcInputMotion;
+
+typedef struct SbcInputPlayer {
+    unsigned char unknown_000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_02c[0x12];
+    short airborne;
+    unsigned char unknown_040[0x6F4];
+    SbcInputMotion motion;
+    unsigned char unknown_74c[0x28];
+    BpResetEntry entries[2][2];
+} SbcInputPlayer;
+
+typedef struct SbcInputResults {
+    int first;
+    int second;
+} SbcInputResults;
+
+void func_8006A144(SbcInputPlayer *player, unsigned int side);
+
 #endif
