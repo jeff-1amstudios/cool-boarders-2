@@ -316,6 +316,13 @@ extern void func_80075DA4(GsOT *ot, int x, int y);
 extern SVECTOR D_8008B0FC;
 extern MATRIX D_80058EE0;
 
+extern BpFont D_80090A20[];
+extern int D_80090C1C;
+extern char D_8008B1EC[2];
+extern void func_800887F8(int font, int translucent, unsigned char red,
+                          unsigned char green, unsigned char blue);
+extern void func_8008843C(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3747,4 +3754,93 @@ void func_8006A8C8(GsOT *ot, BpPlayer *player, int shift)
     }
     D_80058ACC = (PACKET *)quad;
     PopMatrix();
+}
+
+// FUNCTION: SBC1.BIN:0x8006B174
+void func_8006B174(GsOT *ot, BpScore *score, void *work, int different, int duration)
+{
+    SbcScoreLines lines;
+    TILE tile;
+    DR_MODE mode;
+    GsOT_TAG *tag = &ot->org[3];
+    BpFont *font = &D_80090A20[D_80090C1C];
+    int height = D_80090A20[D_80090C1C].advance_y;
+    unsigned char red = font->sprite.r0;
+    unsigned char green = font->sprite.g0;
+    unsigned char blue = font->sprite.b0;
+    short brightness;
+    int count;
+    int i;
+    int x;
+    int y;
+
+    if (*(int *)work < 0) {
+        return;
+    }
+    if (*(int *)work < duration / 2) {
+        brightness = *(int *)work * 10;
+    } else {
+        brightness = (duration - *(int *)work) * 10;
+    }
+    if (brightness > 128) {
+        brightness = 128;
+    }
+    if (brightness < 0) {
+        brightness = 0;
+    }
+
+    func_800887F8(D_80090C1C, -1, 128, 128, 128);
+    for (i = 0; i < 2; i++) {
+        lines.widths[i] = func_8006B56C((BpRunScore *)score, lines.text[i], i);
+    }
+    if (lines.widths[0] + lines.widths[1] >= 34) {
+        count = 2;
+    } else {
+        count = 1;
+        if (lines.widths[1]) {
+            if (lines.widths[0]) {
+                strcat(lines.text[0], D_8008B1EC);
+                lines.widths[0]++;
+            }
+            lines.widths[0] += lines.widths[1];
+            strcat(lines.text[0], lines.text[1]);
+        }
+    }
+
+    for (i = 0; i < count; i++) {
+        lines.widths[i] *= 8;
+        x = -lines.widths[i] / 2;
+        y = 72;
+        if (i) {
+            y += height;
+        }
+        font->sprite.r0 = brightness;
+        font->sprite.g0 = brightness;
+        font->sprite.b0 = brightness;
+        func_8008843C(&ot->org[3], D_80090C1C, lines.text[i], x, y, 0);
+        SetTile(&tile);
+        tile.code |= 2;
+        SetDrawMode(&mode, 0, 0, GetTPage(0, 2, 0, 0), 0);
+        tile.x0 = x;
+        tile.y0 = y;
+        tile.w = lines.widths[i];
+        tile.h = height;
+        tile.r0 = brightness;
+        tile.g0 = brightness;
+        tile.b0 = brightness;
+        *(TILE *)D_80058ACC = tile;
+        ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+        tag->p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+        func_80089324(tag, &mode);
+    }
+
+    func_800887F8(D_80090C1C, 0, red, green, blue);
+    if (!different) {
+        if (*(int *)work < duration) {
+            (*(int *)work)++;
+        } else {
+            *(int *)work = -1;
+        }
+    }
 }

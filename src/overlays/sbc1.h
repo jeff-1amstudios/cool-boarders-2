@@ -163,4 +163,9 @@ typedef struct SbcInputResults {
 
 void func_8006A144(SbcInputPlayer *player, unsigned int side);
 
+typedef struct SbcScoreLines {
+    char text[2][256];
+    int widths[2];
+} SbcScoreLines;
+
 #endif
