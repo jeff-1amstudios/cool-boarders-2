@@ -286,6 +286,10 @@ extern unsigned short D_8008C550[16];
 extern unsigned short D_8008C570[8];
 extern short D_8008C580[5][2];
 extern short D_8008FA40[8];
+extern unsigned short D_8008E602;
+extern unsigned short D_8008E604;
+extern unsigned short D_8008E606;
+extern unsigned short D_8008E608;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3315,4 +3319,126 @@ int func_80069E7C(BpScore *score)
          + score->duration_bonus + score->heading_bonus
          + score->rotation_bonus[0] + score->rotation_bonus[1]
          + score->combined_bonus + score->distance_bonus;
+}
+
+// FUNCTION: SBC1.BIN:0x80069ED4
+int func_80069ED4(BpMovePlayer *player)
+{
+    int allowed[4];
+    int value;
+    int result = 0;
+    unsigned int input = player->input;
+    int clear_other_moves = -(player->airborne == 0);
+    unsigned int previous_input = player->previous_input;
+    int i;
+
+    {
+        int empty = -1;
+
+        for (i = 3; i >= 0; i--) {
+            allowed[i] = empty;
+        }
+    }
+
+    i = 0;
+    if (!clear_other_moves) {
+        unsigned int pressed = (input ^ previous_input) & input;
+
+        do {
+            BpMoveInput *move = player->moves + i;
+
+        check_step:
+            value = move->masks[move->step];
+            if (move->step < move->step_count && (pressed & value)) {
+                move->timer = 0;
+                if (move->step == move->step_count - 1) {
+                    int alias;
+
+                    clear_other_moves = -1;
+                    value = 1;
+                    alias = 0;
+                    result = move->id;
+                    move->state = -1;
+                    allowed[0] = result;
+                    do {
+                        if (result == D_8008C580[alias][0]) {
+                            allowed[value++] = D_8008C580[alias][1];
+                        }
+                        alias++;
+                    } while (alias < 5);
+
+                    if (value < 4) {
+                        int *fill = (int *)(value * sizeof(int) + (unsigned int)allowed);
+
+                        do {
+                            *fill++ = -1;
+                            value++;
+                        } while (value < 4);
+                    }
+                } else {
+                    unsigned char step = move->step + 1;
+                    unsigned int direction_mask;
+
+                    move->step = step;
+                    direction_mask = D_8008E606 | D_8008E608 | D_8008E602 | D_8008E604;
+                    if (!(value & direction_mask) && (move->masks[step] & direction_mask)) {
+                        goto check_step;
+                    }
+                }
+            } else if (move->state == -1) {
+                if ((value & input) == value) {
+                    result = move->id;
+                    move->timer = 0;
+                } else {
+                    move->timer = move->timeout + 1;
+                }
+            } else {
+                move->timer++;
+            }
+
+            if (move->timer > move->timeout) {
+                move->timer = 0;
+                move->step = 0;
+                move->state = 0;
+            }
+            i++;
+        } while (i < 13);
+
+        if (!clear_other_moves) {
+            return result;
+        }
+        i = 0;
+    }
+
+    {
+        int index = 0;
+
+        do {
+            BpMoveInput *move = player->moves + index;
+            int count;
+            int *next;
+
+            value = move->id;
+            count = 0;
+            next = allowed;
+
+            do {
+                if (value == *next) {
+                    goto check_match_count;
+                }
+                count++;
+                next++;
+            } while (count < 4);
+
+        check_match_count:
+            if (count >= 4) {
+                move->timer = 0;
+                move->step = 0;
+                move->state = 0;
+            }
+            index++;
+            i++;
+        } while (i < 13);
+    }
+    return result;
 }
