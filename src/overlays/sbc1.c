@@ -387,7 +387,7 @@ extern int D_80090C08;
 extern int D_80090C18;
 
 extern int D_8008FACC;
-extern int D_8008FAD0[];
+extern int D_8008FAD0[64];
 extern int func_800710A4(SbcCoursePlayer *player, VECTOR *previous, VECTOR *current,
                          VECTOR *point, int surface);
 extern int func_80071964(VECTOR *a, VECTOR *b, VECTOR *previous, VECTOR *current, VECTOR *hit);
@@ -5573,4 +5573,22 @@ void func_800709D4(SbcCoursePlayer *player, VECTOR *previous, VECTOR *current)
         events->surface_value = func_80064EDC(&events->tuning, events->surface_mode);
     if (D_8008FAB8 && mode <= 0)
         D_8008FAB8--;
+}
+
+// FUNCTION: SBC1.BIN:0x800717D0
+void func_800717D0(void)
+{
+    int *entry;
+    int i;
+    int empty;
+
+    D_8008FACC = 0;
+    empty = -1;
+    i = 63;
+    entry = &D_8008FAD0[63];
+    do {
+        *entry = empty;
+        i--;
+        entry--;
+    } while (i >= 0);
 }
