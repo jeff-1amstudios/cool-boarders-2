@@ -267,6 +267,26 @@ extern signed char D_8008C615[];
 extern int func_8006F224(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 extern int func_80016A24(unsigned long voice_bit, int sample_index);
 
+extern int rand(void);
+extern char *strcat(char *destination, char *source);
+extern int func_8006B56C(BpRunScore *run, char *text, int mode);
+extern void func_80069DEC(BpScore *score);
+extern int func_80069E7C(BpScore *score);
+extern volatile int card_extra_selected_record;
+extern int D_80057120;
+extern SbcScoreTable D_8008AF68;
+extern SbcScoreTable D_8008AFC8;
+extern SbcScoreTable D_8008B028;
+extern SbcSuccessTable D_8008B088;
+extern char D_8008B0A8[2];
+extern char D_8008B0AC[1];
+extern char D_8008B0B0[7];
+extern int D_8008C51C[13];
+extern unsigned short D_8008C550[16];
+extern unsigned short D_8008C570[8];
+extern short D_8008C580[5][2];
+extern short D_8008FA40[8];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2916,4 +2936,238 @@ void func_80068EC8(int sample_index)
     if (sample_index >= 0) {
         func_80016A24(0x10000, sample_index);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x80068EF0
+int func_80068EF0(int previous, int rider, char **lines, BpScoreMove *moves)
+{
+    SbcScoreTable alternate, standard, adjustments;
+    SbcSuccessTable success;
+    BpRunScore run;
+    int second_run, course, record, rank;
+    int target, remaining, value, tier, first_max, second_max;
+    int second_id, j, base_score;
+
+    alternate = D_8008AF68;
+    standard = D_8008AFC8;
+    adjustments = D_8008B028;
+    success = D_8008B088;
+
+    second_run = previous >= 0;
+    course = D_80090C44->selection - 10;
+    record = card_extra_selected_record;
+    rank = D_80057120;
+
+    run.score.move_bonus[0] = 0;
+    run.score.move_bonus[1] = 0;
+    run.score.duration_bonus = 0;
+    run.score.heading_bonus = 0;
+    run.score.reverse_bonus = 0;
+    run.score.unknown_07 = 0;
+    run.score.unknown_08[0] = 0;
+    run.score.rotation_bonus[0] = 0;
+    run.score.rotation_bonus[1] = 0;
+    run.score.combined_bonus = 0;
+    run.score.distance_bonus = 0;
+    run.score.total = 0;
+    run.score.height = 0;
+    run.score.move_index[0] = -1;
+    run.score.move_index[1] = -1;
+    run.score.rotations[0] = 0;
+    run.score.rotations[1] = 0;
+    run.value_30 = 0;
+    run.score.combined_flag = 0;
+    run.score.unknown_26 = -1;
+    run.score.origin_x = 0;
+    run.score.origin_z = 0;
+    run.score.reverse = 0;
+
+    if (!second_run) {
+        D_8008FA40[rider] = -1;
+    }
+    if (*(short *)D_80090C44->unknown_00) {
+        base_score = alternate.values[D_8008C518][course][rider];
+    } else {
+        base_score = standard.values[D_8008C518][course][rider];
+    }
+    if (D_8008C518) {
+        if (course == 2) {
+            base_score -= 150;
+        } else {
+            base_score -= 200;
+        }
+    }
+    if (record > 1) {
+        base_score += adjustments.values[D_8008C518][course][rank];
+    }
+
+    value = base_score > 700 ? 40 : rand() % 2 * 40;
+    run.score.reverse = value;
+    run.score.duration_bonus = (rand() % 3 + 3) * 10;
+    value = rand() % 8;
+    run.score.heading_bonus = D_8008C570[value];
+    if (value != 0) {
+        if (base_score > 700 || (base_score > 500 && base_score <= 550)) {
+            value = 1;
+        } else {
+            value = rand() % 2;
+        }
+    }
+    run.score.reverse_bonus = value ? 30 : 0;
+    value = run.score.reverse + run.score.duration_bonus;
+    value -= run.score.heading_bonus + run.score.reverse_bonus;
+    remaining = base_score - value;
+
+    tier = (remaining - 1) / 100;
+    tier--;
+    if (tier < 0) {
+        tier = 0;
+    }
+    switch (rider) {
+    case 0:
+    case 7:
+        if (tier > 4) {
+            tier = 4;
+        }
+        break;
+    case 3:
+    case 6:
+        if (tier > 3) {
+            tier = 3;
+        }
+        break;
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+        if (tier > 2) {
+            tier = 2;
+        }
+        break;
+    }
+    switch (tier) {
+    case 4:
+        first_max = 12;
+        second_max = 12;
+        break;
+    case 3:
+        first_max = 6;
+        second_max = 12;
+        break;
+    case 2:
+        first_max = 12;
+        second_max = 6;
+        break;
+    case 1:
+        first_max = 6;
+        second_max = 6;
+        break;
+    case 0:
+    default:
+        first_max = 12;
+        second_max = -1;
+        break;
+    }
+
+    run.score.move_index[0] = rand() % (first_max + 1);
+    target = moves[run.score.move_index[0]].id;
+    for (j = 0; j < 5; j++) {
+        if (target == D_8008C580[j][0] || target == D_8008C580[j][1]) {
+            target = D_8008C580[j][0];
+            break;
+        }
+    }
+    if (second_max >= 0) {
+        for (;;) {
+            value = rand() % (second_max + 1);
+            if (value == 0 || value == 6) {
+                continue;
+            }
+            second_id = moves[value].id;
+            for (j = 0; j < 5; j++) {
+                if (second_id == D_8008C580[j][0] || second_id == D_8008C580[j][1]) {
+                    second_id = D_8008C580[j][0];
+                    break;
+                }
+            }
+            if (second_id != target) {
+                break;
+            }
+        }
+        run.score.move_index[1] = value;
+    }
+
+    for (target = 0; target < 2; target++) {
+        value = run.score.move_index[target] >= 0 ? D_8008C51C[run.score.move_index[target]] : 0;
+        run.score.move_bonus[target] = target ? value + value / 2 : value;
+    }
+    value = run.score.move_bonus[0] + run.score.move_bonus[1];
+    if (remaining < value) {
+        remaining = value;
+    }
+    target = remaining - value;
+    value = rand() % 4 + 12;
+    run.score.height_bonus = D_8008C550[value];
+    target -= run.score.height_bonus;
+    value = rand() % 30 + 20;
+    run.score.distance_bonus = value;
+    target -= 20;
+    value = target / 50 - 1;
+    if (value <= 0) {
+        value = 0;
+        run.score.heading_bonus = 0;
+        run.score.reverse_bonus = 0;
+    }
+    run.score.rotation_bonus[0] = value * 50;
+    run.score.rotations[0] = value;
+
+    target = second_run == 1 ? D_8008FA40[rider] : -1;
+    value = rand() % 100;
+    if (value < success.values[D_8008C518][rider] || target == 0) {
+        first_max = func_8006B56C(&run, lines[0], 0);
+        value = first_max + func_8006B56C(&run, lines[1], 1) + 2;
+        if (value < 35) {
+            if (*lines[0]) {
+                strcat(lines[0], D_8008B0A8);
+            }
+            if (*lines[1]) {
+                strcat(lines[0], lines[1]);
+                *lines[1] = *D_8008B0AC;
+            }
+        }
+        D_8008FA40[rider] = -1;
+    } else {
+        func_80069DEC(&run.score);
+        __builtin_memcpy(lines[0], D_8008B0B0, sizeof(D_8008B0B0));
+        *lines[1] = *D_8008B0AC;
+        D_8008FA40[rider] = 0;
+    }
+
+    value = func_80069E7C(&run.score);
+    run.score.total = value;
+    do {
+        int points = previous;
+        if (points < 0) {
+            points = 0;
+        }
+        first_max = value + points;
+        for (target = 0; target < 8; target++) {
+            second_max = 0;
+            if (target != rider) {
+                for (j = 0; j < 2; j++) {
+                    SbcResetView *view = (SbcResetView *)((char *)D_80090BFC + target * sizeof(SbcResetRecord));
+                    points = view->record.player_indices[j];
+                    if (points < 0) {
+                        points = 0;
+                    }
+                    second_max += points;
+                }
+                if (first_max == second_max) {
+                    value++;
+                    break;
+                }
+            }
+        }
+    } while (target < 8);
+    return value;
 }

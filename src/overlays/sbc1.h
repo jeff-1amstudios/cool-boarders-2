@@ -131,4 +131,12 @@ void func_80063CE0(BpPlayer *player, int reverse);
 
 void func_80064C9C(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
+typedef struct SbcScoreTable {
+    short values[2][3][8];
+} SbcScoreTable;
+
+typedef struct SbcSuccessTable {
+    short values[2][8];
+} SbcSuccessTable;
+
 #endif

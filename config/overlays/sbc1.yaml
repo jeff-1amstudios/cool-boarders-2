@@ -131,7 +131,8 @@ segments:
   - [0xe2bc, asm, body_E2BC]
   - [0xe31c, c, func_80068E84]
   - [0xe360, c, func_80068EC8]
-  - [0xe388, asm, body_E388]
+  - [0xe388, c, func_80068EF0]
+  - [0xeee4, asm, body_EEE4]
   # Two nine-entry switch tables and their four-byte alignment gap.
   - start: 0x2facc
     type: .rodata
@@ -162,4 +163,10 @@ segments:
     name: func_800628B8
     linker_section_order: .data
   - [0x2fce0, data, data_2FCE0]
+  # Eight rider cases followed by five move tiers.
+  - start: 0x30554
+    type: .rodata
+    name: func_80068EF0
+    linker_section_order: .data
+  - [0x30588, data, data_30588]
 - [0x36288]
