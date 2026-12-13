@@ -5368,6 +5368,12 @@ void func_8002EE40(long projection)
     func_8002EE60(projection);
 }
 
+// FUNCTION: SCUS_943.58:0x8002EE60
+void func_8002EE60(long projection)
+{
+    __asm__ volatile("ctc2 %0, $26" : : "r"(projection));
+}
+
 // FUNCTION: SCUS_943.58:0x8002F750
 void func_8002F750(PACKET *work_base)
 {
