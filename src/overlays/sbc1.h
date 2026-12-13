@@ -238,4 +238,21 @@ typedef struct SbcCourseRecord {
     short active;
 } SbcCourseRecord;
 
+typedef struct SbcCourseVertex {
+    int x;
+    int z;
+} SbcCourseVertex;
+
+typedef struct SbcCourseEdge {
+    unsigned short first;
+    unsigned short second;
+    unsigned short surface;
+} SbcCourseEdge;
+
+typedef struct SbcContactState {
+    unsigned char unknown_00[0x2E];
+    short timer;
+    int edge;
+} SbcContactState;
+
 #endif
