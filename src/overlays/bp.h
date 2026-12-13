@@ -846,6 +846,5 @@ typedef struct BpInputEntry {
 } BpInputEntry;
 
 void func_8005AF34(int selection, int value, int mode, int state, int flags);
-void func_80063A58(void *, void *, int, int, int, int);
 void func_8005F158(void *, void *, int, int);
 #endif

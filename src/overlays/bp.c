@@ -487,6 +487,7 @@ extern GsF_LIGHT D_8009F9F0[3];
 
 extern BpModelResources *D_8009E9B8;
 
+extern void func_80063A58(void *, void *, int, int, int, int);
 extern int D_8009D664;
 extern int D_8009D668;
 extern void *D_8009D674;
