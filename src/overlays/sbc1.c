@@ -418,6 +418,11 @@ extern unsigned char D_80090C78;
 extern unsigned char D_80090C40;
 extern int D_8008FBD0;
 
+extern short D_8008C920;
+extern short D_8008C922;
+extern char D_8008B938[2];
+extern void func_800884D0(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6501,4 +6506,115 @@ void func_8007377C(BpPlayer *player, BpPlayer *second)
 void func_80073994(void)
 {
     D_8008FBD0 = 0;
+}
+
+// FUNCTION: SBC1.BIN:0x80073EB4
+int func_80073EB4(GsOT *ot, char **items, short count, short x, short y,
+                  unsigned int buttons, unsigned int previous)
+{
+    int i;
+    short width = D_80090A20[D_80090C1C].sprite.w * 32;
+    short height = D_80090A20[D_80090C1C].sprite.h;
+    int result;
+    TILE tile;
+    DR_MODE mode;
+    int row;
+
+    if (!items[D_8008FBD0]) {
+        for (i = 0; i < count; i++) {
+            if (items[i])
+                break;
+        }
+        D_8008FBD0 = i;
+    }
+
+    if ((buttons ^ previous) & buttons & 0x40) {
+        result = D_8008FBD0;
+        if (ot)
+            func_80016860(0x12, 0x80);
+    } else if ((buttons ^ previous) & buttons & 0x8B0) {
+        result = -2;
+    } else {
+        result = -1;
+        if ((buttons ^ previous) & buttons & 0x1000) {
+            if (ot)
+                func_80016860(0x11, 0x80);
+            do {
+                if (--D_8008FBD0 < 0)
+                    D_8008FBD0 = count - 1;
+            } while (!items[D_8008FBD0]);
+        }
+        if ((buttons ^ previous) & buttons & 0x4000) {
+            if (ot)
+                func_80016860(0x11, 0x80);
+            do {
+                if (++D_8008FBD0 == count)
+                    D_8008FBD0 = 0;
+            } while (!items[D_8008FBD0]);
+        }
+    }
+
+    if (!items[D_8008FBD0]) {
+        for (i = 0; i < count; i++) {
+            if (items[i])
+                break;
+        }
+        D_8008FBD0 = i;
+    }
+
+    if (ot) {
+        func_800887F8(D_80090C1C, 0, 128, 128, 128);
+        for (i = 0, row = 0; i < count; i++) {
+            if (items[i]) {
+                if (i == D_8008FBD0) {
+                    func_800887F8(D_80090C1C, 0, 0, 255, 0);
+                    func_800884D0(&ot->org[3], D_80090C1C, items[i], x, y + row, 0);
+                    if (x < 0) {
+                        short left = -width / 2;
+                        short top = (y + row) * height - (D_80058E18 >> 1);
+
+                        if (D_8008C920) {
+                            D_8008C922 += 10;
+                            if (D_8008C922 > 255) {
+                                D_8008C922 = 255;
+                                D_8008C920 = 0;
+                            }
+                        } else {
+                            D_8008C922 -= 10;
+                            if (D_8008C922 < 0) {
+                                D_8008C922 = 0;
+                                D_8008C920 = -1;
+                            }
+                        }
+                        ((GsOT_TAG *)&tile)->num = 3;
+                        tile.code = 0x60;
+                        tile.x0 = left;
+                        tile.y0 = top;
+                        tile.w = width;
+                        tile.h = height;
+                        tile.code |= 2;
+                        tile.r0 = D_8008C922;
+                        tile.g0 = D_8008C922;
+                        tile.b0 = D_8008C922;
+                        *(TILE *)D_80058ACC = tile;
+                        ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+                        ot->org->p = (unsigned long)D_80058ACC;
+                        D_80058ACC += sizeof(TILE);
+                        SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+                        do {
+                            break;
+                        } while (0);
+                        func_80089324(ot->org, &mode);
+                    } else {
+                        func_800884D0(&ot->org[3], D_80090C1C, D_8008B938, x - 2, y + row, 0);
+                    }
+                    func_800887F8(D_80090C1C, 0, 128, 128, 128);
+                } else {
+                    func_800884D0(&ot->org[3], D_80090C1C, items[i], x, y + row, 0);
+                }
+                row++;
+            }
+        }
+    }
+    return result;
 }
