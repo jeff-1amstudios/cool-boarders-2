@@ -168,4 +168,39 @@ typedef struct SbcScoreLines {
     int widths[2];
 } SbcScoreLines;
 
+typedef struct SbcCoursePlayer {
+    BpStartLocation location;
+    unsigned char unknown_01c[0xC];
+    BpSurfaceState current;
+    BpSurfaceState previous;
+    unsigned char unknown_0d8[0x58];
+    BpSurfaceState query;
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[0x55C];
+    int active;
+    unsigned char unknown_73c[4];
+    short input;
+    unsigned char unknown_742[0x2C];
+    short previous_event;
+    short event;
+    unsigned char unknown_772[0x4E2];
+    int status;
+    unsigned char unknown_c58[0x3C78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0xA];
+    short state;
+    short unknown_4900;
+    short course_angle;
+    short balance;
+    short reverse;
+    short timer;
+    signed char list;
+    signed char segment;
+    unsigned char unknown_490c[6];
+    short action;
+} SbcCoursePlayer;
+
 #endif
