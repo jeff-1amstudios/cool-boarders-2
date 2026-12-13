@@ -232,4 +232,10 @@ typedef struct SbcGeometryHeader {
     int offset_0c;
 } SbcGeometryHeader;
 
+typedef struct SbcCourseRecord {
+    short value;
+    short unknown_02;
+    short active;
+} SbcCourseRecord;
+
 #endif
