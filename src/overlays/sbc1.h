@@ -341,4 +341,18 @@ typedef struct SbcImpactPlayer {
     unsigned char *settings;
 } SbcImpactPlayer;
 
+typedef struct SbcEdgeCollisionPlayer {
+    unsigned char unknown_0000[0x772];
+    short collision_timer;
+    unsigned char unknown_0774[0x110];
+    int collision_index;
+    unsigned char unknown_0888[0x4058];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[8];
+    short collision_state;
+    unsigned char unknown_48fe[0x18];
+    signed char status;
+} SbcEdgeCollisionPlayer;
+
 #endif

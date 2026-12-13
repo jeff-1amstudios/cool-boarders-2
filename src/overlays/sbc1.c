@@ -6004,3 +6004,55 @@ void func_80071F58(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int surface
         D_8008FAC0 = 0;
     motion->event = -1;
 }
+
+// FUNCTION: SBC1.BIN:0x800728C0
+void func_800728C0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    short status;
+    int edge_angle;
+    int movement_angle;
+    int difference;
+    int speed;
+    int component;
+    int projected;
+    int angle;
+
+    status = ((SbcEdgeCollisionPlayer *)player)->status;
+    edge_angle = ratan2(edge->vx, edge->vz);
+    movement_angle = ratan2(movement->vx, movement->vz);
+    difference = (movement_angle - edge_angle) << 20 >> 20;
+    if ((unsigned int)(difference + 0x400) > 0x800) {
+        angle = edge_angle - 0x800;
+        if (edge_angle <= 0) {
+            angle = edge_angle + 0x800;
+        }
+        edge_angle = angle;
+        difference = (movement_angle - edge_angle) << 20 >> 20;
+    }
+    speed = ((SbcEdgeCollisionPlayer *)player)->speed;
+    component = rcos(difference);
+    speed = (speed >> 6) * (component >> 6);
+    component = rsin(edge_angle);
+    projected = speed >> 6;
+    ((SbcEdgeCollisionPlayer *)player)->velocity.vx = projected * (component >> 6);
+    component = rcos(edge_angle);
+    projected = projected * (component >> 6);
+    difference = ((SbcEdgeCollisionPlayer *)player)->velocity.vx >> 6;
+    speed = difference * difference;
+    difference = projected >> 6;
+    ((SbcEdgeCollisionPlayer *)player)->velocity.vz = projected;
+    ((SbcEdgeCollisionPlayer *)player)->speed = SquareRoot12(speed + difference * difference);
+    if (((SbcEdgeCollisionPlayer *)player)->collision_state == 0) {
+        ((SbcEdgeCollisionPlayer *)player)->collision_index = -1;
+        ((SbcEdgeCollisionPlayer *)player)->collision_timer = 15;
+    }
+    if (((SbcEdgeCollisionPlayer *)player)->collision_state == -1) {
+        ((SbcEdgeCollisionPlayer *)player)->speed = 0;
+        ((SbcEdgeCollisionPlayer *)player)->velocity.vx = 0;
+        ((SbcEdgeCollisionPlayer *)player)->velocity.vz = 0;
+    }
+    ((SbcEdgeCollisionPlayer *)player)->collision_state = -1;
+    if ((status << 16) <= 0) {
+        D_8008FAC0 = 0;
+    }
+}
