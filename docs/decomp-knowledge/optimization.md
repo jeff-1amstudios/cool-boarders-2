@@ -57,9 +57,40 @@ Evidence: `reports/decomp/sessions/1797181817006379000/SCUS_943_58_0x8001F1A0/va
 and `reports/decomp/sessions/1797182481453236000/SCUS_943_58_0x8001F28C/validation.json`,
 selected-object diagnostics and accepted `src/main.c` / `src/main.h`.
 Prior builtin attempts emitted calls; this result does not establish a C intrinsic.
-The exception permits this exact macro for the two named heap allocators only.
+That acceptance used the narrow exception for the two named heap allocators.
+The subsequent source-macro authorization is broader; see OPT-003.
 
 Recipe: old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`; maspsx pin
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 32-bit pointers and a 16-byte `HeapBlock`; original toolchain identity remains provisional.
+
+## OPT-003 — Verified: COP0 Status and global-ra call macros for GTE initialization
+
+Scope: `SCUS_943.58:0x8001F824`, 128 bytes, accepted 2026-12-14 in
+`92e51dd5`. The user authorized COP0 macros, then any macros defined under
+`src/`, including assembly macros. This is an assembly-assisted C reconstruction.
+It does not establish that ordinary C generates the original calling sequence.
+
+`READ_COP0_STATUS(status)` and `WRITE_COP0_STATUS(status)` surround the C
+`status |= 0x40000000`. They reproduce `mfc0 v0,12`, the constant load and
+OR using `v1`, `mtc0 v0,12`, and the pipeline `nop`. An ordinary helper call
+still produced stack-based return-address preservation. `CALL_WITH_GLOBAL_RA`
+instead saves/restores `ra` through `D_8004862C`, calls the no-argument helper,
+and exposes caller-saved registers, hi/lo and memory as clobbers. The global
+slot is not reentrant; the macro is specific to this calling pattern.
+
+Generic GTE operands then allocated `s0` and introduced its spill/frame.
+`GTE_CONTROL_TEMP(control)` binds the successive values to `t0`, removing that
+frame. An explicit `nop` after the template's `jal` duplicated the one maspsx
+inserts; removing only that explicit call-delay nop produced the exact file.
+Keep the global-reload and COP0-write pipeline nops. This scheduling behavior
+is tied to the pinned recipe.
+
+Evidence: accepted `src/psx_macros.h` and `src/main.c`; session
+`1797183740670397000`, attempt `SCUS_943_58_0x8001F824`, `trials/01-cop0`
+through `03-gte-register` and `validation.json`: 266,240 bytes identical,
+SHA-256 `5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4`.
+Recipe: old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`; maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
+GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

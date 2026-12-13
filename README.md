@@ -9,7 +9,7 @@ Snapshot: **14 December 2026**. Counts cover non-SDK function instances across a
 
 | Binary | Functions | Percent | Deferred |
 | --- | ---: | ---: | ---: |
-| `SCUS_943.58` | 180 / 187 | 96.26% | 6 |
+| `SCUS_943.58` | 181 / 187 | 96.79% | 5 |
 | `BDEDIT.BIN` | 81 / 81 | 100.00% | 0 |
 | `BP.BIN` | 174 / 246 | 70.73% | 72 |
 | `COMB.BIN` | 214 / 273 | 78.39% | 59 |
@@ -24,7 +24,7 @@ Snapshot: **14 December 2026**. Counts cover non-SDK function instances across a
 | `SBC2.BIN` | 0 / 278 | 0.00% | 0 |
 | `TM.BIN` | 0 / 278 | 0.00% | 0 |
 | `VS.BIN` | 0 / 257 | 0.00% | 0 |
-| **Total** | **1,539 / 2,920** | **52.71%** | **399** |
+| **Total** | **1,540 / 2,920** | **52.74%** | **398** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 1 curated hold remains outside the deferred count.
 
