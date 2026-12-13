@@ -115,8 +115,8 @@ extern void func_8007D7D0(int distance, short angle, int enabled, int mode, int 
 
 extern int func_8006A860(GsOT *ot, int direction, int value, int fourth, int fifth);
 extern void func_8006B174(GsOT *ot, BpScore *score, void *work, int different, int value);
-extern void func_8006BA60(GsOT *ot, void *work, short value, BpRunScore *score,
-                          short count, int sixth, int seventh, int eighth, unsigned short ninth);
+extern void func_8006BA60(GsOT *ot, void *work, int split, BpRunScore *scores,
+                          int count, int dx, int dy, int mode, int penalty);
 extern short D_8008F94C;
 
 extern void func_8006B76C(GsOT *ot, void *data, int changed);
@@ -333,6 +333,15 @@ extern char D_8008B2BC[4];
 extern char D_8008B2C0[5];
 extern char *D_8008C6A0[13];
 extern char *D_8008C6D4[6];
+
+extern int D_80090C10;
+extern void func_8007768C(GsOT *ot, int x, int y, int score, int mode);
+extern void func_800759B4(GsOT *ot, int x, int y, int mode);
+extern void func_80076D9C(GsOT *ot, int x, int y, int elapsed);
+extern void func_8007751C(GsOT *ot, int x, int y, int elapsed);
+extern void func_80077AA8(GsOT *ot, int x, int y, unsigned int first,
+                          unsigned int second, unsigned int third);
+extern void func_80075C4C(GsOT *ot, int split);
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3913,4 +3922,86 @@ int func_8006B56C(BpRunScore *run, char *text, int mode)
 void func_8006B76C(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007A2A8(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: SBC1.BIN:0x8006BA60
+void func_8006BA60(GsOT *ot, void *work, int split, BpRunScore *scores,
+                   int count, int dx, int dy, int mode, int penalty)
+{
+    int last = split;
+    int *times = work;
+    int i;
+    int x;
+    int y;
+    int total;
+    int left;
+
+    if (last > 3) {
+        last = 3;
+    }
+    left = -152;
+    y = -84;
+    total = 0;
+    x = left + 34;
+    switch (mode) {
+    case -1:
+    case 1:
+    case 5:
+        break;
+    case 2:
+    case 3:
+    case 4:
+        switch (mode) {
+        case 2:
+            total = penalty;
+            break;
+        case 3:
+            for (i = 0; i < count; i++) {
+                total += scores[i].score.total;
+            }
+            break;
+        case 4:
+            for (i = 0; i < count; i++) {
+                total += scores[i].score.total;
+            }
+            total = func_8005EFF8(D_80090C44->selection, total, times[last] - times[0], penalty);
+            break;
+        }
+        func_8007768C(ot, left + dx - 8, dy - 31, total, -1);
+        do {
+            func_800759B4(ot, left + dx, dy - 44, mode);
+        } while (0);
+        break;
+    default:
+        func_80076D9C(ot, x + dx, y + dy, times[last] - times[0]);
+        x = left + 28;
+        y += 13;
+        for (i = 0; i < 3; i++) {
+            if (i < last - 1 || split > 3 || i < last) {
+                func_8007751C(ot, x, y, times[i + 1] - times[i]);
+            } else {
+                func_8008843C(&ot->org[3], D_80090C10, D_8008FA78, x, y, 0);
+            }
+            y += 9;
+        }
+        for (i = 0; i < count; i++) {
+            total += scores[i].score.total;
+        }
+        func_8007768C(ot, left, -31, total, 0);
+        do {
+            func_800759B4(ot, left, -31, mode);
+        } while (0);
+        break;
+    }
+    last--;
+    if (mode != -1) {
+        if (last < 0) {
+            last = 0;
+        }
+        func_80077AA8(ot, 76, -83, D_800909F8->words[3], D_800909F8->words[last],
+                      D_800909F8->words[12]);
+        do {
+            func_80075C4C(ot, split);
+        } while (0);
+    }
 }
