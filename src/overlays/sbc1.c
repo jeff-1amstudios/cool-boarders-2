@@ -27,6 +27,7 @@ extern int func_8001F378(void *allocation);
 extern int D_800570E0;
 
 extern void func_8007A288(void *effects);
+extern PACKET *func_8007A2A8(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 extern void func_800791C8(void);
 extern BpPlayer *D_80090A00;
 extern void *D_8008E670;
@@ -3906,4 +3907,10 @@ int func_8006B56C(BpRunScore *run, char *text, int mode)
         value--;
     }
     return value;
+}
+
+// FUNCTION: SBC1.BIN:0x8006B76C
+void func_8006B76C(GsOT *ot, void *data, int different)
+{
+    D_80058ACC = func_8007A2A8(&ot->org[3], D_80058ACC, data, different);
 }
