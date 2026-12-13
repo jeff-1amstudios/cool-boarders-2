@@ -156,3 +156,30 @@ saved registers; broad equivalent-expression permutations had failed.
 Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`; maspsx pin
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## SCHED-005 — Verified: callback exchange in a jump delay slot
+
+`SCUS_943.58:0x8003D714`, main `0de4f020`, reviewed 2026-12-13.
+The complete 266240-byte executable matched the pinned reference.
+When a callback exchange needs a shared address and a delayed store, check
+the read and write qualifiers separately. In session `1797149635920687000`,
+trial 12 used a volatile array view for both accesses. It emitted the store
+before the jump and filled the slot with a return-value move. Direct access
+to the ordinary global also split the address calculation. Trial 13 used
+one local pointer with a volatile read and ordinary write, retained through
+acceptance:
+
+```c
+SerialPollCallback *slot = &D_80054C68;
+result = (unsigned int)*(SerialPollCallback volatile *)slot;
+*slot = (SerialPollCallback)value;
+```
+
+The accepted sequence loads the old callback into `s0` at `0x8003DBF4`,
+jumps to the shared return move and stores `a2` through the same base at
+`0x8003DBFC`. This evidence concerns a 32-bit RAM callback slot. Preserve
+required volatile writes to hardware registers.
+
+Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc` `--aspsx-version 2.56 --expand-div -G0`,
+GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
