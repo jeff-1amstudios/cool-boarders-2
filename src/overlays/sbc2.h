@@ -64,4 +64,10 @@ typedef struct SbcRenderPlayer {
     SbcRenderProgress *progress;
 } SbcRenderPlayer;
 
+typedef struct SbcRenderLinks {
+    unsigned char unknown_00[0xC];
+    short links[3];
+    unsigned char unknown_12[0x26];
+} SbcRenderLinks;
+
 #endif

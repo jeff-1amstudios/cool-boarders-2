@@ -43,7 +43,7 @@ extern unsigned char D_800910D4[];
 extern CVECTOR D_8008CFA4;
 extern void *D_8009A4BC[];
 extern void *D_8009A4C0[];
-extern void *D_8009A4DC;
+extern int *D_8009A4DC;
 extern short D_8009A4EC;
 extern volatile int card_extra_selected_record;
 extern unsigned char D_8008EBFC[];
@@ -108,6 +108,15 @@ extern unsigned short D_80090FB4;
 extern SVECTOR D_80090FD0;
 extern int D_8008E7F4;
 extern int D_8009A528;
+
+extern unsigned char D_80091020[8];
+extern int D_8009A4D8;
+extern int D_8009A548;
+extern SbcRenderLinks *D_8009B570;
+extern int D_8009B7EC;
+extern MATRIX D_80058E20;
+extern void GsSetLightMatrix(MATRIX *matrix);
+extern void func_8005E16C(GsOT *, SbcRenderState *, int *, int, int, int, int, int, int);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -666,4 +675,40 @@ int func_8005DF58(int mode, int player_mode)
         break;
     }
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x8005DFFC
+void func_8005DFFC(GsOT *ot, SbcRenderState *view, int *position, int mode, void *selection)
+{
+    int i;
+    unsigned char *byte;
+    int *word;
+    int value;
+    unsigned char fill;
+
+    fill = 0x80;
+    i = 7;
+    byte = &D_80091020[7];
+    do {
+        *byte-- = fill;
+    } while (--i >= 0);
+    value = -1;
+    i = 19;
+    D_8009A4D8 = 0;
+    word = &D_8009A4DC[19];
+    do {
+        *word-- = value;
+    } while (--i >= 0);
+    i = 0;
+    GsSetLightMatrix(&D_80058E20);
+    D_8009A548 = -1;
+    do {
+        int linked = D_8009B570[(int)selection].links[i];
+        if (linked >= 0) {
+            func_8005E16C(ot, view, position, linked, -1, 0, 1, 0, 0);
+        }
+        i++;
+    } while (i < 3);
+    D_8009A548 = (int)selection;
+    func_8005E16C(ot, view, position, (int)selection, -1, 0, D_8009B7EC, mode, 2);
 }
