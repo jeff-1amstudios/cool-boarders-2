@@ -81,7 +81,8 @@ extern short D_8009A4CE;
 extern void func_8005F180(GsOT *ot, SbcInitPlayer *player, int first, int second);
 extern int func_8005D8E0(GsOT *ot, int index, int first, int second, int mode);
 extern void func_80080CF8(void);
-extern void func_8005DE98(GsOT *ot, int index, RECT *clip, int a3, int a4, int a5);
+extern void func_8005DE98(GsOT *ot, int player, RECT *clip,
+                          unsigned char red, unsigned char green, unsigned char blue);
 extern void func_80016748(void);
 extern void func_80016AEC(void);
 extern unsigned char D_8008EBF8[];
@@ -622,4 +623,24 @@ int func_8005D8E0(GsOT *ot, int index, int first, int second, int mode)
     }
     func_8005EB34(ot, player);
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x8005DE98
+void func_8005DE98(GsOT *ot, int player, RECT *clip,
+                   unsigned char red, unsigned char green, unsigned char blue)
+{
+    TILE *tile = (TILE *)D_80058ACC;
+
+    ((GsOT_TAG *)tile)->num = 3;
+    tile->code = 0x60;
+    tile->r0 = red;
+    tile->g0 = green;
+    tile->b0 = blue;
+    tile->x0 = -clip->w / 2;
+    tile->y0 = -clip->h / 2;
+    tile->w = clip->w;
+    tile->h = clip->h;
+    ((GsOT_TAG *)tile)->p = ot->org[0x7FF].p;
+    ot->org[0x7FF].p = (unsigned long)tile;
+    D_80058ACC = (PACKET *)(tile + 1);
 }
