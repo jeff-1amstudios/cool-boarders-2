@@ -8655,3 +8655,29 @@ void func_8007FF70(short mode)
     rect.x = 0x310;
     LoadImage(&rect, D_8008FFB0);
 }
+
+// FUNCTION: SBC1.BIN:0x8008002C
+void func_8008002C(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_8008FFB0;
+    } else if (mode == 2) {
+        pixels = D_8008FFB0 + 16;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels - 16);
+        return;
+    } else {
+        pixels = D_8008FFB0 + 16;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_8008FFB0 + 16);
+}
