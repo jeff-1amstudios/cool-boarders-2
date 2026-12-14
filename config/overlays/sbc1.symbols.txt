@@ -488,3 +488,4 @@ D_8008FC30 = 0x8008FC30; // size:0x4
 D_8008FC34 = 0x8008FC34; // size:0x4
 SetSprt = 0x80028E38; // type:func
 func_800757F0 = 0x800757F0; // type:func
+func_80075838 = 0x80075838; // type:func

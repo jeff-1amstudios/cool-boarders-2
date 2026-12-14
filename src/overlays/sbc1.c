@@ -7060,3 +7060,10 @@ int func_800757F0(void)
     D_8008FC34 = func_8001F1A0(18 * sizeof(DR_MODE));
     return -(D_8008FC34 != 0);
 }
+
+// FUNCTION: SBC1.BIN:0x80075838
+void func_80075838(void)
+{
+    func_8001F378(D_8008FC30);
+    func_8001F378(D_8008FC34);
+}
