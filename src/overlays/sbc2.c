@@ -163,6 +163,8 @@ extern int D_80091034;
 
 extern int func_8006B7A8(GsOT *, SbcHeadingPlayerView *, unsigned int, int, int);
 
+extern int D_8008ED6C[10];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1201,4 +1203,22 @@ void func_8005FC9C(int mode, unsigned int flags)
         }
         player->heading = func_8006B7A8(*ot, player, active, zero, zero);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8005FD70
+int func_8005FD70(int index, int amount, int elapsed, int penalty)
+{
+    int result;
+
+    amount += 2500;
+    amount += (D_8008ED6C[index] - elapsed) / 20;
+    if (penalty != 0) {
+        result = amount - penalty * 10;
+    } else {
+        result = amount + 500;
+    }
+    if (result < 0) {
+        result = 0;
+    }
+    return result;
 }
