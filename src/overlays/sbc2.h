@@ -226,4 +226,8 @@ typedef struct SbcScoreSelectionView {
     short count;
 } SbcScoreSelectionView;
 
+typedef struct SbcResultSounds {
+    short values[4];
+} SbcResultSounds;
+
 #endif

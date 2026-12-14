@@ -185,6 +185,12 @@ extern short D_800910B8;
 
 extern short D_80010CD4[];
 
+extern SbcResultSounds D_8008D064;
+extern void func_80066950(int, int);
+extern void func_80081D98(void *, void *, volatile int *, int);
+extern int func_800820B8(int, volatile int *, int, int, void *, void *);
+extern void func_800618C0(void);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1521,4 +1527,77 @@ int func_800613D0(short *output)
         for (; i < 3; i++, output++) *output = order[next++];
     }
     return rank;
+}
+
+// FUNCTION: SBC2.BIN:0x800615B0
+int func_800615B0(int position, void *work, void *data)
+{
+    SbcResultSounds sounds = D_8008D064;
+    int limit = ((SbcScoreSelectionView *)D_8009B7E4)->count - 1;
+    int player = ((SbcScoreSelectionView *)D_8009B7E4)->player;
+    int result = 2;
+    int action;
+    int group;
+    int offset;
+    int i;
+    int empty;
+
+    if (D_80091038 != 3) {
+        func_80066950(0x27, 0x28);
+        func_80015C8C(0xB9C, 0x800000, 2, 0xC0);
+        func_80061130(D_80091038);
+        func_80081D98(work, data, D_8009B794, player);
+        action = func_800820B8(1, D_8009B794, player, position, work, data);
+        if (*D_8009B794 >= limit) {
+            group = D_800910AC - 1;
+            if (position < 0 || (D_80091038 == 5 && position >= group)) result = 12;
+        }
+        if (result != 12) {
+            SpuSetKey(0, 0x800000);
+            func_80066950(0x27, 0x28);
+        }
+    } else action = -1;
+
+    switch (action) {
+    case 0:
+        func_80066950(0x1B, sounds.values[player]);
+        result = 1;
+        break;
+    case 1:
+        result = 10;
+        break;
+    case 3:
+        group = *D_8009B794 / 3;
+        result = 11;
+        if (group > 2) group = 2;
+        group *= 3;
+        empty = -1;
+        offset = 0;
+        ((SbcResetView *)D_8009B794)->counter = group - 1;
+        ((SbcResetView *)D_8009B794)->status = 0;
+        for (; offset < 0x540; offset += 0xA8) {
+            int player_offset;
+            ((SbcResetView *)((char *)D_8009B794 + offset))->record.count = 0;
+            for (i = 0, player_offset = offset; i < 2; i++, player_offset += 0x44) {
+                ((SbcResetView *)((char *)D_8009B794 + offset))->record.player_indices[i] = empty;
+                ((SbcResetPlayer *)((char *)D_8009B794 + player_offset + 0x12))->active = 0;
+                ((SbcResetPlayer *)((char *)D_8009B794 + player_offset + 0x12))->pending = 0;
+            }
+            ((SbcResetView *)((char *)D_8009B794 + offset))->record.unknown_8e = 0;
+            ((SbcResetView *)((char *)D_8009B794 + offset))->record.unknown_90 = 0;
+            for (i = group; i < 10; i++)
+                ((SbcResetView *)((char *)D_8009B794 + offset))->record.entries[i] = empty;
+        }
+        break;
+    case -1:
+    default:
+        if (result != 12) {
+            result = 0;
+            func_800618C0();
+        }
+        break;
+    }
+    i = func_800613D0(D_8009B7D4);
+    ((SbcResetView *)D_8009B794)->unknown_08 = i;
+    return result;
 }
