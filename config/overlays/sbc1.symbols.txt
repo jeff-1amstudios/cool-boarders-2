@@ -485,3 +485,5 @@ D_8008FBE4 = 0x8008FBE4;
 func_80075288 = 0x80075288; // type:func
 func_800756BC = 0x800756BC; // type:func
 D_8008FC30 = 0x8008FC30; // size:0x4
+D_8008FC34 = 0x8008FC34; // size:0x4
+SetSprt = 0x80028E38; // type:func
