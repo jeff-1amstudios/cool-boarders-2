@@ -590,6 +590,11 @@ extern SpriteTexture D_8008BDD0;
 extern CVECTOR D_8008BDDC;
 extern unsigned char D_8008BDE0[2];
 
+extern int D_80090A0C;
+extern int D_80090A10;
+extern int D_80090A14;
+extern int D_80090A18;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9150,6 +9155,23 @@ unsigned char *func_80083498(unsigned long *ot, unsigned char *packet, int x, in
         result = func_800130F0(ot, packet, &D_8008E5E0, 0x733e, x, y, tenths / 10, 2, 0);
     } else {
         result = packet;
+    }
+    return result;
+}
+
+// FUNCTION: SBC1.BIN:0x80084630
+short func_80084630(short x, short y)
+{
+    short result = x < D_80090A0C;
+
+    if (D_80090A14 < x) {
+        result |= 2;
+    }
+    if (y < D_80090A10) {
+        result |= 4;
+    }
+    if (D_80090A18 < y) {
+        result |= 8;
     }
     return result;
 }
