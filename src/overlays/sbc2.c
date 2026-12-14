@@ -140,6 +140,9 @@ extern void func_80081674(int);
 extern void func_80081268(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
+extern long ratan2(long y, long x);
+extern void func_8007E688(int amount, short angle, int active, int mode, int parameter);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1060,4 +1063,29 @@ int func_8005EC74(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
         return -1;
     }
     return 0;
+}
+
+// FUNCTION: SBC2.BIN:0x8005EDE0
+void func_8005EDE0(SbcTurnPlayer *player, int amount)
+{
+    int mode = player->mode;
+    int parameter = player->parameter;
+    int active = -(player->state == 0);
+    int angle;
+
+    angle = ratan2(-player->direction_x, -player->direction_z) - player->heading;
+    angle = (angle << 20) >> 20;
+    switch (D_8009B7E4->selection) {
+    case 3:
+    case 5:
+    case 9:
+        if (player->status == -1 && active == -1) {
+            mode = 4;
+        }
+        break;
+    }
+    if ((unsigned int)((unsigned short)player->view->state - 3) < 2) {
+        active = 0;
+    }
+    func_8007E688(amount, (short)angle, active, mode, parameter);
 }

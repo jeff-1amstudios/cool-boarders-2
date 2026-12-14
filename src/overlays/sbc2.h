@@ -101,4 +101,23 @@ typedef struct SbcRenderTrigger {
     short index;
 } SbcRenderTrigger;
 
+typedef struct SbcTurnPlayer {
+    unsigned char unknown_000[0x96];
+    short state;
+    unsigned char unknown_098[0xB0];
+    int status;
+    unsigned char unknown_14c[0x8E];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    SbcRenderState *view;
+    unsigned char unknown_6dc[0x48];
+    int parameter;
+    unsigned char unknown_728[6];
+    short mode;
+    unsigned char unknown_730[0x41C0];
+    int direction_x;
+    int direction_y;
+    int direction_z;
+} SbcTurnPlayer;
+
 #endif
