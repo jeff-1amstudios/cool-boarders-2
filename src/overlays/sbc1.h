@@ -373,4 +373,8 @@ typedef struct SbcFontInit {
     int clut_y;
 } SbcFontInit;
 
+typedef struct SbcPointsSuffix {
+    char text[4];
+} SbcPointsSuffix;
+
 #endif

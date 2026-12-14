@@ -340,7 +340,7 @@ extern void func_800759B4(GsOT *ot, int x, int y, int mode);
 extern void func_80076D9C(GsOT *ot, int x, int y, unsigned int elapsed);
 extern void func_8007751C(GsOT *ot, int x, int y, unsigned int elapsed);
 extern void func_80077AA8(GsOT *ot, int x, int y, unsigned int first,
-                          unsigned int second, unsigned int third);
+                          unsigned int second, int score);
 extern void func_80075C4C(GsOT *ot, int split);
 
 extern int D_8008FA90;
@@ -477,6 +477,8 @@ extern void func_80088230(GsOT_TAG *tag, int font);
 
 #include "sbc_time_digits.h"
 #include "sbc_digits.h"
+
+extern char D_8008B954[4];
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7600,4 +7602,21 @@ void func_8007768C(GsOT *ot, int x, int y, int value, int draw_mode)
     if (draw_mode) {
         func_80089324(tag, D_8008FC3C + 5);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x80077AA8
+void func_80077AA8(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, int score)
+{
+    char suffix[4];
+    GsOT_TAG *tag = ot->org + 3;
+
+    *(SbcPointsSuffix *)suffix = *(SbcPointsSuffix *)D_8008B954;
+    func_8007751C(ot, x, y, first_time);
+    y += 9;
+    func_8007751C(ot, x, y, second_time);
+    y += 9;
+    func_80076994(tag, score, x, y, 5, -1);
+    x += 40;
+    func_8008843C(ot->org + 3, D_80090C10, suffix, x, y, 0);
 }
