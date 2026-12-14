@@ -439,4 +439,6 @@ static __inline__ int sbc_result_shift_offset(int shift, int column)
     return offset;
 }
 
+int func_8008A0F0(unsigned int *entry);
+
 #endif

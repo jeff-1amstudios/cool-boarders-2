@@ -9700,3 +9700,22 @@ void func_80089FC4(BpAnimationState *state, const int *indices,
         source->id = saved.id;
     }
 }
+
+// FUNCTION: SBC1.BIN:0x8008A0F0
+int func_8008A0F0(unsigned int *entry)
+{
+    int result = 0;
+    unsigned int base = (unsigned int)entry;
+    BpRelocationHeader *header = (BpRelocationHeader *)entry;
+    int count = header->count;
+
+    if (header->type == 2) {
+        entry += 2;
+        for (; count != 0; count--, entry++) {
+            *entry = base + *entry;
+        }
+        result = -1;
+        header->type = -header->type;
+    }
+    return result;
+}
