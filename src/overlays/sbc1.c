@@ -7957,3 +7957,18 @@ int func_8007D1F0(int kind, int value)
     }
     return result;
 }
+
+// FUNCTION: SBC1.BIN:0x8007D318
+int sbc1_scale_kind5(int value, int divisor)
+{
+    int result;
+
+    if (value < 62) {
+        result = value;
+    } else if (value < 72) {
+        result = (value - 61) * 12 / 10 + 61;
+    } else {
+        result = value - 10;
+    }
+    return result * 255 / divisor;
+}
