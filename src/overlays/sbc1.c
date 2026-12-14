@@ -9591,3 +9591,20 @@ void *func_8008976C(void *command, BpAnimationState *state,
     }
     return (unsigned int *)command + length;
 }
+
+// FUNCTION: SBC1.BIN:0x80089D54
+GsDOBJ3 *func_80089D54(BpAnimationState *state, unsigned long id)
+{
+    GsDOBJ3 *object = state->objects;
+    int index;
+
+    for (index = 0; index < state->active_count; index++, object++) {
+        if (id == object->id) {
+            break;
+        }
+    }
+    if (index == state->active_count) {
+        object = 0;
+    }
+    return object;
+}
