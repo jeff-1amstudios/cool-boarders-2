@@ -383,4 +383,13 @@ typedef struct SbcScrollingTable {
 
 void func_8007F6A0(BpModelResources *resources);
 
+typedef struct SbcRelativeVectorHeader {
+    unsigned int unknown_00;
+    short count;
+    short unknown_06;
+    unsigned int offset;
+} SbcRelativeVectorHeader;
+
+void func_8007FDEC(SbcRelativeVectorHeader *data);
+
 #endif
