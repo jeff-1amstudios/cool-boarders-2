@@ -177,7 +177,7 @@ extern void func_8006A4F4(int enabled);
 extern void func_80073994(void);
 extern void func_80074470(int selection);
 extern void func_800751AC(void);
-extern void func_8007FF70(int mode);
+extern void func_8007FF70(short mode);
 extern void func_800800E8(void *data, int selection, short first, short second);
 extern void func_8007F0F0(short value);
 extern void func_800166A4(void);
@@ -8628,4 +8628,30 @@ void func_8007FF00(void)
     rect.x = 0x310;
     StoreImage(&rect, D_8008FFB0 + 16);
     DrawSync(0);
+}
+
+// FUNCTION: SBC1.BIN:0x8007FF70
+void func_8007FF70(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = (D_8008FFB0 + 16);
+    } else if (mode == 2) {
+        pixels = D_8008FFB0;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels + 16);
+        return;
+    } else {
+        pixels = D_8008FFB0;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_8008FFB0);
 }
