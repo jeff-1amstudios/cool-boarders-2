@@ -108,8 +108,8 @@ extern short D_8008A698[8];
 extern int D_8008C514;
 extern void *D_80090C14;
 
-extern void func_800803B0(GsOT *ot, int kind, int flags, int index,
-                          int *position, int shift, void *scratch);
+extern void func_800803B0(GsOT *ot, short kind, short flags, int index,
+                          int *position, int shift, u_long *scratch);
 
 extern void func_8007D7D0(int distance, short angle, int enabled, int mode, int value);
 
@@ -542,6 +542,8 @@ extern short D_800900C6;
 extern short D_800900CC;
 extern short D_800900CE;
 extern short D_800900D0;
+
+extern MATRIX *func_8001FF7C(MATRIX *matrix, long *translation);
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8764,4 +8766,32 @@ void func_800800E8(BpModelHeader *model, short course, short skip, short reverse
         D_800900B0.coord2 = &D_80090060;
         D_800900B0.attribute = 0;
     }
+}
+
+// FUNCTION: SBC1.BIN:0x800803B0
+void func_800803B0(GsOT *ot, short kind, short flags, int index,
+                   int *position, int shift, u_long *scratch)
+{
+    MATRIX local_screen;
+    MATRIX matrix = D_80058E20;
+    long translation[3];
+
+    if (flags) {
+        D_800900D4[kind]++;
+        if (D_800900D4[kind] > D_800900C0[kind]) {
+            D_800900D4[kind] = D_800900C0[kind];
+        }
+    } else {
+        D_800900D4[kind] = 0;
+    }
+    RotMatrix(&D_800900C4 + kind, &matrix);
+    translation[0] = D_80090048[kind] + D_80090030[kind] * D_800900D4[kind] - position[0];
+    translation[1] = D_80090050[kind] + D_80090038[kind] * D_800900D4[kind] - position[1];
+    translation[2] = D_80090058[kind] + D_80090040[kind] * D_800900D4[kind] - position[2];
+    func_8001FF7C(&matrix, translation);
+    D_80090060.coord = matrix;
+    D_80090060.flg = 0;
+    GsGetLs(&D_80090060, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    GsSortObject4(&D_800900B0, ot, shift, scratch);
 }
