@@ -548,6 +548,9 @@ extern MATRIX *func_8001FF7C(MATRIX *matrix, long *translation);
 extern short D_8008E5D2;
 extern u_long D_800900D8[];
 
+extern short D_8008E5D4;
+extern u_long D_800903D8[];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8825,5 +8828,27 @@ void func_80080610(void)
         rect.y = 0x100;
         LoadImage(&rect, D_800900D8);
         D_8008E5D2 = 0;
+    }
+}
+
+// FUNCTION: SBC1.BIN:0x800806FC
+void func_800806FC(void)
+{
+    RECT rect;
+
+    D_8008E5D4++;
+    if (D_8008E5D4 > 1) {
+        rect.x = 0x360;
+        rect.y = 0x100;
+        rect.w = 2;
+        rect.h = 0x60;
+        StoreImage(&rect, D_800903D8);
+        rect.x = 0x362;
+        rect.w = 0x1E;
+        MoveImage(&rect, 0x360, 0x100);
+        rect.x = 0x37E;
+        rect.w = 2;
+        LoadImage(&rect, D_800903D8);
+        D_8008E5D4 = 0;
     }
 }
