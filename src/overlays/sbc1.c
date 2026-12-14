@@ -7989,3 +7989,18 @@ int func_8007D3A4(int value, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: SBC1.BIN:0x8007D43C
+int func_8007D43C(int value, int divisor)
+{
+    int result;
+
+    if (value < 83) {
+        result = value;
+    } else if (value < 129) {
+        result = (value - 82) * 59 / 46 + 82;
+    } else {
+        result = value - 46;
+    }
+    return result * 255 / divisor;
+}
