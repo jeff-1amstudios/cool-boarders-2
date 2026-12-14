@@ -505,3 +505,9 @@ D_80090A1C = 0x80090A1C; // type:s32 size:0x4
 func_80076994 = 0x80076994; // type:func
 func_80088230 = 0x80088230; // type:func
 D_8008B954 = 0x8008B954; // size:0x4
+
+func_800783B8 = 0x800783B8; // type:func
+D_8008FC78 = 0x8008FC78; // size:0x4
+D_8008FC7C = 0x8008FC7C; // size:0x4
+D_8008FC7D = 0x8008FC7D; // size:0x1
+D_8008FC7E = 0x8008FC7E; // size:0x1
