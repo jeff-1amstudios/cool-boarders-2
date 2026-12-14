@@ -13,7 +13,7 @@ func_8005BC48 = 0x8005BC48; // type:func
 func_8005BE14 = 0x8005BE14; // type:func
 func_80079CD4 = 0x80079CD4; // type:func
 func_80079E38 = 0x80079E38; // type:func
-func_8002F750 = 0x8002F750; // type:func
+GsSetWorkBase = 0x8002F750; // type:func
 func_8001BF08 = 0x8001BF08; // type:func
 D_8007AE40 = 0x8007AE40; // size:0x4
 D_8007AE24 = 0x8007AE24; // size:0x2
@@ -235,7 +235,7 @@ card_game_progress = 0x80057F1C; // size:0x6C
 D_8007C180 = 0x8007C180; // size:0x4
 D_8007A230 = 0x8007A230; // size:0x4
 func_80069814 = 0x80069814; // type:func
-func_8001FF7C = 0x8001FF7C; // type:func
+TransMatrix = 0x8001FF7C; // type:func
 
 D_8007ACA4 = 0x8007ACA4; // size:0x2
 D_8007C3C0 = 0x8007C3C0; // size:0x400

@@ -52,7 +52,6 @@ extern unsigned char D_8008EBFE[];
 extern short D_8008EC78[];
 extern short D_8008EC7A[];
 
-extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_8009A4D0[2];
 extern GsOT D_8009A494[2];
 extern GsOT *D_8009B78C[1];
@@ -451,7 +450,7 @@ void func_8005BA48(void)
     GsOT_TAG *tags;
 
     active = GsGetActiveBuff();
-    func_8002F750(D_8009A4D0[active]);
+    GsSetWorkBase(D_8009A4D0[active]);
     i = 0;
     current = D_8009B78C;
     ot = &D_8009A494[active];

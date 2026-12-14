@@ -3,6 +3,27 @@
 
 #include "sdk.h"
 
+typedef void (*PsyQCallback)();
+typedef struct DR_PRIO DR_PRIO;
+typedef struct DIVPOLYGON3 DIVPOLYGON3;
+typedef struct DIVPOLYGON4 DIVPOLYGON4;
+typedef struct TMD_P_F3 TMD_P_F3;
+typedef struct TMD_P_F4 TMD_P_F4;
+typedef struct TMD_P_G3 TMD_P_G3;
+typedef struct TMD_P_G4 TMD_P_G4;
+typedef struct TMD_P_NF3 TMD_P_NF3;
+typedef struct TMD_P_NF4 TMD_P_NF4;
+typedef struct TMD_P_NG3 TMD_P_NG3;
+typedef struct TMD_P_NG4 TMD_P_NG4;
+typedef struct TMD_P_TF3 TMD_P_TF3;
+typedef struct TMD_P_TF4 TMD_P_TF4;
+typedef struct TMD_P_TG3 TMD_P_TG3;
+typedef struct TMD_P_TG4 TMD_P_TG4;
+typedef struct TMD_P_TNF3 TMD_P_TNF3;
+typedef struct TMD_P_TNF4 TMD_P_TNF4;
+typedef struct TMD_P_TNG3 TMD_P_TNG3;
+typedef struct TMD_P_TNG4 TMD_P_TNG4;
+
 /* Add reviewed layouts as fresh Ghidra-based reconstructions are accepted. */
 
 typedef struct OverlayFileIndices {
@@ -553,13 +574,5 @@ typedef struct SerialWriteState {
 
 /* Resumable allocation-failure breakpoint, explicitly authorized for these heaps. */
 #define BREAK_1_7() __asm__ volatile ("break 0x407" ::: "memory")
-
-#define PSX_TRANSLATION_TEMPS(x, y, z) \
-    register long x __asm__("$8"); \
-    register long y __asm__("$9"); \
-    register long z __asm__("$10")
-#define PSX_MATRIX_RESULT(result, matrix, x, y, z) \
-    __asm__ volatile ("addu %0, %1, $zero" : "=r"(result) \
-                      : "r"(matrix), "r"(x), "r"(y), "r"(z) : "memory")
 
 #endif

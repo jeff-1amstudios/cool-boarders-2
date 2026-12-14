@@ -24,6 +24,7 @@
 !/tools/overlay_duplicates.py
 !/tools/decomp_reuse.py
 !/tools/readme_progress.py
+!/tools/psyq_split.py
 !/tools/rebuild.py
 !/tools/decomp.py
 !/tools/decomp_agent.py
@@ -72,6 +73,7 @@
 !/tools/ghidra_scripts/ExportFunctionTrace.java
 !/tools/ghidra_scripts/ExportOverlayInventory.java
 !/tools/ghidra_scripts/ImportOverlays.java
+!/tools/ghidra_scripts/NamePsyqFunctions.java
 !/tools/ghidra_scripts/DecompGhidra.java
 !/tools/ghidra_scripts/ReviewBoundaries.java
 !/tools/ghidra_scripts/VerifyPsx.java

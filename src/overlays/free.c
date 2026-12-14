@@ -25,7 +25,6 @@ extern unsigned char D_800981C2[];
 extern short D_8009823C[];
 extern short D_8009823E[];
 
-extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_800A28D0[2];
 extern GsOT D_800A2894[2];
 extern GsOT *D_800A3BC4;
@@ -509,7 +508,6 @@ extern int D_800A2FE0[2];
 extern int D_800A2FE8[2];
 extern GsCOORDINATE2 D_800A2FF0;
 extern GsDOBJ2 D_800A3040;
-extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 extern short D_8009A49E;
 extern u_long D_800A3068[];
@@ -570,7 +568,6 @@ extern PACKET *func_8008CEF8(GsOT_TAG *tag, PACKET *packet, int x, int y,
 extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y);
 
-extern void func_8002EE40(long projection);
 extern DR_OFFSET *func_8008E110(u_long *ordering_table, void *cursor,
                                 int value, int mode, unsigned int frame);
 
@@ -582,7 +579,6 @@ extern int D_800A39E4;
 extern int D_800A39A4;
 extern int D_800A3D90;
 extern EVECTOR D_800A36A8[];
-extern long func_8002014C(void);
 
 extern SVECTOR D_800A39B0;
 extern SVECTOR D_800A3C50;
@@ -714,7 +710,7 @@ void func_8005B98C(void)
     offset *= 4;
     current = &D_800A3BC4;
     i = 0;
-    func_8002F750(*(PACKET **)((unsigned char *)D_800A28D0 + offset));
+    GsSetWorkBase(*(PACKET **)((unsigned char *)D_800A28D0 + offset));
     offset = (offset + active) * 4;
     ot = (GsOT *)((unsigned char *)D_800A2894 + offset);
     for (i = 0; i < 1; i++) {
@@ -7443,7 +7439,7 @@ void func_80081400(GsOT *ot, int kind, int active, int index,
                      D_800A2FC8[(short)entry] * D_800A3064[(short)entry] - position[1];
     translation.vz = D_800A2FE8[(short)entry] +
                      D_800A2FD0[(short)entry] * D_800A3064[(short)entry] - position[2];
-    func_8001FF7C(&transform, &translation);
+    TransMatrix(&transform, &translation);
     D_800A2FF0.coord = transform;
     D_800A2FF0.flg = 0;
     GsGetLs(&D_800A2FF0, &local_screen);
@@ -8031,7 +8027,7 @@ unsigned int func_8008DEEC(int mode, int value)
     func_80012868(buffers, 0x2000);
     *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
     *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
-    func_8002EE40(0x200);
+    GsSetProjection(0x200);
     frame = 0;
     index = D_8004534C;
     buttons = -1;
@@ -8297,7 +8293,7 @@ POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
         translation.vy = 0;
         translation.vz = 0;
         RotMatrix(rotation, &matrix);
-        func_8001FF7C(&matrix, &translation);
+        TransMatrix(&matrix, &translation);
         GsSetLsMatrix(&matrix);
         GsSetLightMatrix(&matrix);
         RotTransSV(&primitive.x0, &v0, &flag);
@@ -8308,7 +8304,7 @@ POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
         translation.vy = 0x1e0;
         translation.vz = 0x1e00;
         RotMatrix(&view_rotation, &matrix);
-        func_8001FF7C(&matrix, &translation);
+        TransMatrix(&matrix, &translation);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
         if (RotAverageNclip4(&v0, &v1, &v2, &v3,
@@ -8401,7 +8397,7 @@ void func_800934C4(int near_limit, int distance)
     D_800A39E0 = offset_x + D_80058E10 / 2;
     D_800A39DC = offset_y - D_80058E18 / 2;
     D_800A39E4 = offset_y + D_80058E18 / 2;
-    projection = func_8002014C();
+    projection = ReadGeomScreen();
     InitClip(D_800A36A8, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 

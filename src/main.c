@@ -1,5 +1,4 @@
 #include "main.h"
-#include "psx_macros.h"
 
 extern void boot_noop(void);
 extern void func_8001228C(void);
@@ -15,12 +14,10 @@ extern void func_8001B59C(void);
 extern int func_8005AB6C(int *state);
 extern void func_8001B64C(void);
 extern void func_8001263C(void);
-extern void func_80044938(void); /* SDK exit */
 extern char init_filename[];
 extern unsigned int D_800580A8;
 extern unsigned long D_800580AC;
 
-extern void func_8003F094(void);
 extern void func_8001BA78(void);
 
 extern void func_800178AC(void);
@@ -51,16 +48,11 @@ extern int D_80058E18;
 
 extern void *func_8001F1A0(unsigned int size);
 
-extern int func_8003CB2C(void);
-extern int func_8003CA24(int mode);
 
 extern void func_8001B228(void);
-extern void func_8001F824(void);
 extern void func_8001787C(void);
 
-extern void func_8002ECB0(short x0, short y0, short x1, short y1);
 extern void func_8001E8C0(void);
-extern void func_8003CB3C(void);
 
 /* Keep the inline return cursor explicit: it affects GCC 2.7.2 scheduling. */
 static __inline__ DR_TPAGE *append_draw_tpage(unsigned long *ordering_table, DR_TPAGE *packet, unsigned int tpage)
@@ -195,11 +187,7 @@ extern int D_80050694;
 extern int D_80050688;
 extern int D_8005068C;
 
-extern void func_80044524(int mode);
-extern void func_80044578(void);
-extern void func_8003CA7C(void); /* SDK _bu_init */
 
-extern void func_800445B0(void);
 
 extern long CloseEvent(long event);
 
@@ -220,7 +208,7 @@ extern unsigned short D_80047D10;
 extern int D_80047D14;
 extern int func_80018808(void);
 
-extern int format(char *device);
+extern long format(char *device);
 extern char card_format_device[6];
 
 extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
@@ -244,10 +232,10 @@ extern void func_800178CC(long *events);
 extern int func_80017B64(long *events);
 extern int func_80017CFC(long *events);
 extern void func_80017A00(long *events);
-extern int open(char *filename, int mode);
-extern int lseek(int fd, int offset, int origin);
-extern int read(int fd, void *buffer, int size);
-extern int close(int fd);
+extern long open(char *filename, unsigned long mode);
+extern long lseek(long fd, long offset, long origin);
+extern long read(long fd, void *buffer, long size);
+extern long close(long fd);
 extern int func_80018768(unsigned char *data);
 extern char card_save_filename[23];
 
@@ -257,7 +245,7 @@ extern unsigned char card_save_signature[9];
 extern int func_80018968(char *filename, CardSaveBlock *block);
 extern void func_80018CC0(unsigned char *data);
 extern int func_80017A58(long *events);
-extern int write(int fd, void *buffer, int size);
+extern long write(long fd, void *buffer, long size);
 
 extern CardSaveTitle card_save_title;
 extern CardSavePalette card_save_palette;
@@ -347,9 +335,9 @@ extern unsigned char card_board_read_signature[9];
 
 extern unsigned char pad_receive_buffers[2][34];
 extern unsigned char pad_send_buffers[2][34];
-extern int InitPAD(unsigned char *buffer0, int length0, unsigned char *buffer1, int length1);
-extern int SendPAD(unsigned char *buffer0, int length0, unsigned char *buffer1, int length1);
-extern int StartPAD(void);
+extern long InitPAD(char *buffer0, long length0, char *buffer1, long length1);
+extern long SendPAD(char *buffer0, long length0, char *buffer1, long length1);
+extern long StartPAD(void);
 
 
 extern int D_80047D18;
@@ -442,11 +430,10 @@ extern short D_8005805E;
 extern short D_80058060;
 extern short D_80058062;
 
-extern void func_8002EE60(long projection);
 
 extern PACKET *D_80058ACC;
 
-extern int D_8004F3B4; /* Video mode selected by func_8003CA24. */
+extern int D_8004F3B4; /* Video mode selected by SetVideoMode. */
 
 extern int AddDrv(void *device);
 /* First pointer of the larger saved driver descriptor; only its address is used. */
@@ -463,8 +450,6 @@ extern int D_8004F8C4;
 extern CB2SdkCallback_func * volatile D_8004F900;
 extern volatile unsigned long D_8004F904;
 extern long D_8004F45C;
-extern CB2SdkCallback_func *func_8003F050(CB2SdkCallback_func *callback);
-extern long func_8003F110(long event);
 
 extern volatile unsigned char *PTR_CDROM_REG0_80050198;
 extern volatile unsigned char *PTR_CDROM_REG3_800501a4;
@@ -484,7 +469,7 @@ extern volatile unsigned short D_80054C62[1];
 extern volatile unsigned short D_80054C66;
 extern SerialPollCallback D_80054C68;
 extern short D_8004F3FC[4];
-extern int DeliverEvent(unsigned long event, unsigned long spec);
+extern void DeliverEvent(unsigned long event, unsigned long spec);
 
 extern int D_80047D1C;
 extern void func_8003D10C(void);
@@ -533,7 +518,6 @@ extern PlayerAltFileIndices player_alt_file_indices;
 extern volatile SerialIoRegisters D_80054C58;
 extern short D_8004F3E8[9];
 
-extern void func_800256E0(void);
 extern void *D_8004862C;
 
 // FUNCTION: SCUS_943.58:0x800121B8
@@ -562,7 +546,7 @@ void boot_main(void)
         func_8001B64C();
         func_8001263C();
     } while (mode != -1);
-    func_80044938();
+    exit();
 }
 
 // FUNCTION: SCUS_943.58:0x8001228C
@@ -570,13 +554,13 @@ void func_8001228C(void)
 {
     RECT rect;
 
-    func_8003CB2C();
-    func_8003CA24(0);
+    EnterCriticalSection();
+    SetVideoMode(0);
     ResetCallback();
     func_8001B228();
     ChangeClearPAD(0);
     ResetGraph(0);
-    func_8001F824();
+    InitGeom();
     func_8001787C();
     rect.w = 1024;
     rect.x = 0;
@@ -587,10 +571,10 @@ void func_8001228C(void)
     GsInitGraph(320, 240, 4, 1, 0);
     D_80058C00.screen.y = 0;
     D_80058C00.screen.h = 239;
-    func_8002ECB0(0, 0, 0, 240);
+    GsDefDispBuff(0, 0, 0, 240);
     GsInit3D();
     func_8001E8C0();
-    func_8003CB3C();
+    ExitCriticalSection();
     SetDispMask(1);
 }
 
@@ -601,7 +585,7 @@ void func_80012378(void)
     CdReadyCallback(0);
     DrawSyncCallback(0);
     SpuSetKey(0, 0xFFFFFF);
-    func_8003F094();
+    SpuQuit();
     func_8001BA78();
     ResetGraph(3);
     CdFlush();
@@ -1553,7 +1537,7 @@ void func_80015814(void)
     /* Unreferenced stack storage; the original local type is unknown. */
     unsigned char unused_stack[24];
 
-    func_8003F094();
+    SpuQuit();
     SpuInit();
     SpuSetMute(0);
     SpuSetTransferMode(0);
@@ -1703,7 +1687,7 @@ void func_80015948(unsigned char *first_data, int first_bank,
     SpuVoiceAttr voice;
 
     SpuSetKey(0, 0xFFFFFF);
-    func_8003F094();
+    SpuQuit();
     SpuStart();
     voice.mask = 0xFF1C;
     voice.pitch = 0x1000;
@@ -2321,15 +2305,15 @@ void func_8001742C(int fade_step)
 // FUNCTION: SCUS_943.58:0x8001787C
 void func_8001787C(void)
 {
-    func_80044524(1);
-    func_80044578();
-    func_8003CA7C();
+    InitCARD(1);
+    StartCARD();
+    _bu_init();
 }
 
 // FUNCTION: SCUS_943.58:0x800178AC
 void func_800178AC(void)
 {
-    func_800445B0();
+    StopCARD();
 }
 
 // FUNCTION: SCUS_943.58:0x80017A00
@@ -2337,11 +2321,11 @@ void func_80017A00(long *events)
 {
     int i;
 
-    func_8003CB2C();
+    EnterCriticalSection();
     for (i = 0; i < 8; i++) {
         CloseEvent(events[i]);
     }
-    func_8003CB3C();
+    ExitCriticalSection();
 }
 
 // FUNCTION: SCUS_943.58:0x80017A58
@@ -2386,7 +2370,7 @@ void func_800178CC(long *events)
 {
     int i;
 
-    func_8003CB2C();
+    EnterCriticalSection();
     events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
     events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
     events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
@@ -2395,7 +2379,7 @@ void func_800178CC(long *events)
     events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
     events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
     events[7] = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
-    func_8003CB3C();
+    ExitCriticalSection();
     for (i = 0; i < 8; i++) {
         EnableEvent(events[i]);
     }
@@ -3815,10 +3799,10 @@ void func_8001B9A4(void)
     D_800506B0 = 500000;
     D_800506B4 = 500000;
     func_8003D0D4();
-    func_8003CB2C();
+    EnterCriticalSection();
     D_80050698 = open(sio_filename, 1);
     D_8005069C = open(sio_filename, 2);
-    func_8003CB3C();
+    ExitCriticalSection();
     func_8003D714(1, 3, 0x1FA400);
     func_8003D714(1, 4, 8);
     func_8003D714(4, 0, (unsigned int)func_8001C068);
@@ -5394,140 +5378,97 @@ void *func_8001F4A8(void *allocation, unsigned int size)
 }
 
 // FUNCTION: SCUS_943.58:0x8001F824
-void func_8001F824(void)
+// PSYQ: InitGeom
+void InitGeom(void)
 {
-    unsigned int status;
-    GTE_CONTROL_TEMP(control);
-
-    CALL_WITH_GLOBAL_RA(func_800256E0, D_8004862C);
-
-    READ_COP0_STATUS(status);
-    status |= 0x40000000;
-    WRITE_COP0_STATUS(status);
-    control = 0x155;
-    __asm__ volatile("ctc2 %0, $29\n\tnop" : : "r"(control));
-    control = 0x100;
-    __asm__ volatile("ctc2 %0, $30\n\tnop" : : "r"(control));
-    control = 1000;
-    __asm__ volatile("ctc2 %0, $26\n\tnop" : : "r"(control));
-    control = -0x1062;
-    __asm__ volatile("ctc2 %0, $27\n\tnop" : : "r"(control));
-    control = 0x01400000;
-    __asm__ volatile("ctc2 %0, $28\n\tnop" : : "r"(control));
-
-    /* Clear the screen offsets OFX and OFY. */
-    __asm__ volatile(
-        "ctc2 $zero, $24\n\t"
-        "ctc2 $zero, $25\n\t"
-        "nop" : : );
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8002014C
-long func_8002014C(void)
+// PSYQ: ReadGeomScreen
+long ReadGeomScreen(void)
 {
-    long screenDistance;
-
-    __asm__ volatile("cfc2 %0, $26" : "=r"(screenDistance));
-    return screenDistance;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x800248F8
-void func_800248F8(long *sz1, long *sz2, long *sz3)
+// PSYQ: ReadSZfifo3
+void ReadSZfifo3(long *sz0, long *sz1, long *sz2)
 {
-    __asm__ volatile(
-        "swc2 $17, 0(%0)\n\t"
-        "swc2 $18, 0(%1)\n\t"
-        "swc2 $19, 0(%2)"
-        : : "r"(sz1), "r"(sz2), "r"(sz3) : "memory");
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8002E27C
-void func_8002E27C(int x, int y)
+// PSYQ: SetGeomOffset
+void SetGeomOffset(long ofx, long ofy)
 {
-    __asm__ volatile(
-        "ctc2 %0, $24\n\t"
-        "ctc2 %1, $25"
-        : : "r"((unsigned int)x << 16), "r"((unsigned int)y << 16));
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8002ECA0
-void func_8002ECA0(int value)
+// PSYQ: GsSetNearClip
+void GsSetNearClip(long clip_near)
 {
-    D_8005AB24 = value;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8002ECB0
-void func_8002ECB0(short x0, short y0, short x1, short y1)
+// PSYQ: GsDefDispBuff
+void GsDefDispBuff(unsigned short x0, unsigned short y0, unsigned short x1, unsigned short y1)
 {
-    D_80058030 = x0;
-    D_80058032 = x1;
-    D_80058034 = y0;
-    D_80058036 = y1;
-    if (D_8005AB44 != 0) {
-        D_8005805C = 0;
-        D_8005805E = 0;
-        D_80058060 = 0;
-        D_80058062 = 0;
-    } else {
-        D_8005805C = x0;
-        D_8005805E = x1;
-        D_80058060 = y0;
-        D_80058062 = y1;
-    }
-    GsSetDrawBuffClip();
-    GsSetDrawBuffOffset();
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8002EE40
-void func_8002EE40(long projection)
+// PSYQ: GsSetProjection
+void GsSetProjection(long h)
 {
-    func_8002EE60(projection);
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8002EE60
-void func_8002EE60(long projection)
+// PSYQ: SetGeomScreen
+void SetGeomScreen(long h)
 {
-    __asm__ volatile("ctc2 %0, $26" : : "r"(projection));
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8002F750
-void func_8002F750(PACKET *work_base)
+// PSYQ: GsSetWorkBase
+void GsSetWorkBase(PACKET *outpacketp)
 {
-    D_80058ACC = work_base;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x80035584
-void func_80035584(long *sz0, long *sz1, long *sz2, long *sz3)
+// PSYQ: ReadSZfifo4
+void ReadSZfifo4(long *szx, long *sz0, long *sz1, long *sz2)
 {
-    __asm__ volatile(
-        "swc2 $16, 0(%0)\n\t"
-        "swc2 $17, 0(%1)\n\t"
-        "swc2 $18, 0(%2)\n\t"
-        "swc2 $19, 0(%3)"
-        : : "r"(sz0), "r"(sz1), "r"(sz2), "r"(sz3) : "memory");
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003CA3C
-int func_8003CA3C(void)
+// PSYQ: GetVideoMode
+long GetVideoMode(void)
 {
-    return D_8004F3B4;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003D0D4
 void func_8003D0D4(void)
 {
-    func_8003CB2C();
+    EnterCriticalSection();
     AddDrv(&D_8004F404);
-    func_8003CB3C();
+    ExitCriticalSection();
 }
 
 // FUNCTION: SCUS_943.58:0x8003D10C
 void func_8003D10C(void)
 {
-    func_8003CB2C();
+    EnterCriticalSection();
     DelDrv(D_80011A48);
     FlushCache();
-    func_8003CB3C();
+    ExitCriticalSection();
 }
 
 // FUNCTION: SCUS_943.58:0x8003D14C
@@ -5572,66 +5513,45 @@ int func_8003E2F8(void)
 }
 
 // FUNCTION: SCUS_943.58:0x8003F094
-void func_8003F094(void)
+// PSYQ: SpuQuit
+void SpuQuit(void)
 {
-    if (D_8004F8C4 == 1) {
-        D_8004F8C4 = 0;
-        func_8003CB2C();
-        D_8004F900 = 0;
-        D_8004F904 = 0;
-        func_8003F050(0);
-        CloseEvent(D_8004F45C);
-        func_8003F110(D_8004F45C);
-        func_8003CB3C();
-    }
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x800435A4
-void func_800435A4(void)
+// PSYQ: StUnSetRing
+void StUnSetRing(void)
 {
-    func_8003CB2C();
-    CdDataCallback(0);
-    CdReadyCallback(0);
-    *PTR_CDROM_REG0_80050198 = 0;
-    *PTR_CDROM_REG3_800501a4 = 0;
-    func_8003CB3C();
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8004392C
-void func_8004392C(unsigned long mask, unsigned long start_frame, unsigned long end_frame)
+// PSYQ: StSetMask
+void StSetMask(unsigned long mask, unsigned long start, unsigned long end)
 {
-    D_8005AB48 = mask;
-    D_80058B54 = start_frame;
-    D_8005AB40 = end_frame;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x80044524
-void func_80044524(int mode)
+// PSYQ: InitCARD
+void InitCARD(long mode)
 {
-    ChangeClearPAD(0);
-    func_8003CB2C();
-    InitCARD2(mode);
-    _patch_card();
-    _patch_card2();
-    func_8003CB3C();
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x80044578
-void func_80044578(void)
+// PSYQ: StartCARD
+long StartCARD(void)
 {
-    func_8003CB2C();
-    StartCARD2();
-    ChangeClearPAD(0);
-    func_8003CB3C();
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003CA24
-int func_8003CA24(int mode)
+// PSYQ: SetVideoMode
+long SetVideoMode(long mode)
 {
-    int previous_mode = D_8004F3B4;
-
-    D_8004F3B4 = mode;
-    return previous_mode;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003D1B4
@@ -5849,7 +5769,7 @@ void func_8001B64C(void)
 // FUNCTION: SCUS_943.58:0x8001BA78
 void func_8001BA78(void)
 {
-    func_8003CB2C();
+    EnterCriticalSection();
     func_8001BF08();
     if (D_80050698 != -1) {
         close(D_80050698);
@@ -5860,7 +5780,7 @@ void func_8001BA78(void)
         D_8005069C = -1;
     }
     func_8003D10C();
-    func_8003CB3C();
+    ExitCriticalSection();
 }
 
 // FUNCTION: SCUS_943.58:0x8001BDD8
@@ -6263,7 +6183,7 @@ int func_8003D714(int command, int selector, unsigned int value)
     case 2:
         switch ((unsigned int)selector) {
         case 0:
-            func_8003CB2C();
+            EnterCriticalSection();
             serial = (volatile SerialIoRegisters *)D_8004F3CC;
             serial->control |= 0x50;
             serial->mode = D_80054C58.mode;
@@ -6271,7 +6191,7 @@ int func_8003D714(int command, int selector, unsigned int value)
             serial->baud = D_80054C58.baud;
             serial->control |= 0x10;
             result = 0;
-            func_8003CB3C();
+            ExitCriticalSection();
             break;
         case 1:
             serial = (volatile SerialIoRegisters *)D_8004F3CC;
@@ -6279,21 +6199,21 @@ int func_8003D714(int command, int selector, unsigned int value)
             serial->control |= 0x10;
             break;
         case 2:
-            func_8003CB2C();
+            EnterCriticalSection();
             {
                 volatile SerialRegisters *receive = D_8004F3CC;
                 receive->control &= 0xfbff;
             }
             D_80054C6C[0] = 0;
             D_80054C74 = 0;
-            func_8003CB3C();
+            ExitCriticalSection();
             break;
         case 3:
-            func_8003CB2C();
+            EnterCriticalSection();
             D_8004F3CC->control &= 0xf7df;
             serial_read_state.active = 0;
             serial_read_state.remaining = 0;
-            func_8003CB3C();
+            ExitCriticalSection();
             break;
         }
         break;
@@ -6324,19 +6244,3872 @@ int func_8003D714(int command, int selector, unsigned int value)
     return result;
 }
 
-// FUNCTION: SCUS_943.58:0x8001FF7C
-MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation)
+// FUNCTION: SCUS_943.58:0x8001F5DC
+// PSYQ: rsin
+int rsin(int a)
 {
-    volatile long *t = matrix->t;
-    MATRIX *result;
-    PSX_TRANSLATION_TEMPS(x, y, z);
+    UNIMPL();
+}
 
-    x = translation->vx;
-    y = translation->vy;
-    z = translation->vz;
-    t[0] = x;
-    t[1] = y;
-    t[2] = z;
-    PSX_MATRIX_RESULT(result, matrix, x, y, z);
-    return result;
+// FUNCTION: SCUS_943.58:0x8001F6A8
+// PSYQ: rcos
+int rcos(int a)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001F748
+// PSYQ: catan
+int catan(int a)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001F8AC
+// PSYQ: SquareRoot0
+long SquareRoot0(long a)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001F93C
+// PSYQ: InvSquareRoot
+void InvSquareRoot(long a, long * b, long * c)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001F9C8
+// PSYQ: VectorNormalS
+long VectorNormalS(VECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001F9DC
+// PSYQ: VectorNormal
+long VectorNormal(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FA08
+// PSYQ: VectorNormalSS
+long VectorNormalSS(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FAF4
+// PSYQ: MatrixNormal
+void MatrixNormal(MATRIX * m, MATRIX * n)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FBDC
+// PSYQ: SquareRoot12
+long SquareRoot12(long a)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FC7C
+// PSYQ: ApplyMatrixLV
+VECTOR * ApplyMatrixLV(MATRIX * m, VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FDDC
+// PSYQ: PushMatrix
+void PushMatrix(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FE7C
+// PSYQ: PopMatrix
+void PopMatrix(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FF1C
+// PSYQ: ApplyMatrixSV
+SVECTOR * ApplyMatrixSV(MATRIX * m, SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FF7C
+// PSYQ: TransMatrix
+MATRIX *TransMatrix(MATRIX *matrix, VECTOR *translation)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001FFAC
+// PSYQ: ScaleMatrix
+MATRIX * ScaleMatrix(MATRIX * m, VECTOR * v)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800200DC
+// PSYQ: SetRotMatrix
+void SetRotMatrix(MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002010C
+// PSYQ: SetTransMatrix
+void SetTransMatrix(MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002012C
+// PSYQ: ReadGeomOffset
+void ReadGeomOffset(long * ofx, long * ofy)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002015C
+// PSYQ: LocalLight
+void LocalLight(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020180
+// PSYQ: DpqColor
+void DpqColor(CVECTOR * sdk_unnamed_2, long p, CVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002019C
+// PSYQ: NormalColor
+void NormalColor(SVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800201B8
+// PSYQ: NormalColor3
+void NormalColor3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * v3, CVECTOR * v4, CVECTOR * v5)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800201F4
+// PSYQ: NormalColorDpq
+void NormalColorDpq(SVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, long p, CVECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020218
+// PSYQ: NormalColorDpq3
+void NormalColorDpq3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * v3, long p, CVECTOR * v4, CVECTOR * v5, CVECTOR * v6)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020260
+// PSYQ: NormalColorCol
+void NormalColorCol(SVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, CVECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020280
+// PSYQ: NormalColorCol3
+void NormalColorCol3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * v3, CVECTOR * v4, CVECTOR * v5, CVECTOR * v6)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800202C4
+// PSYQ: ColorDpq
+void ColorDpq(VECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, long p, CVECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800202EC
+// PSYQ: ColorCol
+void ColorCol(VECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, CVECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002033C
+// PSYQ: RotTransSV
+void RotTransSV(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002036C
+// PSYQ: SquareSS12
+SVECTOR * SquareSS12(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800203A4
+// PSYQ: SquareSS0
+SVECTOR * SquareSS0(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800203DC
+// PSYQ: SquareSL12
+VECTOR * SquareSL12(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002040C
+// PSYQ: SquareSL0
+VECTOR * SquareSL0(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002043C
+// PSYQ: RotTransPers
+long RotTransPers(SVECTOR * sdk_unnamed_2, long * sxy, long * p, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002046C
+// PSYQ: RotTransPers4
+long RotTransPers4(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, long * sxy0, long * sxy1, long * sxy2, long * sxy3, long * p, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800204EC
+// PSYQ: RotAverage4
+long RotAverage4(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, long * sxy0, long * sxy1, long * sxy2, long * sxy3, long * p, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002056C
+// PSYQ: RotAverageNclip3
+long RotAverageNclip3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, long * sxy0, long * sxy1, long * sxy2, long * p, long * otz, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800205FC
+// PSYQ: RotAverageNclip4
+long RotAverageNclip4(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, long * sxy0, long * sxy1, long * sxy2, long * sxy3, long * p, long * otz, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800206AC
+// PSYQ: RotMatrix
+MATRIX * RotMatrix(SVECTOR * r, MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002093C
+// PSYQ: RotMatrixX
+MATRIX * RotMatrixX(long r, MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020ADC
+// PSYQ: RotMatrixY
+MATRIX * RotMatrixY(long r, MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020C7C
+// PSYQ: RotMatrixZ
+MATRIX * RotMatrixZ(long r, MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020E1C
+// PSYQ: InitClip
+void InitClip(EVECTOR * evbfad, long hw, long vw, long h, long arg5, long arg6)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020F24
+// PSYQ: Clip3FP
+long Clip3FP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80020F94
+// PSYQ: Clip3F
+long Clip3F(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800210DC
+// PSYQ: RotTrans
+void RotTrans(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800219B8
+// PSYQ: LoadAverage12
+void LoadAverage12(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, long p0, long p1, VECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021A08
+// PSYQ: LoadAverage0
+void LoadAverage0(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, long p0, long p1, VECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021A58
+// PSYQ: LoadAverageShort12
+void LoadAverageShort12(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, long p0, long p1, SVECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021AE0
+// PSYQ: LoadAverageShort0
+void LoadAverageShort0(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, long p0, long p1, SVECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021B68
+// PSYQ: LoadAverageByte
+void LoadAverageByte(u_char * sdk_unnamed_2, u_char * sdk_unnamed_3, long p0, long p1, u_char * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021BC8
+// PSYQ: LoadAverageCol
+void LoadAverageCol(u_char * sdk_unnamed_2, u_char * sdk_unnamed_3, long p0, long p1, u_char * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021C48
+// PSYQ: Clip3GP
+long Clip3GP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021CD0
+// PSYQ: Clip4GP
+long Clip4GP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021D68
+// PSYQ: Clip3G
+long Clip3G(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80021F0C
+// PSYQ: Clip4G
+long Clip4G(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80022A18
+// PSYQ: Clip3FTP
+long Clip3FTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80022AA0
+// PSYQ: Clip4FTP
+long Clip4FTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80022B38
+// PSYQ: Clip3FT
+long Clip3FT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80022CA8
+// PSYQ: Clip4FT
+long Clip4FT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80023770
+// PSYQ: Clip3GTP
+long Clip3GTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80023810
+// PSYQ: Clip4GTP
+long Clip4GTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800238C8
+// PSYQ: Clip3GT
+long Clip3GT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80023A98
+// PSYQ: Clip4GT
+long Clip4GT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80024918
+// PSYQ: RotAverage3
+long RotAverage3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, long * sxy0, long * sxy1, long * sxy2, long * p, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80024978
+// PSYQ: RotAverageNclipColorCol3
+long RotAverageNclipColorCol3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, SVECTOR * v4, SVECTOR * v5, CVECTOR * v6, long * sxy0, long * sxy1, long * sxy2, CVECTOR * v7, CVECTOR * v8, CVECTOR * v9, long * otz, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80025560
+// PSYQ: ratan2
+long ratan2(long y, long x)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027CE0
+// PSYQ: LoadTPage
+u_short LoadTPage(u_long * pix, int tp, int abr, int x, int y, int w, int h)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027DCC
+// PSYQ: LoadClut
+u_short LoadClut(u_long * clut, int x, int y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027E34
+// PSYQ: LoadClut2
+u_short LoadClut2(u_long * clut, int x, int y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027E9C
+// PSYQ: SetDefDrawEnv
+DRAWENV * SetDefDrawEnv(DRAWENV * env, int x, int y, int w, int h)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027F6C
+// PSYQ: SetDefDispEnv
+DISPENV * SetDefDispEnv(DISPENV * env, int x, int y, int w, int h)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027FA8
+// PSYQ: SetDumpFnt
+void SetDumpFnt(int id)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027FE8
+// PSYQ: FntLoad
+void FntLoad(int tx, int ty)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002808C
+// PSYQ: FntOpen
+int FntOpen(int x, int y, int w, int h, int isbg, int n)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028344
+// PSYQ: FntFlush
+u_long * FntFlush(int id)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028A3C
+// PSYQ: GetTPage
+u_short GetTPage(int tp, int abr, int x, int y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028B0C
+// PSYQ: GetClut
+u_short GetClut(int x, int y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028B24
+// PSYQ: DumpTPage
+void DumpTPage(u_short tpage)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028BF4
+// PSYQ: DumpClut
+void DumpClut(u_short clut)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028C34
+// PSYQ: NextPrim
+void * NextPrim(void * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028C50
+// PSYQ: IsEndPrim
+int IsEndPrim(void * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028C6C
+// PSYQ: AddPrim
+void AddPrim(void * ot, void * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028CA8
+// PSYQ: AddPrims
+void AddPrims(void * ot, void * p0, void * p1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028CE4
+// PSYQ: CatPrim
+void CatPrim(void * p0, void * p1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028D08
+// PSYQ: TermPrim
+void TermPrim(void * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028D20
+// PSYQ: SetSemiTrans
+void SetSemiTrans(void * p, int abe)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028D48
+// PSYQ: SetShadeTex
+void SetShadeTex(void * p, int tge)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028D70
+// PSYQ: SetPolyF3
+void SetPolyF3(POLY_F3 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028D84
+// PSYQ: SetPolyFT3
+void SetPolyFT3(POLY_FT3 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028D98
+// PSYQ: SetPolyG3
+void SetPolyG3(POLY_G3 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028DAC
+// PSYQ: SetPolyGT3
+void SetPolyGT3(POLY_GT3 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028DC0
+// PSYQ: SetPolyF4
+void SetPolyF4(POLY_F4 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028DD4
+// PSYQ: SetPolyFT4
+void SetPolyFT4(POLY_FT4 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028DE8
+// PSYQ: SetPolyG4
+void SetPolyG4(POLY_G4 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028DFC
+// PSYQ: SetPolyGT4
+void SetPolyGT4(POLY_GT4 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E10
+// PSYQ: SetSprt8
+void SetSprt8(SPRT_8 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E24
+// PSYQ: SetSprt16
+void SetSprt16(SPRT_16 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E38
+// PSYQ: SetSprt
+void SetSprt(SPRT * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E4C
+// PSYQ: SetTile1
+void SetTile1(TILE_1 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E60
+// PSYQ: SetTile8
+void SetTile8(TILE_8 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E74
+// PSYQ: SetTile16
+void SetTile16(TILE_16 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E88
+// PSYQ: SetTile
+void SetTile(TILE * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028E9C
+// PSYQ: SetLineF2
+void SetLineF2(LINE_F2 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028EB0
+// PSYQ: SetLineG2
+void SetLineG2(LINE_G2 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028EC4
+// PSYQ: SetLineF3
+void SetLineF3(LINE_F3 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028EE4
+// PSYQ: SetLineG3
+void SetLineG3(LINE_G3 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028F04
+// PSYQ: SetLineF4
+void SetLineF4(LINE_F4 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028F24
+// PSYQ: SetLineG4
+void SetLineG4(LINE_G4 * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028F44
+// PSYQ: SetDrawTPage
+void SetDrawTPage(DR_TPAGE * p, int dfe, int dtd, int tpage)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80028FF8
+// PSYQ: SetDrawMove
+void SetDrawMove(DR_MOVE * p, RECT * rect, int x, int y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029058
+// PSYQ: SetDrawLoad
+void SetDrawLoad(DR_LOAD * p, RECT * rect)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800290C4
+// PSYQ: MargePrim
+int MargePrim(void * p0, void * p1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800290FC
+// PSYQ: DumpDrawEnv
+void DumpDrawEnv(DRAWENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002927C
+// PSYQ: DumpDispEnv
+void DumpDispEnv(DISPENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029328
+// PSYQ: ResetGraph
+int ResetGraph(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800294AC
+// PSYQ: SetGraphReverse
+int SetGraphReverse(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800295C0
+// PSYQ: SetGraphDebug
+int SetGraphDebug(int level)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029624
+// PSYQ: SetGraphQueue
+int SetGraphQueue(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800296D0
+// PSYQ: GetGraphType
+int GetGraphType(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800296E0
+// PSYQ: GetGraphDebug
+int GetGraphDebug(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800296F0
+// PSYQ: DrawSyncCallback
+u_long DrawSyncCallback(CB2SdkCallback_func * callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002974C
+// PSYQ: SetDispMask
+void SetDispMask(int mask)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800297E8
+// PSYQ: DrawSync
+int DrawSync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002997C
+// PSYQ: ClearImage
+int ClearImage(RECT * rect, u_char r, u_char g, u_char b)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029A10
+// PSYQ: ClearImage2
+int ClearImage2(RECT * rect, u_char r, u_char g, u_char b)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029AAC
+// PSYQ: LoadImage
+int LoadImage(RECT * rect, u_long * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029B10
+// PSYQ: StoreImage
+int StoreImage(RECT * rect, u_long * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029B74
+// PSYQ: MoveImage
+int MoveImage(RECT * rect, int x, int y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029C38
+// PSYQ: ClearOTag
+u_long * ClearOTag(u_long * ot, int n)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029CF0
+// PSYQ: ClearOTagR
+u_long * ClearOTagR(u_long * ot, int n)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029D88
+// PSYQ: DrawPrim
+void DrawPrim(void * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029DE8
+// PSYQ: DrawOTag
+void DrawOTag(u_long * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029E5C
+// PSYQ: PutDrawEnv
+DRAWENV * PutDrawEnv(DRAWENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029F60
+// PSYQ: DrawOTagEnv
+void DrawOTagEnv(u_long * p, DRAWENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A07C
+// PSYQ: GetDrawEnv
+DRAWENV * GetDrawEnv(DRAWENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A0B4
+// PSYQ: PutDispEnv
+DISPENV * PutDispEnv(DISPENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A55C
+// PSYQ: GetDispEnv
+DISPENV * GetDispEnv(DISPENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A594
+// PSYQ: GetODE
+int GetODE(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A5C4
+// PSYQ: SetTexWindow
+void SetTexWindow(DR_TWIN * p, RECT * tw)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A600
+// PSYQ: SetDrawArea
+void SetDrawArea(DR_AREA * p, RECT * r)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A684
+// PSYQ: SetDrawOffset
+void SetDrawOffset(DR_OFFSET * p, u_short * ofs)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A6F4
+// PSYQ: SetDrawMode
+void SetDrawMode(DR_MODE * p, int dfe, int dtd, int tpage, RECT * tw)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A74C
+// PSYQ: SetDrawEnv
+void SetDrawEnv(DR_ENV * dr_env, DRAWENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C390
+// PSYQ: memset
+void * memset_8002C390(unsigned char * arg1, unsigned char arg2, int arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C3BC
+// PSYQ: OpenTIM
+int OpenTIM(u_long * addr)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C3CC
+// PSYQ: ReadTIM
+TIM_IMAGE * ReadTIM(TIM_IMAGE * timimg)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C434
+// PSYQ: OpenTMD
+int OpenTMD(u_long * tmd, int obj_no)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C474
+// PSYQ: ReadTMD
+TMD_PRIM * ReadTMD(TMD_PRIM * tmdprim)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002DB58
+// PSYQ: GsInitGraph
+void GsInitGraph(unsigned short x, unsigned short y, unsigned short intmode, unsigned short dith, unsigned short varmmode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002DD40
+// PSYQ: GsInitGraph2
+void GsInitGraph2(u_short x, u_short y, u_short intmode, u_short dith, u_short vrammode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E01C
+// PSYQ: GsSortClear
+void GsSortClear(unsigned char arg1, unsigned char arg2, unsigned char arg3, GsOT * arg4)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E158
+// PSYQ: GsGetActiveBuff
+int GsGetActiveBuff(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E168
+// PSYQ: GsSetDrawBuffOffset
+void GsSetDrawBuffOffset(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E29C
+// PSYQ: GsSetDrawBuffClip
+void GsSetDrawBuffClip(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E32C
+// PSYQ: GsSetOffset
+void GsSetOffset(long x, long y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E424
+// PSYQ: GsSetClip
+void GsSetClip(RECT * clip)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E4A4
+// PSYQ: GsSwapDispBuff
+void GsSwapDispBuff(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E558
+// PSYQ: GsInitCoordinate2
+void GsInitCoordinate2(GsCOORDINATE2 * super, GsCOORDINATE2 * base)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E5D4
+// PSYQ: GsInitCoord2param
+void GsInitCoord2param(GsCOORD2PARAM * arg1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E600
+// PSYQ: GsSetLsMatrix
+void GsSetLsMatrix(MATRIX * mp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E630
+// PSYQ: GsSetLightMatrix
+void GsSetLightMatrix(MATRIX * mp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E6CC
+// PSYQ: GsSetLightMatrix2
+void GsSetLightMatrix2(MATRIX * mp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E700
+// PSYQ: GsMulCoord0
+void GsMulCoord0(MATRIX * m1, MATRIX * m2, MATRIX * m3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E794
+// PSYQ: GsMulCoord2
+void GsMulCoord2(MATRIX * m1, MATRIX * m2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E818
+// PSYQ: GsMulCoord3
+void GsMulCoord3(MATRIX * m1, MATRIX * m2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002E940
+// PSYQ: MulMatrix0
+MATRIX * MulMatrix0(MATRIX * m0, MATRIX * m1, MATRIX * m2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002EA50
+// PSYQ: MulMatrix
+MATRIX * MulMatrix(MATRIX * m0, MATRIX * m1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002EB60
+// PSYQ: MulMatrix2
+MATRIX * MulMatrix2(MATRIX * m0, MATRIX * m1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002EC70
+// PSYQ: SetLightMatrix
+void SetLightMatrix(MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002ED50
+// PSYQ: GsInit3D
+void GsInit3D(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002EDC8
+// PSYQ: GsMapModelingData
+void GsMapModelingData(unsigned long * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002EE70
+// PSYQ: GsSetFlatLight
+int GsSetFlatLight(int id, GsF_LIGHT * lt)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F404
+// PSYQ: SetColorMatrix
+void SetColorMatrix(MATRIX * m)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F434
+// PSYQ: GsSetLightMode
+void GsSetLightMode(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F4C0
+// PSYQ: GsSetFogParam
+void GsSetFogParam(GsFOGPARAM * fogparm)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F620
+// PSYQ: SetFarColor
+void SetFarColor(long rfc, long gfc, long bfc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F640
+// PSYQ: GsSetAmbient
+void GsSetAmbient(long r, long g, long b)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F668
+// PSYQ: SetBackColor
+void SetBackColor(long rbk, long gbk, long bbk)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F688
+// PSYQ: GsDrawOt
+void GsDrawOt(GsOT * ot)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F6AC
+// PSYQ: GsClearOt
+void GsClearOt(unsigned short offset, unsigned short point, GsOT * otp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F704
+// PSYQ: gte_init
+void gte_init(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F760
+// PSYQ: GsSetRefView2
+int GsSetRefView2(GsRVIEW2 * pv)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002FD08
+// PSYQ: TransposeMatrix
+MATRIX * TransposeMatrix(MATRIX * m0, MATRIX * m1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002FD58
+// PSYQ: gte_rotate_z_matrix
+void gte_rotate_z_matrix(MATRIX * m, long rz)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002FE10
+// PSYQ: Gssub_make_matrix
+void Gssub_make_matrix(MATRIX * mp, short s, short c, char rotate)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002FED4
+// PSYQ: GsGetLw
+void GsGetLw(GsCOORDINATE2 * m, MATRIX * out)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80030198
+// PSYQ: GsGetLs
+void GsGetLs(GsCOORDINATE2 * m, MATRIX * out)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003046C
+// PSYQ: GsGetLws
+void GsGetLws(GsCOORDINATE2 * m, MATRIX * outw, MATRIX * outs)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003078C
+// PSYQ: GsScaleScreen
+void GsScaleScreen(SVECTOR * scale)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800308B4
+// PSYQ: GsSetRefView2L
+int GsSetRefView2L(GsRVIEW2 * pv)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031014
+// PSYQ: csqrt
+int csqrt(int a)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800310B0
+// PSYQ: LightColor
+void LightColor(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800310D8
+// PSYQ: DpqColorLight
+void DpqColorLight(VECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, long p, CVECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031100
+// PSYQ: DpqColor3
+void DpqColor3(CVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, CVECTOR * v2, long p, CVECTOR * v3, CVECTOR * v4, CVECTOR * v5)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003113C
+// PSYQ: Intpl
+void Intpl(VECTOR * sdk_unnamed_2, long p, CVECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031160
+// PSYQ: Square12
+VECTOR * Square12(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031188
+// PSYQ: Square0
+VECTOR * Square0(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800311B0
+// PSYQ: AverageZ3
+long AverageZ3(long sz0, long sz1, long sz2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800311D0
+// PSYQ: AverageZ4
+long AverageZ4(long sz0, long sz1, long sz2, long sz3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800311F4
+// PSYQ: OuterProduct12
+void OuterProduct12(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, VECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003124C
+// PSYQ: OuterProduct0
+void OuterProduct0(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, VECTOR * v2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800312A4
+// PSYQ: Lzc
+long Lzc(long data)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800312C0
+// PSYQ: GsLinkObject3
+u_long GsLinkObject3(unsigned long pmd_base, GsDOBJ3 * objp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031344
+// PSYQ: GsSortObject3
+void GsSortObject3(GsDOBJ3 * objp, GsOT * ot, int shift)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003167C
+// PSYQ: RotPMD_F3
+void RotPMD_F3(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003176C
+// PSYQ: RotPMD_G3
+void RotPMD_G3(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003185C
+// PSYQ: RotPMD_FT3
+void RotPMD_FT3(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031964
+// PSYQ: RotPMD_GT3
+void RotPMD_GT3(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031A6C
+// PSYQ: RotPMD_F4
+void RotPMD_F4(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031B58
+// PSYQ: RotPMD_G4
+void RotPMD_G4(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031C44
+// PSYQ: RotPMD_FT4
+void RotPMD_FT4(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031D48
+// PSYQ: RotPMD_GT4
+void RotPMD_GT4(long * pa, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031E4C
+// PSYQ: RotPMD_SV_F3
+void RotPMD_SV_F3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80031F58
+// PSYQ: RotPMD_SV_G3
+void RotPMD_SV_G3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80032064
+// PSYQ: RotPMD_SV_FT3
+void RotPMD_SV_FT3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80032188
+// PSYQ: RotPMD_SV_GT3
+void RotPMD_SV_GT3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800322AC
+// PSYQ: RotPMD_SV_F4
+void RotPMD_SV_F4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800323D8
+// PSYQ: RotPMD_SV_G4
+void RotPMD_SV_G4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80032504
+// PSYQ: RotPMD_SV_FT4
+void RotPMD_SV_FT4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80032648
+// PSYQ: RotPMD_SV_GT4
+void RotPMD_SV_GT4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003278C
+// PSYQ: GsLinkObject4
+void GsLinkObject4(unsigned long tmd_base, GsDOBJ2 * objp, int n)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80032908
+// PSYQ: GsSortObject4
+void GsSortObject4(GsDOBJ2 * objp, GsOT * ot, int shift, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003360C
+// PSYQ: RotAverageNclipColorDpq3
+long RotAverageNclipColorDpq3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, SVECTOR * v4, SVECTOR * v5, CVECTOR * v6, long * sxy0, long * sxy1, long * sxy2, CVECTOR * v7, CVECTOR * v8, CVECTOR * v9, long * otz, long * flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003A478
+// PSYQ: GsTMDfastG3GL
+PACKET * GsTMDfastG3GL(TMD_P_G3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003A664
+// PSYQ: GsTMDfastG3GLFG
+PACKET * GsTMDfastG3GLFG(TMD_P_G3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003A850
+// PSYQ: GsTMDfastG3GNL
+PACKET * GsTMDfastG3GNL(TMD_P_G3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003A9B8
+// PSYQ: GsTMDfastF3GL
+PACKET * GsTMDfastF3GL(TMD_P_F3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003ABBC
+// PSYQ: GsTMDfastF3GLFG
+PACKET * GsTMDfastF3GLFG(TMD_P_F3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003ADC0
+// PSYQ: GsTMDfastF3GNL
+PACKET * GsTMDfastF3GNL(TMD_P_F3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003AF3C
+// PSYQ: GsTMDfastF4GL
+PACKET * GsTMDfastF4GL(TMD_P_F4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003B1C4
+// PSYQ: GsTMDfastF4GLFG
+PACKET * GsTMDfastF4GLFG(TMD_P_F4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003B44C
+// PSYQ: GsTMDfastF4GNL
+PACKET * GsTMDfastF4GNL(TMD_P_F4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003B624
+// PSYQ: GsTMDfastG4GL
+PACKET * GsTMDfastG4GL(TMD_P_G4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003B894
+// PSYQ: GsTMDfastG4GLFG
+PACKET * GsTMDfastG4GLFG(TMD_P_G4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BB04
+// PSYQ: GsTMDfastG4GNL
+PACKET * GsTMDfastG4GNL(TMD_P_G4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BCC8
+// PSYQ: PadInit
+void PadInit(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BD18
+// PSYQ: PadRead
+u_long PadRead(int id)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BD40
+// PSYQ: PadStop
+void PadStop(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BD60
+// PSYQ: VSync
+int VSync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BF44
+// PSYQ: ResetCallback
+int ResetCallback(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BFD4
+// PSYQ: VSyncCallback
+int VSyncCallback(CB2SdkCallback_f * callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C038
+// PSYQ: StopCallback
+int StopCallback(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C068
+// PSYQ: RestartCallback
+int RestartCallback(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C098
+// PSYQ: CheckCallback
+int CheckCallback(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CA4C
+// PSYQ: InitHeap
+void InitHeap(unsigned long * arg1, unsigned long arg2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB2C
+// PSYQ: EnterCriticalSection
+void EnterCriticalSection(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB3C
+// PSYQ: ExitCriticalSection
+void ExitCriticalSection(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CBAC
+// PSYQ: ChangeClearPAD
+void ChangeClearPAD(long mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CD34
+// PSYQ: StopPAD
+void StopPAD(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E428
+// PSYQ: SpuStart
+void SpuStart(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F074
+// PSYQ: SpuInit
+void SpuInit(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F120
+// PSYQ: SpuSetMute
+long SpuSetMute(long on_off)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F178
+// PSYQ: SpuSetNoiseVoice
+unsigned long SpuSetNoiseVoice(long on_off, unsigned long voice_bit)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F3A4
+// PSYQ: SpuSetNoiseClock
+long SpuSetNoiseClock(long n_clock)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F3F4
+// PSYQ: SpuSetKey
+void SpuSetKey(long on_off, unsigned long voice_bit)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F5F0
+// PSYQ: SpuSetKeyOnWithAttr
+void SpuSetKeyOnWithAttr(SpuVoiceAttr * attr)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F624
+// PSYQ: SpuGetKeyStatus
+long SpuGetKeyStatus(unsigned long voice_bit)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F6B8
+// PSYQ: SpuRead
+unsigned long SpuRead(unsigned char * addr, unsigned long size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F718
+// PSYQ: SpuSetTransferStartAddr
+unsigned long SpuSetTransferStartAddr(unsigned long addr)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F770
+// PSYQ: SpuSetTransferMode
+long SpuSetTransferMode(long mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F7A4
+// PSYQ: SpuWritePartly
+unsigned long SpuWritePartly(unsigned char * addr, unsigned long size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F830
+// PSYQ: SpuIsTransferCompleted
+long SpuIsTransferCompleted(long flag)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F8D8
+// PSYQ: SpuSetCommonAttr
+void SpuSetCommonAttr(SpuCommonAttr * attr)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003FC6C
+// PSYQ: SpuSetVoiceAttr
+void SpuSetVoiceAttr(SpuVoiceAttr * arg)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040550
+// PSYQ: StSetRing
+void StSetRing(u_long * ring_addr, u_long ring_size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040580
+// PSYQ: CdInit
+int CdInit(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040688
+// PSYQ: CdStatus
+int CdStatus(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040698
+// PSYQ: CdMode
+int CdMode(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800406A8
+// PSYQ: CdLastCom
+int CdLastCom(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800406B8
+// PSYQ: CdLastPos
+CdlLOC * CdLastPos(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800406C8
+// PSYQ: CdReset
+int CdReset(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040734
+// PSYQ: CdFlush
+void CdFlush(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040754
+// PSYQ: CdSetDebug
+int CdSetDebug(int level)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004076C
+// PSYQ: CdComstr
+char * CdComstr(u_char com)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800407A0
+// PSYQ: CdIntstr
+char * CdIntstr(u_char intr)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800407D4
+// PSYQ: CdSync
+int CdSync(int mode, u_char * result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800407F4
+// PSYQ: CdReady
+int CdReady(int mode, u_char * result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040814
+// PSYQ: CdSyncCallback
+CdlCB CdSyncCallback(CdlCB callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004082C
+// PSYQ: CdReadyCallback
+CdlCB CdReadyCallback(CdlCB callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040844
+// PSYQ: CdControl
+int CdControl(u_char com, u_char * param, u_char * result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004097C
+// PSYQ: CdControlF
+int CdControlF(u_char com, u_char * param)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040AA8
+// PSYQ: CdControlB
+int CdControlB(u_char com, u_char * param, u_char * result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040BEC
+// PSYQ: CdMix
+int CdMix(CdlATV * vol)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040C0C
+// PSYQ: CdGetSector
+int CdGetSector(void * madr, int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040C2C
+// PSYQ: CdDataCallback
+CB2SdkCallback__func_49 * CdDataCallback(CB2SdkCallback_func * callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040C50
+// PSYQ: CdDataSync
+int CdDataSync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040C70
+// PSYQ: CdIntToPos
+CdlLOC * CdIntToPos(int i, CdlLOC * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040D74
+// PSYQ: CdPosToInt
+int CdPosToInt(CdlLOC * p)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800424DC
+// PSYQ: CdSearchFile
+CdlFILE * CdSearchFile(CdlFILE * sdk_unnamed_30, char * name)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004327C
+// PSYQ: CdReadBreak
+void CdReadBreak(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800432CC
+// PSYQ: CdRead
+int CdRead(int sectors, u_long * buf, int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800433AC
+// PSYQ: CdReadSync
+int CdReadSync(int mode, u_char * result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80043478
+// PSYQ: CdReadCallback
+CdlCB CdReadCallback(CdlCB callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80043490
+// PSYQ: CdRead2
+int CdRead2(long mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80043544
+// PSYQ: StClearRing
+void StClearRing(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004368C
+// PSYQ: StGetBackloc
+int StGetBackloc(CdlLOC * loc)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800436EC
+// PSYQ: StSetStream
+void StSetStream(u_long mode, u_long start_frame, u_long end_frame, CB2SdkCallback_func1 * callback1, CB2SdkCallback_func2 * callback2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80043774
+// PSYQ: StFreeRing
+u_long StFreeRing(u_long * base)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80043868
+// PSYQ: StGetNext
+u_long StGetNext(u_long * * addr, u_long * * header)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004394C
+// PSYQ: StCdInterrupt
+void StCdInterrupt(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044840
+// PSYQ: PCcreat
+int PCcreat(char * name, int perms)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044860
+// PSYQ: PCread
+int PCread(int fd, char * buff, int len)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044938
+// PSYQ: exit
+void exit(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044950
+// PSYQ: puts
+void puts(char *text)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044978
+// PSYQ: strcat
+char * strcat(char * arg1, char * arg2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044998
+// PSYQ: strncmp
+int strncmp(char * arg1, char * arg2, int arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800449A8
+// PSYQ: strcpy
+char *strcpy(char *destination, const char *source)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800449C8
+// PSYQ: bzero
+void * bzero(unsigned char * arg1, int arg2)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800449E8
+// PSYQ: memset
+void * memset_800449E8(unsigned char * arg1, unsigned char arg2, int arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800449F8
+// PSYQ: rand
+int rand(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044A08
+// PSYQ: srand
+void srand(unsigned int arg1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044A18
+// PSYQ: printf
+int printf(char * fmt, ...)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044A28
+// PSYQ: sprintf
+int sprintf(char * buffer, char * fmt, ...)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80045284
+// PSYQ: memchr
+void * memchr(unsigned char * arg1, unsigned char arg2, int arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80045294
+// PSYQ: memmove
+void * memmove(unsigned char * arg1, unsigned char * arg2, int arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80045300
+// PSYQ: bcmp
+int bcmp(unsigned char * arg1, unsigned char * arg2, int arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800256E0
+// PSYQ: _patch_gte
+void _patch_gte(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CA5C
+// PSYQ: FlushCache
+void FlushCache(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CA7C
+// PSYQ: _bu_init
+void _bu_init(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CAAC
+// PSYQ: OpenEvent
+long OpenEvent(unsigned long event_class, long specification, long mode,
+                      long (*callback)(void))
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CABC
+// PSYQ: CloseEvent
+long CloseEvent(long event)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CACC
+// PSYQ: TestEvent
+long TestEvent(long event)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CADC
+// PSYQ: EnableEvent
+long EnableEvent(long event)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB4C
+// PSYQ: open
+long open(char *filename, unsigned long mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB5C
+// PSYQ: lseek
+long lseek(long fd, long offset, long origin)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB6C
+// PSYQ: read
+long read(long fd, void *buffer, long size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB7C
+// PSYQ: write
+long write(long fd, void *buffer, long size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB8C
+// PSYQ: close
+long close(long fd)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CB9C
+// PSYQ: format
+long format(char *device)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CC78
+// PSYQ: InitPAD
+long InitPAD(char *buffer0, long length0, char *buffer1, long length1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CD04
+// PSYQ: StartPAD
+long StartPAD(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CFB4
+// PSYQ: SendPAD
+long SendPAD(char *buffer0, long length0, char *buffer1, long length1)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E300
+// PSYQ: DeliverEvent
+void DeliverEvent(unsigned long event, unsigned long spec)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E310
+// PSYQ: AddDrv
+int AddDrv(void *device)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E320
+// PSYQ: DelDrv
+int DelDrv(char *name)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F050
+// PSYQ: _SpuDataCallback
+CB2SdkCallback_func *_SpuDataCallback(CB2SdkCallback_func *callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F110
+// PSYQ: DisableEvent
+long DisableEvent(long event)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80042E68
+// PSYQ: memcpy
+void *memcpy_80042E68(void *destination, const void *source, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800444AC
+// PSYQ: _card_info
+long _card_info(long channel)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800444BC
+// PSYQ: _card_load
+long _card_load(long channel)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800444CC
+// PSYQ: _card_clear
+long _card_clear(long channel)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800445E0
+// PSYQ: InitCARD2
+void InitCARD2(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800445F0
+// PSYQ: StartCARD2
+void StartCARD2(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044668
+// PSYQ: _patch_card
+void _patch_card(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044720
+// PSYQ: _patch_card2
+void _patch_card2(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800449B8
+// PSYQ: strlen
+int strlen(const char *text)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800449D8
+// PSYQ: memcpy
+void *memcpy_800449D8(void *destination, const void *source, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800445B0
+// PSYQ: StopCARD
+long StopCARD(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80024600
+// PSYQ: GsTMDdivTF3L
+PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80024A48
+// PSYQ: GsTMDdivTG3L
+PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80024CC0
+// PSYQ: RCpolyFT3
+u_long *RCpolyFT3(POLY_FT3 *packet, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800250C0
+// PSYQ: RCpolyGT3
+u_long *RCpolyGT3(POLY_GT3 *packet, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80025780
+// PSYQ: GsTMDfastNF3
+PACKET *GsTMDfastNF3(TMD_P_NF3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800258BC
+// PSYQ: GsTMDfastF3NL
+PACKET *GsTMDfastF3NL(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800259FC
+// PSYQ: GsTMDfastF3L
+PACKET *GsTMDfastF3L(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80025B44
+// PSYQ: GsTMDfastF3LFG
+PACKET *GsTMDfastF3LFG(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80025C90
+// PSYQ: GsTMDfastNF4
+PACKET *GsTMDfastNF4(TMD_P_NF4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80025DF8
+// PSYQ: GsTMDfastF4NL
+PACKET *GsTMDfastF4NL(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80025F64
+// PSYQ: GsTMDfastF4L
+PACKET *GsTMDfastF4L(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800260DC
+// PSYQ: GsTMDfastF4LFG
+PACKET *GsTMDfastF4LFG(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80026260
+// PSYQ: GsTMDfastNG3
+PACKET *GsTMDfastNG3(TMD_P_NG3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800263A8
+// PSYQ: GsTMDfastG3NL
+PACKET *GsTMDfastG3NL(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800264E8
+// PSYQ: GsTMDfastG3L
+PACKET *GsTMDfastG3L(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80026678
+// PSYQ: GsTMDfastG3LFG
+PACKET *GsTMDfastG3LFG(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80026810
+// PSYQ: GsTMDfastNG4
+PACKET *GsTMDfastNG4(TMD_P_NG4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80026990
+// PSYQ: GsTMDfastG4NL
+PACKET *GsTMDfastG4NL(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80026B04
+// PSYQ: GsTMDfastG4L
+PACKET *GsTMDfastG4L(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80026CE4
+// PSYQ: GsTMDfastG4LFG
+PACKET *GsTMDfastG4LFG(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80026ED0
+// PSYQ: GsTMDfastTNF4
+PACKET *GsTMDfastTNF4(TMD_P_TNF4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027070
+// PSYQ: GsTMDfastTF4NL
+PACKET *GsTMDfastTF4NL(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002720C
+// PSYQ: GsTMDfastTF4L
+PACKET *GsTMDfastTF4L(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800273B8
+// PSYQ: GsTMDfastTF4LFG
+PACKET *GsTMDfastTF4LFG(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027570
+// PSYQ: GsTMDfastTNG4
+PACKET *GsTMDfastTNG4(TMD_P_TNG4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002772C
+// PSYQ: GsTMDfastTG4NL
+PACKET *GsTMDfastTG4NL(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800278C4
+// PSYQ: GsTMDfastTG4L
+PACKET *GsTMDfastTG4L(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80027AD0
+// PSYQ: GsTMDfastTG4LFG
+PACKET *GsTMDfastTG4LFG(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003319C
+// PSYQ: GsTMDdivF3L
+PACKET *GsTMDdivF3L(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800336DC
+// PSYQ: GsTMDdivF3NL
+PACKET *GsTMDdivF3NL(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800338C4
+// PSYQ: GsTMDdivNF3
+PACKET *GsTMDdivNF3(TMD_P_NF3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80033AAC
+// PSYQ: GsTMDdivTF3LFG
+PACKET *GsTMDdivTF3LFG(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80033DAC
+// PSYQ: GsTMDdivTF3NL
+PACKET *GsTMDdivTF3NL(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80034034
+// PSYQ: GsTMDdivTNF3
+PACKET *GsTMDdivTNF3(TMD_P_TNF3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800342BC
+// PSYQ: GsTMDdivG3L
+PACKET *GsTMDdivG3L(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80034844
+// PSYQ: GsTMDdivG3NL
+PACKET *GsTMDdivG3NL(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80034A3C
+// PSYQ: GsTMDdivNG3
+PACKET *GsTMDdivNG3(TMD_P_NG3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80034EB0
+// PSYQ: GsTMDdivTG3NL
+PACKET *GsTMDdivTG3NL(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800350E0
+// PSYQ: GsTMDdivTNG3
+PACKET *GsTMDdivTNG3(TMD_P_TNG3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003531C
+// PSYQ: GsTMDdivF4L
+PACKET *GsTMDdivF4L(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800355A4
+// PSYQ: GsTMDdivF4LFG
+PACKET *GsTMDdivF4LFG(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80035810
+// PSYQ: GsTMDdivF4NL
+PACKET *GsTMDdivF4NL(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80035A48
+// PSYQ: GsTMDdivNF4
+PACKET *GsTMDdivNF4(TMD_P_NF4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80035C84
+// PSYQ: GsTMDdivTF4L
+PACKET *GsTMDdivTF4L(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80035F20
+// PSYQ: GsTMDdivTF4LFG
+PACKET *GsTMDdivTF4LFG(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800361C0
+// PSYQ: GsTMDdivTF4NL
+PACKET *GsTMDdivTF4NL(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80036440
+// PSYQ: GsTMDdivTNF4
+PACKET *GsTMDdivTNF4(TMD_P_TNF4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800366C4
+// PSYQ: GsTMDdivG4L
+PACKET *GsTMDdivG4L(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003696C
+// PSYQ: GsTMDdivG4LFG
+PACKET *GsTMDdivG4LFG(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80036C2C
+// PSYQ: GsTMDdivG4NL
+PACKET *GsTMDdivG4NL(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80036E84
+// PSYQ: GsTMDdivNG4
+PACKET *GsTMDdivNG4(TMD_P_NG4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800370E0
+// PSYQ: GsTMDdivTG4L
+PACKET *GsTMDdivTG4L(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800373C8
+// PSYQ: GsTMDdivTG4LFG
+PACKET *GsTMDdivTG4LFG(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800376C8
+// PSYQ: GsTMDdivTG4NL
+PACKET *GsTMDdivTG4NL(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80037950
+// PSYQ: GsTMDdivTNG4
+PACKET *GsTMDdivTNG4(TMD_P_TNG4 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80037BF8
+// PSYQ: RCpolyF3
+u_long *RCpolyF3(POLY_F3 *packet, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80037F68
+// PSYQ: RCpolyG3
+u_long *RCpolyG3(POLY_G3 *packet, DIVPOLYGON3 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80038378
+// PSYQ: RCpolyF4
+u_long *RCpolyF4(POLY_F4 *packet, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800387F8
+// PSYQ: RCpolyFT4
+u_long *RCpolyFT4(POLY_FT4 *packet, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80038D18
+// PSYQ: RCpolyG4
+u_long *RCpolyG4(POLY_G4 *packet, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80039268
+// PSYQ: RCpolyGT4
+u_long *RCpolyGT4(POLY_GT4 *packet, DIVPOLYGON4 *divp)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80039888
+// PSYQ: GsTMDfastTNF3
+PACKET *GsTMDfastTNF3(TMD_P_TNF3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800399F4
+// PSYQ: GsTMDfastTF3NL
+PACKET *GsTMDfastTF3NL(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80039B58
+// PSYQ: GsTMDfastTF3L
+PACKET *GsTMDfastTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80039CC8
+// PSYQ: GsTMDfastTF3LFG
+PACKET *GsTMDfastTF3LFG(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80039E38
+// PSYQ: GsTMDfastTNG3
+PACKET *GsTMDfastTNG3(TMD_P_TNG3 *op, VERT *vp, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80039FB0
+// PSYQ: GsTMDfastTG3NL
+PACKET *GsTMDfastTG3NL(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003A10C
+// PSYQ: GsTMDfastTG3L
+PACKET *GsTMDfastTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003A2C0
+// PSYQ: GsTMDfastTG3LFG
+PACKET *GsTMDfastTG3LFG(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
+                  int n, int shift, GsOT *ot, u_long *scratch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CAFC
+// PSYQ: ReturnFromException
+void ReturnFromException(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CF24
+// PSYQ: EnablePAD
+void EnablePAD(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044504
+// PSYQ: _card_write
+long _card_write(long channel, long block, unsigned char *buffer)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044514
+// PSYQ: _new_card
+void _new_card(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044988
+// PSYQ: strcmp
+int strcmp(const char *first, const char *second)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8001F618
+// PSYQ: sin_1
+int sin_1(int angle)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002865C
+// PSYQ: FntPrint
+int FntPrint(const char *format_or_id, ...)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80029854
+// PSYQ: checkRECT
+void checkRECT(const char *label, RECT *area)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A6C8
+// PSYQ: SetPriority
+void SetPriority(DR_PRIO *packet, int pbc, int pbw)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002A964
+// PSYQ: SetDrawEnv2
+void SetDrawEnv2(DR_ENV *packet, DRAWENV *environment)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002ABF4
+// PSYQ: get_mode
+u_long get_mode(int draw_enable, int dither, int texture_page)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002AC4C
+// PSYQ: get_cs
+u_long get_cs(short x, short y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002AD18
+// PSYQ: get_ce
+u_long get_ce(short x, short y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002ADE4
+// PSYQ: get_ofs
+u_long get_ofs(short x, short y)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002AE28
+// PSYQ: get_tw
+u_long get_tw(RECT *window)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002AEAC
+// PSYQ: get_dx
+u_long get_dx(DISPENV *environment)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002AF5C
+// PSYQ: _status
+u_long _status(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002AF74
+// PSYQ: _otc
+int _otc(u_long *table, int count)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B05C
+// PSYQ: _clr
+int _clr(RECT *area, u_long color)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B2B8
+// PSYQ: _dws
+int _dws(RECT *area, u_long *buffer)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B4F4
+// PSYQ: _drs
+int _drs(RECT *area, u_long *buffer)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B778
+// PSYQ: _ctl
+void _ctl(u_long command)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B7A0
+// PSYQ: _getctl
+int _getctl(int index)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B7B4
+// PSYQ: _cwb
+int _cwb(u_long *buffer, int count)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B804
+// PSYQ: _cwc
+void _cwc(u_long *command)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B850
+// PSYQ: _param
+int _param(int index)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B880
+// PSYQ: _addque
+void _addque(PsyQCallback operation, u_long *parameters, int value)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002B8A4
+// PSYQ: _addque2
+int _addque2(PsyQCallback operation, void *parameters, int length, int value)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002BB84
+// PSYQ: _exeque
+int _exeque(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002BE70
+// PSYQ: _reset
+int _reset(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002BFCC
+// PSYQ: _sync
+int _sync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C114
+// PSYQ: set_alarm
+void set_alarm(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C148
+// PSYQ: get_alarm
+int get_alarm(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002C2B4
+// PSYQ: _version
+int _version(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F608
+// PSYQ: SetDQA
+void SetDQA(long value)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8002F614
+// PSYQ: SetDQB
+void SetDQB(long value)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BEA8
+// PSYQ: v_wait
+void v_wait(int count, int limit)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BF74
+// PSYQ: InterruptCallback
+void InterruptCallback(int interrupt, PsyQCallback handler)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003BFA4
+// PSYQ: DMACallback
+void *DMACallback(int channel, PsyQCallback handler)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C008
+// PSYQ: VSyncCallbacks
+int VSyncCallbacks(int channel, PsyQCallback handler)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C0A8
+// PSYQ: GetIntrMask
+u_short GetIntrMask(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C0C0
+// PSYQ: SetIntrMask
+u_short SetIntrMask(u_short mask)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C0DC
+// PSYQ: startIntr
+void *startIntr(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C1B8
+// PSYQ: trapIntr
+void trapIntr(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C3A0
+// PSYQ: setIntr
+PsyQCallback setIntr(int interrupt, PsyQCallback handler)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C4F4
+// PSYQ: stopIntr
+void *stopIntr(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C5A0
+// PSYQ: restartIntr
+void *restartIntr(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C628
+// PSYQ: memclr
+void memclr_8003C628(void *destination, int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C654
+// PSYQ: startIntrVSync
+void *startIntrVSync(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C6AC
+// PSYQ: trapIntrVSync
+void trapIntrVSync(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C724
+// PSYQ: setIntrVSync
+void setIntrVSync(int channel, PsyQCallback handler)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C750
+// PSYQ: memclr
+void memclr_8003C750(int *destination, int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C77C
+// PSYQ: startIntrDMA
+void *startIntrDMA(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C7CC
+// PSYQ: trapIntrDMA
+void trapIntrDMA(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C950
+// PSYQ: setIntrDMA
+PsyQCallback setIntrDMA(int channel, PsyQCallback handler)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003C9F8
+// PSYQ: memclr
+void memclr_8003C9F8(int *destination, int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CA6C
+// PSYQ: GPU_cw
+void GPU_cw(u_long command)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CBBC
+// PSYQ: ChangeClearRCnt
+void ChangeClearRCnt(int counter, int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CBCC
+// PSYQ: SetInitPadFlag
+void SetInitPadFlag(int enabled)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CBDC
+// PSYQ: ReadInitPadFlag
+int ReadInitPadFlag(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CBEC
+// PSYQ: PAD_init
+long PAD_init(long mode, long *table, long arg2, long arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CD64
+// PSYQ: SetPatchPad
+int SetPatchPad(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CDE4
+// PSYQ: RemovePatchPad
+int RemovePatchPad(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CE1C
+// PSYQ: _Pad1
+int _Pad1(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CE84
+// PSYQ: _IsVSync
+int _IsVSync(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CEC4
+// PSYQ: InitPAD2
+void InitPAD2(char *first, long first_size, char *second, long second_size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CED4
+// PSYQ: StartPAD2
+void StartPAD2(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CEE4
+// PSYQ: StopPAD2
+void StopPAD2(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CEF4
+// PSYQ: PAD_init2
+void PAD_init2(long mode, long *table, long arg2, long arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CF04
+// PSYQ: SysEnqIntRP
+int SysEnqIntRP(int priority, void *entry)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CF14
+// PSYQ: SysDeqIntRP
+int SysDeqIntRP(int priority, void *entry)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CF38
+// PSYQ: DesablePAD
+void DesablePAD(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CF4C
+// PSYQ: _patch_pad
+void _patch_pad(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003D03C
+// PSYQ: _send_pad
+void _send_pad(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E330
+// PSYQ: _SpuInit
+void _SpuInit(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E4A4
+// PSYQ: _spu_init
+int _spu_init(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E738
+// PSYQ: _spu_writeByIO
+int _spu_writeByIO(u_char *source, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E904
+// PSYQ: _spu_FiDMA
+void _spu_FiDMA(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003E9D4
+// PSYQ: _spu_r_
+void _spu_r_(int address, u_short transfer_address, int blocks)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EA90
+// PSYQ: _spu_t
+int _spu_t(int command, ...)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003ED20
+// PSYQ: _spu_write
+int _spu_write(u_char *source, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EDA8
+// PSYQ: _spu_read
+int _spu_read(int address, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EE10
+// PSYQ: _spu_FsetRXX
+void _spu_FsetRXX(unsigned int offset, unsigned int value, unsigned int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EE58
+// PSYQ: _spu_FsetRXXa
+unsigned int _spu_FsetRXXa(int offset, unsigned int value)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EEFC
+// PSYQ: _spu_FgetRXXa
+int _spu_FgetRXXa(int offset, int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EF38
+// PSYQ: _spu_FsetPCR
+void _spu_FsetPCR(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EF98
+// PSYQ: _spu_FsetDelayW
+void _spu_FsetDelayW(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EFC4
+// PSYQ: _spu_FsetDelayR
+void _spu_FsetDelayR(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003EFF0
+// PSYQ: _spu_FwaitFs
+void _spu_FwaitFs(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003F19C
+// PSYQ: _SpuSetAnyVoice
+unsigned int _SpuSetAnyVoice(long enabled, unsigned long voices, int first, int second)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003FC94
+// PSYQ: _SpuSetVoiceAttr
+int _SpuSetVoiceAttr(SpuVoiceAttr *attributes, int first, int last, int wait)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040304
+// PSYQ: _spu_note2pitch
+int _spu_note2pitch(int center, u_short center_fraction, int offset, u_short offset_fraction)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800403F4
+// PSYQ: _spu_pitch2note
+int _spu_pitch2note(u_short note, u_short fine, u_short pitch)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040610
+// PSYQ: def_cbsync
+void def_cbsync(u_char interrupt, u_char *result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040638
+// PSYQ: def_cbready
+void def_cbready(u_char interrupt, u_char *result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040660
+// PSYQ: def_cbread
+void def_cbread(u_char interrupt, u_char *result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80040DF4
+// PSYQ: getintr
+int getintr(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004137C
+// PSYQ: CD_sync
+int CD_sync(int mode, u_char *result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800415FC
+// PSYQ: CD_ready
+int CD_ready(int mode, u_char *result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800418C8
+// PSYQ: CD_cw
+int CD_cw(u_char command, u_char *parameters, u_char *result, int async)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80041CE4
+// PSYQ: CD_vol
+int CD_vol(CdlATV *volume)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80041D6C
+// PSYQ: CD_flush
+int CD_flush(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80041E4C
+// PSYQ: CD_initvol
+int CD_initvol(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80041F40
+// PSYQ: CD_initintr
+void CD_initintr(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80041F90
+// PSYQ: CD_init
+int CD_init(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004217C
+// PSYQ: CD_datasync
+int CD_datasync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800422E8
+// PSYQ: CD_getsector
+int CD_getsector(void *destination, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800423E8
+// PSYQ: CD_set_test_parmnum
+void CD_set_test_parmnum(int count)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800423F8
+// PSYQ: callback
+void callback(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800427A8
+// PSYQ: _cmp
+int _cmp(const char *first, const char *second)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800427C8
+// PSYQ: CD_newmedia
+int CD_newmedia(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80042AA8
+// PSYQ: CD_searchdir
+int CD_searchdir(int directory, char *name)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80042B50
+// PSYQ: CD_cachefile
+int CD_cachefile(int directory)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80042DFC
+// PSYQ: cd_read
+int cd_read(int sectors, int position, u_long *destination)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80042E9C
+// PSYQ: cb_read
+void cb_read(u_char interrupt, u_char *result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800430B0
+// PSYQ: cd_read_retry
+int cd_read_retry(int retry)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80043524
+// PSYQ: StCdInterrupt2
+void StCdInterrupt2(u_char interrupt, u_char *result)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800435FC
+// PSYQ: data_ready_callback
+void data_ready_callback(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8004382C
+// PSYQ: init_ring_status
+int init_ring_status(int start, unsigned int count)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800442BC
+// PSYQ: mem2mem
+void mem2mem(int *destination, int *source, unsigned int count, unsigned int arg3)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800442F0
+// PSYQ: dma_execute
+void dma_execute(int channel, void *address, int blocks, int words, int control, u_char cause, int arg6)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044600
+// PSYQ: StopCARD2
+void StopCARD2(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x80044968
+// PSYQ: setjmp
+int setjmp(int *environment)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CA94
+// PSYQ: _96_remove
+void _96_remove(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x8003CAEC
+// PSYQ: PAD_dr
+void PAD_dr(void)
+{
+    UNIMPL();
 }

@@ -28,7 +28,7 @@ func_8005B8C4 = 0x8005B8C4; // type:func
 func_8007B2D8 = 0x8007B2D8; // type:func
 func_8007A218 = 0x8007A218; // type:func
 func_8005B98C = 0x8005B98C; // type:func
-func_8002F750 = 0x8002F750; // type:func
+GsSetWorkBase = 0x8002F750; // type:func
 D_800A2894 = 0x800A2894;
 D_800A28D0 = 0x800A28D0;
 D_800A3BC4 = 0x800A3BC4;
@@ -530,7 +530,7 @@ D_800A2FD0 = 0x800A2FD0; // size:0x8
 D_800A2FD8 = 0x800A2FD8; // size:0x8
 D_800A2FE0 = 0x800A2FE0; // size:0x8
 D_800A2FE8 = 0x800A2FE8; // size:0x8
-func_8001FF7C = 0x8001FF7C; // type:func
+TransMatrix = 0x8001FF7C; // type:func
 
 D_8009A49E = 0x8009A49E; // size:0x2
 D_800A3068 = 0x800A3068;
@@ -606,7 +606,7 @@ func_80090178 = 0x80090178; // type:func
 D_800A39A4 = 0x800A39A4; // size:0x4
 D_800A3D90 = 0x800A3D90; // size:0x4
 D_800A36A8 = 0x800A36A8;
-func_8002014C = 0x8002014C; // type:func
+ReadGeomScreen = 0x8002014C; // type:func
 ReadGeomOffset = 0x8002012C; // type:func
 InitClip = 0x80020E1C; // type:func
 

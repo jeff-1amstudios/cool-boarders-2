@@ -35,7 +35,6 @@ extern void *D_8008F928;
 extern void *D_8008F92C;
 extern int *D_8008F948;
 
-extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_8008F93C[2];
 extern GsOT D_8008F900[2];
 extern GsOT *D_80090BF4;
@@ -140,7 +139,6 @@ extern void func_800173C0();
 extern long D_80090C48;
 extern long D_80090C50;
 
-extern void func_8002EE40(long projection);
 
 extern void func_8008884C(int *source, int *destination);
 extern long func_80087ADC(short x, short z);
@@ -543,7 +541,6 @@ extern short D_800900CC;
 extern short D_800900CE;
 extern short D_800900D0;
 
-extern MATRIX *func_8001FF7C(MATRIX *matrix, long *translation);
 
 extern short D_8008E5D2;
 extern u_long D_800900D8[];
@@ -598,7 +595,6 @@ extern int D_80090A18;
 extern int D_800909E4;
 extern int D_80090DC0;
 extern EVECTOR D_800906E8[];
-extern long func_8002014C(void);
 
 extern SVECTOR D_800909F0;
 extern SVECTOR D_80090C80;
@@ -782,7 +778,7 @@ void func_8005B77C(void)
     int index;
     GsOT_TAG *tags;
 
-    func_8002F750(D_8008F93C[buffer]);
+    GsSetWorkBase(D_8008F93C[buffer]);
     index = 0;
     current = &D_80090BF4;
     ot = &D_8008F900[buffer];
@@ -1626,7 +1622,7 @@ void func_8005FE9C(BpPlayer *player, int state)
         camera->view.rz = 0;
         camera->view.super = 0;
         if (active == -1) {
-            func_8002EE40(camera->projection);
+            GsSetProjection(camera->projection);
         }
         camera->rotation.vx = 0;
         camera->rotation.vy = 0;
@@ -1646,7 +1642,7 @@ void func_8005FE9C(BpPlayer *player, int state)
         camera->view.vrz = 0;
         camera->view.rz = 0;
         if (active == -1) {
-            func_8002EE40(camera->projection);
+            GsSetProjection(camera->projection);
         }
         camera->rotation.vx = 0;
         camera->rotation.vy = 0;
@@ -1666,7 +1662,7 @@ void func_8005FE9C(BpPlayer *player, int state)
         camera->view.vry = 0;
         camera->view.rz = 0;
         if (active == -1) {
-            func_8002EE40(camera->projection);
+            GsSetProjection(camera->projection);
         }
         break;
     case 0:
@@ -1683,7 +1679,7 @@ void func_8005FE9C(BpPlayer *player, int state)
         camera->view.vrz = 0;
         camera->view.rz = 0;
         if (active == -1) {
-            func_8002EE40(camera->projection);
+            GsSetProjection(camera->projection);
         }
         break;
     case 6:
@@ -1700,7 +1696,7 @@ void func_8005FE9C(BpPlayer *player, int state)
         camera->view.vrz = 0;
         camera->view.rz = 0;
         if (active == -1) {
-            func_8002EE40(camera->projection);
+            GsSetProjection(camera->projection);
         }
         break;
     case 3:
@@ -1717,7 +1713,7 @@ void func_8005FE9C(BpPlayer *player, int state)
         camera->view.vrz = 0;
         camera->view.rz = 0;
         if (active == -1) {
-            func_8002EE40(camera->projection);
+            GsSetProjection(camera->projection);
         }
         break;
     case 4:
@@ -1734,7 +1730,7 @@ void func_8005FE9C(BpPlayer *player, int state)
         camera->view.vrz = 0;
         camera->view.rz = 0;
         if (active == -1) {
-            func_8002EE40(camera->projection);
+            GsSetProjection(camera->projection);
         }
         camera->state = 4;
         break;
@@ -8863,7 +8859,7 @@ void func_800803B0(GsOT *ot, short kind, short flags, int index,
     translation[0] = D_80090048[kind] + D_80090030[kind] * D_800900D4[kind] - position[0];
     translation[1] = D_80090050[kind] + D_80090038[kind] * D_800900D4[kind] - position[1];
     translation[2] = D_80090058[kind] + D_80090040[kind] * D_800900D4[kind] - position[2];
-    func_8001FF7C(&matrix, translation);
+    TransMatrix(&matrix, (VECTOR *)translation);
     D_80090060.coord = matrix;
     D_80090060.flg = 0;
     GsGetLs(&D_80090060, &local_screen);
@@ -9237,7 +9233,7 @@ void func_800879F4(int near_limit, int distance)
     D_80090A14 = offset_x + D_80058E10 / 2;
     D_80090A10 = offset_y - D_80058E18 / 2;
     D_80090A18 = offset_y + D_80058E18 / 2;
-    projection = func_8002014C();
+    projection = ReadGeomScreen();
     InitClip(D_800906E8, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 
@@ -9513,7 +9509,7 @@ void *func_8008976C(void *command, BpAnimationState *state,
             }
             RotMatrix(&parameters->rotate, matrix);
             ScaleMatrix(matrix, &parameters->scale);
-            func_8001FF7C(matrix, &parameters->trans.vx);
+            TransMatrix(matrix, &parameters->trans);
         } else {
             if (flags & 2) {
                 parameters->rotate.vx = (int)cursor[0] / 360;
@@ -9536,7 +9532,7 @@ void *func_8008976C(void *command, BpAnimationState *state,
                 parameters->trans.vx = cursor[0];
                 parameters->trans.vy = cursor[1];
                 parameters->trans.vz = cursor[2];
-                func_8001FF7C(matrix, &parameters->trans.vx);
+                TransMatrix(matrix, &parameters->trans);
             }
         }
         break;
@@ -9793,7 +9789,7 @@ void *func_8008A1E8(void *command, BpAnimationState *state,
             }
             RotMatrix(&parameters->rotate, matrix);
             ScaleMatrix(matrix, &parameters->scale);
-            func_8001FF7C(matrix, &parameters->trans.vx);
+            TransMatrix(matrix, &parameters->trans);
         } else {
             if (flags & 2) {
                 parameters->rotate.vx = (int)cursor[0] / 360;
@@ -9816,7 +9812,7 @@ void *func_8008A1E8(void *command, BpAnimationState *state,
                 parameters->trans.vx = cursor[0];
                 parameters->trans.vy = cursor[1];
                 parameters->trans.vz = cursor[2];
-                func_8001FF7C(matrix, &parameters->trans.vx);
+                TransMatrix(matrix, &parameters->trans);
             }
         }
         break;

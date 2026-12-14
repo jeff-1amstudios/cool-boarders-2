@@ -8,6 +8,9 @@ do not install dependencies, change tools or perform repository maintenance.
 
 ## Scope
 
+- PsyQ functions are excluded from matching. Leave `// PSYQ:` stubs and
+  their assembly splits intact. Report evidence of a missed SDK identity to
+  the supervisor before spending time reconstructing it.
 - The supplied repository root is your only workspace. Do not search, list or
   read parent directories, sibling checkouts, home directories or other paths
   outside it, including through symlinks. Invoke existing project tools from
@@ -105,9 +108,11 @@ do not install dependencies, change tools or perform repository maintenance.
 - Inline assembly is allowed only for PSX GTE operations: GTE commands, COP2
   register/memory transfers and pipeline `nop`s. Use literal instruction
   templates with explicit operands/clobbers; keep surrounding logic in C.
-  User-authorized exception: any macros defined under `src/` may be used,
-  including assembly macros such as the COP0 Status and calling/register helpers
-  in `psx_macros.h`. Other direct inline assembly, embedded instruction bytes,
+  Reuse only existing, authorized assembly macros already in `src/` before work
+  on the function began. Adding, modifying or wrapping assembly macros, including
+  fixed-register bindings, requires explicit user approval. A prior merge,
+  saved candidate or exact match does not confer approval.
+  Other direct inline assembly, embedded instruction bytes,
   section attributes and preprocessor tricks remain prohibited. Quoted local
   headers, source macros and simple header guards are accepted. Initialized arrays require manual review; use uninitialized local
   arrays and explicit element assignments instead.

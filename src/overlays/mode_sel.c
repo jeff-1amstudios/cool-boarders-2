@@ -34,9 +34,7 @@ extern unsigned short D_80082C74;
 extern unsigned short D_80082C76;
 extern unsigned short D_80082C78;
 extern void func_80012770(int width, int height);
-extern void func_8002EE40(long projection);
 extern void *func_8001F1A0(unsigned int size);
-extern void func_8002F750(PACKET *work_base);
 
 #include "ending.h"
 
@@ -187,8 +185,6 @@ extern void func_80068788(void);
 extern int func_800688FC(EndingMovieState *state);
 extern void func_80068708(DiscFileRecord *file);
 extern void func_80068AB4(EndingMovieState *state);
-extern void func_8004392C(unsigned long mask, unsigned long start_frame, unsigned long end_frame);
-extern void func_800435A4(void);
 extern int func_8001F378(void *allocation);
 
 extern unsigned long *func_8006898C(EndingMovieState *state);
@@ -567,7 +563,7 @@ void func_8005C5C0(GsOT *buffers)
     short active;
 
     func_80012770(320, 240);
-    func_8002EE40(512);
+    GsSetProjection(512);
     view.vpx = 0;
     view.vpy = 0;
     view.vpz = -1000;
@@ -590,7 +586,7 @@ void func_8005C5C0(GsOT *buffers)
     GsClearOt(0, 0, &buffers[active]);
     D_80071490[0] = func_8001F1A0(24000);
     D_80071490[1] = func_8001F1A0(24000);
-    func_8002F750(D_80071490[active]);
+    GsSetWorkBase(D_80071490[active]);
     D_800714B4 = 2;
     D_80071498 = 0;
     GsSetLightMode(0);
@@ -635,7 +631,7 @@ void func_8005C7D4(GsOT *buffers)
     GsDrawOt(ot);
     active = GsGetActiveBuff();
     GsClearOt(0, 0, &buffers[(short)active]);
-    func_8002F750(D_80071490[(short)active]);
+    GsSetWorkBase(D_80071490[(short)active]);
     if (D_800714BC != 0xFF) {
         if (D_8005AB5C == -1) {
             D_800714B8 = 0xFF;
@@ -3697,9 +3693,9 @@ int func_80068230(DiscFileRecord *file, int count)
         } while (D_80071BF8 > 0);
     }
     ResetGraph(1);
-    func_8004392C(1, 0, 0);
+    StSetMask(1, 0, 0);
     DecDCToutCallback(0);
-    func_800435A4();
+    StUnSetRing();
     volume[0].val0 = volume[0].val2 = 0;
     volume[0].val1 = volume[0].val3 = 0;
     CdMix(volume);
@@ -4934,4 +4930,144 @@ short func_8006EE30(short selection, short *source, short *destination, unsigned
 int func_8006EF94(void)
 {
     return D_80082C40;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006EFA4
+// PSYQ: DecDCTReset
+void DecDCTReset(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006EFDC
+// PSYQ: DecDCTGetEnv
+DECDCTENV * DecDCTGetEnv(DECDCTENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F068
+// PSYQ: DecDCTPutEnv
+DECDCTENV * DecDCTPutEnv(DECDCTENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F104
+// PSYQ: DecDCTBufSize
+int DecDCTBufSize(u_long * bs)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F110
+// PSYQ: DecDCTin
+void DecDCTin(u_long * buf, int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F18C
+// PSYQ: DecDCTout
+void DecDCTout(u_long * buf, int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F1AC
+// PSYQ: DecDCTinSync
+int DecDCTinSync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F1E8
+// PSYQ: DecDCToutSync
+int DecDCToutSync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F224
+// PSYQ: DecDCTinCallback
+int DecDCTinCallback(CB2SdkCallback_func * callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F248
+// PSYQ: DecDCToutCallback
+int DecDCToutCallback(CB2SdkCallback_func * callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F708
+// PSYQ: DecDCTvlcSize2
+int DecDCTvlcSize2(int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F738
+// PSYQ: DecDCTvlc2
+int DecDCTvlc2(u_long * bs, u_long * buf, DECDCTTAB table)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006FA98
+// PSYQ: DecDCTvlcBuild
+void DecDCTvlcBuild(u_short * table)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F26C
+// PSYQ: MDEC_reset
+void MDEC_reset(int option)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F368
+// PSYQ: MDEC_in
+void MDEC_in(int *address, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F3FC
+// PSYQ: MDEC_out
+void MDEC_out(int address, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F48C
+// PSYQ: MDEC_in_sync
+int MDEC_in_sync(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F524
+// PSYQ: MDEC_out_sync
+int MDEC_out_sync(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F5BC
+// PSYQ: MDEC_status
+u_long MDEC_status(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006F5D4
+// PSYQ: timeout
+int timeout(const char *operation)
+{
+    UNIMPL();
 }

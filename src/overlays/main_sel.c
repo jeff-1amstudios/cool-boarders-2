@@ -18,7 +18,6 @@ extern unsigned char D_8007AE4C;
 extern int D_8005AB5C;
 extern short D_800570DC;
 extern void func_8005BE14(void);
-extern void func_8002F750(PACKET *work_base);
 extern int func_80079CD4(int index, EndingSelectionView *selection, short *settings, int fade);
 extern int func_80079E38(void);
 extern unsigned char D_8007CD98;
@@ -231,7 +230,6 @@ extern unsigned int D_8007C180;
 extern char D_8007A230[4];
 
 extern void func_80069814(GsF_LIGHT *lights, short ambient_divisor);
-extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 extern short D_8007ACA4;
 extern unsigned long D_8007C3C0[256];
@@ -509,7 +507,7 @@ void func_8005BC48(GsOT *tables)
     GsDrawOt(ot);
     buffer = GsGetActiveBuff();
     GsClearOt(0, 0, &tables[buffer]);
-    func_8002F750(D_8007AE1C[buffer]);
+    GsSetWorkBase(D_8007AE1C[buffer]);
     /* The settings views start 24 and 14 bytes before the shared mode word. */
     mode = &D_800570E0;
     if (*mode == 4 && D_8007AE50 != 255) {
@@ -3158,7 +3156,7 @@ void func_80069350(GsOT *tables, VECTOR *position, SVECTOR *rotation)
     func_80069814(D_8007C1C8[D_8007C1B0 - (short)D_8007C1BC], 4);
     matrix = D_80058E20;
     RotMatrix(rotation, &matrix);
-    func_8001FF7C(&matrix, position);
+    TransMatrix(&matrix, position);
     D_8007C1C4[D_8007C1B0 - (short)D_8007C1BC].coord = matrix;
     D_8007C1C4[D_8007C1B0 - (short)D_8007C1BC].flg = 0;
     GsGetLs(&D_8007C1C4[D_8007C1B0 - (short)D_8007C1BC], &light_matrix);
@@ -4932,7 +4930,7 @@ void *func_80074EC4(void *command, EndingCoordinateTable *state,
             }
             RotMatrix(&parameters->rotate, matrix);
             ScaleMatrix(matrix, &parameters->scale);
-            func_8001FF7C(matrix, &parameters->trans);
+            TransMatrix(matrix, &parameters->trans);
         } else {
             if (flags & 2) {
                 parameters->rotate.vx = data[0] / 360;
@@ -4955,7 +4953,7 @@ void *func_80074EC4(void *command, EndingCoordinateTable *state,
                 parameters->trans.vx = data[0];
                 parameters->trans.vy = data[1];
                 parameters->trans.vz = data[2];
-                func_8001FF7C(matrix, &parameters->trans);
+                TransMatrix(matrix, &parameters->trans);
             }
         }
         break;

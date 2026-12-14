@@ -7,7 +7,7 @@ static __inline__ void card_format_open_events(long *events)
     int i;
     long *cursor;
 
-    func_8003CB2C();
+    EnterCriticalSection();
     events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
     events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
     events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
@@ -16,7 +16,7 @@ static __inline__ void card_format_open_events(long *events)
     events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
     events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
     events[7] = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
-    func_8003CB3C();
+    ExitCriticalSection();
     i = 0;
     cursor = events;
     do {
@@ -32,7 +32,7 @@ static __inline__ void card_format_close_events(long *events)
     int i;
     long *cursor;
 
-    func_8003CB2C();
+    EnterCriticalSection();
     i = 0;
     cursor = events;
     do {
@@ -40,7 +40,7 @@ static __inline__ void card_format_close_events(long *events)
         i++;
         CloseEvent(event);
     } while (i < 8);
-    func_8003CB3C();
+    ExitCriticalSection();
 }
 
 static __inline__ int card_format_load_result(long *events)

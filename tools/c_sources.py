@@ -44,6 +44,8 @@ def function_source(text, identity):
     shared, blocks = sections(text)
     if identity not in blocks:
         raise ValueError('Missing FUNCTION annotation: ' + identity)
+    if 'UNIMPL()' in blocks[identity]:
+        raise ValueError('Cannot compile an unimplemented function: ' + identity)
     return shared + blocks[identity]
 
 

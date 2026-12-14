@@ -12,7 +12,6 @@ extern void *D_8009A74C;
 extern void *D_8009A750;
 extern int *D_8009A76C;
 
-extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_8009A760[2];
 extern GsOT D_8009A724[2];
 extern GsOT *D_8009BA6C;
@@ -124,11 +123,9 @@ extern void func_800172B8(void);
 extern int func_80015F98(void);
 extern void func_800173C0();
 
-extern void func_8002EE40(long projection);
 
 extern void func_8008FA24(int *destination, int *source);
 extern long func_8008ECB4(short x, short z);
-extern int func_8001F748(int value);
 extern MATRIX *RotMatrixX(long angle, MATRIX *matrix);
 extern MATRIX *RotMatrixY(long angle, MATRIX *matrix);
 
@@ -490,7 +487,6 @@ extern int D_8009AE90[2];
 extern int D_8009AE98[2];
 extern GsCOORDINATE2 D_8009AEA0;
 extern GsDOBJ2 D_8009AEF0;
-extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 extern short D_80095ACA;
 extern u_long D_8009AF18[];
@@ -597,7 +593,6 @@ extern int D_8009B890;
 extern int D_8009B85C;
 extern int D_8009BC40;
 extern EVECTOR D_8009B560[];
-extern long func_8002014C(void);
 
 extern SVECTOR D_8009B868;
 extern SVECTOR D_8009BAF8;
@@ -670,7 +665,7 @@ void func_8005B7B4(void)
     int index;
 
     buffer = GsGetActiveBuff();
-    func_8002F750(D_8009A760[buffer]);
+    GsSetWorkBase(D_8009A760[buffer]);
     index = 0;
     current = &D_8009BA6C;
     ot = &D_8009A724[buffer];
@@ -1589,7 +1584,7 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
         camera->rotation_z = 0;
         camera->value_24 = 0;
         camera->target = 0;
-        if (update_projection == -1) func_8002EE40(camera->projection);
+        if (update_projection == -1) GsSetProjection(camera->projection);
         camera->rotation.vx = 0;
         camera->rotation.vy = 0;
         camera->rotation.vz = 0;
@@ -1607,7 +1602,7 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
         camera->rotation_y = 0;
         camera->rotation_z = 0;
         camera->value_24 = 0;
-        if (update_projection == -1) func_8002EE40(camera->projection);
+        if (update_projection == -1) GsSetProjection(camera->projection);
         camera->rotation.vx = 0;
         camera->rotation.vy = 0;
         camera->rotation.vz = 0;
@@ -1625,7 +1620,7 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
         camera->rotation_x = 0;
         camera->rotation_y = 0;
         camera->value_24 = 0;
-        if (update_projection == -1) func_8002EE40(camera->projection);
+        if (update_projection == -1) GsSetProjection(camera->projection);
         break;
     case 0:
         camera->projection = 150;
@@ -1640,7 +1635,7 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
         camera->rotation_y = 0;
         camera->rotation_z = 0;
         camera->value_24 = 0;
-        if (update_projection == -1) func_8002EE40(camera->projection);
+        if (update_projection == -1) GsSetProjection(camera->projection);
         break;
     case 6:
         camera->mode = 6;
@@ -1655,7 +1650,7 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
         camera->rotation_y = 0;
         camera->rotation_z = 0;
         camera->value_24 = 0;
-        if (update_projection == -1) func_8002EE40(camera->projection);
+        if (update_projection == -1) GsSetProjection(camera->projection);
         break;
     case 3:
         camera->mode = 3;
@@ -1670,7 +1665,7 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
         camera->rotation_y = 0;
         camera->rotation_z = 0;
         camera->value_24 = 0;
-        if (update_projection == -1) func_8002EE40(camera->projection);
+        if (update_projection == -1) GsSetProjection(camera->projection);
         break;
     case 4:
         camera->projection = 150;
@@ -1685,7 +1680,7 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
         camera->rotation_y = 0;
         camera->rotation_z = 0;
         camera->value_24 = 0;
-        if (update_projection == -1) func_8002EE40(camera->projection);
+        if (update_projection == -1) GsSetProjection(camera->projection);
         camera->mode = 4;
         break;
     }
@@ -1802,7 +1797,7 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
         if (denominator != 0) {
             angle.value = position[1];
             angle.bits = angle.value << 12;
-            angle.value = func_8001F748(angle.value / denominator);
+            angle.value = catan(angle.value / denominator);
         } else {
             angle.value = 0;
         }
@@ -7108,7 +7103,7 @@ void func_80080544(GsOT *ot, short kind, short flags, int index,
     translation.vx = D_8009AE88[kind] + D_8009AE70[kind] * D_8009AF14[kind] - position[0];
     translation.vy = D_8009AE90[kind] + D_8009AE78[kind] * D_8009AF14[kind] - position[1];
     translation.vz = D_8009AE98[kind] + D_8009AE80[kind] * D_8009AF14[kind] - position[2];
-    func_8001FF7C(&matrix, &translation);
+    TransMatrix(&matrix, &translation);
     D_8009AEA0.coord = matrix;
     D_8009AEA0.flg = 0;
     GsGetLs(&D_8009AEA0, &ls);
@@ -8076,7 +8071,7 @@ void func_8008EBCC(int near_limit, int distance)
     D_8009B88C = offset_x + D_80058E10 / 2;
     D_8009B888 = offset_y - D_80058E18 / 2;
     D_8009B890 = offset_y + D_80058E18 / 2;
-    projection = func_8002014C();
+    projection = ReadGeomScreen();
     InitClip(D_8009B560, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 

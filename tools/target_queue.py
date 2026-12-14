@@ -4,12 +4,13 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import re
 
 import yaml
 
 from rebuild import ROOT
 from overlays import load, summarize
-from c_sources import source_path
+from c_sources import sections, source_path
 
 OUTPUT = ROOT / 'reports/decomp/targets.json'
 
@@ -59,11 +60,16 @@ def assemble(entries, images, policy, boundaries, sdk):
                 or len(raw) != entry['body_bytes']):
             raise RuntimeError('Function bytes differ from reference: ' + identity)
         accepted = sdk['functions'] if image == 'SCUS_943.58' else sdk['overlays'][image]['functions']
-        is_sdk = address in accepted
-        if (entry['classification'] == 'sdk') != is_sdk:
+        reviewed_name = policy.get('reviewed_psyq', {}).get(identity)
+        named_in_export = reviewed_name is not None and entry['name'] == reviewed_name
+        if (entry['classification'] == 'sdk') != (address in accepted or named_in_export):
             raise RuntimeError('Plugin SDK catalog differs: ' + identity)
+        sdk_name = accepted.get(address) or reviewed_name
+        is_sdk = sdk_name is not None
         c = next((s for s in context['c_spans'] if s['address'] <= start < s['end']
                   and all(s['address'] <= a < b <= s['end'] for a, b in ranges)), None)
+        if is_sdk and c:
+            raise RuntimeError('PsyQ entry must retain the original code: ' + identity)
         review = policy.get('functions', {}).get(identity, {})
         region = boundaries.get('regions', {}).get(identity, {})
         if image == 'SCUS_943.58':
@@ -83,10 +89,10 @@ def assemble(entries, images, policy, boundaries, sdk):
                                                    and region['kind'] != 'standalone')
         status = 'sdk' if is_sdk else 'c' if c else 'held' if held else 'needs_review'
         targets.append({'identity': identity, 'image': image, 'address': address,
-                        'name': entry['name'], 'status': status,
+                        'name': sdk_name or entry['name'], 'status': status,
                         'decomp': 'c' if c else 'retained_assembly',
                         'source': c['source'] if c else None,
-                        'sdk_name': accepted.get(address),
+                        'sdk_name': sdk_name,
                         'reference_sha256': context['sha256'],
                         'build_config': context['build_config'],
                         'symbol_file': context['symbol_file'],
@@ -106,6 +112,31 @@ def assemble(entries, images, policy, boundaries, sdk):
                         **{k: counts[k] for k in ('sdk', 'c', 'held', 'needs_review')},
                         'remaining_non_sdk': sum(r['status'] not in ('sdk', 'c') for r in targets)},
             'targets': targets}
+
+
+def index_psyq_stubs(report, reviewed):
+    targets = {row['identity']: row for row in report['targets']}
+    stubs = {}
+    for path in [ROOT / 'src/main.c', *sorted((ROOT / 'src/overlays').glob('*.c'))]:
+        for identity, block in sections(path.read_text())[1].items():
+            if '// PSYQ:' not in block:
+                continue
+            definition = re.fullmatch(
+                r'// FUNCTION: [^\n]+\n// PSYQ: (\w+)\n([^;{}]+)\{\s*UNIMPL\(\);\s*\}\s*', block)
+            row = targets.get(identity)
+            name = row['sdk_name'] if row else reviewed.get(identity)
+            if not definition or definition[1] != name or identity in stubs:
+                raise RuntimeError('Invalid or unclassified PsyQ stub: ' + identity)
+            prototype = ' '.join(definition[2].split())
+            suffix = identity.rsplit('0x', 1)[1]
+            if not re.search(rf'\b{re.escape(name)}(?:_{suffix})?\(', prototype):
+                raise RuntimeError('PsyQ prototype name differs: ' + identity)
+            stubs[identity] = {'prototype': prototype, 'source': str(path.relative_to(ROOT))}
+    for row in report['targets']:
+        if row['status'] == 'sdk':
+            row['sdk_stub'] = stubs.get(row['identity'])
+    report['psyq_outside_inventory'] = {key: stub for key, stub in stubs.items() if key not in targets}
+    report['summary']['sdk_typed'] = len(targets.keys() & stubs.keys())
 
 
 def rebuild():
@@ -131,9 +162,10 @@ def rebuild():
         for span in context['c_spans']:
             if not (ROOT / span['source']).is_file():
                 raise RuntimeError('Missing C source: ' + span['source'])
-    report = assemble(analysis['entries'], images,
-                      json.loads((ROOT / 'config/decomp.json').read_text()),
+    policy = json.loads((ROOT / 'config/decomp.json').read_text())
+    report = assemble(analysis['entries'], images, policy,
                       json.loads((ROOT / 'config/function-boundaries.json').read_text()), sdk)
+    index_psyq_stubs(report, policy.get('reviewed_psyq', {}))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report['summary'], indent=2))

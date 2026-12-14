@@ -35,63 +35,63 @@ func_8001A3DC = 0x8001A3DC; // type:func size:0x34
 func_8001ADC8 = 0x8001ADC8; // type:func size:0x4C
 func_8001C0F4 = 0x8001C0F4; // type:func size:0x3C
 func_8001E560 = 0x8001E560; // type:func size:0x4C
-func_8002FCEC = 0x8002FCEC; // type:func size:0x1C
+len_param = 0x8002FCEC; // type:func size:0x1C
 D_80058CC8 = 0x80058CC8; // size:0x40 absolute:True
 func_8003E15C = 0x8003E15C; // type:func size:0x8
 func_8001EC68 = 0x8001EC68; // type:func size:0x10
 D_8005802C = 0x8005802C; // type:s32 size:0x4 absolute:True
 D_8004E050 = 0x8004E050; // type:u8 size:0x1
-func_800296E0 = 0x800296E0; // type:func size:0x10
+GetGraphDebug = 0x800296E0; // type:func size:0x10
 D_8004E052 = 0x8004E052; // type:u8 size:0x1
-func_8002C3BC = 0x8002C3BC; // type:func size:0x10
+OpenTIM = 0x8002C3BC; // type:func size:0x10
 D_80054C08 = 0x80054C08; // type:u32 size:0x4 absolute:True
-func_8002E158 = 0x8002E158; // type:func size:0x10
-func_8002E27C = 0x8002E27C; // type:func size:0x18
+GsGetActiveBuff = 0x8002E158; // type:func size:0x10
+SetGeomOffset = 0x8002E27C; // type:func size:0x18
 D_8005AB3C = 0x8005AB3C; // type:s16 size:0x2 absolute:True
-func_8002ECA0 = 0x8002ECA0; // type:func size:0x10
+GsSetNearClip = 0x8002ECA0; // type:func size:0x10
 D_8005AB24 = 0x8005AB24; // type:s32 size:0x4 absolute:True
 
 // Reviewed boundary corrections; names remain address-based.
-func_80024CC0 = 0x80024CC0; // type:func size:0x37C
-func_80024CC8 = 0x80024CC8; // type:alabel
-func_800250C0 = 0x800250C0; // type:func size:0x40C
-func_800250C8 = 0x800250C8; // type:alabel
-func_80037BF8 = 0x80037BF8; // type:func size:0x320
-func_80037C00 = 0x80037C00; // type:alabel
-func_80037F68 = 0x80037F68; // type:func size:0x3AC
-func_80037F70 = 0x80037F70; // type:alabel
-func_80038378 = 0x80038378; // type:func size:0x428
-func_80038380 = 0x80038380; // type:alabel
-func_800387F8 = 0x800387F8; // type:func size:0x490
-func_80038800 = 0x80038800; // type:alabel
-func_80038D18 = 0x80038D18; // type:func size:0x4DC
-func_80038D20 = 0x80038D20; // type:alabel
-func_80039268 = 0x80039268; // type:func size:0x56C
-func_80039270 = 0x80039270; // type:alabel
-func_8001F9C8 = 0x8001F9C8; // type:func size:0x70
-func_8001F9DC = 0x8001F9DC; // type:alabel
-func_8001FA08 = 0x8001FA08; // type:alabel
-func_8003CBBC = 0x8003CBBC; // type:func size:0xC
-func_8003CBCC = 0x8003CBCC; // type:func size:0x10
-func_80044600 = 0x80044600; // type:func size:0xC
+RCpolyFT3 = 0x80024CC0; // type:func size:0x37C
+RCpolyFT3A = 0x80024CC8; // type:alabel
+RCpolyGT3 = 0x800250C0; // type:func size:0x40C
+RCpolyGT3A = 0x800250C8; // type:alabel
+RCpolyF3 = 0x80037BF8; // type:func size:0x320
+RCpolyF3A = 0x80037C00; // type:alabel
+RCpolyG3 = 0x80037F68; // type:func size:0x3AC
+RCpolyG3A = 0x80037F70; // type:alabel
+RCpolyF4 = 0x80038378; // type:func size:0x428
+RCpolyF4A = 0x80038380; // type:alabel
+RCpolyFT4 = 0x800387F8; // type:func size:0x490
+RCpolyFT4A = 0x80038800; // type:alabel
+RCpolyG4 = 0x80038D18; // type:func size:0x4DC
+RCpolyG4A = 0x80038D20; // type:alabel
+RCpolyGT4 = 0x80039268; // type:func size:0x56C
+RCpolyGT4A = 0x80039270; // type:alabel
+VectorNormalS = 0x8001F9C8; // type:func size:0x70
+VectorNormal = 0x8001F9DC; // type:alabel
+VectorNormalSS = 0x8001FA08; // type:alabel
+ChangeClearRCnt = 0x8003CBBC; // type:func size:0xC
+SetInitPadFlag = 0x8003CBCC; // type:func size:0x10
+StopCARD2 = 0x80044600; // type:func size:0xC
 func_80044610 = 0x80044610; // type:func size:0x58
-func_80044968 = 0x80044968; // type:func size:0xC
-func_80044978 = 0x80044978; // type:func size:0xC
-func_80044998 = 0x80044998; // type:func size:0xC
-func_800449A8 = 0x800449A8; // type:func size:0xC
-func_800449B8 = 0x800449B8; // type:func size:0xC
-func_800449C8 = 0x800449C8; // type:func size:0xC
-func_800449F8 = 0x800449F8; // type:func size:0xC
-func_80044A08 = 0x80044A08; // type:func size:0xC
-func_80044A18 = 0x80044A18; // type:func size:0xC
-func_80044A28 = 0x80044A28; // type:func
+setjmp = 0x80044968; // type:func size:0xC
+strcat = 0x80044978; // type:func size:0xC
+strncmp = 0x80044998; // type:func size:0xC
+strcpy = 0x800449A8; // type:func size:0xC
+strlen = 0x800449B8; // type:func size:0xC
+bzero = 0x800449C8; // type:func size:0xC
+rand = 0x800449F8; // type:func size:0xC
+srand = 0x80044A08; // type:func size:0xC
+printf = 0x80044A18; // type:func size:0xC
+sprintf = 0x80044A28; // type:func
 D_8003D0B8 = 0x8003D0B8; // type:u32 size:0x10
 D_8003D0C8 = 0x8003D0C8; // type:u32 size:0xC
 
 // BIOS entries previously hidden by following non-code metadata.
-func_8003CA7C = 0x8003CA7C; // type:func size:0xC
+_bu_init = 0x8003CA7C; // type:func size:0xC
 D_8003CA88 = 0x8003CA88; // type:u32 size:0xC
-func_80044938 = 0x80044938; // type:func size:0xC
+exit = 0x80044938; // type:func size:0xC
 D_80044944 = 0x80044944; // type:u32 size:0xC
 
 func_8001228C = 0x8001228C; // type:func size:0xEC
@@ -118,7 +118,7 @@ D_80058B02 = 0x80058B02; // size:0x2 absolute:True
 
 func_8001263C = 0x8001263C; // type:func size:0x134
 func_80012770 = 0x80012770; // type:func size:0xF8
-func_8002ED50 = 0x8002ED50; // type:func size:0x78
+GsInit3D = 0x8002ED50; // type:func size:0x78
 D_80058C04 = 0x80058C04; // type:s16 size:0x2 absolute:True
 D_80058C06 = 0x80058C06; // type:s16 size:0x2 absolute:True
 D_80058BA4 = 0x80058BA4; // type:s16 size:0x2 absolute:True
@@ -163,7 +163,6 @@ StopCallback = 0x8003C038; // type:func
 func_80013B60 = 0x80013B60; // type:func size:0xC4
 func_8001F150 = 0x8001F150; // type:func size:0x50
 
-GsInit3D = 0x8002ED50; // type:func absolute:True
 
 SetDefDrawEnv = 0x80027E9C; // type:func
 SetDefDispEnv = 0x80027F6C; // type:func
@@ -213,7 +212,6 @@ func_800143E0 = 0x800143E0; // type:func size:0xC9C
 D_80058090 = 0x80058090; // size:0x18 absolute:True
 
 func_8001B320 = 0x8001B320; // type:func size:0x27C
-rand = 0x800449F8; // absolute:True
 
 func_8001514C = 0x8001514C; // type:func size:0x3BC
 
@@ -325,10 +323,10 @@ func_800173C0 = 0x800173C0; // type:func size:0x6C
 D_80050688 = 0x80050688; // type:s32 size:0x4
 D_8005068C = 0x8005068C; // type:s32 size:0x4
 
-func_80044524 = 0x80044524; // type:func size:0x54
-func_80044578 = 0x80044578; // type:func size:0x38
+InitCARD = 0x80044524; // type:func size:0x54
+StartCARD = 0x80044578; // type:func size:0x38
 
-func_800445B0 = 0x800445B0; // type:func size:0x30
+StopCARD = 0x800445B0; // type:func size:0x30
 
 CloseEvent = 0x8003CABC; // type:func size:0xC
 func_80017A58 = 0x80017A58; // type:func size:0x68
@@ -566,10 +564,10 @@ D_80058C14 = 0x80058C14; // type:s32 size:0x4
 func_8001F378 = 0x8001F378; // type:func size:0x130
 
 func_8001F4A8 = 0x8001F4A8; // type:func
-func_8002014C = 0x8002014C; // type:func
-func_800248F8 = 0x800248F8; // type:func size:0x14
+ReadGeomScreen = 0x8002014C; // type:func
+ReadSZfifo3 = 0x800248F8; // type:func size:0x14
 
-func_8002ECB0 = 0x8002ECB0; // type:func size:0xA0
+GsDefDispBuff = 0x8002ECB0; // type:func size:0xA0
 GsSetDrawBuffClip = 0x8002E29C; // type:func
 GsSetDrawBuffOffset = 0x8002E168; // type:func
 D_8005AB44 = 0x8005AB44; // size:0x2
@@ -578,13 +576,13 @@ D_8005805E = 0x8005805E; // size:0x2
 D_80058060 = 0x80058060; // size:0x2
 D_80058062 = 0x80058062; // size:0x2
 
-func_8002EE40 = 0x8002EE40; // type:func
-func_8002EE60 = 0x8002EE60; // type:func
+GsSetProjection = 0x8002EE40; // type:func
+SetGeomScreen = 0x8002EE60; // type:func
 
-func_8002F750 = 0x8002F750; // type:func size:0x10
+GsSetWorkBase = 0x8002F750; // type:func size:0x10
 D_80058ACC = 0x80058ACC; // size:0x4
 
-func_8003CA3C = 0x8003CA3C; // type:func size:0x10
+GetVideoMode = 0x8003CA3C; // type:func size:0x10
 D_8004F3B4 = 0x8004F3B4; // type:u32 size:0x4
 
 func_8003D0D4 = 0x8003D0D4; // type:func size:0x38
@@ -604,14 +602,14 @@ D_8004F8C4 = 0x8004F8C4; // size:0x4
 D_8004F900 = 0x8004F900; // size:0x4
 D_8004F904 = 0x8004F904; // size:0x4
 D_8004F45C = 0x8004F45C; // size:0x4
-func_8003F050 = 0x8003F050; // type:func size:0x24
-func_8003F110 = 0x8003F110; // type:func size:0xC
+_SpuDataCallback = 0x8003F050; // type:func size:0x24
+DisableEvent = 0x8003F110; // type:func size:0xC
 
-func_800435A4 = 0x800435A4; // type:func size:0x58
+StUnSetRing = 0x800435A4; // type:func size:0x58
 CdDataCallback = 0x80040C2C; // type:func size:0x24
 PTR_CDROM_REG0_80050198 = 0x80050198; // size:0x4
 PTR_CDROM_REG3_800501a4 = 0x800501A4; // size:0x4
-func_8004392C = 0x8004392C; // type:func size:0x20
+StSetMask = 0x8004392C; // type:func size:0x20
 D_8005AB48 = 0x8005AB48; // type:u32 size:0x4
 D_80058B54 = 0x80058B54; // type:u32 size:0x4
 D_8005AB40 = 0x8005AB40; // type:u32 size:0x4
@@ -621,8 +619,8 @@ _patch_card = 0x80044668; // type:func size:0x88
 _patch_card2 = 0x80044720; // type:func size:0x6C
 StartCARD2 = 0x800445F0; // type:func size:0xC
 
-func_80035584 = 0x80035584; // type:func size:0x18
-func_8003CA24 = 0x8003CA24; // type:func size:0x18
+ReadSZfifo4 = 0x80035584; // type:func size:0x18
+SetVideoMode = 0x8003CA24; // type:func size:0x18
 
 D_80054C60 = 0x80054C60; // size:0x2
 
@@ -692,5 +690,10 @@ D_8004F3E8 = 0x8004F3E8; // size:0x12
 
 func_8001F28C = 0x8001F28C; // type:func size:0xEC
 D_8004862C = 0x8004862C; // size:0x4
-
-func_8001FF7C = 0x8001FF7C; // type:func size:0x24
+catan = 0x8001F748; // type:func
+InitGeom = 0x8001F824; // type:func
+TransMatrix = 0x8001FF7C; // type:func
+_patch_gte = 0x800256E0; // type:func
+EnterCriticalSection = 0x8003CB2C; // type:func
+ExitCriticalSection = 0x8003CB3C; // type:func
+SpuQuit = 0x8003F094; // type:func

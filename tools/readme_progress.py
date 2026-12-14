@@ -63,7 +63,9 @@ def update(*, validation_reports=None):
               'Deferred targets remain assembly and await another attempt; '
               f'{held:,} curated {"hold remains" if held == 1 else "holds remain"} outside the deferred count.', '',
               f'The inventory contains **{len(targets):,}** detected function instances, including '
-              f'**{sum(r["status"] == "sdk" for r in targets):,} SDK signature matches** excluded from the table. '
+              f'**{sum(r["status"] == "sdk" for r in targets):,} PsyQ entries** excluded from the table. '
+              f'Of these, {inventory["summary"]["sdk_typed"]:,} have typed `UNIMPL()` stubs. '
+              'All SDK code remains in assembly. '
               'Boundaries are provisional and duplicate bodies are counted per image. '
               'Counts come from `reports/decomp/targets.json` and the persistent '
               '`reports/decomp/deferred.json`, excluding targets already covered by C.', '',

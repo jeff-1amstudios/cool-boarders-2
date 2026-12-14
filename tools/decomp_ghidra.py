@@ -166,10 +166,27 @@ def apply(worker, active, payload):
     return invoke(worker, worker.ROOT / active['context'] / 'ghidra-feedback', payload, 'apply')
 
 
+def name_psyq_functions(worker, mode):
+    from target_queue import rebuild
+    if mode not in ('plan', 'apply'):
+        raise ValueError('Expected plan or apply')
+    rebuild()
+    log = 'psyq-names-' + mode
+    worker.command([str(worker.ROOT / 'tools/ghidra.sh'), 'headless', '/projects', 'CB2_USA',
+                    '-process', 'SCUS_943.58', '-noanalysis', *(['-readOnly'] if mode == 'plan' else []),
+                    '-scriptPath', '/scripts', '-postScript', 'NamePsyqFunctions.java', mode], log)
+    output = (worker.STATE.parent / (log + '.log')).read_text()
+    if 'PsyQ ' + mode + ' complete:' not in output:
+        raise RuntimeError('PsyQ naming failed. Inspect ' + log + '.log')
+    if mode == 'apply' and 'Save succeeded for processed file: /SCUS_943.58' not in output:
+        raise RuntimeError('Ghidra did not confirm saving PsyQ names')
+
+
 def replay(worker):
     records = [worker.read(path) for path in (worker.ROOT / 'config/ghidra').glob('*.json')]
     for payload in sorted(records, key=lambda r: r['sequence']):
         invoke(worker, worker.ROOT / 'reports/ghidra-replay' / slug(payload), payload, 'apply')
+    name_psyq_functions(worker, 'apply')
 
 
 def recover(worker):

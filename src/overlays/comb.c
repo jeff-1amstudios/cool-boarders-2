@@ -36,7 +36,6 @@ extern int D_8009FF94;
 extern void func_8007AC50(void *effects);
 extern void func_80079B90(void);
 
-extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_800A4A20[2];
 extern GsOT D_800A49E4[1][2];
 extern GsOT *D_800A5D0C[1];
@@ -146,7 +145,6 @@ extern int D_800981FC;
 extern int D_80098200;
 extern void func_8006FC8C(CombSurfaceState *surface, VECTOR *position);
 
-extern void func_8002EE40(long projection);
 extern void func_800966A8(SVECTOR *rotation);
 extern int func_80060E14(CombCameraPlayerView *player, int value, int update);
 extern void func_80061440(CombCameraPlayerView *player, int speed, int update);
@@ -567,7 +565,6 @@ extern int D_800A5B2C;
 extern GsRVIEW2 *D_800A5AEC;
 extern int D_800A5ED8;
 extern EVECTOR D_800A57F0[];
-extern long func_8002014C(void);
 
 extern short D_800A5B58;
 extern short D_800A5B5A;
@@ -587,7 +584,6 @@ extern void *func_800971C0(void *command, BpAnimationState *state,
 extern void *func_80097C3C(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
-extern MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 extern GsDOBJ3 *func_800977A8(BpAnimationState *state, unsigned long id);
 extern GsDOBJ3 *func_800978B0(BpAnimationState *state, unsigned long id);
@@ -707,7 +703,7 @@ void func_8005B8D0(void)
     int i;
 
     active = GsGetActiveBuff();
-    func_8002F750(D_800A4A20[active]);
+    GsSetWorkBase(D_800A4A20[active]);
     i = 0;
     current = D_800A5D0C;
     ot = &D_800A49E4[0][active];
@@ -2152,7 +2148,7 @@ void func_80060940(CombPlayerCameraView *player, int mode)
         state->view.rz = 0;
         state->view.super = 0;
         if (primary == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         state->rotation.vx = 0;
         state->rotation.vy = 0;
@@ -2172,7 +2168,7 @@ void func_80060940(CombPlayerCameraView *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (primary == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         state->rotation.vx = 0;
         state->rotation.vy = 0;
@@ -2192,7 +2188,7 @@ void func_80060940(CombPlayerCameraView *player, int mode)
         state->view.vry = 0;
         state->view.rz = 0;
         if (primary == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 0:
@@ -2209,7 +2205,7 @@ void func_80060940(CombPlayerCameraView *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (primary == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 6:
@@ -2226,7 +2222,7 @@ void func_80060940(CombPlayerCameraView *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (primary == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 3:
@@ -2243,7 +2239,7 @@ void func_80060940(CombPlayerCameraView *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (primary == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 4:
@@ -2260,7 +2256,7 @@ void func_80060940(CombPlayerCameraView *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (primary == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         state->camera_mode = 4;
         break;
@@ -8485,7 +8481,7 @@ void func_80095448(GsRVIEW2 *view, int distance)
     D_800A5B28 = offset_x + D_80058E10 / 2;
     D_800A5B24 = offset_y - D_80058E18 / 2;
     D_800A5B2C = offset_y + D_80058E18 / 2;
-    projection = func_8002014C();
+    projection = ReadGeomScreen();
     InitClip(D_800A57F0, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 
@@ -8961,7 +8957,7 @@ void *func_80097C3C(void *command, BpAnimationState *state,
             }
             RotMatrix(&parameters->rotate, matrix);
             ScaleMatrix(matrix, &parameters->scale);
-            func_8001FF7C(matrix, &parameters->trans);
+            TransMatrix(matrix, &parameters->trans);
         } else {
             if (flags & 2) {
                 parameters->rotate.vx = (int)cursor[0] / 360;
@@ -8984,7 +8980,7 @@ void *func_80097C3C(void *command, BpAnimationState *state,
                 parameters->trans.vx = cursor[0];
                 parameters->trans.vy = cursor[1];
                 parameters->trans.vz = cursor[2];
-                func_8001FF7C(matrix, &parameters->trans);
+                TransMatrix(matrix, &parameters->trans);
             }
         }
         break;

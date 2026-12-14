@@ -12,6 +12,14 @@ User-authorized exception: Ghidra and its PSX extension may be built and run in 
 
 # Matching objective
 
+Skip PsyQ entries before matching, including on deferred retries. Use the
+image-qualified SDK inventory from `make target-list`, which combines the
+plugin catalog and reviewed PsyQ identifications in `config/decomp.json`.
+When the signature is supported, keep a `// FUNCTION:` block with a
+`// PSYQ: <name>` annotation and only `UNIMPL();` in its body. Preserve
+the assembly split. Keep unknown signatures in the catalog without inventing
+parameters or return types. See `docs/sdk-types.md`.
+
 The primary goal is a matching decompilation/recompilation of the original PS1 binaries. Gate changes on an exact full-file comparison against the pinned, unchanged reference. Keep retained assembly, matching C, SDK signature matches and unloaded overlays distinct when reporting progress. Compiler recipes are provisional until enough independent functions distinguish versions/flags; libraries and game objects may use different settings. Native PC recompilation is secondary to this matching objective.
 
 # Repository boundary
@@ -25,7 +33,7 @@ accepted function blocks may reconcile types, provided the entire containing
 file still matches the pinned reference exactly. Other edits to accepted blocks
 remain outside candidate scope; a successful scope audit is only provisional.
 
-Inline assembly directly in C is allowed for PSX GTE operations: GTE commands, COP2 register/memory transfers and pipeline `nop`s. User-authorized macro exception: any macros defined in the source tree (`src/`) may be used, including assembly macros. Keep literal assembly templates and explicit operands/clobbers; keep surrounding logic in C. `src/psx_macros.h` provides COP0 Status access and PSX calling/register helpers. Other direct inline assembly, embedded instruction bytes, section attributes and preprocessor tricks remain prohibited. The exact full-file comparison remains the acceptance gate.
+Inline assembly directly in C is allowed for PSX GTE operations: GTE commands, COP2 register/memory transfers and pipeline `nop`s. The assembly macro exception permits reuse only of existing, authorized macros already in `src/` before work on the function began. Do not add, modify or wrap assembly macros (including fixed-register bindings) without explicit user approval. A saved candidate, a prior merge or an exact binary match does not confer approval. Keep literal assembly templates and explicit operands/clobbers; keep surrounding logic in C. Other direct inline assembly, embedded instruction bytes, section attributes and preprocessor tricks remain prohibited. The exact full-file comparison remains the acceptance gate.
 
 User-authorized breakpoint exception: `src/main.h` may define `BREAK_1_7()` as
 `__asm__ volatile ("break 0x407" ::: "memory")` for the allocation-failure paths

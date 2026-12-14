@@ -20,6 +20,7 @@ STATE = ROOT / "reports/decomp/state.json"
 REVIEW = ROOT / "config/decomp.json"
 # Historical session-input snapshots are diagnostic only, never an acceptance gate.
 PROTECTED = ("FUNCTION_AGENTS.md", "config/usa-disc.json", "config/compiler.json", "tools/rebuild.py", "tools/c_sources.py",
+             "tools/psyq_split.py", "tools/ghidra_scripts/NamePsyqFunctions.java",
              "tools/validate.py", "tools/objdiff.py", "tools/decomp.py", "tools/decomp_reuse.py", "tools/overlay_duplicates.py",
              "tools/decomp_run.py", "tools/decomp_agent.py", "tools/readme_progress.py", "tools/decomp_ghidra.py", "tools/ghidra_scripts/DecompGhidra.java", "tools/boundary_audit.py",
              "tools/ghidra_scripts/ExportBoundaryEvidence.java", "tools/ghidra_scripts/ReviewBoundaries.java",

@@ -1,6 +1,8 @@
 #ifndef CB2_SDK_H
 #define CB2_SDK_H
 
+#define UNIMPL() ((void)0)
+
 /* PsyQ 3.7.0 declarations for accepted SDK entries in config/psyq-sdk.json.
  * Archive SHA-256: 6ef2e0ad9957f7af035a351b1c656af1fb91fe2bdc81a2b0a7ec0207bb7cf370.
  * Types/prototypes follow the archive; matched layouts retain authored field names.
@@ -1034,7 +1036,7 @@ extern void DumpTPage(u_short tpage);
 extern u_long * FntFlush(int id);
 extern void FntLoad(int tx, int ty);
 extern int FntOpen(int x, int y, int w, int h, int isbg, int n);
-extern int FntPrint(); /* Archive omits parameter types. */
+extern int FntPrint(const char *format_or_id, ...);
 extern u_short GetClut(int x, int y);
 extern DISPENV * GetDispEnv(DISPENV * env);
 extern DRAWENV * GetDrawEnv(DRAWENV * env);
@@ -1284,6 +1286,27 @@ extern int strncmp(char * , char * , int );
 /* Previously matched declarations without same-name archive prototypes. */
 extern int GetGraphType(void);
 extern void StopPAD(void);
-extern int ChangeClearPAD(int mode);
+extern void ChangeClearPAD(long mode);
+
+extern void InitGeom(void);
+extern MATRIX *TransMatrix(MATRIX *matrix, VECTOR *translation);
+extern long ReadGeomScreen(void);
+extern void _patch_gte(void);
+extern void GsDefDispBuff(unsigned short x0, unsigned short y0, unsigned short x1, unsigned short y1);
+extern void GsSetProjection(long h);
+extern void SetGeomScreen(long h);
+extern void GsSetWorkBase(PACKET *outpacketp);
+extern long SetVideoMode(long mode);
+extern void _bu_init(void);
+extern void EnterCriticalSection(void);
+extern void ExitCriticalSection(void);
+extern CB2SdkCallback_func *_SpuDataCallback(CB2SdkCallback_func *callback);
+extern void SpuQuit(void);
+extern long DisableEvent(long event);
+extern void StUnSetRing(void);
+extern void StSetMask(unsigned long mask, unsigned long start, unsigned long end);
+extern void InitCARD(long mode);
+extern long StartCARD(void);
+extern long StopCARD(void);
 
 #endif

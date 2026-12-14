@@ -20,7 +20,6 @@ extern int D_8005711C;
 extern int D_80057120;
 
 extern void func_8005B398(void);
-extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_80064088[2];
 extern short D_80064090;
 extern short D_80064094;
@@ -32,7 +31,6 @@ extern char D_80062EC0[18];
 extern char D_80062ED4[13];
 
 extern void func_80012770(int width, int height);
-extern void func_8002EE40(long projection);
 extern void *func_8001F1A0(unsigned int size);
 extern void func_8005B49C(GsF_LIGHT *lights, short ambient_divisor);
 extern GsCOORDINATE2 D_80075198;
@@ -50,7 +48,6 @@ extern short D_80064098;
 extern int D_800640A0;
 
 extern short D_80075190;
-extern void func_8001FF7C(MATRIX *matrix, VECTOR *translation);
 
 extern GsF_LIGHT D_800640E0[3];
 extern void func_8005F7E0(GsF_LIGHT *lights, short ambient_divisor);
@@ -98,8 +95,6 @@ extern void func_80061F30(void);
 extern int func_800620A4(EndingMovieState *state);
 extern void func_80061EB0(DiscFileRecord *file);
 extern void func_8006225C(EndingMovieState *state);
-extern void func_8004392C(unsigned long mask, unsigned long start_frame, unsigned long end_frame);
-extern void func_800435A4(void);
 extern int D_8007518C;
 extern int D_80075188;
 extern int D_80064148;
@@ -201,7 +196,7 @@ void func_8005AEDC(GsOT *ot, short white)
     GsDrawOt(&ot[buffer]);
     buffer = GsGetActiveBuff();
     GsClearOt(0, 0, &ot[buffer]);
-    func_8002F750(D_80064088[buffer]);
+    GsSetWorkBase(D_80064088[buffer]);
     if (D_800751F2 & 0x100) {
         D_80064094 = (D_80064094 + 1) % 2;
     }
@@ -238,7 +233,7 @@ void func_8005B158(void *work)
     short buffer;
 
     func_80012770(320, 240);
-    func_8002EE40(512);
+    GsSetProjection(512);
     GsInitCoordinate2(0, &D_80075198);
     i = 0;
     do {
@@ -254,7 +249,7 @@ void func_8005B158(void *work)
     GsClearOt(0, 0, &ot[buffer]);
     D_80064088[0] = func_8001F1A0(120000);
     D_80064088[1] = func_8001F1A0(120000);
-    func_8002F750(D_80064088[buffer]);
+    GsSetWorkBase(D_80064088[buffer]);
     D_80064090 = 3;
     D_80064094 = 0;
     GsSetLightMode(0);
@@ -417,7 +412,7 @@ void *func_8005C7BC(void *data)
         translation.vx = parts[i].translation.vx;
         translation.vy = parts[i].translation.vy;
         translation.vz = parts[i].translation.vz;
-        func_8001FF7C(&coordinates[i].coord, &translation);
+        TransMatrix(&coordinates[i].coord, &translation);
         rotation.vx = 0;
         rotation.vy = 0;
         rotation.vz = 0;
@@ -497,7 +492,7 @@ int func_8005D63C(GsOT *ot, EndingAnimatedModel *model, short advance)
     }
     screen = D_80058E20;
     RotMatrix(&model->rotation, &screen);
-    func_8001FF7C(&screen, &model->translation);
+    TransMatrix(&screen, &model->translation);
     model->coordinate.coord = screen;
     model->coordinate.flg = 0;
     for (i = 0; i < 32; i++) {
@@ -1717,9 +1712,9 @@ int func_800619D8(DiscFileRecord *file, int count)
         } while (D_80064148 > 0);
     }
     ResetGraph(1);
-    func_8004392C(1, 0, 0);
+    StSetMask(1, 0, 0);
     DecDCToutCallback(0);
-    func_800435A4();
+    StUnSetRing();
     volume[0].val0 = volume[0].val2 = 0;
     volume[0].val1 = volume[0].val3 = 0;
     CdMix(volume);
@@ -1873,4 +1868,144 @@ void func_8006225C(EndingMovieState *state)
         }
     }
     state->complete = 0;
+}
+
+// FUNCTION: ENDING.BIN:0x800622D4
+// PSYQ: DecDCTReset
+void DecDCTReset(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x8006230C
+// PSYQ: DecDCTGetEnv
+DECDCTENV * DecDCTGetEnv(DECDCTENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062398
+// PSYQ: DecDCTPutEnv
+DECDCTENV * DecDCTPutEnv(DECDCTENV * env)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062434
+// PSYQ: DecDCTBufSize
+int DecDCTBufSize(u_long * bs)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062440
+// PSYQ: DecDCTin
+void DecDCTin(u_long * buf, int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x800624BC
+// PSYQ: DecDCTout
+void DecDCTout(u_long * buf, int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x800624DC
+// PSYQ: DecDCTinSync
+int DecDCTinSync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062518
+// PSYQ: DecDCToutSync
+int DecDCToutSync(int mode)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062554
+// PSYQ: DecDCTinCallback
+int DecDCTinCallback(CB2SdkCallback_func * callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062578
+// PSYQ: DecDCToutCallback
+int DecDCToutCallback(CB2SdkCallback_func * callback)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062A38
+// PSYQ: DecDCTvlcSize2
+int DecDCTvlcSize2(int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062A68
+// PSYQ: DecDCTvlc2
+int DecDCTvlc2(u_long * bs, u_long * buf, DECDCTTAB table)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062DC8
+// PSYQ: DecDCTvlcBuild
+void DecDCTvlcBuild(u_short * table)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x8006259C
+// PSYQ: MDEC_reset
+void MDEC_reset(int option)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062698
+// PSYQ: MDEC_in
+void MDEC_in(int *address, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x8006272C
+// PSYQ: MDEC_out
+void MDEC_out(int address, unsigned int size)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x800627BC
+// PSYQ: MDEC_in_sync
+int MDEC_in_sync(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062854
+// PSYQ: MDEC_out_sync
+int MDEC_out_sync(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x800628EC
+// PSYQ: MDEC_status
+u_long MDEC_status(void)
+{
+    UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x80062904
+// PSYQ: timeout
+int timeout(const char *operation)
+{
+    UNIMPL();
 }

@@ -108,7 +108,7 @@ def split(name, item, *, reference=False):
     directory.mkdir(parents=True, exist_ok=True)
     log = directory / ("reference-split.log" if reference else "split.log")
     with log.open("w") as output:
-        subprocess.run([sys.executable, "-m", "splat", "split", str(path)], cwd=ROOT,
+        subprocess.run([sys.executable, "tools/psyq_split.py", str(path)], cwd=ROOT,
                        stdout=output, stderr=subprocess.STDOUT, check=True)
     # Macro headers are generated dependencies of the pinned Splat installation.
     run([sys.executable, "-c", "from pathlib import Path; from splat.util import conf,file_presets; "

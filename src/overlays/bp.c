@@ -29,7 +29,6 @@ extern unsigned char D_80097985[];
 extern unsigned char D_80097986[];
 extern short D_80097A00[];
 extern short D_80097A02[];
-extern void func_8002F750(PACKET *work_base);
 extern GsOT D_8009E900[2];
 extern unsigned short D_8009E93C;
 extern GsOT *D_8009FC44;
@@ -155,7 +154,6 @@ extern CardAudioSettings *D_8009FC88;
 extern int *D_8009FC4C;
 extern CardGameRecord *D_8009FA40;
 extern int D_8009FC84;
-extern void func_8002EE40(long projection);
 extern int D_800959FC;
 extern int D_80095A00;
 extern int D_80095A04;
@@ -456,12 +454,10 @@ extern SPRT *func_80086B3C(GsOT_TAG *ordering_table, SPRT *sprite,
                             char *text, short x, short y);
 
 extern short D_8009D5E8[10][3];
-extern int func_800449B8(const char *text);
 
 extern int D_8009FA2C;
 extern int D_8009FE98;
 extern EVECTOR D_8009F730[];
-extern long func_8002014C(void);
 
 extern BpMoveRanges D_80096F4C;
 extern short D_8009F700;
@@ -600,7 +596,7 @@ void func_8005B7E4(void)
     int index;
     GsOT_TAG *tags;
 
-    func_8002F750(((PACKET **)&D_8009E93C)[buffer]);
+    GsSetWorkBase(((PACKET **)&D_8009E93C)[buffer]);
     index = 0;
     current = &D_8009FC44;
     ot = &D_8009E900[buffer];
@@ -1731,7 +1727,7 @@ void func_8005F964(BpPlayer *player, int state)
         camera->view.vrz = 0;
         camera->view.rz = 0;
         camera->view.super = 0;
-        if (active == -1) func_8002EE40((*(unsigned short *)((unsigned char *)camera + 0xA)));
+        if (active == -1) GsSetProjection((*(unsigned short *)((unsigned char *)camera + 0xA)));
         ((BpMotionTransform *)camera)->rotation.vx = 0;
         ((BpMotionTransform *)camera)->rotation.vy = 0;
         ((BpMotionTransform *)camera)->rotation.vz = 0;
@@ -1749,7 +1745,7 @@ void func_8005F964(BpPlayer *player, int state)
         camera->view.vry = 0;
         camera->view.vrz = 0;
         camera->view.rz = 0;
-        if (active == -1) func_8002EE40((*(unsigned short *)((unsigned char *)camera + 0xA)));
+        if (active == -1) GsSetProjection((*(unsigned short *)((unsigned char *)camera + 0xA)));
         ((BpMotionTransform *)camera)->rotation.vx = 0;
         ((BpMotionTransform *)camera)->rotation.vy = 0;
         ((BpMotionTransform *)camera)->rotation.vz = 0;
@@ -1767,7 +1763,7 @@ void func_8005F964(BpPlayer *player, int state)
         camera->view.vrx = 0;
         camera->view.vry = 0;
         camera->view.rz = 0;
-        if (active == -1) func_8002EE40((*(unsigned short *)((unsigned char *)camera + 0xA)));
+        if (active == -1) GsSetProjection((*(unsigned short *)((unsigned char *)camera + 0xA)));
         break;
     case 0:
         (*(unsigned short *)((unsigned char *)camera + 0xA)) = 150;
@@ -1782,7 +1778,7 @@ void func_8005F964(BpPlayer *player, int state)
         camera->view.vry = 0;
         camera->view.vrz = 0;
         camera->view.rz = 0;
-        if (active == -1) func_8002EE40((*(unsigned short *)((unsigned char *)camera + 0xA)));
+        if (active == -1) GsSetProjection((*(unsigned short *)((unsigned char *)camera + 0xA)));
         break;
     case 6:
         (*(short *)camera) = 6;
@@ -1797,7 +1793,7 @@ void func_8005F964(BpPlayer *player, int state)
         camera->view.vry = 0;
         camera->view.vrz = 0;
         camera->view.rz = 0;
-        if (active == -1) func_8002EE40((*(unsigned short *)((unsigned char *)camera + 0xA)));
+        if (active == -1) GsSetProjection((*(unsigned short *)((unsigned char *)camera + 0xA)));
         break;
     case 3:
         (*(short *)camera) = 3;
@@ -1812,7 +1808,7 @@ void func_8005F964(BpPlayer *player, int state)
         camera->view.vry = 0;
         camera->view.vrz = 0;
         camera->view.rz = 0;
-        if (active == -1) func_8002EE40((*(unsigned short *)((unsigned char *)camera + 0xA)));
+        if (active == -1) GsSetProjection((*(unsigned short *)((unsigned char *)camera + 0xA)));
         break;
     case 4:
         (*(unsigned short *)((unsigned char *)camera + 0xA)) = 150;
@@ -1827,7 +1823,7 @@ void func_8005F964(BpPlayer *player, int state)
         camera->view.vry = 0;
         camera->view.vrz = 0;
         camera->view.rz = 0;
-        if (active == -1) func_8002EE40((*(unsigned short *)((unsigned char *)camera + 0xA)));
+        if (active == -1) GsSetProjection((*(unsigned short *)((unsigned char *)camera + 0xA)));
         (*(short *)camera) = 4;
         break;
     }
@@ -6067,7 +6063,7 @@ SPRT *func_80086B3C(GsOT_TAG *ordering_table, SPRT *sprite,
     short glyph;
     SPRT *primitive;
 
-    length = func_800449B8(text);
+    length = strlen(text);
     for (i = 0; i < length; i++) {
         glyph = (unsigned char)text[i] - 0x20;
         primitive = sprite++;
@@ -6105,7 +6101,7 @@ void func_80092C3C(int near_limit, int distance)
     D_8009FA60 = offset_x + D_80058E10 / 2;
     D_8009FA5C = offset_y - D_80058E18 / 2;
     D_8009FA64 = offset_y + D_80058E18 / 2;
-    projection = func_8002014C();
+    projection = ReadGeomScreen();
     InitClip(D_8009F730, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 

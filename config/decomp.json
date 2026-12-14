@@ -1,13 +1,39 @@
 {
   "scope": "Complete image-qualified Ghidra backlog for the boot EXE and 14 overlays. Boundary review happens per selected target. Unknown does not establish game authorship.",
+  "reviewed_psyq": {
+    "SCUS_943.58:0x800120FC": "__SN_ENTRY_POINT",
+    "SCUS_943.58:0x8001F824": "InitGeom",
+    "SCUS_943.58:0x8001FF7C": "TransMatrix",
+    "SCUS_943.58:0x8002014C": "ReadGeomScreen",
+    "SCUS_943.58:0x800248F8": "ReadSZfifo3",
+    "SCUS_943.58:0x8002E27C": "SetGeomOffset",
+    "SCUS_943.58:0x8002ECA0": "GsSetNearClip",
+    "SCUS_943.58:0x8002ECB0": "GsDefDispBuff",
+    "SCUS_943.58:0x8002EE40": "GsSetProjection",
+    "SCUS_943.58:0x8002EE60": "SetGeomScreen",
+    "SCUS_943.58:0x8002F750": "GsSetWorkBase",
+    "SCUS_943.58:0x80035584": "ReadSZfifo4",
+    "SCUS_943.58:0x8003CA24": "SetVideoMode",
+    "SCUS_943.58:0x8003CA3C": "GetVideoMode",
+    "SCUS_943.58:0x8003CA94": "_96_remove",
+    "SCUS_943.58:0x8003CB2C": "EnterCriticalSection",
+    "SCUS_943.58:0x8003CB3C": "ExitCriticalSection",
+    "SCUS_943.58:0x8003F094": "SpuQuit",
+    "SCUS_943.58:0x800435A4": "StUnSetRing",
+    "SCUS_943.58:0x8004392C": "StSetMask",
+    "SCUS_943.58:0x80044524": "InitCARD",
+    "SCUS_943.58:0x80044578": "StartCARD",
+    "SCUS_943.58:0x800445B0": "StopCARD",
+    "SCUS_943.58:0x80044950": "puts"
+  },
   "functions": {
     "0x800120F4": {
       "classification": "sdk",
       "note": "Ghidra __main lead; return stub, excluded from pilot."
     },
     "0x800120FC": {
-      "classification": "handwritten",
-      "note": "Startup and stack/GP initialization."
+      "classification": "sdk",
+      "note": "PsyQ startup entry __SN_ENTRY_POINT (alias stup2), initializing the stack and GP."
     },
     "0x80024CC0": {
       "classification": "unknown",

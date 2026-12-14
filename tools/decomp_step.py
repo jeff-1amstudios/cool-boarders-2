@@ -42,7 +42,7 @@ def check(context_path, full=False):
     inputs = [context['build_config'], context['symbol_file'], recipe_path,
               'config/usa-disc.json', 'config/overlays.json', 'tools/objdiff.py',
               'tools/rebuild.py', 'tools/overlay_rebuild.py', 'tools/decomp_step.py',
-              'tools/c_sources.py',
+              'tools/c_sources.py', 'tools/psyq_split.py', 'config/psyq-sdk.json', 'config/decomp.json',
               'orig/disc/files/' + context['image']]
     inputs += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'config/sdk').glob('*.ld'))]
     signature = {p: digest(ROOT / p) for p in inputs}

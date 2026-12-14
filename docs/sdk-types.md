@@ -38,6 +38,103 @@ The runner clears old output, copies the accepted catalog into ignored `reports/
 
 This checks stored program signatures, not decompiler-inferred local signatures. Type agreement does not prove ABI storage, library identity, compiler settings or original game source types. The worker's exact containing-file comparison remains the matching acceptance gate.
 
+## PsyQ source annotations
+
+`make target-list` verifies the exported Ghidra classifications against
+`config/psyq-sdk.json` and the image hashes and bodies against the originals.
+It then applies `reviewed_psyq` from `config/decomp.json` by image and address.
+The latter records additional identifications without changing the saved
+plugin export. The queue, including persistent retries, only selects
+`needs_review` entries. An old deferred record cannot override SDK status.
+
+The 2026-12-15 review found 1,047 plugin entries plus 23 additional entries
+in the inventory. Of these 1,070, 600 have typed stubs. The remaining 470
+include 417 object-offset labels and 53 named entries without reliable
+prototypes. These include internal entry points, startup code and shared
+function tails. Keep those names in the catalog and leave `sdk_stub` null
+until the signature is supported. Do not assign a default `void(void)`.
+`StopCARD` at `SCUS_943.58:0x800445B0` is also identified by the card
+library object and a resident symbol, but has no separate Ghidra function
+row. It appears in `psyq_outside_inventory` and does not inflate the count.
+
+In the relevant image C file, a typed SDK block looks like this:
+
+```c
+// FUNCTION: SCUS_943.58:0x8001FF7C
+// PSYQ: TransMatrix
+MATRIX *TransMatrix(MATRIX *matrix, VECTOR *translation)
+{
+    UNIMPL();
+}
+```
+
+Use the SDK name in calls and shared declarations. Keep the original assembly
+in the Splat split. These stubs are never linked, and the C extractor rejects
+`UNIMPL()`. The target inventory checks the annotated name and body and
+records the source path and signature in `sdk_stub`. Duplicate names in one
+image use address suffixes on the C identifier only. The separate overlay
+reports still describe the original plugin export.
+
+### Keeping names in sync
+
+`tools/psyq_split.py` supplies Splat with a supplemental symbol file under
+`build/` for both sides of the comparison. An overlay sees resident symbols
+and its own local symbols only. Explicit addresses in the image symbol file
+take priority. Duplicate SDK names use address suffixes. Object-offset
+labels are not public names. Use `make split` for the resident image so the
+same labels are available as in `make validate`.
+
+`NamePsyqFunctions.java` checks mapped function bytes against the inventory
+and renames only address placeholders (`func_` or `FUN_`). It leaves custom
+names, signatures and entry points intact. For a read-only preview, run
+`PYTHONPATH=tools tools/.venv/bin/python -c 'import decomp, decomp_ghidra; decomp_ghidra.name_psyq_functions(decomp, "plan")'`.
+After reviewing the preview and validating the binaries, use `"apply"` to
+save the names. Replay runs this step after applying the historical records,
+which retain the original identifiers from each attempt.
+
+### Identification evidence
+
+The supplemental resident entries use the local PsyQ 3.7.0 signature set in
+`tools/vendor/ghidra-psx-signatures/data/psyq/370/`. Compare the full object,
+including its labelled offsets, accounting for masked relocations. Check
+version records separately from executable instructions. Short wrappers and
+empty functions collide across libraries. A shared instruction pattern alone
+is insufficient.
+
+| Entries | Object and corroboration |
+| --- | --- |
+| `__SN_ENTRY_POINT` | Startup object offset 8, also labelled `stup2`. Both memory-size variants agree on this name. |
+| `InitGeom`, `_96_remove`, `puts` | `MSC00`, `C114`, `A63` after their eight-byte version records. |
+| `TransMatrix` | LIBGTE `MTX_07`, unique exact 48 bytes at file offset `0x1077C`, including 12 bytes of padding. |
+| Geometry reads and setters | LIBGTE `REG04`, `REG05`, `REG09`, `REG12`, `REG13`. |
+| `GsSetNearClip`, `GsDefDispBuff`, `GsSetProjection`, `GsSetWorkBase` | LIBGS `GS_101`, `103`, `106`, `124`. The near-clip store targets the global initialized to 10 by `GsInit3D`. The projection wrapper calls `SetGeomScreen`. Work-base callers pass packet pointers. |
+| Video mode, critical sections | LIBETC `VMODE` at offsets 0 and 24, LIBAPI `A36` and `A37`. |
+| SPU, CD streaming, cards | LIBSPU `S_Q`, LIBCD `C_003` and `C_010`, LIBCARD `INIT` at offsets 0, 84 and 140. |
+
+### Prototype evidence
+
+Prefer the 3.7 headers and archive, then typed callers, library-specific
+declarations and the observed argument layout. This is a reconstruction of
+the SDK interfaces. Byte comparison cannot verify the types of unlinked stubs.
+
+- [PsyQ 3.7 headers](https://github.com/sozud/psy-q/tree/a36ff07dd0a7d34fa121f625c67301fe25c124b0/3.7/PSX/INCLUDE)
+  supply kernel, event, file, controller and card declarations. For example,
+  `StartCARD` and `StopCARD` return `long` in this version. Preserve the
+  plugin's `DesablePAD` label even though the header spells it `DisablePAD`.
+- [psy-q-decomp](https://github.com/sozud/psy-q-decomp/tree/a3f7da2fa389e904d2a5b67e70cdbb68ca549310/src)
+  provides additional working signatures, particularly for internal GPU,
+  SPU, CD, interrupt and MDEC functions. Check the relevant library and
+  `VERSION == 37` branch. For `FntPrint`, the 3.7 public C header omits the
+  parameters. The variadic definition agrees with the register saves at
+  entry and the format-first calls in ENDING. The later manual's mandatory
+  stream-ID form would misdescribe those calls.
+- Sony's *Run-Time Library Reference 4.4*, sections 8-91–92 and 9-101–110,
+  supplements the `RCpoly`, `GsTMDdiv` and `GsTMDfast` families. The 3.7
+  archive supplies the primitive types. The non-normal variants omit the
+  normals pointer. The final scratch argument of the fast routines is a
+  reference-derived assumption where the 3.7 code does not read it. The
+  manual is not evidence that the game used 4.4.
+
 ## Shared C declarations and linker aliases
 
 `src/sdk.h` is the checked-in SDK header. `src/main.h` includes it; overlay
@@ -45,9 +142,9 @@ headers can include `"sdk.h"` through the shared `src/` include path. It contain
 329 archive-derived entry declarations covering 342 accepted SDK instances,
 plus the three previously matched declarations for `GetGraphType`, `StopPAD`
 and `ChangeClearPAD`. The archive leaves the parameter lists of `strcmp`,
-`strlen`, `FntPrint` and both `memcpy` instances incomplete: these five
-are explicitly marked old-style unprototyped declarations, not assertions that
-the functions take no arguments. The archive also omits `strcpy` parameters;
+`strlen`, `FntPrint` and both `memcpy` instances incomplete. Except for
+`FntPrint`, these retain old-style declarations in the shared header.
+The archive also omits `strcpy` parameters;
 the shared C declaration supplies `char *strcpy(char *, const char *)` to agree
 with the compiler builtin while retaining builtin recognition.
 Other archive signatures remain analysis evidence and require review when used.
@@ -65,9 +162,9 @@ image's own DCT addresses. `PROVIDE` keeps existing authored/assembly labels;
 these aliases do not change Splat splits, SDK classification or C coverage.
 The ambiguous resident `memcpy` and `memset` names are exposed with explicit
 address suffixes, for example `memcpy_80042E68` and `memcpy_800449D8`. Bare names
-are deliberately not chosen for them. Names lacking archive prototypes were
-not bulk imported; `memclr`, in particular, remains unresolved by a guessed
-public declaration. New declarations and addresses should be reviewed against
+are deliberately not chosen for them. The three internal `memclr` stubs
+also have distinct identifiers and no shared public alias.
+New declarations and addresses should be reviewed against
 the pinned catalog/archive and the containing-file comparison before use.
 
 Validation after integration: `make validate` passes exact comparisons of all

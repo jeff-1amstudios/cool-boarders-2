@@ -92,7 +92,7 @@ def main():
         )
         split_config = directory / "splat.yaml"
         split_config.write_text(yaml.safe_dump(config, sort_keys=False))
-        run([sys.executable, "-m", "splat", "split", split_config])
+        run([sys.executable, "tools/psyq_split.py", split_config])
         run([sys.executable, "-c",
              "from pathlib import Path; from splat.util import conf,file_presets; "
              "conf.load([Path('build/objdiff/splat.yaml')]); file_presets.write_all_files()"])

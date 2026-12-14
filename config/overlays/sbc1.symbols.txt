@@ -36,7 +36,7 @@ D_8008F92C = 0x8008F92C; // size:0x4
 D_8008F948 = 0x8008F948; // size:0x4
 func_8005B77C = 0x8005B77C; // type:func
 GsGetActiveBuff = 0x8002E158; // type:func
-func_8002F750 = 0x8002F750; // type:func
+GsSetWorkBase = 0x8002F750; // type:func
 ClearOTagR = 0x80029CF0; // type:func
 D_8008F93C = 0x8008F93C; // size:0x8
 D_8008F900 = 0x8008F900; // size:0x28
@@ -150,7 +150,7 @@ D_80090C48 = 0x80090C48; // size:0x4
 D_80090C50 = 0x80090C50; // size:0x4
 func_8005FE30 = 0x8005FE30; // type:func
 func_8005FE9C = 0x8005FE9C; // type:func
-func_8002EE40 = 0x8002EE40; // type:func
+GsSetProjection = 0x8002EE40; // type:func
 func_80060134 = 0x80060134; // type:func
 
 func_80060180 = 0x80060180; // type:func
@@ -619,7 +619,7 @@ func_800846A8 = 0x800846A8; // type:func
 D_800909E4 = 0x800909E4; // size:0x4
 D_80090DC0 = 0x80090DC0; // size:0x4
 D_800906E8 = 0x800906E8;
-func_8002014C = 0x8002014C; // type:func
+ReadGeomScreen = 0x8002014C; // type:func
 InitClip = 0x80020E1C; // type:func
 
 func_800882CC = 0x800882CC; // type:func

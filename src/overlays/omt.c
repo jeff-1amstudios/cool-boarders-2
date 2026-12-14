@@ -11,7 +11,6 @@ extern void *D_8009AC3C;
 extern void *D_8009AC40;
 extern int *D_8009AC5C;
 
-extern void func_8002F750(PACKET *work_base);
 extern PACKET *D_8009AC50[2];
 extern GsOT D_8009AC14[2];
 extern GsOT *D_8009BF2C;
@@ -115,7 +114,6 @@ extern void func_800173C0();
 extern long D_8009BF80;
 extern long D_8009BF88;
 
-extern void func_8002EE40(long projection);
 
 extern void func_8008FE20(int *source, int *destination);
 extern long func_8008F0B0(short x, short z);
@@ -560,7 +558,6 @@ extern int D_8009BD50;
 extern int D_8009BD1C;
 extern int D_8009C0F8;
 extern EVECTOR D_8009BA20[];
-extern long func_8002014C(void);
 
 extern SVECTOR D_8009BD28;
 extern SVECTOR D_8009BFB8;
@@ -636,7 +633,7 @@ void func_8005B7B8(void)
     int index;
 
     buffer = GsGetActiveBuff();
-    func_8002F750(D_8009AC50[buffer]);
+    GsSetWorkBase(D_8009AC50[buffer]);
     table = &D_8009AC14[buffer];
     destination = &D_8009BF2C;
     index = 0;
@@ -1431,7 +1428,7 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         state->view.rz = 0;
         state->view.super = 0;
         if (update_projection == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         state->rotation.vx = 0;
         state->rotation.vy = 0;
@@ -1451,7 +1448,7 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (update_projection == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         state->rotation.vx = 0;
         state->rotation.vy = 0;
@@ -1471,7 +1468,7 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         state->view.vry = 0;
         state->view.rz = 0;
         if (update_projection == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 0:
@@ -1488,7 +1485,7 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (update_projection == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 6:
@@ -1505,7 +1502,7 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (update_projection == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 3:
@@ -1522,7 +1519,7 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (update_projection == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         break;
     case 4:
@@ -1539,7 +1536,7 @@ void func_8005FB18(OmtPlayerResources *player, int mode)
         state->view.vrz = 0;
         state->view.rz = 0;
         if (update_projection == -1) {
-            func_8002EE40(state->projection);
+            GsSetProjection(state->projection);
         }
         state->mode = 4;
         break;
@@ -7652,7 +7649,7 @@ void func_8008EFC8(int near_limit, int distance)
     D_8009BD4C = offset_x + D_80058E10 / 2;
     D_8009BD48 = offset_y - D_80058E18 / 2;
     D_8009BD50 = offset_y + D_80058E18 / 2;
-    projection = func_8002014C();
+    projection = ReadGeomScreen();
     InitClip(D_8009BA20, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 

@@ -80,7 +80,7 @@ def main():
     if args.object:
         compile_c(args.object, recipe)
         return
-    run([sys.executable, "-m", "splat", "split", "scus_943.58.yaml"])
+    run([sys.executable, "tools/psyq_split.py", "scus_943.58.yaml"])
     # Obtain tool-provided macro headers from the pinned Splat installation;
     # they are generated dependencies, not files to vendor in the repository.
     run([sys.executable, "-c",

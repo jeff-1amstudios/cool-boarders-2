@@ -478,6 +478,9 @@ def build_inventory(path):
     sdk = json.loads((ROOT / 'config/psyq-sdk.json').read_text())
     if sdk['reference_sha256'] != sha:
         raise RuntimeError('SDK catalog differs from reference')
+    sdk_addresses = {int(address, 16) for address in sdk['functions']}
+    sdk_addresses.update(int(identity.split(':')[1], 16) for identity in policy.get('reviewed_psyq', {})
+                         if identity.startswith('SCUS_943.58:'))
     units = {r[2]:r[1] for segment in config['segments'] if isinstance(segment,dict)
              for r in segment.get('subsegments',[]) if isinstance(r,list) and r[1] in ('asm','c')}
     rows = []
@@ -487,7 +490,7 @@ def build_inventory(path):
         for row in parse_functions(source,target):
             review = policy.get('functions',{}).get(row['address'],{})
             start = int(row['address'],16)
-            is_sdk = any(start <= int(address,16) < start + row['size'] for address in sdk['functions'])
+            is_sdk = any(start <= address < start + row['size'] for address in sdk_addresses)
             row.update(unit=source.stem, status='c' if units[source.stem]=='c' else 'assembly',
                        classification='sdk' if is_sdk else review.get('classification','unknown'),
                        hold=review.get('hold',False))

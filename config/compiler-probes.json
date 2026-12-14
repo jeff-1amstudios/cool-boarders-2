@@ -146,17 +146,17 @@
     "D_8005AB5C": "0x8005AB5C",
     "func_80013C70": "0x80013C70",
     "func_8001B320": "0x8001B320",
-    "func_8003BD60": "0x8003BD60",
-    "func_8003CA7C": "0x8003CA7C",
-    "func_8003CABC": "0x8003CABC",
-    "func_8003CACC": "0x8003CACC",
-    "func_8003CB2C": "0x8003CB2C",
-    "func_8003CB3C": "0x8003CB3C",
+    "VSync": "0x8003BD60",
+    "_bu_init": "0x8003CA7C",
+    "CloseEvent": "0x8003CABC",
+    "TestEvent": "0x8003CACC",
+    "EnterCriticalSection": "0x8003CB2C",
+    "ExitCriticalSection": "0x8003CB3C",
     "func_8003D714": "0x8003D714",
-    "func_8004097C": "0x8004097C",
-    "func_80044524": "0x80044524",
-    "func_80044578": "0x80044578",
-    "func_800445B0": "0x800445B0",
-    "func_800449F8": "0x800449F8"
+    "CdControlF": "0x8004097C",
+    "InitCARD": "0x80044524",
+    "StartCARD": "0x80044578",
+    "StopCARD": "0x800445B0",
+    "rand": "0x800449F8"
   }
 }
