@@ -154,6 +154,13 @@ extern int func_8005F26C(void);
 extern void func_8006C7CC(GsOT *, int, int, int, int);
 extern ModeDisplayData D_80058090;
 
+extern void func_8006C684(GsOT *, int *, int);
+extern void func_8006C754(GsOT *, int *, int);
+extern void func_8006B8FC(GsOT *, int, int, int);
+extern void func_8006CEA8(GsOT *, short *);
+extern void func_8006B950(GsOT *, int);
+extern int D_80091034;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1145,5 +1152,26 @@ void func_8005EEFC(GsOT *ot, SbcRenderPlayer *player, int first, int second)
         func_8006C9F0(ot, &((SbcHudPlayerView *)player)->word_e18, ((SbcHudPlayerView *)player)->value_cbe, ((SbcHudPlayerView *)player)->word_858,
             ((SbcHudPlayerView *)player)->value_892, 0, 0, 0, flags);
         func_8006C7CC(ot, func_8005F26C(), D_80058090.value_14 + 1, 0, 0);
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x8005F180
+void func_8005F180(GsOT *ot, SbcInitPlayer *player, int first, int second)
+{
+    int inactive = -(first != second);
+    SbcHudPlayerView *hud = (SbcHudPlayerView *)player;
+
+    func_8006C684(ot, &hud->counters.word_00, inactive);
+    func_8006C704(ot, 1, &hud->counters.unknown_0c[3], inactive, 0);
+    func_8006C754(ot, &hud->counters.unknown_24[0], inactive);
+    if (second != 3) {
+        if (hud->counters.unknown_48 >= 0) {
+            func_8006B8FC(ot, hud->counters.unknown_48, 0, 0);
+        }
+        func_8006CEA8(ot, &D_80091054);
+    } else {
+        if (D_80091034 >= 8) return;
+        if (D_80091034 < 6) return;
+        func_8006B950(ot, inactive);
     }
 }
