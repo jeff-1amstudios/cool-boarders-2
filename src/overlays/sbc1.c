@@ -9376,3 +9376,12 @@ void func_80088C54(SVECTOR *rotation)
     D_80090C80.vy = (D_80090C80.vy << 20) >> 20;
     D_80090C80.vz = (D_80090C80.vz << 20) >> 20;
 }
+
+// FUNCTION: SBC1.BIN:0x800892A0
+void func_800892A0(GsOT_TAG *tag, SPRT *sprite)
+{
+    *(SPRT *)D_80058ACC = *sprite;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(SPRT);
+}
