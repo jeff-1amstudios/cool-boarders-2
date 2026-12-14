@@ -1601,3 +1601,47 @@ int func_800615B0(int position, void *work, void *data)
     ((SbcResetView *)D_8009B794)->unknown_08 = i;
     return result;
 }
+
+// FUNCTION: SBC2.BIN:0x800618C0
+void func_800618C0(void)
+{
+    int offset;
+    int index;
+    int player_offset;
+    char *cursor;
+    int empty;
+
+    empty = -1;
+    {
+        int *state = (int *)D_8009B794;
+        state[0] = 0;
+        state[1] = 0;
+    }
+    offset = 0;
+    do {
+        index = 0;
+        *(short *)((char *)D_8009B794 + offset + 0xC) = 0;
+        player_offset = offset;
+        do {
+            SbcResetView *state = (SbcResetView *)D_8009B794;
+            SbcResetView *view = (SbcResetView *)((char *)state + offset);
+            SbcResetView *player = state;
+            view->record.player_indices[index] = empty;
+            player = (SbcResetView *)((char *)player + player_offset);
+            player->record.players[0].active = 0;
+            index++;
+            *((char *)D_8009B794 + player_offset + 0x34) = 0;
+            player_offset += 0x44;
+        } while (index < 2);
+        index = 9;
+        cursor = (char *)D_8009B794 + offset + 0x12;
+        *(short *)((char *)D_8009B794 + offset + 0x9A) = 0;
+        *(int *)((char *)D_8009B794 + offset + 0x9C) = 0;
+        do {
+            *(short *)(cursor + 0xA0) = empty;
+            index--;
+            cursor -= 2;
+        } while (index >= 0);
+        offset += 0xA8;
+    } while (offset < 0x540);
+}
