@@ -473,6 +473,8 @@ extern DVECTOR *D_8008FC40;
 
 extern int D_80090A1C;
 
+extern void func_80088230(GsOT_TAG *tag, int font);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7443,5 +7445,68 @@ int func_80076794(GsOT_TAG *tag, int value, int x, int y)
     D_8008FC38->r0 = 0x80;
     D_8008FC38->g0 = 0x80;
     D_8008FC38->b0 = 0x80;
+    return count;
+}
+
+// FUNCTION: SBC1.BIN:0x80076994
+int func_80076994(GsOT_TAG *tag, int value, int x, int y, int requested_places, int requested_empty)
+{
+    short digits[16];
+    BpFont *font = &D_80090A20[D_80090C10];
+    unsigned char saved_v = font->sprite.v0;
+    int width = D_80090A20[D_80090C10].advance_x;
+    int places;
+    int empty;
+    int padding;
+    int i;
+    int count;
+    unsigned char saved_u;
+
+    font->sprite.v0 += font->sprite.h;
+    places = requested_places;
+    empty = requested_empty;
+    if (value < 0) {
+        value = -value;
+    }
+    if (places < 0) {
+        padding = -1;
+        places = 16;
+        empty = -1;
+    } else {
+        padding = places;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = empty;
+    }
+    count = 0;
+    font->sprite.x0 = x;
+    font->sprite.y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = font->sprite.u0;
+            font->sprite.u0 += font->sprite.w * digits[i];
+            func_800892A0(tag, &font->sprite);
+            font->sprite.u0 = saved_u;
+            count++;
+            font->sprite.x0 += width;
+        } else if (padding >= 0) {
+            count++;
+            font->sprite.x0 += width;
+        }
+    }
+    func_80088230(tag, D_80090C10);
+    font->sprite.v0 = saved_v;
     return count;
 }
