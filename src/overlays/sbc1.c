@@ -8555,3 +8555,15 @@ void func_8007F6F0(BpModelHeader *model)
         }
     }
 }
+
+// FUNCTION: SBC1.BIN:0x8007FDA8
+void func_8007FDA8(BpCoordinateHeader *coordinates)
+{
+    unsigned short count = coordinates->coordinate_count;
+    short i;
+
+    coordinates++;
+    for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+        ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
