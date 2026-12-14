@@ -507,6 +507,9 @@ extern int D_8008E56C;
 extern int D_8008E57C;
 extern int D_8008E584;
 
+extern BpPathRow *D_8008FCA8;
+extern int func_8007E8B8(int x1, int z1, int x2, int z2);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8044,4 +8047,29 @@ int func_8007D4D0(int value, int divisor)
 void func_8007D7AC(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: SBC1.BIN:0x8007E76C
+int func_8007E76C(short side, short first, short second, VECTOR *position, short reverse)
+{
+    int result;
+
+    if (reverse) {
+        position->vx = -D_8008FCA8[first].x[side];
+    } else {
+        position->vx = D_8008FCA8[first].x[side];
+    }
+    position->vz = D_8008FCA8[first].z[side];
+    if (reverse) {
+        result = func_8007E8B8(-D_8008FCA8[first].x[side],
+                                  D_8008FCA8[first].z[side],
+                                  -D_8008FCA8[second].x[side],
+                                  D_8008FCA8[second].z[side]);
+    } else {
+        result = func_8007E8B8(D_8008FCA8[first].x[side],
+                                  D_8008FCA8[first].z[side],
+                                  D_8008FCA8[second].x[side],
+                                  D_8008FCA8[second].z[side]);
+    }
+    return (short)result;
 }
