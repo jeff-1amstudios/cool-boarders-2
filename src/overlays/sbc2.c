@@ -1175,3 +1175,9 @@ void func_8005F180(GsOT *ot, SbcInitPlayer *player, int first, int second)
         func_8006B950(ot, inactive);
     }
 }
+
+// FUNCTION: SBC2.BIN:0x8005F26C
+int func_8005F26C(void)
+{
+    return ((SbcRenderPlayer *)D_8009B590[0])->value_4924;
+}
