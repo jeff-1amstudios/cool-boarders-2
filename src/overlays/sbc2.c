@@ -181,6 +181,7 @@ extern void func_8005FDD8(SbcRenderPlayer *, SbcRouteProgress *, int, int);
 extern int D_8009103C;
 extern void func_800603F0(int, int);
 extern int func_80061274(SbcRenderProgress *, int, int);
+extern short D_800910B8;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1449,4 +1450,14 @@ int func_80061274(SbcRenderProgress *progress, int position, int previous)
         result += rand() % (range * 2) - range;
     }
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x80061364
+void func_80061364(void)
+{
+    while (func_800603F0(0, -1), D_800910B8 != 180) {
+        if (D_8009103C >= 0) {
+            D_8009103C++;
+        }
+    }
 }
