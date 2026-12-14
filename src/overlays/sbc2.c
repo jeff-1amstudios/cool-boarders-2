@@ -143,6 +143,17 @@ extern void func_80081268(GsOT *ot, int kind, int flags, int index,
 extern long ratan2(long y, long x);
 extern void func_8007E688(int amount, short angle, int active, int mode, int parameter);
 
+extern int func_8006B9D0(GsOT *, int, int, int, int);
+extern void func_8006C704(GsOT *, int, int *, int, int);
+extern void func_8006C6C0(GsOT *, int, int *, int, int);
+extern void func_8006CCC4(GsOT *, int *, int, int);
+extern void func_8006CD54(GsOT *, int *, int, int, int);
+extern int func_8006BCA8(GsOT *, int *, int, SbcRenderPlayer *, int, int, int, int);
+extern void func_8006C9F0(GsOT *, int *, int, int, int, int, int, int, unsigned short);
+extern int func_8005F26C(void);
+extern void func_8006C7CC(GsOT *, int, int, int, int);
+extern ModeDisplayData D_80058090;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1088,4 +1099,51 @@ void func_8005EDE0(SbcTurnPlayer *player, int amount)
         active = 0;
     }
     func_8007E688(amount, (short)angle, active, mode, parameter);
+}
+
+// FUNCTION: SBC2.BIN:0x8005EEFC
+void func_8005EEFC(GsOT *ot, SbcRenderPlayer *player, int first, int second)
+{
+    int inactive = -(first != second);
+    SbcHudCounters *counters = &((SbcHudPlayerView *)player)->counters;
+    int state = player->view->state;
+    unsigned short flags = ((SbcHudPlayerView *)player)->flags;
+    char *motion = (char *)player + 0x734;
+    int amount;
+    int rotation;
+    unsigned char behind;
+
+    if (state == 1 || D_8009B7E4->mode == 6) {
+        ((SbcHudPlayerView *)player)->gauge = func_8006B9D0(ot, ((SbcHudPlayerView *)player)->gauge_mode, ((SbcHudPlayerView *)player)->gauge, 0, 0);
+    } else {
+        ((SbcHudPlayerView *)player)->gauge = 200;
+    }
+    func_8006C704(ot, 2, &counters->word_1c, inactive, counters->word_20);
+    func_8006C6C0(ot, counters->word_08, &counters->word_04, inactive, player->value_4924);
+    func_8006CCC4(ot, &counters->word_44, inactive, ((SbcHudPlayerView *)player)->value_cde);
+    if (second != 3) {
+        rotation = *(int *)(motion + 0x1C);
+        if (rotation != 0) {
+            amount = rotation * 180;
+            if (amount < 0) amount = -amount;
+            func_8006CD54(ot, &counters->word_4c, inactive, amount, counters->word_50);
+        }
+        if (second != 4) {
+            amount = 0;
+            if (state != 3 && state != 5 && first != 5 && ((SbcHudPlayerView *)player)->stage > 4) {
+                behind = ((SbcHudPlayerView *)player)->progress < ((SbcHudPlayerView *)player)->threshold;
+                if (behind || counters->countdown != 0) {
+                    amount = -1;
+                    if (!behind && inactive == 0 && counters->countdown != 0) {
+                        counters->countdown--;
+                    }
+                }
+            }
+            counters->result = func_8006BCA8(ot, &counters->word_58, inactive, player,
+                counters->word_64, counters->result, amount, 3);
+        }
+        func_8006C9F0(ot, &((SbcHudPlayerView *)player)->word_e18, ((SbcHudPlayerView *)player)->value_cbe, ((SbcHudPlayerView *)player)->word_858,
+            ((SbcHudPlayerView *)player)->value_892, 0, 0, 0, flags);
+        func_8006C7CC(ot, func_8005F26C(), D_80058090.value_14 + 1, 0, 0);
+    }
 }

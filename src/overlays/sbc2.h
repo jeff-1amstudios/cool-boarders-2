@@ -120,4 +120,52 @@ typedef struct SbcTurnPlayer {
     int direction_z;
 } SbcTurnPlayer;
 
+typedef struct SbcHudCounters {
+    int word_00;
+    int word_04;
+    int word_08;
+    int unknown_0c[4];
+    int word_1c;
+    int word_20;
+    int unknown_24[8];
+    int word_44;
+    int unknown_48;
+    int word_4c;
+    int word_50;
+    int unknown_54;
+    int word_58;
+    int countdown;
+    int result;
+    int word_64;
+} SbcHudCounters;
+
+typedef struct SbcHudPlayerView {
+    unsigned char unknown_000[0x3C];
+    short stage;
+    unsigned char unknown_03e[0x6C6];
+    int threshold;
+    unsigned char unknown_708[0x48];
+    int rotation;
+    unsigned char unknown_754[0x18];
+    unsigned short flags;
+    unsigned char unknown_76e[0x4C];
+    short gauge;
+    unsigned char unknown_7bc[4];
+    short gauge_mode;
+    unsigned char unknown_7c2[6];
+    SbcHudCounters counters;
+    unsigned char unknown_830[0x28];
+    int word_858;
+    unsigned char unknown_85c[0x36];
+    short value_892;
+    unsigned char unknown_894[0x42A];
+    short value_cbe;
+    unsigned char unknown_cc0[0x1E];
+    short value_cde;
+    unsigned char unknown_ce0[0x138];
+    int word_e18;
+    unsigned char unknown_e1c[0x3AE4];
+    int progress;
+} SbcHudPlayerView;
+
 #endif
