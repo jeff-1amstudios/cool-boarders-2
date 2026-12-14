@@ -126,6 +126,9 @@ extern int func_8005EC74(VECTOR *, MATRIX *, VECTOR *);
 extern void func_800862D0(GsDOBJ2 *, GsOT *, int);
 extern void func_8005E9FC(GsOT *, int, int, int);
 
+extern void func_8005EDA0(SbcRenderObjectView *);
+extern void func_8006BA38(GsOT *, SbcRenderObjectView *, int);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -909,4 +912,39 @@ void func_8005E16C(GsOT *ot, SbcRenderState *state, int *position, int index,
             i++;
         } while (i < 3);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8005E8AC
+void func_8005E8AC(GsOT *ot, SbcRenderPlayer *player, int unused)
+{
+    SbcRenderObjectView *view = (SbcRenderObjectView *)player;
+    MATRIX local_screen;
+    MATRIX local_world;
+    int i = 0;
+    int count = view->object_count;
+    GsDOBJ3 *objects = view->objects;
+    int forward = view->forward_order;
+    int shift = D_8008E770 + 3;
+    GsDOBJ3 *object;
+
+    func_8005EDA0(view);
+    for (; i < count; i++) {
+        object = &objects[i];
+        if (forward == 0) {
+            int index = count - 1;
+            index -= i;
+            object = (GsDOBJ3 *)((char *)objects + index * 24);
+        }
+        if (object->id != -1 && object->pmd != 0) {
+            object->attribute = 0;
+            GsGetLws(object->coord2, &local_world, &local_screen);
+            GsSetLsMatrix(&local_screen);
+            GsSortObject3(object, ot, shift);
+        }
+    }
+    GsGetLs(&view->coordinate, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    ot->org += 4;
+    func_8006BA38(ot, view, shift);
+    ot->org -= 4;
 }

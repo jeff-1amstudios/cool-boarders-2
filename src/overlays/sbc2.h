@@ -86,4 +86,14 @@ typedef struct SbcRenderObjectsView {
     GsDOBJ2 *objects[5];
 } SbcRenderObjectsView;
 
+typedef struct SbcRenderObjectView {
+    unsigned char unknown_000[0x188];
+    GsCOORDINATE2 coordinate;
+    unsigned char unknown_1d8[0xC];
+    GsDOBJ3 *objects;
+    int object_count;
+    unsigned char unknown_1ec[0xA70];
+    short forward_order;
+} SbcRenderObjectView;
+
 #endif
