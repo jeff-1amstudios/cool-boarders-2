@@ -9321,3 +9321,23 @@ void func_8008843C(GsOT_TAG *tag, int font, char *text, int x, int y, int mode)
                   x, y, advance_x, advance_y, mode);
     func_80089324(tag, draw_mode);
 }
+
+// FUNCTION: SBC1.BIN:0x800887F8
+void func_800887F8(int font, int translucent, unsigned char red,
+                   unsigned char green, unsigned char blue)
+{
+    BpFont *fonts = D_80090A20;
+    SPRT *sprite;
+    unsigned char code;
+
+    sprite = &fonts[font].sprite;
+    sprite->r0 = red;
+    sprite->g0 = green;
+    sprite->b0 = blue;
+    if (translucent) {
+        code = sprite->code | 2;
+    } else {
+        code = sprite->code & 0xFD;
+    }
+    sprite->code = code;
+}
