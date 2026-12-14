@@ -1425,3 +1425,28 @@ next_result:
     }
     if (i < 8) goto next_result;
 }
+
+// FUNCTION: SBC2.BIN:0x80061274
+int func_80061274(SbcRenderProgress *progress, int position, int previous)
+{
+    int range = 1000;
+    int limit = progress->limit;
+    int current_position = progress->position;
+    int result;
+
+    if (limit > 0) {
+        result = limit * 33;
+        range = 33;
+        if (result != previous) result += rand() % range;
+    }
+    else {
+        if (previous != -1) {
+            result = previous + ((current_position - position) << 1) * range;
+        }
+        else {
+            result = ((SbcResultProgress *)progress)->result;
+        }
+        result += rand() % (range * 2) - range;
+    }
+    return result;
+}

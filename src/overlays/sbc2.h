@@ -210,4 +210,9 @@ typedef struct SbcRouteTransition {
     short unknown_06;
 } SbcRouteTransition;
 
+typedef struct SbcResultProgress {
+    SbcRenderProgress progress;
+    int result;
+} SbcResultProgress;
+
 #endif
