@@ -118,6 +118,14 @@ extern MATRIX D_80058E20;
 extern void GsSetLightMatrix(MATRIX *matrix);
 extern void func_8005E16C(GsOT *, SbcRenderState *, int *, int, int, int, int, int, int);
 
+extern short D_80091054;
+extern unsigned char D_80091057;
+extern SVECTOR D_80090FD8;
+extern int D_8009B988;
+extern int func_8005EC74(VECTOR *, MATRIX *, VECTOR *);
+extern void func_800862D0(GsDOBJ2 *, GsOT *, int);
+extern void func_8005E9FC(GsOT *, int, int, int);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -711,4 +719,194 @@ void func_8005DFFC(GsOT *ot, SbcRenderState *view, int *position, int mode, void
     } while (i < 3);
     D_8009A548 = (int)selection;
     func_8005E16C(ot, view, position, (int)selection, -1, 0, D_8009B7EC, mode, 2);
+}
+
+// FUNCTION: SBC2.BIN:0x8005E16C
+void func_8005E16C(GsOT *ot, SbcRenderState *state, int *position, int index,
+                   int previous, int depth, int limit, int near_depth, int highlight_depth)
+{
+    SbcRenderLinks *node;
+    int shift;
+    int saved_mode;
+    int selection;
+    int i;
+    int *visited;
+    MATRIX matrix;
+    VECTOR direction;
+    unsigned int attribute;
+    unsigned int highlight;
+    GsDOBJ2 *object;
+    u_long *scratch;
+    unsigned char *marker;
+    int offset;
+    int marker_depth;
+    SbcRenderLinks *link;
+
+    node = D_8009B570 + index;
+    shift = 3;
+    selection = D_8009B7E4->selection;
+    for (i = 0; i < D_8009A4D8; i++) {
+        if (D_8009A4DC[i] == index) break;
+    }
+    if (i == D_8009A4D8) {
+        i = 0;
+        if (depth < limit) {
+            marker_depth = depth + 1;
+            ((SbcRenderObjectsView *)node)->base->coord2->coord.t[0] -= position[0];
+            ((SbcRenderObjectsView *)node)->base->coord2->coord.t[1] -= position[1];
+            ((SbcRenderObjectsView *)node)->base->coord2->coord.t[2] -= position[2];
+            ((SbcRenderObjectsView *)node)->base->coord2->flg = 0;
+            marker = &D_80091057;
+            offset = 0;
+            do {
+                if (*(short *)((char *)&D_80091054 + offset) == index) {
+                    if (D_8009A548 >= 0) {
+                        D_80091020[*marker] = depth;
+                    } else {
+                        D_80091020[*marker] = marker_depth;
+                    }
+                }
+                marker += 0x1288;
+                i++;
+                offset += 0x1288;
+            } while (i < 8);
+            if (near_depth < depth) {
+                direction.vx = ((SbcRenderCameraView *)state)->target[0] - ((SbcRenderCameraView *)state)->origin[0];
+                direction.vy = ((SbcRenderCameraView *)state)->target[1] - ((SbcRenderCameraView *)state)->origin[1];
+                direction.vz = ((SbcRenderCameraView *)state)->target[2] - ((SbcRenderCameraView *)state)->origin[2];
+                if (((SbcRenderCameraView *)state)->transform_enabled) {
+                    PushMatrix();
+                    ApplyMatrixLV(&((SbcRenderCameraView *)state)->transform, &direction, &direction);
+                    PopMatrix();
+                }
+                i = func_8005EC74(0, &((SbcRenderObjectsView *)node)->base->coord2->coord, &direction);
+            }
+            if (i != 0 || depth <= near_depth) {
+                offset = D_8009A4D8;
+                visited = D_8009A4DC;
+                D_8009A4D8 = offset + 1;
+                visited[offset] = index;
+                if (depth < 2) {
+                    GsScaleScreen(&D_80090FD0);
+                    shift += D_8008E770;
+                } else {
+                    GsScaleScreen(&D_80090FD8);
+                }
+                GsGetLs(((SbcRenderObjectsView *)node)->base->coord2, &matrix);
+                GsSetLsMatrix(&matrix);
+                highlight = (D_8009B988 != 0) << 3;
+                attribute = highlight;
+                if (depth <= highlight_depth) {
+                    if (index == D_8009A548) highlight |= 0x400;
+                    else highlight |= 0x200;
+                    attribute |= 0x200;
+                }
+                i = depth < 2;
+                saved_mode = i;
+                scratch = (u_long *)0x1F800000 + D_8008E7F4;
+                do {
+                    object = ((SbcRenderObjectsView *)node)->objects[0];
+                } while (0);
+                if (object) {
+                    object->attribute = attribute;
+                    ot->org += 8;
+                    GsSortObject4(object, ot, shift, scratch);
+                    ot->org -= 8;
+                }
+                scratch = (u_long *)0x1F800000 + D_8008E7F4;
+                object = ((SbcRenderObjectsView *)node)->objects[1];
+                if (object) {
+                    object->attribute = attribute;
+                    ot->org += 48;
+                    switch (i) {
+                    case 1:
+                        func_800862D0(object, ot, shift);
+                        break;
+                    case 0:
+                        GsSortObject4(object, ot, shift, scratch);
+                        break;
+                    }
+                    ot->org -= 48;
+                }
+                scratch = (u_long *)0x1F800000 + D_8008E7F4;
+                object = ((SbcRenderObjectsView *)node)->objects[2];
+                if (object) {
+                    object->attribute = attribute;
+                    ot->org += 8;
+                    switch (i) {
+                    case 1:
+                        func_800862D0(object, ot, shift);
+                        break;
+                    case 0:
+                        GsSortObject4(object, ot, shift, scratch);
+                        break;
+                    }
+                    ot->org -= 8;
+                }
+                scratch = (u_long *)0x1F800000 + D_8008E7F4;
+                object = ((SbcRenderObjectsView *)node)->objects[3];
+                if (object) {
+                    object->attribute = highlight;
+                    ot->org += 32;
+                    switch (i) {
+                    case 1:
+                        func_800862D0(object, ot, shift);
+                        break;
+                    case 0:
+                        GsSortObject4(object, ot, shift, scratch);
+                        break;
+                    }
+                    ot->org -= 32;
+                }
+                scratch = (u_long *)0x1F800000 + D_8008E7F4;
+                object = ((SbcRenderObjectsView *)node)->objects[4];
+                if (object) {
+                    object->attribute = attribute;
+                    ot->org += 8;
+                    switch (saved_mode) {
+                    case 1:
+                        func_800862D0(object, ot, shift);
+                        break;
+                    case 0:
+                        GsSortObject4(object, ot, shift, scratch);
+                        break;
+                    }
+                    ot->org -= 8;
+                }
+                scratch = (u_long *)0x1F800000 + D_8008E7F4;
+                object = ((SbcRenderObjectsView *)node)->base;
+                if (object) {
+                    object->attribute = highlight;
+                    ot->org += 24;
+                    switch (i) {
+                    case 1:
+                        func_800862D0(object, ot, shift);
+                        break;
+                    case 0:
+                        GsSortObject4(object, ot, shift, scratch);
+                        break;
+                    }
+                    ot->org -= 24;
+                }
+                func_8005E9FC(ot, shift, selection, index);
+            }
+            ((SbcRenderObjectsView *)node)->base->coord2->coord.t[0] += position[0];
+            ((SbcRenderObjectsView *)node)->base->coord2->coord.t[1] += position[1];
+            ((SbcRenderObjectsView *)node)->base->coord2->coord.t[2] += position[2];
+        }
+    }
+    i = 0;
+    if (depth < limit - 1) {
+        do {
+            int next = node->links[i];
+            if (next != previous && next != -1 && D_8009A4D8 < 20) {
+                if (node->links[2] == -1) {
+                    func_8005E16C(ot, state, position, next, index, depth + 1, limit, near_depth, highlight_depth);
+                } else {
+                    func_8005E16C(ot, state, position, next, index, depth + 1, limit - 1, near_depth, highlight_depth);
+                }
+            }
+            i++;
+        } while (i < 3);
+    }
 }

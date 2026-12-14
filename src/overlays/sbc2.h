@@ -70,4 +70,20 @@ typedef struct SbcRenderLinks {
     unsigned char unknown_12[0x26];
 } SbcRenderLinks;
 
+typedef struct SbcRenderCameraView {
+    unsigned char unknown_00[0xC];
+    int origin[3];
+    int target[3];
+    int unknown_24;
+    int transform_enabled;
+    unsigned char unknown_2c[0x2C];
+    MATRIX transform;
+} SbcRenderCameraView;
+
+typedef struct SbcRenderObjectsView {
+    unsigned char unknown_00[0x20];
+    GsDOBJ2 *base;
+    GsDOBJ2 *objects[5];
+} SbcRenderObjectsView;
+
 #endif
