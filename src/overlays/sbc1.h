@@ -377,4 +377,8 @@ typedef struct SbcPointsSuffix {
     char text[4];
 } SbcPointsSuffix;
 
+typedef struct SbcScrollingTable {
+    BpPackedVector vectors[2][4];
+} SbcScrollingTable;
+
 #endif

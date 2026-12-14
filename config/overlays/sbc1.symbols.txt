@@ -546,3 +546,5 @@ D_8008FE50 = 0x8008FE50; // size:0x18
 RotAverage4 = 0x800204EC; // type:func
 NormalColor = 0x8002019C; // type:func
 SetTexWindow = 0x8002A5C4; // type:func
+D_8008BB18 = 0x8008BB18; // size:0x30
+D_8008BB48 = 0x8008BB48; // size:0x30
