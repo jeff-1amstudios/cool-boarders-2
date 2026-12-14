@@ -7674,3 +7674,9 @@ void func_800783B8(unsigned char red, unsigned char green, unsigned char blue, i
         second_latitude += 0x80;
     } while (ring < 7);
 }
+
+// FUNCTION: SBC1.BIN:0x800791C8
+void func_800791C8(void)
+{
+    func_8001F378(D_8008FC78);
+}
