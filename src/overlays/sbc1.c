@@ -400,7 +400,7 @@ extern short D_8008B63C[3];
 extern SbcImpactTable D_8008B7BC;
 extern SbcImpactTable D_8008B7DC;
 extern void func_80068EC8();
-extern void func_8007A200(void *effects);
+extern void func_8007A200(CombEffects *effects);
 extern unsigned int func_800751CC(void);
 extern unsigned int func_80075280(unsigned int buttons);
 extern void func_80072EFC(BpPlayer *player, int animation, int step, int end);
@@ -7799,4 +7799,22 @@ void func_80079850(OmtEffects *state, int x, int y, int z, int active)
     effects->value_0e = x;
     effects->value_10 = z;
     effects->value_12 = active;
+}
+
+// FUNCTION: SBC1.BIN:0x8007A200
+void func_8007A200(CombEffects *effects)
+{
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
 }
