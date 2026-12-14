@@ -33,6 +33,8 @@ extern int D_800570E0;
 extern void *func_8001F1A0(unsigned int size);
 extern void *func_8007A5F4(int count, CVECTOR *color);
 extern void func_8007B0B8(void *effects);
+extern void func_8007B140(void *effects);
+extern void func_8007A080(void);
 extern void func_80066310(void *state, void *work, int index, int mode);
 extern void func_80079270(int red, int green, int blue, int x, int y);
 extern SbcInitPlayer *D_8009B590[];
@@ -268,4 +270,31 @@ int func_8005B70C(void)
     return -1;
 fail:
     return 0;
+}
+
+// FUNCTION: SBC2.BIN:0x8005B980
+void func_8005B980(void)
+{
+    SbcInitPlayer **player;
+    void **work;
+    int i;
+    int offset;
+
+    i = 0;
+    player = D_8009B590;
+    work = D_80091044;
+    do {
+        i++;
+        func_8007B140((*player)->effects);
+        func_8001F378(*work++);
+        func_8001F378(*player++);
+    } while (i < 3);
+    offset = 0;
+    do {
+        func_8001F378(*(void **)((char *)D_8009A4BC + offset));
+        func_8001F378(*(void **)((char *)D_8009A4C0 + offset));
+        offset += 8;
+    } while (offset < 1);
+    func_8001F378(D_8009A4DC);
+    func_8007A080();
 }
