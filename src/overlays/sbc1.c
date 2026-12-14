@@ -442,6 +442,9 @@ extern unsigned int D_8008FBE0;
 extern int D_80090D94;
 extern int D_80090D98;
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern unsigned char D_8008FBE4[];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6955,4 +6958,27 @@ void func_800751AC(void)
     D_8008FBE0 = 0;
     D_80090D94 = 0;
     D_80090D98 = 0;
+}
+
+// FUNCTION: SBC1.BIN:0x800751CC
+unsigned int func_800751CC(void)
+{
+    BpControllerResult first;
+    unsigned int second;
+
+    first.value = func_8001B320(0, D_8008FBE4);
+    second = func_8001B320(1, D_8008FBE4 + 0x24);
+    if (first.value & 0xFFFF0000) {
+        D_80090D94 = -1;
+    } else {
+        D_80090D94 = 0;
+    }
+    if (second & 0xFFFF0000) {
+        D_80090D98 = -1;
+    } else {
+        D_80090D98 = 0;
+    }
+    second <<= 16;
+    first.value = first.buttons;
+    return D_8008FBE0 = first.buttons | second;
 }
