@@ -485,6 +485,9 @@ extern unsigned char D_8008FC7C;
 extern unsigned char D_8008FC7D;
 extern unsigned char D_8008FC7E;
 
+extern int D_800909E8;
+extern BpRandomPoint *D_80090BF0;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7679,4 +7682,19 @@ void func_800783B8(unsigned char red, unsigned char green, unsigned char blue, i
 void func_800791C8(void)
 {
     func_8001F378(D_8008FC78);
+}
+
+// FUNCTION: SBC1.BIN:0x800791F0
+void func_800791F0(int count)
+{
+    int i;
+
+    D_800909E8 = count;
+    D_80090BF0 = func_8001F1A0(count * sizeof(BpRandomPoint));
+    for (i = 0; i < count; i++) {
+        D_80090BF0[i].position.vx = rand() << 1;
+        D_80090BF0[i].position.vy = rand() << 1;
+        D_80090BF0[i].position.vz = rand() << 1;
+        D_80090BF0[i].previous_screen.packed = 0x7FFF7FFF;
+    }
 }
