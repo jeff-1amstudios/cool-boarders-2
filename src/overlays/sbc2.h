@@ -175,4 +175,19 @@ typedef struct SbcHeadingPlayerView {
     SbcRenderState *view;
 } SbcHeadingPlayerView;
 
+typedef struct SbcResultPlayerView {
+    unsigned char unknown_000[0x7E0];
+    int word_7e0;
+    int word_7e4;
+    unsigned char unknown_7e8[0x4D6];
+    short result;
+    short previous_result;
+    unsigned char unknown_cc2[0x156];
+    int result_values[4];
+    unsigned char unknown_e28[0x3AFC];
+    short value_4924;
+    short unknown_4926;
+    SbcRenderProgress *progress;
+} SbcResultPlayerView;
+
 #endif

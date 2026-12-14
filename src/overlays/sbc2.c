@@ -165,6 +165,12 @@ extern int func_8006B7A8(GsOT *, SbcHeadingPlayerView *, unsigned int, int, int)
 
 extern int D_8008ED6C[10];
 
+extern int rand(void);
+extern int func_800166DC(unsigned char command);
+extern int D_8009A52C[];
+extern int *D_8009B568;
+extern int D_80091038;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1232,4 +1238,65 @@ void func_800601F0(BpSetupState *state, BpSetupSource *source, int *progress)
     state->link = source->link;
     state->link->value = state->value;
     state->link->progress = progress;
+}
+
+// FUNCTION: SBC2.BIN:0x8006023C
+int func_8006023C(int score, int value)
+{
+    int i = 0;
+    int position = ((SbcResultPlayerView *)D_8009B590[0])->progress->position;
+    SbcResultPlayerView *player;
+    int result;
+    int previous;
+    unsigned char command;
+    unsigned int random;
+
+    do {
+        player = (SbcResultPlayerView *)D_8009B590[i];
+        result = player->result;
+        previous = player->previous_result;
+        if (result < 4) {
+            player->result_values[result] = value;
+            if (player->value_4924 == 1) {
+                D_8009A52C[result] = value;
+            }
+        }
+        if (result >= 2 && previous < result) {
+            if (result == 4) {
+                player->result_values[3] = value;
+            }
+            if (result < 4) {
+                player->word_7e0 = 0;
+            }
+            if (i == 0) {
+                if (result < 4) {
+                    score += D_8009B568[result - 1];
+                    random = rand();
+                    command = 0x1A;
+                    if (random & 1) command = 0x19;
+                    func_800166DC(command);
+                    if (position == 1) {
+                        random = rand();
+                        command = 0x1C;
+                        if (random & 1) command = 0x1B;
+                        func_800166DC(command);
+                    }
+                    if (position >= 7) {
+                        random = rand();
+                        command = 0x1E;
+                        if (random & 1) command = 0x1D;
+                        func_800166DC(command);
+                    }
+                } else {
+                    D_80091038 = 5;
+                }
+            }
+        } else {
+            if (player->word_7e4 == 0) {
+                player->word_7e4 = -1;
+            }
+        }
+        i++;
+    } while (i < 3);
+    return score;
 }
