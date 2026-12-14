@@ -560,3 +560,5 @@ func_8007FDEC = 0x8007FDEC; // type:func
 MoveImage = 0x80029B74; // type:func
 D_8008E5D0 = 0x8008E5D0; // size:0x2
 D_8008FE68 = 0x8008FE68;
+func_8007FF00 = 0x8007FF00; // type:func
+D_8008FFB0 = 0x8008FFB0;
