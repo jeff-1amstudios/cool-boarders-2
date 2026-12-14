@@ -586,6 +586,10 @@ extern SPRT *func_80012950(unsigned long *ot, SPRT *packet, short x, short y,
 extern DR_TPAGE *func_80012B6C(unsigned long *ot, DR_TPAGE *packet, unsigned int tpage);
 extern unsigned char *func_80083498(unsigned long *ot, unsigned char *packet, int x, int y, int value);
 
+extern SpriteTexture D_8008BDD0;
+extern CVECTOR D_8008BDDC;
+extern unsigned char D_8008BDE0[2];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9120,4 +9124,32 @@ unsigned char *func_80082E00(unsigned long *ot, unsigned char *packet, int x, in
     if (shift > 0)
         packet = func_80083498(ot, packet, x - sbc_result_shift_offset(shift, 336), y, scores[71]);
     return packet;
+}
+
+// FUNCTION: SBC1.BIN:0x80083498
+unsigned char *func_80083498(unsigned long *ot, unsigned char *packet, int x, int y, int value)
+{
+    SpriteTexture suffix;
+    CVECTOR color;
+    int tenths;
+    unsigned char *result;
+
+    suffix = D_8008BDD0;
+    color = D_8008BDDC;
+    if (value >= 0) {
+        tenths = value / 10;
+        x += D_8008E5D8.w * 4;
+        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+            ot, (SPRT *)packet, x, y, &suffix, &color, 0);
+        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+        x -= D_8008E5D8.w;
+        packet = func_80012EA0(ot, packet, &D_8008E5E0, 0x733e, x, y, tenths % 10, 0);
+        x -= D_8008E5D8.w;
+        packet = func_80012C30(ot, packet, &D_8008E5D8, 0x733e, x, y, D_8008BDE0, &D_8008E5E8, 0);
+        x -= D_8008E5D8.w * 2;
+        result = func_800130F0(ot, packet, &D_8008E5E0, 0x733e, x, y, tenths / 10, 2, 0);
+    } else {
+        result = packet;
+    }
+    return result;
 }
