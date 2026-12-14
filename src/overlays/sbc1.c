@@ -436,6 +436,8 @@ extern void func_80061B7C(SbcSpeedPlayer *player, int force, int half, int stron
 extern void func_8006C198(SbcCoursePlayer *player);
 extern void func_80074E40(OmtRespawnPlayer *player, unsigned int side, int index);
 
+extern void func_80074FF8(OmtRespawnPlayer *player, unsigned int side);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6857,4 +6859,50 @@ void func_80074914(OmtRespawnPlayer *player, unsigned int side)
             surface--;
         } while (work != 0);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x80074E40
+void func_80074E40(OmtRespawnPlayer *player, unsigned int side, int index)
+{
+    short status;
+    unsigned char sound_enabled;
+    int count;
+    int work;
+    BpSurfaceState *surface;
+
+    status = (signed char)player->status;
+    sound_enabled = ((OmtImpactPlayer *)player)->sound_enabled;
+    if (index >= 0 && ((OmtRespawnStart *)D_8008FBD8.entries)[index].course >= 0) {
+        func_8005FE9C((BpPlayer *)player, 0);
+        ((OmtFramePlayer *)player)->rotation.vx = 0;
+        ((OmtFramePlayer *)player)->rotation.vz = 0;
+        func_80088C54(&((OmtFramePlayer *)player)->rotation);
+        if ((signed char)((OmtRespawnStart *)D_8008FBD8.entries)[index].unknown_05 != 0) {
+            func_80062300((BpMotionPlayer *)player, 0);
+            func_80062300((BpMotionPlayer *)player, 0);
+            func_80062300((BpMotionPlayer *)player, 0);
+            func_80062300((BpMotionPlayer *)player, 0);
+        }
+        if (status == 0 && sound_enabled != 0)
+            func_80068E84(-1);
+    } else {
+        func_80074FF8(player, side);
+    }
+    *(int *)player->unknown_48b0 = 0;
+    if ((status << 16) <= 0)
+        player->fade = 0;
+    func_80079850(player->effects, 0, 0, 0, 1);
+    count = player->input_count;
+    if (count < 7500) {
+        player->input_count = count + 1;
+        player->input_history[count] = player->surfaces[0].kind;
+    }
+    work = 2;
+    surface = (BpSurfaceState *)((unsigned char *)&player->surfaces[1] + 0x30);
+    do {
+        *(BpSurfaceState *)((unsigned char *)surface + 0x28) =
+            *(BpSurfaceState *)((unsigned char *)surface - 0x30);
+        work--;
+        surface--;
+    } while (work != 0);
 }
