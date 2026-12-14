@@ -490,6 +490,13 @@ extern BpRandomPoint *D_80090BF0;
 
 extern CVECTOR D_80090C3C;
 
+extern SpriteTexture D_8008B958;
+extern short D_8008E518[];
+extern POLY_FT4 *func_80013654(unsigned long *ot, POLY_FT4 *packet,
+                             int spacing, int x, int y, SpriteTexture *texture);
+extern PACKET *func_8007A734(GsOT_TAG *tag, PACKET *packet, int step);
+extern PACKET *func_8007A558(GsOT_TAG *tag, PACKET *packet, int x, int scale);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7823,4 +7830,44 @@ void func_8007A200(CombEffects *effects)
 void func_8007A288(void *effects)
 {
     func_8001F378(effects);
+}
+
+// FUNCTION: SBC1.BIN:0x8007A2A8
+PACKET *func_8007A2A8(GsOT_TAG *tag, PACKET *packets, int *data, int different)
+{
+    SpriteTexture texture = D_8008B958;
+    int step = *data;
+
+    if (step < 0) return packets;
+    if (step < 5) {
+        packets = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packets,
+                                        6, (5 - step) * 223 / 5 - 63, -47, &texture);
+    } else if ((step -= 5) < 11) {
+        packets = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packets,
+                                        D_8008E518[step], -63, -47, &texture);
+    } else if ((step -= 11) < 20) {
+        packets = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packets,
+                                        0, -63, -47, &texture);
+    } else if ((step -= 20) < 10) {
+        packets = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packets,
+                                        0, -63, -47, &texture);
+        packets = func_8007A558(tag, packets, (step - 10) * 768, step * 1024);
+    } else if ((step -= 10) < 4) {
+        packets = func_8007A734(tag, packets, step);
+        packets = func_8007A558(tag, packets, 0, (4 - step) * 1024 + 6144);
+    } else if ((step -= 4) < 20) {
+        packets = func_8007A734(tag, packets, step + 4);
+        packets = func_8007A558(tag, packets, 0, 6144);
+    } else if ((step -= 20) < 10) {
+        packets = func_8007A734(tag, packets, step + 24);
+        packets = func_8007A558(tag, packets, -step * 768, (10 - step) * 6144 / 10);
+    } else if (step < 5) {
+        packets = func_8007A734(tag, packets, step + 24);
+    } else {
+        *data = -1;
+    }
+    if (*data >= 0 && !different) {
+        ++*data;
+    }
+    return packets;
 }
