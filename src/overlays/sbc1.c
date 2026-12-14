@@ -7080,3 +7080,74 @@ void func_800758F8(GsOT_TAG *tag, int x, int y)
     func_800892A0(tag, sprite);
     func_80089324(tag, D_8008FC34);
 }
+
+// FUNCTION: SBC1.BIN:0x800759B4
+void func_800759B4(GsOT *ot, int x, int y, int mode)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprite;
+
+    if (mode == 0) {
+        func_800892A0(tag, D_8008FC30 + 9);
+        func_80089324(tag, D_8008FC34 + 9);
+        func_800892A0(tag, D_8008FC30 + 5);
+        func_80089324(tag, D_8008FC34 + 5);
+        func_800892A0(tag, D_8008FC30 + 6);
+        func_80089324(tag, D_8008FC34 + 6);
+        func_800892A0(tag, D_8008FC30 + 7);
+        func_80089324(tag, D_8008FC34 + 7);
+    }
+    switch (mode) {
+    case 0:
+        func_800892A0(tag, D_8008FC30 + 10);
+        func_80089324(tag, D_8008FC34 + 10);
+        break;
+    case 5:
+        sprite = D_8008FC30 + 9;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        func_800892A0(tag, sprite);
+        func_80089324(tag, D_8008FC34 + 9);
+        y += 16;
+        sprite = D_8008FC30 + 14;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        func_800892A0(tag, sprite);
+        func_80089324(tag, D_8008FC34 + 14);
+        y += 16;
+        sprite = D_8008FC30 + 15;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        func_800892A0(tag, sprite);
+        func_80089324(tag, D_8008FC34 + 15);
+        break;
+    case 3:
+        sprite = D_8008FC30 + 10;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        func_800892A0(tag, sprite);
+        func_80089324(tag, D_8008FC34 + 10);
+        break;
+    case 4:
+        sprite = D_8008FC30 + 12;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        func_800892A0(tag, sprite);
+        func_80089324(tag, D_8008FC34 + 12);
+        break;
+    case 2:
+        sprite = D_8008FC30 + 11;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        func_800892A0(tag, sprite);
+        func_80089324(tag, D_8008FC34 + 11);
+        break;
+    default:
+        sprite = D_8008FC30 + 9;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        func_800892A0(tag, sprite);
+        func_80089324(tag, D_8008FC34 + 9);
+        break;
+    }
+}
