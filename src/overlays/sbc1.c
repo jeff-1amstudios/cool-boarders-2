@@ -568,6 +568,24 @@ extern POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
 
 extern int D_80047DA0[];
 
+extern SbcResultTextures D_8008BD28;
+extern SpriteTexture D_8008BD78;
+extern DisplayTextureSet3 D_8008BD84;
+extern SbcResultLabels D_8008BDB4;
+extern unsigned char D_8008BDC4[4];
+extern SbcResultColors D_8008BDC8;
+extern RECT D_8008E5D8;
+extern RECT D_8008E5E0;
+extern CVECTOR D_8008E5E8;
+extern unsigned char *func_80012EA0(unsigned long *ot, unsigned char *packet,
+    RECT *texture, unsigned short clut, int x, int y, unsigned int number, CVECTOR *color);
+extern unsigned char *func_80012C30(unsigned long *ot, unsigned char *packet,
+    RECT *texture, unsigned short clut, int x, int y, unsigned char *text, CVECTOR *color, unsigned short mode);
+extern SPRT *func_80012950(unsigned long *ot, SPRT *packet, short x, short y,
+    SpriteTexture *texture, unsigned char shade);
+extern DR_TPAGE *func_80012B6C(unsigned long *ot, DR_TPAGE *packet, unsigned int tpage);
+extern unsigned char *func_80083498(unsigned long *ot, unsigned char *packet, int x, int y, int value);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9038,4 +9056,68 @@ void func_80081080(int mode, int *ranks, SbcRankingRecord *records)
         values[selected] = removed;
         work.index++;
     } while (work.index < 8);
+}
+
+// FUNCTION: SBC1.BIN:0x80082E00
+unsigned char *func_80082E00(unsigned long *ot, unsigned char *packet, int x, int y,
+    int rank, short *scores, int index, int shift)
+{
+    SbcResultTextures textures;
+    SpriteTexture suffix;
+    DisplayTextureSet3 badges;
+    SbcResultLabels labels;
+    SbcResultColors colors;
+    SpriteTexture *texture;
+    unsigned int offset;
+    unsigned char *missing;
+
+    textures = D_8008BD28;
+    suffix = D_8008BD78;
+    badges = D_8008BD84;
+    labels = D_8008BDB4;
+    colors = D_8008BDC8;
+    packet = func_80012EA0(ot, packet, &D_8008E5E0, 0x733e,
+        x + 28, y, rank + 1, &colors.entries[1]);
+    texture = &textures.entries[index];
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+        ot, (SPRT *)packet, x - sbc_result_center_offset(texture->w, 72), y, texture, 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+    missing = D_8008BDC4;
+    if ((short)(scores[0] % 4) == 3)
+        offset = D_8008E5D8.w / 2;
+    else
+        offset = 0;
+    packet = func_80012C30(ot, packet, &D_8008E5D8, 0x733e,
+        offset + sbc_result_label_position(x), y, labels.entries[(short)(scores[0] % 4)], &D_8008E5E8, 0);
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+        ot, (SPRT *)packet, x + 100, y, &badges.entries[scores[0] / 4], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, badges.entries[scores[0] / 4].tpage);
+    if (shift == 0) {
+        if (scores[1] >= 0)
+            packet = func_800130F0(ot, packet, &D_8008E5E0, 0x733e, x + 153, y, scores[1], 4, 0);
+        else
+            packet = func_80012C30(ot, packet, &D_8008E5D8, 0x733e, x + 161, y, missing, &D_8008E5E8, 0);
+        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+            ot, (SPRT *)packet, x + 185, y, &suffix, &colors.entries[0], 0);
+        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+        if (scores[2] >= 0)
+            packet = func_800130F0(ot, packet, &D_8008E5E0, 0x733e, x + 204, y, scores[2], 4, 0);
+        else
+            packet = func_80012C30(ot, packet, &D_8008E5D8, 0x733e, x + 212, y, missing, &D_8008E5E8, 0);
+        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+            ot, (SPRT *)packet, x + 236, y, &suffix, &colors.entries[0], 0);
+        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+    }
+    if (scores[1] >= 0 && scores[2] >= 0)
+        packet = func_800130F0(ot, packet, &D_8008E5E0, 0x733e,
+            x - sbc_result_shift_offset(shift, 255), y, scores[1] + scores[2], 4, 0);
+    else
+        packet = func_80012C30(ot, packet, &D_8008E5D8, 0x733e,
+            x - sbc_result_shift_offset(shift, 263), y, missing, &D_8008E5E8, 0);
+    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+        ot, (SPRT *)packet, x - sbc_result_shift_offset(shift, 287), y, &suffix, &colors.entries[0], 0);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+    if (shift > 0)
+        packet = func_80083498(ot, packet, x - sbc_result_shift_offset(shift, 336), y, scores[71]);
+    return packet;
 }

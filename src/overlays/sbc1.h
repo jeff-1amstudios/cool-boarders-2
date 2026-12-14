@@ -409,4 +409,34 @@ typedef union SbcRankingWork {
     int *sum;
 } SbcRankingWork;
 
+typedef struct SbcResultTextures {
+    SpriteTexture entries[8];
+} SbcResultTextures;
+
+typedef struct SbcResultLabels {
+    unsigned char *entries[4];
+} SbcResultLabels;
+
+typedef struct SbcResultColors {
+    CVECTOR entries[2];
+} SbcResultColors;
+
+static __inline__ int sbc_result_center_offset(short width, int center)
+{
+    int offset = width / 2 - center;
+    return offset;
+}
+
+static __inline__ int sbc_result_label_position(int x)
+{
+    int position = x + 112;
+    return position;
+}
+
+static __inline__ int sbc_result_shift_offset(int shift, int column)
+{
+    int offset = shift - column;
+    return offset;
+}
+
 #endif
