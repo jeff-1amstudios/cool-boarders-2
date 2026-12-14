@@ -337,7 +337,7 @@ extern char *D_8008C6D4[6];
 extern int D_80090C10;
 extern void func_8007768C(GsOT *ot, int x, int y, int score, int mode);
 extern void func_800759B4(GsOT *ot, int x, int y, int mode);
-extern void func_80076D9C(GsOT *ot, int x, int y, int elapsed);
+extern void func_80076D9C(GsOT *ot, int x, int y, unsigned int elapsed);
 extern void func_8007751C(GsOT *ot, int x, int y, int elapsed);
 extern void func_80077AA8(GsOT *ot, int x, int y, unsigned int first,
                           unsigned int second, unsigned int third);
@@ -474,6 +474,8 @@ extern DVECTOR *D_8008FC40;
 extern int D_80090A1C;
 
 extern void func_80088230(GsOT_TAG *tag, int font);
+
+#include "sbc_time_digits.h"
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7509,4 +7511,49 @@ int func_80076994(GsOT_TAG *tag, int value, int x, int y, int requested_places, 
     func_80088230(tag, D_80090C10);
     font->sprite.v0 = saved_v;
     return count;
+}
+
+// FUNCTION: SBC1.BIN:0x80076D9C
+void func_80076D9C(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char digit_u;
+    unsigned char separator_u;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_8008FC40;
+    sprite = D_8008FC38;
+    width = size->vx;
+    digit_u = sprite->u0;
+    separator_u = digit_u + sprite->w * 10;
+    D_8008FC38->r0 = 0x60;
+    D_8008FC38->g0 = 0x80;
+    D_8008FC38->b0 = 0x60;
+    value = (time / 60000) % 10;
+    SbcDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+    sprite->u0 = separator_u;
+    SbcDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = (time / 1000) % 60;
+    SbcDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+    sprite->u0 = separator_u;
+    SbcDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = time % 1000;
+    SbcDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+    func_80089324(tag, D_8008FC3C);
+    D_8008FC38->r0 = 0x80;
+    D_8008FC38->g0 = 0x80;
+    D_8008FC38->b0 = 0x80;
 }
