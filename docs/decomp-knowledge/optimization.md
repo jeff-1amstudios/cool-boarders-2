@@ -58,19 +58,20 @@ and `reports/decomp/sessions/1797182481453236000/SCUS_943_58_0x8001F28C/validati
 selected-object diagnostics and accepted `src/main.c` / `src/main.h`.
 Prior builtin attempts emitted calls; this result does not establish a C intrinsic.
 That acceptance used the narrow exception for the two named heap allocators.
-The subsequent source-macro authorization is broader; see OPT-003.
+The general assembly macro exception covers reuse of existing authorized macros only.
 
 Recipe: old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`; maspsx pin
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 32-bit pointers and a 16-byte `HeapBlock`; original toolchain identity remains provisional.
 
-## OPT-003 — Verified: COP0 Status and global-ra call macros for GTE initialization
+## OPT-003 — Historical byte match: PsyQ InitGeom
 
 Scope: `SCUS_943.58:0x8001F824`, 128 bytes, accepted 2026-12-14 in
-`92e51dd5`. The user authorized COP0 macros, then any macros defined under
-`src/`, including assembly macros. This is an assembly-assisted C reconstruction.
-It does not establish that ordinary C generates the original calling sequence.
+`92e51dd5`. That commit introduced `src/psx_macros.h`. The reuse exception
+did not authorize creating these helpers. Check separate approval before reuse.
+This is now identified as PsyQ `InitGeom` and retained as assembly.
+The historical result does not establish that ordinary C generates the original calling sequence.
 
 `READ_COP0_STATUS(status)` and `WRITE_COP0_STATUS(status)` surround the C
 `status |= 0x40000000`. They reproduce `mfc0 v0,12`, the constant load and
@@ -95,7 +96,18 @@ Recipe: old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`; maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 
-## OPT-004 — Verified: fixed registers through a late pointer return
+## OPT-004 — Historical byte match: unauthorized translation macros
+
+`39700a0b` introduced `PSX_TRANSLATION_TEMPS` and `PSX_MATRIX_RESULT`
+without approval. Do not reuse them or treat this match as a precedent.
+
+Correction: removed the two macros and their C caller. The pinned executable
+at file offset `0x1077C` matches the complete 48-byte `MTX_07.OBJ` signature
+in `tools/vendor/ghidra-psx-signatures/data/psyq/370/LIBGTE.LIB.json` exactly
+once, including 12 bytes of padding. Its offset-zero label is `TransMatrix`.
+The routine uses ordinary loads and stores without hardware access. The
+plugin inventory missed this entry. The reviewed PsyQ inventory now excludes
+it from matching. The following describes the withdrawn implementation.
 
 For `SCUS_943.58:0x8001FF7C`, the saved C copied the matrix pointer into
 v0 at entry and reused a0 for the second component. Volatile stores alone

@@ -1,7 +1,7 @@
 # Knowledge review inventory
 
 Reviewed 2026-12-14: [session 1797183740670397000](1797183740670397000.md),
-one accepted GTE initialization function using authorized source macros;
+one historical GTE initialization match using newly introduced macros (now classified as PsyQ);
 promoted OPT-003 after exact containing-file validation.
 
 Initial review 2026-11-25: 27 knowledge notes across four sessions.
