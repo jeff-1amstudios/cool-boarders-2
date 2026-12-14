@@ -174,3 +174,9 @@ func_800166DC = 0x800166DC; // type:func
 D_8009A52C = 0x8009A52C;
 D_8009B568 = 0x8009B568; // size:0x4
 D_80091038 = 0x80091038; // type:s32 size:0x4
+
+D_8008D05C = 0x8008D05C; // size:0x6
+D_800910AC = 0x800910AC; // type:s16 size:0x2
+D_800910BA = 0x800910BA; // type:s16 size:0x2
+D_8009A540 = 0x8009A540; // size:0x4
+D_8009A544 = 0x8009A544; // type:s32 size:0x4

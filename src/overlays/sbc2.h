@@ -190,4 +190,24 @@ typedef struct SbcResultPlayerView {
     SbcRenderProgress *progress;
 } SbcResultPlayerView;
 
+typedef struct SbcRouteDefaults {
+    short values[3];
+} SbcRouteDefaults;
+
+typedef struct SbcRouteProgress {
+    short node;
+    unsigned char unknown_02[0x56];
+    short position;
+    unsigned char unknown_5a[2];
+    short range;
+    short branch;
+} SbcRouteProgress;
+
+typedef struct SbcRouteTransition {
+    short node;
+    short next;
+    short alternate;
+    short unknown_06;
+} SbcRouteTransition;
+
 #endif

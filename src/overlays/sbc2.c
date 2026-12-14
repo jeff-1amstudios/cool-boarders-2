@@ -171,6 +171,13 @@ extern int D_8009A52C[];
 extern int *D_8009B568;
 extern int D_80091038;
 
+extern SbcRouteDefaults D_8008D05C;
+extern short D_800910AC;
+extern short D_800910BA;
+extern SbcRouteTransition *D_8009A540;
+extern int D_8009A544;
+extern void func_8005FDD8(SbcRenderPlayer *, SbcRouteProgress *, int, int);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1299,4 +1306,78 @@ int func_8006023C(int score, int value)
         i++;
     } while (i < 3);
     return score;
+}
+
+// FUNCTION: SBC2.BIN:0x80060EB4
+void func_80060EB4(SbcRenderPlayer *player, unsigned int excluded_a,
+                   unsigned int excluded_b, int mode)
+{
+    int selected = -1;
+    int position = ((SbcRenderPlayer *)D_8009B590[0])->progress->position;
+    int node = ((SbcRouteProgress *)((SbcRenderPlayer *)D_8009B590[0])->progress)->node;
+    SbcRouteDefaults defaults = D_8008D05C;
+    int best_position = 8;
+    int distance;
+    int i;
+    int offset;
+    unsigned int id;
+    unsigned int comparison;
+    int value;
+    SbcRouteProgress *progress;
+    SbcRouteTransition *transition;
+
+    if (mode == 0) distance = 0x40;
+    else distance = ((SbcRouteProgress *)player->progress)->range;
+    i = 0;
+    offset = 0;
+    do {
+        id = *(unsigned char *)((char *)&D_80091057 + offset);
+        if (*(short *)((char *)&D_800910BA + offset) < 0 &&
+            id != excluded_a && id != excluded_b) {
+            if (mode == 0) {
+                value = D_80091020[id] <= distance ? -1 : 0;
+            } else {
+                value = *(short *)((char *)&D_80091054 + offset) - node;
+                if (value < 0) comparison = -value;
+                else comparison = value;
+                value = (int)comparison <= distance ? -1 : 0;
+            }
+            comparison = -1;
+            if (value == comparison) {
+                value = *(short *)((char *)&D_800910AC + offset);
+                if (D_80091020[id] == distance) {
+                    if (position >= value) {
+                        if (best_position < position && value < best_position) goto skip;
+                    } else {
+                        if (best_position < value || best_position < position) goto skip;
+                    }
+                }
+                distance = D_80091020[id];
+                best_position = value;
+                selected = i;
+            }
+        }
+    skip:
+        i++;
+        offset += 0x1288;
+    } while (i < 8);
+    if (selected < 0) return;
+    progress = (SbcRouteProgress *)((char *)&D_80091054 + selected * 0x1288);
+    if ((SbcRouteProgress *)player->progress == progress) return;
+    if (progress->position > position) {
+        value = progress->node;
+        for (i = 0; i < D_8009A544; i++) {
+            transition = D_8009A540 + i;
+            if (value == transition->node) {
+                value = transition->alternate;
+                if (value < 0 || progress->branch == 0) value = transition->next;
+                break;
+            }
+        }
+        if (i >= D_8009A544) value++;
+        progress->node = value;
+    }
+    if ((unsigned int)((unsigned short)player->view->state - 3) >= 2) {
+        func_8005FDD8(player, progress, -1, -1);
+    }
 }
