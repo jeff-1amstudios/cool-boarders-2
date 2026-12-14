@@ -1222,3 +1222,14 @@ int func_8005FD70(int index, int amount, int elapsed, int penalty)
     }
     return result;
 }
+
+// FUNCTION: SBC2.BIN:0x800601F0
+void func_800601F0(BpSetupState *state, BpSetupSource *source, int *progress)
+{
+    state->values = source->values;
+    state->word_0c = source->word_0c;
+    state->value = source->value;
+    state->link = source->link;
+    state->link->value = state->value;
+    state->link->progress = progress;
+}
