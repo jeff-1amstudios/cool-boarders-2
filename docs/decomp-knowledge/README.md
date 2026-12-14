@@ -9,7 +9,7 @@ viable matching C, not proof of the original source or a universal compiler reci
 | [Scheduling and C constructs](scheduling.md) | inline, return cursor, delay slot, constant load, store order, short reload, lvalue view, pointer reload, independent subtotal scopes; SCHED-001, SCHED-002, SCHED-003, SCHED-004, callback exchange SCHED-005, stack argument in branch delay slot SCHED-006 |
 | [Types and pointer arithmetic](types-and-pointers.md) | CdlLOC, alignment, struct copy, lw/sw, stride, narrow field, widened local; TYPE-001, TYPE-002 |
 | [Registers and stack layout](registers-and-stack.md) | lifetime, buffer scopes, frame size, saved registers, allocation priority, selective scratch reuse, separate table/filename intermediates, cursor/integer reuse, indexed traversal, unused spill slot, argument register live before scheduling, loop hoisting, final call scope, weighted references, RTL/LLDB workflow; STACK-H001, STACK-001, REG-H001, REG-H002, REG-002, REG-003, REG-004, REG-W001 |
-| [Optimization and toolchain](optimization.md) | division, traps, maspsx, provisional flags, resumable heap breakpoint, COP0 Status, assembly macros, global ra call, GTE initialization; OPT-001, OPT-002, OPT-003 |
+| [Optimization and toolchain](optimization.md) | division, traps, maspsx, provisional flags, resumable heap breakpoint, COP0 Status, assembly macros, global ra call, GTE initialization; OPT-001, OPT-002, OPT-003, fixed registers and late pointer return OPT-004 |
 | [Layout and generated tables](layout-and-tables.md) | Splat, section order, switch table, rodata, missing reference source; LAYOUT-001 |
 
 ## Before an attempt

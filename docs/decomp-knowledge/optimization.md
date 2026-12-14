@@ -94,3 +94,21 @@ SHA-256 `5b074057008353b1f901744fe82f51b110cf2afa7b78c65394786350b11ef1a4`.
 Recipe: old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`; maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## OPT-004 — Verified: fixed registers through a late pointer return
+
+For `SCUS_943.58:0x8001FF7C`, the saved C copied the matrix pointer into
+v0 at entry and reused a0 for the second component. Volatile stores alone
+preserved store order but left this allocation unchanged. In the accepted
+assembly-assisted version, `PSX_TRANSLATION_TEMPS` binds three 32-bit longs
+to t0–t2. `PSX_MATRIX_RESULT` takes those values as register inputs alongside
+the matrix pointer, keeping them live through the final pointer move.
+Its memory clobber orders that move after the stores. GCC generated all
+six loads and stores in C, using a0 as the destination base. The combined
+change matched. The necessity of each constraint was not tested separately.
+
+Evidence: `39700a0b`, 2026-12-15, session `1797269554569418000`,
+`validation.json` (266,240 bytes identical). SDK provenance remains uncertain.
+Recipe: old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc` `--aspsx-version 2.56 --expand-div -G0`,
+GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
