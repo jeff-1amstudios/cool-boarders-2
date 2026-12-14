@@ -338,7 +338,7 @@ extern int D_80090C10;
 extern void func_8007768C(GsOT *ot, int x, int y, int score, int mode);
 extern void func_800759B4(GsOT *ot, int x, int y, int mode);
 extern void func_80076D9C(GsOT *ot, int x, int y, unsigned int elapsed);
-extern void func_8007751C(GsOT *ot, int x, int y, int elapsed);
+extern void func_8007751C(GsOT *ot, int x, int y, unsigned int elapsed);
 extern void func_80077AA8(GsOT *ot, int x, int y, unsigned int first,
                           unsigned int second, unsigned int third);
 extern void func_80075C4C(GsOT *ot, int split);
@@ -7556,4 +7556,28 @@ void func_80076D9C(GsOT *ot, int x, int y, unsigned int time)
     D_8008FC38->r0 = 0x80;
     D_8008FC38->g0 = 0x80;
     D_8008FC38->b0 = 0x80;
+}
+
+// FUNCTION: SBC1.BIN:0x8007751C
+void func_8007751C(GsOT *ot, int x, int y, unsigned int time)
+{
+    char text[9];
+    unsigned int minutes;
+    unsigned int seconds;
+    int remainder;
+
+    minutes = time / 60000;
+    seconds = time / 1000;
+    remainder = seconds - minutes * 60;
+    text[0] = minutes % 10 + '0';
+    text[8] = 0;
+    text[1] = '\'';
+    text[2] = remainder / 10 + '0';
+    text[3] = remainder - remainder / 10 * 10 + '0';
+    text[4] = '"';
+    remainder = time - seconds * 1000;
+    text[5] = remainder / 100 + '0';
+    text[6] = remainder / 10 - remainder / 100 * 10 + '0';
+    text[7] = remainder - remainder / 10 * 10 + '0';
+    func_8008843C(ot->org + 3, D_80090C10, text, x, y, 0);
 }
