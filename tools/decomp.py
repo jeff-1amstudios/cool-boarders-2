@@ -580,6 +580,7 @@ def main():
         batch_path = ROOT / session['directory'] / 'batch.json'
         print(json.dumps({"directory":session['directory'], "head":session['head'],
                          "completed":len(session['completed']), "deferred":len(session['deferred']),
+                         "skipped_duplicates":len(session.get('skipped_duplicates', {})),
                          "persistent_deferred":len(deferred_targets()),
                          "active":session.get('active'), "stop_reason":session.get('stop_reason'),
                          "result":session.get('result'),

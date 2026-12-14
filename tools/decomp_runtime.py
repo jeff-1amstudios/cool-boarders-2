@@ -229,6 +229,7 @@ def summary(root, session):
             missing.append(row.get('identity', row['address']))
     return {'session': session['directory'], 'stop_reason': session['stop_reason'],
             'completed': len(session['completed']), 'deferred': len(session['deferred']),
+            'skipped_duplicates': len(session.get('skipped_duplicates', {})),
             'matching_c_bytes_added': sum(r['size'] for r in session['completed']),
             'full_validation_passed': session.get('full_validation_passed', False),
             'full_validation_skipped': session.get('full_validation_skipped', False),

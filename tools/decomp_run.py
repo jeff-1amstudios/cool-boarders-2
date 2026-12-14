@@ -1685,11 +1685,14 @@ class Runner:
         if not validation_skipped:
             from readme_progress import update
             update(validation_reports=reports)
+        skipped = len(session.get('skipped_duplicates', {}))
         print(f"Batch stopped: {reason}; {len(session['completed'])} committed, "
-              f"{len(session['deferred'])} deferred. Result: {session['result']}", flush=True)
+              f"{len(session['deferred'])} deferred, {skipped} skipped (duplicates of deferred functions). "
+              f"Result: {session['result']}", flush=True)
         print(f"Knowledge review: inspect attempt knowledge.md notes under {session['directory']} "
               "and curate reusable findings via docs/decomp-knowledge/README.md.", flush=True)
-        self.status(f'Batch: {len(session["completed"])} accepted, {len(session["deferred"])} deferred; result: {session["result"]}')
+        self.status(f'Batch: {len(session["completed"])} accepted, {len(session["deferred"])} deferred, '
+                    f'{skipped} skipped (duplicates of deferred functions); result: {session["result"]}')
         if reason == "interrupted":
             raise KeyboardInterrupt
         if reason.startswith("agent launcher failed"):

@@ -20,17 +20,17 @@ Snapshot: **14 December 2026**. Counts cover non-SDK function instances across a
 | `MAIN_SEL.BIN` | 90 / 121 | 74.38% | 31 |
 | `MODE_SEL.BIN` | 73 / 90 | 81.11% | 17 |
 | `OMT.BIN` | 196 / 252 | 77.78% | 56 |
-| `SBC1.BIN` | 64 / 248 | 25.81% | 16 |
+| `SBC1.BIN` | 182 / 248 | 73.39% | 23 |
 | `SBC2.BIN` | 0 / 278 | 0.00% | 0 |
 | `TM.BIN` | 0 / 278 | 0.00% | 0 |
 | `VS.BIN` | 0 / 257 | 0.00% | 0 |
-| **Total** | **1,540 / 2,920** | **52.74%** | **398** |
+| **Total** | **1,658 / 2,920** | **56.78%** | **405** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 1 curated hold remains outside the deferred count.
 
 The inventory contains **3,967** detected function instances, including **1,047 SDK signature matches** excluded from the table. Boundaries are provisional and duplicate bodies are counted per image. Counts come from `reports/decomp/targets.json` and the persistent `reports/decomp/deferred.json`, excluding targets already covered by C.
 
-**Latest accepted-image rebuild: `SCUS_943.58` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
+**Latest accepted-image rebuild: `SBC1.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
 <!-- progress:end -->
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
