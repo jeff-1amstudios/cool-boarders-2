@@ -57,6 +57,8 @@ extern PACKET *D_8009A4D0[2];
 extern GsOT D_8009A494[2];
 extern GsOT *D_8009B78C[1];
 
+extern unsigned int D_8008ED68;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -325,4 +327,19 @@ void func_8005BA48(void)
         i++;
         ClearOTagR((u_long *)tags, 0x800);
     } while (i < 1);
+}
+
+// FUNCTION: SBC2.BIN:0x8005BAE0
+unsigned int func_8005BAE0(unsigned int value, int mode)
+{
+    switch (mode) {
+    case 0:
+        D_8008ED68 = value;
+        break;
+    case 1:
+        if (D_8008ED68 < ~value)
+            D_8008ED68 += value;
+        break;
+    }
+    return D_8008ED68;
 }

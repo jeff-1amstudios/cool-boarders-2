@@ -58,3 +58,5 @@ ClearOTagR = 0x80029CF0; // type:func
 D_8009A494 = 0x8009A494; // size:0x28
 D_8009A4D0 = 0x8009A4D0; // size:0x8
 D_8009B78C = 0x8009B78C; // size:0x4
+func_8005BAE0 = 0x8005BAE0; // type:func
+D_8008ED68 = 0x8008ED68; // type:u32 size:0x4
