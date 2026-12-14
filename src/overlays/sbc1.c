@@ -7818,3 +7818,9 @@ void func_8007A200(CombEffects *effects)
         effects->entries[i].value_10 = 0;
     }
 }
+
+// FUNCTION: SBC1.BIN:0x8007A288
+void func_8007A288(void *effects)
+{
+    func_8001F378(effects);
+}
