@@ -7151,3 +7151,41 @@ void func_800759B4(GsOT *ot, int x, int y, int mode)
         break;
     }
 }
+
+// FUNCTION: SBC1.BIN:0x80075C4C
+void func_80075C4C(GsOT *ot, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int index;
+    SPRT *sprite;
+    int x, y;
+
+    func_800892A0(tag, D_8008FC30 + 3);
+    func_80089324(tag, D_8008FC34 + 3);
+    func_800892A0(tag, D_8008FC30 + 4);
+    func_80089324(tag, D_8008FC34 + 4);
+    switch (mode) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_8008FC30 + index;
+    x = sprite->x0;
+    y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_800892A0(tag, sprite);
+    func_80089324(tag, D_8008FC34 + index);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_800892A0(tag, D_8008FC30 + 8);
+    func_80089324(tag, D_8008FC34 + 8);
+}
