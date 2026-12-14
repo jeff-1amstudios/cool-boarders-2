@@ -178,6 +178,10 @@ extern SbcRouteTransition *D_8009A540;
 extern int D_8009A544;
 extern void func_8005FDD8(SbcRenderPlayer *, SbcRouteProgress *, int, int);
 
+extern int D_8009103C;
+extern void func_800603F0(int, int);
+extern int func_80061274(SbcRenderProgress *, int, int);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1380,4 +1384,44 @@ void func_80060EB4(SbcRenderPlayer *player, unsigned int excluded_a,
     if ((unsigned int)((unsigned short)player->view->state - 3) >= 2) {
         func_8005FDD8(player, progress, -1, -1);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x80061130
+void func_80061130(int mode)
+{
+    int position = D_800910AC;
+    int waiting = -1;
+    int result = ((SbcResultPlayerView *)D_8009B590[0])->result_values[3];
+    int i;
+    int value;
+    int offset;
+
+    do {
+        if (D_8009103C >= 0) D_8009103C++;
+        func_800603F0(0, -1);
+        i = 0;
+        offset = 0;
+        for (; i < 8; i++, offset += 0x1288) {
+            if (i != 0 && *(short *)((char *)&D_800910BA + offset) <= 0) break;
+        }
+        if (i >= 8) waiting = 0;
+    } while (waiting != 0);
+
+    if (mode != 5) result = -1;
+    i = 0;
+    mode = 0;
+next_result:
+    {
+        SbcRenderProgress *progress = (SbcRenderProgress *)((int)&D_80091054 + mode);
+        waiting = *((unsigned char *)progress + 3);
+        if (i == 0) value = result;
+        else value = func_80061274(progress, position, result);
+        mode += 0x1288;
+        i++;
+        {
+            int *record = (int *)D_8009B794 + waiting * 42;
+            record[39] = value;
+        }
+    }
+    if (i < 8) goto next_result;
 }

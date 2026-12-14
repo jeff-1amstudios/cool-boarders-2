@@ -180,3 +180,5 @@ D_800910AC = 0x800910AC; // type:s16 size:0x2
 D_800910BA = 0x800910BA; // type:s16 size:0x2
 D_8009A540 = 0x8009A540; // size:0x4
 D_8009A544 = 0x8009A544; // type:s32 size:0x4
+
+D_8009103C = 0x8009103C; // type:s32 size:0x4
