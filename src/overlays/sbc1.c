@@ -9259,3 +9259,12 @@ int func_80087B34(short x, short z)
     root = SquareRoot12(absolute_z << 12);
     return ((root >> 11) & 1) + (root >> 12);
 }
+
+// FUNCTION: SBC1.BIN:0x80088230
+void func_80088230(GsOT_TAG *tag, int font)
+{
+    *(DR_MODE *)D_80058ACC = D_80090A20[font].draw_mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
