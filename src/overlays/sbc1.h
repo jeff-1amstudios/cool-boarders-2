@@ -392,4 +392,21 @@ typedef struct SbcRelativeVectorHeader {
 
 void func_8007FDEC(SbcRelativeVectorHeader *data);
 
+typedef struct SbcRankingRecord {
+    int count;
+    unsigned char unknown_04[0xA];
+    short score;
+    short second_score;
+    unsigned char unknown_12[0x8E];
+    short entries[4];
+} SbcRankingRecord;
+
+void func_80081080(int mode, int *ranks, SbcRankingRecord *records);
+
+/* Scratch shared by the score accumulation and ranking phases. */
+typedef union SbcRankingWork {
+    int index;
+    int *sum;
+} SbcRankingWork;
+
 #endif
