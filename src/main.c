@@ -6323,3 +6323,20 @@ int func_8003D714(int command, int selector, unsigned int value)
     }
     return result;
 }
+
+// FUNCTION: SCUS_943.58:0x8001FF7C
+MATRIX *func_8001FF7C(MATRIX *matrix, VECTOR *translation)
+{
+    volatile long *t = matrix->t;
+    MATRIX *result;
+    PSX_TRANSLATION_TEMPS(x, y, z);
+
+    x = translation->vx;
+    y = translation->vy;
+    z = translation->vz;
+    t[0] = x;
+    t[1] = y;
+    t[2] = z;
+    PSX_MATRIX_RESULT(result, matrix, x, y, z);
+    return result;
+}

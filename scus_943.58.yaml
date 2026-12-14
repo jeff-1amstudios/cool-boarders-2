@@ -250,6 +250,8 @@ segments:
       - [0xFDDC, asm, after_func_8001F4A8]
       - [0x10024, c, func_8001F824]
       - [0x100A4, asm, after_func_8001F824]
+      - [0x1077C, c, func_8001FF7C]
+      - [0x107A0, asm, after_func_8001FF7C]
       - [0x1094C, c, func_8002014C]
       - [0x10958, asm, after_func_8002014C]
       - [0x150F8, c, func_800248F8]

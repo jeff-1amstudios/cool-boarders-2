@@ -554,4 +554,12 @@ typedef struct SerialWriteState {
 /* Resumable allocation-failure breakpoint, explicitly authorized for these heaps. */
 #define BREAK_1_7() __asm__ volatile ("break 0x407" ::: "memory")
 
+#define PSX_TRANSLATION_TEMPS(x, y, z) \
+    register long x __asm__("$8"); \
+    register long y __asm__("$9"); \
+    register long z __asm__("$10")
+#define PSX_MATRIX_RESULT(result, matrix, x, y, z) \
+    __asm__ volatile ("addu %0, %1, $zero" : "=r"(result) \
+                      : "r"(matrix), "r"(x), "r"(y), "r"(z) : "memory")
+
 #endif
