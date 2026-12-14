@@ -6906,3 +6906,41 @@ void func_80074E40(OmtRespawnPlayer *player, unsigned int side, int index)
         surface--;
     } while (work != 0);
 }
+
+// FUNCTION: SBC1.BIN:0x80074FF8
+void func_80074FF8(OmtRespawnPlayer *player, unsigned int side)
+{
+    BpMotionState *motion = ((BpMotionPlayer *)player)->motion;
+    unsigned int buttons = ((BpMovePlayer *)player)->input;
+    unsigned int previous_buttons = ((BpMovePlayer *)player)->previous_input;
+    int shift;
+    int animation;
+
+    ((BpPlayerCoordinates *)player)->body_rotation.vx = 0;
+    ((BpPlayerCoordinates *)player)->body_rotation.vz = 0;
+    func_80088C54(&((BpPlayerCoordinates *)player)->body_rotation);
+    shift = side << 4;
+    if (buttons & (D_8008E5F2 << shift)) {
+        ((BpPlayerCoordinates *)player)->body_rotation.vy += 40;
+    }
+    if (buttons & (D_8008E5F0 << shift)) {
+        ((BpPlayerCoordinates *)player)->body_rotation.vy -= 40;
+    }
+    ((BpPlayerCoordinates *)player)->body_coordinate.coord = D_80058E20;
+    RotMatrixY(((BpPlayerCoordinates *)player)->body_rotation.vy,
+               &((BpPlayerCoordinates *)player)->body_coordinate.coord);
+    animation = ((BpMotionPlayer *)player)->reverse + 7;
+    ((BpPlayerCoordinates *)player)->body_coordinate.flg = 0;
+    ((BpAnimationPlayback *)((unsigned char *)player + 0x1E4))->animation.word_4e0 = animation;
+    func_80061FA0((BpMotionPlayer *)player);
+    func_80064C9C((BpAnimationPlayback *)((unsigned char *)player + 0x1E4), animation, 2, 0);
+    func_8006099C((BpMotionPlayer *)player, 0, 0);
+    **(int **)((unsigned char *)motion + 0x28) = 0;
+    if (((buttons ^ previous_buttons) & buttons) & (D_8008E5F6 << shift)) {
+        func_8005FE9C((BpPlayer *)player, 0);
+        func_80062300((BpMotionPlayer *)player, 0);
+        func_80062300((BpMotionPlayer *)player, 0);
+        func_80062300((BpMotionPlayer *)player, 0);
+        func_80062300((BpMotionPlayer *)player, 0);
+    }
+}
