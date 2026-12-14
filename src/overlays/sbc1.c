@@ -521,6 +521,9 @@ extern void func_8007F6F0(BpModelHeader *model);
 extern void func_8007FDA8(BpCoordinateHeader *coordinates);
 extern void func_8007FDEC(SbcRelativeVectorHeader *data);
 
+extern short D_8008E5D0;
+extern u_long D_8008FE68[];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8585,5 +8588,27 @@ void func_8007FDEC(SbcRelativeVectorHeader *data)
             *cursor = -*cursor;
             cursor += 2;
         } while ((short)i < limit);
+    }
+}
+
+// FUNCTION: SBC1.BIN:0x8007FE40
+void func_8007FE40(void)
+{
+    RECT rect;
+
+    D_8008E5D0++;
+    if (D_8008E5D0 > 1) {
+        rect.x = 0x3F2;
+        rect.y = 0x10B;
+        rect.w = 2;
+        rect.h = 0x29;
+        StoreImage(&rect, D_8008FE68);
+        rect.x = 0x3F4;
+        rect.w = 10;
+        MoveImage(&rect, 0x3F2, 0x10B);
+        rect.x = 0x3FC;
+        rect.w = 2;
+        LoadImage(&rect, D_8008FE68);
+        D_8008E5D0 = 0;
     }
 }
