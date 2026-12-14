@@ -8039,3 +8039,9 @@ int func_8007D4D0(int value, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: SBC1.BIN:0x8007D7AC
+void func_8007D7AC(int value)
+{
+    SpuSetKey(0, 0x600000);
+}
