@@ -129,6 +129,14 @@ extern void func_8005E9FC(GsOT *, int, int, int);
 extern void func_8005EDA0(SbcRenderObjectView *);
 extern void func_8006BA38(GsOT *, SbcRenderObjectView *, int);
 
+extern SbcRenderTrigger D_8008CE0C[4];
+extern int D_8008EECC;
+extern int D_8009B7AC;
+extern PACKET *func_8007F7C4(GsOT *, int, PACKET *, int);
+extern void func_800814C8(void);
+extern void func_800815B4(void);
+extern void func_80081674(int);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -947,4 +955,31 @@ void func_8005E8AC(GsOT *ot, SbcRenderPlayer *player, int unused)
     ot->org += 4;
     func_8006BA38(ot, view, shift);
     ot->org -= 4;
+}
+
+// FUNCTION: SBC2.BIN:0x8005E9FC
+void func_8005E9FC(GsOT *ot, int shift, int selection, int index)
+{
+    int i = 0;
+
+    do {
+        if (selection == D_8008CE0C[i].selection && index == D_8008CE0C[i].index) {
+            switch (selection) {
+            case 2:
+                D_80058ACC = func_8007F7C4(ot, (short)D_8008EECC, D_80058ACC, shift);
+                break;
+            case 7:
+                func_800814C8();
+                break;
+            case 9:
+                func_800815B4();
+                break;
+            }
+        }
+        i++;
+    } while (i < 4);
+    if (selection == 9 && ((unsigned int)(index - 142) < 3 ||
+                           (unsigned int)(index - 180) < 5)) {
+        func_80081674(D_8009B7AC);
+    }
 }

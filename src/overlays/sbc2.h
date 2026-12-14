@@ -96,4 +96,9 @@ typedef struct SbcRenderObjectView {
     short forward_order;
 } SbcRenderObjectView;
 
+typedef struct SbcRenderTrigger {
+    short selection;
+    short index;
+} SbcRenderTrigger;
+
 #endif

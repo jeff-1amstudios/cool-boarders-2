@@ -137,3 +137,11 @@ PopMatrix = 0x8001FE7C; // type:func
 GsGetLs = 0x80030198; // type:func
 GsSetLsMatrix = 0x8002E600; // type:func
 GsSortObject4 = 0x80032908; // type:func
+
+D_8008CE0C = 0x8008CE0C; // size:0x10
+D_8008EECC = 0x8008EECC; // size:0x4
+D_8009B7AC = 0x8009B7AC; // size:0x4
+func_8007F7C4 = 0x8007F7C4; // type:func
+func_800814C8 = 0x800814C8; // type:func
+func_800815B4 = 0x800815B4; // type:func
+func_80081674 = 0x80081674; // type:func
