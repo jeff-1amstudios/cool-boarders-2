@@ -6982,3 +6982,9 @@ unsigned int func_800751CC(void)
     first.value = first.buttons;
     return D_8008FBE0 = first.buttons | second;
 }
+
+// FUNCTION: SBC1.BIN:0x80075280
+unsigned int func_80075280(unsigned int buttons)
+{
+    return 0;
+}
