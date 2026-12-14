@@ -476,6 +476,7 @@ extern int D_80090A1C;
 extern void func_80088230(GsOT_TAG *tag, int font);
 
 #include "sbc_time_digits.h"
+#include "sbc_digits.h"
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7580,4 +7581,23 @@ void func_8007751C(GsOT *ot, int x, int y, unsigned int time)
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
     func_8008843C(ot->org + 3, D_80090C10, text, x, y, 0);
+}
+
+// FUNCTION: SBC1.BIN:0x8007768C
+void func_8007768C(GsOT *ot, int x, int y, int value, int draw_mode)
+{
+    int suffix_zero = 0;
+    int suffix_one = 1;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_8008FC38 + 5;
+    int width = D_8008FC40[5].vx;
+    SPRT *suffix = D_8008FC38 + 6;
+
+    SbcDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
+    x += width * 6;
+    SbcDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
+    SbcDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    if (draw_mode) {
+        func_80089324(tag, D_8008FC3C + 5);
+    }
 }
