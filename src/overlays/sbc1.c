@@ -7378,3 +7378,11 @@ int func_80076530(void)
     D_8008FC40 = func_8001F1A0(0x24);
     return -(D_8008FC40 != 0);
 }
+
+// FUNCTION: SBC1.BIN:0x80076590
+void func_80076590(void)
+{
+    func_8001F378(D_8008FC38);
+    func_8001F378(D_8008FC3C);
+    func_8001F378(D_8008FC40);
+}
