@@ -30,6 +30,26 @@ extern CardGameRecord *D_8009B588;
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
 
+extern void *func_8001F1A0(unsigned int size);
+extern void *func_8007A5F4(int count, CVECTOR *color);
+extern void func_8007B0B8(void *effects);
+extern void func_80066310(void *state, void *work, int index, int mode);
+extern void func_80079270(int red, int green, int blue, int x, int y);
+extern SbcInitPlayer *D_8009B590[];
+extern void *D_80091044[];
+extern unsigned char D_800910D4[];
+extern CVECTOR D_8008CFA4;
+extern void *D_8009A4BC[];
+extern void *D_8009A4C0[];
+extern void *D_8009A4DC;
+extern short D_8009A4EC;
+extern volatile int card_extra_selected_record;
+extern unsigned char D_8008EBFC[];
+extern unsigned char D_8008EBFD[];
+extern unsigned char D_8008EBFE[];
+extern short D_8008EC78[];
+extern short D_8008EC7A[];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -167,4 +187,85 @@ void func_8005AEE0(FileLoadState *state)
             entry++;
         } while (index < 16);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8005B70C
+int func_8005B70C(void)
+{
+    int i;
+    SbcInitPlayer **player;
+    int pointer_offset;
+    unsigned char *base;
+    unsigned char *data_c;
+    unsigned char *data_a;
+    unsigned char *data_b;
+    int data_offset;
+    int buffer_offset;
+    register int allocation_size;
+    int selected;
+    CVECTOR color;
+    void *allocation;
+    CVECTOR *color_ptr;
+    int index;
+    SbcInitPlayer *current;
+
+    i = 0;
+    player = D_8009B590;
+    pointer_offset = 0;
+    base = D_800910D4;
+    data_c = base + 0xD00;
+    data_a = base;
+    data_offset = 0;
+    selected = *(short *)D_8009B7E4->unknown_00;
+    color = D_8008CFA4;
+    do {
+        *player = func_8001F1A0(0x492C);
+        allocation = func_8001F1A0(0x1B8);
+        *(void **)((char *)D_80091044 + pointer_offset) = allocation;
+        if (*player == 0) goto fail;
+        if (allocation == 0) return 0;
+        color_ptr = 0;
+        if (D_8009B7E4->selection == 6) color_ptr = &color;
+        (*player)->effects = func_8007A5F4(8, color_ptr);
+        func_8007B0B8((*player)->effects);
+        (*player)->data_1f4 = data_a;
+        data_b = base + 0x300;
+        (*player)->data_1f8 = (void *)(data_offset + (int)data_b);
+        (*player)->data_1fc = data_c;
+        switch (i) {
+        case 0: index = selected + 1; break;
+        case 1: index = 8; break;
+        default: index = 7; break;
+        }
+        current = *player;
+        func_80066310((char *)current + 0x1E4, (char *)current + 0xC68, index, 0);
+        player++;
+        pointer_offset += 4;
+        data_c += 0x1288;
+        data_a += 0x1288;
+        data_offset += 0x1288;
+        i++;
+    } while (i < 3);
+    i = 0;
+    allocation_size = 0x20C0;
+    buffer_offset = 0;
+    do {
+        *(void **)((char *)D_8009A4BC + buffer_offset) = func_8001F1A0(allocation_size);
+        if (*(void **)((char *)D_8009A4BC + buffer_offset) == 0) return 0;
+        *(void **)((char *)D_8009A4C0 + buffer_offset) = func_8001F1A0(allocation_size);
+        if (*(void **)((char *)D_8009A4C0 + buffer_offset) == 0) goto fail;
+        i++;
+        buffer_offset += 8;
+    } while (i < 1);
+    D_8009A4DC = func_8001F1A0(0x50);
+    if (D_8009A4DC == 0) goto fail;
+    D_8009A4EC = card_extra_selected_record;
+    func_80079270(D_8008EBFC[D_8009A4EC * 8],
+                  D_8008EBFD[D_8009A4EC * 8],
+                  D_8008EBFE[D_8009A4EC * 8],
+                  D_8008EC78[D_8009A4EC * 2],
+                  D_8008EC7A[D_8009A4EC * 2]);
+    return -1;
+fail:
+    return 0;
 }
