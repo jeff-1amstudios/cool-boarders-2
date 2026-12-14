@@ -523,3 +523,14 @@ D_8008B958 = 0x8008B958; // size:0xA
 D_8008E518 = 0x8008E518;
 func_8007A558 = 0x8007A558; // type:func
 func_8007A734 = 0x8007A734; // type:func
+
+func_8007D1F0 = 0x8007D1F0; // type:func
+sbc1_scale_kind5 = 0x8007D318; // type:func
+func_8007D3A4 = 0x8007D3A4; // type:func
+func_8007D43C = 0x8007D43C; // type:func
+func_8007D4D0 = 0x8007D4D0; // type:func
+D_8008E538 = 0x8008E538;
+D_8008E564 = 0x8008E564; // size:0x4
+D_8008E56C = 0x8008E56C; // size:0x4
+D_8008E57C = 0x8008E57C; // size:0x4
+D_8008E584 = 0x8008E584; // size:0x4

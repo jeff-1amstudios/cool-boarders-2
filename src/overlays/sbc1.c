@@ -497,6 +497,16 @@ extern POLY_FT4 *func_80013654(unsigned long *ot, POLY_FT4 *packet,
 extern PACKET *func_8007A734(GsOT_TAG *tag, PACKET *packet, int step);
 extern PACKET *func_8007A558(GsOT_TAG *tag, PACKET *packet, int x, int scale);
 
+extern int sbc1_scale_kind5(int value, int divisor);
+extern int func_8007D3A4(int value, int divisor);
+extern int func_8007D43C(int value, int divisor);
+extern int func_8007D4D0(int value, int divisor);
+extern int D_8008E538[][2];
+extern int D_8008E564;
+extern int D_8008E56C;
+extern int D_8008E57C;
+extern int D_8008E584;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7915,4 +7925,35 @@ PACKET *func_8007A558(GsOT_TAG *tag, PACKET *buffer, int angle, int scale)
     ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)packet;
     return (PACKET *)(packet + 1);
+}
+
+// FUNCTION: SBC1.BIN:0x8007D1F0
+int func_8007D1F0(int kind, int value)
+{
+    int result;
+
+    if (value < 0) {
+        result = 0;
+    } else if (value > D_8008E538[kind][0]) {
+        result = 255;
+    } else {
+        switch (kind) {
+        case 5:
+            result = sbc1_scale_kind5(value, D_8008E564);
+            break;
+        case 6:
+            result = func_8007D3A4(value, D_8008E56C);
+            break;
+        case 8:
+            result = func_8007D43C(value, D_8008E57C);
+            break;
+        case 9:
+            result = func_8007D4D0(value, D_8008E584);
+            break;
+        default:
+            result = value * 255 / D_8008E538[kind][1];
+            break;
+        }
+    }
+    return result;
 }
