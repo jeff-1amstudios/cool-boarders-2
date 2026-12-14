@@ -161,6 +161,8 @@ extern void func_8006CEA8(GsOT *, short *);
 extern void func_8006B950(GsOT *, int);
 extern int D_80091034;
 
+extern int func_8006B7A8(GsOT *, SbcHeadingPlayerView *, unsigned int, int, int);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1180,4 +1182,23 @@ void func_8005F180(GsOT *ot, SbcInitPlayer *player, int first, int second)
 int func_8005F26C(void)
 {
     return ((SbcRenderPlayer *)D_8009B590[0])->value_4924;
+}
+
+// FUNCTION: SBC2.BIN:0x8005FC9C
+void func_8005FC9C(int mode, unsigned int flags)
+{
+    int i = 0;
+    int zero = 0;
+    GsOT **ot = D_8009B78C;
+    SbcHeadingPlayerView *player;
+    unsigned int active;
+
+    for (; i < 3; i++) {
+        player = (SbcHeadingPlayerView *)D_8009B590[i];
+        active = 0;
+        if (i == 0 && mode == 2) {
+            active = flags & -(unsigned int)(player->view->state != 3);
+        }
+        player->heading = func_8006B7A8(*ot, player, active, zero, zero);
+    }
 }

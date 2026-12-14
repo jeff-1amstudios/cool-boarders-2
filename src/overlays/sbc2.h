@@ -168,4 +168,11 @@ typedef struct SbcHudPlayerView {
     int progress;
 } SbcHudPlayerView;
 
+typedef struct SbcHeadingPlayerView {
+    unsigned char unknown_000[0x1E0];
+    int heading;
+    unsigned char unknown_1e4[0x4F4];
+    SbcRenderState *view;
+} SbcHeadingPlayerView;
+
 #endif
