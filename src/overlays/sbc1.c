@@ -178,7 +178,7 @@ extern void func_80073994(void);
 extern void func_80074470(int selection);
 extern void func_800751AC(void);
 extern void func_8007FF70(short mode);
-extern void func_800800E8(void *data, int selection, short first, short second);
+extern void func_800800E8(BpModelHeader *model, short course, short skip, short reverse);
 extern void func_8007F0F0(short value);
 extern void func_800166A4(void);
 extern void func_80016804(void);
@@ -525,6 +525,23 @@ extern short D_8008E5D0;
 extern u_long D_8008FE68[];
 
 extern u_long D_8008FFB0[];
+
+extern long D_80090030[2];
+extern long D_80090038[2];
+extern long D_80090040[2];
+extern long D_80090048[2];
+extern long D_80090050[2];
+extern long D_80090058[2];
+extern short D_800900C0[2];
+extern short D_800900D4[2];
+extern GsCOORDINATE2 D_80090060;
+extern GsDOBJ2 D_800900B0;
+extern SVECTOR D_800900C4;
+/* Halfword alias of D_800900C4.vy, retained for matching store scheduling. */
+extern short D_800900C6;
+extern short D_800900CC;
+extern short D_800900CE;
+extern short D_800900D0;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8680,4 +8697,71 @@ void func_8008002C(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_8008FFB0 + 16);
+}
+
+// FUNCTION: SBC1.BIN:0x800800E8
+void func_800800E8(BpModelHeader *model, short course, short skip, short reverse)
+{
+    switch (course) {
+    case 3:
+        D_80090030[0] = -199;
+        D_80090038[0] = 0;
+        D_80090040[0] = -231;
+        D_80090048[0] = 0x31413;
+        D_80090050[0] = 0x303B5;
+        D_80090058[0] = -0x3A152;
+        D_800900C0[0] = 150;
+        D_800900C4.vx = 0;
+        D_800900C6 = 454;
+        D_800900C4.vz = 0;
+        D_80090030[1] = -19;
+        D_80090038[1] = 14;
+        D_80090040[1] = -56;
+        D_80090048[1] = 0x381A8;
+        D_80090050[1] = 0x48A31;
+        D_80090058[1] = -0x60434;
+        D_800900C0[1] = 360;
+        D_800900CC = 139;
+        D_800900CE = 212;
+        D_800900D0 = -160;
+        D_800900D4[0] = 0;
+        D_800900D4[1] = 0;
+        if (reverse) {
+            D_80090030[0] = 199;
+            D_80090030[1] = 19;
+            D_80090048[0] = -0x31413;
+            D_80090048[1] = -0x381A8;
+            D_800900C4.vy = -454;
+            D_800900CE = -212;
+        }
+        break;
+    case 4:
+        D_80090030[0] = 121;
+        D_80090038[0] = 47;
+        D_80090040[0] = -135;
+        D_80090048[0] = -0x449D7;
+        D_80090050[0] = 0x309E4;
+        D_80090058[0] = -0x1E0AA;
+        D_800900C0[0] = 120;
+        D_800900C4.vx = 0;
+        D_800900C6 = 0;
+        D_800900C4.vz = 0;
+        D_800900D4[0] = 0;
+        if (reverse) {
+            D_80090030[0] = -121;
+            D_80090048[0] = 0x449D7;
+            D_800900C6 = 0;
+        }
+        break;
+    }
+    if (!skip) {
+        if (reverse) {
+            func_8007F6F0(model);
+        }
+        model++;
+        GsInitCoordinate2(0, &D_80090060);
+        GsLinkObject4((u_long)model, &D_800900B0, 0);
+        D_800900B0.coord2 = &D_80090060;
+        D_800900B0.attribute = 0;
+    }
 }
