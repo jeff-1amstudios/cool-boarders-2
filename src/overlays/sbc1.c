@@ -617,6 +617,9 @@ extern void func_80089FC4(BpAnimationState *state, const int *indices,
                          unsigned long id, int target);
 extern GsF_LIGHT D_800909A8[];
 
+extern void *func_8008A1E8(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9718,4 +9721,21 @@ int func_8008A0F0(unsigned int *entry)
         header->type = -header->type;
     }
     return result;
+}
+
+// FUNCTION: SBC1.BIN:0x8008A144
+BpAnimationFrame *func_8008A144(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_8008A1E8(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }
