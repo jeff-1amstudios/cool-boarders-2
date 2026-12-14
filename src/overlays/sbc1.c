@@ -517,6 +517,10 @@ extern DR_TWIN D_8008FE50[2];
 extern SbcScrollingTable D_8008BB18;
 extern SbcScrollingTable D_8008BB48;
 
+extern void func_8007F6F0(BpModelHeader *model);
+extern void func_8007FDA8(BpCoordinateHeader *coordinates);
+extern void func_8007FDEC(void *data);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8253,4 +8257,15 @@ void func_8007F0F0(short reverse)
             D_8008FD18[i].normals[3].vz = temporary.vz;
         }
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8007F6A0
+void func_8007F6A0(BpModelResources *resources)
+{
+    BpCoordinateHeader *coordinates = resources->coordinates;
+    void *data = resources->data;
+
+    func_8007F6F0(resources->model);
+    func_8007FDA8(coordinates);
+    func_8007FDEC(data);
 }

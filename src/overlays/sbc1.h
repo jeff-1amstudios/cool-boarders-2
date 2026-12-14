@@ -381,4 +381,6 @@ typedef struct SbcScrollingTable {
     BpPackedVector vectors[2][4];
 } SbcScrollingTable;
 
+void func_8007F6A0(BpModelResources *resources);
+
 #endif

@@ -548,3 +548,11 @@ NormalColor = 0x8002019C; // type:func
 SetTexWindow = 0x8002A5C4; // type:func
 D_8008BB18 = 0x8008BB18; // size:0x30
 D_8008BB48 = 0x8008BB48; // size:0x30
+
+func_8007F6A0 = 0x8007F6A0; // type:func
+
+func_8007F6F0 = 0x8007F6F0; // type:func
+
+func_8007FDA8 = 0x8007FDA8; // type:func
+
+func_8007FDEC = 0x8007FDEC; // type:func
