@@ -186,3 +186,6 @@ D_8009103C = 0x8009103C; // type:s32 size:0x4
 func_80061274 = 0x80061274; // type:func
 func_80061364 = 0x80061364; // type:func
 D_800910B8 = 0x800910B8; // type:s16 size:0x2
+
+func_800613D0 = 0x800613D0; // type:func
+D_80010CD4 = 0x80010CD4;

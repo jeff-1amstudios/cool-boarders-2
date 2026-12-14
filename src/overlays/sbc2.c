@@ -183,6 +183,8 @@ extern void func_800603F0(int, int);
 extern int func_80061274(SbcRenderProgress *, int, int);
 extern short D_800910B8;
 
+extern short D_80010CD4[];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1460,4 +1462,63 @@ void func_80061364(void)
             D_8009103C++;
         }
     }
+}
+
+// FUNCTION: SBC2.BIN:0x800613D0
+int func_800613D0(short *output)
+{
+    int totals[8];
+    int remaining[8];
+    int order[8];
+    int ranks[8];
+    int place;
+    int i, j;
+    int rank;
+    int best, selected;
+    int count = ((SbcScoreSelectionView *)D_8009B7E4)->count;
+    int player = ((SbcScoreSelectionView *)D_8009B7E4)->player;
+    SbcScoreRecord *records = (SbcScoreRecord *)D_8009B794;
+
+    for (i = 0; i < 8; i++) {
+        totals[i] = 0;
+        for (j = 0; j < count; j++) {
+            if ((place = records[i].places[j]) >= 0) totals[i] += D_80010CD4[place];
+        }
+        remaining[i] = totals[i];
+    }
+    {
+        place = remaining[player];
+        rank = 0;
+        for (i = 0; i < 8; i++) {
+            if (i != player && place < remaining[i]) rank++;
+        }
+    }
+    for (i = 0; i < 7; i++) {
+        best = -1;
+        selected = -1;
+        for (j = 0; j < 8; j++) {
+            if (j != player && best < remaining[j]) {
+                best = remaining[j];
+                selected = j;
+            }
+        }
+        order[i] = selected;
+        ranks[selected] = i;
+        remaining[selected] = -2;
+    }
+    order[7] = player;
+    ranks[player] = 7;
+    i = 0;
+    if (rank < 3) {
+        short *slot = (short *)((rank << 1) + (int)output);
+        int next = 0;
+        for (; i < 3; i++, output++) {
+            if (i == rank) *slot = player;
+            else *output = order[next++];
+        }
+    } else {
+        int next = 0;
+        for (; i < 3; i++, output++) *output = order[next++];
+    }
+    return rank;
 }

@@ -215,4 +215,15 @@ typedef struct SbcResultProgress {
     int result;
 } SbcResultProgress;
 
+typedef struct SbcScoreRecord {
+    unsigned char unknown_00[0xA0];
+    short places[4];
+} SbcScoreRecord;
+
+typedef struct SbcScoreSelectionView {
+    short player;
+    unsigned char unknown_02[0x28];
+    short count;
+} SbcScoreSelectionView;
+
 #endif
