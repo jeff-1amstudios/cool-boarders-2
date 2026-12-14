@@ -633,3 +633,4 @@ ApplyMatrixSV = 0x8001FF1C; // type:func
 PopMatrix = 0x8001FE7C; // type:func
 
 D_80090DA0 = 0x80090DA0; // size:0x20
+func_80088E60 = 0x80088E60; // type:func
