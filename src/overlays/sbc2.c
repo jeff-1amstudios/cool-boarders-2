@@ -69,6 +69,15 @@ extern void func_8008BA98(GsOT_TAG *tag, DR_MODE *mode);
 extern TILE D_8009A500;
 extern DR_MODE D_8009A51C;
 
+
+extern int D_80058E10;
+extern int D_80058E18;
+extern DVECTOR D_8009A4C4;
+extern short D_8009A4C8;
+extern short D_8009A4CA;
+extern short D_8009A4CC;
+extern short D_8009A4CE;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -389,5 +398,48 @@ void func_8005BC78(GsOT *ot, unsigned char intensity)
         ot->org[3].p = (unsigned long)D_80058ACC;
         D_80058ACC += sizeof(TILE);
         func_8008BA98(&ot->org[3], &D_8009A51C);
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x8005BD50
+void func_8005BD50(int mode)
+{
+    switch (mode) {
+    case 1:
+        D_8009A4C4.vx = D_80058E10 / 4;
+        D_8009A4C4.vy = D_80058E18 / 2;
+        D_8009A4C8 = D_80058E10 * 3 / 4;
+        D_8009A4CA = D_80058E18 / 2;
+        D_8009A4C8 = 0;
+        D_8009A4CA = 0;
+        D_8009A4CC = D_80058E10 / 2;
+        D_8009A4CE = D_80058E18;
+        (*(unsigned short *)&D_8009A4D0[0]) = D_80058E10 / 2;
+        ((DVECTOR *)&D_8009A4D0[0])->vy = 0;
+        ((DVECTOR *)&D_8009A4D0[1])->vx = D_80058E10 / 2;
+        ((DVECTOR *)&D_8009A4D0[1])->vy = D_80058E18;
+        break;
+    case 2:
+        D_8009A4C4.vx = D_80058E10 / 2;
+        D_8009A4C4.vy = D_80058E18 / 4;
+        D_8009A4C8 = D_80058E10 / 2;
+        D_8009A4CA = D_80058E18 * 3 / 4;
+        D_8009A4C8 = 0;
+        D_8009A4CA = 0;
+        D_8009A4CC = D_80058E10;
+        D_8009A4CE = D_80058E18 / 2;
+        (*(unsigned short *)&D_8009A4D0[0]) = 0;
+        ((DVECTOR *)&D_8009A4D0[0])->vy = D_80058E18 / 2;
+        ((DVECTOR *)&D_8009A4D0[1])->vx = D_80058E10;
+        ((DVECTOR *)&D_8009A4D0[1])->vy = D_80058E18 / 2;
+        break;
+    default:
+        D_8009A4C8 = 0;
+        D_8009A4CA = 0;
+        D_8009A4C4.vx = D_80058E10 / 2;
+        D_8009A4C4.vy = D_80058E18 / 2;
+        D_8009A4CC = D_80058E10;
+        D_8009A4CE = D_80058E18;
+        break;
     }
 }
