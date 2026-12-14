@@ -60,3 +60,5 @@ D_8009A4D0 = 0x8009A4D0; // size:0x8
 D_8009B78C = 0x8009B78C; // size:0x4
 func_8005BAE0 = 0x8005BAE0; // type:func
 D_8008ED68 = 0x8008ED68; // type:u32 size:0x4
+func_8005BB80 = 0x8005BB80; // type:func
+D_80091040 = 0x80091040; // type:s32 size:0x4
