@@ -362,4 +362,15 @@ typedef struct SbcResultAnimation {
     int end;
 } SbcResultAnimation;
 
+typedef struct SbcFontInit {
+    SPRT sprite;
+    DR_MODE mode;
+    short width;
+    short height;
+    int texture_x;
+    int texture_y;
+    int clut_x;
+    int clut_y;
+} SbcFontInit;
+
 #endif

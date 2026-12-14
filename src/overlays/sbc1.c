@@ -456,7 +456,7 @@ extern void func_800892A0(GsOT_TAG *tag, SPRT *sprite);
 
 extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
 extern void func_8001EC68(int value);
-extern int func_800763A0(int texture_x, int texture_y, int clut_x, int clut_y,
+extern int func_800763A0(short texture_x, short texture_y, short clut_x, short clut_y,
                          unsigned short width, unsigned short height,
                          unsigned short display_width, unsigned short display_height, int mode);
 extern void func_80076124(int index, int texture_x, int texture_y, int clut_x,
@@ -470,6 +470,8 @@ extern POLY_GT4 D_8008FC44;
 extern SPRT *D_8008FC38;
 extern DR_MODE *D_8008FC3C;
 extern DVECTOR *D_8008FC40;
+
+extern int D_80090A1C;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7323,4 +7325,41 @@ void func_80076264(POLY_GT4 *polygon, int texture_x, int texture_y,
     polygon->y2 = display_height;
     polygon->x3 = display_width;
     polygon->y3 = display_height;
+}
+
+// FUNCTION: SBC1.BIN:0x800763A0
+int func_800763A0(short texture_x, short texture_y, short clut_x, short clut_y,
+                  unsigned short width, unsigned short height,
+                  unsigned short display_width, unsigned short display_height, int blend)
+{
+    SbcFontInit *font = (SbcFontInit *)&D_80090A20[D_80090A1C];
+    DR_MODE *mode = &font->mode;
+    int page_x;
+    int page_y;
+    int index;
+
+    if (D_80090A1C < 8) {
+        SetSprt(&font->sprite);
+        font->sprite.r0 = 0x80;
+        font->sprite.g0 = 0x80;
+        font->sprite.b0 = 0x80;
+        font->sprite.clut = GetClut(clut_x, clut_y);
+        page_x = texture_x & 0xFFC0;
+        page_y = texture_y & 0xFF00;
+        font->sprite.u0 = (texture_x - page_x) * 4;
+        font->sprite.v0 = texture_y;
+        font->sprite.w = width;
+        font->sprite.h = height;
+        SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+        index = D_80090A1C++;
+        font->clut_x = clut_x;
+        font->clut_y = clut_y;
+        font->texture_x = texture_x;
+        font->texture_y = texture_y;
+        font->width = display_width;
+        font->height = display_height;
+    } else {
+        index = -1;
+    }
+    return index;
 }
