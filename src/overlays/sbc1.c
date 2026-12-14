@@ -554,6 +554,11 @@ extern u_long D_800903D8[];
 extern unsigned int D_8008FD10;
 extern short D_8008FD14;
 
+extern PACKET *func_80080EB0(GsOT_TAG *tag, PACKET *cursor, int x, int y,
+                              int total, int scale);
+extern PACKET *func_800809D4(GsOT_TAG *tag, PACKET *cursor, int *values,
+                              int offset, int frame);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8879,4 +8884,46 @@ void func_800807BC(void *data)
         LoadImage(&rect, frame + 16);
         D_8008FD14 = (D_8008FD14 + 1) % 2;
     }
+}
+
+// FUNCTION: SBC1.BIN:0x800808A8
+PACKET *func_800808A8(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter)
+{
+    int frame;
+    int total;
+    int i;
+    int offset;
+    int scale;
+
+    if (*counter >= 0) {
+        frame = (*counter)++;
+        total = 0;
+        for (i = 0; i < 6; i++) {
+            total += values[i];
+        }
+        if (frame > 40) {
+            if (frame < 56) {
+                scale = (56 - frame) * 64 + 256;
+                offset = -28 - (50 - frame) * (50 - frame);
+            } else {
+                offset = -64;
+                scale = 256;
+            }
+            cursor = func_80080EB0(tag, cursor, 0, offset, total, scale);
+        }
+        if (frame < 16) {
+            scale = 16;
+            scale -= frame;
+            scale *= scale * 320;
+            offset = scale >> 8;
+            if (scale < 0) {
+                scale += 255;
+                offset = scale >> 8;
+            }
+        } else {
+            offset = 0;
+        }
+        cursor = func_800809D4(tag, cursor, values, offset, frame - 16);
+    }
+    return cursor;
 }
