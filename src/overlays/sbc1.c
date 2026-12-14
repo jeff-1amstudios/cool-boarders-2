@@ -559,6 +559,13 @@ extern PACKET *func_80080EB0(GsOT_TAG *tag, PACKET *cursor, int x, int y,
 extern PACKET *func_800809D4(GsOT_TAG *tag, PACKET *cursor, int *values,
                               int offset, int frame);
 
+extern SpriteTexture D_8008BBDC;
+extern SpriteTexture D_8008BBE8;
+extern CVECTOR D_8008BBF4;
+extern POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
+                              SpriteTexture *texture, int x, int y, int angle,
+                              int scale, CVECTOR *color);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8924,6 +8931,34 @@ PACKET *func_800808A8(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter)
             offset = 0;
         }
         cursor = func_800809D4(tag, cursor, values, offset, frame - 16);
+    }
+    return cursor;
+}
+
+// FUNCTION: SBC1.BIN:0x80080EB0
+PACKET *func_80080EB0(GsOT_TAG *tag, PACKET *cursor, int x, int y,
+                     int value, int scale)
+{
+    SpriteTexture digit = D_8008BBDC;
+    SpriteTexture suffix = D_8008BBE8;
+    CVECTOR color = D_8008BBF4;
+    int i;
+    int quotient;
+
+    x += (scale * 60) >> 9;
+    cursor = (PACKET *)func_80013340((unsigned long *)tag, (POLY_FT4 *)cursor,
+                                   &suffix, x, y, 0, scale, &color);
+    x -= (suffix.w * scale) >> 8;
+    for (i = 0; i < 5; i++) {
+        quotient = value / 10;
+        digit.u = (value % 10) * 12 + 128;
+        cursor = (PACKET *)func_80013340((unsigned long *)tag, (POLY_FT4 *)cursor,
+                                       &digit, x, y, 0, scale, &color);
+        value = quotient;
+        if (value == 0) {
+            break;
+        }
+        x -= (digit.w * scale) >> 8;
     }
     return cursor;
 }
