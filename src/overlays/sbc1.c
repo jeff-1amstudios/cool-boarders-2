@@ -452,6 +452,8 @@ extern void func_800756BC(int index, int texture_x, int texture_y,
 
 extern DR_MODE *D_8008FC34;
 
+extern void func_800892A0(GsOT_TAG *tag, SPRT *sprite);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7066,4 +7068,15 @@ void func_80075838(void)
 {
     func_8001F378(D_8008FC30);
     func_8001F378(D_8008FC34);
+}
+
+// FUNCTION: SBC1.BIN:0x800758F8
+void func_800758F8(GsOT_TAG *tag, int x, int y)
+{
+    SPRT *sprite = D_8008FC30;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_800892A0(tag, sprite);
+    func_80089324(tag, D_8008FC34);
 }
