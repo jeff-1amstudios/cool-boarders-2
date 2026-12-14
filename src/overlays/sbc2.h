@@ -13,4 +13,55 @@ typedef struct SbcInitPlayer {
     unsigned char unknown_4920[0xC];
 } SbcInitPlayer;
 
+typedef struct SbcRenderState {
+    short state;
+    short unknown_02;
+    short previous_state;
+    short unknown_06;
+    short timer;
+    unsigned char unknown_00a[0x10E];
+    int heading;
+    unsigned char unknown_11c[0x88];
+    void *data;
+} SbcRenderState;
+
+typedef struct SbcRenderProgress {
+    unsigned char unknown_00[0x58];
+    short position;
+    unsigned char unknown_5a[0xA];
+    short status;
+    short limit;
+} SbcRenderProgress;
+
+typedef struct SbcRenderMarker {
+    int unknown_00;
+    short value;
+    short unknown_06;
+} SbcRenderMarker;
+
+typedef struct SbcRenderPlayer {
+    unsigned char unknown_000[0x28];
+    BpMotion motion;
+    unsigned char unknown_0e8[0xA0];
+    GsCOORDINATE2 coordinate;
+    unsigned char unknown_1d8[0x500];
+    SbcRenderState *view;
+    unsigned char unknown_6dc[0x5C];
+    int word_738;
+    int word_73c;
+    unsigned char unknown_740[0xBC];
+    SbcRenderMarker markers[2];
+    unsigned char unknown_80c[0x4C0];
+    int visible;
+    unsigned char unknown_cd0[0x3C3E];
+    short mode;
+    short pending;
+    unsigned char unknown_4912[0xA];
+    void *objects;
+    unsigned char unknown_4920[4];
+    short value_4924;
+    short unknown_4926;
+    SbcRenderProgress *progress;
+} SbcRenderPlayer;
+
 #endif

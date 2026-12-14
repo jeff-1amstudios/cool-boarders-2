@@ -88,6 +88,26 @@ extern unsigned char D_8008EBF8[];
 extern unsigned char D_8008EBF9[];
 extern unsigned char D_8008EBFA[];
 
+extern void func_8005EEFC(GsOT *, SbcRenderPlayer *, int, int);
+extern void func_80061B58(SbcRenderPlayer *);
+extern void func_80061BC4(SbcRenderPlayer *, int);
+extern void func_800630CC(SbcRenderPlayer *, int);
+extern void func_8005DFFC(GsOT *, SbcRenderState *, int *, int, void *);
+extern int func_8005DF58(int, int);
+extern void func_8007949C(GsOT *, void *, int);
+extern void func_8007A174(GsOT *, int, int, int, int, void *, int);
+extern void func_8007AB38(GsOT *, void *, GsCOORDINATE2 *);
+extern void func_8005E8AC(GsOT *, SbcRenderPlayer *, int);
+extern int func_8006C830(GsOT *, SbcRenderPlayer *, int, int);
+extern void func_8006C934(GsOT *, SbcRenderMarker *, int, int, int, int);
+extern void func_8005EB34(GsOT *, SbcRenderPlayer *);
+extern void GsScaleScreen(SVECTOR *);
+extern int D_8008E770;
+extern unsigned short D_80090FB4;
+extern SVECTOR D_80090FD0;
+extern int D_8008E7F4;
+extern int D_8009A528;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -495,4 +515,111 @@ void func_8005D744(int first, int second, int mode)
     } while (index < 1);
     func_80016748();
     func_80016AEC();
+}
+
+// FUNCTION: SBC2.BIN:0x8005D8E0
+int func_8005D8E0(GsOT *ot, int index, int first, int second, int mode)
+{
+    int count;
+    SbcRenderPlayer *player = (SbcRenderPlayer *)D_8009B590[index];
+    SbcRenderState *view = player->view;
+    int state = view->state;
+    int distance = D_8008E770 + 3;
+    int different = -(first != second);
+    int saved = player->word_738;
+    BpMotion *motion = &player->motion;
+    int result;
+    int next_position;
+    int i;
+    int value;
+    SbcRenderPlayer *other;
+    SbcRenderMarker *marker;
+
+    if (player->progress->status >= 0)
+        next_position = player->progress->position + 2;
+    else
+        next_position = -1;
+    func_8005EEFC(ot, player, first, second);
+    if (first == second && second != 3) {
+        i = 0;
+        if (player->mode == 0) {
+            if (((motion->buttons ^ motion->previous_buttons) & motion->buttons & D_80090FB4) != 0) {
+                if (second == 0 && (unsigned)(state - 3) >= 2)
+                    i = -(saved == 0);
+            } else if (second == 5) {
+                if (state == 1) i = -1;
+            } else if (player->pending != 0) {
+                if (view->previous_state != state && saved == 0) i = -1;
+            } else if (saved != 0) {
+                if (player->word_73c == 0) {
+                    view->previous_state = state;
+                    if (state == 1) i = -1;
+                }
+            } else if (player->word_73c != 0 && view->previous_state != state) {
+                i = -1;
+            }
+        } else if (player->pending == 0) {
+            view->previous_state = state;
+            if (state == 1) i = -1;
+        }
+        if (i == -1 && player->progress->status < 0) {
+            func_80061B58(player);
+            state = view->state;
+            func_80061BC4(player, state);
+        }
+    }
+    func_800630CC(player, different);
+    func_8005DFFC(ot, view, &motion->x, 1, view->data);
+    GsScaleScreen(&D_80090FD0);
+    result = func_8005DF58(D_8009B7E4->selection, motion->mode);
+    if (result == -1) {
+        count = 150;
+        if (second != 3) count = -1;
+        func_8007949C(ot, (unsigned int *)0x1F800000 + D_8008E7F4, count);
+    }
+    if (D_8009A528 != 0) {
+        if (state != 3 && state != 5) {
+            func_8007A174(ot, motion->camera_x - motion->previous_x,
+                motion->camera_y - motion->previous_y, motion->camera_z - motion->previous_z,
+                1, (unsigned int *)0x1F800000 + D_8008E7F4, first != second);
+        } else {
+            func_8007A174(ot, 0, 0, 0, 1, (unsigned int *)0x1F800000 + D_8008E7F4, 0);
+        }
+    }
+    i = 0;
+    marker = player->markers;
+    for (; i < 3; i++) {
+        other = (SbcRenderPlayer *)D_8009B590[i];
+        if (other->visible == 0) continue;
+        if (i == index) {
+            if (state == 1 && view->timer < 0 && saved == 0 && player->mode != 3) continue;
+            other->coordinate.coord.t[0] = 0;
+            other->coordinate.coord.t[1] = 0;
+            other->coordinate.coord.t[2] = 0;
+        } else {
+            if (mode == 0) continue;
+            if (next_position != -1 && other->progress->status >= 0 && other->progress->position == next_position) continue;
+            if (player->progress->limit > 0 && other->progress->position > player->progress->position) continue;
+            other->coordinate.coord.t[0] = other->motion.x - motion->x;
+            other->coordinate.coord.t[1] = other->motion.y - motion->y;
+            other->coordinate.coord.t[2] = other->motion.z - motion->z;
+        }
+        func_8007AB38(ot, other->objects, &other->coordinate);
+        func_8005E8AC(ot, other, i);
+        if (second == 0 && i != index && func_8006C830(ot, other, distance, -32) == 0) {
+            SbcRenderMarker *entry;
+            if (i <= index) entry = (SbcRenderMarker *)((char *)marker + i * 8);
+            else entry = (SbcRenderMarker *)((char *)marker + (i - 1) * 8);
+            value = ratan2(other->motion.camera_x - motion->camera_x,
+                other->motion.camera_z - motion->camera_z);
+            count = (view->heading - value) << 20 >> 20;
+            func_8006C934(ot, entry, different, entry->value,
+                count, other->value_4924);
+        }
+        other->coordinate.coord.t[0] = 0;
+        other->coordinate.coord.t[1] = 0;
+        other->coordinate.coord.t[2] = 0;
+    }
+    func_8005EB34(ot, player);
+    return result;
 }
