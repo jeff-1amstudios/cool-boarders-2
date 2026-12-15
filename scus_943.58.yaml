@@ -108,7 +108,7 @@ segments:
       - [0x4424, c, func_80013C24]
       - [0x4470, c, func_80013C70]
       - [0x47B8, c, func_80013FB8]
-      - [0x48A0, asm, func_800140A0]
+      - [0x48A0, c, func_800140A0]
       - [0x4AF0, c, func_800142F0]
       - [0x4B88, c, func_80014388]
       - [0x4BE0, c, func_800143E0]

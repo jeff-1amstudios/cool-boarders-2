@@ -77,6 +77,9 @@ extern void func_800140A0(unsigned char status, unsigned char *result);
 extern int D_80045354;
 extern int D_80045350;
 
+extern volatile int D_80045358;
+extern volatile int D_8004535C;
+extern volatile int D_80045360;
 extern volatile int D_80045368;
 /* Volatile view of fields shared with the CD callback; layout is unchanged. */
 extern volatile FileReadRequest shared_read_requests[20];
@@ -9855,4 +9858,62 @@ void _96_remove(void)
 void PAD_dr(void)
 {
     UNIMPL();
+}
+
+// FUNCTION: SCUS_943.58:0x800140A0
+void func_800140A0(unsigned char status, unsigned char *result)
+{
+    CdlLOC position;
+    unsigned char data[2048];
+    int index;
+    int current;
+    int next;
+    int sector;
+    unsigned long bytes;
+    unsigned long words;
+
+    CdReadyCallback(0);
+    D_80045358++;
+    if (status != 1) {
+        if (status == 5) {
+            int errors = D_8004535C;
+            int failed = D_80045368;
+            D_8004535C = errors + 1;
+            (void)D_8004535C;
+            func_80013FB8(failed);
+        }
+        return;
+    }
+
+    CdGetSector(data, 3);
+    sector = CdPosToInt((CdlLOC *)data);
+    index = D_80045368;
+    if (sector != D_800502E8[index].sector) {
+        CdIntToPos(D_800502E8[index].sector, &position);
+        CdReadyCallback(func_800140A0);
+        CdControl(6, (unsigned char *)&position, 0);
+        D_80045360++;
+        return;
+    }
+
+    bytes = D_800502E8[index].remaining;
+    bytes = bytes > 2048 ? 2048 : bytes;
+    words = (bytes + 3) >> 2;
+    CdGetSector(D_800502E8[index].cursor, words);
+    current = D_80045368;
+    D_800502E8[current].cursor += words * 4;
+    D_800502E8[current].remaining -= bytes;
+    if ((int)D_800502E8[current].remaining > 0) {
+        CdReadyCallback(func_800140A0);
+        next = D_80045368;
+        sector = D_800502E8[next].sector;
+        sector++;
+        D_800502E8[next].sector = sector;
+        D_80045354 = sector;
+        D_80045350 = VSync(-1);
+    } else {
+        D_800502E8[current].flags &= 0xFFFE;
+        CdControl(9, 0, 0);
+        D_80045354 = 0;
+    }
 }
