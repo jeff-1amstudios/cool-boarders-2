@@ -585,6 +585,9 @@ extern unsigned short D_8009D638;
 extern unsigned short D_8009D63A;
 extern unsigned short D_8009D63C;
 
+extern int D_8009ECA4[8];
+extern int D_8009ECC4[8];
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -8699,4 +8702,16 @@ void func_8007CB44(unsigned int layout)
     D_8009D634 = D_80099C2C[layout][3];
     D_8009D63E = D_80099C2C[layout][4];
     D_8009D640 = D_80099C2C[layout][5];
+}
+
+// FUNCTION: BP.BIN:0x8007CC54
+void func_8007CC54(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_8009ECA4[i] = 0;
+        D_8009ECC4[i] = 0;
+    }
+    D_8009ECA0 = rows;
 }
