@@ -656,3 +656,8 @@ D_8009ECC4 = 0x8009ECC4; // size:0x20
 D_80096ADC = 0x80096ADC; // size:0x10
 D_8009ECE4 = 0x8009ECE4; // size:0x10
 D_8009ECF4 = 0x8009ECF4; // size:0x10
+
+func_8007E9EC = 0x8007E9EC; // type:func
+MoveImage = 0x80029B74; // type:func
+D_80099C68 = 0x80099C68; // type:u16 size:0x2
+D_8009EE60 = 0x8009EE60;

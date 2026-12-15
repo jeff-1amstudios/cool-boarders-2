@@ -590,6 +590,8 @@ extern int D_8009ECC4[8];
 extern BpTurnChances D_80096ADC;
 extern short D_8009ECE4[8];
 extern short D_8009ECF4[8];
+extern short D_80099C68;
+extern u_long D_8009EE60[];
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -6673,6 +6675,28 @@ void func_8007E954(BpCoordinateHeader *coordinates)
     coordinates++;
     for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
+
+// FUNCTION: BP.BIN:0x8007E9EC
+void func_8007E9EC(void)
+{
+    RECT rect;
+
+    D_80099C68++;
+    if (D_80099C68 > 1) {
+        rect.x = 0x3F2;
+        rect.y = 0x10B;
+        rect.w = 2;
+        rect.h = 0x29;
+        StoreImage(&rect, D_8009EE60);
+        rect.x = 0x3F4;
+        rect.w = 10;
+        MoveImage(&rect, 0x3F2, 0x10B);
+        rect.x = 0x3FC;
+        rect.w = 2;
+        LoadImage(&rect, D_8009EE60);
+        D_80099C68 = 0;
     }
 }
 
