@@ -516,6 +516,8 @@ extern char D_80096294[4];
 extern char D_80096298[5];
 extern char *D_80097D30[13];
 extern char *D_80097D64[6];
+extern int D_8009FE60;
+extern PACKET *func_8007AF00(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -3538,6 +3540,13 @@ void func_8006A070(GsOT *ot, void *data, int *counter, int paused, int duration)
 void func_8006A668(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_80078E54(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: BP.BIN:0x8006A6A4
+void func_8006A6A4(GsOT *ot, int value, int *state, int shift, int extra)
+{
+    D_8009FE60 = extra - 1;
+    D_80058ACC = func_8007AF00(&ot->org[3], D_80058ACC, value, state, shift);
 }
 
 // FUNCTION: BP.BIN:0x8006ACC0
