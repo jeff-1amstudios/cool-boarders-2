@@ -526,6 +526,8 @@ extern MATRIX D_80058EE0;
 
 extern void func_80074630(GsOT *ot, int offset);
 
+extern void func_80076744(GsOT *ot, int x, int y, int value, int frame);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -3628,6 +3630,19 @@ void func_8006A8A0(GsOT *ot, int *state, int frozen, int duration, int angle)
             }
         }
     }
+}
+
+// FUNCTION: BP.BIN:0x8006AC30
+void func_8006AC30(GsOT *ot, int *state, int frozen, int value)
+{
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_80076744(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }
 
 // FUNCTION: BP.BIN:0x8006ACC0
