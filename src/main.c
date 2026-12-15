@@ -1187,6 +1187,34 @@ count_requests:
     } while (count < 20);
     return index;
 }
+// FUNCTION: SCUS_943.58:0x800138D0
+DR_ENV *func_800138D0(unsigned long *ordering_table, DR_ENV *packet,
+                      int x, int y, int width, int height)
+{
+    DRAWENV env;
+    DR_ENV *primitive = packet++;
+
+    env.clip.x = x;
+    env.clip.y = y;
+    env.clip.w = width;
+    env.clip.h = height;
+    env.ofs[0] = x + width / 2;
+    env.ofs[1] = y + height / 2;
+    env.clip.x = 0;
+    env.clip.y = 0;
+    env.clip.w = 0;
+    env.clip.h = 0;
+    env.tpage = 0;
+    env.dtd = 0;
+    env.dfe = 0;
+    env.isbg = 0;
+    env.r0 = env.g0 = env.b0 = 0;
+    SetDrawEnv(primitive, &env);
+    ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
+    ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+    return packet;
+}
+
 // FUNCTION: SCUS_943.58:0x800139C4
 void func_800139C4(unsigned char *buffer)
 {
