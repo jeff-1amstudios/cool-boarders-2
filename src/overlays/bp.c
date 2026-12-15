@@ -577,6 +577,13 @@ extern int D_80099C24;
 extern short D_80099C28;
 extern int D_8009EC98;
 extern void func_80015D84(unsigned long voices, int volume);
+extern unsigned short D_80099C2C[5][6];
+extern unsigned short D_8009D628;
+extern unsigned short D_8009D62A;
+extern unsigned short D_8009D636;
+extern unsigned short D_8009D638;
+extern unsigned short D_8009D63A;
+extern unsigned short D_8009D63C;
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -8666,4 +8673,30 @@ void func_8007CAFC(void)
     D_80099C28 = 0;
     D_8009EC98 = 0;
     SpuSetKey(0, 0x100000);
+}
+
+// FUNCTION: BP.BIN:0x8007CB44
+void func_8007CB44(unsigned int layout)
+{
+    if (layout >= 5) {
+        layout = 0;
+    }
+
+    D_8009D628 = 0x1000;
+    D_8009D62A = 0x4000;
+    D_8009D62C = 0x8000;
+    D_8009D62E = 0x2000;
+    D_8009D638 = 0x200;
+    D_8009D63A = 0x400;
+    D_8009D63C = 0x100;
+    D_8009D642 = 4;
+    D_8009D644 = 1;
+    D_8009D646 = 0x800;
+
+    D_8009D636 = D_80099C2C[layout][0];
+    D_8009D632 = D_80099C2C[layout][1];
+    D_8009D630 = D_80099C2C[layout][2];
+    D_8009D634 = D_80099C2C[layout][3];
+    D_8009D63E = D_80099C2C[layout][4];
+    D_8009D640 = D_80099C2C[layout][5];
 }
