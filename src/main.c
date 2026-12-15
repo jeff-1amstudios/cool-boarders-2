@@ -9958,3 +9958,22 @@ void func_800140A0(unsigned char status, unsigned char *result)
         D_80045354 = 0;
     }
 }
+
+// FUNCTION: SCUS_943.58:0x8001B5D0
+void func_8001B5D0(void)
+{
+    int port;
+
+    for (port = 0; port < 2; port++) {
+        if (--(&D_80047D18)[port] >= 0) {
+            pad_send_buffers[port][0] = 1;
+            pad_send_buffers[port][1] = 0x40;
+            pad_send_buffers[port][2] = 1;
+        } else {
+            pad_send_buffers[port][0] = 1;
+            pad_send_buffers[port][1] = 0x40;
+            pad_send_buffers[port][2] = 0;
+            (&D_80047D18)[port] = 0;
+        }
+    }
+}

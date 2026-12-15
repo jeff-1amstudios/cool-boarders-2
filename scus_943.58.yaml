@@ -192,7 +192,7 @@ segments:
       - [0xBB20, c, func_8001B320]
       - [0xBD9C, c, func_8001B59C]
       - [0xBDB4, c, func_8001B5B4]
-      - [0xBDD0, asm, func_8001B5D0]
+      - [0xBDD0, c, func_8001B5D0]
       - [0xBE4C, c, func_8001B64C]
       - [0xBEA8, asm, func_8001B6A8]
       - [0xC1A4, c, func_8001B9A4]
