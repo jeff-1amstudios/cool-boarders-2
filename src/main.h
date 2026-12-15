@@ -575,4 +575,25 @@ typedef struct SerialWriteState {
 /* Resumable allocation-failure breakpoint, explicitly authorized for these heaps. */
 #define BREAK_1_7() __asm__ volatile ("break 0x407" ::: "memory")
 
+/* Two leading bytes align the BMP's 32-bit fields in the scratch buffer. */
+typedef struct BmpHeaderBuffer {
+    unsigned short padding;
+    char signature[2];
+    unsigned int file_size;
+    unsigned short reserved1;
+    unsigned short reserved2;
+    unsigned int pixel_offset;
+    unsigned int info_size;
+    int width;
+    int height;
+    unsigned short planes;
+    unsigned short bits_per_pixel;
+    unsigned int compression;
+    unsigned int image_size;
+    int x_pixels_per_meter;
+    int y_pixels_per_meter;
+    unsigned int colors_used;
+    unsigned int important_colors;
+} BmpHeaderBuffer;
+
 #endif

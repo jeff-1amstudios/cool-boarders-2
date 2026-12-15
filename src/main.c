@@ -523,6 +523,7 @@ extern short D_8004F3E8[9];
 
 extern void *D_8004862C;
 
+extern void func_80044830(int fd);
 extern int func_8001E6F4(char *filename, int x, int y, int width, int height, void *buffer);
 
 // FUNCTION: SCUS_943.58:0x800121B8
@@ -5069,6 +5070,63 @@ int func_8001E5AC(int page)
     DrawSync(0);
     func_8001E6F4(filename, 0, page << 8, 320, 240, D_80058C40);
     D_8005AB54++;
+    return 0;
+}
+
+// FUNCTION: SCUS_943.58:0x8001E6F4
+int func_8001E6F4(char *filename, int x, int y, int width, int height, void *buffer)
+{
+    BmpHeaderBuffer *header;
+    RECT rect;
+    unsigned short *pixels;
+    char *row;
+    int fd;
+    int i;
+    int line;
+
+    fd = PCcreat(filename, 1);
+    if (fd < 0) {
+        return -1;
+    }
+
+    header = buffer;
+    header->signature[0] = 'B';
+    header->signature[1] = 'M';
+    header->file_size = width * 3 * height + 54;
+    header->reserved1 = 0;
+    header->reserved2 = 0;
+    header->pixel_offset = 54;
+    header->info_size = 40;
+    header->width = width;
+    header->height = height;
+    header->planes = 1;
+    header->bits_per_pixel = 24;
+    header->compression = 0;
+    header->image_size = 0;
+    header->x_pixels_per_meter = 0;
+    header->y_pixels_per_meter = 0;
+    header->colors_used = 0;
+    header->important_colors = 0;
+    PCread(fd, header->signature, 54);
+
+    pixels = buffer;
+    row = (char *)(pixels + 1024);
+    rect.x = x;
+    rect.w = width;
+    rect.h = 1;
+    DrawSync(0);
+    for (line = height - 1; line >= 0; line--) {
+        rect.y = y + line;
+        StoreImage(&rect, buffer);
+        DrawSync(0);
+        for (i = 0; i < width; i++) {
+            row[i * 3 + 2] = (pixels[i] << 3) & 0xf8;
+            row[i * 3 + 1] = (pixels[i] >> 2) & 0xf8;
+            row[i * 3] = (pixels[i] >> 7) & 0xf8;
+        }
+        PCread(fd, row, width * 3);
+    }
+    func_80044830(fd);
     return 0;
 }
 
