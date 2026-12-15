@@ -2475,6 +2475,23 @@ unsigned char *func_8005FCFC(unsigned long *ot, unsigned char *packet,
     return (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, 5);
 }
 
+// FUNCTION: BDEDIT.BIN:0x8005FE98
+int func_8005FE98(unsigned char *mask, int x, int y)
+{
+    int allowed = 0;
+
+    if ((unsigned int)x < 256 && (unsigned int)y < 32) {
+        if (x >= 128) {
+            x -= 128;
+            y += 32;
+        }
+        if (((mask[y * 16 + x / 8] >> (x % 8)) & 1) == 0) {
+            allowed = 1;
+        }
+    }
+    return allowed;
+}
+
 // FUNCTION: BDEDIT.BIN:0x8005FF08
 void func_8005FF08(void)
 {
