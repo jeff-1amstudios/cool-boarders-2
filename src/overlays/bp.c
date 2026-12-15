@@ -537,6 +537,9 @@ extern void func_80093478(GsOT_TAG *tag, int font);
 
 #include "bp_variable_digits.h"
 
+extern int func_80076C60(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                         int x, int y, int advance_x, int advance_y, int wrap);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -5553,6 +5556,30 @@ void func_80076744(GsOT *ot, int x, int y, int value, int frame)
 void func_80076B00(void)
 {
     return;
+}
+
+// FUNCTION: BP.BIN:0x80076B08
+void func_80076B08(GsOT *ot, char *text, int column, int row, int wrap)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprite = &D_8009FA70[D_8009FC6C].sprite;
+    DR_MODE *draw_mode = &D_8009FA70[D_8009FC6C].draw_mode;
+    int advance_x = D_8009FA70[D_8009FC6C].advance_x;
+    int advance_y = D_8009FA70[D_8009FC6C].advance_y;
+    int x, y;
+
+    if (column < 0) {
+        x = -strlen(text) * sprite->w;
+    } else {
+        x = column * sprite->w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    if (row >= 0) {
+        y = row * sprite->h - (D_80058E18 >> 1);
+    }
+    func_80076C60(tag, sprite, (unsigned char *)text,
+                  x, y, advance_x, advance_y, wrap);
+    func_8009456C(tag, draw_mode);
 }
 
 // FUNCTION: BP.BIN:0x80077D74
