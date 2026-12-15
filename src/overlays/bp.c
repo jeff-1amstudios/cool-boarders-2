@@ -6820,3 +6820,11 @@ void func_8005B8D4(void)
         D_8009D668 = 0;
     }
 }
+
+// FUNCTION: BP.BIN:0x8005B8F8
+void func_8005B8F8(void)
+{
+    if (D_8009D668 >= 0) {
+        D_8009D668++;
+    }
+}
