@@ -523,6 +523,8 @@ extern short D_8004F3E8[9];
 
 extern void *D_8004862C;
 
+extern int func_8001E6F4(char *filename, int x, int y, int width, int height, void *buffer);
+
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
 {
@@ -5032,6 +5034,42 @@ void func_8001E560(char *name, void *buffer)
     }
     D_80058C40 = buffer;
     D_8005AB54 = 0;
+}
+
+// FUNCTION: SCUS_943.58:0x8001E5AC
+int func_8001E5AC(int page)
+{
+    char filename[256];
+    char *src;
+    char *dst;
+    int number;
+
+    if ((unsigned int)D_8005AB54 >= 1000) {
+        return 1;
+    }
+
+    src = D_80058D10;
+    dst = filename;
+    while (*src != '\0') {
+        *dst++ = *src++;
+    }
+
+    number = D_8005AB54;
+    dst[2] = '0' + number % 10;
+    number /= 10;
+    dst[1] = '0' + number % 10;
+    number /= 10;
+    dst[0] = '0' + number;
+    dst[3] = '.';
+    dst[4] = 'b';
+    dst[5] = 'm';
+    dst[6] = 'p';
+    dst[7] = '\0';
+
+    DrawSync(0);
+    func_8001E6F4(filename, 0, page << 8, 320, 240, D_80058C40);
+    D_8005AB54++;
+    return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E8C0

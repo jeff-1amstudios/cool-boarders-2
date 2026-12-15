@@ -226,7 +226,7 @@ segments:
       - [0xEC14, c, func_8001E414]
       - [0xEC68, c, func_8001E468]
       - [0xED60, c, func_8001E560]
-      - [0xEDAC, asm, func_8001E5AC]
+      - [0xEDAC, c, func_8001E5AC]
       - [0xEEF4, asm, func_8001E6F4]
       - [0xF0C0, c, func_8001E8C0]
       - [0xF0E0, c, func_8001E8E0]
