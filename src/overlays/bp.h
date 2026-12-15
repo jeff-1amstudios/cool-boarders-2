@@ -921,4 +921,24 @@ typedef struct BpCourseRecordList {
     void *records;
 } BpCourseRecordList;
 
+typedef struct BpMenuState {
+    int selection;
+    int initial_selection;
+    int active;
+    int value;
+    int delay;
+    int timer;
+    int mode;
+} BpMenuState;
+
+static __inline__ unsigned int bp_menu_prepare_buffer(RenderBuffer *buffer,
+                                                     unsigned int previous,
+                                                     unsigned int buttons)
+{
+    unsigned int pressed;
+    *(void **)buffer->unknown_78 = buffer->allocation;
+    pressed = buttons ^ (previous & buttons);
+    return pressed;
+}
+
 #endif
