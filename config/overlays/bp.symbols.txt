@@ -117,6 +117,8 @@ func_8005E700 = 0x8005E700; // type:func
 func_8007C37C = 0x8007C37C; // type:func
 ratan2 = 0x80025560; // type:func
 
+func_8006A070 = 0x8006A070; // type:func
+func_8006A468 = 0x8006A468; // type:func
 func_8006A668 = 0x8006A668; // type:func
 func_8006AE14 = 0x8006AE14; // type:func
 func_8006AF48 = 0x8006AF48; // type:func
@@ -326,6 +328,7 @@ func_8006ACC0 = 0x8006ACC0; // type:func
 sprintf = 0x80044A28; // type:func
 func_80093684 = 0x80093684; // type:func
 func_80093A40 = 0x80093A40; // type:func
+D_800961C4 = 0x800961C4; // type:char size:0x2
 D_800962BC = 0x800962BC; // type:char size:0x6
 D_8009FC6C = 0x8009FC6C; // type:u32 size:0x4
 func_8008510C = 0x8008510C; // type:func
