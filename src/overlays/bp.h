@@ -901,4 +901,19 @@ typedef struct BpBounceTiming {
     short frames[4];
 } BpBounceTiming;
 
+typedef struct BpTurnChances {
+    short percent[8];
+} BpTurnChances;
+
+typedef struct BpPathControls {
+    int coordinates[2][8];
+    short offset_x[8];
+    short offset_z[8];
+    short next[8];
+    short speed_percent[8];
+    unsigned short flags[8];
+} BpPathControls;
+
+#define BP_PATH_CONTROLS(row) ((BpPathControls *)&D_8009ECA0[row])
+
 #endif
