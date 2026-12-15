@@ -1615,6 +1615,20 @@ void func_80060B20(BpMotionPlayer *player, int *position)
     camera->view.vrz = position[2] - player->position[2];
 }
 
+// FUNCTION: BP.BIN:0x80060BA4
+void func_80060BA4(BpMotionPlayer *player)
+{
+    BpPoseState *state = (BpPoseState *)player->motion;
+    GsCOORDINATE2 *coordinate = &state->transform.coordinate;
+
+    coordinate->coord = D_80058E20;
+    RotMatrixX(0x400, &coordinate->coord);
+    coordinate->coord.t[1] = -1000;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    state->saved_height = player->height;
+}
+
 // FUNCTION: BP.BIN:0x80060C44
 void func_80060C44(BpPosePlayer *player)
 {
