@@ -9135,3 +9135,14 @@ unsigned char *func_80087434(u_long *ot, unsigned char *packet, int value, int s
     return func_8008838C(ot + 1, packet, selection, offset_x + x,
                          offset_y + y, progress, mode, 0);
 }
+
+// FUNCTION: BP.BIN:0x80088DF8
+unsigned char *func_80088DF8(unsigned long *ordering_table, unsigned char *packet,
+                             int x, int y, unsigned char *text)
+{
+    RECT texture = D_800970D4;
+    CVECTOR color = D_800970DC;
+
+    return func_80012C30(ordering_table, packet, &texture, 0x733e,
+                         x, y + 2, text, &color, 0);
+}
