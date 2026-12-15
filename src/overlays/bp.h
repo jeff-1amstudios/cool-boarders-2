@@ -879,4 +879,18 @@ typedef struct BpPlayerSample {
     short mode;
 } BpPlayerSample;
 
+typedef struct BpRatingTextures {
+    SpriteTexture entries[7];
+} BpRatingTextures;
+
+typedef struct BpRatingTiming {
+    short enter;
+    short hold;
+    short exit;
+} BpRatingTiming;
+
+typedef struct BpRatingTimings {
+    BpRatingTiming entries[7];
+} BpRatingTimings;
+
 #endif
