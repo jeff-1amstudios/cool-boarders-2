@@ -847,4 +847,16 @@ typedef struct BpInputEntry {
 
 void func_8005AF34(int selection, int value, int mode, int state, int flags);
 void func_8005F158(void *, void *, int, int);
+
+typedef struct BpCollisionPlayer {
+    unsigned char unknown_0000[0x84];
+    VECTOR position;
+    unsigned char unknown_0094[0x48];
+    VECTOR previous;
+    unsigned char unknown_00ec[0xB44];
+    short *parameters;
+    unsigned char unknown_0c34[0x3CE4];
+    short *state;
+} BpCollisionPlayer;
+
 #endif

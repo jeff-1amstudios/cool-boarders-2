@@ -504,6 +504,7 @@ extern char D_800958E0[9];
 extern char D_800958EC[5];
 extern char D_800958F4[8];
 extern char D_800958FC[7];
+extern int func_8006FF34(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *point, int radius);
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -6826,5 +6827,79 @@ void func_8005B8F8(void)
 {
     if (D_8009D668 >= 0) {
         D_8009D668++;
+    }
+}
+
+// FUNCTION: BP.BIN:0x8005ECD0
+void func_8005ECD0(void)
+{
+    int i, j;
+    BpCollisionPlayer *player, *other;
+    VECTOR *position, *previous;
+    int distance, angle, degrees;
+    SVECTOR movement, other_movement;
+    int partner[1];
+    int limit = ((BpPlayerReset *)D_8009FA4C[0])->word_48f8;
+
+    for (i = 0; i < 1; i++) {
+        partner[i] = -1;
+    }
+    for (i = 0; i < 1; i++) {
+        player = (BpCollisionPlayer *)D_8009FA4C[i];
+        position = &player->position;
+        previous = &player->previous;
+        for (j = 0; j < 1; j++) {
+            if (i == j || partner[j] >= 0) continue;
+            other = (BpCollisionPlayer *)D_8009FA4C[j];
+            distance = position->vy - other->position.vy;
+            if (distance < 0) distance = -distance;
+            if (distance < limit &&
+                func_8006FF34((BpPlayer *)player, previous, position,
+                              &other->position, 60)) {
+                partner[i] = j;
+                partner[j] = i;
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 1; i++) {
+        j = partner[i];
+        if (j < 0) continue;
+        if (((BpCollisionPlayer *)D_8009FA4C[i])->state[0x32] >= 0) continue;
+        player = (BpCollisionPlayer *)D_8009FA4C[i];
+        other = (BpCollisionPlayer *)D_8009FA4C[j];
+        movement.vx = player->position.vx - player->previous.vx;
+        movement.vy = player->position.vy - player->previous.vy;
+        movement.vz = player->position.vz - player->previous.vz;
+        other_movement.vx = other->position.vx - other->previous.vx;
+        other_movement.vy = other->position.vy - other->previous.vy;
+        other_movement.vz = other->position.vz - other->previous.vz;
+
+        distance = ratan2(movement.vx, movement.vz);
+        angle = ratan2(other_movement.vx, other_movement.vz);
+        angle = (distance - angle) << 20 >> 20;
+        if (angle > 0) {
+            other_movement.vx = -other_movement.vx;
+            other_movement.vy = -other_movement.vy;
+            other_movement.vz = -other_movement.vz;
+        }
+        if (angle < 0) angle = -angle;
+        if (angle <= 0x400) {
+            degrees = angle * 90 / 0x400;
+        } else {
+            degrees = (0x800 - angle) * 90 / 0x400;
+        }
+        angle = degrees + player->parameters[5];
+        angle = angle < 0 ? 0 : angle;
+        angle = angle > 90 ? 90 : angle;
+        D_8009FC48 = angle;
+        func_80070DE8((BpPlayer *)player, &movement, &other_movement, 70);
+        D_8009FC48 = 0;
+        angle = ratan2(((BpPlayerReset *)player)->vector_48e0.vx,
+                       ((BpPlayerReset *)player)->vector_48e0.vz);
+        if (!((BpMotionPlayer *)player)->reverse) {
+            angle = (angle - 0x800) << 20 >> 20;
+        }
+        ((BpMotionPlayer *)player)->heading = angle;
     }
 }
