@@ -941,4 +941,9 @@ static __inline__ unsigned int bp_menu_prepare_buffer(RenderBuffer *buffer,
     return pressed;
 }
 
+static __inline__ int bp_menu_cursor_y(int offset, int base)
+{
+    return offset + base;
+}
+
 #endif
