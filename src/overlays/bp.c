@@ -5236,6 +5236,69 @@ void func_800751CC(void)
     func_8001F378(D_8009EC38);
 }
 
+// FUNCTION: BP.BIN:0x80075214
+int func_80075214(GsOT_TAG *ot, int value, int x, int y, int digits)
+{
+    short buffer[16];
+    SPRT *base;
+    SPRT *sprite;
+    int spacing;
+    int padding;
+    int fixed;
+    int i;
+    int count;
+    unsigned char saved_u;
+
+    padding = -1;
+    base = D_8009EC30;
+    spacing = D_8009EC38[1].vx;
+    x -= 24;
+    sprite = base + 1;
+    if (value < 0) {
+        value = -value;
+    }
+    if (digits < 0) {
+        fixed = -1;
+        digits = 16;
+        padding = -1;
+    } else {
+        fixed = digits;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= digits) {
+            break;
+        }
+        buffer[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        buffer[0] = 0;
+    }
+    while (i < digits) {
+        buffer[i++] = padding;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = digits - 1; i >= 0; i--) {
+        if (buffer[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 = saved_u + sprite->w * buffer[i];
+            func_800944E8(ot, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += spacing;
+        } else if (fixed >= 0) {
+            count++;
+            sprite->x0 += spacing;
+        }
+    }
+    func_8009456C(ot, D_8009EC34 + 1);
+    return count;
+}
+
 // FUNCTION: BP.BIN:0x800753D0
 int func_800753D0(GsOT_TAG *tag, int value, int x, int y)
 {
