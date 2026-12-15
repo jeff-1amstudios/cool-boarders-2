@@ -508,8 +508,14 @@ extern int func_8006FF34(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *p
 extern int func_80073420(BpPlayer *player);
 extern int func_80075214(GsOT_TAG *ot, int value, int x, int y, int digits);
 
-extern int func_8006A468(void *data, char *text, int line);
+extern int func_8006A468(BpScore *score, char *text, int line);
 extern char D_800961C4[2];
+extern char D_8009627C[10];
+extern char D_80096288[10];
+extern char D_80096294[4];
+extern char D_80096298[5];
+extern char *D_80097D30[13];
+extern char *D_80097D64[6];
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -7275,4 +7281,56 @@ int func_80069C8C(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
     }
     GsSetProjection(*(unsigned short *)camera->unknown_0a);
     return angle;
+}
+
+// FUNCTION: BP.BIN:0x8006A468
+int func_8006A468(BpScore *score, char *text, int line)
+{
+    char degrees[16];
+    int value;
+
+    text[0] = '\0';
+    if (line == 0) {
+        if (score->reverse && (*(int *)score->rotations || score->move_index[0] >= 0)) {
+            __builtin_memcpy(text, D_8009627C, sizeof(D_8009627C));
+        }
+        if (score->reverse_bonus) {
+            strcat(text, D_80096288);
+        }
+        if (score->rotations[1]) {
+            value = score->rotations[1] < 0;
+            if (score->rotations[0]) {
+                value += 2;
+                if (score->combined_flag) {
+                    value += 2;
+                }
+            }
+            strcat(text, D_80097D64[value]);
+        }
+        value = score->rotations[0];
+        if (value) {
+            if (value < 0) {
+                value = -value;
+            }
+            sprintf(degrees, D_80096294, value * 180);
+            strcat(text, degrees);
+        }
+    } else {
+        value = score->move_index[0];
+        if (value >= 0) {
+            strcpy(text, D_80097D30[value]);
+        }
+        value = score->move_index[1];
+        if (value >= 0) {
+            strcat(text, D_80096298);
+            strcat(text, D_80097D30[value]);
+        }
+    }
+
+    value = strlen(text);
+    while (value && text[value - 1] == ' ') {
+        text[value - 1] = '\0';
+        value--;
+    }
+    return value;
 }
