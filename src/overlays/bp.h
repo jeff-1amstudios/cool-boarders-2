@@ -916,4 +916,9 @@ typedef struct BpPathControls {
 
 #define BP_PATH_CONTROLS(row) ((BpPathControls *)&D_8009ECA0[row])
 
+typedef struct BpCourseRecordList {
+    int count;
+    void *records;
+} BpCourseRecordList;
+
 #endif

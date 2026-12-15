@@ -592,6 +592,13 @@ extern short D_8009ECE4[8];
 extern short D_8009ECF4[8];
 extern short D_80099C68;
 extern u_long D_8009EE60[];
+extern BpCourseRecordList D_8009D564[16];
+extern short D_8009D5E4;
+extern int D_8009F6E8;
+extern void *D_8009F6EC;
+extern int D_8009F6F0;
+extern int D_8009F6F4;
+extern short D_8009F6F8;
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -8847,4 +8854,15 @@ int func_8007CCAC(int side, short row, int x, int z, int unused_5, short heading
             buttons &= 0xFF7F;
     }
     return buttons;
+}
+
+// FUNCTION: BP.BIN:0x8007F454
+void func_8007F454(short value)
+{
+    D_8009F6F0 = 0;
+    D_8009F6F4 = 0;
+    D_8009F6F8 = value;
+    D_8009F6EC = D_8009D564[((BpSelectionView *)D_8009FC94)->course].records;
+    D_8009F6E8 = D_8009D564[((BpSelectionView *)D_8009FC94)->course].count;
+    D_8009D5E4++;
 }
