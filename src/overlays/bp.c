@@ -6812,3 +6812,11 @@ void func_8005AF34(int selection, int value, int mode, int state, int flags)
     } while (i >= 0);
     D_8009D65C = 0;
 }
+
+// FUNCTION: BP.BIN:0x8005B8D4
+void func_8005B8D4(void)
+{
+    if (D_8009D668 < 0) {
+        D_8009D668 = 0;
+    }
+}
