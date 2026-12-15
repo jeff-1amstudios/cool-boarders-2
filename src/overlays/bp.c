@@ -5549,6 +5549,12 @@ void func_80076744(GsOT *ot, int x, int y, int value, int frame)
     func_8009456C(tag, D_8009EC34 + 8);
 }
 
+// FUNCTION: BP.BIN:0x80076B00
+void func_80076B00(void)
+{
+    return;
+}
+
 // FUNCTION: BP.BIN:0x80077D74
 void func_80077D74(void)
 {
