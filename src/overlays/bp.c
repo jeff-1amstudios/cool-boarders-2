@@ -535,6 +535,8 @@ extern int func_80092EF0(SVECTOR *start, SVECTOR *end, int side_start, int side_
 
 extern void func_80093478(GsOT_TAG *tag, int font);
 
+#include "bp_variable_digits.h"
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -5525,6 +5527,26 @@ void func_800766E4(GsOT *ot, int x, int y, unsigned int first_time,
     func_80076158(ot, x, y, first_time);
     y += 9;
     func_80076158(ot, x, y, second_time);
+}
+
+// FUNCTION: BP.BIN:0x80076744
+void func_80076744(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_8009EC38[7].vx;
+    int first_height = D_8009EC38[7].vy;
+    SPRT *first = D_8009EC30 + 7;
+    int second_width = D_8009EC38[8].vx;
+    SPRT *second = D_8009EC30 + 8;
+    int second_height = D_8009EC38[8].vy;
+
+    BpDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    BpDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_8009456C(tag, D_8009EC34 + 8);
 }
 
 // FUNCTION: BP.BIN:0x80077D74
