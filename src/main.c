@@ -2051,6 +2051,29 @@ int func_80016860(int sample_index, unsigned char volume)
     return 0;
 }
 
+// FUNCTION: SCUS_943.58:0x80016928
+int func_80016928(int sample_index, unsigned char volume, int pitch_adjustment)
+{
+    int index;
+
+    if (sound_transfer_status != 0) {
+        return -1;
+    }
+    if (sample_index >= sound_transfer_banks[0].sample_count) {
+        return -1;
+    }
+    index = D_8005A7AC;
+    if (pending_sound_commands[index].command != 0xFF) {
+        return -1;
+    }
+    pending_sound_commands[index].sample_index = sample_index;
+    pending_sound_commands[index].command = 1;
+    pending_sound_commands[D_8005A7AC].volume = volume;
+    pending_sound_commands[D_8005A7AC].pitch = (pitch_adjustment + 0x100) * 0x5CE / 0x100;
+    D_8005A7AC = (D_8005A7AC + 1) % 16;
+    return 0;
+}
+
 // FUNCTION: SCUS_943.58:0x80016A24
 int func_80016A24(unsigned long voice_bit, int sample_index)
 {
