@@ -4026,6 +4026,25 @@ int func_8001BFFC(void)
     return 0;
 }
 
+// FUNCTION: SCUS_943.58:0x8001C068
+int func_8001C068(int event)
+{
+    int keepGoing = 1;
+
+    if (event == 1) {
+        if (--D_800506B0 == 0) {
+            D_8005AB5C = -1;
+            keepGoing = 0;
+        }
+    } else if (event == 2) {
+        if (--D_800506B4 == 0) {
+            D_8005AB5C = -1;
+            keepGoing = 0;
+        }
+    }
+    return keepGoing;
+}
+
 // FUNCTION: SCUS_943.58:0x8001C0D4
 void func_8001C0D4(unsigned int *words)
 {

@@ -203,7 +203,7 @@ segments:
       - [0xC708, c, func_8001BF08]
       - [0xC748, c, func_8001BF48]
       - [0xC7FC, c, func_8001BFFC]
-      - [0xC868, asm, func_8001C068]
+      - [0xC868, c, func_8001C068]
       - [0xC8D4, c, clear_words]
       - [0xC8F4, c, clear_words_flag]
       - [0xC930, c, func_8001C130]
