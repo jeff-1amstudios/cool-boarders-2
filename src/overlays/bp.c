@@ -352,6 +352,8 @@ extern int func_80072BA0(GsOT *ot, int *options, int count, int x, int y,
 
 extern int D_8009EBC8;
 
+extern short D_80097FB8;
+extern short D_80097FBA;
 extern short D_80097FC0[10][348];
 extern int D_80099AF0[16][3];
 extern BpCourseStartSelection D_8009EBD0;
@@ -4648,6 +4650,45 @@ int func_800720D8(BpPlayer *player, BpPlayer *second)
 void func_80072680(void)
 {
     D_8009EBC8 = 0;
+}
+
+// FUNCTION: BP.BIN:0x80072690
+void func_80072690(GsOT *ot, short x, short y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_80097FB8) {
+        D_80097FBA += 10;
+        if (D_80097FBA > 255) {
+            D_80097FBA = 255;
+            D_80097FB8 = 0;
+        }
+    } else {
+        D_80097FBA -= 10;
+        if (D_80097FBA < 0) {
+            D_80097FBA = 0;
+            D_80097FB8 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_80097FBA;
+    tile.g0 = D_80097FBA;
+    tile.b0 = D_80097FBA;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_8009456C(ot->org, &mode);
 }
 
 // FUNCTION: BP.BIN:0x8007315C
