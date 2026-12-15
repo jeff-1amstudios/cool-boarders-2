@@ -47,9 +47,9 @@ The latter records additional identifications without changing the saved
 plugin export. The queue, including persistent retries, only selects
 `needs_review` entries. An old deferred record cannot override SDK status.
 
-The 2026-12-15 review found 1,047 plugin entries plus 23 additional entries
-in the inventory. Of these 1,070, 600 have typed stubs. The remaining 470
-include 417 object-offset labels and 53 named entries without reliable
+The 2026-12-15 review found 1,047 plugin entries plus 39 additional entries
+in the inventory. Of these 1,086, 608 have typed stubs. The remaining 478
+include 417 object-offset labels and 61 named entries without reliable
 prototypes. These include internal entry points, startup code and shared
 function tails. Keep those names in the catalog and leave `sdk_stub` null
 until the signature is supported. Do not assign a default `void(void)`.
@@ -72,7 +72,8 @@ Use the SDK name in calls and shared declarations. Keep the original assembly
 in the Splat split. These stubs are never linked, and the C extractor rejects
 `UNIMPL()`. The target inventory checks the annotated name and body and
 records the source path and signature in `sdk_stub`. Duplicate names in one
-image use address suffixes on the C identifier only. The separate overlay
+image use address suffixes on C identifiers and assembly units. Keep the
+original SDK name in the `// PSYQ:` annotation. The separate overlay
 reports still describe the original plugin export.
 
 ### Keeping names in sync
@@ -84,17 +85,25 @@ take priority. Duplicate SDK names use address suffixes. Object-offset
 labels are not public names. Use `make split` for the resident image so the
 same labels are available as in `make validate`.
 
+Give each standalone PsyQ routine a named `asm` subsegment in the image
+YAML, even when its C signature is unknown. For example, `TransMatrix`
+starts at file offset `0x1077C` in `SCUS_943.58`. Its trailing padding
+stays with it until `ScaleMatrix` at `0x107AC`. Keep alternate entry
+points that share instructions in one unit, as with `VectorNormalS`,
+`VectorNormal` and `VectorNormalSS`. Preserve the boot entry labels.
+
 `NamePsyqFunctions.java` checks mapped function bytes against the inventory
 and renames only address placeholders (`func_` or `FUN_`). It leaves custom
 names, signatures and entry points intact. For a read-only preview, run
 `PYTHONPATH=tools tools/.venv/bin/python -c 'import decomp, decomp_ghidra; decomp_ghidra.name_psyq_functions(decomp, "plan")'`.
 After reviewing the preview and validating the binaries, use `"apply"` to
-save the names. Replay runs this step after applying the historical records,
-which retain the original identifiers from each attempt.
+save the names. Replay runs this step after applying the historical records.
+On an older project, apply the [reviewed boundaries](function-boundaries.md)
+and refresh the boot inventory before replay so the new entries exist.
 
 ### Identification evidence
 
-The supplemental resident entries use the local PsyQ 3.7.0 signature set in
+Most supplemental resident entries use the local PsyQ 3.7.0 signature set in
 `tools/vendor/ghidra-psx-signatures/data/psyq/370/`. Compare the full object,
 including its labelled offsets, accounting for masked relocations. Check
 version records separately from executable instructions. Short wrappers and
@@ -110,6 +119,33 @@ is insufficient.
 | `GsSetNearClip`, `GsDefDispBuff`, `GsSetProjection`, `GsSetWorkBase` | LIBGS `GS_101`, `103`, `106`, `124`. The near-clip store targets the global initialized to 10 by `GsInit3D`. The projection wrapper calls `SetGeomScreen`. Work-base callers pass packet pointers. |
 | Video mode, critical sections | LIBETC `VMODE` at offsets 0 and 24, LIBAPI `A36` and `A37`. |
 | SPU, CD streaming, cards | LIBSPU `S_Q`, LIBCD `C_003` and `C_010`, LIBCARD `INIT` at offsets 0, 84 and 140. |
+
+### Serial driver
+
+The boot driver spans `0x8003D0D4` through `0x8003E2FF`. The local
+`400/LIBCOMB.LIB.json` places every entry from `ChangeClearSIO` through
+`__nulldev` at the observed offsets relative to `SioAnsyncRead`. Their
+full bodies match with relocations masked, except for `_comb_control`,
+whose 1,300 bytes match the `370` signature instead. This comparison
+identifies routines without establishing one SDK version for the game.
+
+The interrupt pair at `0x8004F3D8` and the device table at `0x8004F404`
+corroborate the handler and driver entries. The two preceding wrappers
+are identified as `AddCOMB` and `DelCOMB` by their order and their calls
+to register that device and remove `sio` inside critical sections. Neither
+wrapper matches a complete masked body in the available versions.
+
+The 3.7 type archive and chapter 13 of the 4.4 runtime manual agree on
+`ChangeClearSIO` and `_comb_control`. The manual also declares the two
+registration wrappers. The four read/write stubs retain the previous
+matched C parameter and return types. The other eight internal entries
+have names only. Several return a constant, which leaves their argument
+lists unresolved.
+
+The short `GsSetOrign` pattern at `0x8001EC50` only establishes two
+halfword stores and a return. The preceding routine initializes those
+same globals. Keep the entry in the review queue pending independent
+evidence of SDK ownership.
 
 ### Prototype evidence
 

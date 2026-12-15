@@ -347,9 +347,9 @@ extern int D_8005069C;
 extern int D_800506B0;
 extern int D_800506B4;
 extern char sio_filename[5];
-extern void func_8003D0D4(void);
+extern void AddCOMB(void);
 /* Command-dependent third argument: serial settings or a callback. */
-extern int func_8003D714(int command, int selector, unsigned int value);
+extern long _comb_control(unsigned long cmd, unsigned long arg, unsigned long param);
 extern int func_8001C068(int event);
 extern void func_8001BF08(void);
 
@@ -472,7 +472,7 @@ extern short D_8004F3FC[4];
 extern void DeliverEvent(unsigned long event, unsigned long spec);
 
 extern int D_80047D1C;
-extern void func_8003D10C(void);
+extern void DelCOMB(void);
 extern int func_8001BF48(int countdown);
 extern int func_8001BFFC(void);
 extern volatile int D_80054C6C[1];
@@ -3798,14 +3798,14 @@ void func_8001B9A4(void)
     D_8005069C = -1;
     D_800506B0 = 500000;
     D_800506B4 = 500000;
-    func_8003D0D4();
+    AddCOMB();
     EnterCriticalSection();
     D_80050698 = open(sio_filename, 1);
     D_8005069C = open(sio_filename, 2);
     ExitCriticalSection();
-    func_8003D714(1, 3, 0x1FA400);
-    func_8003D714(1, 4, 8);
-    func_8003D714(4, 0, (unsigned int)func_8001C068);
+    _comb_control(1, 3, 0x1FA400);
+    _comb_control(1, 4, 8);
+    _comb_control(4, 0, (unsigned int)func_8001C068);
     func_8001BF08();
 }
 
@@ -3912,8 +3912,8 @@ done:
 void func_8001BF08(void)
 {
     D_8005AB5C = 0;
-    func_8003D714(2, 0, 0);
-    func_8003D714(1, 1, 3);
+    _comb_control(2, 0, 0);
+    _comb_control(1, 1, 3);
 }
 
 // FUNCTION: SCUS_943.58:0x8001BF48
@@ -3923,10 +3923,10 @@ int func_8001BF48(int countdown)
     int remaining = countdown;
 
     while (remaining > 0) {
-        if ((func_8003D714(0, 0, 0) & 0x180) == 0x80) {
-            func_8003D714(1, 1, 0);
-            func_8003D714(1, 1, 0);
-            func_8003D714(5, 0, 0);
+        if ((_comb_control(0, 0, 0) & 0x180) == 0x80) {
+            _comb_control(1, 1, 0);
+            _comb_control(1, 1, 0);
+            _comb_control(5, 0, 0);
             SetDispMask(1);
             VSync(0);
             D_8005AB5C = 1;
@@ -3944,10 +3944,10 @@ int func_8001BFFC(void)
     unsigned int status;
 
     do {
-        status = func_8003D714(0, 0, 0);
+        status = _comb_control(0, 0, 0);
     } while ((status & 0x100) != 0);
-    func_8003D714(1, 1, 0);
-    func_8003D714(5, 0, 0);
+    _comb_control(1, 1, 0);
+    _comb_control(5, 0, 0);
     SetDispMask(1);
     VSync(0);
     D_8005AB5C = 2;
@@ -5455,61 +5455,31 @@ long GetVideoMode(void)
 }
 
 // FUNCTION: SCUS_943.58:0x8003D0D4
-void func_8003D0D4(void)
+// PSYQ: AddCOMB
+void AddCOMB(void)
 {
-    EnterCriticalSection();
-    AddDrv(&D_8004F404);
-    ExitCriticalSection();
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003D10C
-void func_8003D10C(void)
+// PSYQ: DelCOMB
+void DelCOMB(void)
 {
-    EnterCriticalSection();
-    DelDrv(D_80011A48);
-    FlushCache();
-    ExitCriticalSection();
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003D14C
-void func_8003D14C(void)
+// PSYQ: ChangeClearSIO
+void ChangeClearSIO(long val)
 {
-    return;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003D154
-int func_8003D154(unsigned char *destination, int count)
+// PSYQ: SioAnsyncRead
+int SioAnsyncRead(unsigned char *destination, int count)
 {
-    volatile SerialRegisters *serial;
-
-    if (serial_read_state.active != 0) {
-        return -1;
-    }
-    serial_read_state.remaining = count;
-    serial_read_state.cursor = destination;
-    serial = D_8004F3CC;
-    serial_read_state.active = 1;
-    serial->control |= 0x800;
-    serial->control |= 0x20;
-    return 0;
-}
-
-// FUNCTION: SCUS_943.58:0x8003E15C
-int func_8003E15C(void)
-{
-    return 0;
-}
-
-// FUNCTION: SCUS_943.58:0x8003E164
-int func_8003E164(void)
-{
-    return 0;
-}
-
-// FUNCTION: SCUS_943.58:0x8003E2F8
-int func_8003E2F8(void)
-{
-    return 0;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8003F094
@@ -5555,67 +5525,10 @@ long SetVideoMode(long mode)
 }
 
 // FUNCTION: SCUS_943.58:0x8003D1B4
-int func_8003D1B4(unsigned char *destination, int count)
+// PSYQ: SioSyncroRead
+int SioSyncroRead(unsigned char *destination, int count)
 {
-    int polls = 0;
-    int received;
-    int group_size;
-    unsigned short control;
-    volatile SerialIoRegisters *serial;
-
-    if (serial_read_state.active != 0) {
-        return -1;
-    }
-    group_size = D_8004F3FC[(D_80054C62[0] & 0x300) >> 8];
-    serial_read_state.remaining = count;
-    serial_read_state.cursor = destination;
-    {
-        volatile SerialRegisters *initial_serial = D_8004F3CC;
-        serial_read_state.active = 0;
-        initial_serial->control |= 0x20;
-    }
-    received = 0;
-    while (serial_read_state.remaining != 0) {
-        serial = (volatile SerialIoRegisters *)D_8004F3CC;
-        if (serial->status & 0x38) {
-            control = serial->control;
-            serial->control = 0x50;
-            serial->mode = D_80054C60[0];
-            serial->baud = D_80054C66;
-            serial->control |= 0x10;
-            serial->control = control;
-            serial->control &= 0xFFDF;
-            DeliverEvent(0xF000000B, 0x8000);
-            goto done;
-        }
-        while (!(((volatile SerialIoRegisters *)D_8004F3CC)->status & 2)) {
-            if (D_80054C68 != 0 && !D_80054C68(1, polls++)) {
-                volatile SerialRegisters *error_serial = D_8004F3CC;
-                error_serial->control &= 0xFFDF;
-                DeliverEvent(0xF000000B, 0x100);
-                goto done;
-            }
-        }
-        {
-            volatile SerialIoRegisters *data_serial = (volatile SerialIoRegisters *)D_8004F3CC;
-            *serial_read_state.cursor = data_serial->data;
-        }
-        serial_read_state.cursor++;
-        received++;
-        serial_read_state.remaining--;
-        if (received == group_size) {
-            volatile SerialRegisters *toggle_serial = D_8004F3CC;
-            received = 0;
-            toggle_serial->control ^= 2;
-        }
-    }
-    {
-        volatile SerialRegisters *end_serial = D_8004F3CC;
-        end_serial->control &= 0xFFDF;
-    }
-done:
-    count -= serial_read_state.remaining;
-    return count;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x80016354
@@ -5779,7 +5692,7 @@ void func_8001BA78(void)
         close(D_8005069C);
         D_8005069C = -1;
     }
-    func_8003D10C();
+    DelCOMB();
     ExitCriticalSection();
 }
 
@@ -5793,31 +5706,31 @@ int func_8001BDD8(int countdown)
     switch (D_8005AB5C) {
     case 0:
         D_8005AB5C = 3;
-        status = func_8003D714(0, 0, 0);
+        status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x180) {
-            func_8003D714(1, 1, 2);
+            _comb_control(1, 1, 2);
             goto wait_ready;
         }
-        status = func_8003D714(0, 0, 0);
+        status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x100) {
-            func_8003D714(1, 1, 1);
+            _comb_control(1, 1, 1);
             func_8001BFFC();
             break;
         }
         goto reset;
     case 3:
-        status = func_8003D714(0, 0, 0);
+        status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x80) {
 wait_ready:
             func_8001BF48(countdown);
         }
         break;
     default:
-        status = func_8003D714(0, 0, 0);
+        status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x180) {
 reset:
             D_8005AB5C = 0;
-            func_8003D714(1, 1, 3);
+            _comb_control(1, 1, 3);
         }
         break;
     }
@@ -5842,20 +5755,10 @@ int func_8001E8E0(char *path, void *destination)
 }
 
 // FUNCTION: SCUS_943.58:0x8003D434
-int func_8003D434(unsigned char *source, int count)
+// PSYQ: SioAnsyncWrite
+int SioAnsyncWrite(unsigned char *source, int count)
 {
-    volatile SerialIoRegisters *serial;
-
-    if (D_80054C6C[0] != 0) {
-        return -1;
-    }
-    D_80054C74 = count;
-    D_80054C70 = source;
-    serial = (volatile SerialIoRegisters *)D_8004F3CC;
-    D_80054C6C[0] = 1;
-    D_80054C78 = serial->status & 0x80;
-    serial->control |= 0x400;
-    return 0;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x80017470
@@ -6042,206 +5945,18 @@ void func_8001D5C8(CourseLoadState *state, short *selection, int course)
 }
 
 // FUNCTION: SCUS_943.58:0x8003D498
-int func_8003D498(unsigned char *source, int count)
+// PSYQ: SioSyncroWrite
+int SioSyncroWrite(unsigned char *source, int count)
 {
-    int attempt = 0;
-    int sent;
-    int chunk_size;
-    unsigned char *cursor;
-    SerialWriteState *state;
-    volatile int *remaining;
-
-    if (D_80054C6C[0] != 0) {
-        return -1;
-    }
-    chunk_size = D_8004F3FC[(D_80054C62[0] & 0x300) >> 8];
-    ((SerialWriteState *)D_80054C6C)->remaining = count;
-    ((SerialWriteState *)D_80054C6C)->cursor = source;
-    sent = 0;
-    if (((SerialWriteState *)D_80054C6C)->remaining == 0) {
-        goto done;
-    }
-    do {
-        state = (SerialWriteState *)D_80054C6C;
-        while ((((volatile SerialIoRegisters *)D_8004F3CC)->status & 5) != 5) {
-            if (D_80054C68 != 0 && D_80054C68(2, attempt++) == 0) {
-                DeliverEvent(0xF000000B, 0x100);
-                goto done;
-            }
-        }
-        if (sent == 0) {
-            D_80054C78 = ((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x80;
-        }
-        cursor = D_80054C70;
-        ((volatile SerialIoRegisters *)D_8004F3CC)->data = *cursor;
-        state->cursor++;
-        sent++;
-        state->remaining--;
-        if (sent == chunk_size) {
-            int status = ((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x80;
-            int saved = *(volatile int *)&state->parity;
-
-            if (status == saved) {
-                volatile unsigned int *parity = &D_80054C78;
-                do {
-                    if (D_80054C68 != 0 && D_80054C68(2, attempt++) == 0) {
-                        DeliverEvent(0xF000000B, 0x100);
-                        remaining = &D_80054C74;
-                        return count - *remaining - 1;
-                    }
-                } while ((((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x80) == *parity);
-            }
-            sent = 0;
-        }
-        remaining = &D_80054C74;
-    } while (*remaining != 0);
-done:
-    remaining = &D_80054C74;
-    return count - *remaining;
+    UNIMPL();
 }
 
 
 // FUNCTION: SCUS_943.58:0x8003D714
-int func_8003D714(int command, int selector, unsigned int value)
+// PSYQ: _comb_control
+long _comb_control(unsigned long cmd, unsigned long arg, unsigned long param)
 {
-    int result = 0;
-    volatile SerialIoRegisters *serial;
-    volatile int *active;
-    unsigned int divisor;
-    unsigned int control;
-
-    switch (command) {
-    case 0:
-        switch (selector) {
-        case 0:
-            result = ((volatile SerialIoRegisters *)D_8004F3CC)->status;
-            break;
-        case 1:
-            {
-                volatile SerialRegisters *query = D_8004F3CC;
-                result = (query->control >> 1) & 1;
-                if (query->control & 0x20) result |= 2;
-            }
-            break;
-        case 2:
-            result = D_80054C58.mode;
-            break;
-        case 3:
-            result = 0x1fa400 / D_80054C58.baud;
-            break;
-        case 4:
-            result = 1;
-            break;
-        case 5:
-            if (value == 0) result = (*(volatile int (*)[1])&D_80054C74)[0];
-            else result = serial_read_state.remaining;
-            break;
-        case 6:
-            active = &serial_read_state.active;
-            if (value == 0) active = D_80054C6C;
-            result = *active != 0;
-            break;
-        }
-        break;
-    case 1:
-        switch (selector) {
-        case 0:
-            break;
-        case 1:
-            D_80054C58.control = D_8004F3CC->control & 0xffdd;
-            D_80054C58.control |= (value & 1 ? 2 : 0) | (value & 2 ? 0x20 : 0);
-            D_8004F3CC->control = D_80054C58.control;
-            break;
-        case 2:
-            serial = (volatile SerialIoRegisters *)D_8004F3CC;
-            D_80054C58.mode = value;
-            serial->mode = D_80054C58.mode;
-            break;
-        case 3:
-            divisor = 0x1fa400 / value;
-            if (0x1fa400 % value) result = -1;
-            else {
-                volatile SerialIoRegisters *port;
-                D_80054C58.baud = divisor;
-                port = (volatile SerialIoRegisters *)D_8004F3CC;
-                port->baud = D_80054C58.baud;
-                port->control |= 0x10;
-            }
-            break;
-        case 4:
-            if (value == 0 || value >= 9) break;
-            result = D_8004F3E8[value];
-            if (result < 0) break;
-            D_80054C58.control &= 0xfcff;
-            control = D_80054C58.control;
-            serial = (volatile SerialIoRegisters *)D_8004F3CC;
-            D_80054C58.control = control | result;
-            serial->control = D_80054C58.control;
-            break;
-        }
-        break;
-    case 2:
-        switch ((unsigned int)selector) {
-        case 0:
-            EnterCriticalSection();
-            serial = (volatile SerialIoRegisters *)D_8004F3CC;
-            serial->control |= 0x50;
-            serial->mode = D_80054C58.mode;
-            serial->control = D_80054C58.control;
-            serial->baud = D_80054C58.baud;
-            serial->control |= 0x10;
-            result = 0;
-            ExitCriticalSection();
-            break;
-        case 1:
-            serial = (volatile SerialIoRegisters *)D_8004F3CC;
-            result = 0;
-            serial->control |= 0x10;
-            break;
-        case 2:
-            EnterCriticalSection();
-            {
-                volatile SerialRegisters *receive = D_8004F3CC;
-                receive->control &= 0xfbff;
-            }
-            D_80054C6C[0] = 0;
-            D_80054C74 = 0;
-            ExitCriticalSection();
-            break;
-        case 3:
-            EnterCriticalSection();
-            D_8004F3CC->control &= 0xf7df;
-            serial_read_state.active = 0;
-            serial_read_state.remaining = 0;
-            ExitCriticalSection();
-            break;
-        }
-        break;
-    case 3:
-        switch (selector) {
-        case 0:
-            if (value) D_8004F3CC->control |= 0x20;
-            else D_8004F3CC->control &= 0xffdf;
-            break;
-        case 1:
-            if (((volatile SerialIoRegisters *)D_8004F3CC)->status & 0x100) result = 1;
-            break;
-        }
-        break;
-    case 4:
-        if (selector != 0) return result;
-        {
-            SerialPollCallback *slot = &D_80054C68;
-            result = (unsigned int)*(SerialPollCallback volatile *)slot;
-            *slot = (SerialPollCallback)value;
-        }
-        break;
-    case 5:
-        if (selector != 0) return result;
-        ResetGraph(5);
-        break;
-    }
-    return result;
+    UNIMPL();
 }
 
 // FUNCTION: SCUS_943.58:0x8001F5DC

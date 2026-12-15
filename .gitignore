@@ -4,6 +4,7 @@
 
 # Project-authored scripts, patches and pinned dependency/version locks.
 !/tools/audit_sdk_types.py
+!/tools/assembly_audit.py
 !/tools/binutils-macos.patch
 !/tools/binutils.lock.json
 !/tools/bootstrap.sh
@@ -73,6 +74,7 @@
 !/tools/ghidra_scripts/ExportFunctionTrace.java
 !/tools/ghidra_scripts/ExportOverlayInventory.java
 !/tools/ghidra_scripts/ImportOverlays.java
+!/tools/ghidra_scripts/ImportAssemblyFunctions.java
 !/tools/ghidra_scripts/NamePsyqFunctions.java
 !/tools/ghidra_scripts/DecompGhidra.java
 !/tools/ghidra_scripts/ReviewBoundaries.java

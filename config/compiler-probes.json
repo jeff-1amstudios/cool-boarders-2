@@ -152,7 +152,7 @@
     "TestEvent": "0x8003CACC",
     "EnterCriticalSection": "0x8003CB2C",
     "ExitCriticalSection": "0x8003CB3C",
-    "func_8003D714": "0x8003D714",
+    "_comb_control": "0x8003D714",
     "CdControlF": "0x8004097C",
     "InitCARD": "0x80044524",
     "StartCARD": "0x80044578",

@@ -962,7 +962,7 @@
       "kind": "standalone",
       "reviewed": true,
       "evidence": [
-        "Existing matching C object func_8003D14C (source src/main.c) has one exported function at this extent. Reachable normal returns restore entry SP/RA/callee-saved identities, including integer load and branch delay handling; no incoming direct transfer to an interior instruction. The unchanged full-file gate passes; original source spelling is not established."
+        "PsyQ 4.0 LIBCOMB COMB.OBJ places ChangeClearSIO at this offset relative to SioAnsyncRead. Adjacent matching routines establish the layout of this eight-byte return stub. The former matching C unit independently confirmed its extent."
       ],
       "source_language": "unconfirmed"
     },
@@ -974,7 +974,7 @@
       "kind": "standalone",
       "reviewed": true,
       "evidence": [
-        "Existing matching C object func_8003E15C (source src/main.c) has one exported function at this extent. Reachable normal returns restore entry SP/RA/callee-saved identities, including integer load and branch delay handling; no incoming direct transfer to an interior instruction. The unchanged full-file gate passes; original source spelling is not established."
+        "PsyQ 4.0 LIBCOMB COMB.OBJ places r_sioopen at this offset relative to SioAnsyncRead. Adjacent matching routines establish the layout of this eight-byte return stub. The former matching C unit independently confirmed its extent."
       ],
       "source_language": "unconfirmed"
     },
@@ -986,7 +986,7 @@
       "kind": "standalone",
       "reviewed": true,
       "evidence": [
-        "Existing matching C object func_8003E164 (source src/main.c) has one exported function at this extent. Reachable normal returns restore entry SP/RA/callee-saved identities, including integer load and branch delay handling; no incoming direct transfer to an interior instruction. The unchanged full-file gate passes; original source spelling is not established."
+        "PsyQ 4.0 LIBCOMB COMB.OBJ places r_sioclose at this offset relative to SioAnsyncRead. Adjacent matching routines establish the layout of this eight-byte return stub. The former matching C unit independently confirmed its extent."
       ],
       "source_language": "unconfirmed"
     },
@@ -998,7 +998,7 @@
       "kind": "standalone",
       "reviewed": true,
       "evidence": [
-        "Existing matching C object func_8003E2F8 (source src/main.c) has one exported function at this extent. Reachable normal returns restore entry SP/RA/callee-saved identities, including integer load and branch delay handling; no incoming direct transfer to an interior instruction. The unchanged full-file gate passes; original source spelling is not established."
+        "PsyQ 4.0 LIBCOMB COMB.OBJ places __nulldev at this offset relative to SioAnsyncRead. Adjacent matching routines establish the layout of this eight-byte return stub. The former matching C unit independently confirmed its extent."
       ],
       "source_language": "unconfirmed"
     },
@@ -1373,6 +1373,201 @@
         "Reviewed 2026-11-30: one 0x38-byte stack frame begins at 0x8001C208 and restores RA/s0/s1/s2 at 0x8001C3A8..0x8001C3C0. Next independent function starts at 0x8001C3C4.",
         "Unsigned selector bound at 0x8001C324/0x8001C328 admits nine jump-table entries at 0x80010C70; indexed load at 0x8001C338 feeds jr v0 at 0x8001C340. Destinations in index order: 0x8001C348, 0x8001C398, 0x8001C36C, 0x8001C36C, 0x8001C36C, 0x8001C384, 0x8001C398, 0x8001C374, 0x8001C37C.",
         "Previously omitted 0x8001C348..0x8001C397 contains case handlers using the existing s0/sp frame, direct jumps to shared setup/call at 0x8001C388/0x8001C390, and fallthrough to the common epilogue at 0x8001C398. Retained Splat assembly independently labels these as local cases within func_8001C208; no new standalone entry is asserted."
+      ]
+    },
+    "0x800138D0": {
+      "address": "0x800138D0",
+      "size": 244,
+      "end_exclusive": "0x800139C4",
+      "instruction_sha256": "860182aeebfd6b012e7bfad5c4fec8c947d703e49837d4d8e2e7ca2c208f6db0",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Sets up a separate stack frame and calls SetDrawEnv.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x800140A0": {
+      "address": "0x800140A0",
+      "size": 592,
+      "end_exclusive": "0x800142F0",
+      "instruction_sha256": "1edfd22f6ac6c75346705c06f9fcc3422025cd684190c90c880cccc44d933201",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Registered as the CD ready callback by game code.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x80016928": {
+      "address": "0x80016928",
+      "size": 252,
+      "end_exclusive": "0x80016A24",
+      "instruction_sha256": "8dd678d8eadb63b73e51b5290befec39f97bc16afb8dbbc0792a39671b80b283",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Checks sound_bank_sample_count before accessing pending_sound_commands.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x80018150": {
+      "address": "0x80018150",
+      "size": 132,
+      "end_exclusive": "0x800181D4",
+      "instruction_sha256": "423aa2aae80c6a650c1ebadff2aeb3309706739e81b3a5806be7c624f5544a1c",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Calls open and close and restores its own stack frame.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8001B5D0": {
+      "address": "0x8001B5D0",
+      "size": 124,
+      "end_exclusive": "0x8001B64C",
+      "instruction_sha256": "bfadeb6ea3c4913f12a53595139e8eaaad729e623a443272dfe2df5ddc54c0c1",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Iterates twice over records with a 0x22-byte stride.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8001B6A8": {
+      "address": "0x8001B6A8",
+      "size": 764,
+      "end_exclusive": "0x8001B9A4",
+      "instruction_sha256": "686b425e173a594cd3716c4b7f84f15cf6cabda8efb9c88cec10baaf34e0e9e8",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Processes a leading selector and accesses card_game_options.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8001C068": {
+      "address": "0x8001C068",
+      "size": 108,
+      "end_exclusive": "0x8001C0D4",
+      "instruction_sha256": "826edac3762775cf534c7768e5c577c7bbb2e4eac149d23d9fdcb969bf6bb47f",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Game code passes this callback to _comb_control for command 4.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8001E5AC": {
+      "address": "0x8001E5AC",
+      "size": 328,
+      "end_exclusive": "0x8001E6F4",
+      "instruction_sha256": "2a20adcad42095f1fcab3381f852e227d44b13d6088820f25421e216eb8ab053",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Calls DrawSync and the following function at 0x8001E6F4.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8001E6F4": {
+      "address": "0x8001E6F4",
+      "size": 460,
+      "end_exclusive": "0x8001E8C0",
+      "instruction_sha256": "9415fe530196288fdde84422717df22515bdd3ab5a06df374c5f95c794025b5b",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Direct call from 0x8001E6C0. Uses PCcreat and StoreImage.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8001EC50": {
+      "address": "0x8001EC50",
+      "size": 24,
+      "end_exclusive": "0x8001EC68",
+      "instruction_sha256": "f6d176bef1c7e954413ea8f0ed1d8267b0441549deb530a955c2a892a1af9b39",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "Writes the two halfwords initialized by the preceding function. The short masked GS_013 pattern alone does not prove SDK ownership.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8003DC28": {
+      "address": "0x8003DC28",
+      "size": 124,
+      "end_exclusive": "0x8003DCA4",
+      "instruction_sha256": "9cda9962d7791c7d108ac6911f46d60ea4b4d78951123b8209950f5fba091154",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "PsyQ 4.0 LIBCOMB COMB.OBJ EvalpSio matches across the full body with relocations masked. The resident driver references this entry by pointer.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8003DCA4": {
+      "address": "0x8003DCA4",
+      "size": 920,
+      "end_exclusive": "0x8003E03C",
+      "instruction_sha256": "2215152075d23823388f42b5630190972e8be30d48df4a0ff3671d8e75fdfcfc",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "PsyQ 4.0 LIBCOMB COMB.OBJ HandleSio matches across the full body with relocations masked. The resident driver references this entry by pointer.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8003E03C": {
+      "address": "0x8003E03C",
+      "size": 288,
+      "end_exclusive": "0x8003E15C",
+      "instruction_sha256": "c81aa0fbf0de6dd720c39a6f29233ea350ea516f813ade867eb6701b2e9c71d5",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "PsyQ 4.0 LIBCOMB COMB.OBJ r_sioinit matches across the full body with relocations masked. The resident driver references this entry by pointer.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8003E16C": {
+      "address": "0x8003E16C",
+      "size": 160,
+      "end_exclusive": "0x8003E20C",
+      "instruction_sha256": "6e68b911200551bafaf378461fcc379c81f503e0014d52f18b474926b39bfba5",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "PsyQ 4.0 LIBCOMB COMB.OBJ r_sioremove matches across the full body with relocations masked. The resident driver references this entry by pointer.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
+      ]
+    },
+    "0x8003E20C": {
+      "address": "0x8003E20C",
+      "size": 236,
+      "end_exclusive": "0x8003E2F8",
+      "instruction_sha256": "36b3a5942983252c140518e728ed805492920b32d5822d3a7167ed8f0bd998a0",
+      "kind": "standalone",
+      "reviewed": true,
+      "source_language": "unconfirmed",
+      "evidence": [
+        "PsyQ 4.0 LIBCOMB COMB.OBJ r_siostrategy matches across the full body with relocations masked. The resident driver references this entry by pointer.",
+        "Direct branches stay within the body. A return and its delay slot end the span."
       ]
     }
   }
