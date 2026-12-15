@@ -524,6 +524,8 @@ extern void func_8007455C(GsOT *ot, int first, int second);
 
 extern MATRIX D_80058EE0;
 
+extern void func_80074630(GsOT *ot, int offset);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -3598,6 +3600,34 @@ int func_8006A79C(int unused, BpPlayerReset *player, int shift, int limit)
     }
     PopMatrix();
     return visible;
+}
+
+// FUNCTION: BP.BIN:0x8006A8A0
+void func_8006A8A0(GsOT *ot, int *state, int frozen, int duration, int angle)
+{
+    int scale;
+
+    if (*state >= 0) {
+        if (*state < duration) {
+            scale = -150;
+            if (angle >= 0) {
+                scale = 150;
+            } else {
+                angle = -angle;
+            }
+            if (angle > 1024) {
+                angle = 1024;
+            }
+            scale = scale * angle;
+            func_80074630(ot, scale / 1024);
+        }
+        if (frozen == 0) {
+            ++*state;
+            if (*state >= (duration << 1)) {
+                *state = 0;
+            }
+        }
+    }
 }
 
 // FUNCTION: BP.BIN:0x8006ACC0
