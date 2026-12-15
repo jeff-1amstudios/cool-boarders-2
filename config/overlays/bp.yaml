@@ -204,7 +204,7 @@ segments:
   - [0x19840, c, func_800743A8]
   - [0x19974, c, func_800744DC]
   - [0x199bc, c, func_80074524]
-  - [0x199f4, asm, body_199f4]
+  - [0x199f4, c, func_8007455C]
   - [0x19a7c, c, func_800745E4]
   - [0x19ac8, asm, body_19ac8]
   - [0x19d48, c, func_800748B0]
