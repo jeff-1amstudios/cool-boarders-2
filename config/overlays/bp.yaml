@@ -141,7 +141,7 @@ segments:
   - [0xeaac, c, func_80069614]
   - [0xeae0, c, func_80069648]
   - [0xec24, c, func_8006978C]
-  - [0xed78, asm, body_ed78]
+  - [0xed78, c, func_800698E0]
   - [0xedcc, c, func_80069934]
   - [0xee4c, c, func_800699B4]
   - [0xeeb4, asm, body_eeb4]

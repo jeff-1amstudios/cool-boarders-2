@@ -506,6 +506,7 @@ extern char D_800958F4[8];
 extern char D_800958FC[7];
 extern int func_8006FF34(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *point, int radius);
 extern int func_80073420(BpPlayer *player);
+extern int func_80075214(GsOT_TAG *ot, int value, int x, int y, int digits);
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -3388,6 +3389,19 @@ int func_8006978C(GsOT *ot, BpDistancePlayer *player, int draw, int x, int y)
         func_800745E4(tag, x + 112, number_y);
     }
     return distance;
+}
+
+// FUNCTION: BP.BIN:0x800698E0
+void func_800698E0(GsOT *ot, unsigned int value, int first, int second)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    value /= 1000;
+    second -= 104;
+    if (value > 99) {
+        value = 99;
+    }
+    func_80075214(tag, value, first, second, 2);
 }
 
 // FUNCTION: BP.BIN:0x80069934

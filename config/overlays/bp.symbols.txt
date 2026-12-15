@@ -576,3 +576,5 @@ func_80063A58 = 0x80063A58; // type:func
 func_8005F158 = 0x8005F158; // type:func
 SetDrawMode = 0x8002A6F4; // type:func
 func_8006FF34 = 0x8006FF34; // type:func
+func_800698E0 = 0x800698E0; // type:func
+func_80075214 = 0x80075214; // type:func
