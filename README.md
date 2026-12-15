@@ -13,9 +13,9 @@ Snapshot: **15 December 2026**. Counts cover non-SDK function instances across a
 
 | Binary | Functions | Percent | Deferred |
 | --- | ---: | ---: | ---: |
-| `SCUS_943.58` | 153 / 163 | 93.87% | 0 |
-| `BDEDIT.BIN` | 81 / 82 | 98.78% | 0 |
-| `BP.BIN` | 174 / 345 | 50.43% | 72 |
+| `SCUS_943.58` | 162 / 163 | 99.39% | 1 |
+| `BDEDIT.BIN` | 82 / 82 | 100.00% | 0 |
+| `BP.BIN` | 210 / 345 | 60.87% | 75 |
 | `COMB.BIN` | 214 / 349 | 61.32% | 59 |
 | `ENDING.BIN` | 34 / 44 | 77.27% | 7 |
 | `FREE.BIN` | 220 / 341 | 64.52% | 71 |
@@ -28,13 +28,13 @@ Snapshot: **15 December 2026**. Counts cover non-SDK function instances across a
 | `SBC2.BIN` | 36 / 330 | 10.91% | 9 |
 | `TM.BIN` | 0 / 349 | 0.00% | 0 |
 | `VS.BIN` | 0 / 346 | 0.00% | 0 |
-| **Total** | **1,690 / 3,553** | **47.57%** | **415** |
+| **Total** | **1,736 / 3,553** | **48.86%** | **419** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 0 curated holds remain outside the deferred count.
 
 The inventory contains **4,639** detected function instances, including **1,086 PsyQ entries** excluded from the table. Of these, 608 have typed `UNIMPL()` stubs. All SDK code remains in assembly. Boundaries are provisional and duplicate bodies are counted per image. Counts come from `reports/decomp/targets.json` and the persistent `reports/decomp/deferred.json`, excluding targets already covered by C.
 
-**Binary rebuild: 15 files exact (100%).** Latest results: `reports/boot-rebuild.json` and `reports/overlay-rebuild.json`. This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
+**Latest accepted-image rebuild: `BP.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
 <!-- progress:end -->
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
