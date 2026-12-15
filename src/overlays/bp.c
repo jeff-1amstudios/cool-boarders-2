@@ -528,6 +528,9 @@ extern void func_80074630(GsOT *ot, int offset);
 
 extern void func_80076744(GsOT *ot, int x, int y, int value, int frame);
 
+extern int func_80092EF0(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
+                         SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -7508,4 +7511,36 @@ int func_8006A468(BpScore *score, char *text, int line)
         value--;
     }
     return value;
+}
+
+// FUNCTION: BP.BIN:0x80070690
+int func_80070690(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+                  SVECTOR *edge_end, SVECTOR *intersection)
+{
+    SVECTOR maximum, minimum;
+    int dz, negative_dx, offset;
+    int side_start, side_end;
+
+    maximum.vx = edge_end->vx;
+    maximum.vy = 0;
+    maximum.vz = edge_end->vz;
+    minimum.vx = edge_end->vx;
+    minimum.vy = 0;
+    minimum.vz = edge_end->vz;
+
+    if (maximum.vx < edge_start->vx)
+        maximum.vx = edge_start->vx;
+    if (minimum.vx > edge_start->vx)
+        minimum.vx = edge_start->vx;
+    if (maximum.vz < edge_start->vz)
+        maximum.vz = edge_start->vz;
+    if (minimum.vz > edge_start->vz)
+        minimum.vz = edge_start->vz;
+
+    dz = edge_end->vz - edge_start->vz;
+    negative_dx = edge_start->vx - edge_end->vx;
+    offset = -(dz * edge_start->vx + negative_dx * edge_start->vz);
+    side_start = dz * start->vx + negative_dx * start->vz + offset;
+    side_end = dz * end->vx + negative_dx * end->vz + offset;
+    return func_80092EF0(start, end, side_start, side_end, &maximum, &minimum, intersection);
 }
