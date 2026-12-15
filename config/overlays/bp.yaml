@@ -129,7 +129,7 @@ segments:
   - [0xdaf4, c, func_8006865C]
   - [0xdc08, c, func_80068770]
   - [0xdd34, c, func_8006889C]
-  - [0xdf48, asm, body_df48]
+  - [0xdf48, c, func_80068AB0]
   - [0xdfa8, c, func_80068B10]
   - [0xdfbc, c, func_80068B24]
   - [0xe038, c, func_80068BA0]
