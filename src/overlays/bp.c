@@ -1500,6 +1500,76 @@ void func_80060464(BpMotionPlayer *player, int progress, int unchanged)
     ((BpMotionExtended *)state)->saved_height = height;
 }
 
+// FUNCTION: BP.BIN:0x800607F0
+void func_800607F0(BpMotionPlayer *player, int input_pitch, int progress)
+{
+    BpMotionState *state = player->motion;
+    unsigned int pitch = (unsigned short)state->mode;
+    int yaw = state->value;
+    int elevation = state->negative_height;
+    short *height = &player->height;
+    BpMotionSample *current;
+    BpMotionTransform *transform;
+    int next;
+    int angle;
+    int height_clamp;
+    int delta;
+    int difference[3];
+
+    if (player->reverse) {
+        input_pitch = -input_pitch;
+    }
+    angle = (input_pitch * 3600) >> 12;
+    pitch = func_8005FC48(state, angle, (short)pitch);
+    next = state->selected + 1;
+    current = state->samples;
+    if (next < 4) current += next;
+    difference[0] = current->x - player->position[0];
+    difference[1] = current->y - player->position[1];
+    difference[2] = current->z - player->position[2];
+    if (player->progress < progress) {
+        angle = ratan2(difference[0], difference[2]);
+    } else if (player->reverse == 0) {
+        angle = player->heading;
+    } else {
+        angle = player->heading - 2048;
+    }
+    delta = angle - yaw;
+    delta = (delta << 20) >> 20;
+    if ((unsigned int)(delta + 91) > 182) {
+        if (delta > 0) yaw += 91;
+        else yaw -= 91;
+    } else {
+        yaw = angle;
+    }
+    yaw = (yaw << 20) >> 20;
+    angle = ((short)pitch << 12) / 3600;
+    ((BpMotionTransform *)state)->coordinate.coord = D_80058E20;
+    if (player->vertical_speed < 0 && player->airborne != 0) {
+        elevation += 10;
+        delta = -state->unknown_086;
+        height_clamp = delta < elevation;
+    } else {
+        elevation -= 5;
+        delta = -state->height;
+        height_clamp = elevation < delta;
+    }
+    if (height_clamp) elevation = delta;
+    transform = (BpMotionTransform *)state;
+    RotMatrixX(angle, &transform->coordinate.coord);
+    RotMatrixY(yaw, &transform->coordinate.coord);
+    transform->coordinate.coord.t[1] = elevation;
+    transform->coordinate.super = 0;
+    transform->coordinate.flg = 0;
+    transform->rotation.vx = angle;
+    transform->rotation.vy = yaw;
+    transform->rotation.vz = 0;
+    state->mode = pitch;
+    state->value = yaw;
+    state->negative_height = elevation;
+    ((BpMotionExtended *)state)->saved_height = *height;
+}
+
 // FUNCTION: BP.BIN:0x80060A88
 void func_80060A88(BpMotionPlayer *player, int *position)
 {
