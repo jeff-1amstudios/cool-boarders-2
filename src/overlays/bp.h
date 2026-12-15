@@ -893,4 +893,12 @@ typedef struct BpRatingTimings {
     BpRatingTiming entries[7];
 } BpRatingTimings;
 
+typedef struct BpMessageTextures {
+    SpriteTexture entries[6];
+} BpMessageTextures;
+
+typedef struct BpBounceTiming {
+    short frames[4];
+} BpBounceTiming;
+
 #endif

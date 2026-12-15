@@ -558,6 +558,13 @@ extern POLY_FT4 *func_8007A734(unsigned long *ordering_table, POLY_FT4 *packet,
                                int score, int frame);
 extern POLY_FT4 *func_8007AACC(unsigned long *ordering_table, POLY_FT4 *packet,
                                int score, int frame);
+extern BpMessageTextures D_800969F0;
+extern DisplayTextureSet3 D_80096A2C;
+extern BpBounceTiming D_80096A4C;
+extern short D_8009EC78;
+extern short D_8009EC7C;
+extern POLY_FT4 *func_8007B840(unsigned long *ordering_table, POLY_FT4 *packet,
+                               int y, SpriteTexture *texture, int offset);
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -8295,5 +8302,160 @@ POLY_FT4 *func_8007A734(unsigned long *tag, POLY_FT4 *packet, int value, int fra
         value /= 10;
         x -= 12;
     } while (value > 0);
+    return packet;
+}
+
+// FUNCTION: BP.BIN:0x8007AF00
+PACKET *func_8007AF00(GsOT_TAG *tag, PACKET *packet, int value, int *counter, int paused)
+{
+    BpMessageTextures textures = D_800969F0;
+    DisplayTextureSet3 variants = D_80096A2C;
+    BpBounceTiming bounce = D_80096A4C;
+    int frame = *counter;
+    int offset;
+    int index;
+    int group;
+    int mode;
+    int time;
+    int y;
+
+    if (frame < 0) {
+        return packet;
+    }
+    if (frame == 0) {
+        D_8009EC78 = 3;
+        D_8009EC7C = bounce.frames[3];
+    }
+
+    mode = value % 4;
+    group = value / 4;
+    index = group == 1;
+    if (frame == 0 && group == 2) {
+        *counter = frame = 36;
+    }
+
+    if (frame < 5) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                       6, (5 - frame) * 223 / 5 - 63, -47,
+                                       &textures.entries[index]);
+    } else if ((frame -= 5) < 11) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                       D_80099BB0[frame], -63, -47,
+                                       &textures.entries[index]);
+    } else if ((frame -= 11) < 20) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                       0, -63, -47, &textures.entries[index]);
+    } else {
+        frame -= 20;
+        switch (mode) {
+        case 0:
+            if (frame < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                               6, -frame * 223 / 5 - 63, -47,
+                                               &textures.entries[index]);
+            } else {
+                *counter = -1;
+            }
+            break;
+        case 1:
+            if (frame < 17) {
+                if (frame < 5 && group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   6, -frame * 223 / 5 - 63, -47,
+                                                   &textures.entries[index]);
+                }
+                offset = 12 - frame;
+                y = -offset * offset * 3 / 4;
+                if (value != 13) {
+                    packet = (PACKET *)func_8007A108((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   0, y - 5,
+                                                   &textures.entries[2], frame * 4096 / 17, 0);
+                } else {
+                    packet = (PACKET *)func_8007A108((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   0, y - 5,
+                                                   &variants.entries[D_8009FE60], frame * 4096 / 17, 0);
+                }
+            } else if ((frame -= 17) < 193) {
+                if (value != 13) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   0, -63, -44, &textures.entries[2]);
+                } else {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   0, -variants.entries[D_8009FE60].w / 2,
+                                                   -44, &variants.entries[D_8009FE60]);
+                }
+            } else {
+                *counter = -1;
+            }
+            break;
+        case 2:
+            if (frame < 11) {
+                offset = frame * frame - 100;
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                               0, -63, offset - 44, &textures.entries[3]);
+                if (group != 2) {
+                    int visible = offset;
+
+                    packet = (PACKET *)func_8007B840((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   -32, &textures.entries[index],
+                                                   offset >= -31 ? visible : -31);
+                }
+            } else if ((frame -= 11) < 34) {
+                time = frame - D_8009EC7C + 1;
+                offset = time * time - bounce.frames[D_8009EC78] * bounce.frames[D_8009EC78];
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                               0, -63, offset - 44, &textures.entries[3]);
+                if (group < 2) {
+                    int visible = offset;
+
+                    packet = (PACKET *)func_8007B840((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   -32, &textures.entries[index],
+                                                   offset >= -31 ? visible : -31);
+                }
+                if (offset >= 0) {
+                    D_8009EC78--;
+                    D_8009EC7C = bounce.frames[D_8009EC78] + frame;
+                }
+            } else if ((frame -= 34) < 165) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                               0, -63, -44, &textures.entries[3]);
+            } else {
+                *counter = -1;
+            }
+            break;
+        case 3:
+            if (frame < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                               6, (5 - frame) * 223 / 5 - 63, -44,
+                                               &textures.entries[4]);
+                if (group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   6, -frame * 223 / 5 - 63, -47,
+                                                   &textures.entries[index]);
+                }
+            } else if ((frame -= 5) < 11) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                               D_80099BB0[frame], -63, -44,
+                                               &textures.entries[4]);
+                if (group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                                   6, -(frame + 5) * 223 / 5 - 63, -47,
+                                                   &textures.entries[index]);
+                }
+            } else if ((frame -= 11) < 194) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                                               0, -63, -44, &textures.entries[4]);
+            } else {
+                *counter = -1;
+            }
+            break;
+        default:
+            *counter = -1;
+            break;
+        }
+    }
+    if (*counter >= 0 && !paused) {
+        (*counter)++;
+    }
     return packet;
 }
