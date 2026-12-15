@@ -505,6 +505,7 @@ extern char D_800958EC[5];
 extern char D_800958F4[8];
 extern char D_800958FC[7];
 extern int func_8006FF34(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *point, int radius);
+extern int func_80073420(BpPlayer *player);
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -1257,6 +1258,21 @@ void func_8005F74C(void)
     if (selected >= 0) {
         func_800173C0(selected, 2);
     }
+}
+
+// FUNCTION: BP.BIN:0x8005F790
+void func_8005F790(const unsigned char *source)
+{
+    int i;
+    BpPlayer *player;
+
+    i = 0;
+    player = D_8009FA4C[0];
+    do {
+        player->unknown_0200[0xABC + i] = source[i];
+        i++;
+    } while (i < 4);
+    func_80073420(player);
 }
 
 // FUNCTION: BP.BIN:0x8005F7D8
