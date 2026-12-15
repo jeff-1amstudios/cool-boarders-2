@@ -578,3 +578,6 @@ SetDrawMode = 0x8002A6F4; // type:func
 func_8006FF34 = 0x8006FF34; // type:func
 func_800698E0 = 0x800698E0; // type:func
 func_80075214 = 0x80075214; // type:func
+func_80069C8C = 0x80069C8C; // type:func
+GsGetLw = 0x8002FED4; // type:func
+GsSortObject4 = 0x80032908; // type:func
