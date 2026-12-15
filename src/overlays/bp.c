@@ -572,6 +572,11 @@ extern POLY_FT4 *func_8007BB50(unsigned long *tag, POLY_FT4 *packet,
 
 extern char D_80096A60[4];
 
+extern int D_80099C20;
+extern int D_80099C24;
+extern short D_80099C28;
+extern int D_8009EC98;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -8594,4 +8599,14 @@ POLY_FT4 *func_8007BB50(unsigned long *tag, POLY_FT4 *buffer,
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
     return (POLY_FT4 *)packet;
+}
+
+// FUNCTION: BP.BIN:0x8007C8B8
+void func_8007C8B8(int sample, int fadeInDuration, short volume)
+{
+    D_80099C20 = fadeInDuration;
+    D_80099C24 = -1;
+    D_80099C28 = volume;
+    D_8009EC98 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
