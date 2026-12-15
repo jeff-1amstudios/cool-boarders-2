@@ -8657,3 +8657,13 @@ int func_8007C90C(int fadeOutDuration, int singleStep)
     func_80015D84(0x100000, volume);
     return volume;
 }
+
+// FUNCTION: BP.BIN:0x8007CAFC
+void func_8007CAFC(void)
+{
+    D_80099C20 = -1;
+    D_80099C24 = -1;
+    D_80099C28 = 0;
+    D_8009EC98 = 0;
+    SpuSetKey(0, 0x100000);
+}
