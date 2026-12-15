@@ -522,6 +522,8 @@ extern PACKET *func_8007958C(GsOT_TAG *tag, PACKET *packets, int *data, int diff
 extern void func_800757BC(GsOT_TAG *tag, int value, int mode, int first, int second);
 extern void func_8007455C(GsOT *ot, int first, int second);
 
+extern MATRIX D_80058EE0;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -3563,6 +3565,39 @@ void func_8006A738(GsOT *ot, int value, int mode, int first, int second)
 {
     func_800757BC(&ot->org[3], value, mode, first - 0x84, second + 0x50);
     func_8007455C(ot, first, second);
+}
+
+// FUNCTION: BP.BIN:0x8006A79C
+int func_8006A79C(int unused, BpPlayerReset *player, int shift, int limit)
+{
+    SVECTOR point;
+    SVECTOR screen;
+    long p, flag;
+    long depth;
+    int visible;
+
+    memset_800449E8((unsigned char *)&screen, 0, sizeof(screen));
+    screen.vx = 0;
+    screen.vy = -player->word_48f8;
+    screen.vz = 0;
+    point = screen;
+    visible = 0;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    depth = RotTransPers(&point, (long *)&screen, &p, &flag);
+    depth >>= shift;
+    if (flag >= 0) {
+        if (depth > limit) {
+            depth = limit;
+        }
+        p = screen.vx;
+        flag = screen.vy;
+        if (p > -180 && p < 180 && flag > -120 && flag < 150) {
+            visible = -1;
+        }
+    }
+    PopMatrix();
+    return visible;
 }
 
 // FUNCTION: BP.BIN:0x8006ACC0
