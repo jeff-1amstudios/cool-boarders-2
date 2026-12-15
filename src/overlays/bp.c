@@ -533,6 +533,8 @@ extern void func_80076744(GsOT *ot, int x, int y, int value, int frame);
 extern int func_80092EF0(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
+extern void func_80093478(GsOT_TAG *tag, int font);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -5355,6 +5357,69 @@ int func_800753D0(GsOT_TAG *tag, int value, int x, int y)
     D_8009EC30->r0 = 0x80;
     D_8009EC30->g0 = 0x80;
     D_8009EC30->b0 = 0x80;
+    return count;
+}
+
+// FUNCTION: BP.BIN:0x800755D0
+int func_800755D0(GsOT_TAG *tag, int value, int x, int y, int width, int fill)
+{
+    short digits[16];
+    int places;
+    int padding;
+    SPRT *sprite = &D_8009FA70[D_8009FC60].sprite;
+    unsigned char saved_v = sprite->v0;
+    int spacing = D_8009FA70[D_8009FC60].advance_x;
+    int fixed;
+    int i;
+    int count;
+    unsigned char saved_u;
+
+    sprite->v0 += sprite->h;
+    places = width;
+    padding = fill;
+    if (value < 0) {
+        value = -value;
+    }
+    if (places < 0) {
+        fixed = -1;
+        places = 16;
+        padding = -1;
+    } else {
+        fixed = places;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = padding;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 += sprite->w * digits[i];
+            func_800944E8(tag, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += spacing;
+        } else if (fixed >= 0) {
+            count++;
+            sprite->x0 += spacing;
+        }
+    }
+    func_80093478(tag, D_8009FC60);
+    sprite->v0 = saved_v;
     return count;
 }
 
