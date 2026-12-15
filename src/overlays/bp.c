@@ -6826,6 +6826,55 @@ SPRT *func_80086108(unsigned long *ordering_table, SPRT *sprite, short x, short 
     return sprite;
 }
 
+// FUNCTION: BP.BIN:0x80088C0C
+DR_TPAGE *func_80088C0C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+                   int time, int highlighted)
+{
+    int phase = (D_80047DC0 + 18) % 32;
+    int i;
+    int digit;
+    SPRT *packet;
+
+    for (i = 7; i >= 0; i--) {
+        switch (i) {
+        case 4:
+            digit = 11;
+            break;
+        case 1:
+            digit = 10;
+            break;
+        case 2:
+            digit = time % 6;
+            time /= 6;
+            break;
+        default:
+            digit = time % 10;
+            time /= 10;
+            break;
+        }
+        packet = sprite++;
+        packet->code = 0x64;
+        packet->w = 8;
+        packet->h = 16;
+        packet->u0 = digit * 8 + 80;
+        packet->v0 = 60;
+        ((PrimitiveTag *)packet)->length = 4;
+        packet->x0 = x + i * 8;
+        packet->y0 = y;
+        packet->clut = 0x7376;
+        if (highlighted) {
+            packet->r0 = 192;
+            packet->g0 = packet->b0 = 192 - phase * 144 / 32;
+            phase = (phase + 2) % 32;
+        } else {
+            packet->r0 = packet->g0 = packet->b0 = 128;
+        }
+        ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
+    }
+    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+}
+
 // FUNCTION: BP.BIN:0x8008F878
 short func_8008F878(short x, short y)
 {

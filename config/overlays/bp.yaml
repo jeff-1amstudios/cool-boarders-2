@@ -293,6 +293,8 @@ segments:
   - [0x2c34c, c, func_80086EB4]
   - [0x2c8cc, c, func_80087434]
   - [0x2cb3c, asm, body_2CB3C]
+  - [0x2e0a4, c, func_80088C0C]
+  - [0x2e290, asm, body_2E290]
   - [0x34d10, c, func_8008F878]
   - [0x34d88, asm, body_34D88]
   - [0x380d4, c, func_80092C3C]
