@@ -157,7 +157,7 @@ segments:
       - [0x84FC, c, func_80017CFC]
       - [0x85E8, c, func_80017DE8]
       - [0x8844, c, func_80018044]
-      - [0x8950, asm, func_80018150]
+      - [0x8950, c, func_80018150]
       - [0x89D4, c, func_800181D4]
       - [0x8A30, c, func_80018230]
       - [0x8A64, c, func_80018264]

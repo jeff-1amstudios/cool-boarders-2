@@ -2634,6 +2634,24 @@ int func_80018044(unsigned char *destination, int mode, int frame_count,
 }
 
 
+// FUNCTION: SCUS_943.58:0x80018150
+long func_80018150(char *filename, unsigned long blocks)
+{
+    long fd;
+
+    fd = open(filename, 1);
+    if (fd < 0) {
+        fd = open(filename, (blocks << 16) | 0x200);
+    }
+    if (fd >= 0) {
+        close(fd);
+    }
+    if (fd >= 0) {
+        fd = open(filename, 0x8002);
+    }
+    return fd;
+}
+
 // FUNCTION: SCUS_943.58:0x800181D4
 unsigned int func_800181D4(unsigned char *data, unsigned int length)
 {
