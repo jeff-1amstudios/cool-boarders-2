@@ -859,4 +859,24 @@ typedef struct BpCollisionPlayer {
     short *state;
 } BpCollisionPlayer;
 
+typedef struct BpSamplePlayer {
+    BpStartPlayer start;
+    unsigned char unknown_00d8[0xB0];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR body_rotation;
+    int distance;
+    BpAnimationPlayback playback;
+    unsigned char unknown_06d8[0x580];
+    GsCOORDINATE2 secondary_coordinate;
+    short secondary_pitch;
+} BpSamplePlayer;
+
+typedef struct BpPlayerSample {
+    short dx, dy, dz;
+    short pitch, heading;
+    short secondary_pitch;
+    short animation;
+    short mode;
+} BpPlayerSample;
+
 #endif
