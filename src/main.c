@@ -5227,6 +5227,13 @@ void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y)
     D_8005802C = 0;
 }
 
+// FUNCTION: SCUS_943.58:0x8001EC50
+void func_8001EC50(short width, short height)
+{
+    D_80058B14 = width;
+    D_80058B16 = height;
+}
+
 // FUNCTION: SCUS_943.58:0x8001EC68
 void func_8001EC68(int value)
 {
