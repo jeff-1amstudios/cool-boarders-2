@@ -5013,6 +5013,46 @@ int func_8006FB98(VECTOR *position, int start, CombSurfaceState *surface, int mo
     return result;
 }
 
+// FUNCTION: COMB.BIN:0x8007007C
+unsigned int func_8007007C(CombSurfaceState *surface)
+{
+    SVECTOR sample;
+    SVECTOR origin;
+    int nx, ny, nz;
+    CombSceneEntry *entry = &D_800A5AE8[surface->surface];
+    int height, height_x, height_z;
+    int angle_x, angle_z;
+
+    nx = surface->normal[0];
+    ny = surface->normal[1];
+    nz = surface->normal[2];
+    memset(&origin, 0, sizeof(origin));
+    origin.vx = surface->x - ((int *)entry->unknown_00)[0];
+    origin.vy = 0;
+    origin.vz = surface->z - ((int *)entry->unknown_00)[2];
+    sample = origin;
+    ny = ny ? ny : 1;
+
+    height = (nx * (surface->offset.vx - sample.vx) +
+              ny * surface->offset.vy +
+              nz * (surface->offset.vz - sample.vz)) / ny;
+
+    sample.vx += 64;
+    height_x = (nx * (surface->offset.vx - sample.vx) +
+                ny * surface->offset.vy +
+                nz * (surface->offset.vz - sample.vz)) / ny;
+
+    sample.vx -= 64;
+    sample.vz += 64;
+    height_z = (nx * (surface->offset.vx - sample.vx) +
+                ny * surface->offset.vy +
+                nz * (surface->offset.vz - sample.vz)) / ny;
+
+    angle_x = (ratan2(height_x - height, 64) << 20) >> 20;
+    angle_z = ratan2(height_z - height, 64) << 20;
+    return ((unsigned int)angle_x << 16) | ((angle_z >> 20) & 0xFFFF);
+}
+
 // FUNCTION: COMB.BIN:0x800702F4
 int func_800702F4(CombSurfaceState *surface, int heading)
 {
