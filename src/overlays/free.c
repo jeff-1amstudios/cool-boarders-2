@@ -8972,6 +8972,16 @@ void func_8008F15C(int radius, SVECTOR *rotation, SVECTOR *result)
     result->vz = horizontal * rcos(rotation->vy) >> 12;
 }
 
+// FUNCTION: FREE.BIN:0x8008F204
+long func_8008F204(long x, long y, long z, short *angles)
+{
+    long horizontal = SquareRoot0(x * x + z * z);
+
+    angles[0] = (ratan2(y, horizontal) << 20) >> 20;
+    angles[1] = (ratan2(x, z) << 20) >> 20;
+    return horizontal;
+}
+
 // FUNCTION: FREE.BIN:0x8008F4A0
 unsigned int func_8008F4A0(FreeRelativeTableHeader *table)
 {
