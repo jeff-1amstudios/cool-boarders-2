@@ -9647,3 +9647,13 @@ int func_8007E728(int fadeOutDuration, int singleStep)
     func_80015D84(0x100000, volume);
     return volume;
 }
+
+// FUNCTION: COMB.BIN:0x8007E918
+void func_8007E918(void)
+{
+    D_8009C57C = -1;
+    D_8009C580 = -1;
+    D_8009C584 = 0;
+    D_800A4D78 = 0;
+    SpuSetKey(0, 0x100000);
+}
