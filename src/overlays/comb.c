@@ -627,6 +627,9 @@ extern unsigned short D_8009FF6A;
 extern unsigned short D_8009FF6C;
 extern unsigned short D_8009FF76;
 
+extern int D_800A4D84[8];
+extern int D_800A4DA4[8];
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -7872,6 +7875,18 @@ int func_8007DE98(int value, int divisor)
 void func_8007E174(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: COMB.BIN:0x8007EA70
+void func_8007EA70(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_800A4D84[i] = 0;
+        D_800A4DA4[i] = 0;
+    }
+    D_800A4D80 = rows;
 }
 
 // FUNCTION: COMB.BIN:0x8007F134
