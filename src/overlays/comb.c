@@ -10291,6 +10291,24 @@ void func_8009624C(int font, int translucent, unsigned char red,
     sprite->code = code;
 }
 
+// FUNCTION: COMB.BIN:0x80096410
+void func_80096410(SVECTOR *input, SVECTOR *output)
+{
+    if (D_800A5AF8.vx != D_800A5D98.vx ||
+        D_800A5AF8.vy != D_800A5D98.vy ||
+        D_800A5AF8.vz != D_800A5D98.vz) {
+        D_800A5EB8 = D_80058E20;
+        D_800A5AF8.vx = -D_800A5D98.vx;
+        D_800A5AF8.vy = -D_800A5D98.vy;
+        D_800A5AF8.vz = -D_800A5D98.vz;
+        RotMatrix(&D_800A5AF8, &D_800A5EB8);
+        D_800A5AF8 = D_800A5D98;
+    }
+    PushMatrix();
+    ApplyMatrixSV(&D_800A5EB8, input, output);
+    PopMatrix();
+}
+
 // FUNCTION: COMB.BIN:0x80096580
 void func_80096580(SVECTOR *input, SVECTOR *output)
 {
