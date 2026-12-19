@@ -168,6 +168,7 @@ D_8009FA58 = 0x8009FA58; // size:0x4
 D_8009FA5C = 0x8009FA5C; // size:0x4
 D_8009FA60 = 0x8009FA60; // size:0x4
 D_8009FA64 = 0x8009FA64; // size:0x4
+D_8009FA68 = 0x8009FA68; // size:0x4
 D_8009FC88 = 0x8009FC88; // type:u32 size:0x4
 D_8009FC4C = 0x8009FC4C; // type:u32 size:0x4
 D_8009FA40 = 0x8009FA40; // type:u32 size:0x4
@@ -328,6 +329,7 @@ func_8006AC30 = 0x8006AC30; // type:func
 func_8006ACC0 = 0x8006ACC0; // type:func
 sprintf = 0x80044A28; // type:func
 func_80093684 = 0x80093684; // type:func
+func_80093864 = 0x80093864; // type:func
 func_80093A40 = 0x80093A40; // type:func
 D_800961C4 = 0x800961C4; // type:char size:0x2
 D_800962BC = 0x800962BC; // type:char size:0x6
@@ -545,6 +547,7 @@ func_80092D24 = 0x80092D24; // type:func
 func_80093514 = 0x80093514; // type:func
 
 D_8009FA70 = 0x8009FA70;
+D_8009FA94 = 0x8009FA94;
 
 func_80093A94 = 0x80093A94; // type:func
 D_8009FA38 = 0x8009FA38; // size:0x8

@@ -9,6 +9,7 @@ extern int D_8009FA58;
 extern int D_8009FA5C;
 extern int D_8009FA60;
 extern int D_8009FA64;
+extern int D_8009FA68;
 
 extern void *func_8001F1A0(unsigned int size);
 extern void *func_800782E8(int count, CVECTOR *color);
@@ -473,6 +474,7 @@ extern SPRT *func_800861F4(unsigned long *ordering_table, SPRT *sprite, short x,
 extern SPRT *func_80086108(unsigned long *ordering_table, SPRT *sprite, short x, short y);
 
 extern BpFont D_8009FA70[];
+extern int D_8009FA94[][13];
 
 extern SVECTOR D_8009FA38;
 extern SVECTOR D_8009FCD0;
@@ -7578,6 +7580,22 @@ void func_80093684(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
     func_80093514(tag, sprite, (unsigned char *)text,
                   x, y, advance_x, advance_y, wrap);
     func_8009456C(tag, draw_mode);
+}
+
+// FUNCTION: BP.BIN:0x80093864
+void func_80093864(void)
+{
+    int i;
+
+    D_8009FA68 = 0;
+    for (i = 0; i < 8; i++) {
+        D_8009FA70[i].advance_x = 0;
+        D_8009FA70[i].advance_y = 0;
+        D_8009FA94[i][0] = -1;
+        D_8009FA94[i][1] = -1;
+        D_8009FA94[i][2] = -1;
+        D_8009FA94[i][3] = -1;
+    }
 }
 
 // FUNCTION: BP.BIN:0x80093A40

@@ -333,6 +333,8 @@ segments:
   - [0x389ac, c, func_80093514]
   - [0x38b1c, c, func_80093684]
   - [0x38bb0, asm, body_38BB0]
+  - [0x38cfc, c, func_80093864]
+  - [0x38d70, asm, body_38D70]
   - [0x38ed8, c, func_80093A40]
   - [0x38f2c, c, func_80093A94]
   - [0x3909c, asm, body_3909C]
