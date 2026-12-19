@@ -2188,6 +2188,20 @@ void func_80061400(FreePitchMotionPlayer *player, int *position)
     camera->view.vrz = position[2] - player->position[2];
 }
 
+// FUNCTION: FREE.BIN:0x80061484
+void func_80061484(FreePitchMotionPlayer *player)
+{
+    FreePoseState *state = (FreePoseState *)player->motion;
+    GsCOORDINATE2 *coordinate = &state->transform.coordinate;
+
+    coordinate->coord = D_80058E20;
+    RotMatrixX(0x400, &coordinate->coord);
+    coordinate->coord.t[1] = -1000;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    state->saved_height = player->height;
+}
+
 // FUNCTION: FREE.BIN:0x80061524
 void func_80061524(FreePosePlayer *player)
 {

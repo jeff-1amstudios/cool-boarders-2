@@ -94,7 +94,7 @@ segments:
   - [0x6800, c, func_80061368]
   - [0x684c, c, func_800613B4]
   - [0x6898, c, func_80061400]
-  - [0x691c, asm, body_691c]
+  - [0x691c, c, func_80061484]
   - [0x69bc, c, func_80061524]
   - [0x6be4, asm, body_6be4]
   - [0x7088, c, func_80061BF0]
