@@ -632,6 +632,11 @@ extern PACKET *func_8008B6C0(GsOT_TAG *tag, PACKET *packet, int x, int y,
 extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y);
 
+extern BpMenuResults D_800972E8;
+extern void func_80017074(int track, int mode);
+extern short D_8005AB3C;
+extern void func_8001728C(void);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -9337,4 +9342,96 @@ PACKET *func_8008B110(GsOT_TAG *tag, PACKET *packet, int *value,
         D_80047DC0 += 2;
     }
     return packet;
+}
+
+// FUNCTION: BP.BIN:0x8008B2FC
+int func_8008B2FC(int course, int *option, int active)
+{
+    RenderBuffer buffers[2];
+    unsigned long tables[2][3];
+    unsigned int pressed[2];
+    unsigned int buttons[2];
+    unsigned int previous[2];
+    BpMenuResults results;
+    int selection = 0;
+    int submenu = 0;
+    int result = -1;
+    int value;
+    int buffer;
+    RenderBuffer *current;
+
+    results = D_800972E8;
+    func_80017074(18, 2);
+    func_80012868(buffers, 0x2000);
+    *(unsigned long **)buffers[0].unknown_70 = tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = tables[1];
+    previous[0] = 0;
+    pressed[0] = 0;
+    buttons[0] = -1;
+    previous[1] = 0;
+    pressed[1] = 0;
+    buttons[1] = -1;
+    value = *option;
+    buffer = (D_8005AB3C + 1) % 2;
+    do {
+        previous[0] = buttons[0];
+        previous[1] = buttons[1];
+        buttons[0] = func_80073EB8();
+        buttons[1] = func_80073F6C(buttons[0]);
+        pressed[0] = buttons[0] ^ (previous[0] & buttons[0]);
+        pressed[1] = buttons[1] ^ (previous[1] & buttons[1]);
+        if (submenu == 0) {
+            if ((pressed[0] & 0x40) || (pressed[1] & 0x40)) {
+                func_80015B70(18, 128);
+                if (selection != 1) {
+                    result = selection;
+                } else {
+                    submenu = 1;
+                }
+            } else if (((pressed[0] & 0x1000) || (pressed[1] & 0x1000)) && selection > 0) {
+                func_80015B70(17, 128);
+                selection--;
+            } else if (((pressed[0] & 0x4000) || (pressed[1] & 0x4000)) && selection < 3) {
+                func_80015B70(17, 128);
+                selection++;
+            }
+        } else {
+            if ((pressed[0] & 0x40) || (pressed[1] & 0x40)) {
+                func_80015B70(18, 128);
+                submenu = 0;
+            } else if (((pressed[0] & 0x1000) || (pressed[1] & 0x1000)) && value > 0) {
+                func_80015B70(17, 128);
+                value--;
+            } else if (((pressed[0] & 0x4000) || (pressed[1] & 0x4000)) && value < 3) {
+                func_80015B70(17, 128);
+                value++;
+            }
+        }
+        current = &buffers[buffer];
+        *(PACKET **)current->unknown_78 = current->allocation;
+        ClearOTag(*(unsigned long **)current->unknown_70, 3);
+        *(PACKET **)current->unknown_78 = func_8008B6C0(
+            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 2),
+            *(PACKET **)current->unknown_78, 0, 0, 0, 0, submenu,
+            submenu ? value : selection, option, active, D_80047DC0);
+        *(PACKET **)current->unknown_78 = func_8001DE20(
+            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
+            *(PACKET **)current->unknown_78, 0, 0, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(unsigned long **)current->unknown_70);
+        D_80047DC0++;
+        buffer = (buffer + 1) % 2;
+    } while (result < 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer;
+    func_8001728C();
+    if (*option != value) {
+        *option = value;
+    }
+    return results.values[result];
 }

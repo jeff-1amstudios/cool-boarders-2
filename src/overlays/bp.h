@@ -954,4 +954,8 @@ typedef struct BpResultPositions {
     int entries[5][2];
 } BpResultPositions;
 
+typedef struct BpMenuResults {
+    int values[4];
+} BpMenuResults;
+
 #endif
