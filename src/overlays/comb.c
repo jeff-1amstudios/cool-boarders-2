@@ -604,6 +604,7 @@ extern int func_800956FC(SVECTOR *start, SVECTOR *end, int side_start, int side_
 
 extern short D_8009A908;
 extern short D_8009A90A;
+extern CombPlaybackRecord *D_800A5D4C;
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -6073,6 +6074,13 @@ void func_80074F6C(CombResultEntry *entry)
     score->origin_x = 0;
     score->origin_z = 0;
     score->reverse = 0;
+}
+
+// FUNCTION: COMB.BIN:0x80074FD0
+int func_80074FD0(CombPlaybackResetView *player)
+{
+    *D_800A5D4C = player->record;
+    return sizeof(CombPlaybackRecord);
 }
 
 // FUNCTION: COMB.BIN:0x80075070
