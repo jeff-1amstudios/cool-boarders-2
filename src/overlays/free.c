@@ -598,6 +598,8 @@ extern void *func_80095CB8(void *command, BpAnimationState *state,
 extern BpModelResources *D_800A2950;
 extern void func_8007550C(void);
 extern int D_8009DE60;
+extern void func_80077BD0(GsOT_TAG *tag, int value, int mode, int first, int second);
+extern void func_800768C0(GsOT *ot, int first, int second);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -9051,4 +9053,11 @@ void func_80063BB8(void *data, FreeRenderEntry *entries, int count)
     } else {
         func_8006D080(D_800A3C14[10], 0);
     }
+}
+
+// FUNCTION: FREE.BIN:0x8006C938
+void func_8006C938(GsOT *ot, int value, int mode, int first, int second)
+{
+    func_80077BD0(&ot->org[3], value, mode, first - 0x84, second + 0x50);
+    func_800768C0(ot, first, second);
 }
