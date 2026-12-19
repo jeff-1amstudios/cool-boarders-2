@@ -9976,3 +9976,14 @@ int func_8008EC74(BpKidHeader *source, unsigned char *output)
     }
     return -1;
 }
+
+// FUNCTION: BP.BIN:0x80092DE4
+void func_80092DE4(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+                   VECTOR *out)
+{
+    int total = distance_start + distance_end;
+
+    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
+    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
+    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+}
