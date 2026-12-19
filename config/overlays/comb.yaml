@@ -359,7 +359,7 @@ segments:
   - [0x3bd4c, asm, body_3BD4C]
   - [0x3c18c, c, func_80096CF4]
   - [0x3c210, c, func_80096D78]
-  - [0x3c280, asm, body_3C280]
+  - [0x3c280, c, func_80096DE8]
   - [0x3c440, c, func_80096FA8]
   - [0x3c50c, c, func_80097074]
   - [0x3c5b4, c, func_8009711C]
