@@ -744,6 +744,14 @@ void func_8005BA7C(void)
     }
 }
 
+// FUNCTION: FREE.BIN:0x8005BAA0
+void func_8005BAA0(void)
+{
+    if (D_8009DE60 >= 0) {
+        D_8009DE60++;
+    }
+}
+
 // FUNCTION: FREE.BIN:0x8005BAC4
 void func_8005BAC4(int value)
 {
