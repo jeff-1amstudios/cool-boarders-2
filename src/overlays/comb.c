@@ -10100,6 +10100,17 @@ int func_80095AEC(int value, char *buffer, int width, char pad)
     return nonnegative;
 }
 
+// FUNCTION: COMB.BIN:0x80095C84
+void func_80095C84(GsOT_TAG *tag, int font)
+{
+    CombHudFontInit *fonts = (CombHudFontInit *)D_800A5B38;
+
+    *(DR_MODE *)D_80058ACC = fonts[font].mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
+
 // FUNCTION: COMB.BIN:0x80095D20
 int func_80095D20(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                   int x, int y, int advance_x, int advance_y, int wrap)
