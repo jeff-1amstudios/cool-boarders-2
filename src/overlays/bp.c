@@ -637,6 +637,10 @@ extern void func_80017074(int track, int mode);
 extern short D_8005AB3C;
 extern void func_8001728C(void);
 
+extern SpriteTexture D_800973EC;
+extern PACKET *func_8008C670(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int offset_x, int offset_y, int mode, int phase);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -9434,4 +9438,66 @@ int func_8008B2FC(int course, int *option, int active)
         *option = value;
     }
     return results.values[result];
+}
+
+// FUNCTION: BP.BIN:0x8008C3A4
+PACKET *func_8008C3A4(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+{
+    int x = 0;
+    int y = 0;
+    SpriteTexture texture = D_800973EC;
+    int frame = *state;
+    int finished = 0;
+
+    if (frame == 0) {
+        func_80017074(17, 1);
+    }
+    if (frame < 0) {
+        return packet;
+    }
+    frame -= 210;
+    if (frame == 0) {
+        func_80015B70(15, 200);
+    }
+    if (frame >= 0) {
+        if (frame < 9) {
+            x = (9 - frame) * -256 / 10;
+            y = (9 - frame) * -240 / 10;
+        } else {
+            frame -= 9;
+            if (frame < 3) {
+                y = ((1 - frame) * (1 - frame) - 4) * 2;
+                x = y;
+            } else {
+                frame -= 3;
+                if (frame <= 0) {
+                    y = ((-frame) * (-frame) - 1) * 2;
+                    x = y;
+                } else {
+                    finished = 1;
+                    paused = 1;
+                }
+            }
+        }
+        if (frame >= 0 && *state >= 0) {
+            packet = func_8008C670(tag, packet, x, y, -160, -120, -1, D_80047DC0);
+            packet = func_8001DE20(tag, packet, x, y, -160, -120);
+        }
+    }
+    if (*state < 15) {
+        int bounce;
+        packet = (PACKET *)func_8007A108((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                                          (bounce = 13 - *state, -bounce * bounce - 28),
+                                          &texture, (15 - *state) * 368 + 4096, 0);
+    } else {
+        packet = (PACKET *)func_8007A108((unsigned long *)tag, (POLY_FT4 *)packet, 0, -32,
+                                          &texture, 4096, 0);
+    }
+    if (finished) {
+        *state = -2;
+    } else if (paused == 0) {
+        ++*state;
+        D_80047DC0 += 2;
+    }
+    return packet;
 }
