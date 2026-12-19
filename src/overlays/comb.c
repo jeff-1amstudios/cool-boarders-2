@@ -10510,6 +10510,31 @@ GsDOBJ3 *func_800977A8(BpAnimationState *state, unsigned long id)
     return object;
 }
 
+// FUNCTION: COMB.BIN:0x80097800
+GsDOBJ3 *func_80097800(BpAnimationState *state, unsigned long id, const unsigned long *ids)
+{
+    int count = (int)state->objects->pmd[3];
+    int index;
+    GsDOBJ3 *object;
+
+    for (index = 0; index < count; index++, ids++) {
+        if (id == *ids) {
+            break;
+        }
+    }
+    if (index < count) {
+        object = &state->objects[index];
+        if (object->id == -1) {
+            object->id = id;
+            object->attribute = 0;
+            GsInitCoordinate2(0, object->coord2);
+        }
+    } else {
+        object = 0;
+    }
+    return object;
+}
+
 // FUNCTION: COMB.BIN:0x800978B0
 GsDOBJ3 *func_800978B0(BpAnimationState *state, unsigned long id)
 {
