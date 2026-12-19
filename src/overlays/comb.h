@@ -1558,4 +1558,12 @@ static __inline__ int comb_result_shift_offset(int shift, int column)
     return offset;
 }
 
+typedef struct CombStatusIcons {
+    Sprite16Texture entries[7];
+} CombStatusIcons;
+
+typedef struct CombStatusPages {
+    unsigned short entries[7];
+} CombStatusPages;
+
 #endif
