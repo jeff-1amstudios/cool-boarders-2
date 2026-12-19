@@ -606,6 +606,8 @@ extern short D_8009A908;
 extern short D_8009A90A;
 extern CombPlaybackRecord *D_800A5D4C;
 extern void func_80095C84(GsOT_TAG *tag, int font);
+extern void func_80077EE4(GsOT *ot, int x, int y, unsigned int time);
+extern char D_80099210[4];
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -9450,4 +9452,21 @@ int func_8007735C(GsOT_TAG *tag, int value, int x, int y, int field_width, int f
     func_80095C84(tag, D_800A5D28);
     sprite->v0 = saved_v;
     return count;
+}
+
+// FUNCTION: COMB.BIN:0x80078470
+void func_80078470(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, int score)
+{
+    char suffix[4];
+    GsOT_TAG *tag = ot->org + 3;
+
+    *(CombPointsSuffix *)suffix = *(CombPointsSuffix *)D_80099210;
+    func_80077EE4(ot, x, y, first_time);
+    y += 9;
+    func_80077EE4(ot, x, y, second_time);
+    y += 9;
+    func_8007735C(tag, score, x, y, 5, -1);
+    x += 40;
+    func_80095E90(ot->org + 3, D_800A5D28, suffix, x, y, 0);
 }

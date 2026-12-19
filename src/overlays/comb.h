@@ -1448,4 +1448,8 @@ typedef struct CombSamplePlayer {
 
 void func_80069814(CombSamplePlayer *player, BpPlayerSample *sample);
 
+typedef struct CombPointsSuffix {
+    char text[4];
+} CombPointsSuffix;
+
 #endif

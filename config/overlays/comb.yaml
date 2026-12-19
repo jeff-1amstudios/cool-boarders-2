@@ -233,7 +233,7 @@ segments:
   - [0x1c9e0, c, func_80077548]
   - [0x1cbfc, asm, body_1CBFC]
   - [0x1d4ec, c, func_80078054]
-  - [0x1d908, asm, body_1D908]
+  - [0x1d908, c, func_80078470]
   - [0x1d9f8, c, func_80078560]
   - [0x1ddb4, asm, body_1DDB4]
   - [0x1e218, c, func_80078D80]
