@@ -723,3 +723,4 @@ PutDrawEnv = 0x80029E5C; // type:func
 DrawOTag = 0x80029DE8; // type:func
 SetDrawOffset = 0x8002A684; // type:func
 func_80090094 = 0x80090094; // type:func
+GetClut = 0x80028B0C; // type:func
