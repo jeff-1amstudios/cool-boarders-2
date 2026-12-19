@@ -685,6 +685,18 @@ extern CVECTOR D_80099A18;
 extern unsigned char D_80099A1C[2];
 extern void *func_800896C0(u_long *ot, void *cursor, unsigned int pressed,
                            BpMenuState *state, int fifth, int sixth);
+extern unsigned char *func_80089C40(u_long *ot, unsigned char *packet, int value, int selection,
+    int delay, int mode, int x, int y);
+extern unsigned char *func_80089EB0(u_long *ot, unsigned char *packet, int selection, int x,
+    int y, int scale, int mode, int flags);
+extern unsigned char *func_8008A50C(u_long *ot, unsigned char *packet, int selection, int x,
+    int y, int scale, int mode, int flags);
+extern unsigned char *func_8008AB98(u_long *ot, unsigned char *packet, int selection, int x,
+    int y, int scale, int mode, int flags);
+extern SpriteTexture D_80099A20;
+extern RECT D_80099A2C;
+extern CVECTOR D_80099A34;
+extern unsigned char *D_80047DC4[];
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -10533,4 +10545,102 @@ int func_80089504(int event, int selection, int value, int mode)
     func_8001F378(buffers[1].allocation);
     D_8004534C = index;
     return state.selection;
+}
+
+// FUNCTION: COMB.BIN:0x800896C0
+void *func_800896C0(u_long *ot, void *cursor, unsigned int pressed,
+                    BpMenuState *state, int x, int y)
+{
+    SpriteTexture texture = D_80099A20;
+    RECT font = D_80099A2C;
+    CVECTOR color = D_80099A34;
+    int next_timer = -1;
+    int active = state->active;
+    int next_delay = -1;
+    int selection = -1;
+
+    switch (active) {
+    case 0:
+        if (pressed != -1) {
+            if (pressed & 0x830) {
+                active = -1;
+            } else if (pressed & 0x40) {
+                func_80015B70(0x12, 0x80);
+                active = 2;
+                next_delay = 20;
+            } else if ((pressed & 0x1000) && state->value > 0) {
+                func_80015B70(0x11, 0x80);
+                state->timer = 0;
+                state->value--;
+            } else if ((pressed & 0x4000) && state->value < 2) {
+                func_80015B70(0x11, 0x80);
+                state->timer = 0;
+                state->value++;
+            }
+        }
+        break;
+    case 1:
+        if (state->delay == 0) active = 0;
+        break;
+    case 2:
+        if (state->delay == 0) active = 3;
+        break;
+    case 3:
+        if (pressed & 0x70) {
+            func_80015B70(0x12, 0x80);
+            active = 1;
+            next_delay = 20;
+            next_timer = 0;
+        }
+        break;
+    }
+    cursor = ((SPRT *(*)(u_long *, SPRT *, int, int, SpriteTexture *, unsigned char))
+              func_80012950)(ot, cursor, x + 16, y + 16, &texture, 0x80);
+    cursor = func_80012B6C(ot, cursor, texture.tpage);
+    color.r = color.g = color.b = 0x80;
+    cursor = func_80012C30(ot, cursor, &font, 0x733e, x + 128, y + 24,
+                          D_80047DC4[state->selection], &color, 0x81);
+    switch (state->active) {
+    case 0:
+        cursor = func_80089EB0(ot, cursor, state->selection, x, y, 0, state->mode, 0);
+        cursor = func_8008A50C(ot, cursor, state->selection, x, y + 48, 0, state->mode, 0);
+        cursor = func_8008AB98(ot, cursor, state->selection, x, y + 96, 0, state->mode, 0);
+        if (pressed != -1 && state->timer == 0) {
+            cursor = func_8008B9DC(ot, cursor, x + 56,
+                                  bp_menu_cursor_y(state->value * 48, y + 60),
+                                  100 - ((D_80047DC0 & 15) >> 1));
+        }
+        break;
+    case 1:
+        cursor = func_80089C40(ot, cursor, state->value, state->selection,
+                              state->delay, state->mode, x, y);
+        break;
+    case 2:
+        cursor = func_80089C40(ot, cursor, state->value, state->selection,
+                              20 - state->delay, state->mode, x, y);
+        break;
+    case 3:
+        switch (state->value) {
+        case 0:
+            cursor = func_80089EB0(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            break;
+        case 1:
+            cursor = func_8008A50C(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            break;
+        case 2:
+            cursor = func_8008AB98(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            break;
+        }
+        break;
+    }
+    if (selection >= 0) {
+        state->initial_selection = state->selection;
+        state->selection = selection;
+    }
+    if (next_delay >= 0) state->delay = next_delay;
+    if (next_timer >= 0) state->timer = next_timer;
+    if (state->delay > 0) state->delay--;
+    if (state->timer > 0) state->timer--;
+    state->active = active;
+    return cursor;
 }
