@@ -9198,6 +9198,17 @@ int func_80093604(short x, short z)
     return ((root >> 11) & 1) + (root >> 12);
 }
 
+// FUNCTION: FREE.BIN:0x8009366C
+void func_8009366C(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+                   VECTOR *out)
+{
+    int total = distance_start + distance_end;
+
+    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
+    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
+    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+}
+
 // FUNCTION: FREE.BIN:0x80093D00
 void func_80093D00(GsOT_TAG *tag, int font)
 {
