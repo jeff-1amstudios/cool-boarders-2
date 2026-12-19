@@ -642,6 +642,8 @@ extern int D_800A57D0;
 extern int D_800A57D4;
 extern short D_800A57D8;
 
+extern int D_80047DA0[];
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8709,6 +8711,81 @@ void func_80081270(short value)
     D_800A57CC = D_8009FEC0[D_800A5D5C->course].entries;
     D_800A57C8 = D_8009FEC0[D_800A5D5C->course].count;
     D_8009FF40++;
+}
+
+// FUNCTION: COMB.BIN:0x80086EF8
+void func_80086EF8(int mode, int *ranks, CombRankingRecord *records)
+{
+    int values[8];
+    CombRankingWork work;
+    int j;
+    int best;
+    int subtotal;
+    int candidate;
+    int *scan;
+    int selected;
+    int *value;
+    int *output;
+    CombRankingRecord *record;
+    CombRankingRecord *entry;
+    int removed;
+    int *points;
+
+    switch (mode) {
+    case 1:
+        for (work.index = 0; work.index < 8; work.index++) {
+            values[work.index] = records->score;
+            records++;
+        }
+        break;
+    case 2:
+        for (work.index = 0; work.index < 8; work.index++) {
+            values[work.index] = records[work.index].score + records[work.index].second_score;
+        }
+        break;
+    case 3:
+        record = records;
+        points = D_80047DA0;
+        value = values;
+        do {
+            *value = 0;
+            j = 0;
+            if (j < records->count) {
+                work.sum = value;
+                entry = record;
+                do {
+                    subtotal = *work.sum;
+                    if (entry->entries[0] >= 0) {
+                        subtotal += points[entry->entries[0]];
+                    }
+                    *work.sum = subtotal;
+                    entry = (CombRankingRecord *)((char *)entry + 2);
+                    j++;
+                } while (j < records->count);
+            }
+            value++;
+            record++;
+        } while ((int)value < (int)(values + 8));
+        break;
+    }
+    work.index = 0;
+    removed = -1000;
+    output = ranks;
+    do {
+        best = -999;
+        selected = -1;
+        for (j = 0, scan = values; j < 8; j++, scan++) {
+            candidate = *scan;
+            if (best < candidate) {
+                best = candidate;
+                selected = j;
+            }
+        }
+        *output++ = selected;
+        ranks[selected + 8] = work.index;
+        values[selected] = removed;
+        work.index++;
+    } while (work.index < 8);
 }
 
 // FUNCTION: COMB.BIN:0x8008B9DC

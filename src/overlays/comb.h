@@ -1459,4 +1459,21 @@ typedef struct CombCourseList {
     void *entries;
 } CombCourseList;
 
+typedef struct CombRankingRecord {
+    int count;
+    unsigned char unknown_04[0xA];
+    short score;
+    short second_score;
+    unsigned char unknown_12[0x8E];
+    short entries[4];
+} CombRankingRecord;
+
+void func_80086EF8(int mode, int *ranks, CombRankingRecord *records);
+
+/* Scratch shared by the score accumulation and ranking phases. */
+typedef union CombRankingWork {
+    int index;
+    int *sum;
+} CombRankingWork;
+
 #endif

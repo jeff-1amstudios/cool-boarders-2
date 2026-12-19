@@ -295,6 +295,8 @@ segments:
   - [0x2661c, c, func_80081184]
   - [0x26708, c, func_80081270]
   - [0x2677c, asm, body_2677C]
+  - [0x2c390, c, func_80086EF8]
+  - [0x2c518, asm, body_2C518]
   - [0x30e74, c, func_8008B9DC]
   - [0x30f60, asm, body_30F60]
   - [0x32db4, c, func_8008D91C]
