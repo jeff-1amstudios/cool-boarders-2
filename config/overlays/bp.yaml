@@ -345,7 +345,7 @@ segments:
   - [0x39540, asm, body_39540]
   - [0x39980, c, func_800944E8]
   - [0x39a04, c, func_8009456C]
-  - [0x39a74, asm, body_39A74]
+  - [0x39a74, c, func_800945DC]
   - [0x39c34, c, func_8009479C]
   - [0x39d00, c, func_80094868]
   - [0x39da8, c, func_80094910]
