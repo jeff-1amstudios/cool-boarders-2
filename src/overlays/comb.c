@@ -596,6 +596,9 @@ extern void func_80080068(BpModelResources *resources);
 
 extern int D_8009FFB0;
 
+extern TILE D_800A4A40;
+extern DR_MODE D_800A4A60;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -754,6 +757,21 @@ void func_8005BA08(int value)
 {
     if (value >= 0 && value != 1) {
         D_8009FFB4 = value;
+    }
+}
+
+// FUNCTION: COMB.BIN:0x8005BA28
+void func_8005BA28(GsOT *ot, unsigned char intensity)
+{
+    if (intensity != 0) {
+        D_800A4A40.r0 = intensity;
+        D_800A4A40.g0 = intensity;
+        D_800A4A40.b0 = intensity;
+        *(TILE *)D_80058ACC = D_800A4A40;
+        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+        ot->org[3].p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+        func_80096D78(&ot->org[3], &D_800A4A60);
     }
 }
 

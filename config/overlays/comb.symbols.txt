@@ -612,3 +612,6 @@ RotMatrix = 0x800206AC; // type:func
 ScaleMatrix = 0x8001FFAC; // type:func
 
 D_800A4AA0 = 0x800A4AA0; // size:0x4
+func_8005BA28 = 0x8005BA28; // type:func
+D_800A4A40 = 0x800A4A40; // size:0x10
+D_800A4A60 = 0x800A4A60; // size:0xC
