@@ -1354,4 +1354,10 @@ typedef struct BpMenuResults {
     int values[4];
 } BpMenuResults;
 
+typedef struct BpKidHeader {
+    unsigned char magic[3];
+    unsigned char blockSize;
+    unsigned int encodedSize;
+} BpKidHeader;
+
 #endif
