@@ -2071,6 +2071,20 @@ void func_80061AFC(CombMotionPlayer *player, int *position)
     camera->view.vrz = position[2] - player->position[2];
 }
 
+// FUNCTION: COMB.BIN:0x80061B80
+void func_80061B80(CombMotionPlayer *player)
+{
+    CombPoseState *state = (CombPoseState *)player->motion;
+    GsCOORDINATE2 *coordinate = &state->transform.coordinate;
+
+    coordinate->coord = D_80058E20;
+    RotMatrixX(0x400, &coordinate->coord);
+    coordinate->coord.t[1] = -1000;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    state->saved_height = player->height;
+}
+
 // FUNCTION: COMB.BIN:0x80061C20
 void func_80061C20(CombPosePlayer *player)
 {
