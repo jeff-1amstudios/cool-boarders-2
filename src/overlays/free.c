@@ -605,6 +605,8 @@ extern int func_80093778(SVECTOR *start, SVECTOR *end, int side_start, int side_
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 extern short D_800987EC;
 extern short D_800987EE;
+extern int func_80079104(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                         int x, int y, int advance_x, int advance_y, int wrap);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -6165,6 +6167,31 @@ void func_80078BE8(GsOT *ot, int x, int y, int value, int frame)
 void func_80078FA4(void)
 {
     return;
+}
+
+// FUNCTION: FREE.BIN:0x80078FAC
+void func_80078FAC(GsOT *ot, char *text, int x, int y, int wrap)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprite = &D_800A39F0[D_800A3BEC].sprite;
+    DR_MODE *mode = &D_800A39F0[D_800A3BEC].mode;
+    int width = D_800A39F0[D_800A3BEC].width;
+    int height = D_800A39F0[D_800A3BEC].height;
+    int screen_x;
+    int screen_y;
+
+    if (x < 0) {
+        screen_x = -strlen(text) * sprite->w;
+    } else {
+        screen_x = x * sprite->w - (D_80058E10 >> 1);
+    }
+    screen_y = 0;
+    if (y >= 0) {
+        screen_y = y * sprite->h - (D_80058E18 >> 1);
+    }
+    func_80079104(tag, sprite, (unsigned char *)text,
+                  screen_x, screen_y, width, height, wrap);
+    func_80094DF4(tag, mode);
 }
 
 // FUNCTION: FREE.BIN:0x80079408
