@@ -330,6 +330,7 @@ segments:
   - [0x38a9c, c, func_80093604]
   - [0x38b04, c, func_8009366C]
   - [0x38c10, asm, body_38c10]
+  - [0x39000, c, func_80093B68]
   - [0x39198, c, func_80093D00]
   - [0x39234, c, func_80093D9C]
   - [0x393a4, c, func_80093F0C]
