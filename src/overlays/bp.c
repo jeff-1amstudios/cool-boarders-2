@@ -7634,6 +7634,18 @@ int func_800938D8(u_long *tim, short width, short height, short advance_x,
     return index;
 }
 
+// FUNCTION: BP.BIN:0x80093A10
+void func_80093A10(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    BpFont *base = D_8009FA70;
+    BpFont *entry;
+
+    entry = &base[font];
+    entry->sprite.r0 = red;
+    entry->sprite.g0 = green;
+    entry->sprite.b0 = blue;
+}
+
 // FUNCTION: BP.BIN:0x80093A40
 void func_80093A40(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
