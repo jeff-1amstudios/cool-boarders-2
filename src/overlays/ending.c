@@ -97,6 +97,7 @@ extern void func_80061EB0(DiscFileRecord *file);
 extern void func_8006225C(EndingMovieState *state);
 extern int D_8007518C;
 extern int D_80075188;
+extern GsF_LIGHT D_80064118[3];
 extern int D_80064148;
 extern int D_8006414C;
 extern EndingMovieState D_80064150;
@@ -1634,6 +1635,20 @@ void func_8006119C(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
         coordinates++;
         i++;
         parameters++;
+    }
+}
+
+// FUNCTION: ENDING.BIN:0x80061204
+void func_80061204(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+{
+    if (first != 0) {
+        D_80064118[0] = *first;
+    }
+    if (second != 0) {
+        D_80064118[1] = *second;
+    }
+    if (third != 0) {
+        D_80064118[2] = *third;
     }
 }
 
