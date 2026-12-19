@@ -597,6 +597,8 @@ extern void *func_80095CB8(void *command, BpAnimationState *state,
 
 extern BpModelResources *D_800A2950;
 extern void func_8007550C(void);
+extern int D_8009DE60;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -732,6 +734,14 @@ unsigned int func_8005BA24(unsigned int value, int mode)
         break;
     }
     return D_8009827C;
+}
+
+// FUNCTION: FREE.BIN:0x8005BA7C
+void func_8005BA7C(void)
+{
+    if (D_8009DE60 < 0) {
+        D_8009DE60 = 0;
+    }
 }
 
 // FUNCTION: FREE.BIN:0x8005BAC4
