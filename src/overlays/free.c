@@ -478,6 +478,8 @@ extern int D_8009A448;
 extern int D_8009A450;
 
 extern BpPathRow *D_800A2C38;
+extern int D_800A2C3C[8];
+extern int D_800A2C5C[8];
 extern int func_8007F908(int x1, int z1, int x2, int z2);
 
 extern BpScrollingQuad D_800A2CA8[4];
@@ -7308,6 +7310,18 @@ void func_8007EFE8(unsigned int layout)
     D_8009DE28 = D_8009A460[layout][3];
     D_8009DE32 = D_8009A460[layout][4];
     D_8009DE34 = D_8009A460[layout][5];
+}
+
+// FUNCTION: FREE.BIN:0x8007F0F8
+void func_8007F0F8(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_800A2C3C[i] = 0;
+        D_800A2C5C[i] = 0;
+    }
+    D_800A2C38 = rows;
 }
 
 // FUNCTION: FREE.BIN:0x8007F7BC

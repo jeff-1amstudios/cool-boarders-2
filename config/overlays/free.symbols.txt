@@ -506,6 +506,8 @@ func_8007E7FC = 0x8007E7FC; // type:func
 
 func_8007F908 = 0x8007F908; // type:func
 D_800A2C38 = 0x800A2C38; // size:0x4
+D_800A2C3C = 0x800A2C3C; // size:0x20
+D_800A2C5C = 0x800A2C5C; // size:0x20
 
 D_800A2CA8 = 0x800A2CA8; // size:0x120
 D_800A2DC8 = 0x800A2DC8; // size:0x18
