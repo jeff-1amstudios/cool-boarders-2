@@ -1327,4 +1327,12 @@ typedef union FreeSceneModelScratch {
 
 void func_80063BB8(void *data, FreeRenderEntry *entries, int count);
 
+typedef struct BpPlayerSample {
+    short dx, dy, dz;
+    short pitch, heading;
+    short secondary_pitch;
+    short animation;
+    short mode;
+} BpPlayerSample;
+
 #endif

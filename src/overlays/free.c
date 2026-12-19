@@ -3141,6 +3141,19 @@ standard:
     return mode;
 }
 
+// FUNCTION: FREE.BIN:0x8006A4D0
+void func_8006A4D0(FreeAnimationResetPlayer *player, BpPlayerSample *sample)
+{
+    sample->dx = player->history[0].x - player->history[1].x;
+    sample->dy = player->history[0].y - player->history[1].y;
+    sample->dz = player->history[0].z - player->history[1].z;
+    sample->pitch = player->rotation.vx;
+    sample->heading = player->rotation.vy;
+    sample->secondary_pitch = player->alternate_rotation.vx;
+    sample->animation = player->playback.animation.word_4e0;
+    sample->mode = player->history[0].mode;
+}
+
 // FUNCTION: FREE.BIN:0x8006A65C
 void func_8006A65C(FreePlayerCoordinates *player)
 {

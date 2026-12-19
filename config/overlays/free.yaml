@@ -127,6 +127,8 @@ segments:
   - [0xbecc, c, func_80066A34]
   - [0xbed4, c, func_80066A3C]
   - [0xc288, asm, body_c288]
+  - [0xf968, c, func_8006A4D0]
+  - [0xf9e0, asm, body_f9e0]
   - [0xfaf4, c, func_8006A65C]
   - [0xfc20, c, func_8006A788]
   - [0xfe34, asm, body_fe34]
