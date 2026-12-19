@@ -9399,6 +9399,18 @@ int func_80094160(u_long *tim, short width, short height, short advance_x,
     return index;
 }
 
+// FUNCTION: FREE.BIN:0x80094298
+void func_80094298(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    FreeHudFontInit *base = D_800A39F0;
+    FreeHudFontInit *entry;
+
+    entry = &base[font];
+    entry->sprite.r0 = red;
+    entry->sprite.g0 = green;
+    entry->sprite.b0 = blue;
+}
+
 // FUNCTION: FREE.BIN:0x800942C8
 void func_800942C8(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
