@@ -9345,6 +9345,22 @@ void func_80093FA0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
     func_80094DF4(tag, mode);
 }
 
+// FUNCTION: FREE.BIN:0x800940EC
+void func_800940EC(void)
+{
+    int i;
+
+    D_800A39E8 = 0;
+    for (i = 0; i < 8; i++) {
+        D_800A39F0[i].width = 0;
+        D_800A39F0[i].height = 0;
+        D_800A39F0[i].texture_x = -1;
+        D_800A39F0[i].texture_y = -1;
+        D_800A39F0[i].clut_x = -1;
+        D_800A39F0[i].clut_y = -1;
+    }
+}
+
 // FUNCTION: FREE.BIN:0x800942C8
 void func_800942C8(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
