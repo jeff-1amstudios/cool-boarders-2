@@ -708,6 +708,10 @@ extern BpResultPositions D_80099C18;
 
 extern DR_OFFSET *func_80090094(u_long *ordering_table, void *cursor,
                                 int value, int mode, unsigned int frame);
+extern int D_800A5B5C;
+extern int D_800A5B60;
+extern int D_800A5B64;
+extern int D_800A5B68;
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -10166,6 +10170,24 @@ void func_80095E90(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap)
     mode = (DR_MODE *)((char *)&((CombHudFontInit *)D_800A5B38)->mode + index);
     func_80095D20(tag, sprite, (unsigned char *)text, x, y, width, height, wrap);
     func_80096D78(tag, mode);
+}
+
+// FUNCTION: COMB.BIN:0x80096070
+void func_80096070(void)
+{
+    int i;
+    int offset;
+
+    D_800A5B30 = 0;
+    for (i = 0; i < 8; i++) {
+        offset = i * sizeof(CombHudFontInit);
+        *(short *)((char *)&D_800A5B58 + offset) = 0;
+        *(short *)((char *)&D_800A5B5A + offset) = 0;
+        *(int *)((char *)&D_800A5B5C + offset) = -1;
+        *(int *)((char *)&D_800A5B60 + offset) = -1;
+        *(int *)((char *)&D_800A5B64 + offset) = -1;
+        *(int *)((char *)&D_800A5B68 + offset) = -1;
+    }
 }
 
 // FUNCTION: COMB.BIN:0x8009621C
