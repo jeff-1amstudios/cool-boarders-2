@@ -9416,3 +9416,45 @@ void func_80077BD0(GsOT_TAG *tag, int value, int mode, int x, int y)
     D_80058ACC = (PACKET *)polygon;
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
 }
+
+// FUNCTION: FREE.BIN:0x80079284
+void func_80079284(GsOT_TAG *tag, SPRT *sprite)
+{
+    POLY_FT4 *primitive = (POLY_FT4 *)D_80058ACC;
+    int x = sprite->x0;
+    int y = sprite->y0;
+    int u = sprite->u0;
+    int v = sprite->v0;
+    int w = sprite->w;
+    int h = sprite->h;
+
+    ((PrimitiveTag *)primitive)->length = 9;
+    primitive->code = 0x2C;
+    primitive->clut = GetClut(0x3E0, 0x1CC);
+    primitive->tpage = GetTPage(0, 0, 0x140, 0x100);
+    primitive->r0 = sprite->r0;
+    primitive->g0 = sprite->g0;
+    primitive->b0 = sprite->b0;
+
+    primitive->u0 = u;
+    primitive->v0 = v;
+    primitive->u1 = u + (w - 1);
+    primitive->v1 = v;
+    primitive->u2 = u;
+    primitive->v2 = v + (h - 1);
+    primitive->u3 = u + (w - 1);
+    primitive->v3 = v + (h - 1);
+
+    primitive->x0 = x;
+    primitive->y0 = y;
+    primitive->x1 = x + w * 2;
+    primitive->y1 = y;
+    primitive->x2 = x;
+    primitive->y2 = y + h * 2;
+    primitive->x3 = x + w * 2;
+    primitive->y3 = y + h * 2;
+
+    ((PrimitiveTag *)primitive)->address = tag->p;
+    tag->p = (unsigned long)primitive;
+    D_80058ACC += sizeof(*primitive);
+}
