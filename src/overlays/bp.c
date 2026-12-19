@@ -9219,3 +9219,18 @@ DR_TPAGE *func_80088E80(unsigned long *ordering_table, SPRT *sprite, int start_x
     } while (value != 0);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
+
+// FUNCTION: BP.BIN:0x80089A58
+int func_80089A58(unsigned short bits)
+{
+    int count = 0;
+    int bit = 0;
+
+    do {
+        if ((bits >> bit) & 1) {
+            count++;
+        }
+        bit++;
+    } while (bit < 16);
+    return count;
+}
