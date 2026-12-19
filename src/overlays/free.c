@@ -8962,6 +8962,16 @@ POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
     return cursor;
 }
 
+// FUNCTION: FREE.BIN:0x8008F15C
+void func_8008F15C(int radius, SVECTOR *rotation, SVECTOR *result)
+{
+    int horizontal = radius * rcos(rotation->vx) >> 12;
+
+    result->vx = horizontal * rsin(rotation->vy) >> 12;
+    result->vy = radius * rsin(rotation->vx) >> 12;
+    result->vz = horizontal * rcos(rotation->vy) >> 12;
+}
+
 // FUNCTION: FREE.BIN:0x8008F4A0
 unsigned int func_8008F4A0(FreeRelativeTableHeader *table)
 {
