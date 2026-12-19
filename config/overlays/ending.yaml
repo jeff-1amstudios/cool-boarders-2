@@ -78,7 +78,7 @@ segments:
   - [0x71E8, c, func_80061D50]
   - [0x728C, c, func_80061DF4]
   - [0x7348, c, func_80061EB0]
-  - [0x73C8, asm, body_after_80061EB0]
+  - [0x73C8, c, func_80061F30]
   - [0x753C, c, func_800620A4]
   - [0x75CC, c, func_80062134]
   - [0x76F4, c, func_8006225C]

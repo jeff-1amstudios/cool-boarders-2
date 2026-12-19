@@ -105,6 +105,8 @@ extern DECDCTTAB D_80064188;
 extern CardAudioSettings card_audio_settings;
 extern unsigned long *func_80062134(EndingMovieState *state);
 
+extern int D_80058B08;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1818,6 +1820,34 @@ void func_80061EB0(DiscFileRecord *file)
         }
         VSync(3);
     } while (CdRead2(read_mode) == 0);
+}
+
+// FUNCTION: ENDING.BIN:0x80061F30
+void func_80061F30(void)
+{
+    RECT slice;
+    int output_index;
+
+    if (D_80058B08) {
+        StCdInterrupt();
+        D_80058B08 = 0;
+    }
+
+    output_index = D_80064150.output_index;
+    slice = D_80064150.slice;
+    D_80064150.output_index = !D_80064150.output_index;
+    D_80064150.slice.x += D_80064150.slice.w;
+    if (D_80064150.slice.x < D_80064150.display[D_80064150.display_index].x +
+                             D_80064150.display[D_80064150.display_index].w) {
+        DecDCTout(D_80064150.output[D_80064150.output_index],
+                  D_80064150.slice.w * D_80064150.slice.h / 2);
+    } else {
+        D_80064150.complete = 1;
+        D_80064150.display_index = !D_80064150.display_index;
+        D_80064150.slice.x = D_80064150.display[D_80064150.display_index].x;
+        D_80064150.slice.y = D_80064150.display[D_80064150.display_index].y;
+    }
+    LoadImage(&slice, D_80064150.output[output_index]);
 }
 
 // FUNCTION: ENDING.BIN:0x800620A4
