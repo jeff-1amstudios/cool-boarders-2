@@ -741,6 +741,14 @@ void func_8005B9C0(void)
     }
 }
 
+// FUNCTION: COMB.BIN:0x8005B9E4
+void func_8005B9E4(void)
+{
+    if (D_8009FFB0 >= 0) {
+        D_8009FFB0++;
+    }
+}
+
 // FUNCTION: COMB.BIN:0x8005BA08
 void func_8005BA08(int value)
 {
