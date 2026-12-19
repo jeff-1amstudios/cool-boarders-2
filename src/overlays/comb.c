@@ -608,6 +608,8 @@ extern CombPlaybackRecord *D_800A5D4C;
 extern void func_80095C84(GsOT_TAG *tag, int font);
 extern void func_80077EE4(GsOT *ot, int x, int y, unsigned int time);
 extern char D_80099210[4];
+extern int func_80078A7C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                         int x, int y, int width, int height, int wrap);
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -9475,4 +9477,29 @@ void func_80078470(GsOT *ot, int x, int y, unsigned int first_time,
 void func_8007891C(void)
 {
     return;
+}
+
+// FUNCTION: COMB.BIN:0x80078924
+void func_80078924(GsOT *ot, char *text, int x, int y, int wrap)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    int offset = D_800A5D34 * sizeof(CombHudFontInit);
+    SPRT *sprite = (SPRT *)((char *)D_800A5B38 + offset);
+    DR_MODE *mode = (DR_MODE *)((char *)&((CombHudFontInit *)D_800A5B38)->mode + offset);
+    int width = *(short *)((char *)&D_800A5B58 + offset);
+    int height = *(short *)((char *)&D_800A5B5A + offset);
+    int screen_x;
+    int screen_y;
+
+    if (x < 0) {
+        screen_x = -strlen(text) * sprite->w;
+    } else {
+        screen_x = x * sprite->w - (D_80058E10 >> 1);
+    }
+    screen_y = 0;
+    if (y >= 0) {
+        screen_y = y * sprite->h - (D_80058E18 >> 1);
+    }
+    func_80078A7C(tag, sprite, (unsigned char *)text, screen_x, screen_y, width, height, wrap);
+    func_80096D78(tag, mode);
 }
