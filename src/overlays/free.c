@@ -6161,6 +6161,12 @@ void func_80078BE8(GsOT *ot, int x, int y, int value, int frame)
     func_80094DF4(tag, D_800A2BCC + 8);
 }
 
+// FUNCTION: FREE.BIN:0x80078FA4
+void func_80078FA4(void)
+{
+    return;
+}
+
 // FUNCTION: FREE.BIN:0x80079408
 void func_80079408(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
 {
