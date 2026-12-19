@@ -10092,3 +10092,24 @@ int func_8008BB84(int course, int *option, int active)
     }
     return results.values[result];
 }
+
+// FUNCTION: FREE.BIN:0x80094868
+void func_80094868(void)
+{
+    D_8009DE1C = 0x1000;
+    D_8009DE1E = 0x4000;
+    D_8009DE20 = 0x8000;
+    D_8009DE22 = 0x2000;
+    D_8009DE24 = 0x10;
+    D_8009DE26 = 0x40;
+    D_8009DE28 = 0x80;
+    D_8009DE2A = 0x20;
+    D_8009DE2C = 0x200;
+    D_8009DE2E = 0x400;
+    D_8009DE30 = 0x100;
+    D_8009DE32 = 8;
+    D_8009DE34 = 2;
+    D_8009DE36 = 4;
+    D_8009DE38 = 1;
+    D_8009DE3A = 0x800;
+}
