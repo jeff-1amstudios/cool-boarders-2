@@ -41,6 +41,7 @@ extern int D_8009D66C;
 extern PACKET *D_80058ACC;
 extern TILE D_8009E95C;
 extern DR_MODE D_8009E97C;
+extern void func_800945DC(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 extern void func_8009456C(GsOT_TAG *tag, DR_MODE *mode);
 
 extern int func_8001F378(void *allocation);
@@ -7596,6 +7597,41 @@ void func_80093864(void)
         D_8009FA94[i][2] = -1;
         D_8009FA94[i][3] = -1;
     }
+}
+
+// FUNCTION: BP.BIN:0x800938D8
+int func_800938D8(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    BpFont *font;
+    int index;
+    int y;
+
+    if (D_8009FA68 < 8) {
+        font = &D_8009FA70[D_8009FA68];
+        func_800945DC(tim, &font->sprite, &font->draw_mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            ((int *)font->unknown_24)[2] = ((unsigned short *)tim)[2];
+            ((int *)font->unknown_24)[3] = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        ((int *)font->unknown_24)[0] = ((unsigned short *)tim)[2];
+        index = D_8009FA68++;
+        y = ((unsigned short *)tim)[3];
+        font->advance_x = advance_x;
+        font->advance_y = advance_y;
+        ((int *)font->unknown_24)[1] = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
 
 // FUNCTION: BP.BIN:0x80093A40

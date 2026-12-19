@@ -715,3 +715,5 @@ RotTransSV = 0x8002033C; // type:func
 RotAverageNclip4 = 0x800205FC; // type:func
 func_8008E8D4 = 0x8008E8D4; // type:func
 func_80092DE4 = 0x80092DE4; // type:func
+func_800938D8 = 0x800938D8; // type:func
+func_800945DC = 0x800945DC; // type:func
