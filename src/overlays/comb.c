@@ -612,6 +612,10 @@ extern int func_80078A7C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int width, int height, int wrap);
 extern void func_80078BFC(GsOT_TAG *tag, SPRT *sprite);
 
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern short D_8009C584;
+extern int D_800A4D78;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -9582,4 +9586,14 @@ void func_80078BFC(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: COMB.BIN:0x8007E6D4
+void func_8007E6D4(int sample, int fadeInDuration, short volume)
+{
+    D_8009C52C[10][0] = fadeInDuration;
+    D_8009C52C[10][1] = -1;
+    D_8009C584 = volume;
+    D_800A4D78 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
