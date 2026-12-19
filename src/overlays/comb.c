@@ -10044,6 +10044,17 @@ int func_80095588(short x, short z)
     return ((root >> 11) & 1) + (root >> 12);
 }
 
+// FUNCTION: COMB.BIN:0x800955F0
+void func_800955F0(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+                   VECTOR *out)
+{
+    int total = distance_start + distance_end;
+
+    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
+    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
+    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+}
+
 // FUNCTION: COMB.BIN:0x80095D20
 int func_80095D20(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                   int x, int y, int advance_x, int advance_y, int wrap)
