@@ -308,7 +308,7 @@ segments:
   - [0x30490, c, func_8008AFF8]
   - [0x308b0, c, func_8008B418]
   - [0x30a9c, c, func_8008B604]
-  - [0x30b24, asm, body_30B24]
+  - [0x30b24, c, func_8008B68C]
   - [0x30e74, c, func_8008B9DC]
   - [0x30f60, asm, body_30F60]
   - [0x32db4, c, func_8008D91C]
