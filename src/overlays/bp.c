@@ -7684,6 +7684,24 @@ void func_80093A94(VECTOR *input, VECTOR *output)
     PopMatrix();
 }
 
+// FUNCTION: BP.BIN:0x80093C04
+void func_80093C04(SVECTOR *input, SVECTOR *output)
+{
+    if (D_8009FA38.vx != D_8009FCD0.vx ||
+        D_8009FA38.vy != D_8009FCD0.vy ||
+        D_8009FA38.vz != D_8009FCD0.vz) {
+        D_8009FE78 = D_80058E20;
+        D_8009FA38.vx = -D_8009FCD0.vx;
+        D_8009FA38.vy = -D_8009FCD0.vy;
+        D_8009FA38.vz = -D_8009FCD0.vz;
+        RotMatrix(&D_8009FA38, &D_8009FE78);
+        D_8009FA38 = D_8009FCD0;
+    }
+    PushMatrix();
+    ApplyMatrixSV(&D_8009FE78, input, output);
+    PopMatrix();
+}
+
 // FUNCTION: BP.BIN:0x80093D74
 void func_80093D74(SVECTOR *input, SVECTOR *output)
 {
