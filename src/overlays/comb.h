@@ -1476,4 +1476,23 @@ typedef union CombRankingWork {
     int *sum;
 } CombRankingWork;
 
+typedef struct CombRankingScreen {
+    int mode;
+    CombRankingRecord *records;
+    int player;
+    int unknown_0c;
+    int rank;
+    int scale;
+    int target_scale;
+    int delay;
+    int initial_delay;
+    int timer;
+    int duration;
+    int end_timer;
+    int end_duration;
+    unsigned char unknown_34[8];
+} CombRankingScreen;
+
+int func_800871EC(int mode, CombRankingRecord *records, int *ranks, int player);
+
 #endif

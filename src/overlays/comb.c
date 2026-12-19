@@ -644,6 +644,12 @@ extern short D_800A57D8;
 
 extern int D_80047DA0[];
 
+extern void func_80016804(void);
+extern void func_800166A4(void);
+extern int func_800166DC(unsigned char command);
+extern PACKET *func_800874E0(unsigned long *table, PACKET *packet, unsigned int buttons,
+                             CombRankingScreen *screen, int *ranks, int arg5, int arg6);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8786,6 +8792,97 @@ void func_80086EF8(int mode, int *ranks, CombRankingRecord *records)
         values[selected] = removed;
         work.index++;
     } while (work.index < 8);
+}
+
+// FUNCTION: COMB.BIN:0x800871EC
+int func_800871EC(int mode, CombRankingRecord *records, int *ranks, int player)
+{
+    RenderBuffer buffers[2];
+    unsigned long tables[2][3];
+    CombRankingScreen screen;
+    RenderBuffer *current;
+    int buffer;
+    unsigned int buttons;
+    short score;
+    CombRankingRecord *record;
+
+    func_80012868(buffers, 0x4000);
+    *(unsigned long **)buffers[0].unknown_70 = tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = tables[1];
+    func_80016804();
+    func_800166A4();
+    screen.scale = 0x1000;
+    screen.records = records;
+    screen.player = player;
+    screen.mode = mode;
+    screen.rank = ranks[player + 8];
+    switch (mode) {
+    case 0:
+        screen.duration = screen.timer = 0;
+        screen.scale = screen.target_scale = 0;
+        screen.delay = screen.initial_delay = -1;
+        screen.end_duration = screen.end_timer = -1;
+        break;
+    case 4:
+    case 6:
+        screen.duration = screen.timer = 30;
+        screen.target_scale = 0x1000;
+        screen.delay = screen.initial_delay = -1;
+        screen.end_duration = screen.end_timer = -1;
+        record = records + player;
+        score = (&record->score)[*(int *)records->unknown_04];
+        if (score < 300) {
+            func_800166DC(16);
+        } else if (score < 600) {
+            func_800166DC(15);
+        } else if (score < 800) {
+            func_800166DC(13);
+        } else {
+            func_800166DC(14);
+        }
+        break;
+    case 1:
+        screen.duration = screen.timer = 90;
+        screen.scale = screen.target_scale = -200;
+        screen.delay = screen.initial_delay = -1;
+        screen.end_duration = screen.end_timer = 180;
+        break;
+    case 2:
+    case 3:
+    case 5:
+    default:
+        screen.mode = 2;
+        screen.duration = screen.timer = 30;
+        screen.target_scale = -200;
+        screen.delay = screen.initial_delay = 60;
+        screen.end_duration = screen.end_timer = -1;
+        break;
+    }
+
+    buffer = D_8004534C;
+    while (screen.mode >= 0) {
+        buttons = func_8001B320(0, 0);
+        current = &buffers[buffer];
+        *(PACKET **)current->unknown_78 = current->allocation;
+        ClearOTag(*(unsigned long **)current->unknown_70, 3);
+        *(PACKET **)current->unknown_78 = func_800874E0(
+            *(unsigned long **)current->unknown_70, *(PACKET **)current->unknown_78,
+            buttons, &screen, ranks, 0, 0);
+        func_80016748();
+        func_80016AEC();
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(unsigned long **)current->unknown_70);
+        buffer = (buffer + 1) % 2;
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer;
+    return 0;
 }
 
 // FUNCTION: COMB.BIN:0x8008B9DC
