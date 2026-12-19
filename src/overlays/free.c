@@ -600,6 +600,7 @@ extern void func_8007550C(void);
 extern int D_8009DE60;
 extern void func_80077BD0(GsOT_TAG *tag, int value, int mode, int first, int second);
 extern void func_800768C0(GsOT *ot, int first, int second);
+extern void func_80076994(GsOT *ot, int offset);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -9060,4 +9061,32 @@ void func_8006C938(GsOT *ot, int value, int mode, int first, int second)
 {
     func_80077BD0(&ot->org[3], value, mode, first - 0x84, second + 0x50);
     func_800768C0(ot, first, second);
+}
+
+// FUNCTION: FREE.BIN:0x8006CAA0
+void func_8006CAA0(GsOT *ot, int *state, int frozen, int duration, int angle)
+{
+    int scale;
+
+    if (*state >= 0) {
+        if (*state < duration) {
+            scale = -150;
+            if (angle >= 0) {
+                scale = 150;
+            } else {
+                angle = -angle;
+            }
+            if (angle > 1024) {
+                angle = 1024;
+            }
+            scale = scale * angle;
+            func_80076994(ot, scale / 1024);
+        }
+        if (frozen == 0) {
+            ++*state;
+            if (*state >= (duration << 1)) {
+                *state = 0;
+            }
+        }
+    }
 }
