@@ -610,6 +610,7 @@ extern void func_80077EE4(GsOT *ot, int x, int y, unsigned int time);
 extern char D_80099210[4];
 extern int func_80078A7C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int width, int height, int wrap);
+extern void func_80078BFC(GsOT_TAG *tag, SPRT *sprite);
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -9502,4 +9503,41 @@ void func_80078924(GsOT *ot, char *text, int x, int y, int wrap)
     }
     func_80078A7C(tag, sprite, (unsigned char *)text, screen_x, screen_y, width, height, wrap);
     func_80096D78(tag, mode);
+}
+
+// FUNCTION: COMB.BIN:0x80078A7C
+int func_80078A7C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                  int x, int y, int advance_x, int advance_y, int wrap)
+{
+    int count = 0;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    advance_x *= 2;
+    advance_y *= 2;
+    while (text[count]) {
+        short column = text[count] & 0xF;
+        short row = (text[count] >> 4) - 2;
+        unsigned char u = sprite->u0;
+        unsigned char v = sprite->v0;
+
+        sprite->u0 += sprite->w * column;
+        sprite->v0 += sprite->h * row;
+        func_80078BFC(tag, sprite);
+        sprite->x0 += advance_x;
+        sprite->u0 = u;
+        sprite->v0 = v;
+
+        if (wrap) {
+            if (sprite->x0 >= (D_80058E10 >> 1)) {
+                sprite->x0 = x;
+                sprite->y0 += advance_y;
+                if (sprite->y0 >= (D_80058E18 >> 1)) {
+                    sprite->y0 = -(D_80058E18 >> 1);
+                }
+            }
+        }
+        count++;
+    }
+    return count;
 }
