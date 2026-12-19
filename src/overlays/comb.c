@@ -10339,6 +10339,27 @@ void func_800966A8(SVECTOR *rotation)
     D_800A5D98.vz = (D_800A5D98.vz << 20) >> 20;
 }
 
+// FUNCTION: COMB.BIN:0x800967EC
+void func_800967EC(void)
+{
+    D_8009FF58 = 0x1000;
+    D_8009FF5A = 0x4000;
+    D_8009FF5C = 0x8000;
+    D_8009FF5E = 0x2000;
+    D_8009FF60 = 0x10;
+    D_8009FF62 = 0x40;
+    D_8009FF64 = 0x80;
+    D_8009FF66 = 0x20;
+    D_8009FF68 = 0x200;
+    D_8009FF6A = 0x400;
+    D_8009FF6C = 0x100;
+    D_8009FF6E = 8;
+    D_8009FF70 = 2;
+    D_8009FF72 = 4;
+    D_8009FF74 = 1;
+    D_8009FF76 = 0x800;
+}
+
 // FUNCTION: COMB.BIN:0x80096CF4
 void func_80096CF4(GsOT_TAG *tag, SPRT *sprite)
 {
