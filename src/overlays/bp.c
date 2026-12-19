@@ -7334,6 +7334,12 @@ void func_80092D04(int near_limit)
     D_8009FA2C = near_limit;
 }
 
+// FUNCTION: BP.BIN:0x80092D14
+void func_80092D14(int distance)
+{
+    D_8009FE98 = distance;
+}
+
 // FUNCTION: BP.BIN:0x8008510C
 PACKET *func_8008510C(GsOT_TAG *ordering_table, PACKET *packets,
                       short x, short y, short bar_x, short bar_y,

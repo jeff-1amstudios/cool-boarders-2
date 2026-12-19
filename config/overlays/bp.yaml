@@ -323,7 +323,7 @@ segments:
   - [0x34d88, asm, body_34D88]
   - [0x380d4, c, func_80092C3C]
   - [0x3819c, c, func_80092D04]
-  - [0x381ac, asm, body_381AC]
+  - [0x381ac, c, func_80092D14]
   - [0x381bc, c, func_80092D24]
   - [0x38214, c, func_80092D7C]
   - [0x3827c, asm, body_3827C]
