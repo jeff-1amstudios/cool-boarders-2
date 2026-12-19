@@ -605,6 +605,7 @@ extern int func_800956FC(SVECTOR *start, SVECTOR *end, int side_start, int side_
 extern short D_8009A908;
 extern short D_8009A90A;
 extern CombPlaybackRecord *D_800A5D4C;
+extern void func_80095C84(GsOT_TAG *tag, int font);
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -9385,4 +9386,68 @@ void func_8006FEE8(CombSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
     result->vx = displacement.vx + correction.vx;
     result->vy = displacement.vy + correction.vy;
     result->vz = displacement.vz + correction.vz;
+}
+
+// FUNCTION: COMB.BIN:0x8007735C
+int func_8007735C(GsOT_TAG *tag, int value, int x, int y, int field_width, int fill)
+{
+    int offset = D_800A5D28 * sizeof(CombHudFontInit);
+    SPRT *sprite = (SPRT *)((char *)D_800A5B38 + offset);
+    unsigned char saved_v = sprite->v0;
+    short digits[16];
+    int width;
+    int padding;
+    int requested;
+    int i;
+    int count;
+    int advance;
+
+    advance = *(short *)((char *)&D_800A5B58 + offset);
+    sprite->v0 += sprite->h;
+    width = field_width;
+    padding = fill;
+    if (value < 0) {
+        value = -value;
+    }
+    if (width < 0) {
+        requested = -1;
+        width = 16;
+        padding = -1;
+    } else {
+        requested = width;
+    }
+
+    i = 0;
+    while (value > 0 && i < width) {
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < width) {
+        digits[i++] = padding;
+    }
+
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = width - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            unsigned char saved_u = sprite->u0;
+
+            sprite->u0 += sprite->w * digits[i];
+            func_80096CF4(tag, sprite);
+            sprite->u0 = saved_u;
+            sprite->x0 += advance;
+            count++;
+        } else if (requested >= 0) {
+            sprite->x0 += advance;
+            count++;
+        }
+    }
+    func_80095C84(tag, D_800A5D28);
+    sprite->v0 = saved_v;
+    return count;
 }
