@@ -2077,6 +2077,72 @@ void func_80060D44(FreeObject *camera_player, int progress, int frozen)
     *(int *)(state + 1) = saved_state;
 }
 
+// FUNCTION: FREE.BIN:0x800610D0
+void func_800610D0(FreePlayerMotionView *player, int pitch, int progress)
+{
+    VECTOR delta;
+    FreeSurfaceResetView *state = player->motion;
+    short *saved_state = &player->state;
+    int mode = (unsigned short)state->mode;
+    int heading = state->value;
+    int height = state->negative_height;
+    FreeSurfaceSample *next;
+    int index;
+    long target;
+    int difference;
+    int bounded;
+
+    if (player->reverse) pitch = -pitch;
+    mode = func_80060528(state, pitch * 3600 >> 12, (short)mode);
+    index = state->selected + 1;
+    next = state->samples;
+    if (index < 4) next += index;
+    delta.vx = next->x - player->position.vx;
+    delta.vy = next->y - player->position.vy;
+    delta.vz = next->z - player->position.vz;
+    if (player->progress < progress) {
+        target = ratan2(delta.vx, delta.vz);
+    } else if (player->reverse == 0) {
+        target = player->heading;
+    } else {
+        target = player->heading - 2048;
+    }
+    difference = target - heading;
+    difference = difference << 20 >> 20;
+    if ((unsigned int)(difference + 91) > 182) {
+        if (difference > 0) heading += 91;
+        else heading -= 91;
+    } else {
+        heading = target;
+    }
+    heading = heading << 20 >> 20;
+    ((FreeMotionTransform *)state)->coordinate.coord = D_80058E20;
+    target = (short)mode;
+    target = (target << 12) / 3600;
+    if (player->vertical_motion < 0 && player->airborne != 0) {
+        height += 10;
+        difference = -state->unknown_086;
+        bounded = difference < height;
+    } else {
+        height -= 5;
+        difference = -state->height;
+        bounded = height < difference;
+    }
+    if (bounded) height = difference;
+    RotMatrixX(target, &((FreeMotionTransform *)state)->coordinate.coord);
+    RotMatrixY(heading, &((FreeMotionTransform *)state)->coordinate.coord);
+    ((FreeMotionTransform *)state)->coordinate.coord.t[1] = height;
+    ((FreeMotionTransform *)state)->coordinate.super = 0;
+    ((FreeMotionTransform *)state)->coordinate.flg = 0;
+    ((FreeMotionTransform *)state)->rotation.vx = target;
+    ((FreeMotionTransform *)state)->rotation.vy = heading;
+    ((FreeMotionTransform *)state)->rotation.vz = 0;
+    state->mode = mode;
+    state->value = heading;
+    state->negative_height = height;
+    ((FreeMotionExtended *)state)->saved_height = *saved_state;
+}
+
 // FUNCTION: FREE.BIN:0x80061368
 void func_80061368(FreePitchMotionPlayer *player, int *position)
 {
