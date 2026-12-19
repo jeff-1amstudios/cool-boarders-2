@@ -9153,6 +9153,12 @@ void func_8009358C(int near_limit)
     D_800A39A4 = near_limit;
 }
 
+// FUNCTION: FREE.BIN:0x8009359C
+void func_8009359C(int distance)
+{
+    D_800A3D90 = distance;
+}
+
 // FUNCTION: FREE.BIN:0x800935AC
 long func_800935AC(short x, short z)
 {
