@@ -3801,6 +3801,20 @@ int func_80069ACC(CombStartPlayer *player, int start, short x, short y, short z)
     return result;
 }
 
+// FUNCTION: COMB.BIN:0x80069CE0
+int func_80069CE0(unsigned long voice_bit)
+{
+    switch (SpuGetKeyStatus(voice_bit)) {
+    case 0:
+    case 3:
+        return -1;
+    case 1:
+    case 2:
+        return 0;
+    }
+    return 0;
+}
+
 // FUNCTION: COMB.BIN:0x80069D84
 void func_80069D84(int sample, int mode)
 {
