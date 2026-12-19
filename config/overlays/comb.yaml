@@ -319,6 +319,8 @@ segments:
   - [0x33364, asm, body_33364]
   - [0x34048, c, func_8008EBB0]
   - [0x34314, asm, body_34314]
+  - [0x35308, c, func_8008FE70]
+  - [0x3552c, asm, body_3552C]
   - [0x3751c, c, func_80092084]
   - [0x37594, c, func_800920FC]
   - [0x37740, asm, body_37740]
