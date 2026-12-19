@@ -635,6 +635,7 @@ extern PACKET *func_8008BF48(GsOT_TAG *tag, PACKET *packet, int x, int y,
 extern BpMenuResults D_80097B24;
 extern short D_8005AB3C;
 extern void func_8001728C(void);
+extern void func_80094E64(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -9359,6 +9360,43 @@ void func_800940EC(void)
         D_800A39F0[i].clut_x = -1;
         D_800A39F0[i].clut_y = -1;
     }
+}
+
+// FUNCTION: FREE.BIN:0x80094160
+int func_80094160(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    FreeHudFontInit *font;
+    int *texture_x;
+    int index;
+    int y;
+
+    if (D_800A39E8 < 8) {
+        font = &D_800A39F0[D_800A39E8];
+        func_80094E64(tim, &font->sprite, &font->mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            font->clut_x = ((unsigned short *)tim)[2];
+            font->clut_y = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        texture_x = &font->texture_x;
+        *texture_x = ((unsigned short *)tim)[2];
+        index = D_800A39E8++;
+        y = ((unsigned short *)tim)[3];
+        font->width = advance_x;
+        font->height = advance_y;
+        font->texture_y = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
 
 // FUNCTION: FREE.BIN:0x800942C8
