@@ -190,6 +190,7 @@ func_800640EC = 0x800640EC; // type:func
 func_80063460 = 0x80063460; // type:func
 func_80095448 = 0x80095448; // type:func
 func_80095510 = 0x80095510; // type:func
+func_80095520 = 0x80095520; // type:func
 func_80079BB8 = 0x80079BB8; // type:func
 func_8005BDCC = 0x8005BDCC; // type:func
 func_8007A0DC = 0x8007A0DC; // type:func

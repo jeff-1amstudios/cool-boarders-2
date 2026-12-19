@@ -9999,6 +9999,12 @@ void func_80095510(GsRVIEW2 *view)
     D_800A5AEC = view;
 }
 
+// FUNCTION: COMB.BIN:0x80095520
+void func_80095520(int distance)
+{
+    D_800A5ED8 = distance;
+}
+
 // FUNCTION: COMB.BIN:0x80095530
 long func_80095530(short x, short z)
 {
