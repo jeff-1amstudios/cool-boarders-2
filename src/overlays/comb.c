@@ -3689,6 +3689,19 @@ int func_8006963C(CombPlaybackPlayerView *player, int frame)
     return frame;
 }
 
+// FUNCTION: COMB.BIN:0x80069814
+void func_80069814(CombSamplePlayer *player, BpPlayerSample *sample)
+{
+    sample->dx = player->surfaces[0].x - player->surfaces[1].x;
+    sample->dy = player->surfaces[0].y - player->surfaces[1].y;
+    sample->dz = player->surfaces[0].z - player->surfaces[1].z;
+    sample->pitch = player->body_rotation.vx;
+    sample->heading = player->body_rotation.vy;
+    sample->secondary_pitch = player->secondary_pitch;
+    sample->animation = player->playback.animation.word_4e0;
+    sample->mode = player->surfaces[0].mode;
+}
+
 // FUNCTION: COMB.BIN:0x800699A0
 void func_800699A0(CombPlayerCoordinates *player)
 {

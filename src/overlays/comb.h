@@ -1433,4 +1433,19 @@ typedef union CombSceneModelScratch {
 
 void func_800640EC(void *data, CombSceneEntry *entries, int count);
 
+typedef struct CombSamplePlayer {
+    unsigned char unknown_0000[0x28];
+    CombSurfaceState surfaces[3];
+    unsigned char unknown_0130[0x58];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR body_rotation;
+    int distance;
+    BpAnimationPlayback playback;
+    unsigned char unknown_06d8[0x588];
+    GsCOORDINATE2 secondary_coordinate;
+    short secondary_pitch;
+} CombSamplePlayer;
+
+void func_80069814(CombSamplePlayer *player, BpPlayerSample *sample);
+
 #endif
