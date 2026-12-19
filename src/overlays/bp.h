@@ -946,4 +946,12 @@ static __inline__ int bp_menu_cursor_y(int offset, int base)
     return offset + base;
 }
 
+typedef struct BpResultTextures {
+    SpriteTexture entries[9];
+} BpResultTextures;
+
+typedef struct BpResultPositions {
+    int entries[5][2];
+} BpResultPositions;
+
 #endif

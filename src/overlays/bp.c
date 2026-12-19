@@ -624,6 +624,8 @@ extern RECT D_800970D4;
 extern CVECTOR D_800970DC;
 extern unsigned char *D_80047DC4[];
 extern SpriteTexture D_800971F0;
+extern BpResultTextures D_80097264;
+extern BpResultPositions D_800972C0;
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -9233,4 +9235,50 @@ int func_80089A58(unsigned short bits)
         bit++;
     } while (bit < 16);
     return count;
+}
+
+// FUNCTION: BP.BIN:0x8008ADA4
+SPRT *func_8008ADA4(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+                    int selection, int *values, int show_second)
+{
+    BpResultTextures textures = D_80097264;
+    BpResultPositions positions = D_800972C0;
+    int i;
+    int row_y;
+    int phase;
+
+    for (i = 0; i < 5; i++) {
+        sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
+                  func_80012950)(ordering_table, sprite, positions.entries[i][0] + x,
+                                  positions.entries[i][1], &textures.entries[i + 4], 0x80);
+        sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite,
+                                     textures.entries[5].tpage);
+    }
+    sprite = (SPRT *)func_80088C0C(ordering_table, sprite, x + 0x80, 0x60,
+                                  values[0], values[3] == 0);
+    sprite = (SPRT *)func_80088E80(ordering_table, sprite, x + 0x88, 0x80,
+                                  values[1], values[4] == 0, 2);
+    sprite = (SPRT *)func_80088E80(ordering_table, sprite, x + 0x88, 0xa0,
+                                  values[2], values[5] == 0, 1);
+    row_y = 0x30;
+    i = 0;
+    do {
+        if (i != 1 || show_second != 0) {
+            sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
+                      func_80012950)(ordering_table, sprite, 0xf0, y + row_y,
+                                      &textures.entries[i], 0x80);
+            sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite,
+                                         textures.entries[i].tpage);
+            if (i == selection) {
+                phase = ((D_80047DC0 & 0xf) >> 1) - 0x16;
+                sprite = (SPRT *)func_800891D0(ordering_table, (SPRT_16 *)sprite,
+                    textures.entries[i].w / 2 + 0xf0,
+                    row_y + textures.entries[i].h / 2 - 8,
+                    textures.entries[i].w - phase);
+            }
+            row_y += 0x10 + textures.entries[i].h;
+        }
+        i++;
+    } while (i < 4);
+    return sprite;
 }
