@@ -6474,6 +6474,44 @@ void func_80076380(GsOT *ot, int x, int y, int selection)
     }
 }
 
+// FUNCTION: COMB.BIN:0x80076614
+void func_80076614(GsOT *ot, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int index;
+    SPRT *sprite;
+    int x, y;
+
+    func_80096CF4(tag, D_800A4D08 + 3);
+    func_80096D78(tag, D_800A4D0C + 3);
+    func_80096CF4(tag, D_800A4D08 + 4);
+    func_80096D78(tag, D_800A4D0C + 4);
+    switch (mode) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_800A4D08 + index;
+    x = sprite->x0;
+    y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_80096CF4(tag, sprite);
+    func_80096D78(tag, D_800A4D0C + index);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80096CF4(tag, D_800A4D08 + 8);
+    func_80096D78(tag, D_800A4D0C + 8);
+}
+
 // FUNCTION: COMB.BIN:0x8007676C
 void func_8007676C(GsOT *ot, int x, int y)
 {
