@@ -615,6 +615,13 @@ extern short D_8009A45C;
 extern int D_800A2C30;
 extern void func_80015D84(unsigned long voices, int volume);
 
+extern unsigned short D_8009A460[5][6];
+extern unsigned short D_8009DE28;
+extern unsigned short D_8009DE2A;
+extern unsigned short D_8009DE2C;
+extern unsigned short D_8009DE2E;
+extern unsigned short D_8009DE30;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -7275,6 +7282,32 @@ void func_8007EFA0(void)
     D_8009A45C = 0;
     D_800A2C30 = 0;
     SpuSetKey(0, 0x100000);
+}
+
+// FUNCTION: FREE.BIN:0x8007EFE8
+void func_8007EFE8(unsigned int layout)
+{
+    if (layout >= 5) {
+        layout = 0;
+    }
+
+    D_8009DE1C = 0x1000;
+    D_8009DE1E = 0x4000;
+    D_8009DE20 = 0x8000;
+    D_8009DE22 = 0x2000;
+    D_8009DE2C = 0x200;
+    D_8009DE2E = 0x400;
+    D_8009DE30 = 0x100;
+    D_8009DE36 = 4;
+    D_8009DE38 = 1;
+    D_8009DE3A = 0x800;
+
+    D_8009DE2A = D_8009A460[layout][0];
+    D_8009DE26 = D_8009A460[layout][1];
+    D_8009DE24 = D_8009A460[layout][2];
+    D_8009DE28 = D_8009A460[layout][3];
+    D_8009DE32 = D_8009A460[layout][4];
+    D_8009DE34 = D_8009A460[layout][5];
 }
 
 // FUNCTION: FREE.BIN:0x8007F7BC
