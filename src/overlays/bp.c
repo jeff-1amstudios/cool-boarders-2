@@ -626,6 +626,11 @@ extern unsigned char *D_80047DC4[];
 extern SpriteTexture D_800971F0;
 extern BpResultTextures D_80097264;
 extern BpResultPositions D_800972C0;
+extern PACKET *func_8008B6C0(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int offset_x, int offset_y, int first, int last,
+                            int *value, int active, int phase);
+extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int offset_x, int offset_y);
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -9281,4 +9286,55 @@ SPRT *func_8008ADA4(unsigned long *ordering_table, SPRT *sprite, int x, int y,
         i++;
     } while (i < 4);
     return sprite;
+}
+
+// FUNCTION: BP.BIN:0x8008B110
+PACKET *func_8008B110(GsOT_TAG *tag, PACKET *packet, int *value,
+                      int *state, int paused, int active)
+{
+    int frame;
+    int bounce;
+    int x = 0;
+    int y = 0;
+
+    frame = *state;
+    if (frame == 0) {
+        func_80015B70(15, 200);
+    }
+    if (frame < 0) {
+        return packet;
+    }
+    if (frame < 9) {
+        x = ((9 - frame) * -256) / 10;
+        y = ((9 - frame) * -240) / 10;
+    } else {
+        frame -= 9;
+        if (frame < 3) {
+            bounce = 1 - frame;
+            bounce = bounce * bounce - 4;
+            y = bounce << 1;
+            x = y;
+        } else {
+            frame -= 3;
+            if (frame <= 0) {
+                bounce = -frame;
+                bounce = bounce * bounce - 1;
+                y = bounce << 1;
+                x = y;
+            } else {
+                *state = -2;
+                paused = 1;
+            }
+        }
+    }
+    if (*state >= 0) {
+        packet = func_8008B6C0(tag, packet, x, y, -160, -120, 0, -1,
+                               value, active, D_80047DC0);
+        packet = func_8001DE20(tag, packet, x, y, -160, -120);
+    }
+    if (paused == 0) {
+        *state += 1;
+        D_80047DC0 += 2;
+    }
+    return packet;
 }
