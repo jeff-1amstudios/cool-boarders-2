@@ -9466,6 +9466,21 @@ DR_TPAGE *func_8008B9DC(unsigned long *ordering_table, SPRT_16 *sprite,
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
 
+// FUNCTION: COMB.BIN:0x8008C264
+int func_8008C264(unsigned short bits)
+{
+    int count = 0;
+    int bit = 0;
+
+    do {
+        if ((bits >> bit) & 1) {
+            count++;
+        }
+        bit++;
+    } while (bit < 16);
+    return count;
+}
+
 // FUNCTION: COMB.BIN:0x8008D91C
 PACKET *func_8008D91C(GsOT_TAG *tag, PACKET *packet, int *value,
                       int *state, int paused, int active)
