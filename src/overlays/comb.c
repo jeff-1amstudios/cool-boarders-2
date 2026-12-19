@@ -9470,3 +9470,9 @@ void func_80078470(GsOT *ot, int x, int y, unsigned int first_time,
     x += 40;
     func_80095E90(ot->org + 3, D_800A5D28, suffix, x, y, 0);
 }
+
+// FUNCTION: COMB.BIN:0x8007891C
+void func_8007891C(void)
+{
+    return;
+}
