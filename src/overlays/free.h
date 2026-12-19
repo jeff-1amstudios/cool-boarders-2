@@ -1350,4 +1350,8 @@ typedef struct BpPathControls {
 
 #define FREE_PATH_CONTROLS(row) ((BpPathControls *)&D_800A2C38[row])
 
+typedef struct BpMenuResults {
+    int values[4];
+} BpMenuResults;
+
 #endif
