@@ -9054,6 +9054,42 @@ unsigned int func_8008F4A0(FreeRelativeTableHeader *table)
     return count;
 }
 
+// FUNCTION: FREE.BIN:0x8008F4FC
+int func_8008F4FC(BpKidHeader *source, unsigned char *output)
+{
+    unsigned char previous[256];
+    unsigned char *input = (unsigned char *)(source + 1);
+    unsigned char *mask = input;
+    unsigned char blockSize = source->blockSize;
+    unsigned int encodedSize = source->encodedSize;
+    int maskSize = blockSize / 8 + (blockSize % 8 != 0);
+    int i;
+    int index;
+
+    /* The first block must provide every byte used by later blocks. */
+    for (i = 0; i < blockSize; i++) {
+        index = i / 8;
+        if (!((mask[index] >> (i % 8)) & 1))
+            break;
+    }
+    if (i < blockSize)
+        return 0;
+
+    while (input - (unsigned char *)source < encodedSize) {
+        mask = input;
+        input += maskSize;
+        for (i = 0; i < blockSize; i++) {
+            index = i / 8;
+            if ((mask[index] >> (i % 8)) & 1)
+                output[i] = previous[i] = *input++;
+            else
+                output[i] = previous[i];
+        }
+        output += blockSize;
+    }
+    return -1;
+}
+
 // FUNCTION: FREE.BIN:0x80090100
 short func_80090100(short x, short y)
 {
