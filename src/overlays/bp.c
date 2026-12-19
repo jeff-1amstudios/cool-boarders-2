@@ -7328,6 +7328,12 @@ void func_80092C3C(int near_limit, int distance)
     InitClip(D_8009F730, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 
+// FUNCTION: BP.BIN:0x80092D04
+void func_80092D04(int near_limit)
+{
+    D_8009FA2C = near_limit;
+}
+
 // FUNCTION: BP.BIN:0x8008510C
 PACKET *func_8008510C(GsOT_TAG *ordering_table, PACKET *packets,
                       short x, short y, short bar_x, short bar_y,
