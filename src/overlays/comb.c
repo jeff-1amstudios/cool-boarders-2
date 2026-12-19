@@ -9993,6 +9993,12 @@ void func_80095448(GsRVIEW2 *view, int distance)
     InitClip(D_800A57F0, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 
+// FUNCTION: COMB.BIN:0x80095510
+void func_80095510(GsRVIEW2 *view)
+{
+    D_800A5AEC = view;
+}
+
 // FUNCTION: COMB.BIN:0x80095530
 long func_80095530(short x, short z)
 {
