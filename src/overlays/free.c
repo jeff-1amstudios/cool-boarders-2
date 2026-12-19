@@ -3253,6 +3253,20 @@ int func_8006A788(FreeSpawnPlayerView *player, int start, short x, short y, shor
     return result;
 }
 
+// FUNCTION: FREE.BIN:0x8006A99C
+int func_8006A99C(unsigned long voice_bit)
+{
+    switch (SpuGetKeyStatus(voice_bit)) {
+    case 0:
+    case 3:
+        return -1;
+    case 1:
+    case 2:
+        return 0;
+    }
+    return 0;
+}
+
 // FUNCTION: FREE.BIN:0x8006A9FC
 int func_8006A9FC(int sample_index)
 {
