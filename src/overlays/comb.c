@@ -668,6 +668,19 @@ extern PACKET *func_80012C30(unsigned long *table, PACKET *packet, RECT *texture
 extern PACKET *func_80088C78(unsigned long *table, PACKET *packet, int x, int y, int rank,
                              CombRankingRow *row, int player, int shift);
 
+extern CombResultTextures D_80099964;
+extern SpriteTexture D_800999B4;
+extern DisplayTextureSet3 D_800999C0;
+extern CombResultLabels D_800999F0;
+extern unsigned char D_80099A00[4];
+extern CombResultColors D_80099A04;
+extern RECT D_8009FF4C;
+extern PACKET *func_80089310(unsigned long *ot, PACKET *packet, int x, int y, int value);
+extern unsigned char D_800999E0[4];
+extern unsigned char D_800999E4[4];
+extern unsigned char D_800999E8[4];
+extern unsigned char D_800999EC[3];
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -9243,6 +9256,70 @@ PACKET *func_800874E0(unsigned long *table, PACKET *packet, unsigned int buttons
         screen->scale = destination;
     }
     screen->mode = next_mode;
+    return packet;
+}
+
+// FUNCTION: COMB.BIN:0x80088C78
+PACKET *func_80088C78(unsigned long *ot, PACKET *packet, int x, int y,
+    int rank, CombRankingRow *row, int index, int shift)
+{
+    CombResultTextures textures;
+    SpriteTexture suffix;
+    DisplayTextureSet3 badges;
+    CombResultLabels labels;
+    CombResultColors colors;
+    SpriteTexture *texture;
+    unsigned int offset;
+    unsigned char *missing;
+
+    textures = D_80099964;
+    suffix = D_800999B4;
+    badges = D_800999C0;
+    labels = D_800999F0;
+    colors = D_80099A04;
+    packet = func_80012EA0(ot, packet, &D_8009FF4C, 0x733e,
+        x + 28, y, rank + 1, &colors.entries[1]);
+    texture = &textures.entries[index];
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+        ot, (SPRT *)packet, x - comb_result_center_offset(texture->w, 72), y, texture, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+    missing = D_80099A00;
+    if ((short)(row->unknown_00 % 4) == 3)
+        offset = D_8009FF44.w / 2;
+    else
+        offset = 0;
+    packet = func_80012C30(ot, packet, &D_8009FF44, 0x733e,
+        offset + comb_result_label_position(x), y, labels.entries[(short)(row->unknown_00 % 4)], &D_8009FF54, 0);
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+        ot, (SPRT *)packet, x + 100, y, &badges.entries[row->unknown_00 / 4], 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, badges.entries[row->unknown_00 / 4].tpage);
+    if (shift == 0) {
+        if (row->score >= 0)
+            packet = func_800130F0(ot, packet, &D_8009FF4C, 0x733e, x + 153, y, row->score, 4, 0);
+        else
+            packet = func_80012C30(ot, packet, &D_8009FF44, 0x733e, x + 161, y, missing, &D_8009FF54, 0);
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+            ot, (SPRT *)packet, x + 185, y, &suffix, &colors.entries[0], 0);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+        if (row->second_score >= 0)
+            packet = func_800130F0(ot, packet, &D_8009FF4C, 0x733e, x + 204, y, row->second_score, 4, 0);
+        else
+            packet = func_80012C30(ot, packet, &D_8009FF44, 0x733e, x + 212, y, missing, &D_8009FF54, 0);
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+            ot, (SPRT *)packet, x + 236, y, &suffix, &colors.entries[0], 0);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+    }
+    if (row->score >= 0 && row->second_score >= 0)
+        packet = func_800130F0(ot, packet, &D_8009FF4C, 0x733e,
+            x - comb_result_shift_offset(shift, 255), y, row->score + row->second_score, 4, 0);
+    else
+        packet = func_80012C30(ot, packet, &D_8009FF44, 0x733e,
+            x - comb_result_shift_offset(shift, 263), y, missing, &D_8009FF54, 0);
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+        ot, (SPRT *)packet, x - comb_result_shift_offset(shift, 287), y, &suffix, &colors.entries[0], 0);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+    if (shift > 0)
+        packet = func_80089310(ot, packet, x - comb_result_shift_offset(shift, 336), y, *(short *)row->unknown_8e);
     return packet;
 }
 

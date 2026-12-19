@@ -1528,4 +1528,34 @@ typedef struct CombRankingBoard {
 #define COMB_RANK_TEXT(screen, player) COMB_RANK_BOARD(screen)->rows[player].text[COMB_RANK_BOARD(screen)->group]
 #define COMB_RANK_BANNER(screen) banners.entries[COMB_RANK_BOARD(screen)->group]
 
+typedef struct CombResultTextures {
+    SpriteTexture entries[8];
+} CombResultTextures;
+
+typedef struct CombResultLabels {
+    unsigned char *entries[4];
+} CombResultLabels;
+
+typedef struct CombResultColors {
+    CVECTOR entries[2];
+} CombResultColors;
+
+static __inline__ int comb_result_center_offset(short width, int center)
+{
+    int offset = width / 2 - center;
+    return offset;
+}
+
+static __inline__ int comb_result_label_position(int x)
+{
+    int position = x + 112;
+    return position;
+}
+
+static __inline__ int comb_result_shift_offset(int shift, int column)
+{
+    int offset = shift - column;
+    return offset;
+}
+
 #endif
