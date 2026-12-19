@@ -624,6 +624,10 @@ extern unsigned short D_8009DE2C;
 extern unsigned short D_8009DE2E;
 extern unsigned short D_8009DE30;
 
+extern BpTurnChances D_80097494;
+extern short D_800A2C7C[8];
+extern short D_800A2C8C[8];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -7322,6 +7326,112 @@ void func_8007F0F8(BpPathRow *rows)
         D_800A2C5C[i] = 0;
     }
     D_800A2C38 = rows;
+}
+
+// FUNCTION: FREE.BIN:0x8007F150
+int func_8007F150(int side, short row, int x, int z, int unused_5, short heading,
+                  int speed, int max_speed, short disabled, int unused_10,
+                  int direction, short reverse)
+{
+    short angles[2];
+    short movement;
+    short error;
+    BpTurnChances chances = D_80097494;
+    int buttons = 0;
+    int turn;
+    int dx, dz, distance;
+    short next;
+
+    if (reverse) {
+        movement = func_8007F908(D_800A2C3C[side], D_800A2C5C[side], x, z);
+    } else {
+        movement = func_8007F908(D_800A2C3C[side], D_800A2C5C[side], x, z);
+    }
+    D_800A2C3C[side] = x;
+    D_800A2C5C[side] = z;
+    if (disabled)
+        return 0;
+
+    if (D_800A2C7C[side] == direction) {
+        if (D_800A2C8C[side]) {
+            if (direction < 0)
+                return 0x2000;
+            if (direction > 0)
+                return 0x8000;
+        }
+    } else {
+        D_800A2C7C[side] = direction;
+        if (rand() % 100 < chances.percent[side])
+            D_800A2C8C[side] = 1;
+        else
+            D_800A2C8C[side] = 0;
+    }
+
+    if (FREE_PATH_CONTROLS(row)->offset_x[side] || FREE_PATH_CONTROLS(row)->offset_z[side]) {
+        if (reverse)
+            dx = x - (-D_800A2C38[row].x[side] - FREE_PATH_CONTROLS(row)->offset_x[side]);
+        else
+            dx = x - (D_800A2C38[row].x[side] + FREE_PATH_CONTROLS(row)->offset_x[side]);
+        dz = z - (D_800A2C38[row].z[side] + FREE_PATH_CONTROLS(row)->offset_z[side]);
+        dx *= dx;
+        dz *= dz;
+        distance = dx + dz;
+        if (distance < 12000000) {
+            buttons |= 0x40;
+            if (distance < 800000)
+                return 0;
+            return buttons;
+        }
+    }
+
+    if (FREE_PATH_CONTROLS(row)->flags[side] & 1)
+        buttons |= 0x1000;
+    else if (FREE_PATH_CONTROLS(row)->flags[side] & 2)
+        buttons |= 0x4000;
+    if (__builtin_abs(heading - movement) > 0x300)
+        buttons |= 0x80;
+
+    if (reverse) {
+        angles[0] = func_8007F908(x, z, -D_800A2C38[row].x[side], D_800A2C38[row].z[side]);
+        next = FREE_PATH_CONTROLS(row)->next[side];
+        angles[1] = func_8007F908(x, z, -D_800A2C38[next].x[side], D_800A2C38[next].z[side]);
+    } else {
+        angles[0] = func_8007F908(x, z, D_800A2C38[row].x[side], D_800A2C38[row].z[side]);
+        next = FREE_PATH_CONTROLS(row)->next[side];
+        angles[1] = func_8007F908(x, z, D_800A2C38[next].x[side], D_800A2C38[next].z[side]);
+    }
+    error = __builtin_abs(angles[0] - heading);
+    if (error > 0x600)
+        error = __builtin_abs(angles[1] - heading);
+    else
+        error = (error + __builtin_abs(angles[1] - heading)) / 2;
+
+    if (angles[1] > 0) {
+        if (heading > 0)
+            turn = heading < angles[1] ? 0x2000 : 0x8000;
+        else
+            turn = error > 0x800 ? 0x8000 : 0x2000;
+    } else {
+        if (heading < 0)
+            turn = heading < angles[1] ? 0x2000 : 0x8000;
+        else
+            turn = error > 0x800 ? 0x2000 : 0x8000;
+    }
+    if (error > 0x30) {
+        if (error > 0xC0)
+            buttons &= 0xBFFF;
+        if (error > 0x300)
+            buttons |= 0x80;
+        buttons |= turn;
+    }
+    if (FREE_PATH_CONTROLS(row)->speed_percent[side] != 100 &&
+        max_speed / 100 * FREE_PATH_CONTROLS(row)->speed_percent[side] < speed)
+        buttons |= 0x80;
+    if (buttons & 0x80) {
+        if (!(buttons & 0xA000))
+            buttons &= 0xFF7F;
+    }
+    return buttons;
 }
 
 // FUNCTION: FREE.BIN:0x8007F7BC
