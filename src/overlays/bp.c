@@ -643,6 +643,9 @@ extern PACKET *func_8008C670(GsOT_TAG *tag, PACKET *packet, int x, int y,
 
 extern BpMenuTextures D_800973F8;
 
+extern DR_OFFSET *func_8008D888(u_long *ordering_table, void *cursor,
+                                int value, int mode, unsigned int frame);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -9544,4 +9547,75 @@ draw_texture:
         goto draw_texture;
     }
     return packet;
+}
+
+// FUNCTION: BP.BIN:0x8008D664
+unsigned int func_8008D664(int mode, int value)
+{
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    unsigned short offset[2];
+    int saved_value = value;
+    int finished = 0;
+    unsigned int frame;
+    unsigned int buttons;
+    unsigned int previous;
+    unsigned int pressed;
+    unsigned int address_mask;
+    unsigned int length_mask;
+    int index;
+    RenderBuffer *buffer;
+    DR_OFFSET *packet;
+    void *cursor;
+
+    func_80015B70(0x12, 0x80);
+    func_80012868(buffers, 0x2000);
+    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    GsSetProjection(0x200);
+    frame = 0;
+    index = D_8004534C;
+    buttons = -1;
+    address_mask = 0xffffff;
+    length_mask = 0xff000000;
+    do {
+        previous = buttons;
+        buttons = func_8001B320(0, 0);
+        pressed = buttons ^ (previous & buttons);
+        if ((pressed & 0x70) != 0 || frame > 300) {
+            finished = -1;
+        }
+        buffer = &buffers[index];
+        *(void **)buffer->unknown_78 = buffer->allocation;
+        ClearOTag(*(u_long **)buffer->unknown_70, 3);
+        cursor = func_8008D888(*(u_long **)buffer->unknown_70 + 2,
+                               *(void **)buffer->unknown_78, saved_value, mode, frame);
+        *(void **)buffer->unknown_78 = (unsigned char *)cursor + sizeof(DR_OFFSET);
+        packet = cursor;
+        offset[0] = 160;
+        if (index != 0) {
+            offset[1] = 120;
+        } else {
+            offset[1] = 376;
+        }
+        SetDrawOffset(packet, offset);
+        packet->tag = (packet->tag & length_mask) |
+            (**(u_long **)buffer->unknown_70 & address_mask);
+        **(u_long **)buffer->unknown_70 =
+            (**(u_long **)buffer->unknown_70 & length_mask) |
+            ((unsigned int)packet & address_mask);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        frame++;
+        DrawOTag(*(u_long **)buffer->unknown_70);
+        D_80047DC0++;
+        index = (index + 1) % 2;
+    } while (finished >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
+    return frame;
 }

@@ -702,3 +702,5 @@ func_8001728C = 0x8001728C; // type:func
 D_800973EC = 0x800973EC; // size:0xA
 func_8008C670 = 0x8008C670; // type:func
 D_800973F8 = 0x800973F8; // size:0x1E
+SetDrawOffset = 0x8002A684; // type:func
+func_8008D888 = 0x8008D888; // type:func
