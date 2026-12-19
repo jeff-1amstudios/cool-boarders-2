@@ -712,6 +712,7 @@ extern int D_800A5B5C;
 extern int D_800A5B60;
 extern int D_800A5B64;
 extern int D_800A5B68;
+extern void func_80096DE8(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -10188,6 +10189,41 @@ void func_80096070(void)
         *(int *)((char *)&D_800A5B64 + offset) = -1;
         *(int *)((char *)&D_800A5B68 + offset) = -1;
     }
+}
+
+// FUNCTION: COMB.BIN:0x800960E4
+int func_800960E4(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    CombHudFontInit *font;
+    int index;
+    int y;
+
+    if (D_800A5B30 < 8) {
+        font = (CombHudFontInit *)&D_800A5B38[D_800A5B30];
+        func_80096DE8(tim, &font->sprite, &font->mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            font->clut_x = ((unsigned short *)tim)[2];
+            font->clut_y = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        ((int *)((CombHudFont *)font)->unknown_24)[0] = ((unsigned short *)tim)[2];
+        index = D_800A5B30++;
+        y = ((unsigned short *)tim)[3];
+        font->width = advance_x;
+        font->height = advance_y;
+        font->texture_y = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
 
 // FUNCTION: COMB.BIN:0x8009621C
