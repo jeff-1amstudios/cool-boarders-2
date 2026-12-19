@@ -1495,4 +1495,37 @@ typedef struct CombRankingScreen {
 
 int func_800871EC(int mode, CombRankingRecord *records, int *ranks, int player);
 
+typedef struct CombRankingTextures {
+    SpriteTexture entries[12];
+} CombRankingTextures;
+
+typedef struct CombRankingColumns {
+    int x[7];
+} CombRankingColumns;
+
+typedef struct CombRankingText {
+    unsigned char first[34];
+    unsigned char second[34];
+} CombRankingText;
+
+/* Row data starts twelve bytes into the ranking records. */
+typedef struct CombRankingRow {
+    short unknown_00;
+    short score;
+    short second_score;
+    CombRankingText text[2];
+    unsigned char unknown_8e[0x1A];
+} CombRankingRow;
+
+typedef struct CombRankingBoard {
+    int count;
+    int group;
+    int unknown_08;
+    CombRankingRow rows[8];
+} CombRankingBoard;
+
+#define COMB_RANK_BOARD(screen) ((CombRankingBoard *)(screen)->records)
+#define COMB_RANK_TEXT(screen, player) COMB_RANK_BOARD(screen)->rows[player].text[COMB_RANK_BOARD(screen)->group]
+#define COMB_RANK_BANNER(screen) banners.entries[COMB_RANK_BOARD(screen)->group]
+
 #endif

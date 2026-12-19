@@ -650,6 +650,24 @@ extern int func_800166DC(unsigned char command);
 extern PACKET *func_800874E0(unsigned long *table, PACKET *packet, unsigned int buttons,
                              CombRankingScreen *screen, int *ranks, int arg5, int arg6);
 
+extern CombRankingTextures D_80099850;
+extern BackgroundTextures D_800998C8;
+extern RECT D_800998DC;
+extern CVECTOR D_800998E4;
+extern CombRankingColumns D_800998E8;
+extern RECT D_8009FF44;
+extern CVECTOR D_8009FF54;
+extern PACKET *func_8001DFCC(unsigned long *table, PACKET *packet, int x, int y,
+                             int width, int height, int border, CVECTOR *color,
+                             unsigned int shade, unsigned int flags);
+extern PACKET *func_80012EA0(unsigned long *table, PACKET *packet, RECT *texture,
+                             unsigned short clut, int x, int y, unsigned int number, CVECTOR *color);
+extern PACKET *func_80012C30(unsigned long *table, PACKET *packet, RECT *texture,
+                             unsigned short clut, int x, int y, unsigned char *string,
+                             CVECTOR *color, unsigned short mode);
+extern PACKET *func_80088C78(unsigned long *table, PACKET *packet, int x, int y, int rank,
+                             CombRankingRow *row, int player, int shift);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8883,6 +8901,349 @@ int func_800871EC(int mode, CombRankingRecord *records, int *ranks, int player)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
     return 0;
+}
+
+// FUNCTION: COMB.BIN:0x800874E0
+PACKET *func_800874E0(unsigned long *table, PACKET *packet, unsigned int buttons,
+                     CombRankingScreen *screen, int *ranks, int x, int y)
+{
+    SPRT *(*draw_sprite)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char) =
+        (SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))func_80012950;
+    int i;
+    int offset;
+    int last;
+    int scroll;
+    int value;
+    int next_mode;
+    int timer = -1;
+    int delay = -1;
+    int destination = 0;
+    int shade = 128;
+    int slide = 0;
+    int spacing;
+    int shift = 0;
+    int prompt = 0;
+    int positions[8];
+    CVECTOR color;
+    POLY_FT4 *banner;
+    CombRankingTextures textures = D_80099850;
+    BackgroundTextures banners = D_800998C8;
+    RECT digits = D_800998DC;
+    CVECTOR border = D_800998E4;
+    CombRankingColumns columns = D_800998E8;
+
+    switch (screen->mode) {
+    case 8:
+        spacing = (D_8009FF44.h * 2 + 6) * screen->timer / screen->duration;
+        break;
+    case 9:
+    case 10:
+    case 11:
+        spacing = 0;
+        break;
+    default:
+        spacing = D_8009FF44.h * 2 + 6;
+        break;
+    }
+
+    offset = 0;
+    for (i = 0; i < 8; i++) {
+        positions[i] = offset;
+        offset += 16;
+        if (COMB_RANK_TEXT(screen, ranks[i]).first[0]) {
+            offset += spacing;
+        }
+    }
+    offset -= 144;
+    last = -1;
+    for (i = 7; i >= 0; i--) {
+        if (positions[i] > offset) last = i;
+    }
+    if (screen->scale > 1024) {
+        if (positions[screen->rank] < 128) {
+            screen->scale = positions[0];
+            screen->rank = 0;
+        } else {
+            for (i = 0; i < 8; i++) {
+                if (positions[screen->rank] - positions[i] < 112) break;
+            }
+            screen->scale = positions[i];
+            screen->rank = i;
+        }
+        if (screen->mode == 0) screen->target_scale = screen->scale;
+    }
+
+    next_mode = screen->mode;
+    switch (screen->mode) {
+    case 0:
+    case 7:
+        if (buttons & 0x840) {
+            func_80015B70(5, 128);
+            if (screen->mode == 0) {
+                next_mode = 5;
+                timer = 30;
+            } else {
+                next_mode = 8;
+                timer = 15;
+                destination = positions[0];
+                delay = 15;
+            }
+        } else if (screen->initial_delay < 3) {
+            if ((buttons & 0x1000) && screen->rank > 0) {
+                func_80015B70(1, 128);
+                screen->rank--;
+                delay = 12;
+                destination = positions[screen->rank];
+            } else if ((buttons & 0x4000) && screen->rank < last) {
+                func_80015B70(1, 128);
+                screen->rank++;
+                delay = 12;
+                destination = positions[screen->rank];
+            }
+        }
+        break;
+    case 10:
+        if (buttons & 0x840) {
+            func_80015B70(5, 128);
+            next_mode = 11;
+            timer = 30;
+        }
+        break;
+    case 2:
+    case 3:
+        if (screen->timer == 0) {
+            next_mode = 0;
+            timer = 0;
+        }
+        break;
+    case 4:
+        if (screen->timer == 0) {
+            next_mode = 0;
+            timer = 0;
+            ((int (*)(int))func_800166DC)(ranks[screen->player + 8] + 17);
+        }
+        break;
+    case 6:
+        if (screen->timer == 0) {
+            next_mode = 7;
+            timer = 0;
+            ((int (*)(int))func_800166DC)(ranks[screen->player + 8] + 17);
+        }
+        break;
+    case 5:
+    case 11:
+        if (screen->timer == 0) {
+            next_mode = -1;
+            timer = 0;
+        }
+        break;
+    case 8:
+        if (screen->timer == 0) {
+            next_mode = 9;
+            timer = 20;
+        }
+        break;
+    case 9:
+        if (screen->timer == 0) {
+            next_mode = 10;
+            timer = 0;
+            if (ranks[screen->player + 8] == 0) func_800166DC(25);
+            else if (ranks[screen->player + 8] == 7) func_800166DC(31);
+            func_800166DC(32);
+        }
+        break;
+    case 1:
+        if (screen->timer == 0 || (screen->timer < 60 && (buttons & 0x840))) {
+            next_mode = 3;
+            timer = 30;
+            destination = 4096;
+            delay = 60;
+            screen->end_timer = 91;
+        }
+        break;
+    }
+
+    switch (screen->mode) {
+    case 1:
+        shade = 0;
+        break;
+    case 3:
+        shade = (screen->duration - screen->timer) * 128 / screen->duration;
+        break;
+    case 2:
+        shade = (screen->duration - screen->timer) * 128 / screen->duration;
+        break;
+    case 0:
+    case 7:
+        prompt = 128;
+        break;
+    case 9:
+        shift = 100 - screen->timer * screen->timer * 100 / (screen->duration * screen->duration);
+        break;
+    case 10:
+        shift = 100;
+        prompt = 128;
+        break;
+    case 4:
+        slide = screen->timer * screen->timer * 320 / (screen->duration * screen->duration);
+        break;
+    case 6:
+        slide = screen->timer * screen->timer * 320 / (screen->duration * screen->duration);
+        break;
+    case 5:
+        slide = (screen->duration - screen->timer + 1) * (screen->duration - screen->timer + 1) * 320 / (screen->duration * screen->duration);
+        break;
+    case 11:
+        shift = 100;
+        slide = (screen->duration - screen->timer + 1) * (screen->duration - screen->timer + 1) * 320 / (screen->duration * screen->duration);
+        break;
+    }
+
+    if (screen->end_timer > 0) {
+        if (screen->end_duration - screen->end_timer < 30) {
+            value = (screen->end_duration - screen->end_timer) * 128 / 30;
+        } else if (screen->end_timer < 30) {
+            value = screen->end_timer * 128 / 30;
+        } else {
+            value = 128;
+        }
+        banner = (POLY_FT4 *)packet;
+        packet += sizeof(*banner);
+        ((PrimitiveTag *)banner)->length = 9;
+        banner->code = 0x2C;
+        banner->x0 = x + (short)(160 - COMB_RANK_BANNER(screen).w / 2);
+        banner->y0 = y + 80;
+        banner->x1 = x + (short)(160 - COMB_RANK_BANNER(screen).w / 2) + COMB_RANK_BANNER(screen).w;
+        banner->y1 = y + 80;
+        banner->x2 = x + (short)(160 - COMB_RANK_BANNER(screen).w / 2);
+        banner->y2 = y + (short)(80 + COMB_RANK_BANNER(screen).h);
+        banner->x3 = x + (short)(160 - COMB_RANK_BANNER(screen).w / 2) + COMB_RANK_BANNER(screen).w;
+        banner->y3 = y + (short)(80 + COMB_RANK_BANNER(screen).h);
+        banner->u0 = COMB_RANK_BANNER(screen).u;
+        banner->v0 = COMB_RANK_BANNER(screen).v;
+        banner->u1 = COMB_RANK_BANNER(screen).u + (COMB_RANK_BANNER(screen).w - 1);
+        banner->v1 = COMB_RANK_BANNER(screen).v;
+        banner->u2 = COMB_RANK_BANNER(screen).u;
+        banner->v2 = COMB_RANK_BANNER(screen).v + (COMB_RANK_BANNER(screen).h - 1);
+        banner->u3 = COMB_RANK_BANNER(screen).u + (COMB_RANK_BANNER(screen).w - 1);
+        banner->v3 = COMB_RANK_BANNER(screen).v + (COMB_RANK_BANNER(screen).h - 1);
+        banner->clut = COMB_RANK_BANNER(screen).clut;
+        banner->tpage = COMB_RANK_BANNER(screen).tpage;
+        banner->r0 = banner->g0 = banner->b0 = value;
+        banner->code |= 2;
+        ((PrimitiveTag *)banner)->address = ((PrimitiveTag *)table)->address;
+        ((PrimitiveTag *)table)->address = (unsigned long)banner;
+    }
+
+    packet = (PACKET *)draw_sprite(table, (SPRT *)packet, 16 + slide + x, y + 16,
+                                    &textures.entries[0], shade);
+    packet = (PACKET *)func_80012B6C(table, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    packet = func_8001DFCC(table, packet, 16 + slide + x, y + 16, textures.entries[0].w,
+                           textures.entries[0].h, 2, &border, shade, 0);
+    packet = (PACKET *)draw_sprite(table, (SPRT *)packet, 16 - slide + x, y + 39,
+                                    &textures.entries[COMB_RANK_BOARD(screen)->group + 1], shade);
+    packet = (PACKET *)func_80012B6C(table, (DR_TPAGE *)packet, textures.entries[COMB_RANK_BOARD(screen)->group + 1].tpage);
+    packet = func_8001DFCC(table, packet, 16 - slide + x, y + 39, textures.entries[1].w,
+                           textures.entries[1].h, 2, &border, shade, 0);
+    packet = (PACKET *)draw_sprite(table, (SPRT *)packet, 176 + slide + x, y + 16,
+                                    &textures.entries[10], shade);
+    packet = (PACKET *)func_80012B6C(table, (DR_TPAGE *)packet, textures.entries[10].tpage);
+    color.r = color.g = color.b = shade;
+    packet = func_80012EA0(table, packet, &digits, 0x7472, 228 + slide + x, y + 16,
+                           screen->records->count + 1, &color);
+    i = 16;
+    if (screen->records->count < 9) i = 8;
+    packet = func_8001DFCC(table, packet, 176 + slide + x, y + 16,
+                           textures.entries[10].w + i + 4, textures.entries[10].h, 2, &border, shade, 0);
+    if (prompt) {
+        value = __builtin_abs((D_80047DC0 & 31) - 16);
+        prompt = value * 9 + 48;
+        packet = (PACKET *)draw_sprite(table, (SPRT *)packet, x + 208, y + 43,
+                                        &textures.entries[11], prompt);
+        packet = (PACKET *)func_80012B6C(table, (DR_TPAGE *)packet, textures.entries[11].tpage);
+    }
+    for (i = 0; i < 5; i++) {
+        if (i < 3 || !shift) {
+            packet = (PACKET *)draw_sprite(table, (SPRT *)packet, 16 + columns.x[i] + slide + x, y + 62,
+                                            &textures.entries[i + 3], shade);
+            packet = (PACKET *)func_80012B6C(table, (DR_TPAGE *)packet, textures.entries[i + 3].tpage);
+        }
+    }
+    packet = (PACKET *)draw_sprite(table, (SPRT *)packet, 16 + columns.x[5] + slide + x - shift, y + 62,
+                                    &textures.entries[8], shade);
+    packet = (PACKET *)func_80012B6C(table, (DR_TPAGE *)packet, textures.entries[8].tpage);
+    packet = func_8001DFCC(table, packet, 16 + slide + x, y + 62,
+                           288 - shift, 12, 2, &border, shade, 0);
+    if (shift) {
+        packet = (PACKET *)draw_sprite(table, (SPRT *)packet, 16 + columns.x[6] + slide + x - shift, y + 62,
+                                        &textures.entries[9], 128);
+        packet = (PACKET *)func_80012B6C(table, (DR_TPAGE *)packet, textures.entries[9].tpage);
+        packet = func_8001DFCC(table, packet, 328 + slide + x - shift, y + 62,
+                               64, 12, 2, &border, shade, 0);
+    }
+
+    if (screen->initial_delay >= 0) {
+        if (screen->mode == 8) {
+        scroll = screen->scale - (screen->scale - screen->target_scale) * screen->initial_delay /
+                 screen->delay;
+    } else if (screen->mode != 5 && screen->mode != 11) {
+        scroll = screen->scale - (screen->scale - screen->target_scale) *
+                 (screen->initial_delay * screen->initial_delay) / (screen->delay * screen->delay);
+        } else scroll = screen->scale;
+    } else scroll = screen->scale;
+
+    for (i = 0; i < 8; i++) {
+        if (78 - scroll > 240) break;
+        if (scroll < 16) {
+            slide = -slide;
+            packet = func_80088C78(table, packet, x + slide, 78 - scroll + y, i,
+                                   &COMB_RANK_BOARD(screen)->rows[ranks[i]], ranks[i], shift);
+            color.r = i * 64 / 7 + 64;
+            color.g = (7 - i) * 128 / 7 + 32;
+            color.b = 24;
+            if (ranks[i] == screen->player) {
+                value = 31 - (D_80047DC0 & 31);
+                color.r += (192 - color.r) * value / 32;
+                color.g += (192 - color.g) * value / 32;
+                color.b += (192 - color.b) * value / 32;
+            }
+            packet = func_8001DFCC(table, packet, 16 + slide + x, 78 - scroll + y,
+                                   288 - shift, 12, 2, &color, 128, 0);
+            if (shift > 0) {
+                packet = func_8001DFCC(table, packet, 328 + slide + x - shift, 78 - scroll + y,
+                                       64, 12, 2, &color, 128, 0);
+            }
+        }
+        scroll -= 16;
+        offset = scroll - spacing + D_8009FF44.h * 2 + 6;
+        if (COMB_RANK_TEXT(screen, ranks[i]).first[0]) {
+            if (offset < 16 && spacing > D_8009FF44.h) {
+                packet = func_80012C30(table, packet, &D_8009FF44, 0x733E,
+                                       16 + slide + x, 78 - offset + y,
+                                       COMB_RANK_TEXT(screen, ranks[i]).first, &D_8009FF54, 0);
+            }
+            offset -= D_8009FF44.h;
+            if (offset < 16 && COMB_RANK_TEXT(screen, ranks[i]).second && spacing > 0) {
+                packet = func_80012C30(table, packet, &D_8009FF44, 0x733E,
+                                       16 + slide + x, 78 - offset + y,
+                                       COMB_RANK_TEXT(screen, ranks[i]).second, &D_8009FF54, 0);
+            }
+            scroll -= spacing;
+        }
+    }
+    if (screen->initial_delay > 0) screen->initial_delay--;
+    if (screen->timer > 0) screen->timer--;
+    if (screen->end_timer > 0) screen->end_timer--;
+    if (timer >= 0) {
+        screen->duration = screen->timer = timer;
+    }
+    if (delay >= 0) {
+        screen->delay = screen->initial_delay = delay;
+        screen->target_scale = screen->scale;
+        screen->scale = destination;
+    }
+    screen->mode = next_mode;
+    return packet;
 }
 
 // FUNCTION: COMB.BIN:0x8008B9DC
