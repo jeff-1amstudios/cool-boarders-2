@@ -11271,3 +11271,13 @@ void func_800910E0(int radius, SVECTOR *rotation, SVECTOR *result)
     result->vy = radius * rsin(rotation->vx) >> 12;
     result->vz = horizontal * rcos(rotation->vy) >> 12;
 }
+
+// FUNCTION: COMB.BIN:0x80091188
+long func_80091188(long x, long y, long z, short *angles)
+{
+    long horizontal = SquareRoot0(x * x + z * z);
+
+    angles[0] = (ratan2(y, horizontal) << 20) >> 20;
+    angles[1] = (ratan2(x, z) << 20) >> 20;
+    return horizontal;
+}
