@@ -733,3 +733,6 @@ SetRotMatrix = 0x800200DC; // type:func
 SetTransMatrix = 0x8002010C; // type:func
 RotAverageNclip4 = 0x800205FC; // type:func
 func_80090DA4 = 0x80090DA4; // type:func
+func_800910E0 = 0x800910E0; // type:func
+rsin = 0x8001F5DC; // type:func
+rcos = 0x8001F6A8; // type:func
