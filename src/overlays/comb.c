@@ -594,6 +594,8 @@ extern void func_80097A18(BpAnimationState *state, const int *indices,
 extern BpModelResources *D_800A4AA0;
 extern void func_80080068(BpModelResources *resources);
 
+extern int D_8009FFB0;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -729,6 +731,14 @@ unsigned int func_8005B968(unsigned int value, int mode)
         break;
     }
     return D_8009A398;
+}
+
+// FUNCTION: COMB.BIN:0x8005B9C0
+void func_8005B9C0(void)
+{
+    if (D_8009FFB0 < 0) {
+        D_8009FFB0 = 0;
+    }
 }
 
 // FUNCTION: COMB.BIN:0x8005BA08
