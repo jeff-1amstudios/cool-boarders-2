@@ -6083,6 +6083,13 @@ int func_80074FD0(CombPlaybackResetView *player)
     return sizeof(CombPlaybackRecord);
 }
 
+// FUNCTION: COMB.BIN:0x80075020
+int func_80075020(CombPlaybackResetView *player)
+{
+    player->record = *D_800A5D4C;
+    return sizeof(CombPlaybackRecord);
+}
+
 // FUNCTION: COMB.BIN:0x80075070
 void func_80075070(CombCameraTransitionPlayer *player, int value, VECTOR *saved)
 {
