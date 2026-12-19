@@ -1452,4 +1452,6 @@ typedef struct CombPointsSuffix {
     char text[4];
 } CombPointsSuffix;
 
+#define COMB_PATH_CONTROLS(row) ((BpPathControls *)&D_800A4D80[row])
+
 #endif
