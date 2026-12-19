@@ -602,6 +602,9 @@ extern DR_MODE D_800A4A60;
 extern int func_800956FC(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
+extern short D_8009A908;
+extern short D_8009A90A;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -5914,6 +5917,45 @@ void func_800733B4(CombPlayer *player, CombPlayer *second, int mode)
 void func_80074230(void)
 {
     D_800A4CA8 = 0;
+}
+
+// FUNCTION: COMB.BIN:0x80074240
+void func_80074240(GsOT *ot, short x, short y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_8009A908) {
+        D_8009A90A += 10;
+        if (D_8009A90A > 255) {
+            D_8009A90A = 255;
+            D_8009A908 = 0;
+        }
+    } else {
+        D_8009A90A -= 10;
+        if (D_8009A90A < 0) {
+            D_8009A90A = 0;
+            D_8009A908 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_8009A90A;
+    tile.g0 = D_8009A90A;
+    tile.b0 = D_8009A90A;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_80096D78(ot->org, &mode);
 }
 
 // FUNCTION: COMB.BIN:0x80074D0C
