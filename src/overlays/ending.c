@@ -1514,6 +1514,12 @@ void func_80060134(unsigned char red, unsigned char green, unsigned char blue, i
     } while (ring < 7);
 }
 
+// FUNCTION: ENDING.BIN:0x80060F44
+void func_80060F44(void)
+{
+    func_8001F378(D_80064110);
+}
+
 // FUNCTION: ENDING.BIN:0x80060F6C
 EndingCoordinateEntry *func_80060F6C(EndingCoordinateTable *table, int id)
 {
