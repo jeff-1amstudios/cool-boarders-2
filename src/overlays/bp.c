@@ -7518,6 +7518,15 @@ int func_800932E0(int value, char *buffer, int width, char pad)
     return nonnegative;
 }
 
+// FUNCTION: BP.BIN:0x80093478
+void func_80093478(GsOT_TAG *tag, int font)
+{
+    *(DR_MODE *)D_80058ACC = D_8009FA70[font].draw_mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
+
 // FUNCTION: BP.BIN:0x80093514
 int func_80093514(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                   int x, int y, int advance_x, int advance_y, int wrap)
