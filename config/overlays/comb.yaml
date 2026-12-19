@@ -175,6 +175,8 @@ segments:
   - [0x14f44, c, func_8006FAAC]
   - [0x15030, c, func_8006FB98]
   - [0x15124, asm, body_15124]
+  - [0x15380, c, func_8006FEE8]
+  - [0x15514, asm, body_15514]
   - [0x1578c, c, func_800702F4]
   - [0x159ac, c, func_80070514]
   - [0x15bf8, c, func_80070760]
