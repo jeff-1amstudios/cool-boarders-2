@@ -5434,6 +5434,13 @@ int func_80075784(FreePlaybackResetView *player)
     return sizeof(FreePlaybackRecord);
 }
 
+// FUNCTION: FREE.BIN:0x800757D4
+int func_800757D4(FreePlaybackResetView *player)
+{
+    player->record = *D_800A3C04;
+    return sizeof(FreePlaybackRecord);
+}
+
 // FUNCTION: FREE.BIN:0x80075824
 void func_80075824(FreeCameraTransitionPlayer *player, int value, VECTOR *saved)
 {
