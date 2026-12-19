@@ -7267,6 +7267,16 @@ int func_8007EDB0(int fadeOutDuration, int singleStep)
     return volume;
 }
 
+// FUNCTION: FREE.BIN:0x8007EFA0
+void func_8007EFA0(void)
+{
+    D_8009A454 = -1;
+    D_8009A458 = -1;
+    D_8009A45C = 0;
+    D_800A2C30 = 0;
+    SpuSetKey(0, 0x100000);
+}
+
 // FUNCTION: FREE.BIN:0x8007F7BC
 int func_8007F7BC(short side, short first, short second, VECTOR *position, short reverse)
 {
