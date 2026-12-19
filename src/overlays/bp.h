@@ -958,4 +958,8 @@ typedef struct BpMenuResults {
     int values[4];
 } BpMenuResults;
 
+typedef struct BpMenuTextures {
+    SpriteTexture entries[3];
+} BpMenuTextures;
+
 #endif
