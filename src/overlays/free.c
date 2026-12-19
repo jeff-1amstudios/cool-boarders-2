@@ -608,6 +608,11 @@ extern short D_800987EE;
 extern int func_80079104(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int advance_x, int advance_y, int wrap);
 extern void func_80079284(GsOT_TAG *tag, SPRT *sprite);
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern int D_8009A454;
+extern int D_8009A458;
+extern short D_8009A45C;
+extern int D_800A2C30;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -7203,6 +7208,16 @@ int func_8007E520(int value, int divisor)
 void func_8007E7FC(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: FREE.BIN:0x8007ED5C
+void func_8007ED5C(int sample, int fadeInDuration, short volume)
+{
+    D_8009A454 = fadeInDuration;
+    D_8009A458 = -1;
+    D_8009A45C = volume;
+    D_800A2C30 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
 
 // FUNCTION: FREE.BIN:0x8007F7BC
