@@ -962,4 +962,10 @@ typedef struct BpMenuTextures {
     SpriteTexture entries[3];
 } BpMenuTextures;
 
+typedef struct BpKidHeader {
+    unsigned char magic[3];
+    unsigned char blockSize;
+    unsigned int encodedSize;
+} BpKidHeader;
+
 #endif
