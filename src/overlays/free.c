@@ -3154,6 +3154,35 @@ void func_8006A4D0(FreeAnimationResetPlayer *player, BpPlayerSample *sample)
     sample->mode = player->history[0].mode;
 }
 
+// FUNCTION: FREE.BIN:0x8006A548
+int func_8006A548(FreeAnimationResetPlayer *player, BpPlayerSample *sample)
+{
+    if ((unsigned short)sample->animation < 2) {
+        return 0;
+    }
+
+    if (sample->mode != 0x80) {
+        player->history[0].x += sample->dx;
+        player->history[0].y += sample->dy;
+        player->history[0].z += sample->dz;
+        player->rotation.vx = sample->pitch;
+        player->rotation.vy = sample->heading;
+        player->rotation.vz = 0;
+        player->alternate_rotation.vx = sample->secondary_pitch;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->history[0].mode = sample->mode;
+    } else {
+        func_8006A788((FreeSpawnPlayerView *)player, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        player->rotation.vx = sample->pitch;
+        player->rotation.vy = sample->heading;
+        player->rotation.vz = 0;
+        player->alternate_rotation.vx = 0;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->history[0].mode = 0;
+    }
+    return -1;
+}
+
 // FUNCTION: FREE.BIN:0x8006A65C
 void func_8006A65C(FreePlayerCoordinates *player)
 {
