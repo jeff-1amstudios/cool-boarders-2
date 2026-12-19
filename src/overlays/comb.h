@@ -1454,4 +1454,9 @@ typedef struct CombPointsSuffix {
 
 #define COMB_PATH_CONTROLS(row) ((BpPathControls *)&D_800A4D80[row])
 
+typedef struct CombCourseList {
+    int count;
+    void *entries;
+} CombCourseList;
+
 #endif

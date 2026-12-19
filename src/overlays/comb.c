@@ -634,6 +634,14 @@ extern BpTurnChances D_800993C4;
 extern short D_800A4DC4[8];
 extern short D_800A4DD4[8];
 
+extern CombCourseList D_8009FEC0[16];
+extern short D_8009FF40;
+extern int D_800A57C8;
+extern void *D_800A57CC;
+extern int D_800A57D0;
+extern int D_800A57D4;
+extern short D_800A57D8;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -8690,6 +8698,17 @@ void func_80081184(void *data)
         LoadImage(&rect, frame + 16);
         D_800A4DEC = (D_800A4DEC + 1) % 2;
     }
+}
+
+// FUNCTION: COMB.BIN:0x80081270
+void func_80081270(short value)
+{
+    D_800A57D0 = 0;
+    D_800A57D4 = 0;
+    D_800A57D8 = value;
+    D_800A57CC = D_8009FEC0[D_800A5D5C->course].entries;
+    D_800A57C8 = D_8009FEC0[D_800A5D5C->course].count;
+    D_8009FF40++;
 }
 
 // FUNCTION: COMB.BIN:0x8008B9DC
