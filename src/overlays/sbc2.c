@@ -1780,3 +1780,31 @@ void func_80061A38(BpMotionState *state, short mode, int value, int x, int y, in
     state->word_1a0 = 0;
     ReadGeomOffset(&D_8009B7E8, &D_8009B7F0);
 }
+
+// FUNCTION: SBC2.BIN:0x80061B58
+void func_80061B58(SbcRenderPlayer *player)
+{
+    SbcRenderState *view = player->view;
+    int state = view->state;
+    int heading;
+
+    switch (state) {
+    case 0:
+        state = 1;
+        break;
+    case 2:
+        state = 6;
+        break;
+    case 1:
+    case 5:
+    case 6:
+        state = 0;
+        break;
+    }
+    view->state = state;
+    heading = ((SbcTurnPlayer *)player)->heading;
+    if (((SbcRenderObjectView *)player)->forward_order != 0)
+        heading += 0x800;
+    view->heading = heading;
+    view->timer = 0;
+}
