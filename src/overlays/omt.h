@@ -842,4 +842,21 @@ typedef union OmtRankingWork {
     int *sum;
 } OmtRankingWork;
 
+typedef struct OmtRankingState {
+    int mode;
+    OmtRankingRecord *records;
+    int player;
+    int unknown_0c;
+    int value;
+    int position;
+    int target;
+    int delay;
+    int initial_delay;
+    int timer;
+    int duration;
+    int timeout;
+    int initial_timeout;
+    unsigned char unknown_34[12];
+} OmtRankingState;
+
 #endif

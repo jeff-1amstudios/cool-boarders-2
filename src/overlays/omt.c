@@ -668,6 +668,11 @@ extern short D_8009B004[8];
 
 extern int D_80047DA0[];
 
+extern int func_800166DC(unsigned char command);
+extern unsigned char *func_80088C3C(unsigned long *ordering_table, unsigned char *packet,
+                                    unsigned int buttons, OmtRankingState *state,
+                                    int *values, int x, int y);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -10525,4 +10530,96 @@ void func_80088654(int mode, int *ranks, OmtRankingRecord *records)
         values[selected] = removed;
         work.index++;
     } while (work.index < 8);
+}
+
+// FUNCTION: OMT.BIN:0x80088948
+int func_80088948(int mode, OmtRankingRecord *records, int *values, int player)
+{
+    RenderBuffer buffers[2];
+    unsigned long ordering_tables[2][3];
+    OmtRankingState state;
+    int buffer_index;
+    unsigned int buttons;
+    RenderBuffer *buffer;
+    int score;
+    OmtRankingRecord *record;
+
+    func_80012868(buffers, 0x4000);
+    *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
+    func_80016804();
+    func_800166A4();
+
+    state.position = 4096;
+    state.records = records;
+    state.player = player;
+    state.mode = mode;
+    state.value = values[player + 8];
+    switch (mode) {
+    case 0:
+        state.duration = state.timer = 0;
+        state.position = state.target = 0;
+        state.delay = state.initial_delay = -1;
+        state.initial_timeout = state.timeout = -1;
+        break;
+    case 4:
+    case 6:
+        state.duration = state.timer = 30;
+        state.target = 4096;
+        state.delay = state.initial_delay = -1;
+        state.initial_timeout = state.timeout = -1;
+        record = records + player;
+        score = (&record->score)[*(int *)records->unknown_04];
+        if (score < 300) {
+            func_800166DC(16);
+        } else if (score < 600) {
+            func_800166DC(15);
+        } else if (score < 800) {
+            func_800166DC(13);
+        } else {
+            func_800166DC(14);
+        }
+        break;
+    case 1:
+        state.duration = state.timer = 90;
+        state.position = state.target = -200;
+        state.delay = state.initial_delay = -1;
+        state.initial_timeout = state.timeout = 180;
+        break;
+    case 2:
+    case 3:
+    case 5:
+    default:
+        state.mode = 2;
+        state.duration = state.timer = 30;
+        state.target = -200;
+        state.delay = state.initial_delay = 60;
+        state.initial_timeout = state.timeout = -1;
+        break;
+    }
+
+    buffer_index = D_8004534C;
+    while (state.mode >= 0) {
+        buttons = func_8001B320(0, 0);
+        buffer = &buffers[buffer_index];
+        *(unsigned char **)buffer->unknown_78 = buffer->allocation;
+        ClearOTag(*(unsigned long **)buffer->unknown_70, 3);
+        *(unsigned char **)buffer->unknown_78 = func_80088C3C(
+            *(unsigned long **)buffer->unknown_70, *(unsigned char **)buffer->unknown_78,
+            buttons, &state, values, 0, 0);
+        func_80016748();
+        func_80016AEC();
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(unsigned long **)buffer->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer_index;
+    return 0;
 }
