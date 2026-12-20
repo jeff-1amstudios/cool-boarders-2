@@ -205,6 +205,11 @@ extern VECTOR D_8008D0A8;
 
 extern void func_8008B3C8(SVECTOR *rotation);
 
+extern void func_800706B8(BpSurfaceState *surface, VECTOR *position);
+extern int D_8008D0D8;
+extern int D_8008D0DC;
+extern int D_8008D0E0;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2654,4 +2659,82 @@ int func_800630CC(SbcRenderPlayer *player, int frozen)
     GsSetRefView2L(&camera->view);
     camera->view.rz = value;
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x8006355C
+void func_8006355C(Sbc2SurfaceMotionPlayer *player)
+{
+    VECTOR projected;
+    BpSurfaceState original;
+    BpSurfaceState moved;
+    VECTOR delta;
+    int damping = player->damping;
+    int mode = player->previous.mode;
+    int alternate = player->query.word_18;
+
+    switch (mode) {
+    case 1:
+    case 2:
+        delta.vx = 0;
+        delta.vy = D_8008D0E0;
+        delta.vz = 0;
+        break;
+    case 0:
+    default:
+        delta.vx = 0;
+        if (player->vertical_speed > 0xA000)
+            delta.vy = D_8008D0D8;
+        else
+            delta.vy = D_8008D0DC;
+        delta.vz = 0;
+    }
+    delta.vx = ((delta.vx << 4) >> 4) / 900;
+    delta.vy = ((delta.vy << 4) >> 4) / 900;
+    delta.vz = ((delta.vz << 4) >> 4) / 900;
+    if (mode == 0) {
+        original.kind = 0;
+        original.x = 0;
+        original.y = 0x800;
+        original.z = 0;
+        original.surface = -1;
+        original.mode = 2;
+        original.height = 0;
+        original.word_18 = 0;
+        original.word_54 = 0;
+        original.word_50 = 0;
+        moved.kind = 0;
+        moved.x = 0;
+        moved.y = 0x800;
+        moved.z = 0;
+        moved.surface = -1;
+        moved.mode = 2;
+        moved.height = 0;
+        moved.word_18 = 0;
+        moved.word_54 = 0;
+        moved.word_50 = 0;
+        if (alternate == 0)
+            original = player->previous;
+        else
+            original = player->query;
+        moved = original;
+        moved.x += delta.vx;
+        moved.y += delta.vy;
+        moved.z += delta.vz;
+        if (original.height - moved.y < 0) {
+            func_800706B8(&moved, &projected);
+            delta.vx = projected.vx - original.x;
+            delta.vy = projected.vy - original.y;
+            delta.vz = projected.vz - original.z;
+        }
+    }
+    delta.vx = delta.vx * 0x3840 >> 4;
+    delta.vy = delta.vy * 0x3840 >> 4;
+    delta.vz = delta.vz * 0x3840 >> 4;
+    if (damping > 0) {
+        delta.vx = delta.vx * 3 / 10;
+        delta.vz = delta.vz * 3 / 10;
+    }
+    player->acceleration.vx += delta.vx;
+    player->acceleration.vy += delta.vy;
+    player->acceleration.vz += delta.vz;
 }

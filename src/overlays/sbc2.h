@@ -274,4 +274,17 @@ typedef struct Sbc2PosePlayer {
     BpPoseInput *pose;
 } Sbc2PosePlayer;
 
+typedef struct Sbc2SurfaceMotionPlayer {
+    unsigned char unknown_000[0x80];
+    BpSurfaceState previous;
+    unsigned char unknown_0d8[0x58];
+    BpSurfaceState query;
+    unsigned char unknown_188[0xADC];
+    int damping;
+    unsigned char unknown_c68[0x3C78];
+    VECTOR acceleration;
+    int speed;
+    int vertical_speed;
+} Sbc2SurfaceMotionPlayer;
+
 #endif
