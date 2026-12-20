@@ -327,6 +327,7 @@ segments:
   - [0x345a0, c, func_8008F108]
   - [0x34608, c, func_8008F170]
   - [0x34714, asm, body_34714]
+  - [0x34b04, c, func_8008F66C]
   - [0x34c9c, c, func_8008F804]
   - [0x34d38, c, func_8008F8A0]
   - [0x34ea8, c, func_8008FA10]
