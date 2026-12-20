@@ -578,6 +578,8 @@ extern void *func_800917BC(void *command, BpAnimationState *state,
 
 extern int D_8009997C;
 
+extern int func_80073950(OmtPlayerResources *player);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -1424,6 +1426,21 @@ void func_8005F918(void)
 {
     func_80015F98();
     func_800173C0(14, 2);
+}
+
+// FUNCTION: OMT.BIN:0x8005F944
+void func_8005F944(const unsigned char *source)
+{
+    int i;
+    OmtPlayerResources *player;
+
+    i = 0;
+    player = D_8009BD38;
+    do {
+        player->unknown_0000[0xCBC + i] = source[i];
+        i++;
+    } while (i < 4);
+    func_80073950(player);
 }
 
 // FUNCTION: OMT.BIN:0x8005F98C
