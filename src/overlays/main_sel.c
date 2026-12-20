@@ -386,6 +386,10 @@ extern CVECTOR D_8007ABFC;
 extern SpriteTexture D_8007AC00;
 extern SpriteTexture D_8007AC0C;
 
+extern void func_80012868(RenderBuffer *buffers, unsigned int size);
+extern int func_8001F378(void *allocation);
+extern short D_8004534C;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -5796,4 +5800,64 @@ PACKET *func_80079758(unsigned long *ordering_table, PACKET *packet,
         i++;
     } while (value != 0 || i < 3);
     return packet;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x800754CC
+int func_800754CC(int animate, int selection, int row, int mode)
+{
+    RenderBuffer buffers[2];
+    unsigned long ordering_tables[2][3];
+    int state[7];
+    RenderBuffer *buffer;
+    int index;
+    unsigned int buttons;
+    unsigned int pressed;
+    unsigned int current;
+    unsigned int previous;
+
+    func_80012868(buffers, 0x4000);
+    *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
+    if (animate == 1) {
+        func_80015B70(4, 0x80);
+        state[2] = 1;
+        state[4] = 20;
+    } else {
+        state[2] = 0;
+        state[4] = 0;
+    }
+    state[3] = row;
+    state[0] = selection;
+    state[1] = selection;
+    state[6] = mode;
+    state[5] = 0;
+
+    index = D_8004534C;
+    buttons = -1U;
+    while (state[2] >= 0) {
+        unsigned int held;
+        current = func_8001B320(0, 0);
+        previous = buttons;
+        buttons = current;
+        held = previous & buttons;
+        pressed = buttons ^ held;
+        buffer = &buffers[index];
+        *(unsigned char **)buffer->unknown_78 = buffer->allocation;
+        ClearOTag(*(unsigned long **)buffer->unknown_70, 3);
+        *(unsigned char **)buffer->unknown_78 =
+            func_80075688(*(unsigned long **)buffer->unknown_70,
+                          *(unsigned char **)buffer->unknown_78, pressed, state, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(unsigned long **)buffer->unknown_70);
+        index = (index + 1) % 2;
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
+    return state[0];
 }
