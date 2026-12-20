@@ -264,7 +264,7 @@ segments:
   - [0x217ec, c, func_8007C354]
   - [0x2212c, c, func_8007CC94]
   - [0x22250, c, func_8007CDB8]
-  - [0x2243c, asm, body_2243C]
+  - [0x2243c, c, func_8007CFA4]
   - [0x22688, c, func_8007D1F0]
   - [0x227b0, c, sbc1_scale_kind5]
   - [0x2283c, c, func_8007D3A4]
