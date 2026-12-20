@@ -605,6 +605,8 @@ extern char D_80092620[7];
 extern int D_8009C0C8;
 extern PACKET *func_8007B570(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 extern PACKET *func_80079BFC(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern void func_80075D9C(GsOT_TAG *tag, int value, int mode, int first, int second);
+extern void func_80074A8C(GsOT *ot, int first, int second);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -4110,6 +4112,13 @@ void func_8006AA3C(GsOT *ot, int value, int *state, int shift, int extra)
 void func_8006AA94(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_80079BFC(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: OMT.BIN:0x8006AAD0
+void func_8006AAD0(GsOT *ot, int value, int mode, int first, int second)
+{
+    func_80075D9C(&ot->org[3], value, mode, first - 0x84, second + 0x50);
+    func_80074A8C(ot, first, second);
 }
 
 // FUNCTION: OMT.BIN:0x8006B218
