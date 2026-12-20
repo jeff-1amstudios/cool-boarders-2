@@ -49,7 +49,7 @@ segments:
   - [0xc6c, asm, body_after_8005B3C8]
   - [0x13b4, c, func_8005BF1C]
   - [0x1510, c, func_8005C078]
-  - [0x17a0, asm, body_after_8005C078]
+  - [0x17a0, c, func_8005C308]
   - [0x1a58, c, func_8005C5C0]
   - [0x1c6c, c, func_8005C7D4]
   - [0x1dd4, c, func_8005C93C]

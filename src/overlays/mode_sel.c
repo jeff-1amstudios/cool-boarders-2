@@ -554,6 +554,77 @@ unsigned char *func_8005C078(GsOT *buffers, unsigned char *packet)
     return packet;
 }
 
+// FUNCTION: MODE_SEL.BIN:0x8005C308
+unsigned char *func_8005C308(GsOT *buffers, unsigned char *packet)
+{
+    short page_x[4];
+    short page_y[4];
+    short texture_u[4];
+    short texture_v[4];
+    short clut_x[4];
+    short clut_y[4];
+    short screen_x[4];
+    short screen_y[4];
+    short width[4];
+    short height[4];
+    short i;
+    POLY_FT4 *quad;
+    short active;
+
+    page_x[0] = 0x3C0;
+    page_y[0] = 0;
+    clut_x[0] = 0x300;
+    clut_y[0] = 0x1FE;
+    texture_u[0] = 0;
+    texture_v[0] = 0;
+    screen_x[0] = -160;
+    screen_y[0] = -120;
+    width[0] = 120;
+    height[0] = 240;
+    page_x[1] = 0x340;
+    page_y[1] = 0;
+    clut_x[1] = 0x300;
+    clut_y[1] = 0x1FF;
+    texture_u[1] = 0;
+    texture_v[1] = 0;
+    screen_x[1] = -40;
+    screen_y[1] = -120;
+    width[1] = 200;
+    height[1] = 240;
+
+    active = GsGetActiveBuff();
+    for (i = 0; i < 2; i++) {
+        quad = (POLY_FT4 *)packet;
+        packet += sizeof(POLY_FT4);
+        ((PrimitiveTag *)quad)->length = 9;
+        quad->code = 0x2C;
+        quad->r0 = 0x7F;
+        quad->g0 = 0x7F;
+        quad->b0 = 0x7F;
+        quad->tpage = GetTPage(1, 0, page_x[i], page_y[i]);
+        quad->clut = GetClut(clut_x[i], clut_y[i]);
+        quad->u0 = texture_u[i];
+        quad->v0 = texture_v[i];
+        quad->u1 = texture_u[i] + width[i] - 1;
+        quad->v1 = texture_v[i];
+        quad->u2 = texture_u[i];
+        quad->v2 = texture_v[i] + height[i] - 1;
+        quad->u3 = texture_u[i] + width[i] - 1;
+        quad->v3 = texture_v[i] + height[i] - 1;
+        quad->x0 = screen_x[i];
+        quad->y0 = screen_y[i];
+        quad->x1 = screen_x[i] + width[i];
+        quad->y1 = screen_y[i];
+        quad->x2 = screen_x[i];
+        quad->y2 = screen_y[i] + height[i];
+        quad->x3 = screen_x[i] + width[i];
+        quad->y3 = screen_y[i] + height[i];
+        ((PrimitiveTag *)quad)->address = buffers[active].org[15].p;
+        buffers[active].org[15].p = (unsigned long)quad;
+    }
+    return packet;
+}
+
 // FUNCTION: MODE_SEL.BIN:0x8005C5C0
 void func_8005C5C0(GsOT *buffers)
 {

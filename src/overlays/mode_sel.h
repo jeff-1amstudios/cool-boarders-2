@@ -223,4 +223,6 @@ short func_8006EE30(short selection, short *source, short *destination, unsigned
 
 int func_8006EF94(void);
 
+unsigned char *func_8005C308(GsOT *buffers, unsigned char *packet);
+
 #endif
