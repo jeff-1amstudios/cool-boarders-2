@@ -7878,6 +7878,22 @@ void func_80075838(void)
     func_8001F378(D_8008FC34);
 }
 
+// FUNCTION: SBC1.BIN:0x80075870
+void func_80075870(GsOT *ot, int first, int second)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprites = D_8008FC30;
+    int x = sprites[1].x0;
+    int y = sprites[1].y0;
+
+    sprites[1].x0 = x + first;
+    sprites[1].y0 = y + second;
+    func_800892A0(tag, &sprites[1]);
+    func_80089324(tag, &D_8008FC34[1]);
+    sprites[1].x0 = x;
+    sprites[1].y0 = y;
+}
+
 // FUNCTION: SBC1.BIN:0x800758F8
 void func_800758F8(GsOT_TAG *tag, int x, int y)
 {
