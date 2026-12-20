@@ -11679,3 +11679,13 @@ int func_8007DD60(int fadeOutDuration, int singleStep)
     func_80015D84(0x100000, volume);
     return volume;
 }
+
+// FUNCTION: SBC1.BIN:0x8007DF50
+void func_8007DF50(void)
+{
+    D_8008E588 = -1;
+    D_8008E58C = -1;
+    D_8008E590 = 0;
+    D_8008FCA0 = 0;
+    SpuSetKey(0, 0x100000);
+}
