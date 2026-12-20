@@ -12101,3 +12101,24 @@ int func_80088690(u_long *tim, short width, short height, short advance_x,
     }
     return index;
 }
+
+// FUNCTION: SBC1.BIN:0x80088D98
+void func_80088D98(void)
+{
+    D_8008E5EC = 0x1000;
+    D_8008E5EE = 0x4000;
+    D_8008E5F0 = 0x8000;
+    D_8008E5F2 = 0x2000;
+    D_8008E5F4 = 0x10;
+    D_8008E5F6 = 0x40;
+    D_8008E5F8 = 0x80;
+    D_8008E5FA = 0x20;
+    D_8008E5FC = 0x200;
+    D_8008E5FE = 0x400;
+    D_8008E600 = 0x100;
+    D_8008E602 = 8;
+    D_8008E604 = 2;
+    D_8008E606 = 4;
+    D_8008E608 = 1;
+    D_8008E60A = 0x800;
+}
