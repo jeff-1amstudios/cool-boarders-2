@@ -10249,6 +10249,16 @@ unsigned char *func_80083498(unsigned long *ot, unsigned char *packet, int x, in
     return result;
 }
 
+// FUNCTION: SBC1.BIN:0x8008368C
+void func_8008368C(int radius, SVECTOR *rotation, SVECTOR *result)
+{
+    int horizontal = radius * rcos(rotation->vx) >> 12;
+
+    result->vx = horizontal * rsin(rotation->vy) >> 12;
+    result->vy = radius * rsin(rotation->vx) >> 12;
+    result->vz = horizontal * rcos(rotation->vy) >> 12;
+}
+
 // FUNCTION: SBC1.BIN:0x80084630
 short func_80084630(short x, short y)
 {
