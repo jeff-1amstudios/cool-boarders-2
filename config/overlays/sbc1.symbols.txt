@@ -98,6 +98,9 @@ D_80090C4C = 0x80090C4C; // size:0x4
 
 func_8005E5F8 = 0x8005E5F8; // type:func
 func_8006A8C8 = 0x8006A8C8; // type:func
+func_8006AB38 = 0x8006AB38; // type:func
+GsGetLw = 0x8002FED4; // type:func
+GsSortObject4 = 0x80032908; // type:func
 D_8008BEE8 = 0x8008BEE8; // size:0x4
 GsGetLws = 0x8003046C; // type:func
 GsSetLsMatrix = 0x8002E600; // type:func
