@@ -651,6 +651,7 @@ extern int D_80095F60;
 extern int D_80095F64;
 extern short D_80095F68;
 extern int D_8009AFA8;
+extern void func_80015D84(unsigned long voices, int volume);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -10234,4 +10235,50 @@ void func_8007CF28(int sample, int fadeInDuration, short volume)
     D_80095F68 = volume;
     D_8009AFA8 = 0;
     func_80015C8C(0x5CE, 0x100000, sample, 0);
+}
+
+// FUNCTION: OMT.BIN:0x8007CF7C
+int func_8007CF7C(int fadeOutDuration, int singleStep)
+{
+    int volume;
+
+    if (fadeOutDuration > 0) {
+        D_80095F64 = fadeOutDuration;
+        D_80095F60 = -1;
+        D_8009AFA8 = 0;
+    }
+
+    if ((D_80095F60 > 0 && D_8009AFA8 < D_80095F60) ||
+        (D_80095F64 > 0 && D_8009AFA8 < D_80095F64)) {
+        D_8009AFA8++;
+    } else {
+        D_8009AFA8 = 0;
+    }
+
+    if (D_80095F60 > 0) {
+        if (D_8009AFA8 < D_80095F60) {
+            if (!singleStep) {
+                D_8009AFA8++;
+            }
+            volume = D_80095F68 * D_8009AFA8 / D_80095F60;
+        } else {
+            volume = D_80095F68;
+            D_80095F60 = -1;
+        }
+    } else if (fadeOutDuration > 0) {
+        if (D_8009AFA8 < D_80095F64) {
+            if (!singleStep) {
+                D_8009AFA8++;
+            }
+            volume = D_80095F68 * (D_80095F64 - D_8009AFA8) / D_80095F64;
+        } else {
+            D_80095F64 = -1;
+            volume = 0;
+        }
+    } else {
+        volume = D_80095F68;
+    }
+
+    func_80015D84(0x100000, volume);
+    return volume;
 }
