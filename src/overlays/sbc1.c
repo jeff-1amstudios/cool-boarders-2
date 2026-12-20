@@ -680,6 +680,11 @@ extern int D_8008E588;
 extern int D_8008E58C;
 extern short D_8008E590;
 extern int D_8008FCA0;
+extern unsigned short D_8008E594[5][6];
+extern unsigned short D_8008E5FA;
+extern unsigned short D_8008E5FC;
+extern unsigned short D_8008E5FE;
+extern unsigned short D_8008E600;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9067,6 +9072,31 @@ int func_8007D4D0(int value, int divisor)
 void func_8007D7AC(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: SBC1.BIN:0x8007DF98
+void func_8007DF98(unsigned int layout)
+{
+    if (layout >= 5)
+        layout = 0;
+
+    D_8008E5EC = 0x1000;
+    D_8008E5EE = 0x4000;
+    D_8008E5F0 = 0x8000;
+    D_8008E5F2 = 0x2000;
+    D_8008E5FC = 0x0200;
+    D_8008E5FE = 0x0400;
+    D_8008E600 = 0x0100;
+    D_8008E606 = 4;
+    D_8008E608 = 1;
+    D_8008E60A = 0x0800;
+
+    D_8008E5FA = D_8008E594[layout][0];
+    D_8008E5F6 = D_8008E594[layout][1];
+    D_8008E5F4 = D_8008E594[layout][2];
+    D_8008E5F8 = D_8008E594[layout][3];
+    D_8008E602 = D_8008E594[layout][4];
+    D_8008E604 = D_8008E594[layout][5];
 }
 
 // FUNCTION: SBC1.BIN:0x8007E76C
