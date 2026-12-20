@@ -576,6 +576,8 @@ extern GsF_LIGHT D_8009BCE0[];
 extern void *func_800917BC(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
+extern int D_8009997C;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -657,6 +659,14 @@ unsigned int func_8005B850(unsigned int value, int mode)
         break;
     }
     return D_80093D88;
+}
+
+// FUNCTION: OMT.BIN:0x8005B8A8
+void func_8005B8A8(void)
+{
+    if (D_8009997C < 0) {
+        D_8009997C = 0;
+    }
 }
 
 // FUNCTION: OMT.BIN:0x8005B8F0
