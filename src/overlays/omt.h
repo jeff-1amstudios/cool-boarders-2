@@ -825,4 +825,21 @@ typedef struct OmtRatingTimings {
 
 #define OMT_PATH_CONTROLS(row) ((BpPathControls *)&D_8009AFB0[row])
 
+typedef struct OmtRankingRecord {
+    int count;
+    unsigned char unknown_04[0xA];
+    short score;
+    short second_score;
+    unsigned char unknown_12[0x8E];
+    short entries[4];
+} OmtRankingRecord;
+
+void func_80088654(int mode, int *ranks, OmtRankingRecord *records);
+
+/* Scratch shared by the score accumulation and ranking phases. */
+typedef union OmtRankingWork {
+    int index;
+    int *sum;
+} OmtRankingWork;
+
 #endif

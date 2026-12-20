@@ -666,6 +666,8 @@ extern BpTurnChances D_80092F44;
 extern short D_8009AFF4[8];
 extern short D_8009B004[8];
 
+extern int D_80047DA0[];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -10448,4 +10450,79 @@ int func_8007D31C(int side, short row, int x, int z, int unused_5, short heading
             buttons &= 0xFF7F;
     }
     return buttons;
+}
+
+// FUNCTION: OMT.BIN:0x80088654
+void func_80088654(int mode, int *ranks, OmtRankingRecord *records)
+{
+    int values[8];
+    OmtRankingWork work;
+    int j;
+    int best;
+    int subtotal;
+    int candidate;
+    int *scan;
+    int selected;
+    int *value;
+    int *output;
+    OmtRankingRecord *record;
+    OmtRankingRecord *entry;
+    int removed;
+    int *points;
+
+    switch (mode) {
+    case 1:
+        for (work.index = 0; work.index < 8; work.index++) {
+            values[work.index] = records->score;
+            records++;
+        }
+        break;
+    case 2:
+        for (work.index = 0; work.index < 8; work.index++) {
+            values[work.index] = records[work.index].score + records[work.index].second_score;
+        }
+        break;
+    case 3:
+        record = records;
+        points = D_80047DA0;
+        value = values;
+        do {
+            *value = 0;
+            j = 0;
+            if (j < records->count) {
+                work.sum = value;
+                entry = record;
+                do {
+                    subtotal = *work.sum;
+                    if (entry->entries[0] >= 0) {
+                        subtotal += points[entry->entries[0]];
+                    }
+                    *work.sum = subtotal;
+                    entry = (OmtRankingRecord *)((char *)entry + 2);
+                    j++;
+                } while (j < records->count);
+            }
+            value++;
+            record++;
+        } while ((int)value < (int)(values + 8));
+        break;
+    }
+    work.index = 0;
+    removed = -1000;
+    output = ranks;
+    do {
+        best = -999;
+        selected = -1;
+        for (j = 0, scan = values; j < 8; j++, scan++) {
+            candidate = *scan;
+            if (best < candidate) {
+                best = candidate;
+                selected = j;
+            }
+        }
+        *output++ = selected;
+        ranks[selected + 8] = work.index;
+        values[selected] = removed;
+        work.index++;
+    } while (work.index < 8);
 }
