@@ -2809,3 +2809,53 @@ void func_80063918(Sbc2SpeedPlayer *player, int force, int halve, int boost)
         }
     }
 }
+
+// FUNCTION: SBC2.BIN:0x80063B88
+int func_80063B88(SbcTurnPlayer *player, int turnLimit, int divisor)
+{
+    int x = player->direction_x;
+    int z = player->direction_z;
+    short heading = player->heading;
+    int value;
+    int speed;
+    int angle;
+    int delta;
+    int distance;
+    int error;
+
+    delta = x >> 6;
+    speed = delta * delta;
+    delta = z >> 6;
+    speed += delta * delta;
+    speed = SquareRoot12(speed);
+    angle = ratan2(-x, -z);
+    value = (unsigned short)heading << 16;
+    value >>= 16;
+    delta = ((angle - value) << 20) >> 20;
+    distance = __builtin_abs(delta);
+    error = distance;
+    if (error > 0x400)
+        error = 0x800 - distance;
+    speed = speed * (0x400 - error / divisor) >> 10;
+
+    if (turnLimit < error) {
+        int step = turnLimit;
+        if (delta < 0)
+            step = -step;
+        delta = step;
+        if (distance >= 0x400)
+            angle += delta;
+        else
+            angle -= delta;
+    } else if (distance < 0x400) {
+        angle = heading;
+    } else {
+        angle = ((heading - 0x800) << 20) >> 20;
+    }
+
+    x = -(speed * rsin(angle));
+    z = -(speed * rcos(angle));
+    player->direction_x = x >> 12;
+    player->direction_z = z >> 12;
+    return -(distance < 0x400);
+}
