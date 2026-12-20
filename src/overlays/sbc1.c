@@ -644,6 +644,9 @@ extern char D_8008B2E4[6];
 extern int func_80087CA8(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
+extern char D_8008B92C[9];
+extern int D_8008C924;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7263,6 +7266,85 @@ void func_800739A4(GsOT *ot, short x, short y, short width, short height)
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
     func_80089324(ot->org, &mode);
+}
+
+// FUNCTION: SBC1.BIN:0x80073B54
+int func_80073B54(GsOT *ot, char *prompt, int x, int y,
+                  unsigned int buttons, unsigned int previous)
+{
+    char *choices;
+    int width;
+    int result;
+    unsigned int pressed;
+
+    func_800887F8(D_80090C1C, 0, 84, 84, 112);
+    choices = D_8008B92C;
+    if (!*prompt)
+        D_8008C924 = 0;
+    func_800884D0(&ot->org[3], D_80090C1C, prompt, x, y, 0);
+    width = strlen(choices) * D_80090A20[D_80090C1C].sprite.w / 2;
+    y++;
+    result = 1;
+    func_800884D0(&ot->org[3], D_80090C1C, choices, -1, y, 0);
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x840)
+        result = D_8008C924 ? -1 : 0;
+    if (result == 1) {
+        if (pressed & 0x8000)
+            D_8008C924 = -width;
+        if (pressed & 0x2000)
+            D_8008C924 = 0;
+    }
+
+    {
+        short left = D_8008C924;
+        short top = y * D_80090A20[D_80090C1C].sprite.h - (D_80058E18 >> 1);
+        short tileWidth = width;
+        short height = D_80090A20[D_80090C1C].sprite.h;
+        TILE tile;
+        DR_MODE mode;
+        int i;
+
+        if (D_8008C920) {
+            D_8008C922 += 10;
+            if (D_8008C922 > 255) {
+                D_8008C922 = 255;
+                D_8008C920 = 0;
+            }
+        } else {
+            D_8008C922 -= 10;
+            if (D_8008C922 < 0) {
+                D_8008C922 = 0;
+                D_8008C920 = -1;
+            }
+        }
+
+        ((GsOT_TAG *)&tile)->num = 3;
+        tile.code = 0x60;
+        tile.x0 = left;
+        tile.y0 = top;
+        tile.w = tileWidth;
+        tile.h = height;
+        tile.code |= 2;
+        tile.r0 = D_8008C922;
+        tile.g0 = D_8008C922;
+        tile.b0 = D_8008C922;
+        *(TILE *)D_80058ACC = tile;
+        ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+        ot->org->p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+
+        SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+        /* Keep the two stack address calculations separate on PSX GCC. */
+        i = 0;
+        do {
+            if (!i)
+                break;
+        } while (1);
+        func_80089324(ot->org, &mode);
+    }
+    return result;
 }
 
 // FUNCTION: SBC1.BIN:0x80073EB4
