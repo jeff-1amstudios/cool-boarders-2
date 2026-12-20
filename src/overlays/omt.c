@@ -3260,6 +3260,19 @@ int func_80064C44(BpRiderTuning *tuning, int mode)
     return mode;
 }
 
+// FUNCTION: OMT.BIN:0x80068688
+void func_80068688(BpSamplePlayer *player, BpPlayerSample *sample)
+{
+    sample->dx = player->start.surface.x - player->start.initial_surface.x;
+    sample->dy = player->start.surface.y - player->start.initial_surface.y;
+    sample->dz = player->start.surface.z - player->start.initial_surface.z;
+    sample->pitch = player->body_rotation.vx;
+    sample->heading = player->body_rotation.vy;
+    sample->secondary_pitch = player->secondary_pitch;
+    sample->animation = player->playback.animation.word_4e0;
+    sample->mode = player->start.surface.mode;
+}
+
 // FUNCTION: OMT.BIN:0x80068814
 void func_80068814(BpPlayerCoordinates *player)
 {
