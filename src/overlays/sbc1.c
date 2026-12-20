@@ -10326,6 +10326,12 @@ void func_800879F4(int near_limit, int distance)
     InitClip(D_800906E8, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 
+// FUNCTION: SBC1.BIN:0x80087ABC
+void func_80087ABC(int near_limit)
+{
+    D_800909E4 = near_limit;
+}
+
 // FUNCTION: SBC1.BIN:0x80087ADC
 long func_80087ADC(short x, short z)
 {
