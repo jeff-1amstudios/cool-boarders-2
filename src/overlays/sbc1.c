@@ -622,6 +622,9 @@ extern int func_80074734(BpPlayer *player);
 
 extern int func_800765D8(GsOT_TAG *ot, int value, int x, int y, int digits);
 
+extern PACKET *func_8007ABF8(GsOT_TAG *ot, PACKET *packet, int value, int *state, int shift);
+extern void func_8006AFBC(GsOT *ot, CombHudEntry *entry);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4379,6 +4382,25 @@ int func_8006AB38(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
     }
     GsSetProjection(*(unsigned short *)camera->unknown_0a);
     return angle;
+}
+
+// FUNCTION: SBC1.BIN:0x8006AF1C
+void func_8006AF1C(GsOT *ot, CombHudEntry *entry, int *state, int direction, int shift, int extra)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int value = *(int *)(entry->unknown + 0x14);
+
+    if (direction < 0) {
+        value = -value;
+    } else if (direction == 0) {
+        value = 0;
+    }
+    if (*state >= 0) {
+        D_80058ACC = func_8007ABF8(tag, D_80058ACC, value, state, shift);
+    }
+    if (D_80090C0C != 0) {
+        func_8006AFBC(ot, entry);
+    }
 }
 
 // FUNCTION: SBC1.BIN:0x8006B174
