@@ -3273,6 +3273,35 @@ void func_80068688(BpSamplePlayer *player, BpPlayerSample *sample)
     sample->mode = player->start.surface.mode;
 }
 
+// FUNCTION: OMT.BIN:0x80068700
+int func_80068700(BpSamplePlayer *player, BpPlayerSample *sample)
+{
+    if ((unsigned short)sample->animation < 2) {
+        return 0;
+    }
+
+    if (sample->mode != 0x80) {
+        player->start.surface.x += sample->dx;
+        player->start.surface.y += sample->dy;
+        player->start.surface.z += sample->dz;
+        player->body_rotation.vx = sample->pitch;
+        player->body_rotation.vy = sample->heading;
+        player->body_rotation.vz = 0;
+        player->secondary_pitch = sample->secondary_pitch;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->start.surface.mode = sample->mode;
+    } else {
+        func_800689AC(&player->start, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        player->body_rotation.vx = sample->pitch;
+        player->body_rotation.vy = sample->heading;
+        player->body_rotation.vz = 0;
+        player->secondary_pitch = 0;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->start.surface.mode = 0;
+    }
+    return -1;
+}
+
 // FUNCTION: OMT.BIN:0x80068814
 void func_80068814(BpPlayerCoordinates *player)
 {
