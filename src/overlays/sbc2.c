@@ -478,6 +478,14 @@ unsigned int func_8005BAE0(unsigned int value, int mode)
     return D_8008ED68;
 }
 
+// FUNCTION: SBC2.BIN:0x8005BB38
+void func_8005BB38(void)
+{
+    if (D_8009103C < 0) {
+        D_8009103C = 0;
+    }
+}
+
 // FUNCTION: SBC2.BIN:0x8005BB80
 void func_8005BB80(int value)
 {
