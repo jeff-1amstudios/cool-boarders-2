@@ -802,4 +802,7 @@ int func_80068BC0(unsigned long voice_bit);
 
 void func_80069A20(GsOT *ot, unsigned int value, int first, int second);
 
+int func_80069DCC(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
+                  GsDOBJ2 *object, int previous_angle, int show, int shift);
+
 #endif
