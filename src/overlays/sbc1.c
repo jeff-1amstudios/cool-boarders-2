@@ -10259,6 +10259,16 @@ void func_8008368C(int radius, SVECTOR *rotation, SVECTOR *result)
     result->vz = horizontal * rcos(rotation->vy) >> 12;
 }
 
+// FUNCTION: SBC1.BIN:0x80083734
+long func_80083734(long x, long y, long z, short *angles)
+{
+    long horizontal = SquareRoot0(x * x + z * z);
+
+    angles[0] = (ratan2(y, horizontal) << 20) >> 20;
+    angles[1] = (ratan2(x, z) << 20) >> 20;
+    return horizontal;
+}
+
 // FUNCTION: SBC1.BIN:0x80084630
 short func_80084630(short x, short y)
 {
