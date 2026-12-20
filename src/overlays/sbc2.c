@@ -192,6 +192,8 @@ extern void func_800618C0(void);
 
 extern int func_80015F68(void);
 extern void func_800172B8(void);
+extern int func_80015F98(void);
+extern void func_800173C0();
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1711,4 +1713,16 @@ void func_80061974(void)
     func_80015F68();
     func_800172B8();
     SpuSetKey(0, 0x780FF);
+}
+
+// FUNCTION: SBC2.BIN:0x800619AC
+void func_800619AC(void)
+{
+    int selected;
+
+    func_80015F98();
+    selected = D_8009B7E4->course;
+    if (selected >= 0) {
+        func_800173C0(selected, 2);
+    }
 }
