@@ -1339,6 +1339,47 @@ int func_8006023C(int score, int value)
     return score;
 }
 
+// FUNCTION: SBC2.BIN:0x80060D80
+void func_80060D80(SbcRenderPlayer *player, unsigned int excluded_a,
+                   unsigned int excluded_b)
+{
+    int selected = -1;
+    int distance = 0x40;
+    int best_position = 8;
+    int position = ((SbcRenderPlayer *)D_8009B590[0])->progress->position;
+    int i = 0;
+    int offset = 0;
+    unsigned int id;
+    int value;
+    SbcRouteProgress *progress;
+
+    do {
+        id = *(unsigned char *)((char *)&D_80091057 + offset);
+        if (*(short *)((char *)&D_800910BA + offset) <= 0 &&
+            id != excluded_a && id != excluded_b && D_80091020[id] <= distance) {
+            value = *(short *)((char *)&D_800910AC + offset);
+            if (D_80091020[id] == distance) {
+                if (position >= value) {
+                    if (best_position < position && value < best_position) goto skip;
+                } else {
+                    if (best_position < value || best_position < position) goto skip;
+                }
+            }
+            distance = D_80091020[id];
+            best_position = value;
+            selected = i;
+        }
+    skip:
+        i++;
+        offset += 0x1288;
+    } while (i < 8);
+    if (selected < 0) return;
+    progress = (SbcRouteProgress *)((char *)&D_80091054 + selected * 0x1288);
+    if ((SbcRouteProgress *)player->progress != progress) {
+        func_8005FDD8(player, progress, -1, -1);
+    }
+}
+
 // FUNCTION: SBC2.BIN:0x80060EB4
 void func_80060EB4(SbcRenderPlayer *player, unsigned int excluded_a,
                    unsigned int excluded_b, int mode)
