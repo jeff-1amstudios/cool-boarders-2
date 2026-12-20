@@ -128,6 +128,8 @@ segments:
   - [0xa36c, c, func_80064ED4]
   - [0xa374, c, func_80064EDC]
   - [0xa728, asm, body_A728]
+  - [0xdd84, c, func_800688EC]
+  - [0xddfc, asm, body_DDFC]
   - [0xdf10, c, func_80068A78]
   - [0xe0a8, c, func_80068C10]
   - [0xe2bc, asm, body_E2BC]

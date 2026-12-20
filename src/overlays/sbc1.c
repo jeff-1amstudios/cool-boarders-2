@@ -10035,3 +10035,16 @@ void *func_8008A1E8(void *command, BpAnimationState *state,
     }
     return (unsigned int *)command + length;
 }
+
+// FUNCTION: SBC1.BIN:0x800688EC
+void func_800688EC(BpSamplePlayer *player, BpPlayerSample *sample)
+{
+    sample->dx = player->start.surface.x - player->start.initial_surface.x;
+    sample->dy = player->start.surface.y - player->start.initial_surface.y;
+    sample->dz = player->start.surface.z - player->start.initial_surface.z;
+    sample->pitch = player->body_rotation.vx;
+    sample->heading = player->body_rotation.vy;
+    sample->secondary_pitch = player->secondary_pitch;
+    sample->animation = player->playback.animation.word_4e0;
+    sample->mode = player->start.surface.mode;
+}
