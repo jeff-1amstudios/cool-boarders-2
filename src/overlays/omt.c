@@ -609,6 +609,7 @@ extern void func_80075D9C(GsOT_TAG *tag, int value, int mode, int first, int sec
 extern void func_80074A8C(GsOT *ot, int first, int second);
 extern void func_80074B60(GsOT *ot, int offset);
 extern void func_80076DB4(GsOT *ot, int x, int y, int value, int frame);
+extern char D_80092720[6];
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -4162,6 +4163,41 @@ void func_8006B034(GsOT *ot, int *state, int frozen, int value)
     frame %= 48;
     func_80076DB4(ot, -152, 88, value, frame / 6);
     *state = frame;
+}
+
+// FUNCTION: OMT.BIN:0x8006B0C4
+void func_8006B0C4(GsOT *ot, int *counter, int different, int value, int direction)
+{
+    char text[16];
+    int clamped = 0;
+    int x;
+    int y = -32;
+
+    if (*counter > 0) {
+        x = *counter * -8 + 176;
+        if (x < 96) {
+            x = 96;
+            clamped = -1;
+        }
+        sprintf(text, D_80092720, value);
+        func_8008FDCC(D_8009BF54, 0, 96, 96, 0);
+        func_8008FA10(&ot->org[3], D_8009BF54, text, x, y, 0);
+        func_8008FDCC(D_8009BF54, 0, 128, 128, 128);
+    } else {
+        *counter = 0;
+    }
+
+    if (different == 0) {
+        if (direction == -1) {
+            if (clamped == -1) {
+                *counter = 60;
+            } else if (*counter < 60) {
+                ++*counter;
+            }
+        } else {
+            --*counter;
+        }
+    }
 }
 
 // FUNCTION: OMT.BIN:0x8006B218
