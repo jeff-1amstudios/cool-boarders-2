@@ -918,4 +918,10 @@ static __inline__ int omt_result_shift_offset(int shift, int column)
     return offset;
 }
 
+typedef struct OmtKidHeader {
+    unsigned char magic[3];
+    unsigned char blockSize;
+    unsigned int encodedSize;
+} OmtKidHeader;
+
 #endif
