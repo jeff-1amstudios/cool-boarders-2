@@ -227,4 +227,6 @@ unsigned char *func_8005C308(GsOT *buffers, unsigned char *packet);
 
 PACKET *func_80064E3C(GsOT *buffers, PACKET *packet, short selection);
 
+short func_8006ECF8(short index, short *source, short *settings);
+
 #endif

@@ -5039,6 +5039,43 @@ PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
                           second, 4, 0);
 }
 
+// FUNCTION: MODE_SEL.BIN:0x8006ECF8
+short func_8006ECF8(short index, short *source, short *settings)
+{
+    short result = 0;
+
+    do {
+        index = func_8006EE30(index, source, settings, 1);
+        VSync(0);
+    } while ((D_8005AB5C == 1 || D_8005AB5C == 2) && D_80082C40 != 1);
+
+    switch (D_8005AB5C) {
+    case 1:
+    case 2:
+        if (D_80082C44 != 0xBB) {
+            D_8005AB5C = -1;
+        } else {
+            result = index;
+        }
+        break;
+    case 0:
+    case 3:
+        result = index;
+        func_8001BF08();
+        settings[0] = 3;
+        settings[2] = 0;
+        settings[3] = 0;
+        settings[1] = 0;
+        settings[4] = 0;
+        break;
+    default:
+        D_8005AB5C = -1;
+        result = index;
+        break;
+    }
+    return result;
+}
+
 // FUNCTION: MODE_SEL.BIN:0x8006EE30
 short func_8006EE30(short selection, short *source, short *destination, unsigned char state)
 {

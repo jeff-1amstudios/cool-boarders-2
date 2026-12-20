@@ -133,7 +133,7 @@ segments:
   - [0x13a9c, asm, body_after_8006E3AC]
   - [0x13c10, c, func_8006E778]
   - [0x13fe8, c, func_8006EB50]
-  - [0x14190, asm, body_after_8006EB50]
+  - [0x14190, c, func_8006ECF8]
   - [0x142c8, c, func_8006EE30]
   - [0x1442c, c, func_8006EF94]
   - [0x1443C, asm, DecDCTReset]
