@@ -210,6 +210,8 @@ extern int D_8008D0D8;
 extern int D_8008D0DC;
 extern int D_8008D0E0;
 
+extern int func_80070D20(BpSurfaceState *surface, int heading);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2858,4 +2860,58 @@ int func_80063B88(SbcTurnPlayer *player, int turnLimit, int divisor)
     player->direction_x = x >> 12;
     player->direction_z = z >> 12;
     return -(distance < 0x400);
+}
+
+// FUNCTION: SBC2.BIN:0x80063D3C
+unsigned int func_80063D3C(Sbc2MotionHistoryPlayer *player)
+{
+    int index;
+    BpSurfaceState *surface;
+    int heading;
+    int *history_a;
+    int *history_b;
+    int first;
+    int second;
+    int *read_a;
+    int *read_b;
+    int count;
+    int value_a;
+    int value_b;
+
+    index = player->sample_counter % 16;
+    if (player->query.word_18 == 0)
+        surface = &player->current;
+    else
+        surface = &player->query;
+
+    heading = (player->heading << 20) >> 20;
+    history_a = player->motion->history_a;
+    history_b = player->motion->history_b;
+    first = (short)func_80070D20(surface, heading);
+    heading = ((heading - 0x400) << 20) >> 20;
+    second = (short)func_80070D20(surface, heading);
+    if (surface->mode == 0) {
+        history_a[index] = first;
+        history_b[index] = second;
+    } else {
+        history_b[index] = 0;
+    }
+
+    first = 0;
+    second = 0;
+    count = 0;
+    read_b = history_b;
+    read_a = history_a;
+    do {
+        value_b = *read_b++;
+        value_a = *read_a++;
+        count++;
+        first += value_a;
+        second += value_b;
+    } while (count < 16);
+
+    first /= 16;
+    second /= 16;
+    second = (second << 20) >> 20;
+    return ((first << 20) >> 4) | (second & 0xFFFFU);
 }

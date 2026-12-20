@@ -311,4 +311,17 @@ typedef struct Sbc2SpeedPlayer {
     int deceleration;
 } Sbc2SpeedPlayer;
 
+typedef struct Sbc2MotionHistoryPlayer {
+    unsigned char unknown_000[0x28];
+    BpSurfaceState current;
+    unsigned char unknown_080[0xB0];
+    BpSurfaceState query;
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    BpMotionState *motion;
+    unsigned char unknown_6dc[0x5EC];
+    int sample_counter;
+} Sbc2MotionHistoryPlayer;
+
 #endif
