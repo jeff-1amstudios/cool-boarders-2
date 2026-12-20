@@ -924,4 +924,7 @@ typedef struct OmtKidHeader {
     unsigned int encodedSize;
 } OmtKidHeader;
 
+void func_8008F170(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+                   VECTOR *out);
+
 #endif

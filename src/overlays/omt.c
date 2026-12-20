@@ -8615,6 +8615,17 @@ int func_8008F108(short x, short z)
     return ((root >> 11) & 1) + (root >> 12);
 }
 
+// FUNCTION: OMT.BIN:0x8008F170
+void func_8008F170(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+                   VECTOR *out)
+{
+    int total = distance_start + distance_end;
+
+    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
+    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
+    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+}
+
 // FUNCTION: OMT.BIN:0x8008F804
 void func_8008F804(GsOT_TAG *tag, int font)
 {
