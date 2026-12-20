@@ -628,6 +628,9 @@ extern void func_8006AFBC(GsOT *ot, CombHudEntry *entry);
 extern CombScoreLabels D_8008B1AC;
 extern char D_8008B1E4[7];
 
+extern int D_80090D90;
+extern PACKET *func_8007C354(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4589,6 +4592,13 @@ int func_8006B56C(BpRunScore *run, char *text, int mode)
 void func_8006B76C(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007A2A8(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: SBC1.BIN:0x8006B7A8
+void func_8006B7A8(GsOT *ot, int value, int *state, int shift, int extra)
+{
+    D_80090D90 = extra - 1;
+    D_80058ACC = func_8007C354(&ot->org[3], D_80058ACC, value, state, shift);
 }
 
 // FUNCTION: SBC1.BIN:0x8006BA60
