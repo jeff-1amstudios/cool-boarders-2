@@ -618,6 +618,8 @@ extern void *func_8008A1E8(void *command, BpAnimationState *state,
 
 extern int D_8008E668;
 
+extern int func_80074734(BpPlayer *player);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1622,6 +1624,21 @@ void func_8005FC9C(void)
 {
     func_80015F98();
     func_800173C0(14, 2);
+}
+
+// FUNCTION: SBC1.BIN:0x8005FCC8
+void func_8005FCC8(const unsigned char *source)
+{
+    int i;
+    BpPlayer *player;
+
+    i = 0;
+    player = D_80090A00;
+    do {
+        player->unknown_0200[0xABC + i] = source[i];
+        i++;
+    } while (i < 4);
+    func_80074734(player);
 }
 
 // FUNCTION: SBC1.BIN:0x8005FD10
