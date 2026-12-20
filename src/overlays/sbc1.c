@@ -633,6 +633,9 @@ extern PACKET *func_8007C354(GsOT_TAG *tag, PACKET *packet, int value, int *stat
 
 extern PACKET *func_8007A9E0(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
+extern void func_80076B80(GsOT_TAG *tag, int value, int mode, int first, int second);
+extern void func_80075870(GsOT *ot, int first, int second);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10295,4 +10298,11 @@ int func_80068964(BpSamplePlayer *player, BpPlayerSample *sample)
         player->start.surface.mode = 0;
     }
     return -1;
+}
+
+// FUNCTION: SBC1.BIN:0x8006B83C
+void func_8006B83C(GsOT *ot, int value, int mode, int first, int second)
+{
+    func_80076B80(&ot->org[3], value, mode, first - 0x84, second + 0x50);
+    func_80075870(ot, first, second);
 }
