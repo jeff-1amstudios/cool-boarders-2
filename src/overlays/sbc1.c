@@ -7226,6 +7226,45 @@ void func_80073994(void)
     D_8008FBD0 = 0;
 }
 
+// FUNCTION: SBC1.BIN:0x800739A4
+void func_800739A4(GsOT *ot, short x, short y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_8008C920) {
+        D_8008C922 += 10;
+        if (D_8008C922 > 255) {
+            D_8008C922 = 255;
+            D_8008C920 = 0;
+        }
+    } else {
+        D_8008C922 -= 10;
+        if (D_8008C922 < 0) {
+            D_8008C922 = 0;
+            D_8008C920 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_8008C922;
+    tile.g0 = D_8008C922;
+    tile.b0 = D_8008C922;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_80089324(ot->org, &mode);
+}
+
 // FUNCTION: SBC1.BIN:0x80073EB4
 int func_80073EB4(GsOT *ot, char **items, short count, short x, short y,
                   unsigned int buttons, unsigned int previous)
