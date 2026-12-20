@@ -91,7 +91,7 @@ extern unsigned char D_8008EBFA[];
 extern void func_8005EEFC(GsOT *, SbcRenderPlayer *, int, int);
 extern void func_80061B58(SbcRenderPlayer *);
 extern void func_80061BC4(SbcRenderPlayer *, int);
-extern void func_800630CC(SbcRenderPlayer *, int);
+extern int func_800630CC(SbcRenderPlayer *, int);
 extern void func_8005DFFC(GsOT *, SbcRenderState *, int *, int, void *);
 extern int func_8005DF58(int, int);
 extern void func_8007949C(GsOT *, void *, int);
@@ -202,6 +202,8 @@ extern void func_8008AFC0(int *source, int *destination);
 extern long func_8008A250(short x, short z);
 
 extern VECTOR D_8008D0A8;
+
+extern void func_8008B3C8(SVECTOR *rotation);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -2518,4 +2520,138 @@ void func_80062EA4(Sbc2PosePlayer *player)
     state->transform.rotation.vz = rotation.vz;
     ((SbcCameraSetup *)state)->view.rz = 0;
     state->saved_height = *height;
+}
+
+// FUNCTION: SBC2.BIN:0x800630CC
+int func_800630CC(SbcRenderPlayer *player, int frozen)
+{
+    SbcCameraSetup *camera = (SbcCameraSetup *)player->view;
+    int next = ((BpPlayerReset *)player)->value_0742;
+    int current = ((BpPlayerReset *)player)->value_0740;
+    int mode = camera->state;
+    int result = 0;
+    int value, work, action;
+
+    if (player->progress->status >= 0) {
+        value = 0;
+        func_80062EA4((Sbc2PosePlayer *)player);
+    } else {
+        work = ((SbcRenderState *)camera)->timer;
+        if (work >= 0) {
+            work++;
+            if (work < 4) {
+                value = 100;
+
+                if (mode == 0) {
+                    camera->distance = 250 + work * value / 4;
+                    camera->view.vpz = work << 7;
+                    camera->view.vrz = 0;
+                } else {
+                    camera->distance = 250 + (4 - work) * value / 4;
+                    camera->view.vpz = (4 - work) << 7;
+                    camera->view.vrz = 0;
+                }
+                camera->height = camera->distance;
+                mode = 1;
+            } else {
+                func_80061BC4(player, mode);
+                work = -1;
+            }
+            ((SbcRenderState *)camera)->timer = work;
+        }
+        action = *(int *)&player->unknown_1d8[0x4ec];
+        if (action >= 44) action -= 42;
+        result = -1;
+        switch (mode) {
+        case 5:
+            ((SbcBoardState *)camera)->word_190 = 0;
+            break;
+        case 2: {
+            BpPoseState *pose = (BpPoseState *)player->view;
+
+            pose->transform.coordinate.coord = D_80058E20;
+            RotMatrixX(0x400, &pose->transform.coordinate.coord);
+            pose->transform.coordinate.coord.t[1] = -1000;
+            pose->transform.coordinate.super = 0;
+            pose->transform.coordinate.flg = 0;
+            pose->saved_height = ((Sbc2BoardPlayer *)player)->height;
+            ((SbcBoardState *)camera)->word_190 = 0;
+            break;
+        }
+        case 1: {
+            short x, z;
+
+            if (action == 7) {
+                ((Sbc2BoardPlayer *)player)->unknown_cba +=
+                    ((Sbc2BoardPlayer *)player)->reverse ? -170 : 170;
+            } else if (action == 8) {
+                ((Sbc2BoardPlayer *)player)->unknown_cba =
+                    ((Sbc2BoardPlayer *)player)->secondary_pitch + ((Sbc2BoardPlayer *)player)->unknown_cba -
+                    ((((Sbc2BoardPlayer *)player)->secondary_pitch +
+                      ((Sbc2BoardPlayer *)player)->unknown_cba) >> 2);
+            } else {
+                ((Sbc2BoardPlayer *)player)->unknown_cba =
+                    ((Sbc2BoardPlayer *)player)->secondary_pitch;
+            }
+            /* Use the wrapped pitch temporarily with only yaw applied. */
+            work = ((Sbc2BoardPlayer *)player)->secondary_pitch;
+            ((Sbc2BoardPlayer *)player)->unknown_cba =
+                (((Sbc2BoardPlayer *)player)->unknown_cba << 20) >> 20;
+            ((Sbc2BoardPlayer *)player)->secondary_pitch =
+                ((Sbc2BoardPlayer *)player)->unknown_cba;
+            x = ((BpPlayerReset *)player)->rotation.vx;
+            z = ((BpPlayerReset *)player)->rotation.vz;
+            ((BpPlayerReset *)player)->rotation.vx = 0;
+            ((BpPlayerReset *)player)->rotation.vz = 0;
+            func_8008B3C8(&((BpPlayerReset *)player)->rotation);
+            ((BpPlayerReset *)player)->rotation.vx = x;
+            ((BpPlayerReset *)player)->rotation.vz = z;
+            ((SbcBoardState *)camera)->word_190 = func_80062098(
+                (Sbc2BoardPlayer *)player, ((SbcBoardState *)camera)->word_190, frozen);
+            ((Sbc2BoardPlayer *)player)->secondary_pitch = work;
+            break;
+        }
+        case 0:
+            /* Scale horizontal speed for the motion camera. */
+            value = ((BpPlayerReset *)player)->word_48f0 >> 6;
+            work = value * value;
+
+            value = ((BpPlayerReset *)player)->word_48f8 >> 6;
+            value = SquareRoot12(work + value * value);
+            func_800626C4((Sbc2MotionPlayer *)player, value * 36 / 10 * 17 / 11, frozen);
+            ((SbcBoardState *)camera)->word_190 = 0;
+            break;
+        case 6:
+            value = ((BpPlayerReset *)player)->word_48f0 >> 6;
+            work = value * value;
+
+            value = ((BpPlayerReset *)player)->word_48f8 >> 6;
+            value = SquareRoot12(work + value * value);
+            func_800626C4((Sbc2MotionPlayer *)player, value * 36 / 10 * 17 / 11, frozen);
+            ((SbcBoardState *)camera)->word_190 = 0;
+            camera->coordinate.coord.t[1] += 50;
+            break;
+        }
+        /* Preserve the selected roll across GsSetRefView2L. */
+        if (!frozen && camera->state == 1) {
+            if (((Sbc2BoardPlayer *)player)->reverse)
+                value = ((BpPlayerReset *)player)->word_0024 * 360;
+            else
+                value = -((BpPlayerReset *)player)->word_0024 * 360;
+            if (current) {
+                work = (next - current) * (90 - value / 4096) << 7;
+                value += work;
+            }
+            camera->view.rz = value;
+        } else if (!frozen && camera->state != 5) {
+            camera->view.rz = 0;
+            value = 0;
+        } else {
+            value = camera->view.rz;
+        }
+    }
+    camera->view.super->flg = 0;
+    GsSetRefView2L(&camera->view);
+    camera->view.rz = value;
+    return result;
 }
