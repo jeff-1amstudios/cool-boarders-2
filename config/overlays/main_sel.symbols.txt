@@ -406,3 +406,5 @@ PutDispEnv = 0x8002A0B4; // type:func
 PutDrawEnv = 0x80029E5C; // type:func
 DrawOTag = 0x80029DE8; // type:func
 VSync = 0x8003BD60; // type:func
+func_80079B9C = 0x80079B9C; // type:func
+D_8007CD9C = 0x8007CD9C; // type:u8 size:0x1

@@ -296,4 +296,6 @@ PACKET *func_80079758(unsigned long *ordering_table, PACKET *packet,
 
 int func_80079E38(void);
 
+short func_80079B9C(short index, EndingSelectionView *selection, short *settings);
+
 #endif

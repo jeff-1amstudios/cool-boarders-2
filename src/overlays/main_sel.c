@@ -21,6 +21,7 @@ extern void func_8005BE14(void);
 extern int func_80079CD4(int index, EndingSelectionView *selection, short *settings, int fade);
 extern int func_80079E38(void);
 extern unsigned char D_8007CD98;
+extern unsigned char D_8007CD9C;
 extern void func_8001BF08(void);
 
 extern unsigned int func_8001B320(int port, unsigned char *state);
@@ -5860,4 +5861,41 @@ int func_800754CC(int animate, int selection, int row, int mode)
     func_8001F378(buffers[1].allocation);
     D_8004534C = index;
     return state[0];
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80079B9C
+short func_80079B9C(short index, EndingSelectionView *selection, short *settings)
+{
+    short result = 0;
+
+    do {
+        index = func_80079CD4(index, selection, settings, 1);
+        VSync(0);
+    } while ((D_8005AB5C == 1 || D_8005AB5C == 2) && D_8007CD98 != 1);
+
+    switch (D_8005AB5C) {
+    case 1:
+    case 2:
+        if (D_8007CD9C != 0xBB) {
+            D_8005AB5C = -1;
+        } else {
+            result = index;
+        }
+        break;
+    case 0:
+    case 3:
+        result = index;
+        func_8001BF08();
+        settings[0] = 3;
+        settings[2] = 0;
+        settings[3] = 0;
+        settings[1] = 0;
+        settings[4] = 0;
+        break;
+    default:
+        D_8005AB5C = -1;
+        result = index;
+        break;
+    }
+    return result;
 }
