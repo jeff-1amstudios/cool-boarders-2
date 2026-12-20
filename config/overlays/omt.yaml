@@ -271,7 +271,7 @@ segments:
   - [0x22604, c, func_8007D16C]
   - [0x2264c, c, func_8007D1B4]
   - [0x2275c, c, func_8007D2C4]
-  - [0x227b4, asm, body_227B4]
+  - [0x227b4, c, func_8007D31C]
   - [0x22e20, c, func_8007D988]
   - [0x22f6c, c, func_8007DAD4]
   - [0x22fc0, c, func_8007DB28]

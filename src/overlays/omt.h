@@ -823,4 +823,6 @@ typedef struct OmtRatingTimings {
     OmtRatingTiming entries[7];
 } OmtRatingTimings;
 
+#define OMT_PATH_CONTROLS(row) ((BpPathControls *)&D_8009AFB0[row])
+
 #endif
