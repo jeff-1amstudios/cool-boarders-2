@@ -287,4 +287,28 @@ typedef struct Sbc2SurfaceMotionPlayer {
     int vertical_speed;
 } Sbc2SurfaceMotionPlayer;
 
+typedef struct Sbc2SpeedScale {
+    unsigned char unknown_00[0xE];
+    short percent;
+} Sbc2SpeedScale;
+
+typedef struct Sbc2SpeedPlayer {
+    unsigned char unknown_000[0x6FC];
+    int speed_limit;
+    unsigned char unknown_700[0x34];
+    int mode;
+    int mode_active;
+    unsigned char unknown_73c[0x504];
+    Sbc2SpeedScale *scale;
+    unsigned char unknown_c44[0x20];
+    int damping;
+    unsigned char unknown_c68[0x3C78];
+    VECTOR acceleration;
+    int speed_x;
+    int vertical_speed;
+    int speed_z;
+    unsigned char unknown_48fc[8];
+    int deceleration;
+} Sbc2SpeedPlayer;
+
 #endif

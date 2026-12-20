@@ -2738,3 +2738,74 @@ void func_8006355C(Sbc2SurfaceMotionPlayer *player)
     player->acceleration.vy += delta.vy;
     player->acceleration.vz += delta.vz;
 }
+
+// FUNCTION: SBC2.BIN:0x80063918
+void func_80063918(Sbc2SpeedPlayer *player, int force, int halve, int boost)
+{
+    int step = 98;
+    int limit = player->speed_limit;
+    int damping = player->damping;
+    int percent = player->scale->percent;
+    int active = player->mode_active;
+    int mode = player->mode;
+    int speed;
+    int value;
+    int x, z;
+
+    if (halve)
+        limit >>= 1;
+    else if (damping < 0 && !force)
+        limit = limit * percent / 100;
+
+    value = player->speed_x >> 6;
+    speed = value * value;
+    value = player->speed_z >> 6;
+    speed = SquareRoot12(speed + value * value);
+
+    if (active) {
+        switch (mode) {
+        case 3:
+        case 4:
+            limit = 0;
+            value = 1;
+            if (boost)
+                value = 4;
+            step = player->deceleration * value / 100;
+            break;
+        case 0:
+        default:
+            if (speed >= 0x3983) {
+                limit = 0;
+                step = player->deceleration / 100;
+            }
+            break;
+        case 1:
+        case 2:
+            limit = 0;
+            step = player->deceleration / 100;
+            break;
+        }
+    }
+
+    if (speed >= limit || force) {
+        if (speed - limit > 0x5C0) {
+            player->acceleration.vx = 0;
+            player->acceleration.vz = 0;
+            if (halve)
+                limit = speed - step * 8;
+            else
+                limit = speed - step;
+        } else if (force) {
+            limit = speed - 0x170;
+        }
+
+        speed >>= 6;
+        limit >>= 6;
+        if (speed > 0 && limit > 0) {
+            x = player->speed_x * limit / speed;
+            z = player->speed_z * limit / speed;
+            player->speed_x = x;
+            player->speed_z = z;
+        }
+    }
+}
