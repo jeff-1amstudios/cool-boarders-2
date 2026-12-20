@@ -580,6 +580,8 @@ extern int D_8009997C;
 
 extern int func_80073950(OmtPlayerResources *player);
 
+extern int func_800757F4(GsOT_TAG *ot, int value, int x, int y, int digits);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -3911,6 +3913,19 @@ int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y
         func_80074B14(tag, x + 112, number_y);
     }
     return distance;
+}
+
+// FUNCTION: OMT.BIN:0x80069A20
+void func_80069A20(GsOT *ot, unsigned int value, int first, int second)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    value /= 1000;
+    second -= 104;
+    if (value > 99) {
+        value = 99;
+    }
+    func_800757F4(tag, value, first, second, 2);
 }
 
 // FUNCTION: OMT.BIN:0x80069A74

@@ -800,4 +800,6 @@ void func_80060950(BpMotionPlayer *player, int input_pitch, int progress);
 
 int func_80068BC0(unsigned long voice_bit);
 
+void func_80069A20(GsOT *ot, unsigned int value, int first, int second);
+
 #endif
