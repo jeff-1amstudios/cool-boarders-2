@@ -688,6 +688,19 @@ extern PACKET *func_80012EA0(unsigned long *table, PACKET *packet, RECT *texture
 extern PACKET *func_8008A3D4(unsigned long *table, PACKET *packet, int x, int y, int rank,
                              OmtRankingRow *row, int player, int shift);
 
+extern OmtResultTextures D_80093700;
+extern SpriteTexture D_80093750;
+extern DisplayTextureSet3 D_8009375C;
+extern unsigned char D_8009377C[4];
+extern unsigned char D_80093780[4];
+extern unsigned char D_80093784[4];
+extern unsigned char D_80093788[3];
+extern OmtResultLabels D_8009378C;
+extern unsigned char D_8009379C[4];
+extern OmtResultColors D_800937A0;
+extern RECT D_80099930;
+extern PACKET *func_8008AA6C(unsigned long *ot, PACKET *packet, int x, int y, int value);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8360,6 +8373,70 @@ draw_label:
         } while (0);
         offset += 10;
     } while (i < 3);
+    return packet;
+}
+
+// FUNCTION: OMT.BIN:0x8008A3D4
+PACKET *func_8008A3D4(unsigned long *ot, PACKET *packet, int x, int y,
+    int rank, OmtRankingRow *row, int index, int shift)
+{
+    OmtResultTextures textures;
+    SpriteTexture suffix;
+    DisplayTextureSet3 badges;
+    OmtResultLabels labels;
+    OmtResultColors colors;
+    SpriteTexture *texture;
+    unsigned int offset;
+    unsigned char *missing;
+
+    textures = D_80093700;
+    suffix = D_80093750;
+    badges = D_8009375C;
+    labels = D_8009378C;
+    colors = D_800937A0;
+    packet = func_80012EA0(ot, packet, &D_80099930, 0x733e,
+        x + 28, y, rank + 1, &colors.entries[1]);
+    texture = &textures.entries[index];
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+        ot, (SPRT *)packet, x - omt_result_center_offset(texture->w, 72), y, texture, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+    missing = D_8009379C;
+    if ((short)(row->unknown_00 % 4) == 3)
+        offset = D_80099928.w / 2;
+    else
+        offset = 0;
+    packet = func_80012C30(ot, packet, &D_80099928, 0x733e,
+        offset + omt_result_label_position(x), y, labels.entries[(short)(row->unknown_00 % 4)], &D_80099938, 0);
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+        ot, (SPRT *)packet, x + 100, y, &badges.entries[row->unknown_00 / 4], 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, badges.entries[row->unknown_00 / 4].tpage);
+    if (shift == 0) {
+        if (row->score >= 0)
+            packet = func_800130F0(ot, packet, &D_80099930, 0x733e, x + 153, y, row->score, 4, 0);
+        else
+            packet = func_80012C30(ot, packet, &D_80099928, 0x733e, x + 161, y, missing, &D_80099938, 0);
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+            ot, (SPRT *)packet, x + 185, y, &suffix, &colors.entries[0], 0);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+        if (row->second_score >= 0)
+            packet = func_800130F0(ot, packet, &D_80099930, 0x733e, x + 204, y, row->second_score, 4, 0);
+        else
+            packet = func_80012C30(ot, packet, &D_80099928, 0x733e, x + 212, y, missing, &D_80099938, 0);
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+            ot, (SPRT *)packet, x + 236, y, &suffix, &colors.entries[0], 0);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+    }
+    if (row->score >= 0 && row->second_score >= 0)
+        packet = func_800130F0(ot, packet, &D_80099930, 0x733e,
+            x - omt_result_shift_offset(shift, 255), y, row->score + row->second_score, 4, 0);
+    else
+        packet = func_80012C30(ot, packet, &D_80099928, 0x733e,
+            x - omt_result_shift_offset(shift, 263), y, missing, &D_80099938, 0);
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+        ot, (SPRT *)packet, x - omt_result_shift_offset(shift, 287), y, &suffix, &colors.entries[0], 0);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+    if (shift > 0)
+        packet = func_8008AA6C(ot, packet, x - omt_result_shift_offset(shift, 336), y, *(short *)row->unknown_8e);
     return packet;
 }
 

@@ -888,4 +888,34 @@ typedef struct OmtRankingBoard {
 #define OMT_RANK_TEXT(screen, player) OMT_RANK_BOARD(screen)->rows[player].text[OMT_RANK_BOARD(screen)->group]
 #define OMT_RANK_BANNER(screen) banners.entries[OMT_RANK_BOARD(screen)->group]
 
+typedef struct OmtResultTextures {
+    SpriteTexture entries[8];
+} OmtResultTextures;
+
+typedef struct OmtResultLabels {
+    unsigned char *entries[4];
+} OmtResultLabels;
+
+typedef struct OmtResultColors {
+    CVECTOR entries[2];
+} OmtResultColors;
+
+static __inline__ int omt_result_center_offset(short width, int center)
+{
+    int offset = width / 2 - center;
+    return offset;
+}
+
+static __inline__ int omt_result_label_position(int x)
+{
+    int position = x + 112;
+    return position;
+}
+
+static __inline__ int omt_result_shift_offset(int shift, int column)
+{
+    int offset = shift - column;
+    return offset;
+}
+
 #endif
