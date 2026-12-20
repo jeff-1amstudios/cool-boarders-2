@@ -268,4 +268,10 @@ typedef struct Sbc2MotionPlayer {
     int vertical_speed;
 } Sbc2MotionPlayer;
 
+typedef struct Sbc2PosePlayer {
+    Sbc2MotionPlayer player;
+    unsigned char unknown_48f8[0x30];
+    BpPoseInput *pose;
+} Sbc2PosePlayer;
+
 #endif

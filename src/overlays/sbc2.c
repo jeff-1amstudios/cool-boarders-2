@@ -201,6 +201,8 @@ extern long D_8009B7F0;
 extern void func_8008AFC0(int *source, int *destination);
 extern long func_8008A250(short x, short z);
 
+extern VECTOR D_8008D0A8;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2466,4 +2468,54 @@ void func_80062E04(Sbc2MotionPlayer *player)
     coordinate->super = 0;
     coordinate->flg = 0;
     state->saved_height = player->height;
+}
+
+// FUNCTION: SBC2.BIN:0x80062EA4
+void func_80062EA4(Sbc2PosePlayer *player)
+{
+    VECTOR position;
+    VECTOR rotation;
+    BpPoseState *state = (BpPoseState *)player->player.motion;
+    int amount = player->pose->amount;
+    short *height = &player->player.height;
+    int threshold = 70;
+    int delta;
+    int angle;
+    int limit;
+    GsCOORDINATE2 *coordinate;
+
+    memset_800449E8((unsigned char *)&rotation, 0, sizeof(rotation));
+    rotation.vx = 0;
+    rotation.vy = -state->height;
+    rotation.vz = 0;
+    position = rotation;
+    rotation = D_8008D0A8;
+    state->transform.coordinate.coord = D_80058E20;
+    coordinate = &state->transform.coordinate;
+    if (amount > threshold) {
+        delta = amount - 70;
+        angle = 100;
+        angle *= delta;
+        position.vy -= angle;
+        angle = 17;
+        rotation.vz = delta * angle;
+    } else {
+        angle = 3072;
+        angle = ((threshold - amount) * angle) / threshold;
+        limit = 1024;
+        if (angle < 1025) limit = angle;
+        rotation.vx -= limit;
+    }
+    RotMatrixZ(rotation.vz, &coordinate->coord);
+    RotMatrixX(rotation.vx, &coordinate->coord);
+    coordinate->coord.t[0] = position.vx;
+    coordinate->coord.t[1] = position.vy;
+    coordinate->coord.t[2] = position.vz;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    state->transform.rotation.vx = rotation.vx;
+    state->transform.rotation.vy = rotation.vy;
+    state->transform.rotation.vz = rotation.vz;
+    ((SbcCameraSetup *)state)->view.rz = 0;
+    state->saved_height = *height;
 }
