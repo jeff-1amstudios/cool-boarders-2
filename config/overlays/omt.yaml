@@ -209,7 +209,7 @@ segments:
   - [0x19eec, c, func_80074A54]
   - [0x19f24, c, func_80074A8C]
   - [0x19fac, c, func_80074B14]
-  - [0x19ff8, asm, body_19FF8]
+  - [0x19ff8, c, func_80074B60]
   - [0x1a068, c, func_80074BD0]
   - [0x1a300, c, func_80074E68]
   - [0x1a458, c, func_80074FC0]
