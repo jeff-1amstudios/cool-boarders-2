@@ -639,6 +639,8 @@ extern void func_80075870(GsOT *ot, int first, int second);
 extern void func_80075944(GsOT *ot, int offset);
 extern void func_80077B98(GsOT *ot, int x, int y, int value, int frame);
 
+extern char D_8008B2E4[6];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10382,4 +10384,39 @@ void func_8006BDA0(GsOT *ot, int *state, int frozen, int value)
     frame %= 48;
     func_80077B98(ot, -152, 88, value, frame / 6);
     *state = frame;
+}
+
+// FUNCTION: SBC1.BIN:0x8006BE30
+void func_8006BE30(GsOT *ot, int *counter, int different, int value, int direction)
+{
+    char text[16];
+    int clamped = 0;
+    int x;
+    int y = -32;
+
+    if (*counter > 0) {
+        x = *counter * -8 + 176;
+        if (x < 96) {
+            x = 96;
+            clamped = -1;
+        }
+        sprintf(text, D_8008B2E4, value);
+        func_800887F8(D_80090C1C, 0, 96, 96, 0);
+        func_8008843C(&ot->org[3], D_80090C1C, text, x, y, 0);
+        func_800887F8(D_80090C1C, 0, 128, 128, 128);
+    } else {
+        *counter = 0;
+    }
+
+    if (different == 0) {
+        if (direction == -1) {
+            if (clamped == -1) {
+                *counter = 60;
+            } else if (*counter < 60) {
+                ++*counter;
+            }
+        } else {
+            --*counter;
+        }
+    }
 }
