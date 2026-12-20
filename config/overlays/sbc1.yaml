@@ -342,7 +342,7 @@ segments:
   - [0x2eb60, c, func_800896C8]
   - [0x2ec04, c, func_8008976C]
   - [0x2f1ec, c, func_80089D54]
-  - [0x2f244, asm, body_2F244]
+  - [0x2f244, c, func_80089DAC]
   - [0x2f2f4, c, func_80089E5C]
   - [0x2f3c0, c, func_80089F28]
   - [0x2f45c, c, func_80089FC4]
