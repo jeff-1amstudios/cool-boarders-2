@@ -8733,6 +8733,18 @@ void func_8008FA10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
     func_800908F8(tag, mode);
 }
 
+// FUNCTION: OMT.BIN:0x8008FD9C
+void func_8008FD9C(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    OmtHudFontInit *base = D_8009BD58;
+    OmtHudFontInit *entry;
+
+    entry = &base[font];
+    entry->sprite.r0 = red;
+    entry->sprite.g0 = green;
+    entry->sprite.b0 = blue;
+}
+
 // FUNCTION: OMT.BIN:0x8008FDCC
 void func_8008FDCC(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
