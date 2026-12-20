@@ -582,6 +582,9 @@ extern int func_80073950(OmtPlayerResources *player);
 
 extern int func_800757F4(GsOT_TAG *ot, int value, int x, int y, int digits);
 
+extern PACKET *func_80079E14(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
+extern void func_8006A250(GsOT *ot, BpRunScore *entry);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8842,4 +8845,23 @@ int func_80069DCC(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
     }
     GsSetProjection(*(unsigned short *)camera->unknown_0a);
     return angle;
+}
+
+// FUNCTION: OMT.BIN:0x8006A1B0
+void func_8006A1B0(GsOT *ot, BpRunScore *entry, int *state, int direction, int shift, int extra)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int value = entry->score.total;
+
+    if (direction < 0) {
+        value = -value;
+    } else if (direction == 0) {
+        value = 0;
+    }
+    if (*state >= 0) {
+        D_80058ACC = func_80079E14(tag, D_80058ACC, value, state, shift);
+    }
+    if (D_8009BF44 != 0) {
+        func_8006A250(ot, entry);
+    }
 }

@@ -629,3 +629,6 @@ D_8009997C = 0x8009997C; // size:0x4
 func_80073950 = 0x80073950; // type:func
 GsGetLw = 0x8002FED4; // type:func
 GsSortObject4 = 0x80032908; // type:func
+func_8006A1B0 = 0x8006A1B0; // type:func
+func_8006A250 = 0x8006A250; // type:func
+func_80079E14 = 0x80079E14; // type:func
