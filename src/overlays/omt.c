@@ -616,6 +616,8 @@ extern int func_8008F27C(SVECTOR *start, SVECTOR *end, int side_start, int side_
 extern short D_800942F8;
 extern short D_800942FA;
 
+#include "omt_variable_digits.h"
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6617,6 +6619,26 @@ void func_80076CC4(GsOT *ot, int x, int y, unsigned int first_time,
     func_80075BB0(tag, score, x, y, 5, -1);
     x += 40;
     func_8008FA10(ot->org + 3, D_8009BF48, suffix, x, y, 0);
+}
+
+// FUNCTION: OMT.BIN:0x80076DB4
+void func_80076DB4(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_8009AF48[7].vx;
+    int first_height = D_8009AF48[7].vy;
+    SPRT *first = D_8009AF40 + 7;
+    int second_width = D_8009AF48[8].vx;
+    SPRT *second = D_8009AF40 + 8;
+    int second_height = D_8009AF48[8].vy;
+
+    OmtDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    OmtDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_800908F8(tag, D_8009AF44 + 8);
 }
 
 // FUNCTION: OMT.BIN:0x800775D4
