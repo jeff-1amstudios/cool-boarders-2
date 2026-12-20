@@ -796,4 +796,6 @@ void *func_800917BC(void *command, BpAnimationState *state,
 
 void func_8005ECF8(void);
 
+void func_80060950(BpMotionPlayer *player, int input_pitch, int progress);
+
 #endif
