@@ -703,6 +703,7 @@ extern PACKET *func_8008AA6C(unsigned long *ot, PACKET *packet, int x, int y, in
 extern SpriteTexture D_800937A8;
 extern CVECTOR D_800937B4;
 extern unsigned char D_800937B8[2];
+extern void func_80090968(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -11278,4 +11279,39 @@ void func_8008FBF0(void)
         D_8009BD58[i].clut_x = -1;
         D_8009BD58[i].clut_y = -1;
     }
+}
+
+// FUNCTION: OMT.BIN:0x8008FC64
+int func_8008FC64(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    OmtHudFontInit *font;
+    int index;
+    int y;
+
+    if (D_8009BD54 < 8) {
+        font = &D_8009BD58[D_8009BD54];
+        func_80090968(tim, &font->sprite, &font->mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            font->clut_x = ((unsigned short *)tim)[2];
+            font->clut_y = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        *((int *)((unsigned char *)font + 0x24)) = ((unsigned short *)tim)[2];
+        index = D_8009BD54++;
+        y = ((unsigned short *)tim)[3];
+        font->width = advance_x;
+        font->height = advance_y;
+        font->texture_y = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
