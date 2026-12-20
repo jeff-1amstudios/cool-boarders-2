@@ -659,6 +659,9 @@ extern unsigned short D_8009994C;
 extern unsigned short D_8009994E;
 extern unsigned short D_80099950;
 
+extern int D_8009AFB4[8];
+extern int D_8009AFD4[8];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -10323,4 +10326,16 @@ void func_8007D1B4(unsigned int layout)
     D_80099948 = D_80095F6C[layout][3];
     D_80099952 = D_80095F6C[layout][4];
     D_80099954 = D_80095F6C[layout][5];
+}
+
+// FUNCTION: OMT.BIN:0x8007D2C4
+void func_8007D2C4(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_8009AFB4[i] = 0;
+        D_8009AFD4[i] = 0;
+    }
+    D_8009AFB0 = rows;
 }
