@@ -475,6 +475,7 @@ extern void func_80088230(GsOT_TAG *tag, int font);
 
 #include "sbc_time_digits.h"
 #include "sbc_digits.h"
+#include "sbc_variable_digits.h"
 
 extern char D_8008B954[4];
 
@@ -10811,4 +10812,24 @@ void func_80076B80(GsOT_TAG *tag, int value, int mode, int x, int y)
     polygon++;
     D_80058ACC = (PACKET *)polygon;
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
+}
+
+// FUNCTION: SBC1.BIN:0x80077B98
+void func_80077B98(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_8008FC40[7].vx;
+    int first_height = D_8008FC40[7].vy;
+    SPRT *first = D_8008FC38 + 7;
+    int second_width = D_8008FC40[8].vx;
+    SPRT *second = D_8008FC38 + 8;
+    int second_height = D_8008FC40[8].vy;
+
+    SbcDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    SbcDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_80089324(tag, D_8008FC3C + 8);
 }
