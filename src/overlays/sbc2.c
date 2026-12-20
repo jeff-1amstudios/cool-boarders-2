@@ -2453,3 +2453,17 @@ void func_80062D80(Sbc2MotionPlayer *player, int *position)
     camera->view.vry = position[1] - player->position[1] - 150;
     camera->view.vrz = position[2] - player->position[2];
 }
+
+// FUNCTION: SBC2.BIN:0x80062E04
+void func_80062E04(Sbc2MotionPlayer *player)
+{
+    BpPoseState *state = (BpPoseState *)player->motion;
+    GsCOORDINATE2 *coordinate = &state->transform.coordinate;
+
+    coordinate->coord = D_80058E20;
+    RotMatrixX(0x400, &coordinate->coord);
+    coordinate->coord.t[1] = -1000;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    state->saved_height = player->height;
+}
