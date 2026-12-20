@@ -585,6 +585,23 @@ extern int func_800757F4(GsOT_TAG *ot, int value, int x, int y, int digits);
 extern PACKET *func_80079E14(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 extern void func_8006A250(GsOT *ot, BpRunScore *entry);
 
+extern char D_80092540[9];
+extern char D_8009254C[9];
+extern char D_80092558[9];
+extern char D_80092564[9];
+extern char D_80092570[9];
+extern char D_8009257C[9];
+extern char D_80092588[9];
+extern char D_80092594[9];
+extern char D_800925A0[9];
+extern char D_800925AC[9];
+extern char D_800925B8[9];
+extern char D_800925C4[9];
+extern char D_800925D0[9];
+extern char D_800925DC[9];
+extern OmtScoreLabels D_800925E8;
+extern char D_80092620[7];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8863,5 +8880,42 @@ void func_8006A1B0(GsOT *ot, BpRunScore *entry, int *state, int direction, int s
     }
     if (D_8009BF44 != 0) {
         func_8006A250(ot, entry);
+    }
+}
+
+// FUNCTION: OMT.BIN:0x8006A250
+void func_8006A250(GsOT *ot, BpRunScore *entry)
+{
+    OmtScoreLabels labels;
+    char lines[14][32];
+    int values[14];
+    BpScore *score = &entry->score;
+    int i;
+    int x;
+    int y;
+
+    labels = D_800925E8;
+    values[0] = score->total;
+    values[1] = score->height_bonus;
+    values[2] = score->reverse;
+    values[3] = score->reverse_bonus;
+    values[4] = score->move_bonus[0];
+    values[5] = score->move_bonus[1];
+    values[6] = score->duration_bonus;
+    values[7] = score->heading_bonus;
+    values[8] = score->rotation_bonus[0];
+    values[9] = score->rotation_bonus[1];
+    values[10] = score->combined_bonus;
+    values[11] = score->distance_bonus;
+    values[12] = score->unknown_07;
+    values[13] = score->unknown_08[0];
+    x = -152;
+    y = -16;
+    for (i = 0; i < 14; i++) {
+        sprintf(lines[i], D_80092620, labels.text[i], values[i]);
+    }
+    for (i = 0; i < 12; i++) {
+        func_8008FA10(ot->org + 3, D_8009BF48, lines[i], x, y, 0);
+        y += 8;
     }
 }
