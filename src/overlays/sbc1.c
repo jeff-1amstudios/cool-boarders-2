@@ -673,6 +673,9 @@ extern short D_8008FC84;
 extern PACKET *func_8007CC94(GsOT_TAG *tag, PACKET *packet, int y,
                              SpriteTexture *texture, int height);
 
+extern SpriteTexture D_8008BA80;
+extern POLY_FT4 *func_8007CFA4(unsigned long *ot, POLY_FT4 *packet, int x, int y, int value);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8839,6 +8842,39 @@ PACKET *func_8007A9E0(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
         if (*state >= 0 && paused == 0) {
             ++*state;
         }
+    }
+    return packet;
+}
+
+// FUNCTION: SBC1.BIN:0x8007CDB8
+POLY_FT4 *func_8007CDB8(unsigned long *ot, POLY_FT4 *packet, unsigned int flags,
+                        int *frame, int paused, int value)
+{
+    SpriteTexture texture = D_8008BA80;
+    int step = *frame;
+
+    if (step < 0) return packet;
+    if (flags & 1) {
+        if (step < 5) {
+            packet = func_80013654(ot, packet, 6, (5 - step) * 223 / 5 - 63, -64, &texture);
+        } else if ((step -= 5) < 11) {
+            packet = func_80013654(ot, packet, D_8008E518[step], -63, -64, &texture);
+        } else if ((step -= 11) < 20) {
+            packet = func_80013654(ot, packet, 0, -63, -64, &texture);
+        } else if ((step -= 20) < 5) {
+            packet = func_80013654(ot, packet, 6, -step * 223 / 5 - 63, -64, &texture);
+        } else {
+            *frame = -1;
+        }
+    } else if (step >= 41) {
+        *frame = -1;
+    }
+    if (flags & 2) {
+        if (*frame < 0) return packet;
+        packet = func_8007CFA4(ot, packet, 0, -76, value);
+    }
+    if (*frame >= 0 && !paused) {
+        ++*frame;
     }
     return packet;
 }
