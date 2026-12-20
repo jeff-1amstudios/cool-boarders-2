@@ -613,6 +613,9 @@ extern char D_80092720[6];
 extern int func_8008F27C(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
+extern short D_800942F8;
+extern short D_800942FA;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -5469,6 +5472,45 @@ void func_80072190(OmtPlayerResources *player, int animation, int step, int mode
 void func_80072BB0(void)
 {
     D_8009AED8 = 0;
+}
+
+// FUNCTION: OMT.BIN:0x80072BC0
+void func_80072BC0(GsOT *ot, short x, short y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_800942F8) {
+        D_800942FA += 10;
+        if (D_800942FA > 255) {
+            D_800942FA = 255;
+            D_800942F8 = 0;
+        }
+    } else {
+        D_800942FA -= 10;
+        if (D_800942FA < 0) {
+            D_800942FA = 0;
+            D_800942F8 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_800942FA;
+    tile.g0 = D_800942FA;
+    tile.b0 = D_800942FA;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_800908F8(ot->org, &mode);
 }
 
 // FUNCTION: OMT.BIN:0x8007368C
