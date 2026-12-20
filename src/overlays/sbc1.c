@@ -692,6 +692,7 @@ extern int D_8008FCCC[8];
 extern BpTurnChances D_8008BB08;
 extern short D_8008FCEC[8];
 extern short D_8008FCFC[8];
+extern void func_80089394(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -12034,4 +12035,39 @@ void func_8008861C(void)
         *(int *)((unsigned char *)&((SbcFontInit *)D_80090A20)->clut_y + offset) = unset;
         offset += sizeof(SbcFontInit);
     }
+}
+
+// FUNCTION: SBC1.BIN:0x80088690
+int func_80088690(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    BpFont *font;
+    int index;
+    int y;
+
+    if (D_80090A1C < 8) {
+        font = &D_80090A20[D_80090A1C];
+        func_80089394(tim, &font->sprite, &font->draw_mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            ((int *)font->unknown_24)[2] = ((unsigned short *)tim)[2];
+            ((int *)font->unknown_24)[3] = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        ((int *)font->unknown_24)[0] = ((unsigned short *)tim)[2];
+        index = D_80090A1C++;
+        y = ((unsigned short *)tim)[3];
+        font->advance_x = advance_x;
+        font->advance_y = advance_y;
+        ((int *)font->unknown_24)[1] = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
