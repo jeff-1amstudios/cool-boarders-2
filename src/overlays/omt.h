@@ -809,4 +809,18 @@ typedef struct OmtScoreLabels {
     char *text[14];
 } OmtScoreLabels;
 
+typedef struct OmtRatingTextures {
+    SpriteTexture entries[7];
+} OmtRatingTextures;
+
+typedef struct OmtRatingTiming {
+    short enter;
+    short hold;
+    short exit;
+} OmtRatingTiming;
+
+typedef struct OmtRatingTimings {
+    OmtRatingTiming entries[7];
+} OmtRatingTimings;
+
 #endif
