@@ -261,6 +261,8 @@ segments:
   - [0x20dcc, c, func_8007B934]
   - [0x21020, c, func_8007BB88]
   - [0x213b8, asm, body_213b8]
+  - [0x217ec, c, func_8007C354]
+  - [0x2212c, asm, body_2212c]
   - [0x22688, c, func_8007D1F0]
   - [0x227b0, c, sbc1_scale_kind5]
   - [0x2283c, c, func_8007D3A4]
