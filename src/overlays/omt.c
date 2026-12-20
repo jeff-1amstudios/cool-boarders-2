@@ -11103,3 +11103,13 @@ PACKET *func_80088C3C(unsigned long *table, PACKET *packet, unsigned int buttons
     screen->mode = next_mode;
     return packet;
 }
+
+// FUNCTION: OMT.BIN:0x8008AD08
+long func_8008AD08(long x, long y, long z, short *angles)
+{
+    long horizontal = SquareRoot0(x * x + z * z);
+
+    angles[0] = (ratan2(y, horizontal) << 20) >> 20;
+    angles[1] = (ratan2(x, z) << 20) >> 20;
+    return horizontal;
+}
