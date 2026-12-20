@@ -608,6 +608,7 @@ extern PACKET *func_80079BFC(GsOT_TAG *tag, PACKET *packets, int *data, int diff
 extern void func_80075D9C(GsOT_TAG *tag, int value, int mode, int first, int second);
 extern void func_80074A8C(GsOT *ot, int first, int second);
 extern void func_80074B60(GsOT *ot, int offset);
+extern void func_80076DB4(GsOT *ot, int x, int y, int value, int frame);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -4148,6 +4149,19 @@ void func_8006AC38(GsOT *ot, int *state, int frozen, int duration, int angle)
             }
         }
     }
+}
+
+// FUNCTION: OMT.BIN:0x8006B034
+void func_8006B034(GsOT *ot, int *state, int frozen, int value)
+{
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_80076DB4(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }
 
 // FUNCTION: OMT.BIN:0x8006B218

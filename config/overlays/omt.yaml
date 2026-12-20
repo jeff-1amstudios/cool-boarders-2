@@ -159,6 +159,8 @@ segments:
   - [0xffcc, c, func_8006AB34]
   - [0x100d0, c, func_8006AC38]
   - [0x1018c, asm, body_1018c]
+  - [0x104cc, c, func_8006B034]
+  - [0x1055c, asm, body_1055c]
   - [0x106b0, c, func_8006B218]
   - [0x108c4, asm, body_108c4]
   - [0x111b8, c, func_8006BD20]
