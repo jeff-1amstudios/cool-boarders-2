@@ -11263,3 +11263,19 @@ int func_8008B000(OmtKidHeader *source, unsigned char *output)
     }
     return -1;
 }
+
+// FUNCTION: OMT.BIN:0x8008FBF0
+void func_8008FBF0(void)
+{
+    int i;
+
+    D_8009BD54 = 0;
+    for (i = 0; i < 8; i++) {
+        D_8009BD58[i].width = 0;
+        D_8009BD58[i].height = 0;
+        D_8009BD58[i].texture_x = -1;
+        D_8009BD58[i].texture_y = -1;
+        D_8009BD58[i].clut_x = -1;
+        D_8009BD58[i].clut_y = -1;
+    }
+}
