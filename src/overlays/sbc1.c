@@ -12014,3 +12014,24 @@ int func_80088098(int value, char *buffer, int width, char pad)
     }
     return nonnegative;
 }
+
+// FUNCTION: SBC1.BIN:0x8008861C
+void func_8008861C(void)
+{
+    int i;
+    int offset;
+    int unset;
+
+    D_80090A1C = 0;
+    i = 0;
+    unset = -1;
+    for (offset = 0; i < 8; i++) {
+        *(short *)((unsigned char *)&((SbcFontInit *)D_80090A20)->width + offset) = 0;
+        *(short *)((unsigned char *)&((SbcFontInit *)D_80090A20)->height + offset) = 0;
+        *(int *)((unsigned char *)&((SbcFontInit *)D_80090A20)->texture_x + offset) = unset;
+        *(int *)((unsigned char *)&((SbcFontInit *)D_80090A20)->texture_y + offset) = unset;
+        *(int *)((unsigned char *)&((SbcFontInit *)D_80090A20)->clut_x + offset) = unset;
+        *(int *)((unsigned char *)&((SbcFontInit *)D_80090A20)->clut_y + offset) = unset;
+        offset += sizeof(SbcFontInit);
+    }
+}
