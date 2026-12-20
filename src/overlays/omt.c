@@ -669,6 +669,14 @@ void func_8005B8A8(void)
     }
 }
 
+// FUNCTION: OMT.BIN:0x8005B8CC
+void func_8005B8CC(void)
+{
+    if (D_8009997C >= 0) {
+        D_8009997C++;
+    }
+}
+
 // FUNCTION: OMT.BIN:0x8005B8F0
 void func_8005B8F0(int value)
 {
