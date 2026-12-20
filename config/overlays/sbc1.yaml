@@ -314,7 +314,7 @@ segments:
   - [0x29cec, asm, body_29CEC]
   - [0x2ce8c, c, func_800879F4]
   - [0x2cf54, c, func_80087ABC]
-  - [0x2cf64, asm, body_2CF64]
+  - [0x2cf64, c, func_80087ACC]
   - [0x2cf74, c, func_80087ADC]
   - [0x2cfcc, c, func_80087B34]
   - [0x2d034, asm, body_2D034]

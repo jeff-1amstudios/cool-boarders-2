@@ -10332,6 +10332,12 @@ void func_80087ABC(int near_limit)
     D_800909E4 = near_limit;
 }
 
+// FUNCTION: SBC1.BIN:0x80087ACC
+void func_80087ACC(int distance)
+{
+    D_80090DC0 = distance;
+}
+
 // FUNCTION: SBC1.BIN:0x80087ADC
 long func_80087ADC(short x, short z)
 {
