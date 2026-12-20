@@ -859,4 +859,33 @@ typedef struct OmtRankingState {
     unsigned char unknown_34[12];
 } OmtRankingState;
 
+typedef struct OmtRankingColumns {
+    int x[7];
+} OmtRankingColumns;
+
+typedef struct OmtRankingText {
+    unsigned char first[34];
+    unsigned char second[34];
+} OmtRankingText;
+
+/* Row data starts twelve bytes into the ranking records. */
+typedef struct OmtRankingRow {
+    short unknown_00;
+    short score;
+    short second_score;
+    OmtRankingText text[2];
+    unsigned char unknown_8e[0x1A];
+} OmtRankingRow;
+
+typedef struct OmtRankingBoard {
+    int count;
+    int group;
+    int unknown_08;
+    OmtRankingRow rows[8];
+} OmtRankingBoard;
+
+#define OMT_RANK_BOARD(screen) ((OmtRankingBoard *)(screen)->records)
+#define OMT_RANK_TEXT(screen, player) OMT_RANK_BOARD(screen)->rows[player].text[OMT_RANK_BOARD(screen)->group]
+#define OMT_RANK_BANNER(screen) banners.entries[OMT_RANK_BOARD(screen)->group]
+
 #endif
