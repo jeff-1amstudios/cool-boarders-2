@@ -185,7 +185,7 @@ segments:
   - [0x15e6c, c, func_800709D4]
   - [0x1653c, asm, body_1653C]
   - [0x16c68, c, func_800717D0]
-  - [0x16c98, asm, body_16C98]
+  - [0x16c98, c, func_80071800]
   - [0x16dfc, c, func_80071964]
   - [0x170f0, c, func_80071C58]
   - [0x173f0, c, func_80071F58]
