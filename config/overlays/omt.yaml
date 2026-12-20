@@ -93,7 +93,7 @@ segments:
   - [0x6080, c, func_80060BE8]
   - [0x60cc, c, func_80060C34]
   - [0x6118, c, func_80060C80]
-  - [0x619c, asm, body_619c]
+  - [0x619c, c, func_80060D04]
   - [0x623c, c, func_80060DA4]
   - [0x6464, asm, body_6464]
   - [0x68e8, c, func_80061450]
