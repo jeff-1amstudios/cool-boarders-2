@@ -652,6 +652,12 @@ extern int D_80095F64;
 extern short D_80095F68;
 extern int D_8009AFA8;
 extern void func_80015D84(unsigned long voices, int volume);
+extern unsigned short D_80095F6C[5][6];
+extern unsigned short D_80099948;
+extern unsigned short D_8009994A;
+extern unsigned short D_8009994C;
+extern unsigned short D_8009994E;
+extern unsigned short D_80099950;
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -10291,4 +10297,30 @@ void func_8007D16C(void)
     D_80095F68 = 0;
     D_8009AFA8 = 0;
     SpuSetKey(0, 0x100000);
+}
+
+// FUNCTION: OMT.BIN:0x8007D1B4
+void func_8007D1B4(unsigned int layout)
+{
+    if (layout >= 5) {
+        layout = 0;
+    }
+
+    D_8009993C = 0x1000;
+    D_8009993E = 0x4000;
+    D_80099940 = 0x8000;
+    D_80099942 = 0x2000;
+    D_8009994C = 0x200;
+    D_8009994E = 0x400;
+    D_80099950 = 0x100;
+    D_80099956 = 4;
+    D_80099958 = 1;
+    D_8009995A = 0x800;
+
+    D_8009994A = D_80095F6C[layout][0];
+    D_80099946 = D_80095F6C[layout][1];
+    D_80099944 = D_80095F6C[layout][2];
+    D_80099948 = D_80095F6C[layout][3];
+    D_80099952 = D_80095F6C[layout][4];
+    D_80099954 = D_80095F6C[layout][5];
 }
