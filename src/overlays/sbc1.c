@@ -5638,6 +5638,46 @@ void func_8006F574(BpSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
     result->vz = displacement.vz + correction.vz;
 }
 
+// FUNCTION: SBC1.BIN:0x8006F708
+unsigned int func_8006F708(BpSurfaceState *surface)
+{
+    SVECTOR sample;
+    SVECTOR origin;
+    int nx, ny, nz;
+    BpRenderEntry *entry = &D_800909E0[surface->surface];
+    int height, height_x, height_z;
+    int angle_x, angle_z;
+
+    nx = surface->normal[0];
+    ny = surface->normal[1];
+    nz = surface->normal[2];
+    memset_800449E8((unsigned char *)&origin, 0, sizeof(origin));
+    origin.vx = surface->x - ((int *)entry->unknown_00)[0];
+    origin.vy = 0;
+    origin.vz = surface->z - ((int *)entry->unknown_00)[2];
+    sample = origin;
+    ny = ny ? ny : 1;
+
+    height = (nx * (surface->offset.vx - sample.vx) +
+              ny * surface->offset.vy +
+              nz * (surface->offset.vz - sample.vz)) / ny;
+
+    sample.vx += 64;
+    height_x = (nx * (surface->offset.vx - sample.vx) +
+                ny * surface->offset.vy +
+                nz * (surface->offset.vz - sample.vz)) / ny;
+
+    sample.vx -= 64;
+    sample.vz += 64;
+    height_z = (nx * (surface->offset.vx - sample.vx) +
+                ny * surface->offset.vy +
+                nz * (surface->offset.vz - sample.vz)) / ny;
+
+    angle_x = (ratan2(height_x - height, 64) << 20) >> 20;
+    angle_z = ratan2(height_z - height, 64) << 20;
+    return ((unsigned int)angle_x << 16) | ((angle_z >> 20) & 0xFFFF);
+}
+
 // FUNCTION: SBC1.BIN:0x8006F980
 int func_8006F980(BpSurfaceState *surface, int heading)
 {
