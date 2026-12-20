@@ -637,6 +637,7 @@ extern void func_80076B80(GsOT_TAG *tag, int value, int mode, int first, int sec
 extern void func_80075870(GsOT *ot, int first, int second);
 
 extern void func_80075944(GsOT *ot, int offset);
+extern void func_80077B98(GsOT *ot, int x, int y, int value, int frame);
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -10368,4 +10369,17 @@ void func_8006B9A4(GsOT *ot, int *state, int frozen, int duration, int angle)
             }
         }
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8006BDA0
+void func_8006BDA0(GsOT *ot, int *state, int frozen, int value)
+{
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_80077B98(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }
