@@ -705,6 +705,8 @@ extern CVECTOR D_800937B4;
 extern unsigned char D_800937B8[2];
 extern void func_80090968(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
+extern MATRIX D_8009C0D8;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8763,6 +8765,24 @@ void func_8008FDCC(int font, int translucent, unsigned char red,
         code = sprite->code & 0xFD;
     }
     sprite->code = code;
+}
+
+// FUNCTION: OMT.BIN:0x8008FF90
+void func_8008FF90(SVECTOR *input, SVECTOR *output)
+{
+    if (D_8009BD28.vx != D_8009BFB8.vx ||
+        D_8009BD28.vy != D_8009BFB8.vy ||
+        D_8009BD28.vz != D_8009BFB8.vz) {
+        D_8009C0D8 = D_80058E20;
+        D_8009BD28.vx = -D_8009BFB8.vx;
+        D_8009BD28.vy = -D_8009BFB8.vy;
+        D_8009BD28.vz = -D_8009BFB8.vz;
+        RotMatrix(&D_8009BD28, &D_8009C0D8);
+        D_8009BD28 = D_8009BFB8;
+    }
+    PushMatrix();
+    ApplyMatrixSV(&D_8009C0D8, input, output);
+    PopMatrix();
 }
 
 // FUNCTION: OMT.BIN:0x80090100
