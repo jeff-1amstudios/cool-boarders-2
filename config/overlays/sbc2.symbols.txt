@@ -209,3 +209,4 @@ func_80061A38 = 0x80061A38; // type:func
 ReadGeomOffset = 0x8002012C; // type:func
 D_8009B7E8 = 0x8009B7E8; // size:0x4
 D_8009B7F0 = 0x8009B7F0; // size:0x4
+GsSetProjection = 0x8002EE40; // type:func

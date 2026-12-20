@@ -1808,3 +1808,143 @@ void func_80061B58(SbcRenderPlayer *player)
     view->heading = heading;
     view->timer = 0;
 }
+
+// FUNCTION: SBC2.BIN:0x80061BC4
+void func_80061BC4(SbcRenderPlayer *player, int state)
+{
+    SbcCameraSetup *camera = (SbcCameraSetup *)player->view;
+    int active = -(*(signed char *)&player->unknown_4926 < 1);
+
+    switch (state) {
+    case 5: {
+        VECTOR *position = (VECTOR *)&player->unknown_000[4];
+
+        camera = (SbcCameraSetup *)player->view;
+        camera->state = 5;
+        camera->projection = 600;
+        camera->distance = 350;
+        camera->height = 200;
+        camera->view.vpx = position->vx;
+        camera->view.vpy = (position->vy + player->motion.y) >> 1;
+        camera->view.vpz = position->vz;
+        camera->view.vrx = 0;
+        camera->view.vry = 0;
+        camera->view.vrz = 0;
+        camera->view.rz = 0;
+        camera->view.super = 0;
+        if (active == -1) {
+            GsSetProjection(camera->projection);
+        }
+        camera->rotation.vx = 0;
+        camera->rotation.vy = 0;
+        camera->rotation.vz = 0;
+        break;
+    }
+    case 2:
+        camera->state = 2;
+        camera->projection = 150;
+        camera->distance = 350;
+        camera->height = 200;
+        camera->view.vpz = 512;
+        camera->view.super = &camera->coordinate;
+        camera->view.vpx = 0;
+        camera->view.vpy = 0;
+        camera->view.vrx = 0;
+        camera->view.vry = 0;
+        camera->view.vrz = 0;
+        camera->view.rz = 0;
+        if (active == -1) {
+            GsSetProjection(camera->projection);
+        }
+        camera->rotation.vx = 0;
+        camera->rotation.vy = 0;
+        camera->rotation.vz = 0;
+        break;
+    case 1:
+        camera->state = 1;
+        camera->projection = 150;
+        camera->distance = 250;
+        camera->height = 250;
+        camera->view.vrz = -512;
+        camera->view.super = &camera->coordinate;
+        camera->view.vpx = 0;
+        camera->view.vpy = 0;
+        camera->view.vpz = 0;
+        camera->view.vrx = 0;
+        camera->view.vry = 0;
+        camera->view.rz = 0;
+        if (active == -1) {
+            GsSetProjection(camera->projection);
+        }
+        break;
+    case 0:
+        camera->projection = 150;
+        camera->distance = 350;
+        camera->height = 200;
+        camera->view.vpz = 512;
+        camera->view.super = &camera->coordinate;
+        camera->state = 0;
+        camera->view.vpx = 0;
+        camera->view.vpy = 0;
+        camera->view.vrx = 0;
+        camera->view.vry = 0;
+        camera->view.vrz = 0;
+        camera->view.rz = 0;
+        if (active == -1) {
+            GsSetProjection(camera->projection);
+        }
+        break;
+    case 6:
+        camera->state = 6;
+        camera->projection = 250;
+        camera->distance = 350;
+        camera->height = 200;
+        camera->view.vpz = 1024;
+        camera->view.super = &camera->coordinate;
+        camera->view.vpx = 0;
+        camera->view.vpy = 0;
+        camera->view.vrx = 0;
+        camera->view.vry = 0;
+        camera->view.vrz = 0;
+        camera->view.rz = 0;
+        if (active == -1) {
+            GsSetProjection(camera->projection);
+        }
+        break;
+    case 3:
+        camera->state = 3;
+        camera->projection = 150;
+        camera->distance = 350;
+        camera->height = 200;
+        camera->view.vpz = 512;
+        camera->view.super = &camera->coordinate;
+        camera->view.vpx = 0;
+        camera->view.vpy = 0;
+        camera->view.vrx = 0;
+        camera->view.vry = 0;
+        camera->view.vrz = 0;
+        camera->view.rz = 0;
+        if (active == -1) {
+            GsSetProjection(camera->projection);
+        }
+        break;
+    case 4:
+        camera->projection = 150;
+        camera->distance = 350;
+        camera->height = 200;
+        camera->view.vpz = 512;
+        camera->view.super = &camera->coordinate;
+        camera->state = 0;
+        camera->view.vpx = 0;
+        camera->view.vpy = 0;
+        camera->view.vrx = 0;
+        camera->view.vry = 0;
+        camera->view.vrz = 0;
+        camera->view.rz = 0;
+        if (active == -1) {
+            GsSetProjection(camera->projection);
+        }
+        camera->state = 4;
+        break;
+    }
+}
