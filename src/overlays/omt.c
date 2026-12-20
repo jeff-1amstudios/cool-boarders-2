@@ -623,6 +623,9 @@ extern int func_800772D0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
 
 extern void func_80077450(GsOT_TAG *tag, SPRT *sprite);
 
+extern BackgroundTextures D_80092DA0;
+extern BackgroundTextures D_80092DB4;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9504,4 +9507,49 @@ void func_80077450(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: OMT.BIN:0x80079BFC
+PACKET *func_80079BFC(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+{
+    BackgroundTextures textures = D_80092DA0;
+    BackgroundTextures other_textures = D_80092DB4;
+    int frame = *state;
+    int x;
+    int i;
+    SpriteTexture *texture;
+
+    if (frame >= 0) {
+        x = -50;
+        if (frame < 10) {
+            x = (10 - frame) * (10 - frame) * 2 - 50;
+        } else if (frame > 30) {
+            if (frame < 40) {
+                x -= (frame - 30) * (frame - 30) * 2;
+            } else {
+                *state = -1;
+            }
+        }
+        if (frame < 40) {
+            int draw_x;
+            int offset;
+            i = 0;
+            offset = 0;
+            draw_x = x;
+            do {
+                texture = (SpriteTexture *)((char *)&textures + offset);
+                packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                           func_80012950)((unsigned long *)tag, (SPRT *)packet,
+                           draw_x, -32 - texture->h / 2, texture, 128);
+                packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                           texture->tpage);
+                offset += 10;
+                draw_x += 52;
+            } while (++i < 2);
+        }
+        if (*state >= 0 && paused == 0) {
+            ++*state;
+        }
+    }
+    return packet;
 }
