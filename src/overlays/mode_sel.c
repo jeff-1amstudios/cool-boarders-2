@@ -177,6 +177,7 @@ extern int D_80082C3C;
 extern int D_80082C38;
 extern int D_80071BF8;
 extern int D_80071BFC;
+extern int D_80058B08;
 extern EndingMovieState D_80071C00;
 extern DECDCTTAB D_80071C38;
 extern void func_800685A8(EndingMovieState *state);
@@ -3901,6 +3902,34 @@ void func_80068708(DiscFileRecord *file)
         }
         VSync(3);
     } while (CdRead2(read_mode) == 0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80068788
+void func_80068788(void)
+{
+    RECT slice;
+    int output_index;
+
+    if (D_80058B08) {
+        StCdInterrupt();
+        D_80058B08 = 0;
+    }
+
+    output_index = D_80071C00.output_index;
+    slice = D_80071C00.slice;
+    D_80071C00.output_index = !D_80071C00.output_index;
+    D_80071C00.slice.x += D_80071C00.slice.w;
+    if (D_80071C00.slice.x < D_80071C00.display[D_80071C00.display_index].x +
+                             D_80071C00.display[D_80071C00.display_index].w) {
+        DecDCTout(D_80071C00.output[D_80071C00.output_index],
+                  D_80071C00.slice.w * D_80071C00.slice.h / 2);
+    } else {
+        D_80071C00.complete = 1;
+        D_80071C00.display_index = !D_80071C00.display_index;
+        D_80071C00.slice.x = D_80071C00.display[D_80071C00.display_index].x;
+        D_80071C00.slice.y = D_80071C00.display[D_80071C00.display_index].y;
+    }
+    LoadImage(&slice, D_80071C00.output[output_index]);
 }
 
 // FUNCTION: MODE_SEL.BIN:0x800688FC
