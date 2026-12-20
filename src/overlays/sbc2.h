@@ -250,4 +250,22 @@ typedef struct Sbc2BoardPlayer {
     short secondary_heading;
 } Sbc2BoardPlayer;
 
+typedef struct Sbc2MotionPlayer {
+    unsigned char unknown_000[0x2C];
+    int position[3];
+    unsigned char unknown_038[4];
+    short height;
+    short airborne;
+    unsigned char unknown_040[0x19A];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    BpMotionState *motion;
+    unsigned char unknown_6dc[0x28];
+    int progress;
+    unsigned char unknown_708[0x554];
+    short reverse;
+    unsigned char unknown_c5e[0x3C96];
+    int vertical_speed;
+} Sbc2MotionPlayer;
+
 #endif
