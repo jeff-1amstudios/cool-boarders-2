@@ -8564,6 +8564,12 @@ void func_8008EFC8(int near_limit, int distance)
     InitClip(D_8009BA20, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
 
+// FUNCTION: OMT.BIN:0x8008F090
+void func_8008F090(int near_limit)
+{
+    D_8009BD1C = near_limit;
+}
+
 // FUNCTION: OMT.BIN:0x8008F0B0
 long func_8008F0B0(short x, short z)
 {
