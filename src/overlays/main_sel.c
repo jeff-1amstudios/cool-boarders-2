@@ -321,7 +321,7 @@ extern int func_80019748(unsigned int slot, CardGhostPayload *data, unsigned int
 extern int func_80017DE8(void);
 extern PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
 
-extern GsF_LIGHT D_8007CD68[];
+extern GsF_LIGHT D_8007CD68[3];
 
 extern SpriteTexture D_8007A8C8;
 extern RECT D_8007A8D4;
@@ -4857,6 +4857,20 @@ void func_80074D10(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
         coordinates++;
         i++;
         parameters++;
+    }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80074D78
+void func_80074D78(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+{
+    if (first != 0) {
+        D_8007CD68[0] = *first;
+    }
+    if (second != 0) {
+        D_8007CD68[1] = *second;
+    }
+    if (third != 0) {
+        D_8007CD68[2] = *third;
     }
 }
 

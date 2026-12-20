@@ -137,7 +137,7 @@ segments:
   - [0x1a0c0, c, func_80074C28]
   - [0x1a160, c, func_80074CC8]
   - [0x1a1a8, c, func_80074D10]
-  - [0x1a210, asm, body_1a210]
+  - [0x1a210, c, func_80074D78]
   - [0x1a2b8, c, func_80074E20]
   - [0x1a35c, c, func_80074EC4]
   - [0x1a964, asm, body_1a964]
