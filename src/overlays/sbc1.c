@@ -631,6 +631,8 @@ extern char D_8008B1E4[7];
 extern int D_80090D90;
 extern PACKET *func_8007C354(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 
+extern PACKET *func_8007A9E0(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4599,6 +4601,12 @@ void func_8006B7A8(GsOT *ot, int value, int *state, int shift, int extra)
 {
     D_80090D90 = extra - 1;
     D_80058ACC = func_8007C354(&ot->org[3], D_80058ACC, value, state, shift);
+}
+
+// FUNCTION: SBC1.BIN:0x8006B800
+void func_8006B800(GsOT *ot, void *data, int different)
+{
+    D_80058ACC = func_8007A9E0(&ot->org[3], D_80058ACC, data, different);
 }
 
 // FUNCTION: SBC1.BIN:0x8006BA60
