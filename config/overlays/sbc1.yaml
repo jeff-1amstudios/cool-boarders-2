@@ -72,6 +72,7 @@ segments:
   - [0x3bec, c, func_8005E754]
   - [0x3d40, c, func_8005E8A8]
   - [0x3dc4, asm, body_3DC4]
+  - [0x4070, c, func_8005EBD8]
   - [0x43c4, c, func_8005EF2C]
   - [0x4490, c, func_8005EFF8]
   - [0x44f8, asm, body_44F8]
