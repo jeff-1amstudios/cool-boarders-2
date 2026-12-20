@@ -8570,6 +8570,12 @@ void func_8008F090(int near_limit)
     D_8009BD1C = near_limit;
 }
 
+// FUNCTION: OMT.BIN:0x8008F0A0
+void func_8008F0A0(int distance)
+{
+    D_8009C0F8 = distance;
+}
+
 // FUNCTION: OMT.BIN:0x8008F0B0
 long func_8008F0B0(short x, short z)
 {
