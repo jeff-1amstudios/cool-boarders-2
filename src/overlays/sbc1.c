@@ -648,6 +648,9 @@ extern int func_80087CA8(SVECTOR *start, SVECTOR *end, int side_start, int side_
 extern char D_8008B92C[9];
 extern int D_8008C924;
 
+extern int func_800780B4(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                         int x, int y, int advance_x, int advance_y, int wrap);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10838,4 +10841,29 @@ void func_80077B98(GsOT *ot, int x, int y, int value, int frame)
 void func_80077F54(void)
 {
     return;
+}
+
+// FUNCTION: SBC1.BIN:0x80077F5C
+void func_80077F5C(GsOT *ot, char *text, int column, int row, int wrap)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprite = &D_80090A20[D_80090C1C].sprite;
+    int advance_x = D_80090A20[D_80090C1C].advance_x;
+    int advance_y = D_80090A20[D_80090C1C].advance_y;
+    DR_MODE *draw_mode = &D_80090A20[D_80090C1C].draw_mode;
+    int x;
+    int y;
+
+    if (column < 0) {
+        x = -strlen(text) * sprite->w;
+    } else {
+        x = column * sprite->w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    if (row >= 0) {
+        y = row * sprite->h - (D_80058E18 >> 1);
+    }
+    func_800780B4(tag, sprite, (unsigned char *)text,
+                  x, y, advance_x, advance_y, wrap);
+    func_80089324(tag, draw_mode);
 }
