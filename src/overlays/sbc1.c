@@ -625,6 +625,9 @@ extern int func_800765D8(GsOT_TAG *ot, int value, int x, int y, int digits);
 extern PACKET *func_8007ABF8(GsOT_TAG *ot, PACKET *packet, int value, int *state, int shift);
 extern void func_8006AFBC(GsOT *ot, CombHudEntry *entry);
 
+extern CombScoreLabels D_8008B1AC;
+extern char D_8008B1E4[7];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4400,6 +4403,43 @@ void func_8006AF1C(GsOT *ot, CombHudEntry *entry, int *state, int direction, int
     }
     if (D_80090C0C != 0) {
         func_8006AFBC(ot, entry);
+    }
+}
+
+// FUNCTION: SBC1.BIN:0x8006AFBC
+void func_8006AFBC(GsOT *ot, CombHudEntry *entry)
+{
+    CombScoreLabels labels;
+    char lines[14][32];
+    int values[14];
+    BpScore *score = (BpScore *)entry;
+    int i;
+    int x;
+    int y;
+
+    labels = D_8008B1AC;
+    values[0] = score->total;
+    values[1] = score->height_bonus;
+    values[2] = score->reverse;
+    values[3] = score->reverse_bonus;
+    values[4] = score->move_bonus[0];
+    values[5] = score->move_bonus[1];
+    values[6] = score->duration_bonus;
+    values[7] = score->heading_bonus;
+    values[8] = score->rotation_bonus[0];
+    values[9] = score->rotation_bonus[1];
+    values[10] = score->combined_bonus;
+    values[11] = score->distance_bonus;
+    values[12] = score->unknown_07;
+    values[13] = score->unknown_08[0];
+    x = -152;
+    y = -16;
+    for (i = 0; i < 14; i++) {
+        sprintf(lines[i], D_8008B1E4, labels.text[i], values[i]);
+    }
+    for (i = 0; i < 12; i++) {
+        func_8008843C(ot->org + 3, D_80090C10, lines[i], x, y, 0);
+        y += 8;
     }
 }
 
