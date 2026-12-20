@@ -9391,3 +9391,9 @@ int func_8006AB34(int unused, BpPlayerReset *player, int shift, int limit)
     PopMatrix();
     return visible;
 }
+
+// FUNCTION: OMT.BIN:0x80077170
+void func_80077170(void)
+{
+    return;
+}
