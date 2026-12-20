@@ -198,6 +198,9 @@ extern void func_8007572C(SbcRenderPlayer *player);
 extern long D_8009B7E8;
 extern long D_8009B7F0;
 
+extern void func_8008AFC0(int *source, int *destination);
+extern long func_8008A250(short x, short z);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2039,4 +2042,203 @@ int func_80061EA8(BpMotionState *state, int sample, int target)
         }
     }
     return target;
+}
+
+// FUNCTION: SBC2.BIN:0x80062098
+int func_80062098(Sbc2BoardPlayer *player, int active, int frozen)
+{
+    SbcBoardState *state = player->board;
+    unsigned int pitch = (unsigned short)state->pitch;
+    int heading = state->heading;
+    short *history = state->angle_buffer;
+    int position[3];
+    int i, j, sample, next_direction;
+    BpMotionSample *point;
+
+    int selected, denominator, decay;
+    SbcPitchWork angle;
+    MATRIX *matrix;
+
+    if (frozen == 0) {
+        selected = state->selected + 1;
+        point = state->samples;
+        if (selected < 4) {
+            point += selected;
+        }
+        position[0] = player->position[0] - point->x;
+        position[1] = player->position[1] - point->y;
+        position[2] = player->position[2] - point->z;
+        func_8008AFC0(position, position);
+        denominator = func_8008A250((short)position[0], (short)position[2]);
+        if (position[2] > 0) {
+            denominator = -denominator;
+        }
+        if (denominator != 0) {
+            angle.value = position[1];
+            angle.bits = angle.value << 12;
+            angle.value = catan(angle.value / denominator);
+        } else {
+            angle.value = 0;
+        }
+        if (player->reverse != 0) {
+            angle.value = -angle.value;
+        }
+        sample = (angle.value * 3600) >> 12;
+        angle.value = 0;
+        if (history[0] != (short)pitch) {
+            angle.value = -1;
+            if ((short)pitch < history[0]) {
+                angle.value = 1;
+            }
+        }
+        for (i = 1; i < 4; i++) {
+            if (history[i] == (short)pitch) {
+                continue;
+            }
+            next_direction = -1;
+            if ((short)pitch < history[i]) {
+                next_direction = 1;
+            }
+            if (angle.value == 0) {
+                angle.value = next_direction;
+            } else if (angle.value * next_direction < 0) {
+                angle.value = 0;
+                break;
+            }
+        }
+        if (angle.value != 0) {
+            if (i != 4) {
+                for (j = 3; j >= 0; j--) {
+                    history[j] = pitch;
+                }
+            } else if (angle.value > 0) {
+                for (i = 0; i < 4; i++) {
+                    if (history[i] > sample) {
+                        for (j = i; j < 4; j++) {
+                            history[j] = sample;
+                        }
+                        break;
+                    }
+                }
+            } else {
+                for (i = 0; i < 4; i++) {
+                    if (history[i] < sample) {
+                        for (j = i; j < 4; j++) {
+                            history[j] = sample;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        angle.value = sample;
+        j = history[0];
+        for (i = 0; i < 3; i++) {
+            history[i] = history[i + 1];
+        }
+        history[i] = angle.value;
+        angle.value = j;
+        if (state->phase != 0 && active != 0 && state->countdown <= 8) {
+            i = 15;
+            j = 5;
+            if (active > 0) {
+                j = 15;
+            }
+        } else {
+            i = 5;
+            j = 5;
+        }
+        if (angle.value >= (short)pitch) {
+            if (state->phase == -2) {
+                state->phase = 0;
+            }
+            if (angle.value - (short)pitch > i) {
+                pitch += j;
+            } else {
+                pitch = angle.value;
+            }
+        } else {
+            if (state->phase == -1) {
+                state->phase = -2;
+            }
+            if ((short)pitch - angle.value > i) {
+                pitch -= j;
+            } else {
+                pitch = angle.value;
+            }
+        }
+        if (active > 0) {
+            if (state->enabled == 0) {
+                state->amount = 100;
+                state->countdown = 10;
+                state->phase = -1;
+                state->enabled = ~state->enabled;
+            } else if (state->countdown != 0) {
+                state->countdown--;
+            } else {
+                decay = state->amount;
+                if (decay > 10) {
+                    decay = 10;
+                }
+                state->amount -= decay;
+            }
+            if ((unsigned int)(state->countdown - 7) < 2) {
+                pitch += 60;
+            }
+            if (state->countdown == 0) {
+                active--;
+            }
+        } else {
+            active = 0;
+            state->enabled = 0;
+            state->amount = 0;
+            state->countdown = 0;
+            state->phase = 0;
+        }
+        if ((short)pitch > 800) {
+            pitch = 800;
+        }
+        if ((short)pitch < -800) {
+            pitch = -800;
+        }
+        if (player->reverse == 0) {
+            angle.value = player->heading;
+            i = angle.value - heading;
+        } else {
+            angle.value = player->heading - 2048;
+            i = angle.value - heading;
+        }
+        i = (i << 20) >> 20;
+        if ((player->airborne != 0 && player->word_748 != 0) ||
+            (unsigned int)(i + 169) < 339) {
+            heading = angle.value;
+        } else if (i > 0) {
+            heading += 170;
+        } else {
+            heading -= 170;
+        }
+        heading = (heading << 20) >> 20;
+    }
+    state->coordinate.coord = D_80058E20;
+    sample = ((short)pitch << 12) / 3600;
+    if (player->reverse == 0) {
+        i = player->secondary_pitch;
+    } else {
+        i = -player->secondary_pitch;
+    }
+    matrix = &state->coordinate.coord;
+    state->rotation.vx = sample + i;
+    state->rotation.vy = 0;
+    state->rotation.vz = 0;
+    RotMatrixX(sample, matrix);
+    RotMatrixY(heading - player->secondary_heading, matrix);
+    RotMatrixX(player->secondary_pitch, matrix);
+    RotMatrixY(player->secondary_heading, matrix);
+    state->coordinate.super = 0;
+    state->coordinate.flg = 0;
+    state->pitch = pitch;
+    state->heading = heading;
+    state->coordinate.coord.t[1] = -state->height - state->elevation;
+    state->saved_height = player->height;
+    return active;
 }
