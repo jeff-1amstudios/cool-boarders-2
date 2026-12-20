@@ -2424,3 +2424,19 @@ void func_80062CE8(Sbc2MotionPlayer *player, int *position)
     transform->coordinate.flg = 0;
     transform->coordinate.coord.t[2] = z - player_z;
 }
+
+// FUNCTION: SBC2.BIN:0x80062D34
+void func_80062D34(Sbc2MotionPlayer *player, int *position)
+{
+    BpMotionTransform *transform = (BpMotionTransform *)player->motion;
+    int z;
+    int player_z;
+
+    transform->coordinate.coord.t[0] = position[0] - player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->height;
+    z = position[2];
+    player_z = player->position[2];
+    transform->coordinate.super = 0;
+    transform->coordinate.flg = 0;
+    transform->coordinate.coord.t[2] = z - player_z;
+}
