@@ -3437,6 +3437,20 @@ int func_80068C10(BpStartPlayer *player, int start, short x, short y, short z)
     return result;
 }
 
+// FUNCTION: SBC1.BIN:0x80068E24
+int func_80068E24(unsigned long voice_bit)
+{
+    switch (SpuGetKeyStatus(voice_bit)) {
+    case 0:
+    case 3:
+        return -1;
+    case 1:
+    case 2:
+        return 0;
+    }
+    return 0;
+}
+
 // FUNCTION: SBC1.BIN:0x80068E84
 int func_80068E84(int sample_index)
 {
