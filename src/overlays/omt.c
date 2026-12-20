@@ -618,6 +618,9 @@ extern short D_800942FA;
 
 #include "omt_variable_digits.h"
 
+extern int func_800772D0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                         int x, int y, int advance_x, int advance_y, int wrap);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9396,4 +9399,28 @@ int func_8006AB34(int unused, BpPlayerReset *player, int shift, int limit)
 void func_80077170(void)
 {
     return;
+}
+
+// FUNCTION: OMT.BIN:0x80077178
+void func_80077178(GsOT *ot, char *text, int column, int row, int wrap)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprite = &D_8009BD58[D_8009BF54].sprite;
+    DR_MODE *mode = &D_8009BD58[D_8009BF54].mode;
+    int width = D_8009BD58[D_8009BF54].width;
+    int height = D_8009BD58[D_8009BF54].height;
+    int x, y;
+
+    if (column < 0) {
+        x = -(int)strlen(text) * sprite->w;
+    } else {
+        x = column * sprite->w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    if (row >= 0) {
+        y = row * sprite->h - (D_80058E18 >> 1);
+    }
+
+    func_800772D0(tag, sprite, (unsigned char *)text, x, y, width, height, wrap);
+    func_800908F8(tag, mode);
 }
