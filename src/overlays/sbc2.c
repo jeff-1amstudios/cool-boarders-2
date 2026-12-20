@@ -194,6 +194,7 @@ extern int func_80015F68(void);
 extern void func_800172B8(void);
 extern int func_80015F98(void);
 extern void func_800173C0();
+extern void func_8007572C(SbcRenderPlayer *player);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1725,4 +1726,17 @@ void func_800619AC(void)
     if (selected >= 0) {
         func_800173C0(selected, 2);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x800619F0
+void func_800619F0(unsigned char *src)
+{
+    SbcRenderPlayer *player = (SbcRenderPlayer *)D_8009B590[0];
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        unsigned char *dest = (unsigned char *)player + i;
+        dest[0xCCC] = src[i];
+    }
+    func_8007572C(player);
 }
