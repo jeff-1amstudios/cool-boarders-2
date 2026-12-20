@@ -798,4 +798,6 @@ void func_8005ECF8(void);
 
 void func_80060950(BpMotionPlayer *player, int input_pitch, int progress);
 
+int func_80068BC0(unsigned long voice_bit);
+
 #endif

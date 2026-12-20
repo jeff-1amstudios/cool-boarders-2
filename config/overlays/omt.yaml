@@ -131,7 +131,7 @@ segments:
   - [0xdb98, c, func_80068700]
   - [0xdcac, c, func_80068814]
   - [0xde44, c, func_800689AC]
-  - [0xe058, asm, body_e058]
+  - [0xe058, c, func_80068BC0]
   - [0xe0b8, c, func_80068C20]
   - [0xe0fc, c, func_80068C64]
   - [0xe178, c, func_80068CE0]

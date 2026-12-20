@@ -3389,6 +3389,20 @@ int func_800689AC(BpStartPlayer *player, int start, short x, short y, short z)
     return result;
 }
 
+// FUNCTION: OMT.BIN:0x80068BC0
+int func_80068BC0(unsigned long voice_bit)
+{
+    switch (SpuGetKeyStatus(voice_bit)) {
+    case 0:
+    case 3:
+        return -1;
+    case 1:
+    case 2:
+        return 0;
+    }
+    return 0;
+}
+
 // FUNCTION: OMT.BIN:0x80068C20
 int func_80068C20(int sample_index)
 {
