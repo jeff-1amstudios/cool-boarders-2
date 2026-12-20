@@ -602,6 +602,9 @@ extern char D_800925DC[9];
 extern OmtScoreLabels D_800925E8;
 extern char D_80092620[7];
 
+extern int D_8009C0C8;
+extern PACKET *func_8007B570(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4093,6 +4096,13 @@ int func_8006A800(BpRunScore *score, char *text, int mode)
 void func_8006AA00(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_800794C4(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: OMT.BIN:0x8006AA3C
+void func_8006AA3C(GsOT *ot, int value, int *state, int shift, int extra)
+{
+    D_8009C0C8 = extra - 1;
+    D_80058ACC = func_8007B570(&ot->org[3], D_80058ACC, value, state, shift);
 }
 
 // FUNCTION: OMT.BIN:0x8006B218
