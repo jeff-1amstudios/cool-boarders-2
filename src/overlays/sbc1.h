@@ -441,4 +441,18 @@ static __inline__ int sbc_result_shift_offset(int shift, int column)
 
 int func_8008A0F0(unsigned int *entry);
 
+typedef struct SbcScoreTextures {
+    SpriteTexture entries[7];
+} SbcScoreTextures;
+
+typedef struct SbcScoreTiming {
+    short enter;
+    short hold;
+    short exit;
+} SbcScoreTiming;
+
+typedef struct SbcScoreTimings {
+    SbcScoreTiming entries[7];
+} SbcScoreTimings;
+
 #endif

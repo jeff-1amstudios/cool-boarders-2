@@ -655,6 +655,16 @@ extern void func_80078234(GsOT_TAG *tag, SPRT *sprite);
 extern BackgroundTextures D_8008B964;
 extern BackgroundTextures D_8008B978;
 
+extern SbcScoreTextures D_8008B98C;
+extern SbcScoreTimings D_8008B9D4;
+extern int D_8008E530;
+extern int D_8008E534;
+extern PACKET *func_8007B55C(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                             SpriteTexture *texture, int scale, int angle);
+extern PACKET *func_8007B934(GsOT_TAG *tag, PACKET *packet, int x, int y, int value, int limit);
+extern PACKET *func_8007BB88(GsOT_TAG *tag, PACKET *packet, int value, int frame);
+extern PACKET *func_8007BF20(GsOT_TAG *tag, PACKET *packet, int value, int frame);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10994,4 +11004,138 @@ void func_80078234(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: SBC1.BIN:0x8007ABF8
+PACKET *func_8007ABF8(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused)
+{
+    SbcScoreTextures textures = D_8008B98C;
+    SbcScoreTimings timings = D_8008B9D4;
+    int frame = *state;
+    int offset;
+
+    if (frame < 0) {
+        return packet;
+    }
+    if (frame == 0) {
+        D_8008E534 = value;
+        if (value < 0) {
+            D_8008E530 = 6;
+        } else if (value == 0) {
+            D_8008E530 = 0;
+        } else if (value < 600) {
+            D_8008E530 = 1;
+        } else if (value < 700) {
+            D_8008E530 = 2;
+        } else if (value < 800) {
+            D_8008E530 = 3;
+        } else if (value < 900) {
+            D_8008E530 = 4;
+        } else {
+            D_8008E530 = 5;
+        }
+    }
+
+    if (frame < timings.entries[D_8008E530].enter) {
+        switch (D_8008E530) {
+        case 0:
+            if (frame < 5) {
+                packet = func_8007B55C(tag, packet, 0, -40, &textures.entries[D_8008E530],
+                                       frame << 11, 0);
+            } else {
+                packet = func_8007B55C(tag, packet, 0, -40, &textures.entries[D_8008E530],
+                                       4096 + ((8 - frame) << 13) / 3, 0);
+            }
+            break;
+        case 1:
+        case 2:
+            offset = timings.entries[D_8008E530].enter - frame;
+            packet = func_8007B934(tag, packet, offset * offset, -32, D_8008E534, -104);
+            offset = timings.entries[D_8008E530].enter - frame - 4;
+            packet = func_8007B55C(tag, packet, 0, -offset * offset - 24, &textures.entries[D_8008E530],
+                                   (frame << 12) / timings.entries[D_8008E530].enter, 0);
+            break;
+        case 3:
+        case 4:
+            packet = func_8007BB88(tag, packet, D_8008E534, frame);
+            packet = func_8007B55C(tag, packet, 0, -40, &textures.entries[D_8008E530],
+                                   (frame << 12) / timings.entries[D_8008E530].enter,
+                                   (timings.entries[D_8008E530].enter - frame) * 386);
+            break;
+        case 5:
+            packet = func_8007BF20(tag, packet, D_8008E534, frame);
+            offset = timings.entries[D_8008E530].enter - frame - 2;
+            packet = func_8007B55C(tag, packet, 0, -offset * offset - 36, &textures.entries[D_8008E530],
+                                   4096 + (timings.entries[D_8008E530].enter - frame) * 368, 0);
+            break;
+        case 6:
+            offset = timings.entries[D_8008E530].enter - frame;
+            packet = func_8007B934(tag, packet, offset * offset, -32, -D_8008E534, -104);
+            offset = frame * frame - (timings.entries[D_8008E530].enter - 1) *
+                                     (timings.entries[D_8008E530].enter - 1);
+            packet = func_8007B55C(tag, packet, 0, offset - 40, &textures.entries[D_8008E530], 4096, 0);
+            break;
+        }
+    } else {
+        frame -= timings.entries[D_8008E530].enter;
+        switch (D_8008E530) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            if (frame < timings.entries[D_8008E530].hold) {
+                packet = func_8007B55C(tag, packet, 0, -40, &textures.entries[D_8008E530], 4096, 0);
+                packet = func_8007B934(tag, packet, 0, -32, D_8008E534, -104);
+            } else {
+                frame -= timings.entries[D_8008E530].hold;
+                if (frame < timings.entries[D_8008E530].exit) {
+                    offset = frame * frame;
+                    packet = func_8007B55C(tag, packet, offset, -40, &textures.entries[D_8008E530], 4096, 0);
+                    packet = func_8007B934(tag, packet, -offset, -32, D_8008E534, -104);
+                } else {
+                    *state = -1;
+                }
+            }
+            break;
+        case 0:
+            if (frame < timings.entries[D_8008E530].hold) {
+                packet = func_8007B55C(tag, packet, 0, -40, &textures.entries[D_8008E530], 4096, 0);
+            } else {
+                frame -= timings.entries[D_8008E530].hold;
+                if (frame < timings.entries[D_8008E530].exit) {
+                    packet = func_8007B55C(tag, packet, frame * frame, -40, &textures.entries[D_8008E530], 4096, 0);
+                } else {
+                    *state = -1;
+                }
+            }
+            break;
+        case 6:
+            if (frame < timings.entries[D_8008E530].hold) {
+                if (frame < 8) {
+                    packet = func_8007B55C(tag, packet, 0, (frame - 3) * (frame - 3) - 56,
+                                           &textures.entries[D_8008E530], 4096, 0);
+                } else {
+                    packet = func_8007B55C(tag, packet, 0, -40, &textures.entries[D_8008E530], 4096, 0);
+                }
+                packet = func_8007B934(tag, packet, 0, -32, -D_8008E534, -104);
+            } else {
+                frame -= timings.entries[D_8008E530].hold;
+                if (frame < timings.entries[D_8008E530].exit) {
+                    packet = func_8007B934(tag, packet, -frame * frame, -32, -D_8008E534, -104);
+                }
+                if (frame < 30) {
+                    offset = frame * frame;
+                    packet = func_8007B55C(tag, packet, 0, offset - 40, &textures.entries[D_8008E530], 4096, 0);
+                } else {
+                    *state = -1;
+                }
+            }
+            break;
+        }
+    }
+    if (*state >= 0 && !paused) {
+        (*state)++;
+    }
+    return packet;
 }
