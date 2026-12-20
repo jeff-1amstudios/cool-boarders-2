@@ -307,6 +307,8 @@ segments:
   - [0x28bcc, c, func_80083734]
   - [0x28c64, c, func_800837CC]
   - [0x28e68, asm, body_28E68]
+  - [0x28ec4, c, func_80083A2C]
+  - [0x28ff4, asm, body_28FF4]
   - [0x29ac8, c, func_80084630]
   - [0x29b40, c, func_800846A8]
   - [0x29cec, asm, body_29CEC]
