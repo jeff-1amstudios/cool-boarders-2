@@ -10282,3 +10282,13 @@ int func_8007CF7C(int fadeOutDuration, int singleStep)
     func_80015D84(0x100000, volume);
     return volume;
 }
+
+// FUNCTION: OMT.BIN:0x8007D16C
+void func_8007D16C(void)
+{
+    D_80095F60 = -1;
+    D_80095F64 = -1;
+    D_80095F68 = 0;
+    D_8009AFA8 = 0;
+    SpuSetKey(0, 0x100000);
+}
