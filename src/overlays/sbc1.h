@@ -455,4 +455,6 @@ typedef struct SbcScoreTimings {
     SbcScoreTiming entries[7];
 } SbcScoreTimings;
 
+#define SBC1_PATH_CONTROLS(row) ((BpPathControls *)&D_8008FCA8[row])
+
 #endif
