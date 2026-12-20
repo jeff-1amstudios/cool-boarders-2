@@ -8471,6 +8471,16 @@ PACKET *func_8008AA6C(unsigned long *ot, PACKET *packet, int x, int y, int value
     return result;
 }
 
+// FUNCTION: OMT.BIN:0x8008AC60
+void func_8008AC60(int radius, SVECTOR *rotation, SVECTOR *result)
+{
+    int horizontal = radius * rcos(rotation->vx) >> 12;
+
+    result->vx = horizontal * rsin(rotation->vy) >> 12;
+    result->vy = radius * rsin(rotation->vx) >> 12;
+    result->vz = horizontal * rcos(rotation->vy) >> 12;
+}
+
 // FUNCTION: OMT.BIN:0x8008AFA4
 unsigned int func_8008AFA4(OmtRelativeTableHeader *table)
 {
