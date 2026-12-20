@@ -273,6 +273,8 @@ segments:
   - [0x22b18, asm, body_22B18]
   - [0x22c44, c, func_8007D7AC]
   - [0x22c68, asm, body_22C68]
+  - [0x231a4, c, func_8007DD0C]
+  - [0x231f8, asm, body_231F8]
   - [0x23c04, c, func_8007E76C]
   - [0x23d50, c, func_8007E8B8]
   - [0x23da4, c, func_8007E90C]

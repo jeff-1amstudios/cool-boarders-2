@@ -676,6 +676,10 @@ extern PACKET *func_8007CC94(GsOT_TAG *tag, PACKET *packet, int y,
 extern SpriteTexture D_8008BA80;
 extern POLY_FT4 *func_8007CFA4(unsigned long *ot, POLY_FT4 *packet, int x, int y, int value);
 extern char D_8008BA8C[4];
+extern int D_8008E588;
+extern int D_8008E58C;
+extern short D_8008E590;
+extern int D_8008FCA0;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -11618,4 +11622,14 @@ PACKET *func_8007CC94(GsOT_TAG *tag, PACKET *packet, int y,
     ((PrimitiveTag *)polygon)->address = tag->p;
     tag->p = (unsigned long)polygon;
     return (PACKET *)(polygon + 1);
+}
+
+// FUNCTION: SBC1.BIN:0x8007DD0C
+void func_8007DD0C(int sample, int fadeInDuration, short volume)
+{
+    D_8008E588 = fadeInDuration;
+    D_8008E58C = -1;
+    D_8008E590 = volume;
+    D_8008FCA0 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
