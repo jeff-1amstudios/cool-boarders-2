@@ -8945,3 +8945,36 @@ void func_8006A250(GsOT *ot, BpRunScore *entry)
         y += 8;
     }
 }
+
+// FUNCTION: OMT.BIN:0x8006AB34
+int func_8006AB34(int unused, BpPlayerReset *player, int shift, int limit)
+{
+    SVECTOR point;
+    SVECTOR screen;
+    long p, flag;
+    long depth;
+    int visible;
+
+    memset_800449E8((unsigned char *)&screen, 0, sizeof(screen));
+    screen.vx = 0;
+    screen.vy = -player->word_48f8;
+    screen.vz = 0;
+    point = screen;
+    visible = 0;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    depth = RotTransPers(&point, (long *)&screen, &p, &flag);
+    depth >>= shift;
+    if (flag >= 0) {
+        if (depth > limit) {
+            depth = limit;
+        }
+        p = screen.vx;
+        flag = screen.vy;
+        if (p > -180 && p < 180 && flag > -120 && flag < 150) {
+            visible = -1;
+        }
+    }
+    PopMatrix();
+    return visible;
+}
