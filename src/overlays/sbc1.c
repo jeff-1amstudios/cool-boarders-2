@@ -5608,6 +5608,36 @@ void func_8006F318(BpSurfaceState *surface, VECTOR *position)
     position->vz = surface->z + dz;
 }
 
+// FUNCTION: SBC1.BIN:0x8006F574
+void func_8006F574(BpSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
+{
+    BpSurfaceState moved;
+    VECTOR origin;
+    VECTOR projected;
+    SVECTOR displacement;
+    SVECTOR correction;
+    BpRenderEntry *entry = &D_800909E0[surface->surface];
+
+    moved = *surface;
+    origin.vx = surface->offset.vx + ((int *)entry->unknown_00)[0];
+    origin.vy = surface->offset.vy + ((int *)entry->unknown_00)[1];
+    origin.vz = surface->offset.vz + ((int *)entry->unknown_00)[2];
+    moved.x = origin.vx + delta->vx;
+    moved.y = origin.vy + delta->vy;
+    moved.z = origin.vz + delta->vz;
+    func_8006F318(&moved, &projected);
+
+    displacement.vx = projected.vx - origin.vx;
+    displacement.vy = projected.vy - origin.vy;
+    displacement.vz = projected.vz - origin.vz;
+    correction.vx = displacement.vx - delta->vx;
+    correction.vy = displacement.vy - delta->vy;
+    correction.vz = displacement.vz - delta->vz;
+    result->vx = displacement.vx + correction.vx;
+    result->vy = displacement.vy + correction.vy;
+    result->vz = displacement.vz + correction.vz;
+}
+
 // FUNCTION: SBC1.BIN:0x8006F980
 int func_8006F980(BpSurfaceState *surface, int heading)
 {
