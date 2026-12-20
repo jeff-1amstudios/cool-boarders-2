@@ -646,6 +646,11 @@ extern POLY_FT4 *func_8007BEB0(unsigned long *tag, POLY_FT4 *packet, int y,
 extern SpriteTexture D_80092EBC;
 extern POLY_FT4 *func_8007C1C0(unsigned long *tag, POLY_FT4 *packet, int x, int y, int value);
 extern char D_80092EC8[4];
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern int D_80095F60;
+extern int D_80095F64;
+extern short D_80095F68;
+extern int D_8009AFA8;
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -10219,4 +10224,14 @@ POLY_FT4 *func_8007C1C0(unsigned long *tag, POLY_FT4 *buffer,
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
     return (POLY_FT4 *)packet;
+}
+
+// FUNCTION: OMT.BIN:0x8007CF28
+void func_8007CF28(int sample, int fadeInDuration, short volume)
+{
+    D_80095F60 = fadeInDuration;
+    D_80095F64 = -1;
+    D_80095F68 = volume;
+    D_8009AFA8 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
