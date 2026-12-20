@@ -486,6 +486,14 @@ void func_8005BB38(void)
     }
 }
 
+// FUNCTION: SBC2.BIN:0x8005BB5C
+void func_8005BB5C(void)
+{
+    if (D_8009103C >= 0) {
+        D_8009103C++;
+    }
+}
+
 // FUNCTION: SBC2.BIN:0x8005BB80
 void func_8005BB80(int value)
 {
