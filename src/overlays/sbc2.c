@@ -8622,3 +8622,14 @@ void func_80076868(GsOT *ot, int first, int second)
     sprites[1].x0 = x;
     sprites[1].y0 = y;
 }
+
+// FUNCTION: SBC2.BIN:0x800768F0
+void func_800768F0(GsOT_TAG *tag, int x, int y)
+{
+    SPRT *sprite = D_8009A7C0;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_8008BA14(tag, sprite);
+    func_8008BA98(tag, D_8009A7C4);
+}
