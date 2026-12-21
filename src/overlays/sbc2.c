@@ -467,6 +467,7 @@ extern short D_8008F2E0[10][348];
 extern int D_80090E10[16][3];
 extern BpCourseStartSelection D_8009A768;
 extern void func_80075E38(SbcRenderPlayer *player, int side, int index);
+extern void func_80075FF0(SbcRenderPlayer *player, int side);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8414,4 +8415,41 @@ void func_8007590C(SbcRenderPlayer *player, int side)
         for (i = 2; i != 0; i--)
             ((Sbc2SurfaceHistory *)player)->samples[i] = ((Sbc2SurfaceHistory *)player)->samples[i - 1];
     }
+}
+
+// FUNCTION: SBC2.BIN:0x80075E38
+void func_80075E38(SbcRenderPlayer *player, int side, int index)
+{
+    short mode = ((Sbc2EventPlayer *)player)->mode;
+    int volume = ((Sbc2EventPlayer *)player)->volume;
+    Sbc2RunPlayer *run;
+    int i;
+
+    if (index >= 0 && ((Sbc2RecoveryEntry *)D_8009A768.entries)[index].mode >= 0) {
+        SVECTOR *rotation = &((Sbc2PlayerCoordinates *)player)->body_rotation;
+
+        func_80061BC4(player, 0);
+        rotation->vx = 0;
+        rotation->vz = 0;
+        func_8008B3C8(rotation);
+        if (*(signed char *)&((Sbc2RecoveryEntry *)D_8009A768.entries)[index].unknown_05) {
+            func_8006409C((Sbc2ForcePlayer *)player, 0);
+            func_8006409C((Sbc2ForcePlayer *)player, 0);
+            func_8006409C((Sbc2ForcePlayer *)player, 0);
+            func_8006409C((Sbc2ForcePlayer *)player, 0);
+        }
+        if (!mode && volume)
+            func_8006AB50(6);
+    } else {
+        func_80075FF0(player, side);
+    }
+    *(int *)((char *)player + 0x48C0) = 0;
+    if (mode <= 0)
+        player->unknown_740[0x6C] = 0;
+    func_8007A708(player->objects, 0, 0, 0, 1);
+    run = (Sbc2RunPlayer *)player;
+    if (run->word_0cc4 < 7500)
+        ((short *)run->record.unknown_015c)[run->word_0cc4++] = ((Sbc2CoursePlayer *)player)->current.kind;
+    for (i = 2; i != 0; i--)
+        ((Sbc2SurfaceHistory *)player)->samples[i] = ((Sbc2SurfaceHistory *)player)->samples[i - 1];
 }
