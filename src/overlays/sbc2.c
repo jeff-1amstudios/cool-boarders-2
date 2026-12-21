@@ -282,6 +282,15 @@ extern BpRiderCourseScales D_8008D7B4;
 extern short *D_8008E7A8[10];
 extern BpRiderProfile D_8008EDE0[8];
 
+extern BpAnimationHeader **D_8009A550;
+extern unsigned long **D_8009A568;
+extern const int D_8008ED94[];
+extern void func_8008BCC8(BpAnimationState *state, GsDOBJ3 *objects,
+                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                          int count, unsigned long *pmd);
+extern void func_80066438(BpAnimationState *state, void *work, int animation,
+                          int offset, int extent);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3579,4 +3588,32 @@ void func_80065A18(Sbc2PlayerReset *state, int reverse)
     state->byte_491a = 0;
     state->byte_491b = 0;
     state->value_490c = 0;
+}
+
+// FUNCTION: SBC2.BIN:0x80066310
+void func_80066310(void *setup, void *work, int index, int mode)
+{
+    unsigned long *pmd = D_8009A568[index];
+    const int *indices = D_8008ED94;
+    int extent = 120;
+    int i;
+
+    for (i = 1; i < 101; i++)
+        ((BpAnimationState *)setup)->animations[i].header = D_8009A550[i];
+
+    ((BpAnimationState *)setup)->word_4dc = -1;
+    ((BpAnimationState *)setup)->word_4e0 = -1;
+    ((BpAnimationState *)setup)->word_4e8 = 1;
+    ((BpAnimationState *)setup)->pmd = pmd;
+    ((BpAnimationState *)setup)->coordinate_indices = indices;
+    ((BpAnimationState *)setup)->word_4e4 = 0;
+    func_8008BCC8(setup, ((BpAnimationState *)setup)->object_buffer, ((BpAnimationState *)setup)->coordinates,
+                  ((BpAnimationState *)setup)->parameters, 32, ((BpAnimationState *)setup)->pmd);
+
+    for (i = 1; i < 101; i++) {
+        ((BpAnimationState *)setup)->frame_counts[i] = ((BpAnimationState *)setup)->animations[i].header->frame_count;
+        ((BpAnimationState *)setup)->first_frame_starts[i] = ((BpAnimationState *)setup)->animations[i].header->first_frame->start;
+        ((BpAnimationState *)setup)->animations[i].frames = &((BpAnimationState *)setup)->animations[i].header->first_frame;
+    }
+    func_80066438(setup, work, 1, -120, extent);
 }
