@@ -274,7 +274,7 @@ extern BpStartOffsets D_8008D254;
 extern BpStartOffsets D_8008D314;
 extern int func_8006A8DC(BpStartPlayer *player, int start, short x, short y, short z);
 
-extern void func_80066BFC(BpRiderTuning *tuning, int mode);
+extern int func_80066BFC(BpRiderTuning *tuning, int mode);
 extern BpRiderCourseValues D_8008D3D4;
 extern BpRiderBaseValues D_8008D3F4;
 extern BpRiderCourseFlags D_8008D674;
@@ -314,6 +314,8 @@ extern int func_80016220(void);
 extern BpAnimationFrame *func_8008C8B8(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
+
+extern Sbc2TuningEntry D_8008EFC4[14];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3923,4 +3925,56 @@ inactive:
 void func_80066BF4(int active)
 {
     return;
+}
+
+// FUNCTION: SBC2.BIN:0x80066BFC
+int func_80066BFC(BpRiderTuning *tuning, int mode)
+{
+    int index = tuning->index;
+    int speed;
+    int handling;
+    int category;
+    int fixed_a = 0xC94E;
+    int fixed_b = 0x7308;
+
+    /* Reserved tuning fields are accessed as 32-bit parameter slots. */
+    switch (mode) {
+    case 1:
+        handling = D_8008EFC4[index].handling[2];
+        ((int *)tuning)[15] = D_8008EFC4[index].angle[2] * 4096 / 360;
+        speed = D_8008EFC4[index].speed[2] * 40960 / 36 * 11 / 17;
+        category = 1;
+        break;
+    case 2:
+    case 3:
+        handling = D_8008EFC4[index].handling[1];
+        ((int *)tuning)[15] = D_8008EFC4[index].angle[1] * 4096 / 360;
+        speed = D_8008EFC4[index].speed[1] * 40960 / 36 * 11 / 17;
+        category = 2;
+        break;
+    case 0:
+    default:
+        handling = D_8008EFC4[index].handling[0];
+        ((int *)tuning)[15] = D_8008EFC4[index].angle[0] * 4096 / 360;
+        speed = D_8008EFC4[index].speed[0] * 40960 / 36 * 11 / 17;
+        category = 0;
+        break;
+    }
+    ((int *)tuning)[9] = fixed_a;
+    ((int *)tuning)[10] = fixed_b;
+    ((int *)tuning)[12] = 65536;
+    ((int *)tuning)[14] = 4;
+    ((int *)tuning)[11] = (handling + 4) * 61440 / 324000;
+    ((int *)tuning)[8] = speed = speed * 110 / 100;
+    ((int *)tuning)[13] = handling * 102400 / 324000;
+    ((int *)tuning)[4] = speed / 2;
+    ((int *)tuning)[1] = speed / 12;
+    ((int *)tuning)[2] = speed / 6;
+    ((int *)tuning)[3] = speed / 3;
+    ((int *)tuning)[5] = speed * 2 / 3;
+    ((int *)tuning)[6] = speed * 5 / 6;
+    ((int *)tuning)[7] = speed * 11 / 12;
+    ((int *)tuning)[16] = D_8008EFC4[index].adjustment;
+    ((int *)tuning)[19] = category;
+    return mode;
 }

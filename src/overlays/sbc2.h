@@ -421,4 +421,11 @@ typedef struct Sbc2SoundBanks {
     BpModeSoundBanks course;
 } Sbc2SoundBanks;
 
+typedef struct Sbc2TuningEntry {
+    unsigned char speed[3];
+    unsigned char handling[3];
+    unsigned char angle[3];
+    signed char adjustment;
+} Sbc2TuningEntry;
+
 #endif
