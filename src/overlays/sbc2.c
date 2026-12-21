@@ -378,6 +378,7 @@ extern PACKET *func_8008190C(GsOT_TAG *tag, PACKET *packet, int *state, int shif
 
 extern void func_80077AC8(GsOT_TAG *tag, int value, int mode, int first, int second);
 extern void func_80076868(GsOT *ot, int first, int second);
+extern void func_8007693C(GsOT *ot, int offset);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -5080,4 +5081,32 @@ int func_8006C830(GsOT *ot, SbcRenderPlayer *player, int shift, int limit)
     }
     PopMatrix();
     return visible;
+}
+
+// FUNCTION: SBC2.BIN:0x8006C934
+void func_8006C934(GsOT *ot, SbcRenderMarker *marker, int frozen, int duration, int angle, int unused)
+{
+    int scale;
+
+    if (marker->unknown_00 >= 0) {
+        if (marker->unknown_00 < duration) {
+            scale = -150;
+            if (angle >= 0) {
+                scale = 150;
+            } else {
+                angle = -angle;
+            }
+            if (angle > 1024) {
+                angle = 1024;
+            }
+            scale = scale * angle;
+            func_8007693C(ot, scale / 1024);
+        }
+        if (frozen == 0) {
+            ++marker->unknown_00;
+            if (marker->unknown_00 >= (duration << 1)) {
+                marker->unknown_00 = 0;
+            }
+        }
+    }
 }
