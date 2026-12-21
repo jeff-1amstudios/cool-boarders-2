@@ -380,3 +380,4 @@ func_80077520 = 0x80077520; // type:func
 func_80076D44 = 0x80076D44; // type:func
 D_8008F050 = 0x8008F050; // type:u32 size:0x4
 D_8008F054 = 0x8008F054; // type:u32 size:0x4
+func_80076CEC = 0x80076CEC; // type:func
