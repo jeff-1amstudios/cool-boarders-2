@@ -6954,3 +6954,192 @@ void func_80071D74(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current)
     if (D_8009A648 && mode <= 0)
         D_8009A648--;
 }
+
+
+
+
+
+// FUNCTION: SBC2.BIN:0x80072468
+int func_80072468(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current,
+                  VECTOR *point, int surface)
+{
+    VECTOR from_previous, from_current;
+    SVECTOR movement, edge;
+    VECTOR squares, normal;
+    int distance, start_distance, line_distance;
+    int outer, inner, height, top;
+    int projection;
+    int result, side, mode, sample;
+    /* The same scratch values hold the lengths, projections and response terms. */
+    long scalar;
+
+    memset_800449E8((unsigned char *)&edge, 0, sizeof(edge));
+    edge.vx = current->vx - previous->vx;
+    edge.vy = 0;
+    edge.vz = current->vz - previous->vz;
+    movement = edge;
+    memset_800449E8((unsigned char *)&normal, 0, sizeof(normal));
+    normal.vx = movement.vz;
+    normal.vy = 0;
+    normal.vz = -movement.vx;
+    squares = normal;
+    height = point->vy;
+    mode = ((Sbc2EventPlayer *)player)->mode;
+    side = -1;
+    sample = -1;
+    result = 0;
+
+    switch ((unsigned int)surface) {
+    case 0x39:
+        if (D_8009B7E4->selection == 9) {
+            outer = 0x200;
+            inner = 0x200;
+            surface = 1;
+        } else {
+            outer = 0x300;
+            inner = 0x100;
+        }
+        height -= 0xD00;
+        break;
+    case 0x3A:
+        outer = 0x100;
+        inner = 0x100;
+        height -= 0xD00;
+        if (D_8009B7E4->selection == 9)
+            surface = 1;
+        break;
+    case 0x3B:
+        outer = 0x600;
+        inner = 0x300;
+        height -= 0x2800;
+        if (D_8009B7E4->selection == 9)
+            surface = 1;
+        break;
+    case 0x3C:
+        outer = 0x80;
+        inner = 0x80;
+        height -= 0xD00;
+        break;
+    default:
+        goto done;
+    }
+
+    top = previous->vy;
+    if (top < current->vy)
+        top = current->vy;
+    scalar = 0;
+    if (top < height) {
+        distance = outer + 1;
+    } else {
+        distance = squares.vx * (point->vx - previous->vx) +
+                   squares.vz * (point->vz - previous->vz);
+        if (distance < 0) {
+            side = 1;
+            distance = -distance;
+        }
+        __asm__ volatile (
+            "lwc2 $9, 0(%0)\n\t"
+            "lwc2 $10, 4(%0)\n\t"
+            "lwc2 $11, 8(%0)\n\t"
+            "nop\n\tnop\n\t"
+            "cop2 0xA00428\n\t"
+            "swc2 $25, 0(%0)\n\t"
+            "swc2 $26, 4(%0)\n\t"
+            "swc2 $27, 8(%0)"
+            : : "r" (&squares) : "memory");
+        scalar = SquareRoot0(squares.vx + squares.vz);
+        if (scalar)
+            distance /= scalar;
+    }
+    if (distance > outer || !scalar)
+        goto done;
+
+    line_distance = distance;
+    from_previous.vx = point->vx - previous->vx;
+    from_previous.vy = 0;
+    from_previous.vz = point->vz - previous->vz;
+    from_current.vx = point->vx - current->vx;
+    from_current.vy = 0;
+    from_current.vz = point->vz - current->vz;
+    scalar = movement.vx * from_previous.vx + movement.vz * from_previous.vz;
+    projection = movement.vx * from_current.vx + movement.vz * from_current.vz;
+    if ((scalar > 0 && projection > 0) || (scalar < 0 && projection < 0)) {
+        squares.vx = point->vx - current->vx;
+        squares.vz = point->vz - current->vz;
+        distance = squares.vx * (point->vx - current->vx) +
+                   squares.vz * (point->vz - current->vz);
+        distance = distance < 0 ? -distance : distance;
+        __asm__ volatile (
+            "lwc2 $9, 0(%0)\n\t"
+            "lwc2 $10, 4(%0)\n\t"
+            "lwc2 $11, 8(%0)\n\t"
+            "nop\n\tnop\n\t"
+            "cop2 0xA00428\n\t"
+            "swc2 $25, 0(%0)\n\t"
+            "swc2 $26, 4(%0)\n\t"
+            "swc2 $27, 8(%0)"
+            : : "r" (&squares) : "memory");
+        scalar = SquareRoot0(squares.vx + squares.vz);
+        if (scalar)
+            distance /= scalar;
+    }
+    if (distance > outer)
+        goto done;
+
+    squares.vx = point->vx - previous->vx;
+    squares.vz = point->vz - previous->vz;
+    start_distance = squares.vx * (point->vx - previous->vx) +
+               squares.vz * (point->vz - previous->vz);
+    start_distance = start_distance < 0 ? -start_distance : start_distance;
+    __asm__ volatile (
+        "lwc2 $9, 0(%0)\n\t"
+        "lwc2 $10, 4(%0)\n\t"
+        "lwc2 $11, 8(%0)\n\t"
+        "nop\n\tnop\n\t"
+        "cop2 0xA00428\n\t"
+        "swc2 $25, 0(%0)\n\t"
+        "swc2 $26, 4(%0)\n\t"
+        "swc2 $27, 8(%0)"
+        : : "r" (&squares) : "memory");
+    scalar = SquareRoot0(squares.vx + squares.vz);
+    if (scalar)
+        start_distance /= scalar;
+
+    if (start_distance > inner && distance <= inner) {
+        if (line_distance < inner / 4) {
+            result = -2;
+            edge.vx = movement.vz;
+            edge.vy = 0;
+            edge.vz = -movement.vx;
+            scalar = 0;
+        } else {
+            result = -1;
+            scalar = (short)(movement.vz / 3);
+            projection = -movement.vx / 3;
+            edge.vx = movement.vx + scalar * side;
+            edge.vy = 0;
+            edge.vz = movement.vz + projection * side;
+            if (side < 0) {
+                edge.vx = -edge.vx;
+                edge.vz = -edge.vz;
+            }
+            scalar = ratan2(inner - line_distance, inner);
+            scalar = scalar < 0 ? -scalar : scalar;
+            if (scalar <= 0x400)
+                scalar = scalar * 90 / 0x400 + 15;
+            else
+                scalar = (0x800 - scalar) * 90 / 0x400 + 15;
+        }
+        if (surface != 0x3C) {
+            D_8009B790 = scalar;
+            func_8007331C(player, &movement, &edge, surface);
+            D_8009B790 = 0;
+        }
+    } else if (start_distance > outer && D_8009B7E4->selection != 8) {
+        sample = 31;
+    }
+    if (sample >= 0 && !mode)
+        func_80016860(sample, ((Sbc2EventPlayer *)player)->volume);
+done:
+    return result;
+}
