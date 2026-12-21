@@ -611,4 +611,19 @@ typedef struct Sbc2Recovery {
     int mode;
 } Sbc2Recovery;
 
+typedef struct Sbc2RecoveryPlayer {
+    unsigned char unknown_0000[0x48C4];
+    Sbc2Recovery recovery;
+} Sbc2RecoveryPlayer;
+
+typedef struct Sbc2RecoveryEntry {
+    short mode;
+    short start;
+    signed char surface;
+    unsigned char unknown_05;
+    short heading;
+    short x;
+    short z;
+} Sbc2RecoveryEntry;
+
 #endif
