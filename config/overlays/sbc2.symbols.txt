@@ -393,6 +393,7 @@ D_80058EE0 = 0x80058EE0; // size:0x20
 D_8008D868 = 0x8008D868; // size:0x8
 GsGetLw = 0x8002FED4; // type:func
 ScaleMatrix = 0x8001FFAC; // type:func
+D_8009B5B4 = 0x8009B5B4; // size:0x4
 D_8009B5B8 = 0x8009B5B8;
 D_8009B7B4 = 0x8009B7B4; // size:0x4
 D_8008D870 = 0x8008D870; // size:0x2
