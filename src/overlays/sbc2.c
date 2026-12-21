@@ -8587,3 +8587,14 @@ void func_800766B4(int index, int texture_x, int texture_y,
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
+
+// FUNCTION: SBC2.BIN:0x800767E8
+int func_800767E8(void)
+{
+    D_8009A7C0 = func_8001F1A0(18 * sizeof(SPRT));
+    if (D_8009A7C0 == 0) {
+        return 0;
+    }
+    D_8009A7C4 = func_8001F1A0(18 * sizeof(DR_MODE));
+    return -(D_8009A7C4 != 0);
+}
