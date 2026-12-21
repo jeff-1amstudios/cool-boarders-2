@@ -505,6 +505,9 @@ extern void func_800790EC(GsOT_TAG *tag, SPRT *sprite);
 #include "sbc2_time_digits.h"
 #include "sbc2_variable_digits.h"
 
+extern int D_8009B578;
+extern BpRandomPoint *D_8009B788;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9432,4 +9435,19 @@ void func_800790EC(GsOT_TAG *tag, SPRT *sprite)
 void func_8007A080(void)
 {
     func_8001F378(D_8009A808);
+}
+
+// FUNCTION: SBC2.BIN:0x8007A0A8
+void func_8007A0A8(int count)
+{
+    int i;
+
+    D_8009B578 = count;
+    D_8009B788 = func_8001F1A0(count * sizeof(BpRandomPoint));
+    for (i = 0; i < count; i++) {
+        D_8009B788[i].position.vx = rand() << 1;
+        D_8009B788[i].position.vy = rand() << 1;
+        D_8009B788[i].position.vz = rand() << 1;
+        D_8009B788[i].previous_screen.packed = 0x7FFF7FFF;
+    }
 }
