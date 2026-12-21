@@ -296,6 +296,9 @@ extern BpAnimationFrame *func_8008BE3C(unsigned int frame_index, BpAnimationFram
 extern GsCOORDINATE2 *func_80066500(BpAnimationState *state, GsCOORDINATE2 *parent,
                                  int offset, int extent);
 
+extern void func_800139C4(unsigned char *buffer);
+extern RECT D_8008D7C8;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3710,4 +3713,19 @@ check_index:
     D_8009B56C = flags;
 done:
     return root;
+}
+
+// FUNCTION: SBC2.BIN:0x80066614
+void func_80066614(int flip_first, int flip_second)
+{
+    RECT rect = D_8008D7C8;
+    u_long pixels[2048];
+
+    if (flip_first == -1) {
+        StoreImage(&rect, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&rect, pixels);
+        DrawSync(0);
+    }
 }
