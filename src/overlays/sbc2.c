@@ -9262,3 +9262,22 @@ void func_80078464(GsOT *ot, int x, int y, unsigned int time)
     text[7] = remainder - remainder / 10 * 10 + '0';
     func_8008ABB0(ot->org + 3, D_8009B7A8, text, x, y, 0);
 }
+
+// FUNCTION: SBC2.BIN:0x800785D4
+void func_800785D4(GsOT *ot, int x, int y, int value, int draw_mode)
+{
+    int suffix_zero = 0;
+    int suffix_one = 1;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_8009A7C8 + 5;
+    int width = D_8009A7D0[5].vx;
+    SPRT *suffix = D_8009A7C8 + 6;
+
+    Sbc2DrawTimeDigits(tag, sprite, x, y, value, width, 6, 6, 1, -1);
+    x += width * 6;
+    Sbc2DrawTimeDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0, -1);
+    Sbc2DrawTimeDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0, -1);
+    if (draw_mode) {
+        func_8008BA98(tag, D_8009A7CC + 5);
+    }
+}
