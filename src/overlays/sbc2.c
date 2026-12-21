@@ -8992,3 +8992,62 @@ int func_80077520(GsOT_TAG *ot, int value, int x, int y, int digits)
     func_8008BA98(ot, D_8009A7CC + 1);
     return count;
 }
+
+// FUNCTION: SBC2.BIN:0x800776DC
+int func_800776DC(GsOT_TAG *tag, int value, int x, int y)
+{
+    short digits[16];
+    int places = 3;
+    int empty = -1;
+    int padding;
+    int i;
+    int width = D_8009A7D0->vx;
+    SPRT *sprite;
+    int count;
+    unsigned char saved_u;
+
+    D_8009A7C8->r0 = 0x80;
+    D_8009A7C8->g0 = 0x40;
+    D_8009A7C8->b0 = 0x40;
+    sprite = D_8009A7C8;
+    if (value < 0) {
+        value = -value;
+    }
+    i = 0;
+    padding = 3;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = empty;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 += sprite->w * digits[i];
+            func_8008BA14(tag, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += width;
+        } else if (padding >= 0) {
+            count++;
+            sprite->x0 += width;
+        }
+    }
+    func_8008BA98(tag, D_8009A7CC);
+    D_8009A7C8->r0 = 0x80;
+    D_8009A7C8->g0 = 0x80;
+    D_8009A7C8->b0 = 0x80;
+    return count;
+}
