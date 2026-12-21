@@ -361,6 +361,12 @@ extern void func_8008AF6C(int font, int translucent, unsigned char red,
                           unsigned char green, unsigned char blue);
 extern int func_8006C484(BpScore *score, char *text, int mode);
 extern void func_8008ABB0(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+extern char D_8008D928[10];
+extern char D_8008D934[10];
+extern char D_8008D940[4];
+extern char D_8008D944[5];
+extern char *D_8008F058[13];
+extern char *D_8008F08C[6];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -4941,4 +4947,56 @@ void func_8006C08C(GsOT *ot, BpScore *score, int *timer, int paused, int duratio
             *timer = -1;
         }
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8006C484
+int func_8006C484(BpScore *score, char *text, int mode)
+{
+    char degrees[16];
+    int value;
+
+    text[0] = '\0';
+    if (mode == 0) {
+        if (score->reverse && (*(int *)score->rotations || score->move_index[0] >= 0)) {
+            __builtin_memcpy(text, D_8008D928, sizeof(D_8008D928));
+        }
+        if (score->reverse_bonus) {
+            strcat(text, D_8008D934);
+        }
+        if (score->rotations[1]) {
+            value = score->rotations[1] < 0;
+            if (score->rotations[0]) {
+                value += 2;
+                if (score->combined_flag) {
+                    value += 2;
+                }
+            }
+            strcat(text, D_8008F08C[value]);
+        }
+        value = score->rotations[0];
+        if (value) {
+            if (value < 0) {
+                value = -value;
+            }
+            sprintf(degrees, D_8008D940, value * 180);
+            strcat(text, degrees);
+        }
+    } else {
+        value = score->move_index[0];
+        if (value >= 0) {
+            strcpy(text, D_8008F058[value]);
+        }
+        value = score->move_index[1];
+        if (value >= 0) {
+            strcat(text, D_8008D944);
+            strcat(text, D_8008F058[value]);
+        }
+    }
+
+    value = strlen(text);
+    while (value && text[value - 1] == ' ') {
+        text[value - 1] = '\0';
+        value--;
+    }
+    return value;
 }
