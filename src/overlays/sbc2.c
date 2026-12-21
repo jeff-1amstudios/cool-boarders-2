@@ -8735,3 +8735,15 @@ void func_80076BBC(GsOT *ot, int stage)
     sprite->x0 = saved_x;
     sprite->y0 = saved_y;
 }
+
+// FUNCTION: SBC2.BIN:0x80076CEC
+void func_80076CEC(GsOT *ot, int x, int y)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprites = D_8009A7C0;
+
+    sprites[13].x0 = x;
+    sprites[13].y0 = y;
+    func_8008BA14(tag, sprites + 13);
+    func_8008BA98(tag, D_8009A7C4 + 13);
+}
