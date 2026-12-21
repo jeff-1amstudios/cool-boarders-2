@@ -302,6 +302,9 @@ extern RECT D_8008D7C8;
 extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
 extern void func_80013A20(unsigned char *data);
 
+extern SbcResultSounds D_8008D7D0;
+extern BpModeSoundBanks D_8008D7D8;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3792,4 +3795,16 @@ void func_800666A4(int slot, int selection, void **images, int flip)
         LoadImage(&rect, pixels);
     }
     DrawSync(0);
+}
+
+// FUNCTION: SBC2.BIN:0x8006684C
+void func_8006684C(void)
+{
+    Sbc2SoundBanks banks;
+
+    banks.player = D_8008D7D0;
+    banks.course = D_8008D7D8;
+    func_80066950(banks.course.banks[D_8009B7E4->selection],
+                  banks.player.values[((SbcScoreSelectionView *)D_8009B7E4)->player]);
+    func_80016804();
 }

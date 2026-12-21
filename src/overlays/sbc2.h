@@ -416,4 +416,9 @@ typedef struct Sbc2PlayerReset {
     unsigned char byte_491b;
 } Sbc2PlayerReset;
 
+typedef struct Sbc2SoundBanks {
+    SbcResultSounds player;
+    BpModeSoundBanks course;
+} Sbc2SoundBanks;
+
 #endif
