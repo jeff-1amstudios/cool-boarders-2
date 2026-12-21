@@ -363,3 +363,4 @@ D_80090FAE = 0x80090FAE; // type:u16 size:0x2
 D_80090FB0 = 0x80090FB0; // type:u16 size:0x2
 D_80090FB2 = 0x80090FB2; // type:u16 size:0x2
 D_80090FB6 = 0x80090FB6; // type:u16 size:0x2
+func_8006B630 = 0x8006B630; // type:func

@@ -4540,3 +4540,20 @@ int func_8006B4FC(BpResetEntry *entry, int amount, unsigned int positive_input,
     }
     return result;
 }
+
+// FUNCTION: SBC2.BIN:0x8006B630
+void func_8006B630(Sbc2MotionPlayer *player)
+{
+    int i = 0;
+    BpMotionState *motion = player->motion;
+    int *history_b = motion->history_b;
+    int *history_a = motion->history_a;
+
+    do {
+        *history_a = 0;
+        *history_b = 0;
+        history_b++;
+        i++;
+        history_a++;
+    } while (i < 16);
+}
