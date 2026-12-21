@@ -319,6 +319,8 @@ extern Sbc2TuningEntry D_8008EFC4[14];
 
 extern int func_800705C4(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
+extern int func_80016A24(unsigned long voice_bit, int sample_index);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4108,4 +4110,19 @@ int func_8006AAF0(unsigned long voice_bit)
         return 0;
     }
     return 0;
+}
+
+// FUNCTION: SBC2.BIN:0x8006AB50
+int func_8006AB50(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
+    }
+    return result;
 }
