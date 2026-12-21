@@ -377,3 +377,6 @@ func_8008A2A8 = 0x8008A2A8; // type:func
 func_800776DC = 0x800776DC; // type:func
 func_800768F0 = 0x800768F0; // type:func
 func_80077520 = 0x80077520; // type:func
+func_80076D44 = 0x80076D44; // type:func
+D_8008F050 = 0x8008F050; // type:u32 size:0x4
+D_8008F054 = 0x8008F054; // type:u32 size:0x4

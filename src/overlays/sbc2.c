@@ -348,6 +348,9 @@ extern int func_8008A2A8(short x, short z);
 extern int func_800776DC(GsOT_TAG *tag, int value, int x, int y);
 extern void func_800768F0(GsOT_TAG *tag, int x, int y);
 extern int func_80077520(GsOT_TAG *ot, int value, int x, int y, int digits);
+extern int D_8008F050;
+extern int D_8008F054;
+extern void func_80076D44(GsOT *ot);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -4636,4 +4639,16 @@ void func_8006B8FC(GsOT *ot, unsigned int value, int first, int second)
         value = 99;
     }
     func_80077520(tag, value, first, second, 2);
+}
+
+// FUNCTION: SBC2.BIN:0x8006B950
+void func_8006B950(GsOT *ot, int different)
+{
+    if (D_8008F050 != 0) {
+        func_80076D44(ot);
+    }
+    if (different == 0 && --D_8008F054 == 0) {
+        D_8008F054 = 10;
+        D_8008F050 = -(D_8008F050 == 0);
+    }
 }
