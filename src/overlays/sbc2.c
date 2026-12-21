@@ -3918,3 +3918,9 @@ inactive:
         playback->animation.word_4dc = -1;
     }
 }
+
+// FUNCTION: SBC2.BIN:0x80066BF4
+void func_80066BF4(int active)
+{
+    return;
+}
