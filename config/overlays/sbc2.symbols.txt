@@ -303,3 +303,7 @@ GsSetFogParam = 0x8002F4C0; // type:func
 func_800650CC = 0x800650CC; // type:func
 GsInitCoordinate2 = 0x8002E558; // type:func
 GsSetRefView2 = 0x8002F760; // type:func
+func_80065450 = 0x80065450; // type:func
+func_8006A8DC = 0x8006A8DC; // type:func
+D_8008D254 = 0x8008D254; // size:0xc0
+D_8008D314 = 0x8008D314; // size:0xc0
