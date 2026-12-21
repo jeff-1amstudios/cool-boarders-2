@@ -593,4 +593,14 @@ typedef struct Sbc2FinishPlayer {
     SbcRenderProgress *progress;
 } Sbc2FinishPlayer;
 
+typedef struct Sbc2RunPlayer {
+    unsigned char unknown_0000[0x858];
+    BpRunScore *current_score;
+    BpRunScore score;
+    unsigned char unknown_0890[0x434];
+    int word_0cc4;
+    int word_0cc8;
+    BpRunRecord record;
+} Sbc2RunPlayer;
+
 #endif

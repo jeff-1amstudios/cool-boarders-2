@@ -246,7 +246,7 @@ extern int D_8008EE60;
 extern void func_80064E14(int selection);
 extern void func_80064E5C(int selection);
 extern void func_8008BD94(void *first, void *second, void *third);
-extern void func_80075510(SbcInitPlayer *player, short *settings, int mode);
+extern void func_80075510(SbcInitPlayer *player, short *settings, BpRunRecord *saved);
 extern void func_800716F0(void);
 extern void func_8005AF6C(int selection, int enabled, short option, int alternate, int load_mode);
 extern void func_80066BF4(int active);
@@ -8193,4 +8193,48 @@ void func_800754B4(void)
         course++;
         offset += 0x2B8;
     } while (course < 10);
+}
+
+// FUNCTION: SBC2.BIN:0x80075510
+void func_80075510(SbcInitPlayer *player, short *settings, BpRunRecord *saved)
+{
+    BpRunRecord *record = &((Sbc2RunPlayer *)player)->record;
+    int selection = D_8009B7E4->selection;
+    int i, j;
+    int offset;
+    int *counts;
+
+    ((Sbc2RunPlayer *)player)->word_0cc8 = 0;
+    ((Sbc2RunPlayer *)player)->word_0cc4 = 0;
+    bzero((unsigned char *)record, sizeof(*record));
+    *(int *)&((Sbc2RunPlayer *)player)->record = 0;
+    ((Sbc2RunPlayer *)player)->record.mode = D_8008EECC;
+    ((Sbc2RunPlayer *)player)->record.course = selection;
+    ((Sbc2RunPlayer *)player)->record.values[0] = settings[0];
+    ((Sbc2RunPlayer *)player)->record.values[1] = settings[1];
+    ((Sbc2RunPlayer *)player)->record.value_0e = 0;
+    ((Sbc2RunPlayer *)player)->record.value_10 = 0;
+    ((Sbc2RunPlayer *)player)->record.value_12 = 0;
+    ((Sbc2RunPlayer *)player)->record.word_04 = 0;
+
+    i = 0;
+    offset = 0x14;
+    do {
+        func_800756C8((BpRunScore *)((char *)record + offset));
+        i++;
+        offset += sizeof(BpRunScore);
+    } while (i < 6);
+    func_800756C8(&((Sbc2RunPlayer *)player)->score);
+    counts = D_8009B568;
+    ((Sbc2RunPlayer *)player)->current_score = &record->scores[0];
+    for (i = 0; i < 4; i++) {
+        record->offsets[i] = 0;
+        for (j = 0; j < i; j++) {
+            record->offsets[i] += counts[j];
+        }
+    }
+    if (saved && saved->signature && saved->course == D_8009B7E4->selection &&
+        saved->mode == D_8008EECC) {
+        *record = *saved;
+    }
 }
