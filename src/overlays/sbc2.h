@@ -352,4 +352,11 @@ typedef struct Sbc2SceneCountView {
     unsigned short count;
 } Sbc2SceneCountView;
 
+typedef struct Sbc2RiderTables {
+    BpRiderCourseValues course_values;
+    BpRiderBaseValues base_values;
+    BpRiderCourseFlags course_flags;
+    BpRiderCourseScales course_scales;
+} Sbc2RiderTables;
+
 #endif
