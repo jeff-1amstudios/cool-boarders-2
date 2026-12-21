@@ -8696,3 +8696,42 @@ void func_800769AC(GsOT *ot, int x, int y, int mode)
         break;
     }
 }
+
+// FUNCTION: SBC2.BIN:0x80076BBC
+void func_80076BBC(GsOT *ot, int stage)
+{
+    int saved_x;
+    int saved_y;
+    SPRT *sprite;
+    int index;
+    GsOT_TAG *tag = ot->org + 3;
+
+    func_8008BA14(tag, D_8009A7C0 + 3);
+    func_8008BA98(tag, D_8009A7C4 + 3);
+    func_8008BA14(tag, D_8009A7C0 + 4);
+    func_8008BA98(tag, D_8009A7C4 + 4);
+    switch (stage) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+        index = 7;
+        break;
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_8009A7C0 + index;
+    saved_x = sprite->x0;
+    saved_y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_8008BA14(tag, sprite);
+    func_8008BA98(tag, D_8009A7C4 + index);
+    sprite->x0 = saved_x;
+    sprite->y0 = saved_y;
+}
