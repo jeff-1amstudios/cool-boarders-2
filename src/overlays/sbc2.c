@@ -444,6 +444,9 @@ extern int func_80016860(int sample_index, unsigned char volume);
 extern short D_8008DCE8[3];
 extern int func_8008A41C(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
+extern void func_8006AB94();
+extern Sbc2ImpactTable D_8008DE68;
+extern Sbc2ImpactTable D_8008DE88;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7362,4 +7365,252 @@ int func_8007301C(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
         }
     }
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x8007331C
+void func_8007331C(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    short state = ((SbcRenderPlayer *)player)->view->state;
+    int volume = ((Sbc2EventPlayer *)player)->volume;
+    int mode = ((Sbc2EventPlayer *)player)->mode;
+    int rank = ((Sbc2MarkerProgress *)((Sbc2EventPlayer *)player)->progress)->rank;
+    Sbc2ImpactState *impact = (Sbc2ImpactState *)&((Sbc2PlayerReset *)player)->mode;
+    Sbc2ImpactTable loss = D_8008DE68;
+    Sbc2ImpactTable thresholds = D_8008DE88;
+    int angle, distance, edge_angle, movement_angle, speed, converted;
+    int backwards, reflected, incidence, group, sample, degrees, effective_angle;
+    int intensity, level, reaction, turn;
+
+    if (((Sbc2ForcePlayer *)player)->reverse == 0)
+        angle = ratan2(-movement->vx, -movement->vz);
+    else
+        angle = ratan2(movement->vx, movement->vz);
+    angle = (int)((unsigned int)(angle - player->heading) << 20) >> 20;
+    backwards = (angle < -1024 || angle > 1024) ? -1 : 0;
+
+    angle = movement->vx;
+    distance = angle * angle;
+    angle = movement->vz;
+    distance += angle * angle;
+    distance = SquareRoot0(distance);
+    distance *= 480;
+    edge_angle = ratan2(edge->vx, edge->vz);
+    movement_angle = ratan2(movement->vx, movement->vz);
+    angle = player->velocity.vx >> 6;
+    speed = angle * angle;
+    angle = player->velocity.vz >> 6;
+    speed = SquareRoot12(speed + angle * angle);
+
+    angle = (int)((unsigned int)(movement_angle - edge_angle) << 20) >> 20;
+    reflected = edge_angle - angle;
+    incidence = __builtin_abs(angle);
+    if (incidence > 1024)
+        angle = 2048 - incidence;
+    else
+        angle = incidence;
+
+    switch (surface) {
+    case 5:
+    case 7:
+    case 29:
+    case 34:
+    case 35:
+        if (D_8009B7E4->selection == 5) {
+            group = 1;
+            sample = 30;
+            break;
+        }
+        /* fall through */
+    case 3:
+    case 9:
+    case 10:
+    case 27:
+    case 30:
+        group = 1;
+        sample = 11;
+        break;
+    case 4:
+        group = 2;
+        sample = 30;
+        break;
+    case 11:
+    case 12:
+    case 28:
+    case 31:
+    case 33:
+    case 57:
+    case 58:
+    case 59:
+        group = 3;
+        sample = 30;
+        break;
+    case 70:
+        group = 4;
+        sample = 12;
+        break;
+    case 1:
+    case 2:
+    default:
+        group = 0;
+        sample = 10;
+        break;
+    }
+
+    if (sample >= 0 && !D_8009A648) {
+        if (!mode && state != 3) {
+            func_80016860(sample, ((Sbc2EventPlayer *)player)->volume);
+            D_8009A648 = 15;
+        }
+        sample = -1;
+    }
+    converted = distance * 36 / 10 * 17 / 0xB000;
+    degrees = angle * 90 / 1024;
+    effective_angle = D_8009B790;
+    if (!effective_angle)
+        effective_angle = degrees;
+    intensity = (converted - 40) * 75 + (effective_angle - 15) * 100;
+    for (level = 0; level < 3; level++) {
+        if (intensity < thresholds.values[group][level])
+            break;
+    }
+    switch (level) {
+    case 0:
+        reaction = 0;
+        break;
+    case 1:
+        reaction = 1;
+        break;
+    case 2:
+        reaction = 3;
+        sample = 8;
+        break;
+    default:
+        if (surface == 70) {
+            reaction = 3;
+            sample = 8;
+        } else {
+            reaction = 4;
+            sample = 7;
+        }
+        break;
+    }
+    if (converted > 40 && degrees > 75 && surface != 70) {
+        sample = 9;
+        reaction = 5;
+    }
+    if (effective_angle < 16 || converted < 40)
+        reaction = 0;
+
+    level = converted / 40;
+    if (level > 2)
+        level = 2;
+    angle = degrees / 5;
+    group = 9000 - angle * loss.values[group][level];
+    if (group < 100)
+        group = 100;
+
+    if (level != 2) {
+        if (degrees < 60)
+            turn = level == 0 ? 1 : 2;
+        else
+            turn = 3;
+    } else {
+        turn = degrees < 45 ? 2 : 3;
+    }
+    switch (turn) {
+    case 1:
+        angle = player->heading;
+        break;
+    case 2:
+    case 3:
+        angle = reflected;
+        if (turn == 3) {
+            impact->timer = 90;
+            angle -= 2048;
+        }
+        if (!((Sbc2ForcePlayer *)player)->reverse)
+            angle -= 2048;
+        if (backwards)
+            angle -= 2048;
+        break;
+    }
+    if (!impact->previous_event)
+        player->heading = (int)((unsigned int)angle << 20) >> 20;
+
+    angle = -1;
+    switch (reaction) {
+    case 0:
+        break;
+    case 1:
+        impact->duration = incidence > 1024 ? -30 : 30;
+        impact->input = impact->duration;
+        angle = 45;
+        break;
+    case 2:
+        impact->duration = incidence > 1024 ? -15 : 15;
+        impact->input = impact->duration;
+        angle = 45;
+        break;
+    case 3:
+        if (!player->active) {
+            player->active = 1;
+            ((Sbc2PlayerReset *)player)->mode = incidence <= 1024 ? 2 : 1;
+            ((Sbc2PlayerReset *)player)->deceleration = player->speed;
+            if (*(short *)((SbcRenderPlayer *)player)->unknown_4920 && ((SbcRenderPlayer *)player)->view->state != 3)
+                ((SbcHudPlayerView *)player)->value_cde++;
+        }
+        if (((Sbc2EventPlayer *)player)->volume)
+            func_80016860(7, ((Sbc2EventPlayer *)player)->volume);
+        angle = 45;
+        break;
+    case 4:
+        if (!player->active) {
+            player->active = 2;
+            ((Sbc2PlayerReset *)player)->mode = 3;
+            ((Sbc2PlayerReset *)player)->deceleration = player->speed;
+            if (*(short *)((SbcRenderPlayer *)player)->unknown_4920 && ((SbcRenderPlayer *)player)->view->state != 3)
+                ((SbcHudPlayerView *)player)->value_cde++;
+        }
+        if (((Sbc2EventPlayer *)player)->volume)
+            func_80016860(8, ((Sbc2EventPlayer *)player)->volume);
+        break;
+    case 5:
+        if (!player->active) {
+            player->active = 2;
+            ((Sbc2PlayerReset *)player)->mode = 4;
+            ((Sbc2PlayerReset *)player)->deceleration = player->speed;
+            if (*(short *)((SbcRenderPlayer *)player)->unknown_4920 && ((SbcRenderPlayer *)player)->view->state != 3)
+                ((SbcHudPlayerView *)player)->value_cde++;
+        }
+        if (((Sbc2EventPlayer *)player)->volume)
+            func_80016860(8, ((Sbc2EventPlayer *)player)->volume);
+        break;
+    }
+    if (!mode && volume && state != 3 && angle >= 0)
+        func_8006AB94(angle, rank);
+
+    impact->word_10 = impact->word_14 = 0;
+    if (!impact->previous_event)
+        impact->word_20 = 0;
+    speed = speed * group / 10000;
+    if (speed <= 0x3983)
+        speed = 0x3983;
+    player->velocity.vx = (speed >> 6) * (rsin(reflected) >> 6);
+    player->velocity.vz = (speed >> 6) * (rcos(reflected) >> 6);
+    angle = player->velocity.vx >> 6;
+    distance = angle * angle;
+    angle = player->velocity.vz >> 6;
+    distance += angle * angle;
+    distance = SquareRoot12(distance);
+    player->speed = distance;
+
+    if (sample >= 0 && !D_8009A648) {
+        if (!mode && state != 3) {
+            func_80016860(sample, ((Sbc2EventPlayer *)player)->volume);
+            D_8009A648 = 15;
+        }
+    }
+    if (mode <= 0)
+        D_8009A650 = 0;
+    impact->event = -1;
 }

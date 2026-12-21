@@ -556,4 +556,24 @@ typedef struct Sbc2EventPlayer {
     SbcRenderProgress *progress;
 } Sbc2EventPlayer;
 
+typedef struct Sbc2ImpactTable {
+    short values[5][3];
+} Sbc2ImpactTable;
+
+typedef struct Sbc2ImpactState {
+    SbcEventMotion motion;
+    int unknown_08;
+    short input;
+    short duration;
+    int word_10;
+    int word_14;
+    unsigned char unknown_18[8];
+    int word_20;
+    unsigned char unknown_24[8];
+    short timer;
+    unsigned char unknown_2e[0xC];
+    short previous_event;
+    short event;
+} Sbc2ImpactState;
+
 #endif
