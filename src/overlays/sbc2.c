@@ -3270,3 +3270,10 @@ int func_80064D64(void)
     D_8009B798 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
     return -(D_8009B798 != 0);
 }
+
+// FUNCTION: SBC2.BIN:0x80064DDC
+void func_80064DDC(void)
+{
+    func_8001F378(D_8009B58C);
+    func_8001F378(D_8009B798);
+}
