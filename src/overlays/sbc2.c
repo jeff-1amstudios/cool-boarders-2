@@ -7143,3 +7143,21 @@ int func_80072468(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current,
 done:
     return result;
 }
+
+// FUNCTION: SBC2.BIN:0x80072B94
+void func_80072B94(void)
+{
+    int *entry;
+    int i;
+    int empty;
+
+    D_8009A65C = 0;
+    empty = -1;
+    i = 63;
+    entry = &D_8009A660[63];
+    do {
+        *entry = empty;
+        i--;
+        entry--;
+    } while (i >= 0);
+}
