@@ -425,6 +425,15 @@ extern unsigned char *D_8009A638;
 extern unsigned char *D_8009A63C;
 extern unsigned short D_8009A640;
 extern unsigned short D_8009A644;
+extern SbcCourseRecord D_8008F260[][2];
+extern int D_8009A648;
+extern int D_8009A64C;
+extern int D_8009A650;
+extern int D_8009A654;
+extern SbcCourseRecord *D_8009A658;
+extern int D_8009B790;
+extern int D_8009B7A0;
+extern int D_8009B7B0;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6574,4 +6583,48 @@ void func_800716A4(unsigned char *scene, SbcGeometryHeader *geometry)
     D_8009A63C = (unsigned char *)geometry + geometry->offset_0c;
     D_8009A640 = geometry->count_04;
     D_8009A644 = geometry->count_06;
+}
+
+// FUNCTION: SBC2.BIN:0x800716F0
+void func_800716F0(void)
+{
+    int i;
+    SbcCourseRecord *record;
+
+    i = 0;
+    D_8009A648 = 0;
+    D_8009A658 = D_8008F260[D_8009B7E4->selection];
+    record = D_8009A658;
+    do {
+        i++;
+        record->active = ~record->value >> 31;
+        record++;
+    } while (i < 2);
+    D_8009A64C = 0;
+    D_8009A650 = -1;
+    D_8009A654 = 0;
+    D_8009B790 = 0;
+    switch (D_8009B7E4->selection) {
+    case 0:
+        D_8009B7A0 = 1;
+        D_8009B7B0 = 1;
+        break;
+    case 1:
+        D_8009B7A0 = 1;
+        D_8009B7B0 = 4;
+        break;
+    case 10:
+        D_8009B7A0 = 3;
+        D_8009B7B0 = 3;
+        break;
+    case 14:
+        D_8009B7A0 = 76;
+        D_8009B7B0 = 76;
+        break;
+    default:
+        D_8009B7A0 = 1;
+        D_8009B7B0 = 4;
+        break;
+    }
+    func_80072B94();
 }
