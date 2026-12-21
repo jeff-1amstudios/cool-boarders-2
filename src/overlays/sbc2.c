@@ -392,6 +392,12 @@ extern void func_80078A50(GsOT *ot, int x, int y, int value, int frame);
 
 extern char D_8008D968[6];
 
+extern int func_8007E0A8(int selection, int node);
+extern void func_8008AF3C(int font, int red, int green, int blue);
+extern Sbc2MarkerColors D_8008D970;
+extern char D_8008D990[2];
+extern char D_8008D994[2];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5237,4 +5243,79 @@ void func_8006CD54(GsOT *ot, int *counter, int different, int value, int directi
             --*counter;
         }
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8006CEA8
+void func_8006CEA8(GsOT *ot, short *progress)
+{
+    int selection = D_8009B7E4->selection;
+    DVECTOR origin;
+    DVECTOR size;
+    DVECTOR marker;
+    Sbc2MarkerColors colors;
+    DR_MODE mode;
+    TILE *tile;
+    int width;
+    int layer = 3;
+    int i;
+    int offset;
+    int blink;
+
+    origin.vx = -144;
+    origin.vy = -104;
+    size.vx = 112;
+    size.vy = 13;
+    marker.vx = 4;
+    marker.vy = 4;
+    colors = D_8008D970;
+    tile = (TILE *)D_80058ACC;
+    width = size.vx - marker.vx;
+    i = VSync(-1) % 30 - 15;
+    blink = -(i > 0);
+    for (i = 0; i < 8; i++) {
+        if (i != 0 || blink) {
+            Sbc2MarkerProgress *rider = &((Sbc2MarkerProgress *)progress)[i];
+            int rank = rider->rank;
+
+            offset = width * func_8007E0A8(selection, rider->node) / 255;
+            ((GsOT_TAG *)tile)->num = 3;
+            tile->code = 0x60;
+            tile->w = marker.vx;
+            tile->h = marker.vy;
+            tile->r0 = colors.entries[rank].r;
+            tile->g0 = colors.entries[rank].g;
+            tile->b0 = colors.entries[rank].b;
+            tile->x0 = origin.vx + offset;
+            tile->y0 = origin.vy + rank + 1;
+            ((GsOT_TAG *)tile)->p = ot->org[layer].p;
+            ot->org[layer].p = (unsigned long)tile;
+            tile++;
+            layer++;
+        }
+    }
+    ((GsOT_TAG *)tile)->num = 3;
+    tile->code = 0x60;
+    tile->x0 = origin.vx;
+    tile->y0 = origin.vy;
+    tile->w = size.vx;
+    tile->h = size.vy;
+    tile->r0 = 255;
+    tile->g0 = 255;
+    tile->b0 = 255;
+    tile->code |= 2;
+    ((GsOT_TAG *)tile)->p = ot->org[layer].p;
+    ot->org[layer].p = (unsigned long)tile;
+    tile++;
+    D_80058ACC = (PACKET *)tile;
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 0, 0, 0), 0);
+    func_8008BA98(&ot->org[layer], &mode);
+
+    i = origin.vx - 8;
+    offset = origin.vy + (size.vy - 8) / 2;
+    func_8008AF3C(D_8009B7A8, 32, 255, 32);
+    func_8008ABB0(&ot->org[3], D_8009B7A8, D_8008D990, i, offset, 0);
+    i = origin.vx + size.vx;
+    func_8008AF3C(D_8009B7A8, 32, 32, 255);
+    func_8008ABB0(&ot->org[3], D_8009B7A8, D_8008D994, i, offset, 0);
+    func_8008AF3C(D_8009B7A8, 128, 128, 128);
 }

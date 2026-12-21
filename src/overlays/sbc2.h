@@ -483,4 +483,15 @@ typedef struct Sbc2HudRouteView {
     short links[3];
 } Sbc2HudRouteView;
 
+typedef struct Sbc2MarkerColors {
+    CVECTOR entries[8];
+} Sbc2MarkerColors;
+
+typedef struct Sbc2MarkerProgress {
+    short node;
+    unsigned char unknown_02;
+    unsigned char rank;
+    unsigned char unknown_04[0x1284];
+} Sbc2MarkerProgress;
+
 #endif
