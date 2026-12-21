@@ -475,7 +475,8 @@ extern unsigned int func_8001B320(int port, unsigned char *state);
 extern unsigned char D_8009A774[];
 extern SPRT *D_8009A7C0;
 extern void func_800766B4(int index, int texture_x, int texture_y, int clut_x, int clut_y,
-                          int width, int height, short x, short y, int abr);
+                          int width, int height, int x, int y, int abr);
+extern DR_MODE *D_8009A7C4;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8559,4 +8560,30 @@ void func_80076280(void)
     func_800766B4(15, 330, 0, 784, 466, 64, 12, -152, -58, 0);
     func_800766B4(16, 330, 112, 944, 466, 88, 24, 56, -104, 0);
     func_800766B4(17, 336, 228, 928, 467, 108, 20, -54, 24, 0);
+}
+
+// FUNCTION: SBC2.BIN:0x800766B4
+void func_800766B4(int index, int texture_x, int texture_y,
+                   int clut_x, int clut_y, int width, int height,
+                   int x, int y, int blend)
+{
+    SPRT *sprite = D_8009A7C0 + index;
+    DR_MODE *mode = D_8009A7C4 + index;
+    int page_x;
+    int page_y;
+
+    SetSprt(sprite);
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+    sprite->clut = GetClut(clut_x, clut_y);
+    page_x = texture_x & 0xFFC0;
+    page_y = texture_y & 0xFF00;
+    sprite->u0 = (texture_x - page_x) * 4;
+    sprite->v0 = texture_y;
+    sprite->w = width;
+    sprite->h = height;
+    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    sprite->x0 = (short)x;
+    sprite->y0 = (short)y;
 }
