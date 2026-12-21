@@ -2971,3 +2971,41 @@ void func_80063F08(Sbc2ForcePlayer *player, int direction)
     player->acceleration.vy += delta.vy * 0x3840;
     player->acceleration.vz += delta.vz * 0x3840;
 }
+
+// FUNCTION: SBC2.BIN:0x8006409C
+void func_8006409C(Sbc2ForcePlayer *player, int direction)
+{
+    SVECTOR delta;
+    int force = 0x64000;
+    int x;
+    int z;
+
+    if (!player->reverse)
+        force = -force;
+
+    x = 0;
+    z = 0;
+    switch (direction) {
+    case 0:
+        z = (force >> 4) / 900;
+        break;
+    case 1:
+        z = (-force >> 4) / 900;
+        break;
+    case 2:
+        x = (-force >> 4) / 900;
+        break;
+    case 3:
+        x = (force >> 4) / 900;
+        break;
+    }
+
+    delta.vx = x;
+    delta.vy = 0;
+    delta.vz = z;
+    func_8008B2A0(&delta, &delta);
+
+    player->acceleration.vx += delta.vx * 0x3840;
+    player->acceleration.vy += delta.vy * 0x3840;
+    player->acceleration.vz += delta.vz * 0x3840;
+}
