@@ -305,6 +305,12 @@ extern void func_80013A20(unsigned char *data);
 extern SbcResultSounds D_8008D7D0;
 extern BpModeSoundBanks D_8008D7D8;
 
+extern void func_80015FC8(void);
+/* The resident routine stores mode as an unsigned byte. This call passes -1
+   in the full argument register. */
+extern void func_80016010();
+extern int func_80016220(void);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3807,4 +3813,15 @@ void func_8006684C(void)
     func_80066950(banks.course.banks[D_8009B7E4->selection],
                   banks.player.values[((SbcScoreSelectionView *)D_8009B7E4)->player]);
     func_80016804();
+}
+
+// FUNCTION: SBC2.BIN:0x80066950
+void func_80066950(int first_bank, int second_bank)
+{
+    func_80015FC8();
+    VSync(3);
+    func_80016010(first_bank, second_bank, -1);
+    while (func_80016220() != 0) {
+        VSync(0);
+    }
 }
