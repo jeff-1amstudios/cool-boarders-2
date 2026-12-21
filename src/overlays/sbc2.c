@@ -8906,3 +8906,18 @@ int func_800772E8(short texture_x, short texture_y, short clut_x, short clut_y,
     }
     return index;
 }
+
+// FUNCTION: SBC2.BIN:0x80077478
+int func_80077478(void)
+{
+    D_8009A7C8 = func_8001F1A0(0xB4);
+    if (D_8009A7C8 == 0) {
+        return 0;
+    }
+    D_8009A7CC = func_8001F1A0(0x6C);
+    if (D_8009A7CC == 0) {
+        return 0;
+    }
+    D_8009A7D0 = func_8001F1A0(0x24);
+    return -(D_8009A7D0 != 0);
+}
