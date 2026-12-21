@@ -496,6 +496,9 @@ extern DVECTOR *D_8009A7D0;
 extern int D_8009B5B4;
 extern void func_8008A9A4(GsOT_TAG *tag, int font);
 
+extern int func_80078F6C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                         int x, int y, int advance_x, int advance_y, int wrap);
+
 #include "sbc2_time_digits.h"
 #include "sbc2_variable_digits.h"
 
@@ -9316,4 +9319,29 @@ void func_80078A50(GsOT *ot, int x, int y, int value, int frame)
 void func_80078E0C(void)
 {
     return;
+}
+
+// FUNCTION: SBC2.BIN:0x80078E14
+void func_80078E14(GsOT *ot, char *text, int column, int row, int wrap)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprite = &D_8009B5B8[D_8009B7B4].sprite;
+    int advance_x = D_8009B5B8[D_8009B7B4].advance_x;
+    int advance_y = D_8009B5B8[D_8009B7B4].advance_y;
+    DR_MODE *draw_mode = &D_8009B5B8[D_8009B7B4].draw_mode;
+    int x;
+    int y;
+
+    if (column < 0) {
+        x = -strlen(text) * sprite->w;
+    } else {
+        x = column * sprite->w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    if (row >= 0) {
+        y = row * sprite->h - (D_80058E18 >> 1);
+    }
+    func_80078F6C(tag, sprite, (unsigned char *)text,
+                  x, y, advance_x, advance_y, wrap);
+    func_8008BA98(tag, draw_mode);
 }
