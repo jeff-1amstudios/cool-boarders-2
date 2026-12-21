@@ -324,4 +324,11 @@ typedef struct Sbc2MotionHistoryPlayer {
     int sample_counter;
 } Sbc2MotionHistoryPlayer;
 
+typedef struct Sbc2ForcePlayer {
+    unsigned char unknown_000[0xC5C];
+    short reverse;
+    unsigned char unknown_c5e[0x3C82];
+    VECTOR acceleration;
+} Sbc2ForcePlayer;
+
 #endif

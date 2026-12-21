@@ -214,6 +214,8 @@ extern int D_8008D0E8;
 
 extern int func_80070D20(BpSurfaceState *surface, int heading);
 
+extern void func_8008B2A0(SVECTOR *input, SVECTOR *output);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2930,4 +2932,42 @@ void func_80063EA4(Sbc2SpeedPlayer *player, int alternate)
 
     force *= *(int *)player->scale->unknown_00 >> 6;
     player->acceleration.vy += force / 64;
+}
+
+// FUNCTION: SBC2.BIN:0x80063F08
+void func_80063F08(Sbc2ForcePlayer *player, int direction)
+{
+    SVECTOR delta;
+    int force = 0x64000;
+    int x;
+    int z;
+
+    if (!player->reverse)
+        force = -force;
+
+    x = 0;
+    z = 0;
+    switch (direction) {
+    case 0:
+        z = (force >> 4) / 900;
+        break;
+    case 1:
+        z = (-force >> 4) / 900;
+        break;
+    case 2:
+        x = (-force >> 4) / 900;
+        break;
+    case 3:
+        x = (force >> 4) / 900;
+        break;
+    }
+
+    delta.vx = x;
+    delta.vy = 0;
+    delta.vz = z;
+    func_8008B2A0(&delta, &delta);
+
+    player->acceleration.vx += delta.vx * 0x3840;
+    player->acceleration.vy += delta.vy * 0x3840;
+    player->acceleration.vz += delta.vz * 0x3840;
 }
