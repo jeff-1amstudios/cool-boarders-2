@@ -8268,3 +8268,36 @@ void func_800756C8(BpRunScore *run)
     score->origin_z = 0;
     score->reverse = 0;
 }
+
+// FUNCTION: SBC2.BIN:0x800757CC
+void func_800757CC(SbcRenderPlayer *player, int duration, VECTOR *position)
+{
+    SbcRenderState *view = player->view;
+    int volume = ((Sbc2EventPlayer *)player)->volume;
+    int mode = ((Sbc2EventPlayer *)player)->mode;
+    int rank = ((Sbc2MarkerProgress *)player->progress)->rank;
+    short *motion_mode = &player->motion.mode;
+
+    if (view->state != 3) {
+        Sbc2Recovery *recovery;
+
+        if (view->unknown_02 == 1 || view->unknown_02 == 5) {
+            view->state = 3;
+        } else {
+            func_80061BC4(player, 3);
+            view->data = (void *)(int)player->motion.mode;
+        }
+        recovery = (Sbc2Recovery *)&player->unknown_cd0[0x3BF4];
+        recovery->mode = *motion_mode;
+        recovery->position = *position;
+        ((Sbc2SpeedPlayer *)player)->speed_x >>= 1;
+        ((Sbc2SpeedPlayer *)player)->speed_z >>= 1;
+        ((Sbc2PlayerReset *)player)->secondary_pitch = 0;
+        recovery->timer = duration;
+        *(short *)((SbcHudPlayerView *)player)->unknown_7c2 = 0;
+        if (((Sbc2FinishPlayer *)player)->value_4920)
+            ((SbcHudPlayerView *)player)->value_cde++;
+        if (!mode && volume)
+            func_8006AB94(0x26, rank);
+    }
+}

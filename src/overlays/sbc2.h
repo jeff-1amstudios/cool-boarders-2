@@ -603,4 +603,12 @@ typedef struct Sbc2RunPlayer {
     BpRunRecord record;
 } Sbc2RunPlayer;
 
+typedef struct Sbc2Recovery {
+    int timer;
+    short active;
+    short unknown_06;
+    VECTOR position;
+    int mode;
+} Sbc2Recovery;
+
 #endif

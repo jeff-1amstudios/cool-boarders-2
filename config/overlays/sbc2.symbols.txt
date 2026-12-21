@@ -511,3 +511,4 @@ D_8008DFE4 = 0x8008DFE4; // type:char size:0x2
 D_8008F2E0 = 0x8008F2E0; // size:0x1B30
 D_80090E10 = 0x80090E10; // size:0xC0
 D_8009A768 = 0x8009A768; // size:0x8
+func_800757CC = 0x800757CC; // type:func
