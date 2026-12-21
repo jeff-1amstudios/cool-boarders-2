@@ -8171,3 +8171,26 @@ void func_80075468(int course)
     D_8009A768.entries = D_8008F2E0[course];
     D_8009B568 = D_80090E10[course];
 }
+
+// FUNCTION: SBC2.BIN:0x800754B4
+void func_800754B4(void)
+{
+    int course = 0;
+    short *base = D_8008F2E0[0];
+    int offset = 0;
+    short *entry;
+    short *current;
+
+    do {
+        entry = base;
+        while (1) {
+            current = (short *)(offset + (int)entry);
+            entry += 6;
+            if (current[0] < 0) break;
+            current[3] = -current[3];
+            current[4] = -current[4];
+        }
+        course++;
+        offset += 0x2B8;
+    } while (course < 10);
+}
