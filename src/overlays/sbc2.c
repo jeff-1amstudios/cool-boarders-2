@@ -420,6 +420,7 @@ extern int func_8006FEC0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR 
 extern void func_80073C84(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_8007331C(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern int func_8007301C(SVECTOR *a, SVECTOR *b, SVECTOR *start, SVECTOR *end, SVECTOR *hit);
+extern int func_8006EC5C(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6163,6 +6164,30 @@ int func_800704D8(BpSurfacePlayer *player)
         player->location.z = ((int *)player->location.entry->unknown_00)[2];
     } else {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: SBC2.BIN:0x800705C4
+int func_800705C4(VECTOR *position, int start, BpSurfaceState *surface, int mode)
+{
+    VECTOR local_position;
+    SbcRenderLinks *entry;
+    int result;
+    int i;
+
+    entry = &D_8009B570[start];
+    local_position = *position;
+    result = func_8006EC5C(&local_position, start, surface, mode);
+    if (surface->surface < 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry->links[2 - i] >= 0) {
+                result = func_8006EC5C(&local_position, entry->links[2 - i], surface, mode);
+                if (surface->surface >= 0) {
+                    break;
+                }
+            }
+        }
     }
     return result;
 }
