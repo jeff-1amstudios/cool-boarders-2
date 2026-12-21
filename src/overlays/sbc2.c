@@ -261,6 +261,14 @@ extern void func_800166A4(void);
 extern void func_80016804(void);
 extern GsDOBJ2 *D_8009B58C;
 extern GsCOORDINATE2 *D_8009B798;
+extern unsigned int D_8009B56C;
+extern unsigned int D_8009B7C0;
+extern unsigned int D_8009B7C8;
+extern unsigned int D_8009B828;
+extern unsigned int D_8009B7B8;
+extern unsigned int D_8009B7BC;
+extern char *D_8009B79C;
+extern char D_8008D15C[30];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3276,4 +3284,18 @@ void func_80064DDC(void)
 {
     func_8001F378(D_8009B58C);
     func_8001F378(D_8009B798);
+}
+
+// FUNCTION: SBC2.BIN:0x80064E14
+void func_80064E14(int selection)
+{
+    char *record_path = D_8008D15C;
+
+    D_8009B56C = 0;
+    D_8009B7C0 = 0;
+    D_8009B7C8 = 0;
+    D_8009B828 = 0;
+    D_8009B7B8 = 0;
+    D_8009B7BC = 0;
+    D_8009B79C = record_path;
 }
