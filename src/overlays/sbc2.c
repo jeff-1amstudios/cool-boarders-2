@@ -4275,3 +4275,13 @@ void func_8006AF5C(BpScore *score)
     score->move_index[1] = -1;
     score->unknown_26 = 0;
 }
+
+// FUNCTION: SBC2.BIN:0x8006AFEC
+int func_8006AFEC(BpScore *score)
+{
+    return score->height_bonus + score->reverse + score->reverse_bonus
+         + score->move_bonus[0] + score->move_bonus[1]
+         + score->duration_bonus + score->heading_bonus
+         + score->rotation_bonus[0] + score->rotation_bonus[1]
+         + score->combined_bonus + score->distance_bonus;
+}
