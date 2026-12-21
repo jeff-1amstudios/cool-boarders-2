@@ -449,6 +449,7 @@ extern Sbc2ImpactTable D_8008DE68;
 extern Sbc2ImpactTable D_8008DE88;
 extern void func_80073F98(Sbc2ForcePlayer *player, int action, int arg2, int arg3);
 extern void func_80080EE4(short value);
+extern void func_8007A708(void *effects, int dx, int dy, int dz, int flag);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7699,4 +7700,82 @@ int func_80073DE4(Sbc2ForcePlayer *player, int timer, int hold)
         timer--;
     }
     return timer;
+}
+
+// FUNCTION: SBC2.BIN:0x80073F98
+void func_80073F98(Sbc2ForcePlayer *player, int action, int mode, int update)
+{
+    BpMotionState *motion = ((Sbc2MotionPlayer *)player)->motion;
+    BpSurfaceState query;
+    VECTOR *current, *previous;
+    int value, height;
+    long saved_y;
+
+    player->acceleration.vx = 0;
+    player->acceleration.vy = 0;
+    player->acceleration.vz = 0;
+    query.x = 0;
+    query.y = 0x800;
+    query.z = 0;
+    query.surface = -1;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    func_8008B3C8(&((Sbc2PlayerCoordinates *)player)->body_rotation);
+    func_800704D8((BpSurfacePlayer *)player);
+    current = (VECTOR *)&((Sbc2CoursePlayer *)player)->current.x;
+    previous = (VECTOR *)&((Sbc2CoursePlayer *)player)->previous.x;
+    if (update == -1) {
+        value = ((((Sbc2CoursePlayer *)player)->velocity.vx >> 4) / 30) >> 6;
+        height = value * value;
+        value = ((((Sbc2CoursePlayer *)player)->velocity.vz >> 4) / 30) >> 6;
+        ((Sbc2CoursePlayer *)player)->speed = SquareRoot12(height + value * value);
+        func_8006355C((Sbc2SurfaceMotionPlayer *)player);
+        func_8006D538((Sbc2CoursePlayer *)player);
+    } else {
+        height = func_8006EC5C(current, ((Sbc2CoursePlayer *)player)->current.surface, &query, 0);
+        query.x = 0;
+        query.y = 0x800;
+        query.z = 0;
+        query.surface = -1;
+        query.mode = 2;
+        query.height = 0;
+        query.word_18 = 0;
+        query.word_54 = 0;
+        query.word_50 = 0;
+        value = func_8006EC5C(current, ((Sbc2CoursePlayer *)player)->current.surface, &query, 1);
+        if (query.surface >= 0 && value < height && ((Sbc2CoursePlayer *)player)->current.y <= value)
+            height = value;
+        current->vy = height;
+    }
+    func_80061E5C(motion, (int *)current);
+    func_800669BC(&((Sbc2SamplePlayer *)player)->playback, action, mode, 0);
+    saved_y = ((Sbc2PlayerCoordinates *)player)->secondary_coordinate.coord.t[1];
+    ((Sbc2SamplePlayer *)player)->playback.animation.word_4e0 = action;
+    ((Sbc2PlayerCoordinates *)player)->body_coordinate.coord = D_80058E20;
+    ((Sbc2PlayerCoordinates *)player)->secondary_coordinate.coord = D_80058E20;
+    RotMatrixY(((Sbc2PlayerCoordinates *)player)->body_rotation.vy, &((Sbc2PlayerCoordinates *)player)->body_coordinate.coord);
+    RotMatrixX(((Sbc2PlayerCoordinates *)player)->secondary_pitch, &((Sbc2PlayerCoordinates *)player)->secondary_coordinate.coord);
+    ((Sbc2PlayerCoordinates *)player)->secondary_coordinate.coord.t[1] = saved_y;
+    ((Sbc2PlayerCoordinates *)player)->body_coordinate.flg = 0;
+    ((Sbc2PlayerCoordinates *)player)->secondary_coordinate.flg = 0;
+
+    switch (((Sbc2CoursePlayer *)player)->current.mode) {
+    case 0:
+        update = 1;
+        break;
+    case 1:
+    case 2:
+        update = 0;
+        break;
+    default:
+        update = 1;
+        break;
+    }
+    func_8007A708(((SbcInitPlayer *)player)->effects, current->vx - previous->vx,
+                  current->vy - previous->vy, current->vz - previous->vz, update);
+    for (update = 2; update != 0; update--)
+        ((Sbc2SurfaceHistory *)player)->samples[update] = ((Sbc2SurfaceHistory *)player)->samples[update - 1];
 }

@@ -576,4 +576,9 @@ typedef struct Sbc2ImpactState {
     short event;
 } Sbc2ImpactState;
 
+typedef struct Sbc2SurfaceHistory {
+    unsigned char unknown_000[0x28];
+    BpSurfaceState samples[3];
+} Sbc2SurfaceHistory;
+
 #endif
