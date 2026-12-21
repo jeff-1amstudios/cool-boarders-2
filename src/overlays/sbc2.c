@@ -471,6 +471,8 @@ extern void func_80075FF0(SbcRenderPlayer *player, int side);
 extern unsigned int D_8009A770;
 extern int D_8009B934;
 extern int D_8009B938;
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern unsigned char D_8009A774[];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8499,4 +8501,27 @@ void func_800761A4(void)
     D_8009A770 = 0;
     D_8009B934 = 0;
     D_8009B938 = 0;
+}
+
+// FUNCTION: SBC2.BIN:0x800761C4
+unsigned int func_800761C4(void)
+{
+    BpControllerResult first;
+    unsigned int second;
+
+    first.value = func_8001B320(0, D_8009A774);
+    second = func_8001B320(1, D_8009A774 + 0x24);
+    if (first.value & 0xFFFF0000) {
+        D_8009B934 = -1;
+    } else {
+        D_8009B934 = 0;
+    }
+    if (second & 0xFFFF0000) {
+        D_8009B938 = -1;
+    } else {
+        D_8009B938 = 0;
+    }
+    second <<= 16;
+    first.value = first.buttons;
+    return D_8009A770 = first.buttons | second;
 }
