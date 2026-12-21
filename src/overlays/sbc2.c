@@ -382,7 +382,7 @@ extern void func_8007693C(GsOT *ot, int offset);
 
 extern int D_8009B7A8;
 extern void func_800785D4(GsOT *ot, int x, int y, int score, int mode);
-extern void func_80077CE4(GsOT *ot, int x, int y, int elapsed);
+extern void func_80077CE4(GsOT *ot, int x, int y, unsigned int elapsed);
 extern void func_80078464(GsOT *ot, int x, int y, int elapsed);
 extern void func_800769AC(GsOT *ot, int x, int y, int mode);
 extern void func_800789F0(GsOT *ot, int x, int y, unsigned int first, unsigned int second, unsigned int third);
@@ -495,6 +495,8 @@ extern DR_MODE *D_8009A7CC;
 extern DVECTOR *D_8009A7D0;
 extern int D_8009B5B4;
 extern void func_8008A9A4(GsOT_TAG *tag, int font);
+
+#include "sbc2_time_digits.h"
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9190,4 +9192,49 @@ void func_80077AC8(GsOT_TAG *tag, int value, int mode, int x, int y)
     polygon++;
     D_80058ACC = (PACKET *)polygon;
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
+}
+
+// FUNCTION: SBC2.BIN:0x80077CE4
+void func_80077CE4(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char digit_u;
+    unsigned char separator_u;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_8009A7D0;
+    sprite = D_8009A7C8;
+    width = size->vx;
+    digit_u = sprite->u0;
+    separator_u = digit_u + sprite->w * 10;
+    D_8009A7C8->r0 = 0x60;
+    D_8009A7C8->g0 = 0x80;
+    D_8009A7C8->b0 = 0x60;
+    value = (time / 60000) % 10;
+    Sbc2DrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+    sprite->u0 = separator_u;
+    Sbc2DrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = (time / 1000) % 60;
+    Sbc2DrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+    sprite->u0 = separator_u;
+    Sbc2DrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = time % 1000;
+    Sbc2DrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+    func_8008BA98(tag, D_8009A7CC);
+    D_8009A7C8->r0 = 0x80;
+    D_8009A7C8->g0 = 0x80;
+    D_8009A7C8->b0 = 0x80;
 }
