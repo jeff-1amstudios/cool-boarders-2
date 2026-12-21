@@ -458,6 +458,7 @@ extern unsigned char D_8009B818;
 extern unsigned short D_80090FB8;
 extern unsigned short D_80090FCA;
 extern unsigned char D_8009B7E0;
+extern int D_8009A760;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7998,4 +7999,10 @@ void func_8007476C(SbcTurnPlayer *player, SbcTurnPlayer *second)
         }
         frame++;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8007498C
+void func_8007498C(void)
+{
+    D_8009A760 = 0;
 }
