@@ -6322,3 +6322,38 @@ unsigned int func_80070AA8(BpSurfaceState *surface)
     angle_z = ratan2(height_z - height, 64) << 20;
     return ((unsigned int)angle_x << 16) | ((angle_z >> 20) & 0xFFFF);
 }
+
+// FUNCTION: SBC2.BIN:0x80070D20
+int func_80070D20(BpSurfaceState *surface, int heading)
+{
+    SVECTOR sample;
+    SVECTOR relative;
+    int normal_y;
+    int normal_x;
+    int normal_z;
+    SbcRenderLinks *entry;
+    int first_height;
+    int second_height;
+    int angle;
+
+    normal_y = surface->normal[1];
+    normal_x = surface->normal[0];
+    normal_z = surface->normal[2];
+    entry = &D_8009B570[surface->surface];
+    memset_800449E8((unsigned char *)&relative, 0, sizeof(relative));
+    relative.vx = surface->x - ((int *)entry->unknown_00)[0];
+    relative.vy = 0;
+    relative.vz = surface->z - ((int *)entry->unknown_00)[2];
+    sample = relative;
+    normal_y = normal_y ? normal_y : 1;
+    first_height = (normal_x * (surface->offset.vx - sample.vx) +
+                    normal_y * surface->offset.vy +
+                    normal_z * (surface->offset.vz - sample.vz)) / normal_y;
+    sample.vx -= (rsin((short)heading) << 8) >> 12;
+    sample.vz -= (rcos((short)heading) << 8) >> 12;
+    second_height = (normal_x * (surface->offset.vx - sample.vx) +
+                     normal_y * surface->offset.vy +
+                     normal_z * (surface->offset.vz - sample.vz)) / normal_y;
+    angle = ratan2(second_height - first_height, 256);
+    return (angle << 20) >> 20;
+}
