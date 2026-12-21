@@ -386,3 +386,5 @@ SetRotMatrix = 0x800200DC; // type:func
 RotTransPers4 = 0x8002046C; // type:func
 D_80058EE0 = 0x80058EE0; // size:0x20
 D_8008D868 = 0x8008D868; // size:0x8
+GsGetLw = 0x8002FED4; // type:func
+ScaleMatrix = 0x8001FFAC; // type:func

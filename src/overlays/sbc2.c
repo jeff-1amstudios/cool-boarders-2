@@ -4729,3 +4729,120 @@ void func_8006BA38(GsOT *ot, SbcRenderObjectView *player, int shift)
     D_80058ACC = (PACKET *)quad;
     PopMatrix();
 }
+
+// FUNCTION: SBC2.BIN:0x8006BCA8
+int func_8006BCA8(GsOT *ot, int *timer, int inactive, SbcRenderPlayer *player,
+                  int object_address, int previous_angle, int show, int shift)
+{
+    GsRVIEW2 view;
+    MATRIX matrix;
+    VECTOR scale;
+    SbcCameraSetup *camera = (SbcCameraSetup *)player->view;
+    int state = camera->state;
+    int previous_state = player->view->unknown_02;
+    int *position = &player->motion.camera_x;
+    int full_size = 0;
+    int step, maximum;
+    SbcRenderLinks *node;
+    int *target;
+    int angle;
+    GsCOORDINATE2 *coord;
+    int size;
+
+    view.vpx = 0;
+    view.vpy = 0;
+    view.vpz = 512;
+    view.vrx = 0;
+    view.vry = 0;
+    view.vrz = 0;
+    view.rz = 0;
+    view.super = 0;
+    /* The original clears the flag even with the world parent at address zero. */
+    view.super->flg = 0;
+    GsSetProjection(400);
+    GsSetRefView2(&view);
+
+    maximum = ((Sbc2SurfaceMotionPlayer *)player)->previous.surface;
+    for (step = 0; step < 3; step++) {
+        short link = ((Sbc2HudRouteView *)player)->links[step];
+        maximum = maximum < link ? link : maximum;
+    }
+    node = &D_8009B570[maximum];
+    for (step = 0; step < 3; step++) {
+        short link = node->links[step];
+        maximum = maximum < link ? link : maximum;
+    }
+    node = &D_8009B570[maximum];
+    for (step = 0; step < 3; step++) {
+        short link = node->links[step];
+        maximum = maximum < link ? link : maximum;
+    }
+    node = D_8009B570 + maximum;
+    target = (int *)node->unknown_00;
+    angle = ratan2(position[0] - target[0], position[2] - target[2]) - camera->rotation.vy;
+    if (state == 1 || state == 5) {
+        if (((Sbc2BoardPlayer *)player)->reverse == 0) {
+            angle -= ((Sbc2BoardPlayer *)player)->heading;
+        } else {
+            int reversed = angle + 0x800;
+            angle = reversed - ((Sbc2BoardPlayer *)player)->heading;
+        }
+    }
+    angle = (-angle << 20) >> 20;
+    if (state != previous_state) {
+        previous_angle = angle;
+    }
+    /* Reuse the route maximum and loop step to bound the signed 12-bit turn. */
+    maximum = 91;
+    step = ((angle - previous_angle) << 20) >> 20;
+    if (step > maximum) {
+        angle = previous_angle + maximum;
+    } else if (step < -maximum) {
+        angle = previous_angle - maximum;
+    }
+    angle = (angle << 20) >> 20;
+
+    coord = ((GsDOBJ2 *)object_address)->coord2;
+    coord->coord = D_80058E20;
+    RotMatrixZ(angle, &coord->coord);
+    RotMatrixX(0x288, &coord->coord);
+    coord->flg = 0;
+    GsGetLw(coord, &matrix);
+    GsSetLightMatrix(&matrix);
+    if (*timer > 0) {
+        size = *timer * 352;
+        if (size > 4096) {
+            size = 4096;
+            full_size = -1;
+        }
+    } else {
+        *timer = 0;
+        size = 0;
+    }
+    scale.vx = size;
+    scale.vy = size;
+    scale.vz = size;
+    ScaleMatrix(&coord->coord, &scale);
+    coord->coord.t[0] = 3;
+    coord->coord.t[1] = -80;
+    coord->flg = 0;
+    GsGetLs(coord, &matrix);
+    GsSetLsMatrix(&matrix);
+    GsSortObject4((GsDOBJ2 *)object_address, ot, shift, (u_long *)0x1F800000 + D_8008E7F4);
+
+    if (!inactive) {
+        if (show == -1) {
+            if (full_size != -1) {
+                if (*timer < 30) {
+                    (*timer)++;
+                }
+            } else {
+                *timer = 30;
+            }
+        } else {
+            (*timer)--;
+        }
+    }
+    GsSetProjection(camera->projection);
+    return angle;
+}

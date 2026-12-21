@@ -478,4 +478,9 @@ typedef struct Sbc2MovePlayer {
     BpMoveInput moves[13];
 } Sbc2MovePlayer;
 
+typedef struct Sbc2HudRouteView {
+    unsigned char unknown_00[0x14];
+    short links[3];
+} Sbc2HudRouteView;
+
 #endif
