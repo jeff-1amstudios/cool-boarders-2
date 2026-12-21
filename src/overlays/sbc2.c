@@ -9311,3 +9311,9 @@ void func_80078A50(GsOT *ot, int x, int y, int value, int frame)
     Sbc2DrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
     func_8008BA98(tag, D_8009A7CC + 8);
 }
+
+// FUNCTION: SBC2.BIN:0x80078E0C
+void func_80078E0C(void)
+{
+    return;
+}
