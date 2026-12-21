@@ -7614,3 +7614,36 @@ void func_8007331C(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, i
         D_8009A650 = 0;
     impact->event = -1;
 }
+
+// FUNCTION: SBC2.BIN:0x80073C84
+void func_80073C84(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    short mode = ((Sbc2EventPlayer *)player)->mode;
+    int edge_angle, movement_angle, angle, speed;
+
+    edge_angle = ratan2(edge->vx, edge->vz);
+    movement_angle = ratan2(movement->vx, movement->vz);
+    angle = (int)((unsigned int)(movement_angle - edge_angle) << 20) >> 20;
+    if (angle < -1024 || angle > 1024) {
+        edge_angle = edge_angle > 0 ? edge_angle - 2048 : edge_angle + 2048;
+        angle = (int)((unsigned int)(movement_angle - edge_angle) << 20) >> 20;
+    }
+
+    speed = player->speed;
+    speed = (speed >> 6) * (rcos(angle) >> 6);
+    player->velocity.vx = (speed >> 6) * (rsin(edge_angle) >> 6);
+    player->velocity.vz = (speed >> 6) * (rcos(edge_angle) >> 6);
+    angle = player->velocity.vx >> 6;
+    speed = angle * angle;
+    angle = player->velocity.vz >> 6;
+    player->speed = SquareRoot12(speed + angle * angle);
+
+    if (((Sbc2PlayerReset *)player)->value_490c == -1) {
+        player->speed = 0;
+        player->velocity.vx = 0;
+        player->velocity.vz = 0;
+    }
+    ((Sbc2PlayerReset *)player)->value_490c = -1;
+    if (mode <= 0)
+        D_8009A650 = 0;
+}
