@@ -238,6 +238,27 @@ extern void func_8007A5CC(void);
 extern void func_80064DDC(void);
 extern void func_800774D8(void);
 extern void func_80076830(void);
+extern short D_80010CE4[];
+extern unsigned char D_8009B758[3][16];
+extern short D_8009B59C;
+extern BpModelHeader *D_8009A5D4;
+extern int D_8008EE60;
+extern void func_80064E14(int selection);
+extern void func_80064E5C(int selection);
+extern void func_8008BD94(void *first, void *second, void *third);
+extern void func_80075510(SbcInitPlayer *player, short *settings, int mode);
+extern void func_800716F0(void);
+extern void func_8005AF6C(int selection, int enabled, short option, int alternate, int load_mode);
+extern void func_80066BF4(int active);
+extern void func_8006B664(short option);
+extern void func_8007498C(void);
+extern void func_80075468(int selection);
+extern void func_800761A4(void);
+extern void func_80080E28(int enabled);
+extern void func_80080FA0(BpModelHeader *model, short selection, short skip, short reverse);
+extern void func_8007FFA8(short reverse);
+extern void func_800166A4(void);
+extern void func_80016804(void);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3154,4 +3175,81 @@ cleanup:
     default: duration = 1; break;
     }
     return duration;
+}
+
+// FUNCTION: SBC2.BIN:0x80064658
+void func_80064658(SbcSelectionState *settings, int mode, int active, int alternate)
+{
+    int enabled;
+    int selection;
+    short option;
+    short second_option;
+    int load_mode;
+    int i;
+    int model_loaded;
+    SbcInitPlayer **player;
+
+    enabled = -(D_80010CE4[*(short *)settings] != 0);
+    selection = settings->selection;
+    load_mode = -1;
+    if (active == 0) {
+        option = -(D_8009B7D0->values[0] != 0);
+    } else {
+        option = -1;
+    }
+    second_option = -(D_8009B7D0->values[1] != 0);
+    func_80064E14(selection);
+    func_80064E5C(selection);
+    func_8008BD94(D_8009B758[0], D_8009B758[1], D_8009B758[2]);
+    switch (mode) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+        i = 0;
+        player = D_8009B590;
+        do {
+            if (i == 0) {
+                func_80075510(player[0], (short *)settings, 0);
+                player[0]->unknown_200[0xACC] = 'U';
+                player[0]->unknown_200[0xACD] = 'S';
+                player[0]->unknown_200[0xACE] = 'E';
+                player[0]->unknown_200[0xACF] = 'R';
+            } else {
+                func_80075510(player[i], (short *)settings + 5, 0);
+                player[i]->unknown_200[0xACC] = 'C';
+                player[i]->unknown_200[0xACD] = 'P';
+                player[i]->unknown_200[0xACE] = 'U';
+                player[i]->unknown_200[0xACF] = ' ';
+            }
+            i++;
+        } while (i < 3);
+        break;
+    case 6:
+        load_mode = 0;
+        break;
+    }
+    model_loaded = 1;
+    func_800716F0();
+    func_8005AF6C(selection, enabled, option, alternate, load_mode);
+    func_80066BF4(active);
+    func_8006B664(second_option);
+    func_8007498C();
+    func_80075468(selection);
+    func_800761A4();
+    D_8009B59C = 1;
+    func_80080E28(1);
+    if (selection >= 5) goto finished;
+    if (selection < 3) goto finished;
+    if (D_8009A5D4 != 0) {
+        func_80080FA0(D_8009A5D4, selection, (short)D_8008EE60, (short)D_8008EECC);
+        D_8008EE60 = model_loaded;
+    }
+finished:
+    func_8007FFA8((short)D_8008EECC);
+    func_800166A4();
+    func_80016804();
 }
