@@ -368,6 +368,7 @@ extern char D_8008D944[5];
 extern char *D_8008F058[13];
 extern char *D_8008F08C[6];
 extern PACKET *func_8007B160(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern PACKET *func_80081A3C(GsOT_TAG *tag, PACKET *packets, int *counter, int enabled, int inactive);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -5006,4 +5007,10 @@ int func_8006C484(BpScore *score, char *text, int mode)
 void func_8006C684(GsOT *ot, int *data, int different)
 {
     D_80058ACC = func_8007B160(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: SBC2.BIN:0x8006C6C0
+void func_8006C6C0(GsOT *ot, int unused, int *counter, int inactive, int value)
+{
+    D_80058ACC = func_80081A3C(&ot->org[3], D_80058ACC, counter, value == 1, inactive);
 }
