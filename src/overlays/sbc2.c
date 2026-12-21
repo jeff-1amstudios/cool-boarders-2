@@ -421,6 +421,10 @@ extern void func_80073C84(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *
 extern void func_8007331C(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern int func_8007301C(SVECTOR *a, SVECTOR *b, SVECTOR *start, SVECTOR *end, SVECTOR *hit);
 extern int func_8006EC5C(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
+extern unsigned char *D_8009A638;
+extern unsigned char *D_8009A63C;
+extern unsigned short D_8009A640;
+extern unsigned short D_8009A644;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6560,4 +6564,14 @@ int func_800713E8(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: SBC2.BIN:0x800716A4
+void func_800716A4(unsigned char *scene, SbcGeometryHeader *geometry)
+{
+    D_8009B570 = (SbcRenderLinks *)(scene + 8);
+    D_8009A638 = (unsigned char *)geometry + geometry->offset_08;
+    D_8009A63C = (unsigned char *)geometry + geometry->offset_0c;
+    D_8009A640 = geometry->count_04;
+    D_8009A644 = geometry->count_06;
 }
