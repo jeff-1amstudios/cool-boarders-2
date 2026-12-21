@@ -376,6 +376,9 @@ extern PACKET *func_8007DC70(GsOT_TAG *tag, PACKET *packet, int mode,
 extern PACKET *func_8007B898(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 extern PACKET *func_8008190C(GsOT_TAG *tag, PACKET *packet, int *state, int shift);
 
+extern void func_80077AC8(GsOT_TAG *tag, int value, int mode, int first, int second);
+extern void func_80076868(GsOT *ot, int first, int second);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5037,4 +5040,11 @@ void func_8006C754(GsOT *ot, int *state, int shift)
 void func_8006C790(GsOT *ot, int *data, int different)
 {
     D_80058ACC = func_8007B898(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: SBC2.BIN:0x8006C7CC
+void func_8006C7CC(GsOT *ot, int value, int mode, int first, int second)
+{
+    func_80077AC8(&ot->org[3], value, mode, first - 0x84, second + 0x50);
+    func_80076868(ot, first, second);
 }
