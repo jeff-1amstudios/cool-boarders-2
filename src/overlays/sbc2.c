@@ -8453,3 +8453,39 @@ void func_80075E38(SbcRenderPlayer *player, int side, int index)
     for (i = 2; i != 0; i--)
         ((Sbc2SurfaceHistory *)player)->samples[i] = ((Sbc2SurfaceHistory *)player)->samples[i - 1];
 }
+
+// FUNCTION: SBC2.BIN:0x80075FF0
+void func_80075FF0(SbcRenderPlayer *player, int side)
+{
+    SbcCameraSetup *camera = (SbcCameraSetup *)player->view;
+    unsigned int buttons = ((Sbc2MovePlayer *)player)->input;
+    unsigned int previous = ((Sbc2MovePlayer *)player)->previous_input;
+    Sbc2SamplePlayer *sample = (Sbc2SamplePlayer *)player;
+    int animation;
+
+    sample->body_rotation.vx = 0;
+    sample->body_rotation.vz = 0;
+    func_8008B3C8(&sample->body_rotation);
+    if (buttons & ((unsigned int)D_80090FB2 << (side << 4)))
+        sample->body_rotation.vy += 40;
+    if (buttons & ((unsigned int)D_80090FB0 << (side << 4)))
+        sample->body_rotation.vy -= 40;
+
+    player->coordinate.coord = D_80058E20;
+    RotMatrixY(sample->body_rotation.vy, &player->coordinate.coord);
+    player->coordinate.flg = 0;
+    animation = ((Sbc2MotionPlayer *)player)->reverse + 7;
+    sample->playback.animation.word_4e0 = animation;
+    func_80063D3C((Sbc2MotionHistoryPlayer *)player);
+    func_800669BC(&sample->playback, animation, 2, 0);
+    func_800626C4((Sbc2MotionPlayer *)player, 0, 0);
+    camera->view.super->flg = 0;
+
+    if ((buttons ^ previous) & buttons & ((unsigned int)D_80090FB6 << (side << 4))) {
+        func_80061BC4(player, 0);
+        func_8006409C((Sbc2ForcePlayer *)player, 0);
+        func_8006409C((Sbc2ForcePlayer *)player, 0);
+        func_8006409C((Sbc2ForcePlayer *)player, 0);
+        func_8006409C((Sbc2ForcePlayer *)player, 0);
+    }
+}
