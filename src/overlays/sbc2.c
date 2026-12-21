@@ -3991,3 +3991,32 @@ void func_8006A624(Sbc2SamplePlayer *player, BpPlayerSample *sample)
     sample->animation = player->playback.animation.word_4e0;
     sample->mode = player->start.surface.mode;
 }
+
+// FUNCTION: SBC2.BIN:0x8006A69C
+int func_8006A69C(Sbc2SamplePlayer *player, BpPlayerSample *sample)
+{
+    if ((unsigned short)sample->animation < 2) {
+        return 0;
+    }
+
+    if (sample->mode != 0x80) {
+        player->start.surface.x += sample->dx;
+        player->start.surface.y += sample->dy;
+        player->start.surface.z += sample->dz;
+        player->body_rotation.vx = sample->pitch;
+        player->body_rotation.vy = sample->heading;
+        player->body_rotation.vz = 0;
+        player->secondary_pitch = sample->secondary_pitch;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->start.surface.mode = sample->mode;
+    } else {
+        func_8006A8DC(&player->start, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        player->body_rotation.vx = sample->pitch;
+        player->body_rotation.vy = sample->heading;
+        player->body_rotation.vz = 0;
+        player->secondary_pitch = 0;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->start.surface.mode = 0;
+    }
+    return -1;
+}
