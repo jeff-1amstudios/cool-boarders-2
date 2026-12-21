@@ -525,3 +525,7 @@ SetSprt = 0x80028E38; // type:func
 D_8009A7C4 = 0x8009A7C4; // size:0x4
 func_8008BA14 = 0x8008BA14; // type:func
 func_80076D94 = 0x80076D94; // type:func
+func_8007706C = 0x8007706C; // type:func
+func_800771AC = 0x800771AC; // type:func
+func_800772E8 = 0x800772E8; // type:func
+D_8009A7D4 = 0x8009A7D4; // size:0x34

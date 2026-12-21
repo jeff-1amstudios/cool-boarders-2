@@ -478,6 +478,18 @@ extern void func_800766B4(int index, int texture_x, int texture_y, int clut_x, i
                           int width, int height, int x, int y, int abr);
 extern DR_MODE *D_8009A7C4;
 extern void func_8008BA14(GsOT_TAG *tag, SPRT *sprite);
+extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
+extern void func_8001EC68(int value);
+extern int func_800772E8(int texture_x, int texture_y, int clut_x, int clut_y,
+                         unsigned short width, unsigned short height,
+                         unsigned short display_width, unsigned short display_height, int mode);
+extern void func_8007706C(int index, int texture_x, int texture_y, int clut_x,
+                          int clut_y, int width, int height,
+                          int display_width, int display_height, int mode);
+extern void func_800771AC(POLY_GT4 *polygon, int texture_x, int texture_y,
+                          int clut_x, int clut_y, int width, int height,
+                          int display_width, int display_height);
+extern POLY_GT4 D_8009A7D4;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8764,4 +8776,23 @@ void func_80076D94(GsOT *ot)
 
     func_8008BA14(tag, D_8009A7C0 + 17);
     func_8008BA98(tag, D_8009A7C4 + 17);
+}
+
+// FUNCTION: SBC2.BIN:0x80076DE4
+void func_80076DE4(void)
+{
+    func_8001EB94(0x140, 0x150, 0x300, 0x1CC);
+    func_8001EC68(0x20);
+    D_8009B7A8 = func_800772E8(0x140, 0x150, 0x300, 0x1CC, 8, 8, 8, 8, 0);
+    D_8009B7B4 = func_800772E8(0x140, 0x100, 0x3E0, 0x1CC, 8, 12, 8, 12, 1);
+    func_8008AF6C(D_8009B7B4, 0, 128, 128, 128);
+    func_8007706C(0, 0x194, 0x13C, 0x360, 0x1CD, 8, 16, 8, 16, 0);
+    func_8007706C(1, 0x140, 0x1D0, 0x330, 0x1CC, 24, 24, 20, 24, 0);
+    func_8007706C(3, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24, 0);
+    func_800771AC(&D_8009A7D4, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24);
+    func_8007706C(4, 0x194, 0x14C, 0x340, 0x1CC, 8, 12, 8, 12, 0);
+    func_8007706C(5, 0x180, 0x150, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    func_8007706C(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    func_8007706C(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
+    func_8007706C(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
 }
