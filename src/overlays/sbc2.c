@@ -4095,3 +4095,17 @@ int func_8006A8DC(BpStartPlayer *player, int start, short x, short y, short z)
     }
     return result;
 }
+
+// FUNCTION: SBC2.BIN:0x8006AAF0
+int func_8006AAF0(unsigned long voice_bit)
+{
+    switch (SpuGetKeyStatus(voice_bit)) {
+    case 0:
+    case 3:
+        return -1;
+    case 1:
+    case 2:
+        return 0;
+    }
+    return 0;
+}

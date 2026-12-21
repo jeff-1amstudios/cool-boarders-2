@@ -2,6 +2,7 @@
 D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
 func_8001BF08 = 0x8001BF08; // type:func
+SpuGetKeyStatus = 0x8003F624; // type:func
 SpuSetKey = 0x8003F3F4; // type:func
 func_80086144 = 0x80086144; // type:func
 func_80012770 = 0x80012770; // type:func
