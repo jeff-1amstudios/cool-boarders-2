@@ -447,6 +447,8 @@ extern int func_8008A41C(SVECTOR *start, SVECTOR *end, int side_start, int side_
 extern void func_8006AB94();
 extern Sbc2ImpactTable D_8008DE68;
 extern Sbc2ImpactTable D_8008DE88;
+extern void func_80073F98(Sbc2ForcePlayer *player, int action, int arg2, int arg3);
+extern void func_80080EE4(short value);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7646,4 +7648,55 @@ void func_80073C84(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, i
     ((Sbc2PlayerReset *)player)->value_490c = -1;
     if (mode <= 0)
         D_8009A650 = 0;
+}
+
+// FUNCTION: SBC2.BIN:0x80073DE4
+int func_80073DE4(Sbc2ForcePlayer *player, int timer, int hold)
+{
+    short mode = ((Sbc2EventPlayer *)player)->mode;
+    int action;
+
+    if (timer == -1)
+        timer = 130;
+    else if (timer == -2)
+        timer = 70;
+
+    if (timer > 70) {
+        func_80073F98(player, 96, 1, 0);
+        if (!hold || timer > 71)
+            timer--;
+    } else if (timer > 40) {
+        if (timer == 70) {
+            *(int *)&player->unknown_000[0x7C8] = 0;
+            if (mode <= 0) {
+                func_80016860(16, 128);
+                func_8006AB50(0);
+                if (((Sbc2EventPlayer *)player)->progress->position & 1)
+                    D_8009B59C = 1;
+                else
+                    D_8009B59C = 2;
+                func_80080E28(D_8009B59C);
+            }
+        }
+        func_80073F98(player, 97, 1, 0);
+        timer--;
+    } else if (timer > 30) {
+        timer--;
+    } else {
+        if (timer == 30) {
+            func_80080EE4(D_8009B59C);
+            func_8008B3C8(&((BpPlayerReset *)player)->rotation);
+            func_80063F08(player, 0);
+            if (mode <= 0) {
+                func_80016860(25, 128);
+                func_8006AB50(1);
+            }
+        }
+        action = 98;
+        if (timer <= 10)
+            action = player->reverse + 36;
+        func_80073F98(player, action, 1, -1);
+        timer--;
+    }
+    return timer;
 }
