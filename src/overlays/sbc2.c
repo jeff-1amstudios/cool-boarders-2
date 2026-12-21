@@ -299,6 +299,9 @@ extern GsCOORDINATE2 *func_80066500(BpAnimationState *state, GsCOORDINATE2 *pare
 extern void func_800139C4(unsigned char *buffer);
 extern RECT D_8008D7C8;
 
+extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern void func_80013A20(unsigned char *data);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3728,4 +3731,65 @@ void func_80066614(int flip_first, int flip_second)
         LoadImage(&rect, pixels);
         DrawSync(0);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x800666A4
+void func_800666A4(int slot, int selection, void **images, int flip)
+{
+    int i;
+    int clut_x[2];
+    int clut_y;
+    int image_x;
+    int image_y[2];
+    int width, clut_height;
+    u_long pixels[1024];
+    RECT rect;
+
+    /* Keep the two VRAM base coordinates in a single setup block. */
+    do {
+        clut_y = 494;
+        image_x = 384;
+    } while (0);
+
+    clut_x[0] = 864;
+    clut_x[1] = 880;
+    image_y[0] = 192;
+    image_y[1] = 224;
+    width = 32;
+    clut_height = 2;
+
+    if (slot >= 4) {
+        if (slot != 7)
+            i = slot + 1;
+        else
+            i = 4;
+    } else {
+        i = slot;
+    }
+    clut_y += clut_height * i;
+
+    if (slot >= 4)
+        i = slot - 4;
+    else
+        i = slot + 4;
+    image_x += width * i;
+
+    i = selection / 4;
+    i = i * 3 + (selection - i * 4);
+    selection = i * 2 + 25;
+    for (i = 0; i < 2; i++) {
+        func_8001ED74(images[selection + i], clut_x[i], clut_y, image_x, image_y[i]);
+        DrawSync(0);
+    }
+
+    if (flip == -1) {
+        rect.x = image_x;
+        rect.y = image_y[0];
+        rect.w = width;
+        rect.h = 64;
+        StoreImage(&rect, pixels);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&rect, pixels);
+    }
+    DrawSync(0);
 }
