@@ -155,7 +155,7 @@ extern ModeDisplayData D_80058090;
 
 extern void func_8006C684(GsOT *, int *, int);
 extern void func_8006C754(GsOT *, int *, int);
-extern void func_8006B8FC(GsOT *, int, int, int);
+extern void func_8006B8FC(GsOT *, unsigned int, int, int);
 extern void func_8006CEA8(GsOT *, short *);
 extern void func_8006B950(GsOT *, int);
 extern int D_80091034;
@@ -347,6 +347,7 @@ extern int D_8009B7A4;
 extern int func_8008A2A8(short x, short z);
 extern int func_800776DC(GsOT_TAG *tag, int value, int x, int y);
 extern void func_800768F0(GsOT_TAG *tag, int x, int y);
+extern int func_80077520(GsOT_TAG *ot, int value, int x, int y, int digits);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -4622,4 +4623,17 @@ int func_8006B7A8(GsOT *ot, SbcHeadingPlayerView *view, unsigned int draw, int x
         func_800768F0(tag, x + 112, number_y);
     }
     return distance;
+}
+
+// FUNCTION: SBC2.BIN:0x8006B8FC
+void func_8006B8FC(GsOT *ot, unsigned int value, int first, int second)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    value /= 1000;
+    second -= 104;
+    if (value > 99) {
+        value = 99;
+    }
+    func_80077520(tag, value, first, second, 2);
 }
