@@ -428,4 +428,15 @@ typedef struct Sbc2TuningEntry {
     signed char adjustment;
 } Sbc2TuningEntry;
 
+typedef struct Sbc2SamplePlayer {
+    BpStartPlayer start;
+    unsigned char unknown_00d8[0xB0];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR body_rotation;
+    int distance;
+    BpAnimationPlayback playback;
+    unsigned char unknown_06d8[0x5E0];
+    short secondary_pitch;
+} Sbc2SamplePlayer;
+
 #endif
