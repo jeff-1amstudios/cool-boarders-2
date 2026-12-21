@@ -5048,3 +5048,36 @@ void func_8006C7CC(GsOT *ot, int value, int mode, int first, int second)
     func_80077AC8(&ot->org[3], value, mode, first - 0x84, second + 0x50);
     func_80076868(ot, first, second);
 }
+
+// FUNCTION: SBC2.BIN:0x8006C830
+int func_8006C830(GsOT *ot, SbcRenderPlayer *player, int shift, int limit)
+{
+    SVECTOR point;
+    SVECTOR screen;
+    long p, flag;
+    long depth;
+    int visible;
+
+    memset_800449E8((unsigned char *)&screen, 0, sizeof(screen));
+    screen.vx = 0;
+    screen.vy = -((Sbc2PlayerReset *)player)->word_4908;
+    screen.vz = 0;
+    point = screen;
+    visible = 0;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    depth = RotTransPers(&point, (long *)&screen, &p, &flag);
+    depth >>= shift;
+    if (flag >= 0) {
+        if (depth > limit) {
+            depth = limit;
+        }
+        p = screen.vx;
+        flag = screen.vy;
+        if (p > -180 && p < 180 && flag > -120 && flag < 150) {
+            visible = -1;
+        }
+    }
+    PopMatrix();
+    return visible;
+}
