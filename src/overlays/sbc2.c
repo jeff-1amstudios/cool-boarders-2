@@ -490,6 +490,7 @@ extern void func_800771AC(POLY_GT4 *polygon, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int display_width, int display_height);
 extern POLY_GT4 D_8009A7D4;
+extern void *D_8009A808;
 extern SPRT *D_8009A7C8;
 extern DR_MODE *D_8009A7CC;
 extern DVECTOR *D_8009A7D0;
@@ -9425,4 +9426,10 @@ void func_800790EC(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: SBC2.BIN:0x8007A080
+void func_8007A080(void)
+{
+    func_8001F378(D_8009A808);
 }
