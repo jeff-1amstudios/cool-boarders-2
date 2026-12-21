@@ -459,6 +459,8 @@ extern unsigned short D_80090FB8;
 extern unsigned short D_80090FCA;
 extern unsigned char D_8009B7E0;
 extern int D_8009A760;
+extern short D_8008F2D8;
+extern short D_8008F2DA;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8005,4 +8007,43 @@ void func_8007476C(SbcTurnPlayer *player, SbcTurnPlayer *second)
 void func_8007498C(void)
 {
     D_8009A760 = 0;
+}
+
+// FUNCTION: SBC2.BIN:0x8007499C
+void func_8007499C(GsOT *ot, short x, short y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_8008F2D8) {
+        D_8008F2DA += 10;
+        if (D_8008F2DA > 255) {
+            D_8008F2DA = 255;
+            D_8008F2D8 = 0;
+        }
+    } else {
+        D_8008F2DA -= 10;
+        if (D_8008F2DA < 0) {
+            D_8008F2DA = 0;
+            D_8008F2D8 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_8008F2DA;
+    tile.g0 = D_8008F2DA;
+    tile.b0 = D_8008F2DA;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_8008BA98(ot->org, &mode);
 }
