@@ -499,6 +499,8 @@ extern void func_8008A9A4(GsOT_TAG *tag, int font);
 extern int func_80078F6C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int advance_x, int advance_y, int wrap);
 
+extern void func_800790EC(GsOT_TAG *tag, SPRT *sprite);
+
 #include "sbc2_time_digits.h"
 #include "sbc2_variable_digits.h"
 
@@ -9344,4 +9346,41 @@ void func_80078E14(GsOT *ot, char *text, int column, int row, int wrap)
     func_80078F6C(tag, sprite, (unsigned char *)text,
                   x, y, advance_x, advance_y, wrap);
     func_8008BA98(tag, draw_mode);
+}
+
+// FUNCTION: SBC2.BIN:0x80078F6C
+int func_80078F6C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                  int x, int y, int advance_x, int advance_y, int wrap)
+{
+    int count = 0;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    advance_x *= 2;
+    advance_y *= 2;
+    while (text[count]) {
+        short column = text[count] & 0xF;
+        short row = (text[count] >> 4) - 2;
+        unsigned char u = sprite->u0;
+        unsigned char v = sprite->v0;
+
+        sprite->u0 += sprite->w * column;
+        sprite->v0 += sprite->h * row;
+        func_800790EC(tag, sprite);
+        sprite->x0 += advance_x;
+        sprite->u0 = u;
+        sprite->v0 = v;
+
+        if (wrap) {
+            if (sprite->x0 >= (D_80058E10 >> 1)) {
+                sprite->x0 = x;
+                sprite->y0 += advance_y;
+                if (sprite->y0 >= (D_80058E18 >> 1)) {
+                    sprite->y0 = -(D_80058E18 >> 1);
+                }
+            }
+        }
+        count++;
+    }
+    return count;
 }
