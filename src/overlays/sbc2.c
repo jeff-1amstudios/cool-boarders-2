@@ -457,6 +457,7 @@ extern void func_80066FB0(SbcTurnPlayer *player, int arg1, int arg2);
 extern unsigned char D_8009B818;
 extern unsigned short D_80090FB8;
 extern unsigned short D_80090FCA;
+extern unsigned char D_8009B7E0;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7932,4 +7933,69 @@ int func_800742F8(SbcTurnPlayer *player, SbcTurnPlayer *second)
     } while (D_8009B818 != 255);
     SpuSetKey(0, 0x100000);
     return -1;
+}
+
+// FUNCTION: SBC2.BIN:0x8007476C
+void func_8007476C(SbcTurnPlayer *player, SbcTurnPlayer *second)
+{
+    SbcResultAnimation animations[3];
+    int frame, i;
+    unsigned int buttons, previous, secondary;
+
+    ((Sbc2PlayerReset *)player)->secondary_pitch = 0;
+    ((Sbc2FinishPlayer *)player)->value_4920 = 0;
+    if (second) {
+        ((Sbc2PlayerReset *)second)->secondary_pitch = 0;
+        ((Sbc2FinishPlayer *)second)->value_4920 = 0;
+    }
+    for (frame = 0; frame < 3; frame++) {
+        animations[frame].animations[0] = 94;
+        animations[frame].animations[1] = 95;
+        animations[frame].end = 0;
+        animations[frame].index = 0;
+        animations[frame].step = 1;
+    }
+    frame = 0;
+    buttons = 0;
+    *(int *)((unsigned char *)player + 0x7EC) = 0;
+    D_8009B7E0 = 0;
+    func_8006AB50(33);
+    for (;;) {
+        func_8005BA48();
+        previous = buttons;
+        buttons = func_800761C4();
+        secondary = func_80076278(buttons);
+        ((SbcInputPlayer *)player)->buttons = buttons;
+        if (second) {
+            ((SbcInputPlayer *)second)->buttons = secondary;
+        }
+        func_8005BC78(D_8009B78C[0], D_8009B7E0);
+        for (i = 0; i < 3; i++) {
+            SbcResultAnimation *anim = &animations[i];
+            if (((Sbc2SamplePlayer *)D_8009B590[i])->playback.animation.word_4e0 == anim->animations[0] + anim->end &&
+                ((Sbc2SamplePlayer *)D_8009B590[i])->playback.animation.word_4dc == -1) {
+                anim->index = 1;
+                anim->step = 2;
+            }
+            func_80073F98((Sbc2ForcePlayer *)D_8009B590[i], anim->animations[anim->index] + animations[0].end,
+                          anim->step, 0);
+        }
+        func_8005FC9C(2, -1);
+        func_8005EDE0(player, ((Sbc2PlayerReset *)player)->distance);
+        func_8005D744(5, 5, -1);
+        if ((buttons ^ previous) & buttons & D_80090FCA) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (D_8009B7E0 == 255) {
+            break;
+        }
+        if (frame >= 180) {
+            int fade = D_8009B7E0 + 5;
+            if (fade > 255) {
+                fade = 255;
+            }
+            D_8009B7E0 = fade;
+        }
+        frame++;
+    }
 }
