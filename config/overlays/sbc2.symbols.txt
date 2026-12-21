@@ -372,3 +372,7 @@ D_8008D85C = 0x8008D85C; // size:0x9
 D_8009A608 = 0x8009A608; // size:0x9
 D_8009A618 = 0x8009A618; // type:u32 size:0x4
 D_8009B7A4 = 0x8009B7A4; // type:u32 size:0x4
+func_8006B7A8 = 0x8006B7A8; // type:func
+func_8008A2A8 = 0x8008A2A8; // type:func
+func_800776DC = 0x800776DC; // type:func
+func_800768F0 = 0x800768F0; // type:func
