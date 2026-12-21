@@ -497,6 +497,7 @@ extern int D_8009B5B4;
 extern void func_8008A9A4(GsOT_TAG *tag, int font);
 
 #include "sbc2_time_digits.h"
+#include "sbc2_variable_digits.h"
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9289,4 +9290,24 @@ void func_800789F0(GsOT *ot, int x, int y, unsigned int first_time,
     func_80078464(ot, x, y, first_time);
     y += 9;
     func_80078464(ot, x, y, second_time);
+}
+
+// FUNCTION: SBC2.BIN:0x80078A50
+void func_80078A50(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_8009A7D0[7].vx;
+    int first_height = D_8009A7D0[7].vy;
+    SPRT *first = D_8009A7C8 + 7;
+    int second_width = D_8009A7D0[8].vx;
+    SPRT *second = D_8009A7C8 + 8;
+    int second_height = D_8009A7D0[8].vy;
+
+    Sbc2DrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    Sbc2DrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_8008BA98(tag, D_8009A7CC + 8);
 }
