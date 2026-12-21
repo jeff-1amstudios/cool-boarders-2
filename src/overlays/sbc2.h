@@ -450,4 +450,21 @@ typedef struct Sbc2PlayerCoordinates {
     short secondary_heading;
 } Sbc2PlayerCoordinates;
 
+typedef struct Sbc2ScorePlayer {
+    unsigned char unknown_0000[0x2C];
+    int position[3];
+    unsigned char unknown_0038[0x1A0];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x4FC];
+    BpScoreLimit limit;
+    unsigned char unknown_0700[0x34];
+    BpScoreMotion motion;
+    unsigned char unknown_075c[0x13C];
+    BpScoreMove moves[13];
+    unsigned char unknown_0c40[0xA];
+    BpScoreSelection selections[2];
+    unsigned char unknown_0c52[0x3C9E];
+    VECTOR velocity;
+} Sbc2ScorePlayer;
+
 #endif
