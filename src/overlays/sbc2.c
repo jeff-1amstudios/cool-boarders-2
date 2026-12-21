@@ -388,6 +388,8 @@ extern void func_800769AC(GsOT *ot, int x, int y, int mode);
 extern void func_800789F0(GsOT *ot, int x, int y, unsigned int first, unsigned int second, unsigned int third);
 extern void func_80076BBC(GsOT *ot, int stage);
 
+extern void func_80078A50(GsOT *ot, int x, int y, int value, int frame);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5185,4 +5187,17 @@ void func_8006C9F0(GsOT *ot, int *times, int stage, int score_addr, int count,
                       D_8009B588->words[12]);
         func_80076BBC(ot, stage);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8006CCC4
+void func_8006CCC4(GsOT *ot, int *state, int frozen, int value)
+{
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_80078A50(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }
