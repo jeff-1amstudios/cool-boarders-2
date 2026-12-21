@@ -581,4 +581,16 @@ typedef struct Sbc2SurfaceHistory {
     BpSurfaceState samples[3];
 } Sbc2SurfaceHistory;
 
+typedef struct Sbc2FinishPlayer {
+    unsigned char unknown_000[0x7CC];
+    int word_7cc;
+    int word_7d0;
+    unsigned char unknown_7d4[0x411C];
+    VECTOR velocity;
+    unsigned char unknown_4900[0x20];
+    short value_4920;
+    unsigned char unknown_4922[6];
+    SbcRenderProgress *progress;
+} Sbc2FinishPlayer;
+
 #endif

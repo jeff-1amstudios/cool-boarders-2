@@ -450,6 +450,13 @@ extern Sbc2ImpactTable D_8008DE88;
 extern void func_80073F98(Sbc2ForcePlayer *player, int action, int arg2, int arg3);
 extern void func_80080EE4(short value);
 extern void func_8007A708(void *effects, int dx, int dy, int dz, int flag);
+extern void func_80015D84(unsigned long voices, int volume);
+extern unsigned int func_800761C4(void);
+extern int func_80076278(unsigned int buttons);
+extern void func_80066FB0(SbcTurnPlayer *player, int arg1, int arg2);
+extern unsigned char D_8009B818;
+extern unsigned short D_80090FB8;
+extern unsigned short D_80090FCA;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7778,4 +7785,151 @@ void func_80073F98(Sbc2ForcePlayer *player, int action, int mode, int update)
                   current->vy - previous->vy, current->vz - previous->vz, update);
     for (update = 2; update != 0; update--)
         ((Sbc2SurfaceHistory *)player)->samples[update] = ((Sbc2SurfaceHistory *)player)->samples[update - 1];
+}
+
+// FUNCTION: SBC2.BIN:0x800742F8
+int func_800742F8(SbcTurnPlayer *player, SbcTurnPlayer *second)
+{
+    SbcResultAnimation animations[3];
+    int remaining;
+    int sample;
+    int volume;
+    short *airborne = &((SbcInputPlayer *)player)->airborne;
+    unsigned int previous;
+    int delay = 0;
+    int sound;
+    int limit;
+    unsigned int buttons;
+    int frame;
+    int i, position;
+
+    remaining = 30;
+    sample = -1;
+    volume = 128;
+    sound = 13;
+    limit = 8;
+    if (D_80058090.value_14 >= 0) {
+        limit = D_80058090.value_14 + 1;
+    }
+    for (i = 0; i < 3; i++) {
+        Sbc2FinishPlayer *rider = (Sbc2FinishPlayer *)D_8009B590[i];
+
+        rider->value_4920 = 0;
+        rider->word_7cc = 0;
+        rider->word_7d0 = 0;
+        position = ((Sbc2FinishPlayer *)D_8009B590[i])->progress->position;
+        if (position == 1) {
+            animations[i].animations[0] = 90;
+            animations[i].animations[1] = 91;
+            animations[i].end = 0;
+            if (i == 0) {
+                sample = 35;
+                if (rand() & 1) {
+                    sample = 34;
+                }
+            }
+        } else if (position <= limit) {
+            animations[i].animations[0] = 92;
+            animations[i].animations[1] = 93;
+            animations[i].end = 0;
+            if (i == 0) {
+                sample = 35;
+                if (rand() & 1) {
+                    sample = 34;
+                }
+            }
+        } else {
+            animations[i].animations[0] = 94;
+            animations[i].animations[1] = 95;
+            animations[i].end = 0;
+            if (i == 0) {
+                sample = 37;
+                if (rand() & 1) {
+                    sample = 36;
+                }
+                sound = 14;
+            }
+        }
+        animations[i].index = 0;
+        animations[i].step = 1;
+        rider->velocity.vx /= 2;
+        rider->velocity.vz /= 2;
+    }
+    func_80015C8C(0x5CE, 0x100000, sound, volume);
+    func_8006AB50(10);
+    ((Sbc2PlayerReset *)player)->word_0754 = 0;
+    ((Sbc2PlayerReset *)player)->value_001a = 0;
+    frame = 0;
+    buttons = 0;
+    D_8009B818 = 0;
+    do {
+        func_8005BA48();
+        previous = buttons;
+        buttons = func_800761C4();
+        func_80076278(buttons);
+        func_8005BBA0(D_8009B78C[0], D_8009B818);
+        if (remaining) {
+            unsigned int second_buttons;
+            if (delay) {
+                delay--;
+                buttons = 0;
+                second_buttons = 0;
+            } else {
+                if (!*airborne) {
+                    remaining--;
+                    buttons = D_80090FB0 | D_80090FB8;
+                } else {
+                    buttons = D_80090FB8;
+                }
+                second_buttons = buttons;
+            }
+            ((SbcInputPlayer *)player)->buttons = buttons;
+            if (second) {
+                ((SbcInputPlayer *)second)->buttons = second_buttons;
+            }
+            func_80066FB0(player, 0, 0);
+            if (second) {
+                func_80066FB0(second, 0, 0);
+            }
+            ((SbcInputPlayer *)D_8009B590[2])->buttons = 0;
+            func_80066FB0((SbcTurnPlayer *)D_8009B590[2], 0, 0);
+            if (!remaining) {
+                func_8006AB94(sample, *(short *)D_8009B7E4->unknown_00);
+            }
+        } else {
+            for (i = 0; i < 3; i++) {
+                SbcResultAnimation *anim = &animations[i];
+                if (((Sbc2SamplePlayer *)D_8009B590[i])->playback.animation.word_4e0 == anim->animations[0] &&
+                    ((Sbc2SamplePlayer *)D_8009B590[i])->playback.animation.word_4dc == -1) {
+                    anim->index = 1;
+                    anim->step = 2;
+                }
+                func_80073F98((Sbc2ForcePlayer *)D_8009B590[i], anim->animations[anim->index], anim->step, 0);
+            }
+        }
+        func_8005FC9C(2, -1);
+        func_8005EDE0(player, ((Sbc2PlayerReset *)player)->distance);
+        func_8005D744(5, 5, -1);
+        if ((buttons ^ previous) & buttons & D_80090FCA) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (frame >= 180) {
+            position = D_8009B818 + 5;
+            if (position < 256) {
+                D_8009B818 = position;
+            } else {
+                D_8009B818 = 255;
+            }
+        }
+        if (D_8009B818 && volume) {
+            func_80015D84(0x100000, volume);
+            volume -= 3;
+            if (volume < 0) {
+                volume = 0;
+            }
+        }
+        frame++;
+    } while (D_8009B818 != 255);
+    SpuSetKey(0, 0x100000);
+    return -1;
 }
