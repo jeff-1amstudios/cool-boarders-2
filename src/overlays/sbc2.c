@@ -421,8 +421,8 @@ extern void func_80073C84(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *
 extern void func_8007331C(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern int func_8007301C(SVECTOR *a, SVECTOR *b, SVECTOR *start, SVECTOR *end, SVECTOR *hit);
 extern int func_8006EC5C(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
-extern unsigned char *D_8009A638;
-extern unsigned char *D_8009A63C;
+extern SbcCourseVertex *D_8009A638;
+extern SbcCourseEdge *D_8009A63C;
 extern unsigned short D_8009A640;
 extern unsigned short D_8009A644;
 extern SbcCourseRecord D_8008F260[][2];
@@ -434,6 +434,11 @@ extern SbcCourseRecord *D_8009A658;
 extern int D_8009B790;
 extern int D_8009B7A0;
 extern int D_8009B7B0;
+extern int D_8009A65C;
+extern int D_8009A660[64];
+extern int func_80072468(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current,
+                         VECTOR *point, int surface);
+extern int func_80072D28(VECTOR *a, VECTOR *b, VECTOR *previous, VECTOR *current, VECTOR *hit);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6627,4 +6632,148 @@ void func_800716F0(void)
         break;
     }
     func_80072B94();
+}
+
+// FUNCTION: SBC2.BIN:0x8007183C
+unsigned short func_8007183C(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current, int height)
+{
+    VECTOR a, b, hit;
+    SVECTOR movement, edge;
+    SbcContactState *contact = (SbcContactState *)((char *)player + 0x734);
+    BpRenderEntry *entry = player->location.entry;
+    unsigned short *indices = *(unsigned short **)(entry->unknown_12 + 6);
+    unsigned short count = *(unsigned short *)(entry->unknown_12 + 2);
+    short mode = *(signed char *)((char *)player + 0x4926);
+    int result = 0;
+    int flag = 0;
+    int state = *(int *)((char *)player + 0x48C0);
+    int i, speed;
+
+    movement.vx = current->vx - previous->vx;
+    movement.vy = 0;
+    movement.vz = current->vz - previous->vz;
+    if (((Sbc2ForcePlayer *)player)->reverse == 0)
+        ratan2(-movement.vx, -movement.vz);
+    else
+        ratan2(movement.vx, movement.vz);
+
+    speed = func_8008A2A8(movement.vx, movement.vz) * 108000 / 170500;
+    if (speed < D_8009A64C && mode <= 0)
+        D_8009A64C = speed;
+
+    for (i = 0; i < count; i++) {
+        SbcCourseEdge *segment = &D_8009A63C[indices[i]];
+        SbcCourseVertex *first, *second;
+        int surface;
+        int j, status, limit;
+
+        if (D_8008EECC != -1) {
+            first = &D_8009A638[segment->first];
+            second = &D_8009A638[segment->second];
+        } else {
+            first = &D_8009A638[segment->second];
+            second = &D_8009A638[segment->first];
+        }
+        surface = segment->surface;
+        if (!result && segment->first == segment->second) {
+            if (contact->timer && contact->edge == indices[i])
+                continue;
+            status = segment->first;
+            for (j = 0; j < D_8009A65C; j++) {
+                if (status == D_8009A660[j])
+                    break;
+            }
+            if (j < D_8009A65C)
+                continue;
+            a.vx = first->x;
+            a.vy = height;
+            a.vz = first->z;
+            status = func_80072468(player, previous, current, &a, surface);
+            D_8009A660[D_8009A65C++] = segment->first;
+            if (status) {
+                contact->timer = 300;
+                contact->edge = indices[i];
+                result = surface;
+            }
+            continue;
+        }
+
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result)
+                break;
+            /* fall through */
+        case 18: case 19:
+            a.vx = first->x;
+            a.vy = 0;
+            a.vz = first->z;
+            b.vx = second->x;
+            b.vy = 0;
+            b.vz = second->z;
+            status = func_80072D28(&a, &b, previous, current, &hit);
+            if (status != -1 && (status != -2 || surface != 17))
+                break;
+            limit = 0;
+            switch (surface) {
+            case 9:
+                limit = 256;
+                /* fall through */
+            case 10:
+                limit = limit ? limit : 512;
+                /* fall through */
+            case 11:
+                limit = limit ? limit : 512;
+                /* fall through */
+            case 12:
+                limit = limit ? limit : 1024;
+                j = player->previous.height - previous->vy;
+                if (j > limit)
+                    break;
+                status = 0;
+                /* fall through */
+            case 17:
+                if (status == -1) {
+                    flag = -1;
+                    break;
+                }
+                /* fall through */
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                a.vx = b.vx - a.vx;
+                a.vy = 0;
+                a.vz = b.vz - a.vz;
+                edge.vx = a.vx;
+                edge.vy = a.vy;
+                edge.vz = a.vz;
+                func_8007331C(player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 6: case 76:
+                a.vx = b.vx - a.vx;
+                a.vy = 0;
+                a.vz = b.vz - a.vz;
+                edge.vx = a.vx;
+                edge.vy = a.vy;
+                edge.vz = a.vz;
+                func_80073C84(player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 18:
+                state = -1;
+                break;
+            case 19:
+                state = 0;
+                break;
+            }
+            break;
+        }
+    }
+    if (!result) {
+        int countdown = D_8009A648;
+        *(short *)((char *)player + 0x48C8) = flag;
+        *(int *)((char *)player + 0x48C0) = state;
+        if (countdown && mode <= 0)
+            D_8009A648 = countdown - 1;
+    }
+    return result;
 }
