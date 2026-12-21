@@ -331,4 +331,25 @@ typedef struct Sbc2ForcePlayer {
     VECTOR acceleration;
 } Sbc2ForcePlayer;
 
+typedef struct Sbc2SessionSettingsView {
+    SbcSelectionState settings;
+    unsigned char unknown_1c[8];
+    short first_flag;
+    short second_flag;
+} Sbc2SessionSettingsView;
+
+typedef struct Sbc2SessionPlayerView {
+    unsigned char unknown_0000[0xCC4];
+    int progress;
+    unsigned char unknown_cc8[0x14];
+    short duration;
+    unsigned char unknown_cde[0x3C48];
+    signed char secondary_view;
+} Sbc2SessionPlayerView;
+
+typedef struct Sbc2SceneCountView {
+    unsigned char unknown_00[4];
+    unsigned short count;
+} Sbc2SceneCountView;
+
 #endif

@@ -216,6 +216,29 @@ extern int func_80070D20(BpSurfaceState *surface, int heading);
 
 extern void func_8008B2A0(SVECTOR *input, SVECTOR *output);
 
+extern int D_80047D58[];
+extern int D_8009A5D8;
+extern int D_8008EED0;
+extern void *D_8009A55C;
+extern Sbc2SceneCountView *D_8009A560;
+extern GsRVIEW2 *D_8009B980;
+extern int func_8006490C(FileLoadState *state, SbcSelectionState *settings);
+extern int func_800767E8(void);
+extern int func_80077478(void);
+extern void func_80080DB8(void);
+extern void func_8006684C(void);
+extern void func_80076280(void);
+extern void func_80076DE4(void);
+extern void func_80065124(void *data, SbcRenderLinks *links, int count);
+extern void func_80064658(SbcSelectionState *settings, int mode, int active, int alternate);
+extern void func_8008A168(GsRVIEW2 *view, int distance);
+extern void func_8007A0A8(int distance);
+extern int func_8005BF44(int mode, int duration);
+extern void func_8007A5CC(void);
+extern void func_80064DDC(void);
+extern void func_800774D8(void);
+extern void func_80076830(void);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3008,4 +3031,127 @@ void func_8006409C(Sbc2ForcePlayer *player, int direction)
     player->acceleration.vx += delta.vx * 0x3840;
     player->acceleration.vy += delta.vy * 0x3840;
     player->acceleration.vz += delta.vz * 0x3840;
+}
+
+// FUNCTION: SBC2.BIN:0x80064230
+int func_80064230(FileLoadState *files, int mode)
+{
+    int duration;
+    short success;
+    int initial_state;
+    short alternate;
+    short saved_course;
+    int first_flag;
+    int second_flag;
+    int i;
+    SbcInitPlayer **players;
+    SbcInitPlayer **player_base;
+    SbcSelectionState *settings;
+    CardGameSettings *flags;
+
+    SetDispMask(1);
+    duration = 0x1B8;
+    if (mode < 0)
+        D_8009A5D8 = D_80047D58[-mode];
+    settings = D_8009B7E4;
+    flags = D_8009B7D0;
+    first_flag = ((Sbc2SessionSettingsView *)settings)->first_flag;
+    second_flag = ((Sbc2SessionSettingsView *)settings)->second_flag;
+    flags->values[0] = 0;
+    flags->values[1] = 0;
+    first_flag = first_flag != 0;
+    second_flag = -(second_flag != 0);
+    D_8008EED0 = first_flag;
+    D_8008EECC = second_flag;
+    success = func_8006490C(files, settings);
+    success &= func_8005B70C();
+    success &= func_800767E8();
+    success &= func_80077478();
+    func_80080DB8();
+    func_8006684C();
+    func_80076280();
+    func_80076DE4();
+    if (success != 0) {
+        func_80065124(D_8009A55C, D_8009B570, D_8009A560->count);
+        if (mode == 0) mode = 4;
+        else if (mode > 0) {
+            if (mode == 2) mode = 9;
+            else mode = 7;
+        }
+        else mode = 8;
+    } else {
+        mode = 0;
+    }
+    initial_state = mode;
+    if ((unsigned int)mode < 2) goto cleanup;
+    if ((unsigned int)(mode - 10) < 2) goto cleanup;
+    player_base = D_8009B590;
+    for (;;) {
+        if ((unsigned int)(mode - 12) < 2) goto cleanup;
+        alternate = -(D_8009B7E4->selection == 1);
+        if (D_8009B7E4->selection == 6) alternate = -1;
+        if (D_8009B7E4->selection == 15) alternate = -1;
+        func_80064658(D_8009B7E4, mode, 0, alternate);
+        func_8008A168(D_8009B980, 400);
+        func_8007A0A8(300);
+        if (mode < 6) {
+            if (mode >= 2) mode = func_8005BF44(2, 0);
+        }
+        if (mode >= 6 && (mode < 9 || (alternate = -1, mode == 9))) {
+            func_80064658(D_8009B7E4, mode, -1, alternate);
+            saved_course = D_8009B7E4->course;
+            switch (mode) {
+            case 6:
+            case 7:
+                duration = ((Sbc2SessionPlayerView *)D_8009B590[0])->duration;
+                D_8009B7E4->course = 16;
+                break;
+            case 8:
+                duration = 1800;
+                i = rand();
+                func_80061BC4((SbcRenderPlayer *)D_8009B590[0], -((i & 1) == 0) & 5);
+                break;
+            case 9:
+                duration = ((Sbc2SessionPlayerView *)D_8009B590[0])->duration;
+                break;
+            }
+            i = 0;
+            players = player_base;
+            do {
+                ((Sbc2SessionPlayerView *)players[i])->progress = 0;
+                i++;
+            } while (i < 3);
+            ((Sbc2SessionPlayerView *)D_8009B590[0])->secondary_view = -1;
+            mode = func_8005BF44(mode, duration);
+            switch (initial_state) {
+            case 7:
+                mode = 1;
+                break;
+            case 8:
+            case 9:
+                mode = -(((Sbc2SessionPlayerView *)D_8009B590[0])->progress < duration) & 13;
+                break;
+            }
+            D_8009B7E4->course = saved_course;
+        }
+        func_8007A5CC();
+        if ((unsigned int)mode < 2) goto cleanup;
+        if ((unsigned int)(mode - 10) < 2) break;
+    }
+cleanup:
+    VSync(0);
+    SpuSetKey(0, 0x7F80FF);
+    func_8005B980();
+    func_80064DDC();
+    func_800774D8();
+    func_80076830();
+    switch (mode) {
+    case 1: duration = 2; break;
+    case 10: duration = 3; break;
+    case 11: duration = 4; break;
+    case 12: duration = 5; break;
+    case 13: duration = 0; break;
+    default: duration = 1; break;
+    }
+    return duration;
 }
