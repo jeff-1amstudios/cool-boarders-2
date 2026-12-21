@@ -8644,3 +8644,55 @@ void func_8007693C(GsOT *ot, int offset)
     func_8008BA14(tag, &sprites[2]);
     func_8008BA98(tag, &D_8009A7C4[2]);
 }
+
+// FUNCTION: SBC2.BIN:0x800769AC
+void func_800769AC(GsOT *ot, int x, int y, int mode)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    if (mode == 0) {
+        func_8008BA14(tag, &D_8009A7C0[9]);
+        func_8008BA98(tag, &D_8009A7C4[9]);
+        func_8008BA14(tag, &D_8009A7C0[5]);
+        func_8008BA98(tag, &D_8009A7C4[5]);
+        func_8008BA14(tag, &D_8009A7C0[6]);
+        func_8008BA98(tag, &D_8009A7C4[6]);
+        func_8008BA14(tag, &D_8009A7C0[7]);
+        func_8008BA98(tag, &D_8009A7C4[7]);
+    }
+
+    switch (mode) {
+    case 5:
+        D_8009A7C0[9].x0 = x;
+        D_8009A7C0[9].y0 = y;
+        func_8008BA14(tag, &D_8009A7C0[9]);
+        func_8008BA98(tag, &D_8009A7C4[9]);
+        y += 16;
+        D_8009A7C0[14].x0 = x;
+        D_8009A7C0[14].y0 = y;
+        func_8008BA14(tag, &D_8009A7C0[14]);
+        func_8008BA98(tag, &D_8009A7C4[14]);
+        y += 16;
+        D_8009A7C0[15].x0 = x;
+        D_8009A7C0[15].y0 = y;
+        func_8008BA14(tag, &D_8009A7C0[15]);
+        func_8008BA98(tag, &D_8009A7C4[15]);
+        break;
+    case 2:
+        D_8009A7C0[11].x0 = x;
+        D_8009A7C0[11].y0 = y;
+        func_8008BA14(tag, &D_8009A7C0[11]);
+        func_8008BA98(tag, &D_8009A7C4[11]);
+        break;
+    case 0:
+    case 3:
+    case 4:
+        break;
+    default:
+        D_8009A7C0[9].x0 = x;
+        D_8009A7C0[9].y0 = y;
+        func_8008BA14(tag, &D_8009A7C0[9]);
+        func_8008BA98(tag, &D_8009A7C4[9]);
+        break;
+    }
+}
