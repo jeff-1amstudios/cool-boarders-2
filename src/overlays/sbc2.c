@@ -3364,3 +3364,14 @@ void func_800650A4(GsOT *ot, GsOT_TAG *tags, unsigned long length)
     ot->offset = 0;
     ot->point = 0;
 }
+
+// FUNCTION: SBC2.BIN:0x800650CC
+void func_800650CC(SbcRenderPlayer *player)
+{
+    SbcCameraSetup *camera = (SbcCameraSetup *)player->view;
+
+    D_8009B980 = 0;
+    GsInitCoordinate2(0, &camera->coordinate);
+    func_80061BC4(player, 0);
+    GsSetRefView2(&camera->view);
+}
