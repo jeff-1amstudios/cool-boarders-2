@@ -415,6 +415,10 @@ extern int func_800713E8(VECTOR *start, VECTOR *end, VECTOR *from, VECTOR *to, i
 extern unsigned short func_8007183C(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current, int height);
 extern void func_80071D74(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current);
 extern void func_8006DF3C(Sbc2CoursePlayer *player, int status);
+extern int func_8006FEC0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                         SVECTOR *hit_start, SVECTOR *hit_end, int mode);
+extern void func_80073C84(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+extern void func_8007331C(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -5885,4 +5889,96 @@ unsigned int func_8006EF60(BpModelObject *object, SVECTOR *point, BpSurfaceState
         height = -32768;
     PopMatrix();
     return ((unsigned int)height << 16) | (index & 0xFFFF);
+}
+
+// FUNCTION: SBC2.BIN:0x8006FB68
+int func_8006FB68(Sbc2CoursePlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode)
+{
+    SbcRenderLinks *entry = &D_8009B570[entry_index];
+    BpCollisionEntries entries = {entry_index, entry->links[0], entry->links[1],
+                                 entry->links[2]};
+    SVECTOR local_start;
+    SVECTOR local_end;
+    SVECTOR hit_starts[4];
+    SVECTOR hit_ends[4];
+    SVECTOR movement;
+    SVECTOR edge;
+    int surface;
+    int best;
+    int selected;
+    int i;
+    int distance;
+    BpCollisionModel *model;
+    BpCollisionGeometry *geometry;
+
+    best = -1;
+    selected = -1;
+    surface = 0;
+    i = 0;
+    do {
+        int candidate_index = *(int *)((char *)&entries + i * sizeof(int));
+
+        if (candidate_index >= 0) {
+            entry = &D_8009B570[candidate_index];
+            local_start.vx = start->vx - ((int *)entry->unknown_00)[0];
+            local_start.vy = start->vy - ((int *)entry->unknown_00)[1];
+            local_start.vz = start->vz - ((int *)entry->unknown_00)[2];
+            local_end.vx = end->vx - ((int *)entry->unknown_00)[0];
+            local_end.vy = end->vy - ((int *)entry->unknown_00)[1];
+            local_end.vz = end->vz - ((int *)entry->unknown_00)[2];
+            switch (mode) {
+            case 0: {
+                SVECTOR *segment_start = &local_start;
+
+                geometry = (*(BpCollisionModel **)(entry->unknown_12 + 0xE))->geometry;
+                distance = func_8006FEC0(geometry, segment_start, &local_end,
+                                         &hit_starts[i], &hit_ends[i], 1);
+                if (distance >= 0 && best < distance) {
+                    best = distance;
+                    selected = i;
+                }
+                surface = *(short *)((char *)player + 0x730);
+                break;
+            }
+            case 1:
+                geometry = 0;
+                model = *(BpCollisionModel **)(entry->unknown_12 + 0x1A);
+                if (model != 0) {
+                    geometry = model->geometry;
+                }
+                if (geometry != 0) {
+                    distance = func_8006FEC0(geometry, &local_start, &local_end,
+                                             &hit_starts[i], &hit_ends[i], 0);
+                    if (distance >= 0 && (best < 0 || distance < best)) {
+                        best = distance;
+                        selected = i;
+                    }
+                    surface = *(short *)((char *)player + 0x732);
+                }
+                break;
+            }
+        }
+        i++;
+    } while (i < 4);
+    if (selected >= 0) {
+        movement.vx = end->vx - start->vx;
+        movement.vy = end->vy - start->vy;
+        movement.vz = end->vz - start->vz;
+        edge.vx = hit_ends[selected].vx - hit_starts[selected].vx;
+        edge.vy = hit_ends[selected].vy - hit_starts[selected].vy;
+        edge.vz = hit_ends[selected].vz - hit_starts[selected].vz;
+        switch (surface) {
+        case 6:
+        case 30:
+        case 76:
+            func_80073C84(player, &movement, &edge, surface);
+            break;
+        default:
+            func_8007331C(player, &movement, &edge, surface);
+            break;
+        }
+    } else {
+        surface = 0;
+    }
+    return surface;
 }

@@ -450,3 +450,7 @@ func_80071D74 = 0x80071D74; // type:func
 func_8006DF3C = 0x8006DF3C; // type:func
 func_8006EF60 = 0x8006EF60; // type:func
 VectorNormal = 0x8001F9DC; // type:func
+func_8006FB68 = 0x8006FB68; // type:func
+func_8006FEC0 = 0x8006FEC0; // type:func
+func_80073C84 = 0x80073C84; // type:func
+func_8007331C = 0x8007331C; // type:func
