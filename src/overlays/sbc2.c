@@ -148,7 +148,7 @@ extern void func_8006C6C0(GsOT *, int, int *, int, int);
 extern void func_8006CCC4(GsOT *, int *, int, int);
 extern void func_8006CD54(GsOT *, int *, int, int, int);
 extern int func_8006BCA8(GsOT *, int *, int, SbcRenderPlayer *, int, int, int, int);
-extern void func_8006C9F0(GsOT *, int *, int, int, int, int, int, int, unsigned short);
+extern void func_8006C9F0(GsOT *, int *, int, int, int, int, int, int, int);
 extern int func_8005F26C(void);
 extern void func_8006C7CC(GsOT *, int, int, int, int);
 extern ModeDisplayData D_80058090;
@@ -379,6 +379,14 @@ extern PACKET *func_8008190C(GsOT_TAG *tag, PACKET *packet, int *state, int shif
 extern void func_80077AC8(GsOT_TAG *tag, int value, int mode, int first, int second);
 extern void func_80076868(GsOT *ot, int first, int second);
 extern void func_8007693C(GsOT *ot, int offset);
+
+extern int D_8009B7A8;
+extern void func_800785D4(GsOT *ot, int x, int y, int score, int mode);
+extern void func_80077CE4(GsOT *ot, int x, int y, int elapsed);
+extern void func_80078464(GsOT *ot, int x, int y, int elapsed);
+extern void func_800769AC(GsOT *ot, int x, int y, int mode);
+extern void func_800789F0(GsOT *ot, int x, int y, unsigned int first, unsigned int second, unsigned int third);
+extern void func_80076BBC(GsOT *ot, int stage);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -5108,5 +5116,73 @@ void func_8006C934(GsOT *ot, SbcRenderMarker *marker, int frozen, int duration, 
                 marker->unknown_00 = 0;
             }
         }
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x8006C9F0
+void func_8006C9F0(GsOT *ot, int *times, int stage, int score_addr, int count,
+                   int dx, int dy, int mode, int penalty)
+{
+    BpRunScore *scores = (BpRunScore *)score_addr;
+    int i;
+    int x, y;
+    int split = stage;
+    int total;
+    int left = -152;
+
+    if (stage > 3) split = 3;
+    y = -84;
+    total = 0;
+    x = left + 34;
+    switch (mode) {
+    case -1:
+    case 1:
+    case 5:
+        break;
+    case 2:
+    case 3:
+    case 4:
+        switch (mode) {
+        case 2:
+            total = penalty;
+            break;
+        case 3:
+            for (i = 0; i < count; i++) {
+                total += scores[i].score.total;
+            }
+            break;
+        case 4:
+            for (i = 0; i < count; i++) {
+                total += scores[i].score.total;
+            }
+            total = func_8005FD70(D_8009B7E4->selection, total, times[split] - times[0], penalty);
+            break;
+        }
+        func_800785D4(ot, left + dx - 8, dy - 31, total, -1);
+        func_800769AC(ot, left + dx, dy - 44, mode);
+        break;
+    default:
+        func_80077CE4(ot, x + dx, y + dy, times[split] - times[0]);
+        x = left + 28;
+        y += 13;
+        for (i = 0; i < 3; i++) {
+            if (i < split - 1 || stage > 3) {
+                func_80078464(ot, x, y, times[i + 1] - times[i]);
+            } else if (i < split) {
+                func_80078464(ot, x, y, times[i + 1] - times[i]);
+            } else {
+                func_8008ABB0(&ot->org[3], D_8009B7A8, D_8009A608, x, y, 0);
+            }
+            y += 9;
+        }
+        func_800769AC(ot, left, y, mode);
+        break;
+    }
+    split--;
+    if (mode != -1) {
+        if (split < 0) split = 0;
+        func_800789F0(ot, 76, -83, D_8009B588->words[3], D_8009B588->words[split],
+                      D_8009B588->words[12]);
+        func_80076BBC(ot, stage);
     }
 }
