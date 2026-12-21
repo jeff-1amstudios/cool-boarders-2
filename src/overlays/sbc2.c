@@ -209,6 +209,8 @@ extern void func_800706B8(BpSurfaceState *surface, VECTOR *position);
 extern int D_8008D0D8;
 extern int D_8008D0DC;
 extern int D_8008D0E0;
+extern int D_8008D0E4;
+extern int D_8008D0E8;
 
 extern int func_80070D20(BpSurfaceState *surface, int heading);
 
@@ -2914,4 +2916,18 @@ unsigned int func_80063D3C(Sbc2MotionHistoryPlayer *player)
     second /= 16;
     second = (second << 20) >> 20;
     return ((first << 20) >> 4) | (second & 0xFFFFU);
+}
+
+// FUNCTION: SBC2.BIN:0x80063EA4
+void func_80063EA4(Sbc2SpeedPlayer *player, int alternate)
+{
+    int force;
+
+    if (alternate)
+        force = -D_8008D0E8;
+    else
+        force = -D_8008D0E4;
+
+    force *= *(int *)player->scale->unknown_00 >> 6;
+    player->acceleration.vy += force / 64;
 }

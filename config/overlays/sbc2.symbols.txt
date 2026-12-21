@@ -233,3 +233,6 @@ rsin = 0x8001F5DC; // type:func
 rcos = 0x8001F6A8; // type:func
 func_80063D3C = 0x80063D3C; // type:func
 func_80070D20 = 0x80070D20; // type:func
+func_80063EA4 = 0x80063EA4; // type:func
+D_8008D0E4 = 0x8008D0E4; // size:0x4
+D_8008D0E8 = 0x8008D0E8; // size:0x4
