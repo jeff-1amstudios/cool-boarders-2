@@ -8633,3 +8633,14 @@ void func_800768F0(GsOT_TAG *tag, int x, int y)
     func_8008BA14(tag, sprite);
     func_8008BA98(tag, D_8009A7C4);
 }
+
+// FUNCTION: SBC2.BIN:0x8007693C
+void func_8007693C(GsOT *ot, int offset)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprites = D_8009A7C0;
+
+    sprites[2].x0 = offset - sprites[2].w / 2;
+    func_8008BA14(tag, &sprites[2]);
+    func_8008BA98(tag, &D_8009A7C4[2]);
+}
