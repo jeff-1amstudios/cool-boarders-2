@@ -529,4 +529,31 @@ typedef struct Sbc2CoursePlayer {
     short action;
 } Sbc2CoursePlayer;
 
+typedef struct Sbc2EventPlayer {
+    BpStartLocation location;
+    unsigned char unknown_01c[0xC];
+    BpSurfaceState current;
+    unsigned char unknown_080[0x65C];
+    BpRiderTuning tuning;
+    short surface_mode;
+    short surface_value;
+    short surface_a;
+    short surface_b;
+    SbcEventMotion motion;
+    unsigned char unknown_73c[0xF4];
+    SbcEdgeHistory history;
+    short unknown_856;
+    BpRunScore *scores;
+    BpRunScore score;
+    short limit;
+    short count;
+    int blocked;
+    unsigned char unknown_898[0x426];
+    short state;
+    unsigned char unknown_cc0[0x3C66];
+    signed char mode;
+    unsigned char volume;
+    SbcRenderProgress *progress;
+} Sbc2EventPlayer;
+
 #endif
