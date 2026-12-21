@@ -468,6 +468,9 @@ extern int D_80090E10[16][3];
 extern BpCourseStartSelection D_8009A768;
 extern void func_80075E38(SbcRenderPlayer *player, int side, int index);
 extern void func_80075FF0(SbcRenderPlayer *player, int side);
+extern unsigned int D_8009A770;
+extern int D_8009B934;
+extern int D_8009B938;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8488,4 +8491,12 @@ void func_80075FF0(SbcRenderPlayer *player, int side)
         func_8006409C((Sbc2ForcePlayer *)player, 0);
         func_8006409C((Sbc2ForcePlayer *)player, 0);
     }
+}
+
+// FUNCTION: SBC2.BIN:0x800761A4
+void func_800761A4(void)
+{
+    D_8009A770 = 0;
+    D_8009B934 = 0;
+    D_8009B938 = 0;
 }
