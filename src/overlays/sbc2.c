@@ -6357,3 +6357,71 @@ int func_80070D20(BpSurfaceState *surface, int heading)
     angle = ratan2(second_height - first_height, 256);
     return (angle << 20) >> 20;
 }
+
+// FUNCTION: SBC2.BIN:0x80070F40
+int func_80070F40(Sbc2CoursePlayer *player, BpSurfaceState *previous, BpSurfaceState *current)
+{
+    int result = 0;
+    VECTOR *start = (VECTOR *)&previous->x;
+    VECTOR *end = (VECTOR *)&current->x;
+    BpSurfaceState *query = &player->query;
+    int entry_index = previous->surface;
+    int previous_state = previous->word_50;
+    SbcRenderLinks *entry = &D_8009B570[entry_index];
+    int offset = ((Sbc2PlayerReset *)player)->word_4908;
+    int limit = D_8009A620;
+    int height;
+    int y;
+    int i;
+
+    current->word_50 = 0;
+    query->kind = 0;
+    query->x = 0;
+    query->y = 0x800;
+    query->z = 0;
+    query->surface = -1;
+    query->mode = 2;
+    query->height = 0;
+    query->word_18 = 0;
+    query->word_54 = 0;
+    query->word_50 = 0;
+    height = func_8006EC5C(end, entry_index, query, 1);
+    if (query->surface < 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry->links[i] >= 0) {
+                height = func_8006EC5C(end, entry->links[i], query, 1);
+                if (query->surface >= 0) {
+                    break;
+                }
+            }
+        }
+        if (query->surface < 0) {
+            return result;
+        }
+    }
+    if (query->height >= current->height) {
+        current->word_50 = -2;
+    } else {
+        y = end->vy;
+        if (current->height < y) {
+            y = current->height;
+        }
+        if (previous_state == -2 || start->vy < height) {
+            query->word_18 = -1;
+            current->word_50 = -2;
+        } else if (y - offset > height + limit) {
+            current->word_50 = -1;
+        } else if (previous->word_50 == 0) {
+            result = func_8006FB68(player, start, end, entry_index, 1);
+        } else {
+            if (start->vy - offset > height + limit) {
+                result = -1;
+                player->velocity.vx = 0;
+                player->velocity.vy = 0;
+                player->velocity.vz = 0;
+            }
+            current->word_50 = -1;
+        }
+    }
+    return result;
+}
