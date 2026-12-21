@@ -3488,3 +3488,95 @@ void func_800655B4(BpRider *rider, int player, int character, int tuning, int op
     rider->link = setup->link;
     func_8001F378(setup);
 }
+
+// FUNCTION: SBC2.BIN:0x80065A18
+void func_80065A18(Sbc2PlayerReset *state, int reverse)
+{
+    int row;
+    int row_offset;
+    short no_entry;
+    int initial_value;
+
+    state->rotation.vx = 0;
+    if (reverse != 0) {
+        state->rotation.vy = 0x800;
+        row = 0;
+        row_offset = 0;
+        initial_value = 0x1CC;
+        no_entry = -1;
+    } else {
+        state->rotation.vy = 0;
+        row = 0;
+        row_offset = 0;
+        initial_value = 0x1CC;
+        no_entry = -1;
+    }
+
+    state->word_4908 = initial_value;
+    state->value_0760 = 15;
+    state->rotation.vz = 0;
+    state->secondary_pitch = 0;
+    state->value_0cba = 0;
+    state->secondary_heading = 0;
+    state->acceleration.vx = 0;
+    state->acceleration.vy = 0;
+    state->acceleration.vz = 0;
+    state->velocity.vx = 0;
+    state->velocity.vy = 0;
+    state->velocity.vz = 0;
+    state->word_4900 = 0;
+    state->deceleration = 0;
+    state->distance = 0;
+    state->word_07a4 = 0;
+    state->word_07a8 = 0;
+    state->mode = 0;
+    state->mode_active = 0;
+    state->word_073c = 0;
+    state->word_0744 = 0;
+    state->word_0748 = 0;
+    state->word_074c = 0;
+    state->word_0750 = 0;
+    state->word_0754 = 0;
+    state->word_0758 = 0;
+    state->value_0740 = 0;
+    state->value_0742 = 0;
+    state->value_075c = state->value_075e = no_entry;
+    state->value_0762 = 0;
+    state->value_0768 = 1;
+    state->value_076a = no_entry;
+    state->flags = 0;
+    state->value_076e = 0;
+    state->value_0770 = 0;
+    state->value_0772 = 0;
+
+    do {
+        int column = 0;
+        int entry_offset = row_offset;
+
+        do {
+            BpResetEntry *entry = (BpResetEntry *)((unsigned char *)state + entry_offset + 0x774);
+
+            entry->word_00 = 0;
+            entry->word_04 = 0;
+            entry->value_08 = 0;
+            entry->value_0a = 0;
+            entry_offset += sizeof(BpResetEntry);
+        } while (++column < 2);
+        row++;
+        row_offset += sizeof(state->entries[0]);
+    } while (row < 2);
+
+    state->value_001a = 0;
+    state->value_001c = -1;
+    state->word_0020 = 0;
+    state->word_0024 = 0;
+    state->render_mode = 0;
+    state->pending = 0;
+    state->value_4912 = 0;
+    state->value_4914 = 0;
+    state->value_4916 = 0;
+    state->value_4918 = 0;
+    state->byte_491a = 0;
+    state->byte_491b = 0;
+    state->value_490c = 0;
+}
