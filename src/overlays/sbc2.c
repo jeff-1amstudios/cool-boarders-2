@@ -494,6 +494,7 @@ extern SPRT *D_8009A7C8;
 extern DR_MODE *D_8009A7CC;
 extern DVECTOR *D_8009A7D0;
 extern int D_8009B5B4;
+extern void func_8008A9A4(GsOT_TAG *tag, int font);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9049,5 +9050,68 @@ int func_800776DC(GsOT_TAG *tag, int value, int x, int y)
     D_8009A7C8->r0 = 0x80;
     D_8009A7C8->g0 = 0x80;
     D_8009A7C8->b0 = 0x80;
+    return count;
+}
+
+// FUNCTION: SBC2.BIN:0x800778DC
+int func_800778DC(GsOT_TAG *tag, int value, int x, int y, int length, int fill)
+{
+    short digits[16];
+    int places;
+    int empty;
+    int padding;
+    int i;
+    int width = D_8009B5B8[D_8009B7A8].advance_x;
+    SPRT *sprite = &D_8009B5B8[D_8009B7A8].sprite;
+    int count;
+    unsigned char saved_u;
+    unsigned char saved_v = sprite->v0;
+
+    sprite->v0 += sprite->h;
+    places = length;
+    empty = fill;
+    if (value < 0) {
+        value = -value;
+    }
+    if (places < 0) {
+        padding = -1;
+        places = 16;
+        empty = -1;
+    } else {
+        padding = places;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = empty;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 += sprite->w * digits[i];
+            func_8008BA14(tag, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += width;
+        } else if (padding >= 0) {
+            count++;
+            sprite->x0 += width;
+        }
+    }
+    func_8008A9A4(tag, D_8009B7A8);
+    sprite->v0 = saved_v;
     return count;
 }
