@@ -9281,3 +9281,12 @@ void func_800785D4(GsOT *ot, int x, int y, int value, int draw_mode)
         func_8008BA98(tag, D_8009A7CC + 5);
     }
 }
+
+// FUNCTION: SBC2.BIN:0x800789F0
+void func_800789F0(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, unsigned int third_time)
+{
+    func_80078464(ot, x, y, first_time);
+    y += 9;
+    func_80078464(ot, x, y, second_time);
+}
