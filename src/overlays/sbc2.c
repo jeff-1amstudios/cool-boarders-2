@@ -219,7 +219,7 @@ extern void func_8008B2A0(SVECTOR *input, SVECTOR *output);
 extern int D_80047D58[];
 extern int D_8009A5D8;
 extern int D_8008EED0;
-extern void *D_8009A55C;
+extern BpModelHeader *D_8009A55C;
 extern Sbc2SceneCountView *D_8009A560;
 extern GsRVIEW2 *D_8009B980;
 extern int func_8006490C(FileLoadState *state, SbcSelectionState *settings);
@@ -259,6 +259,8 @@ extern void func_80080FA0(BpModelHeader *model, short selection, short skip, sho
 extern void func_8007FFA8(short reverse);
 extern void func_800166A4(void);
 extern void func_80016804(void);
+extern GsDOBJ2 *D_8009B58C;
+extern GsCOORDINATE2 *D_8009B798;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3252,4 +3254,19 @@ finished:
     func_8007FFA8((short)D_8008EECC);
     func_800166A4();
     func_80016804();
+}
+
+// FUNCTION: SBC2.BIN:0x80064D64
+int func_80064D64(void)
+{
+    unsigned int object_count;
+    unsigned short coordinate_count;
+
+    object_count = D_8009A55C->object_count;
+    coordinate_count = D_8009A560->count;
+    D_8009B58C = func_8001F1A0(object_count * sizeof(GsDOBJ2));
+    if (D_8009B58C == 0)
+        return 0;
+    D_8009B798 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
+    return -(D_8009B798 != 0);
 }
