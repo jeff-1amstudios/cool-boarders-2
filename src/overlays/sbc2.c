@@ -390,6 +390,8 @@ extern void func_80076BBC(GsOT *ot, int stage);
 
 extern void func_80078A50(GsOT *ot, int x, int y, int value, int frame);
 
+extern char D_8008D968[6];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5200,4 +5202,39 @@ void func_8006CCC4(GsOT *ot, int *state, int frozen, int value)
     frame %= 48;
     func_80078A50(ot, -152, 88, value, frame / 6);
     *state = frame;
+}
+
+// FUNCTION: SBC2.BIN:0x8006CD54
+void func_8006CD54(GsOT *ot, int *counter, int different, int value, int direction)
+{
+    char text[16];
+    int clamped = 0;
+    int x;
+    int y = -32;
+
+    if (*counter > 0) {
+        x = *counter * -8 + 176;
+        if (x < 96) {
+            x = 96;
+            clamped = -1;
+        }
+        sprintf(text, D_8008D968, value);
+        func_8008AF6C(D_8009B7B4, 0, 96, 96, 0);
+        func_8008ABB0(&ot->org[3], D_8009B7B4, text, x, y, 0);
+        func_8008AF6C(D_8009B7B4, 0, 128, 128, 128);
+    } else {
+        *counter = 0;
+    }
+
+    if (different == 0) {
+        if (direction == -1) {
+            if (clamped == -1) {
+                *counter = 60;
+            } else if (*counter < 60) {
+                ++*counter;
+            }
+        } else {
+            --*counter;
+        }
+    }
 }
