@@ -524,3 +524,4 @@ D_8009A7C0 = 0x8009A7C0; // size:0x4
 SetSprt = 0x80028E38; // type:func
 D_8009A7C4 = 0x8009A7C4; // size:0x4
 func_8008BA14 = 0x8008BA14; // type:func
+func_80076D94 = 0x80076D94; // type:func

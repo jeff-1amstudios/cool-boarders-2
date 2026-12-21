@@ -8756,3 +8756,12 @@ void func_80076D44(GsOT *ot)
     func_8008BA14(tag, D_8009A7C0 + 16);
     func_8008BA98(tag, D_8009A7C4 + 16);
 }
+
+// FUNCTION: SBC2.BIN:0x80076D94
+void func_80076D94(GsOT *ot)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    func_8008BA14(tag, D_8009A7C0 + 17);
+    func_8008BA98(tag, D_8009A7C4 + 17);
+}
