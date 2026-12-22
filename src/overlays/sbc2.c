@@ -10499,3 +10499,20 @@ int func_8007E1D0(int node, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: SBC2.BIN:0x8007E25C
+int func_8007E25C(int node, int divisor)
+{
+    int result;
+
+    if (node < 75) {
+        result = node;
+    } else if (node < 87) {
+        result = (node - 74) * 12 / 10 + 74;
+    } else if (node < 97) {
+        result = node - 12;
+    } else {
+        result = node - 10;
+    }
+    return result * 255 / divisor;
+}
