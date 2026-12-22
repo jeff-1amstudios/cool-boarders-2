@@ -142,7 +142,7 @@ extern void func_80081268(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
 extern long ratan2(long y, long x);
-extern void func_8007E688(int amount, short angle, int active, int mode, int parameter);
+extern int func_8007E688(int amount, short angle, int active, int mode, int parameter);
 
 extern int func_8006B9D0(GsOT *, int, int, int, int);
 extern void func_8006C704(GsOT *, int, int *, int, int);
@@ -560,6 +560,12 @@ extern int D_8009A81C;
 extern int D_8009A820;
 extern long D_8009A824;
 extern int D_8009A828;
+extern CardAudioSettings card_audio_settings;
+extern unsigned short D_800478D0;
+extern const Sbc2SoundModeTable D_8008E160;
+extern const Sbc2SoundModeTable D_8008E174;
+extern const Sbc2SoundModeTable D_8008E188;
+extern const Sbc2SoundModeTable D_8008E19C;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -10618,4 +10624,105 @@ void func_8007E538(int unused, int mode)
 void func_8007E664(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: SBC2.BIN:0x8007E688
+int func_8007E688(int amount, short angle, int active, int mode, int parameter)
+{
+    SpuVoiceAttr voice;
+    Sbc2SoundModeTable clockRange = D_8008E160;
+    Sbc2SoundModeTable clockBase = D_8008E174;
+    Sbc2SoundModeTable noiseGain = D_8008E188;
+    Sbc2SoundModeTable sampleGain = D_8008E19C;
+    int volume;
+    int level;
+    int result;
+    int music;
+
+    if (amount > 224) {
+        amount = 224;
+    }
+    angle = __builtin_abs(angle);
+    music = (unsigned char)card_audio_settings.music_volume;
+    result = 0;
+    if (active) {
+        level = (rsin(angle) >> 5) + 32;
+        if (mode == 1) {
+            angle = angle >= 0x400 ? 0x800 - angle : angle;
+            if (angle < 0x300) {
+                volume = angle * 3 / 4;
+            } else if (angle < 0x333) {
+                volume = (angle - 0x333) * 5 / 3 + 0x266;
+            } else {
+                volume = angle * 2 - 0x400;
+            }
+            volume = amount * 2 + (volume * amount >> 5);
+        } else {
+            volume = amount * 6 + (level * amount >> 4);
+        }
+        if (parameter) {
+            volume = volume * 7 / 4;
+        }
+        result = volume;
+        D_8009A81C = (D_8009A81C + volume) / 2;
+    } else {
+        D_8009A81C -= D_8009A81C / 4;
+        if (D_8009A81C < 0) {
+            D_8009A81C = 0;
+        }
+    }
+
+    voice.voice = 0x200000;
+    voice.pitch = D_8008E138[mode];
+    if (!D_800478D0) {
+        volume = music * (D_8009A81C * sampleGain.values[mode]) >> 12;
+    } else {
+        volume = 0;
+    }
+    if (volume > 0x3FFF) {
+        volume = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = volume;
+    if (mode == D_8009A820) {
+        voice.mask = 0x13;
+        SpuSetVoiceAttr(&voice);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            voice.mask = 0x93;
+            voice.addr = sound_transfer_banks[0].transfer_start +
+                sound_transfer_banks[0].offsets[D_8008E14C[mode]];
+            SpuSetKeyOnWithAttr(&voice);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_8009A820 = mode;
+    }
+
+    if (active) {
+        level = (rsin(angle) >> 5) + 16;
+        volume = amount * 4 + (level * amount >> 4);
+        if (parameter) {
+            volume = volume * 7 / 4;
+        }
+        D_8009A828 = (D_8009A828 * 3 + volume) / 4;
+    } else {
+        D_8009A828 -= D_8009A828 / 4;
+    }
+    volume = clockBase.values[mode] + amount * clockRange.values[mode] / 224;
+    voice.mask = 3;
+    voice.voice = 0x400000;
+    D_8009A824 = (D_8009A824 + volume) / 2;
+    if (!D_800478D0) {
+        volume = music * (D_8009A828 * noiseGain.values[mode]) >> 13;
+    } else {
+        volume = 0;
+    }
+    if (volume > 0x3FFF) {
+        volume = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = volume;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseClock(D_8009A824);
+    return result;
 }

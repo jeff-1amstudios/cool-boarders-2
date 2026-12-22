@@ -631,4 +631,8 @@ typedef struct Sbc2CourseProgressScale {
     int divisor;
 } Sbc2CourseProgressScale;
 
+typedef struct Sbc2SoundModeTable {
+    int values[5];
+} Sbc2SoundModeTable;
+
 #endif
