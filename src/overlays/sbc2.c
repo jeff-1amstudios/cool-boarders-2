@@ -10613,3 +10613,9 @@ void func_8007E538(int unused, int mode)
     D_8009A81C = 0;
     D_8009A820 = mode;
 }
+
+// FUNCTION: SBC2.BIN:0x8007E664
+void func_8007E664(int value)
+{
+    SpuSetKey(0, 0x600000);
+}
