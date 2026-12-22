@@ -705,3 +705,9 @@ D_8009B5AC = 0x8009B5AC; // size:0x4
 D_8009B5B0 = 0x8009B5B0; // size:0x4
 
 func_80086E1C = 0x80086E1C; // type:func
+
+D_8009B574 = 0x8009B574; // size:0x4
+D_8009B960 = 0x8009B960; // size:0x4
+D_8009B278 = 0x8009B278;
+ReadGeomScreen = 0x8002014C; // type:func
+InitClip = 0x80020E1C; // type:func

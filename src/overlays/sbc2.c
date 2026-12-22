@@ -675,6 +675,10 @@ extern int D_8009B5A8;
 extern int D_8009B5AC;
 extern int D_8009B5B0;
 
+extern GsRVIEW2 *D_8009B574;
+extern int D_8009B960;
+extern EVECTOR D_8009B278[];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12242,4 +12246,22 @@ int func_80086E1C(DVECTOR *first, DVECTOR *second, DVECTOR *third)
         if (max_x < 1024) return -1;
     }
     return 0;
+}
+
+// FUNCTION: SBC2.BIN:0x8008A168
+void func_8008A168(GsRVIEW2 *view, int distance)
+{
+    long offset_x;
+    long offset_y;
+    long projection;
+
+    D_8009B574 = view;
+    D_8009B960 = distance;
+    ReadGeomOffset(&offset_x, &offset_y);
+    D_8009B5A4 = offset_x - D_80058E10 / 2;
+    D_8009B5AC = offset_x + D_80058E10 / 2;
+    D_8009B5A8 = offset_y - D_80058E18 / 2;
+    D_8009B5B0 = offset_y + D_80058E18 / 2;
+    projection = ReadGeomScreen();
+    InitClip(D_8009B278, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
