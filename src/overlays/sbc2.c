@@ -600,6 +600,22 @@ extern u_long D_8009A9F8[];
 extern u_long D_8009AB40[];
 extern u_long D_8009AB80[];
 
+extern long D_8009ABC0[2];
+extern long D_8009ABC8[2];
+extern long D_8009ABD0[2];
+extern long D_8009ABD8[2];
+extern long D_8009ABE0[2];
+extern long D_8009ABE8[2];
+extern short D_8009AC50[2];
+extern short D_8009AC64[2];
+extern GsCOORDINATE2 D_8009ABF0;
+extern GsDOBJ2 D_8009AC40;
+extern SVECTOR D_8009AC54;
+extern short D_8009AC56;
+extern short D_8009AC5C;
+extern short D_8009AC5E;
+extern short D_8009AC60;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11477,4 +11493,71 @@ void func_80080EE4(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_8009AB40 + 16);
+}
+
+// FUNCTION: SBC2.BIN:0x80080FA0
+void func_80080FA0(BpModelHeader *model, short course, short skip, short reverse)
+{
+    switch (course) {
+    case 3:
+        D_8009ABC0[0] = -199;
+        D_8009ABC8[0] = 0;
+        D_8009ABD0[0] = -231;
+        D_8009ABD8[0] = 0x31413;
+        D_8009ABE0[0] = 0x303B5;
+        D_8009ABE8[0] = -0x3A152;
+        D_8009AC50[0] = 150;
+        D_8009AC54.vx = 0;
+        D_8009AC56 = 454;
+        D_8009AC54.vz = 0;
+        D_8009ABC0[1] = -19;
+        D_8009ABC8[1] = 14;
+        D_8009ABD0[1] = -56;
+        D_8009ABD8[1] = 0x381A8;
+        D_8009ABE0[1] = 0x48A31;
+        D_8009ABE8[1] = -0x60434;
+        D_8009AC50[1] = 360;
+        D_8009AC5C = 139;
+        D_8009AC5E = 212;
+        D_8009AC60 = -160;
+        D_8009AC64[0] = 0;
+        D_8009AC64[1] = 0;
+        if (reverse) {
+            D_8009ABC0[0] = 199;
+            D_8009ABC0[1] = 19;
+            D_8009ABD8[0] = -0x31413;
+            D_8009ABD8[1] = -0x381A8;
+            D_8009AC54.vy = -454;
+            D_8009AC5E = -212;
+        }
+        break;
+    case 4:
+        D_8009ABC0[0] = 121;
+        D_8009ABC8[0] = 47;
+        D_8009ABD0[0] = -135;
+        D_8009ABD8[0] = -0x449D7;
+        D_8009ABE0[0] = 0x309E4;
+        D_8009ABE8[0] = -0x1E0AA;
+        D_8009AC50[0] = 120;
+        D_8009AC54.vx = 0;
+        D_8009AC56 = 0;
+        D_8009AC54.vz = 0;
+        D_8009AC64[0] = 0;
+        if (reverse) {
+            D_8009ABC0[0] = -121;
+            D_8009ABD8[0] = 0x449D7;
+            D_8009AC56 = 0;
+        }
+        break;
+    }
+    if (!skip) {
+        if (reverse) {
+            func_800805A8(model);
+        }
+        model++;
+        GsInitCoordinate2(0, &D_8009ABF0);
+        GsLinkObject4((u_long)model, &D_8009AC40, 0);
+        D_8009AC40.coord2 = &D_8009ABF0;
+        D_8009AC40.attribute = 0;
+    }
 }
