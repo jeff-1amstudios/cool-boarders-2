@@ -138,8 +138,8 @@ extern void func_800814C8(void);
 extern void func_800815B4(void);
 extern void func_80081674(int);
 
-extern void func_80081268(GsOT *ot, int kind, int flags, int index,
-                          int *position, int shift, void *scratch);
+extern void func_80081268(GsOT *ot, short kind, short active, int index,
+                          int *position, int shift, u_long *scratch);
 
 extern long ratan2(long y, long x);
 extern int func_8007E688(int amount, short angle, int active, int mode, int parameter);
@@ -11560,4 +11560,32 @@ void func_80080FA0(BpModelHeader *model, short course, short skip, short reverse
         D_8009AC40.coord2 = &D_8009ABF0;
         D_8009AC40.attribute = 0;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x80081268
+void func_80081268(GsOT *ot, short kind, short active, int index,
+                   int *position, int shift, u_long *scratch)
+{
+    MATRIX local_screen;
+    MATRIX transform = D_80058E20;
+    VECTOR translation;
+
+    if (active) {
+        D_8009AC64[kind]++;
+        if (D_8009AC64[kind] > D_8009AC50[kind]) {
+            D_8009AC64[kind] = D_8009AC50[kind];
+        }
+    } else {
+        D_8009AC64[kind] = 0;
+    }
+    RotMatrix(&D_8009AC54 + kind, &transform);
+    translation.vx = D_8009ABD8[kind] + D_8009ABC0[kind] * D_8009AC64[kind] - position[0];
+    translation.vy = D_8009ABE0[kind] + D_8009ABC8[kind] * D_8009AC64[kind] - position[1];
+    translation.vz = D_8009ABE8[kind] + D_8009ABD0[kind] * D_8009AC64[kind] - position[2];
+    TransMatrix(&transform, &translation);
+    D_8009ABF0.coord = transform;
+    D_8009ABF0.flg = 0;
+    GsGetLs(&D_8009ABF0, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    GsSortObject4(&D_8009AC40, ot, shift, scratch);
 }
