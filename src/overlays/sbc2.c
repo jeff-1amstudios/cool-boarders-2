@@ -547,6 +547,11 @@ extern POLY_FT4 *func_8007DB4C(unsigned long *tag, POLY_FT4 *polygon, int y,
 extern SpriteTexture D_8008E128;
 extern PACKET *func_8007DE5C(GsOT_TAG *tag, PACKET *packet, int x, int y, int value);
 extern char D_8008E134[4];
+extern Sbc2CourseProgressScale D_80090EF0[10];
+extern int func_8007E1D0(int node, int divisor);
+extern int func_8007E25C(int node, int divisor);
+extern int func_8007E2F4(int node, int divisor);
+extern int func_8007E388(int node, int divisor);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -10447,4 +10452,35 @@ PACKET *func_8007DE5C(GsOT_TAG *tag, PACKET *packet,
     ((PrimitiveTag *)page)->address = tag->p;
     tag->p = (unsigned long)page;
     return packet;
+}
+
+// FUNCTION: SBC2.BIN:0x8007E0A8
+int func_8007E0A8(int selection, int node)
+{
+    int progress;
+
+    if (node < 0) {
+        progress = 0;
+    } else if (node > D_80090EF0[selection].last_node) {
+        progress = 255;
+    } else {
+        switch (selection) {
+        case 5:
+            progress = func_8007E1D0(node, D_80090EF0[5].divisor);
+            break;
+        case 6:
+            progress = func_8007E25C(node, D_80090EF0[6].divisor);
+            break;
+        case 8:
+            progress = func_8007E2F4(node, D_80090EF0[8].divisor);
+            break;
+        case 9:
+            progress = func_8007E388(node, D_80090EF0[9].divisor);
+            break;
+        default:
+            progress = node * 255 / D_80090EF0[selection].divisor;
+            break;
+        }
+    }
+    return progress;
 }

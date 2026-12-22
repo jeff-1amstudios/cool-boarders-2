@@ -626,4 +626,9 @@ typedef struct Sbc2RecoveryEntry {
     short z;
 } Sbc2RecoveryEntry;
 
+typedef struct Sbc2CourseProgressScale {
+    int last_node;
+    int divisor;
+} Sbc2CourseProgressScale;
+
 #endif
