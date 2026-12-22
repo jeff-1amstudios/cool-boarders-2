@@ -517,6 +517,7 @@ extern POLY_FT4 *func_8007B410(unsigned long *ordering_table, POLY_FT4 *packet,
 extern POLY_FT4 *func_8007B5EC(unsigned long *ordering_table, POLY_FT4 *packet, int frame);
 extern SpriteTexture D_8008E000;
 extern short D_80090ED0[11];
+extern DVECTOR D_8009B830[4][16];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9669,4 +9670,70 @@ POLY_FT4 *func_8007B410(unsigned long *tag, POLY_FT4 *packet, int angle, int sca
     ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)packet;
     return packet + 1;
+}
+
+// FUNCTION: SBC2.BIN:0x8007B5EC
+POLY_FT4 *func_8007B5EC(unsigned long *ordering_table, POLY_FT4 *packet, int frame)
+{
+    PACKET *cursor = (PACKET *)packet;
+    int row, column, offset;
+    int x, u;
+    int y, v;
+    int fall;
+    int length, code, color;
+    unsigned short clut;
+    SPRT_8 *sprite;
+    DR_TPAGE *page;
+
+    if (frame == 0) {
+        for (row = 0; row < 4; row++) {
+            for (column = 0; column < 16; column++) {
+                D_8009B830[row][column].vx = rand() % 48 - 24;
+                D_8009B830[row][column].vy = rand() % 48 - 32;
+            }
+        }
+    }
+    clut = 0x733f;
+    fall = frame * frame / 2;
+    row = 0;
+    length = 3;
+    code = 0x74;
+    color = 128;
+    do {
+        y = row * 8 - 47;
+        v = y + 47;
+        column = 0;
+        u = -128;
+        offset = row * 64;
+        x = -63;
+        do {
+            sprite = (SPRT_8 *)cursor;
+            cursor += sizeof(SPRT_8);
+            ((PrimitiveTag *)sprite)->length = length;
+            sprite->code = code;
+            sprite->x0 = x;
+            sprite->x0 = x + ((DVECTOR *)((char *)D_8009B830 + offset))->vx * frame;
+            sprite->y0 = y;
+            sprite->y0 = y + (((DVECTOR *)((char *)D_8009B830 + offset))->vy * frame + fall);
+            sprite->u0 = u;
+            u += 8;
+            sprite->sdk_unnamed_2 = v;
+            sprite->clut = clut;
+            sprite->b0 = color;
+            sprite->g0 = color;
+            sprite->r0 = color;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+            ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+            offset += 4;
+            x += 8;
+        } while (++column < 16);
+    } while (++row < 4);
+    page = (DR_TPAGE *)cursor;
+    cursor += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    page->code[0] = 0xe1000000 |
+        ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x815 : 0x215);
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_table)->address;
+    ((PrimitiveTag *)ordering_table)->address = (unsigned long)page;
+    return (POLY_FT4 *)cursor;
 }
