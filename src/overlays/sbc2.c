@@ -9451,3 +9451,9 @@ void func_8007A0A8(int count)
         D_8009B788[i].previous_screen.packed = 0x7FFF7FFF;
     }
 }
+
+// FUNCTION: SBC2.BIN:0x8007A5CC
+void func_8007A5CC(void)
+{
+    func_8001F378(D_8009B788);
+}
