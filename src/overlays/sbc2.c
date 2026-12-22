@@ -552,6 +552,14 @@ extern int func_8007E1D0(int node, int divisor);
 extern int func_8007E25C(int node, int divisor);
 extern int func_8007E2F4(int node, int divisor);
 extern int func_8007E388(int node, int divisor);
+extern SoundTransferBank sound_transfer_banks[2];
+extern const int D_8008E138[5];
+extern const int D_8008E14C[5];
+extern int D_8009A818;
+extern int D_8009A81C;
+extern int D_8009A820;
+extern long D_8009A824;
+extern int D_8009A828;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -10565,4 +10573,43 @@ int func_8007E388(int node, int divisor)
         result = node - 86;
     }
     return result * 255 / divisor;
+}
+
+// FUNCTION: SBC2.BIN:0x8007E538
+void func_8007E538(int unused, int mode)
+{
+    SpuVoiceAttr voice;
+
+    if (mode != 2) {
+        voice.mask = 0xFF9F;
+        voice.voice = 0x200000;
+        voice.volume.left = 0;
+        voice.volume.right = 0;
+        voice.volmode.left = 0;
+        voice.volmode.right = 0;
+        voice.pitch = D_8008E138[mode];
+        voice.a_mode = 1;
+        voice.s_mode = 1;
+        voice.r_mode = 3;
+        voice.ar = 0;
+        voice.dr = 0;
+        voice.sr = 0;
+        voice.rr = 0;
+        voice.sl = 0xF;
+        voice.addr = sound_transfer_banks[0].transfer_start +
+            sound_transfer_banks[0].offsets[D_8008E14C[mode]];
+        SpuSetKeyOnWithAttr(&voice);
+    }
+
+    voice.mask = 0xFF0F;
+    voice.voice = 0x400000;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseVoice(1, 0x400000);
+    D_8009A824 = 50;
+    SpuSetNoiseClock(D_8009A824);
+    D_8009A828 = 0;
+    SpuSetKey(1, 0x400000);
+    D_8009A818 = 0x5CE;
+    D_8009A81C = 0;
+    D_8009A820 = mode;
 }
