@@ -597,6 +597,8 @@ extern void func_80080CA4(CombRelativeVectorHeader *data);
 extern short D_80090F88;
 extern u_long D_8009A9F8[];
 
+extern u_long D_8009AB40[];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11407,4 +11409,19 @@ void func_80080CF8(void)
         LoadImage(&rect, D_8009A9F8);
         D_80090F88 = 0;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x80080DB8
+void func_80080DB8(void)
+{
+    RECT rect;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    StoreImage(&rect, D_8009AB40);
+    rect.x = 0x310;
+    StoreImage(&rect, D_8009AB40 + 16);
+    DrawSync(0);
 }
