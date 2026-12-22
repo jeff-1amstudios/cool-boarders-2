@@ -12221,3 +12221,25 @@ short func_80086DA4(short x, short y)
     }
     return result;
 }
+
+// FUNCTION: SBC2.BIN:0x80086E1C
+int func_80086E1C(DVECTOR *first, DVECTOR *second, DVECTOR *third)
+{
+    short max_y, max_x, difference;
+
+    max_y = first->vy > second->vy ? first->vy - second->vy : second->vy - first->vy;
+    difference = second->vy > third->vy ? second->vy - third->vy : third->vy - second->vy;
+    if (max_y < difference) max_y = difference;
+    difference = third->vy > first->vy ? third->vy - first->vy : first->vy - third->vy;
+    if (max_y < difference) max_y = difference;
+    if (max_y < 512) {
+
+        max_x = first->vx > second->vx ? first->vx - second->vx : second->vx - first->vx;
+        difference = second->vx > third->vx ? second->vx - third->vx : third->vx - second->vx;
+        if (max_x < difference) max_x = difference;
+        difference = third->vx > first->vx ? third->vx - first->vx : first->vx - third->vx;
+        if (max_x < difference) max_x = difference;
+        if (max_x < 1024) return -1;
+    }
+    return 0;
+}

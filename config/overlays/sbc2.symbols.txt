@@ -703,3 +703,5 @@ D_8009B5A4 = 0x8009B5A4; // size:0x4
 D_8009B5A8 = 0x8009B5A8; // size:0x4
 D_8009B5AC = 0x8009B5AC; // size:0x4
 D_8009B5B0 = 0x8009B5B0; // size:0x4
+
+func_80086E1C = 0x80086E1C; // type:func
