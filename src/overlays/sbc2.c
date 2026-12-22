@@ -616,6 +616,9 @@ extern short D_8009AC5C;
 extern short D_8009AC5E;
 extern short D_8009AC60;
 
+extern short D_80090F8A;
+extern u_long D_8009AC68[];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11588,4 +11591,33 @@ void func_80081268(GsOT *ot, short kind, short active, int index,
     GsGetLs(&D_8009ABF0, &local_screen);
     GsSetLsMatrix(&local_screen);
     GsSortObject4(&D_8009AC40, ot, shift, scratch);
+}
+
+// FUNCTION: SBC2.BIN:0x800814C8
+void func_800814C8(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_80090F8A++;
+    if (D_80090F8A > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_8009AC68);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_8009AC68);
+        D_80090F8A = 0;
+    }
 }
