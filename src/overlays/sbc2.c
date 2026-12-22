@@ -11944,3 +11944,22 @@ SPRT *func_800856E4(unsigned long *ordering_table, SPRT *packet,
     }
     return packet;
 }
+
+// FUNCTION: SBC2.BIN:0x80085AD8
+unsigned char *func_80085AD8(unsigned long *ordering_table, unsigned char *packet,
+                              int x, int y, int brightness)
+{
+    LINE_F2 *line = (LINE_F2 *)packet;
+    packet += sizeof(LINE_F2);
+    ((PrimitiveTag *)line)->length = 3;
+    line->code = 0x40;
+    line->x0 = x;
+    line->y0 = y;
+    line->x1 = x + 320;
+    line->y1 = y;
+    line->r0 = brightness;
+    line->g0 = line->b0 = brightness / 4;
+    line->tag = (line->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
+    *ordering_table = (*ordering_table & 0xFF000000) | ((unsigned long)line & 0xFFFFFF);
+    return packet;
+}
