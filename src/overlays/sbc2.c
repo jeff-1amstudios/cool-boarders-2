@@ -656,6 +656,13 @@ extern int open(char *filename, int flags);
 extern int close(int descriptor);
 extern char D_8008E654[23];
 
+extern int func_80018968(char *filename, CardSaveBlock *block);
+extern void func_80085D28(CardExtraPayload *payload, int *selection);
+extern unsigned int func_800181D4(unsigned char *data, unsigned int length);
+extern long lseek(long descriptor, long offset, long origin);
+extern long write(long descriptor, void *buffer, long size);
+extern int func_80017A58(long *events);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11999,6 +12006,47 @@ int func_80085B68(void)
         }
     } else {
         result = -1;
+    }
+    func_80017A00(events);
+    return result;
+}
+
+// FUNCTION: SBC2.BIN:0x80085C04
+int func_80085C04(int *selection)
+{
+    CardSaveBlock block;
+    long events[8];
+    int status;
+    int descriptor;
+    int result;
+
+    func_800178CC(events);
+    status = func_80017B64(events);
+    result = -1;
+    if (status >= 0) {
+        status = func_80017CFC(events);
+        if (status == 0) {
+            descriptor = func_80018968(D_8008E654, &block);
+            if (descriptor >= 0) {
+                ((CardSaveHeaderTail *)block.header.unknown_10)->unknown_10 = 0x9B4;
+                func_80085D28((CardExtraPayload *)(block.payload + 0x998), selection);
+                ((CardSaveHeaderTail *)block.header.unknown_10)->unknown_18 =
+                    func_800181D4(block.payload + 0x998, 0xC4);
+                block.header.checksum = func_800181D4(
+                    (unsigned char *)&block.header.data_offset, 0x10);
+                lseek(descriptor, 0, 0);
+                write(descriptor, &block, 0x2000);
+                result = -(unsigned int)(func_80017A58(events) > 0) & -6;
+                close(descriptor);
+            } else {
+                result = -3;
+            }
+        } else {
+            result = -6;
+            if (status == 1) {
+                result = -2;
+            }
+        }
     }
     func_80017A00(events);
     return result;
