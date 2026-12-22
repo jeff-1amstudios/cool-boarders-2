@@ -694,3 +694,4 @@ card_extra_setting_3 = 0x800570CE; // type:u16 size:0x2
 card_extra_setting_4 = 0x800570D0; // type:u16 size:0x2
 
 func_80085E00 = 0x80085E00; // type:func
+func_80085EA8 = 0x80085EA8; // type:func
