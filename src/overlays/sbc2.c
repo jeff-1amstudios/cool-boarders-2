@@ -12277,3 +12277,19 @@ void func_8008A240(int near_limit)
 {
     D_8009B960 = near_limit;
 }
+
+// FUNCTION: SBC2.BIN:0x8008A250
+long func_8008A250(short x, short z)
+{
+    int absolute_x = x;
+    int absolute_z;
+
+    if (absolute_x < 0) {
+        absolute_x = -absolute_x;
+    }
+    absolute_z = z;
+    if (absolute_z < 0) {
+        absolute_z = -absolute_z;
+    }
+    return SquareRoot0(absolute_x * absolute_x + absolute_z * absolute_z);
+}
