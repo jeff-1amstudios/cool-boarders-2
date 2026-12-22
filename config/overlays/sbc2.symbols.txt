@@ -711,3 +711,4 @@ D_8009B960 = 0x8009B960; // size:0x4
 D_8009B278 = 0x8009B278;
 ReadGeomScreen = 0x8002014C; // type:func
 InitClip = 0x80020E1C; // type:func
+func_8008A230 = 0x8008A230; // type:func

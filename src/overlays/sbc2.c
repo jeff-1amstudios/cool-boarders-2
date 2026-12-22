@@ -12265,3 +12265,9 @@ void func_8008A168(GsRVIEW2 *view, int distance)
     projection = ReadGeomScreen();
     InitClip(D_8009B278, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
+
+// FUNCTION: SBC2.BIN:0x8008A230
+void func_8008A230(GsRVIEW2 *view)
+{
+    D_8009B574 = view;
+}
