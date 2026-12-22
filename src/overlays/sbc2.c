@@ -10740,3 +10740,49 @@ void func_8007EBC4(int sample, int fadeInDuration, short volume)
     D_8009A830 = 0;
     func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
+
+// FUNCTION: SBC2.BIN:0x8007EC18
+int func_8007EC18(int fadeOutDuration, int singleStep)
+{
+    int volume;
+
+    if (fadeOutDuration > 0) {
+        D_80090F44 = fadeOutDuration;
+        D_80090F40 = -1;
+        D_8009A830 = 0;
+    }
+
+    if ((D_80090F40 > 0 && D_8009A830 < D_80090F40) ||
+        (D_80090F44 > 0 && D_8009A830 < D_80090F44)) {
+        D_8009A830++;
+    } else {
+        D_8009A830 = 0;
+    }
+
+    if (D_80090F40 > 0) {
+        if (D_8009A830 < D_80090F40) {
+            if (!singleStep) {
+                D_8009A830++;
+            }
+            volume = D_80090F48 * D_8009A830 / D_80090F40;
+        } else {
+            volume = D_80090F48;
+            D_80090F40 = -1;
+        }
+    } else if (fadeOutDuration > 0) {
+        if (D_8009A830 < D_80090F44) {
+            if (!singleStep) {
+                D_8009A830++;
+            }
+            volume = D_80090F48 * (D_80090F44 - D_8009A830) / D_80090F44;
+        } else {
+            D_80090F44 = -1;
+            volume = 0;
+        }
+    } else {
+        volume = D_80090F48;
+    }
+
+    func_80015D84(0x100000, volume);
+    return volume;
+}
