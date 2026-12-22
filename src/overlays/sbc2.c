@@ -577,6 +577,10 @@ extern unsigned short D_80090FBC;
 extern unsigned short D_80090FBE;
 extern unsigned short D_80090FC0;
 
+extern BpPathRow *D_8009A838;
+extern int D_8009A83C[8];
+extern int D_8009A85C[8];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10825,4 +10829,16 @@ void func_8007EE50(unsigned int preset)
     D_80090FB8 = D_80090F4C[preset][3];
     D_80090FC2 = D_80090F4C[preset][4];
     D_80090FC4 = D_80090F4C[preset][5];
+}
+
+// FUNCTION: SBC2.BIN:0x8007EF60
+void func_8007EF60(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_8009A83C[i] = 0;
+        D_8009A85C[i] = 0;
+    }
+    D_8009A838 = rows;
 }

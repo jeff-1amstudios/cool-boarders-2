@@ -606,3 +606,8 @@ D_80090FBA = 0x80090FBA; // type:u16 size:0x2
 D_80090FBC = 0x80090FBC; // type:u16 size:0x2
 D_80090FBE = 0x80090FBE; // type:u16 size:0x2
 D_80090FC0 = 0x80090FC0; // type:u16 size:0x2
+
+func_8007EF60 = 0x8007EF60; // type:func
+D_8009A838 = 0x8009A838; // size:0x4
+D_8009A83C = 0x8009A83C; // size:0x20
+D_8009A85C = 0x8009A85C; // size:0x20
