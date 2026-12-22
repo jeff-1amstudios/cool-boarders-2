@@ -622,6 +622,9 @@ extern u_long D_8009AC68[];
 extern short D_80090F8C;
 extern u_long D_8009AF68[];
 
+extern SpriteTexture D_8008E220;
+extern SpriteTexture D_8008E22C;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11645,4 +11648,38 @@ void func_800815B4(void)
         LoadImage(&rect, D_8009AF68);
         D_80090F8C = 0;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x80081760
+SPRT *func_80081760(unsigned long *ordering_table, SPRT *packet, int value)
+{
+    SpriteTexture digits = D_8008E220;
+    SpriteTexture separator = D_8008E22C;
+    int x;
+    int i;
+    SPRT *sprite;
+
+    if (value >= 0) {
+        x = 22;
+        i = 0;
+        do {
+            if (i == 4 && value == 0)
+                return packet;
+            if (i != 2) {
+                x -= 12;
+                digits.clut = (((value % 10) * 16 + 0x300) >> 4 & 0x3F) | 0x7540;
+                sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                          func_80012950)(ordering_table, packet, x, -64, &digits, 128);
+                packet = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, digits.tpage);
+                value /= 10;
+            } else {
+                x -= 8;
+                sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                          func_80012950)(ordering_table, packet, x, -48, &separator, 128);
+                packet = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, separator.tpage);
+            }
+            i++;
+        } while (i < 5);
+    }
+    return packet;
 }
