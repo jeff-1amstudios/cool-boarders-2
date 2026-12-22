@@ -518,6 +518,12 @@ extern POLY_FT4 *func_8007B5EC(unsigned long *ordering_table, POLY_FT4 *packet, 
 extern SpriteTexture D_8008E000;
 extern short D_80090ED0[11];
 extern DVECTOR D_8009B830[4][16];
+extern BackgroundTextures D_8008E00C;
+extern BackgroundTextures D_8008E020;
+extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
+                         short x, short y, SpriteTexture *texture, unsigned char shade);
+extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
+                            unsigned int tpage);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9736,4 +9742,49 @@ POLY_FT4 *func_8007B5EC(unsigned long *ordering_table, POLY_FT4 *packet, int fra
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)page;
     return (POLY_FT4 *)cursor;
+}
+
+// FUNCTION: SBC2.BIN:0x8007B898
+PACKET *func_8007B898(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+{
+    BackgroundTextures textures = D_8008E00C;
+    BackgroundTextures other_textures = D_8008E020;
+    int frame = *state;
+    int x;
+    int i;
+    SpriteTexture *texture;
+
+    if (frame >= 0) {
+        x = -50;
+        if (frame < 10) {
+            x = (10 - frame) * (10 - frame) * 2 - 50;
+        } else if (frame > 30) {
+            if (frame < 40) {
+                x -= (frame - 30) * (frame - 30) * 2;
+            } else {
+                *state = -1;
+            }
+        }
+        if (frame < 40) {
+            int draw_x;
+            int offset;
+            i = 0;
+            offset = 0;
+            draw_x = x;
+            do {
+                texture = (SpriteTexture *)((char *)&textures + offset);
+                packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                           func_80012950)((unsigned long *)tag, (SPRT *)packet,
+                           draw_x, -32 - texture->h / 2, texture, 128);
+                packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                           texture->tpage);
+                offset += 10;
+                draw_x += 52;
+            } while (++i < 2);
+        }
+        if (*state >= 0 && paused == 0) {
+            ++*state;
+        }
+    }
+    return packet;
 }
