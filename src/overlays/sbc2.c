@@ -663,6 +663,13 @@ extern long lseek(long descriptor, long offset, long origin);
 extern long write(long descriptor, void *buffer, long size);
 extern int func_80017A58(long *events);
 
+extern volatile short card_extra_setting_5;
+extern volatile unsigned short card_extra_setting_6;
+extern volatile unsigned short card_extra_setting_1;
+extern volatile unsigned short card_extra_setting_2;
+extern volatile unsigned short card_extra_setting_3;
+extern volatile unsigned short card_extra_setting_4;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12050,4 +12057,43 @@ int func_80085C04(int *selection)
     }
     func_80017A00(events);
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x80085D28
+void func_80085D28(CardExtraPayload *payload, int *selection)
+{
+    int i;
+    int j;
+    short *record_value;
+    short *destination;
+    short *source;
+    Sbc2CardExtraSource *input = (Sbc2CardExtraSource *)selection;
+
+    *(unsigned int *)payload = 0xC4;
+    ((volatile unsigned short *)payload)[2] = input->selected_record + 1;
+    ((volatile unsigned short *)payload)[8] = card_extra_setting_5;
+    ((volatile unsigned short *)payload)[9] = card_extra_setting_6;
+    ((volatile unsigned short *)payload)[3] = ending_selection_view.selection;
+    ((volatile unsigned short *)payload)[4] = card_extra_setting_1;
+    ((volatile unsigned short *)payload)[5] = card_extra_setting_2;
+    ((volatile unsigned short *)payload)[6] = card_extra_setting_3;
+    ((volatile unsigned short *)payload)[7] = card_extra_setting_4;
+    i = 0;
+    record_value = (short *)payload;
+    do {
+        j = 0;
+        destination = (short *)payload + 18;
+        record_value[10] = input->records[0].value;
+        source = (short *)input;
+        do {
+            *destination = source[0x50];
+            source++;
+            j++;
+            destination++;
+        } while (j < 10);
+        input = (Sbc2CardExtraSource *)((char *)input + 0xA8);
+        payload = (CardExtraPayload *)((char *)payload + 0x14);
+        i++;
+        record_value++;
+    } while (i < 8);
 }

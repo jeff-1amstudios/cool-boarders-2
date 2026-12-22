@@ -643,4 +643,10 @@ typedef struct Sbc2CardMessages {
     char *entries[7];
 } Sbc2CardMessages;
 
+typedef struct Sbc2CardExtraSource {
+    int selected_record;
+    unsigned char unknown_04[8];
+    EndingRecord records[8];
+} Sbc2CardExtraSource;
+
 #endif

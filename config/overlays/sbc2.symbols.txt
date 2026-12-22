@@ -685,3 +685,10 @@ func_800181D4 = 0x800181D4; // type:func
 lseek = 0x8003CB5C; // type:func
 write = 0x8003CB7C; // type:func
 func_80017A58 = 0x80017A58; // type:func
+
+card_extra_setting_5 = 0x800570EC; // type:s16 size:0x2
+card_extra_setting_6 = 0x800570EE; // type:u16 size:0x2
+card_extra_setting_1 = 0x800570CA; // type:u16 size:0x2
+card_extra_setting_2 = 0x800570CC; // type:u16 size:0x2
+card_extra_setting_3 = 0x800570CE; // type:u16 size:0x2
+card_extra_setting_4 = 0x800570D0; // type:u16 size:0x2
