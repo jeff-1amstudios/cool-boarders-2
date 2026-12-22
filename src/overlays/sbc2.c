@@ -451,7 +451,7 @@ extern Sbc2ImpactTable D_8008DE68;
 extern Sbc2ImpactTable D_8008DE88;
 extern void func_80073F98(Sbc2ForcePlayer *player, int action, int arg2, int arg3);
 extern void func_80080EE4(short value);
-extern void func_8007A708(void *effects, int dx, int dy, int dz, int flag);
+extern void func_8007A708(CombEffects *effects, int dx, int dy, int dz, int flag);
 extern void func_80015D84(unsigned long voices, int volume);
 extern unsigned int func_800761C4(void);
 extern int func_80076278(unsigned int buttons);
@@ -9487,4 +9487,69 @@ CombEffects *func_8007A5F4(int count, CVECTOR *color)
         effects->entries[i].value_10 = 0;
     }
     return effects;
+}
+
+// FUNCTION: SBC2.BIN:0x8007A708
+void func_8007A708(CombEffects *state, int x, int y, int z, int active)
+{
+    CombEffects *effects = state;
+    int dx, dz;
+    int previous;
+    int i;
+    int strength;
+    long length;
+
+    if (effects->value_12 == 0 && active != 0) {
+        dx = x;
+        dz = z;
+    } else {
+        dx = x - effects->value_0e;
+        dz = z - effects->value_10;
+    }
+    previous = effects->value_08;
+    effects->value_08 = (previous + 1) % effects->count;
+    for (i = 0; i < effects->count; i++) {
+        if ((effects->value_08 + i) % effects->count == 0) {
+            effects->entries[effects->value_08].position.vx = dx;
+            effects->entries[effects->value_08].position.vy = 0;
+            effects->entries[effects->value_08].position.vz = dz;
+            switch (active) {
+            case 0:
+                effects->entries[effects->value_08].value_08 = 0;
+                effects->entries[effects->value_08].value_0c = 0;
+                strength = effects->entries[previous].value_10 >> 1;
+                break;
+            case 1:
+                effects->entries[effects->value_08].value_08 = dx;
+                effects->entries[effects->value_08].value_0c = dz;
+                strength = SquareRoot0(x * x + y * y + z * z);
+                strength += SquareRoot0(dx * dx + dz * dz) * 8;
+                break;
+            case 2:
+                effects->entries[effects->value_08].value_08 = dx;
+                effects->entries[effects->value_08].value_0c = dz;
+                length = SquareRoot0(x * x + y * y + z * z);
+                strength = length * 2 + SquareRoot0(dx * dx + dz * dz) * 8;
+                break;
+            default:
+                strength = 0;
+                break;
+            }
+            if (strength < effects->unknown_0c) {
+                strength = (strength + effects->unknown_0c * 3) / 4;
+            }
+            if (strength > 0x300) {
+                strength = 0x300;
+            }
+            effects->unknown_0c = strength;
+            effects->entries[effects->value_08].value_10 = (short)strength;
+        } else {
+            effects->entries[i].position.vx -= x + effects->entries[i].value_08 * 8;
+            effects->entries[i].position.vy -= y;
+            effects->entries[i].position.vz -= z + effects->entries[i].value_0c * 8;
+        }
+    }
+    effects->value_0e = x;
+    effects->value_10 = z;
+    effects->value_12 = active;
 }
