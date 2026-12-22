@@ -600,3 +600,9 @@ D_80090F40 = 0x80090F40; // size:0x4
 D_80090F44 = 0x80090F44; // size:0x4
 D_80090F48 = 0x80090F48; // size:0x2
 D_8009A830 = 0x8009A830; // size:0x4
+
+D_80090F4C = 0x80090F4C; // type:u16 size:0x3C
+D_80090FBA = 0x80090FBA; // type:u16 size:0x2
+D_80090FBC = 0x80090FBC; // type:u16 size:0x2
+D_80090FBE = 0x80090FBE; // type:u16 size:0x2
+D_80090FC0 = 0x80090FC0; // type:u16 size:0x2

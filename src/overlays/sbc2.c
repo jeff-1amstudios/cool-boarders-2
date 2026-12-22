@@ -571,6 +571,12 @@ extern int D_80090F44;
 extern short D_80090F48;
 extern int D_8009A830;
 
+extern unsigned short D_80090F4C[5][6];
+extern unsigned short D_80090FBA;
+extern unsigned short D_80090FBC;
+extern unsigned short D_80090FBE;
+extern unsigned short D_80090FC0;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10795,4 +10801,28 @@ void func_8007EE08(void)
     D_80090F48 = 0;
     D_8009A830 = 0;
     SpuSetKey(0, 0x100000);
+}
+
+// FUNCTION: SBC2.BIN:0x8007EE50
+void func_8007EE50(unsigned int preset)
+{
+    if (preset > 4) {
+        preset = 0;
+    }
+    D_80090FAC = 0x1000;
+    D_80090FAE = 0x4000;
+    D_80090FB0 = 0x8000;
+    D_80090FB2 = 0x2000;
+    D_80090FBC = 0x200;
+    D_80090FBE = 0x400;
+    D_80090FC0 = 0x100;
+    D_80090FC6 = 4;
+    D_80090FC8 = 1;
+    D_80090FCA = 0x800;
+    D_80090FBA = D_80090F4C[preset][0];
+    D_80090FB6 = D_80090F4C[preset][1];
+    D_80090FB4 = D_80090F4C[preset][2];
+    D_80090FB8 = D_80090F4C[preset][3];
+    D_80090FC2 = D_80090F4C[preset][4];
+    D_80090FC4 = D_80090F4C[preset][5];
 }

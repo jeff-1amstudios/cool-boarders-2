@@ -284,7 +284,8 @@ segments:
   - [0x2405C, c, func_8007EBC4]
   - [0x240B0, c, func_8007EC18]
   - [0x242A0, c, func_8007EE08]
-  - [0x242E8, asm, body_after_8007EE08]
+  - [0x242E8, c, func_8007EE50]
+  - [0x243F8, asm, body_after_8007EE50]
   - start: 0x32240
     type: .rodata
     name: func_8005AB6C
