@@ -510,6 +510,14 @@ extern void func_800790EC(GsOT_TAG *tag, SPRT *sprite);
 extern int D_8009B578;
 extern BpRandomPoint *D_8009B788;
 
+extern POLY_FT4 *func_80013654(unsigned long *ordering_table, POLY_FT4 *packet,
+                               int spacing, int x, int y, SpriteTexture *texture);
+extern POLY_FT4 *func_8007B410(unsigned long *ordering_table, POLY_FT4 *packet,
+                               int angle, int scale);
+extern POLY_FT4 *func_8007B5EC(unsigned long *ordering_table, POLY_FT4 *packet, int frame);
+extern SpriteTexture D_8008E000;
+extern short D_80090ED0[11];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9576,4 +9584,45 @@ void func_8007B0B8(CombEffects *effects)
 void func_8007B140(void *effects)
 {
     func_8001F378(effects);
+}
+
+// FUNCTION: SBC2.BIN:0x8007B160
+PACKET *func_8007B160(GsOT_TAG *tag, PACKET *packets, int *data, int different)
+{
+    SpriteTexture texture = D_8008E000;
+    unsigned long *ordering_table = (unsigned long *)tag;
+    int frame = *data;
+
+    if (frame < 0)
+        return packets;
+
+    if (frame < 5) {
+        packets = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packets, 6,
+                               (5 - frame) * 223 / 5 - 63, -47, &texture);
+    } else if ((frame -= 5) < 11) {
+        packets = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packets, D_80090ED0[frame], -63, -47, &texture);
+    } else if ((frame -= 11) < 20) {
+        packets = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packets, 0, -63, -47, &texture);
+    } else if ((frame -= 20) < 10) {
+        packets = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packets, 0, -63, -47, &texture);
+        packets = (PACKET *)func_8007B410(ordering_table, (POLY_FT4 *)packets, (frame - 10) * 0x300, frame * 0x400);
+    } else if ((frame -= 10) < 4) {
+        packets = (PACKET *)func_8007B5EC(ordering_table, (POLY_FT4 *)packets, frame);
+        packets = (PACKET *)func_8007B410(ordering_table, (POLY_FT4 *)packets, 0, (4 - frame) * 0x400 + 0x1800);
+    } else if ((frame -= 4) < 20) {
+        packets = (PACKET *)func_8007B5EC(ordering_table, (POLY_FT4 *)packets, frame + 4);
+        packets = (PACKET *)func_8007B410(ordering_table, (POLY_FT4 *)packets, 0, 0x1800);
+    } else if ((frame -= 20) < 10) {
+        packets = (PACKET *)func_8007B5EC(ordering_table, (POLY_FT4 *)packets, frame + 24);
+        packets = (PACKET *)func_8007B410(ordering_table, (POLY_FT4 *)packets, -frame * 0x300,
+                               (10 - frame) * 0x1800 / 10);
+    } else if (frame < 5) {
+        packets = (PACKET *)func_8007B5EC(ordering_table, (POLY_FT4 *)packets, frame + 24);
+    } else {
+        *data = -1;
+    }
+
+    if (*data >= 0 && !different)
+        (*data)++;
+    return packets;
 }
