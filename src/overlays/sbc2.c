@@ -10531,3 +10531,38 @@ int func_8007E2F4(int node, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: SBC2.BIN:0x8007E388
+int func_8007E388(int node, int divisor)
+{
+    int result;
+
+    if (node < 4) {
+        result = node;
+    } else if (node < 24) {
+        result = (node - 3) * 21 / 20 + 3;
+    } else if (node < 45) {
+        result = node - 20;
+    } else if (node < 58) {
+        result = node - 20;
+    } else if (node < 64) {
+        result = node - 20;
+    } else if (node < 99) {
+        result = node - 20;
+    } else if (node < 105) {
+        result = node - 61;
+    } else if (node < 131) {
+        result = (node - 104) * 31 / 26 + 43;
+    } else if (node < 134) {
+        result = (node - 130) * 4 / 3 + 74;
+    } else if (node < 137) {
+        result = node * 2 - 223;
+    } else if (node < 142) {
+        result = (node - 136) * 6 / 5 + 43;
+    } else if (node < 165) {
+        result = (node - 141) * 25 / 21 + 49;
+    } else {
+        result = node - 86;
+    }
+    return result * 255 / divisor;
+}
