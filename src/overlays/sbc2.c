@@ -34,7 +34,7 @@ extern int D_800570E0;
 extern void *func_8001F1A0(unsigned int size);
 extern CVECTOR D_8009B7DC;
 extern CombEffects *func_8007A5F4(int count, CVECTOR *color);
-extern void func_8007B0B8(void *effects);
+extern void func_8007B0B8(CombEffects *effects);
 extern void func_8007B140(void *effects);
 extern void func_8007A080(void);
 extern void func_80066310(void *state, void *work, int index, int mode);
@@ -9552,4 +9552,22 @@ void func_8007A708(CombEffects *state, int x, int y, int z, int active)
     effects->value_0e = x;
     effects->value_10 = z;
     effects->value_12 = active;
+}
+
+// FUNCTION: SBC2.BIN:0x8007B0B8
+void func_8007B0B8(CombEffects *effects)
+{
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
 }
