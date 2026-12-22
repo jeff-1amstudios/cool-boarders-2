@@ -634,6 +634,11 @@ extern BackgroundTextures D_8008E244;
 
 extern RECT D_8008E554;
 
+extern SpriteTexture D_8008E55C;
+extern BackgroundTextures D_8008E568;
+extern BackgroundTextures D_8008E57C;
+extern unsigned short D_80047DC0;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11828,4 +11833,50 @@ SPRT *func_80084FC0(unsigned long *ordering_table, SPRT *packet, RECT *texture,
     }
     return (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
         (((unsigned short)blank.y >> 4) & 16) | (((unsigned short)blank.x & 0x3FF) >> 6));
+}
+
+// FUNCTION: SBC2.BIN:0x800853EC
+SPRT *func_800853EC(unsigned long *ordering_table, SPRT *packet,
+                       int x, int y, int phase, int *state)
+{
+    SpriteTexture heading = D_8008E55C;
+    BackgroundTextures choices = D_8008E568;
+    BackgroundTextures arrows = D_8008E57C;
+    int positions[2];
+    int brightness;
+    int i;
+    int row;
+    SPRT *sprite;
+
+    positions[0] = 140;
+    positions[1] = 144;
+    row = __builtin_abs((D_80047DC0 & 31) - 16);
+    brightness = row * 8 + 64;
+    sprite = (SPRT *)func_80013340(ordering_table, (POLY_FT4 *)packet, &heading, x + 160, y + 96,
+                           phase * 288, phase * 19 + 256, 0);
+    if (phase == 0) {
+        i = 0;
+        do {
+            if (state[0] != 7 || state[14] == i) {
+                sprite = (SPRT *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                         func_80012950)(ordering_table, sprite, positions[i], i * 24 + 128,
+                                       &choices.entries[i],
+                                       state[14] == i ? (unsigned char)brightness : 96);
+                sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, choices.entries[1].tpage);
+            }
+            i++;
+        } while (i < 2);
+        if (state[0] != 7) {
+            row = (unsigned int)(D_80047DC0 & 15) >> 1;
+            sprite = (SPRT *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                     func_80012950)(ordering_table, (SPRT *)sprite, ((unsigned int)row >> 1) + 114,
+                                   state[14] * 24 + 128, &arrows.entries[0], 128);
+            sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, arrows.entries[0].tpage);
+            sprite = (SPRT *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                     func_80012950)(ordering_table, (SPRT *)sprite, 190 - ((row + 1) >> 1),
+                                   state[14] * 24 + 128, &arrows.entries[1], 128);
+            sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, arrows.entries[1].tpage);
+        }
+    }
+    return sprite;
 }
