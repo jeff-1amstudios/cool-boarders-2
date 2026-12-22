@@ -625,6 +625,11 @@ extern u_long D_8009AF68[];
 extern SpriteTexture D_8008E220;
 extern SpriteTexture D_8008E22C;
 
+extern SpriteTexture D_8008E238;
+extern POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
+                             SpriteTexture *texture, int x, int y, int angle,
+                             int scale, CVECTOR *color);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11680,6 +11685,30 @@ SPRT *func_80081760(unsigned long *ordering_table, SPRT *packet, int value)
             }
             i++;
         } while (i < 5);
+    }
+    return packet;
+}
+
+// FUNCTION: SBC2.BIN:0x8008190C
+PACKET *func_8008190C(GsOT_TAG *tag, PACKET *packet, int *state, int shift)
+{
+    SpriteTexture texture = D_8008E238;
+
+    if (*state >= 0) {
+        if (*state < 15) {
+            int offset = 13 - *state;
+            packet = (PACKET *)func_80013340((unsigned long *)tag, (POLY_FT4 *)packet,
+                                   &texture, 0, -offset * offset - 28, 0,
+                                   (15 - *state) * 32 + 256, 0);
+        } else {
+            packet = (PACKET *)func_80013340((unsigned long *)tag, (POLY_FT4 *)packet,
+                                   &texture, 0, -32, 0, 256, 0);
+        }
+        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                                       texture.tpage);
+        if (shift == 0) {
+            (*state)++;
+        }
     }
     return packet;
 }
