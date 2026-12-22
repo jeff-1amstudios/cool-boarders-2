@@ -648,6 +648,14 @@ extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char
                                    RECT *texture, unsigned short clut, int x, int y,
                                    unsigned char *string, CVECTOR *color, unsigned short mode);
 
+extern void func_800178CC(long *events);
+extern int func_80017B64(long *events);
+extern int func_80017CFC(long *events);
+extern void func_80017A00(long *events);
+extern int open(char *filename, int flags);
+extern int close(int descriptor);
+extern char D_8008E654[23];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11962,4 +11970,36 @@ unsigned char *func_80085AD8(unsigned long *ordering_table, unsigned char *packe
     line->tag = (line->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
     *ordering_table = (*ordering_table & 0xFF000000) | ((unsigned long)line & 0xFFFFFF);
     return packet;
+}
+
+// FUNCTION: SBC2.BIN:0x80085B68
+int func_80085B68(void)
+{
+    int result;
+    int status;
+    int descriptor;
+    long events[8];
+
+    result = 0;
+    func_800178CC(events);
+    status = func_80017B64(events);
+    if (status >= 0) {
+        status = func_80017CFC(events);
+        if (status == 0) {
+            descriptor = open(D_8008E654, 1);
+            if (descriptor >= 0) {
+                result = 1;
+                close(descriptor);
+            }
+        } else {
+            result = -6;
+            if (status == 1) {
+                result = -2;
+            }
+        }
+    } else {
+        result = -1;
+    }
+    func_80017A00(events);
+    return result;
 }
