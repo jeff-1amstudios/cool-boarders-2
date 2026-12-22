@@ -632,6 +632,8 @@ extern POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
 
 extern BackgroundTextures D_8008E244;
 
+extern RECT D_8008E554;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11761,4 +11763,69 @@ PACKET *func_80081A3C(GsOT_TAG *tag, PACKET *packet, int *counter, int enabled, 
         (*counter)++;
     }
     return packet;
+}
+
+// FUNCTION: SBC2.BIN:0x80084FC0
+SPRT *func_80084FC0(unsigned long *ordering_table, SPRT *packet, RECT *texture,
+                    unsigned short clut, int x, int y, int value, int shade)
+{
+    RECT blank = D_8008E554;
+    int i;
+    SPRT *sprite;
+
+    for (i = 7; i >= 0; i--) {
+        if (value >= 0 || i == 1 || i == 4) {
+            sprite = packet++;
+            ((PrimitiveTag *)sprite)->length = 4;
+            sprite->code = 0x64;
+            sprite->w = texture->w;
+            sprite->h = texture->h;
+            sprite->x0 = x + texture->w * i;
+            sprite->y0 = y;
+            sprite->r0 = sprite->g0 = sprite->b0 = shade;
+            sprite->v0 = texture->y % 256;
+            sprite->clut = clut;
+            switch (i) {
+            case 1:
+                sprite->u0 = ((texture->x % 64 << 16) >> 14) + texture->w * 10;
+                break;
+            case 2:
+                sprite->u0 = ((texture->x % 64 << 16) >> 14) + texture->w * (value % 6);
+                value /= 6;
+                break;
+            case 4:
+                sprite->u0 = ((texture->x % 64 << 16) >> 14) + texture->w * 11;
+                break;
+            default:
+                sprite->u0 = ((texture->x % 64 << 16) >> 14) + texture->w * (value % 10);
+                value /= 10;
+                break;
+            }
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+            ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        }
+    }
+    packet = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+        (((unsigned short)texture->y >> 4) & 16) | (((unsigned short)texture->x & 0x3FF) >> 6));
+    if (value < 0) {
+        for (i = 7; i >= 0; i--) {
+            if (i != 1 && i != 4) {
+                sprite = packet++;
+                ((PrimitiveTag *)sprite)->length = 4;
+                sprite->code = 0x64;
+                sprite->w = blank.w;
+                sprite->h = blank.h;
+                sprite->x0 = x + blank.w * i;
+                sprite->y0 = y;
+                sprite->r0 = sprite->g0 = sprite->b0 = shade;
+                sprite->u0 = (blank.x % 64 << 16) >> 14;
+                sprite->v0 = blank.y % 256;
+                sprite->clut = 0x733E;
+                ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+                ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+            }
+        }
+    }
+    return (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+        (((unsigned short)blank.y >> 4) & 16) | (((unsigned short)blank.x & 0x3FF) >> 6));
 }
