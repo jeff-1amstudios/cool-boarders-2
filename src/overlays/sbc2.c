@@ -639,6 +639,15 @@ extern BackgroundTextures D_8008E568;
 extern BackgroundTextures D_8008E57C;
 extern unsigned short D_80047DC0;
 
+extern DisplayTextureSet3 D_8008E590;
+extern Sbc2CardPositions D_8008E5B0;
+extern Sbc2CardMessages D_8008E638;
+extern RECT D_80090F90;
+extern int strlen(char *text);
+extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet,
+                                   RECT *texture, unsigned short clut, int x, int y,
+                                   unsigned char *string, CVECTOR *color, unsigned short mode);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11879,4 +11888,59 @@ SPRT *func_800853EC(unsigned long *ordering_table, SPRT *packet,
         }
     }
     return sprite;
+}
+
+// FUNCTION: SBC2.BIN:0x800856E4
+SPRT *func_800856E4(unsigned long *ordering_table, SPRT *packet,
+                       int x, int y, int phase, int *state, int status)
+{
+    CVECTOR color;
+    DisplayTextureSet3 choices = D_8008E590;
+    BackgroundTextures arrows = D_8008E57C;
+    Sbc2CardPositions positions = D_8008E5B0;
+    Sbc2CardMessages messages = D_8008E638;
+    int brightness;
+    int i;
+    int row;
+    int count;
+
+    row = __builtin_abs((D_80047DC0 & 31) - 16);
+    brightness = row * 8 + 64;
+    if (phase == 0) {
+        count = 2;
+        if (state[13] != 0) {
+            count = 3;
+        }
+        for (i = 0; i < count; i++) {
+            packet = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                     func_80012950)(ordering_table, packet, positions.entries[i], i * 24 + 96,
+                                   &choices.entries[i],
+                                   state[14] == i ? (unsigned char)brightness : 96);
+            packet = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, choices.entries[i].tpage);
+        }
+        row = (unsigned int)(D_80047DC0 & 15) >> 1;
+        packet = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                 func_80012950)(ordering_table, packet, ((unsigned int)row >> 1) + 94,
+                               state[14] * 24 + 96, &arrows.entries[0], 128);
+        packet = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, arrows.entries[0].tpage);
+        packet = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                 func_80012950)(ordering_table, packet, 210 - ((row + 1) >> 1),
+                               state[14] * 24 + 96, &arrows.entries[1], 128);
+        packet = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, arrows.entries[1].tpage);
+        if (status < 0) {
+            if (status >= -6) {
+                color.g = color.b = 64;
+                color.r = 192 - (D_80047DC0 & 31) * 4;
+            } else {
+                color.r = color.g = 64;
+                color.b = __builtin_abs((D_80047DC0 & 31) - 16) * 8 + 64;
+            }
+            color.cd = 32;
+            status = ~status;
+            packet = (SPRT *)func_80012C30(ordering_table, (unsigned char *)packet, &D_80090F90,
+                        0x733E, 160 - (strlen(messages.entries[status]) - 1) * 4, 180,
+                        (unsigned char *)messages.entries[status], &color, 0);
+        }
+    }
+    return packet;
 }

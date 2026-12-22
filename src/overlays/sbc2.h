@@ -635,4 +635,12 @@ typedef struct Sbc2SoundModeTable {
     int values[5];
 } Sbc2SoundModeTable;
 
+typedef struct Sbc2CardPositions {
+    int entries[3];
+} Sbc2CardPositions;
+
+typedef struct Sbc2CardMessages {
+    char *entries[7];
+} Sbc2CardMessages;
+
 #endif
