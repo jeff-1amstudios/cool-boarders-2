@@ -12097,3 +12097,13 @@ void func_80085D28(CardExtraPayload *payload, int *selection)
         record_value++;
     } while (i < 8);
 }
+
+// FUNCTION: SBC2.BIN:0x80085E00
+void func_80085E00(int radius, SVECTOR *rotation, SVECTOR *result)
+{
+    int horizontal = radius * rcos(rotation->vx) >> 12;
+
+    result->vx = horizontal * rsin(rotation->vy) >> 12;
+    result->vy = radius * rsin(rotation->vx) >> 12;
+    result->vz = horizontal * rcos(rotation->vy) >> 12;
+}
