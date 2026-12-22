@@ -12271,3 +12271,9 @@ void func_8008A230(GsRVIEW2 *view)
 {
     D_8009B574 = view;
 }
+
+// FUNCTION: SBC2.BIN:0x8008A240
+void func_8008A240(int near_limit)
+{
+    D_8009B960 = near_limit;
+}
