@@ -10484,3 +10484,18 @@ int func_8007E0A8(int selection, int node)
     }
     return progress;
 }
+
+// FUNCTION: SBC2.BIN:0x8007E1D0
+int func_8007E1D0(int node, int divisor)
+{
+    int result;
+
+    if (node < 62) {
+        result = node;
+    } else if (node < 72) {
+        result = (node - 61) * 12 / 10 + 61;
+    } else {
+        result = node - 10;
+    }
+    return result * 255 / divisor;
+}
