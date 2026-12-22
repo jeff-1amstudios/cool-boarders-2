@@ -566,6 +566,10 @@ extern const Sbc2SoundModeTable D_8008E160;
 extern const Sbc2SoundModeTable D_8008E174;
 extern const Sbc2SoundModeTable D_8008E188;
 extern const Sbc2SoundModeTable D_8008E19C;
+extern int D_80090F40;
+extern int D_80090F44;
+extern short D_80090F48;
+extern int D_8009A830;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -10725,4 +10729,14 @@ int func_8007E688(int amount, short angle, int active, int mode, int parameter)
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseClock(D_8009A824);
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x8007EBC4
+void func_8007EBC4(int sample, int fadeInDuration, short volume)
+{
+    D_80090F40 = fadeInDuration;
+    D_80090F44 = -1;
+    D_80090F48 = volume;
+    D_8009A830 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
