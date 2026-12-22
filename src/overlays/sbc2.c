@@ -544,6 +544,9 @@ extern int D_8009B930;
 extern POLY_FT4 *func_8007DB4C(unsigned long *tag, POLY_FT4 *polygon, int y,
                                SpriteTexture *texture, int height);
 
+extern SpriteTexture D_8008E128;
+extern PACKET *func_8007DE5C(GsOT_TAG *tag, PACKET *packet, int x, int y, int value);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10336,4 +10339,46 @@ POLY_FT4 *func_8007DB4C(unsigned long *tag, POLY_FT4 *polygon, int y,
     ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
     return polygon + 1;
+}
+
+// FUNCTION: SBC2.BIN:0x8007DC70
+PACKET *func_8007DC70(GsOT_TAG *tag, PACKET *packet, int mode,
+                      int *state, int inactive, int value)
+{
+    SpriteTexture texture = D_8008E128;
+    unsigned long *ordering_table = (unsigned long *)tag;
+    int frame = *state;
+
+    if (frame < 0)
+        return packet;
+
+    if (mode & 1) {
+        if (frame < 5) {
+            packet = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packet, 6,
+                                             (5 - frame) * 223 / 5 - 63, -64, &texture);
+        } else if ((frame -= 5) < 11) {
+            packet = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packet,
+                                             D_80090ED0[frame], -63, -64, &texture);
+        } else if ((frame -= 11) < 20) {
+            packet = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packet,
+                                             0, -63, -64, &texture);
+        } else if ((frame -= 20) < 5) {
+            packet = (PACKET *)func_80013654(ordering_table, (POLY_FT4 *)packet, 6,
+                                             -frame * 223 / 5 - 63, -64, &texture);
+        } else {
+            *state = -1;
+        }
+    } else if (frame >= 41) {
+        *state = -1;
+    }
+
+    if (mode & 2) {
+        if (*state < 0)
+            return packet;
+        packet = func_8007DE5C(tag, packet, 0, -76, value);
+    }
+
+    if (*state >= 0 && !inactive)
+        (*state)++;
+    return packet;
 }
