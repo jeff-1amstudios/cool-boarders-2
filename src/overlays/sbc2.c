@@ -256,7 +256,7 @@ extern void func_8006B664(int option);
 extern void func_8007498C(void);
 extern void func_80075468(int selection);
 extern void func_800761A4(void);
-extern void func_80080E28(int enabled);
+extern void func_80080E28(short mode);
 extern void func_80080FA0(BpModelHeader *model, short selection, short skip, short reverse);
 extern void func_8007FFA8(short reverse);
 extern void func_800166A4(void);
@@ -598,6 +598,7 @@ extern short D_80090F88;
 extern u_long D_8009A9F8[];
 
 extern u_long D_8009AB40[];
+extern u_long D_8009AB80[];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -11424,4 +11425,30 @@ void func_80080DB8(void)
     rect.x = 0x310;
     StoreImage(&rect, D_8009AB40 + 16);
     DrawSync(0);
+}
+
+// FUNCTION: SBC2.BIN:0x80080E28
+void func_80080E28(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_8009AB80;
+    } else if (mode == 2) {
+        pixels = D_8009AB40;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels + 16);
+        return;
+    } else {
+        pixels = D_8009AB40;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_8009AB40);
 }
