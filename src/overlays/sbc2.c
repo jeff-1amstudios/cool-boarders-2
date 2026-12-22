@@ -619,6 +619,9 @@ extern short D_8009AC60;
 extern short D_80090F8A;
 extern u_long D_8009AC68[];
 
+extern short D_80090F8C;
+extern u_long D_8009AF68[];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11619,5 +11622,27 @@ void func_800814C8(void)
         rect.y = 0x100;
         LoadImage(&rect, D_8009AC68);
         D_80090F8A = 0;
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x800815B4
+void func_800815B4(void)
+{
+    RECT rect;
+
+    D_80090F8C++;
+    if (D_80090F8C > 1) {
+        rect.x = 0x360;
+        rect.y = 0x100;
+        rect.w = 2;
+        rect.h = 0x60;
+        StoreImage(&rect, D_8009AF68);
+        rect.x = 0x362;
+        rect.w = 0x1E;
+        MoveImage(&rect, 0x360, 0x100);
+        rect.x = 0x37E;
+        rect.w = 2;
+        LoadImage(&rect, D_8009AF68);
+        D_80090F8C = 0;
     }
 }
