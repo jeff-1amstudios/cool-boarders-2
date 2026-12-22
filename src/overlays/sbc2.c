@@ -670,6 +670,11 @@ extern volatile unsigned short card_extra_setting_2;
 extern volatile unsigned short card_extra_setting_3;
 extern volatile unsigned short card_extra_setting_4;
 
+extern int D_8009B5A4;
+extern int D_8009B5A8;
+extern int D_8009B5AC;
+extern int D_8009B5B0;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12198,4 +12203,21 @@ int func_800861A0(BpKidHeader *source, unsigned char *output)
         output += blockSize;
     }
     return -1;
+}
+
+// FUNCTION: SBC2.BIN:0x80086DA4
+short func_80086DA4(short x, short y)
+{
+    short result = x < D_8009B5A4;
+
+    if (D_8009B5AC < x) {
+        result |= 2;
+    }
+    if (y < D_8009B5A8) {
+        result |= 4;
+    }
+    if (D_8009B5B0 < y) {
+        result |= 8;
+    }
+    return result;
 }
