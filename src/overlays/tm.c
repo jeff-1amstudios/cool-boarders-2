@@ -3433,3 +3433,20 @@ int func_800695D0(BpResetEntry *entry, int amount, unsigned int positive_input,
     }
     return result;
 }
+
+// FUNCTION: TM.BIN:0x80069704
+void func_80069704(BpMotionPlayer *player)
+{
+    int i = 0;
+    BpMotionState *motion = player->motion;
+    int *history_b = motion->history_b;
+    int *history_a = motion->history_a;
+
+    do {
+        *history_a = 0;
+        *history_b = 0;
+        history_b++;
+        i++;
+        history_a++;
+    } while (i < 16);
+}

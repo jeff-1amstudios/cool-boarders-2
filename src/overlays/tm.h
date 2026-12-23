@@ -121,4 +121,6 @@ int func_80069118(BpMovePlayer *player);
 
 void func_80069388(SbcInputPlayer *player, unsigned int side);
 
+void func_80069704(BpMotionPlayer *player);
+
 #endif
