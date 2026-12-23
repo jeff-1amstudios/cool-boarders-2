@@ -152,3 +152,4 @@ ReadGeomOffset = 0x8002012C; // type:func
 D_8009DBC0 = 0x8009DBC0; // size:0x4
 D_8009DBC8 = 0x8009DBC8; // size:0x4
 func_8005FC9C = 0x8005FC9C; // type:func
+func_8005FDA8 = 0x8005FDA8;
