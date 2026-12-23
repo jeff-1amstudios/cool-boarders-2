@@ -3144,3 +3144,26 @@ int func_80068C90(BpPlayerReset *player, TmPlayerFeedback *feedback)
     if (stats[1] != 0) func_80069030(feedback);
     return func_800690C0(feedback);
 }
+
+// FUNCTION: TM.BIN:0x80069030
+void func_80069030(TmPlayerFeedback *score)
+{
+    int move;
+
+    score->combined_amount = 0;
+    score->turn_amount = score->turn_amount / 3;
+    move = score->second_move != 0;
+    score->tilt_amount = score->tilt_amount / 3;
+    ((unsigned char *)score + move)[4] = 0;
+    score->activity = 0;
+    score->angle = 0;
+    score->reserved_07 = 0;
+    score->direction = 0;
+    ((unsigned char *)&score->unknown_08)[0] = 0;
+    score->turn = 0;
+    score->signed_turn = 0;
+    score->signed_tilt = 0;
+    score->move_indices[0] = -1;
+    score->move_indices[1] = -1;
+    score->unknown_26 = 0;
+}
