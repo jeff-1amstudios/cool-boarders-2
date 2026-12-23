@@ -119,4 +119,6 @@ int func_800690C0(TmPlayerFeedback *score);
 
 int func_80069118(BpMovePlayer *player);
 
+void func_80069388(SbcInputPlayer *player, unsigned int side);
+
 #endif
