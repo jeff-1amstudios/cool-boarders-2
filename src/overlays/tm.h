@@ -701,4 +701,6 @@ void func_8008FF9C(int font, unsigned char red, unsigned char green, unsigned ch
 void func_8008FFCC(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue);
 
+void func_80090190(SVECTOR *input, SVECTOR *output);
+
 #endif
