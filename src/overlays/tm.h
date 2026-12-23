@@ -499,4 +499,14 @@ typedef struct TmHudAnimationTiming {
 
 PACKET *func_8007B4B8(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused);
 
+typedef struct TmResultTextures {
+    SpriteTexture entries[6];
+} TmResultTextures;
+
+typedef struct TmResultBounce {
+    short frames[4];
+} TmResultBounce;
+
+POLY_FT4 *func_8007CC14(GsOT_TAG *tag, POLY_FT4 *packet, int value, int *state, int paused);
+
 #endif
