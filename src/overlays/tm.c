@@ -461,6 +461,7 @@ extern int D_8009D994;
 extern void func_8008FA04(GsOT_TAG *tag, int font);
 
 #include "tm_digits.h"
+#include "tm_variable_digits.h"
 
 extern char D_80092F9C[4];
 
@@ -6941,4 +6942,24 @@ void func_80078024(GsOT *ot, int x, int y, unsigned int first_time,
     func_80076C54(tag, score, x, y, 5, -1);
     x += 40;
     func_8008FC10(ot->org + 3, D_8009DB88, suffix, x, y, 0);
+}
+
+// FUNCTION: TM.BIN:0x80078114
+void func_80078114(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_8009CB70[7].vx;
+    int first_height = D_8009CB70[7].vy;
+    SPRT *first = D_8009CB68 + 7;
+    int second_width = D_8009CB70[8].vx;
+    SPRT *second = D_8009CB68 + 8;
+    int second_height = D_8009CB70[8].vy;
+
+    TmDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    TmDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_80090AF8(tag, D_8009CB6C + 8);
 }
