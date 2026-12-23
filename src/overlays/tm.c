@@ -6306,3 +6306,14 @@ void func_80075BB8(GsOT_TAG *tag, int x, int y)
     func_80090A74(tag, sprite);
     func_80090AF8(tag, D_8009CB64);
 }
+
+// FUNCTION: TM.BIN:0x80075C04
+void func_80075C04(GsOT *ot, int offset)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprites = D_8009CB60;
+
+    sprites[2].x0 = offset - sprites[2].w / 2;
+    func_80090A74(tag, &sprites[2]);
+    func_80090AF8(tag, &D_8009CB64[2]);
+}
