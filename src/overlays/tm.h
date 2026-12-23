@@ -385,4 +385,6 @@ void func_8007597C(int index, int texture_x, int texture_y,
 
 void func_80075AF8(void);
 
+void func_80075B30(GsOT *ot, int first, int second);
+
 #endif

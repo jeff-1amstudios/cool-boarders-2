@@ -437,6 +437,7 @@ extern DR_MODE *D_8009CB64;
 extern void func_8007597C(int index, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int x, int y, int blend);
+extern void func_80090A74(GsOT_TAG *tag, SPRT *sprite);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6277,4 +6278,20 @@ void func_80075AF8(void)
 {
     func_8001F378(D_8009CB60);
     func_8001F378(D_8009CB64);
+}
+
+// FUNCTION: TM.BIN:0x80075B30
+void func_80075B30(GsOT *ot, int first, int second)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprites = D_8009CB60;
+    int x = sprites[1].x0;
+    int y = sprites[1].y0;
+
+    sprites[1].x0 = x + first;
+    sprites[1].y0 = y + second;
+    func_80090A74(tag, &sprites[1]);
+    func_80090AF8(tag, &D_8009CB64[1]);
+    sprites[1].x0 = x;
+    sprites[1].y0 = y;
 }
