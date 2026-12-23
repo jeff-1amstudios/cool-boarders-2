@@ -184,4 +184,6 @@ int func_8006BEE8(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
 
 unsigned int func_8006CD38(BpModelObject *object, SVECTOR *point, BpSurfaceState *surface);
 
+int func_8006D940(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+
 #endif
