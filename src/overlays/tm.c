@@ -170,6 +170,8 @@ extern BpLightingTable D_80092024;
 extern GsF_LIGHT D_8009DB38[3];
 extern int D_800A1DC8;
 
+extern int D_800A1DC0;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2305,4 +2307,15 @@ void func_8006311C(GsOT *ot, GsOT_TAG *tags, unsigned long length)
     ot->tag = tags + (1UL << length) - 1;
     ot->offset = 0;
     ot->point = 0;
+}
+
+// FUNCTION: TM.BIN:0x80063144
+void func_80063144(BpPlayer *player)
+{
+    BpCameraState *camera = *(BpCameraState **)((unsigned char *)player + 0x6D8);
+
+    D_800A1DC0 = 0;
+    GsInitCoordinate2(0, &((BpMotionTransform *)camera)->coordinate);
+    func_8005FA04(player, 0);
+    GsSetRefView2(&camera->view);
 }

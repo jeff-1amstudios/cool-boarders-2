@@ -210,3 +210,5 @@ GsSetAmbient = 0x8002F640; // type:func
 GsSetLightMode = 0x8002F434; // type:func
 GsSetFogParam = 0x8002F4C0; // type:func
 func_8006311C = 0x8006311C; // type:func
+func_80063144 = 0x80063144; // type:func
+D_800A1DC0 = 0x800A1DC0; // size:0x4
