@@ -6271,3 +6271,10 @@ int func_80075AB0(void)
     D_8009CB64 = func_8001F1A0(18 * sizeof(DR_MODE));
     return -(D_8009CB64 != 0);
 }
+
+// FUNCTION: TM.BIN:0x80075AF8
+void func_80075AF8(void)
+{
+    func_8001F378(D_8009CB60);
+    func_8001F378(D_8009CB64);
+}
