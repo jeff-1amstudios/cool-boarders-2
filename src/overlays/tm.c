@@ -121,6 +121,11 @@ extern int func_80069908(GsOT *ot, BpPlayer *resource, unsigned int flags, int f
 
 extern int D_80093EA8[];
 
+extern int func_80074238(void);
+extern int func_80074218(void);
+extern int func_80074228(void);
+extern int func_80088FE0(int level, int first, int second, int difference);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -989,4 +994,31 @@ void func_8005F5D0(BpSetupState *state, BpSetupSource *source, int *progress)
     state->link = source->link;
     state->link->value = state->value;
     state->link->progress = progress;
+}
+
+// FUNCTION: TM.BIN:0x8005F720
+int func_8005F720(int difference)
+{
+    int level;
+    int first;
+    int second;
+    int result;
+
+    level = func_80074238();
+    first = func_80074218();
+    second = func_80074228();
+    result = func_80088FE0(level, first, second, difference);
+    switch (result) {
+    case 0:
+        result = 2;
+        break;
+    case 2:
+        result = 1;
+        break;
+    case 3:
+    default:
+        result = 0;
+        break;
+    }
+    return result;
 }

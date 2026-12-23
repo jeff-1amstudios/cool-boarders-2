@@ -133,3 +133,8 @@ D_8009DB70 = 0x8009DB70;
 
 func_80069908 = 0x80069908;
 func_8005F5D0 = 0x8005F5D0; // type:func
+func_8005F720 = 0x8005F720; // type:func
+func_80074238 = 0x80074238; // type:func
+func_80074218 = 0x80074218; // type:func
+func_80074228 = 0x80074228; // type:func
+func_80088FE0 = 0x80088FE0; // type:func
