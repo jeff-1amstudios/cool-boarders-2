@@ -107,6 +107,12 @@ extern void func_8006ADB4(GsOT *ot, void *position, int heading, void *entries,
                           int count, int unused, int x, int y, int flags);
 extern short D_8009C850;
 
+extern void func_8006AA70(GsOT *ot, void *position, int changing);
+extern void func_8006B3A4(GsOT *ot, int value, void *position, int changing);
+extern void func_80069A5C(GsOT *ot, unsigned int value, int unused, int flags);
+extern void func_80069AB4(GsOT *ot, int changing);
+extern int D_8009B564;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -820,5 +826,25 @@ void func_8005E7D8(GsOT *ot, BpPlayer *player, int mode, int next_mode)
                       *(short *)((unsigned char *)player + 0xCAE),
                       *(void **)((unsigned char *)player + 0x848),
                       *(short *)((unsigned char *)player + 0x882), 0, -8, value, flags);
+    }
+}
+
+// FUNCTION: TM.BIN:0x8005E9BC
+void func_8005E9BC(GsOT *ot, BpPlayer *player, int mode, int next_mode)
+{
+    int changing;
+
+    changing = -(mode != next_mode);
+    func_8006AA70(ot, (unsigned char *)player + 0x7C8, changing);
+    func_8006B3A4(ot, *(int *)((unsigned char *)player + 0x7F8),
+                  (unsigned char *)player + 0x7F4, changing);
+    if (next_mode != 3) {
+        if (*(int *)((unsigned char *)player + 0x800) >= 0) {
+            func_80069A5C(ot, *(int *)((unsigned char *)player + 0x800), 0, 0);
+        }
+    } else if (D_8009B564 < 8) {
+        if (D_8009B564 >= 6) {
+            func_80069AB4(ot, changing);
+        }
     }
 }
