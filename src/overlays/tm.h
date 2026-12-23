@@ -698,4 +698,7 @@ int func_8008FE64(u_long *tim, short width, short height, short advance_x,
 
 void func_8008FF9C(int font, unsigned char red, unsigned char green, unsigned char blue);
 
+void func_8008FFCC(int font, int translucent, unsigned char red,
+                   unsigned char green, unsigned char blue);
+
 #endif

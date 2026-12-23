@@ -305,7 +305,6 @@ extern void func_80078114(GsOT *ot, int x, int y, int value, int frame);
 
 extern char D_80092928[11];
 extern int D_8009DB94;
-extern void func_8008FFCC(int font, int mode, int r, int g, int b);
 
 extern int D_8009C988;
 extern int D_8009C98C;
@@ -10337,4 +10336,24 @@ void func_8008FF9C(int font, unsigned char red, unsigned char green, unsigned ch
     entry->sprite.r0 = red;
     entry->sprite.g0 = green;
     entry->sprite.b0 = blue;
+}
+
+// FUNCTION: TM.BIN:0x8008FFCC
+void func_8008FFCC(int font, int translucent, unsigned char red,
+                   unsigned char green, unsigned char blue)
+{
+    TmFont *fonts = D_8009D998;
+    SPRT *sprite;
+    unsigned char code;
+
+    sprite = &fonts[font].sprite;
+    sprite->r0 = red;
+    sprite->g0 = green;
+    sprite->b0 = blue;
+    if (translucent) {
+        code = sprite->code | 2;
+    } else {
+        code = sprite->code & 0xFD;
+    }
+    sprite->code = code;
 }
