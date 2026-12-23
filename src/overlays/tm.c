@@ -10426,3 +10426,12 @@ void func_80090A74(GsOT_TAG *tag, SPRT *sprite)
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(SPRT);
 }
+
+// FUNCTION: TM.BIN:0x80090AF8
+void func_80090AF8(GsOT_TAG *tag, DR_MODE *mode)
+{
+    *(DR_MODE *)D_80058ACC = *mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
