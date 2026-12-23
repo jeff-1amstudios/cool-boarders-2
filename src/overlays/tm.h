@@ -18,4 +18,6 @@ void func_800617F8(SbcSpeedPlayer *player, int force, int half, int strong);
 
 int func_80061A68(BpMotionPlayer *player, int limit, int divisor);
 
+unsigned int func_80061C1C(BpMotionPlayer *player);
+
 #endif
