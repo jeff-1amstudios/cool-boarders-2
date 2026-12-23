@@ -541,4 +541,6 @@ void func_8007E968(BpPathRow *rows);
 
 int func_8007F02C(short side, short first, short second, VECTOR *position, short reverse);
 
+int func_8007F178(int x1, int z1, int x2, int z2);
+
 #endif
