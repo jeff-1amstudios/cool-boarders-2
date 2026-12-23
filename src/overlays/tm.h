@@ -448,4 +448,7 @@ void func_800784D0(GsOT *ot, int x, int y, unsigned int time,
 
 void func_8007881C(GsOT *ot, char *text, int column, int row, int mode);
 
+int func_80078974(GsOT_TAG *tag, BpFont *font, unsigned char *text,
+                  int x, int y, int advance_x, int advance_y, int wrap);
+
 #endif

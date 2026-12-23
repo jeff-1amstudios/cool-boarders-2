@@ -470,8 +470,7 @@ extern char D_80092F9C[4];
 
 extern void func_8007705C(GsOT *ot, int x, int y, unsigned int time);
 
-extern void func_80078974(GsOT_TAG *tag, BpFont *font, char *text, int x, int y,
-                         int advance_x, int advance_y, int mode);
+extern void func_80078AF4(GsOT_TAG *tag, SPRT *sprite);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -7017,4 +7016,41 @@ void func_8007881C(GsOT *ot, char *text, int column, int row, int mode)
     }
     func_80078974(tag, font, text, x, y, advance_x, advance_y, mode);
     func_80090AF8(tag, draw_mode);
+}
+
+// FUNCTION: TM.BIN:0x80078974
+int func_80078974(GsOT_TAG *tag, BpFont *sprite, unsigned char *text,
+                  int x, int y, int advance_x, int advance_y, int wrap)
+{
+    int count = 0;
+
+    sprite->sprite.x0 = x;
+    sprite->sprite.y0 = y;
+    advance_x *= 2;
+    advance_y *= 2;
+    while (text[count]) {
+        short column = text[count] & 0xF;
+        short row = (text[count] >> 4) - 2;
+        unsigned char u = sprite->sprite.u0;
+        unsigned char v = sprite->sprite.v0;
+
+        sprite->sprite.u0 += sprite->sprite.w * column;
+        sprite->sprite.v0 += sprite->sprite.h * row;
+        func_80078AF4(tag, &sprite->sprite);
+        sprite->sprite.x0 += advance_x;
+        sprite->sprite.u0 = u;
+        sprite->sprite.v0 = v;
+
+        if (wrap) {
+            if (sprite->sprite.x0 >= (D_80058E10 >> 1)) {
+                sprite->sprite.x0 = x;
+                sprite->sprite.y0 += advance_y;
+                if (sprite->sprite.y0 >= (D_80058E18 >> 1)) {
+                    sprite->sprite.y0 = -(D_80058E18 >> 1);
+                }
+            }
+        }
+        count++;
+    }
+    return count;
 }
