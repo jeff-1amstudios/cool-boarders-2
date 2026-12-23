@@ -367,7 +367,7 @@ extern short D_80094416;
 
 extern int D_80094418;
 extern char D_80092F74[9];
-extern BpFont D_8009D998[8];
+extern TmFont D_8009D998[8];
 extern void func_8008FCA4(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
 
 #include "tm_choice.h"
@@ -10272,4 +10272,20 @@ void func_8008FCA4(GsOT_TAG *tag, int font, char *text, int column, int row, int
     func_8008FAA0(tag, &entry->sprite, (unsigned char *)text, x, y,
                   advance_x, advance_y, wrap);
     func_80090AF8(tag, draw_mode);
+}
+
+// FUNCTION: TM.BIN:0x8008FDF0
+void func_8008FDF0(void)
+{
+    int i;
+
+    D_8009D994 = 0;
+    for (i = 0; i < 8; i++) {
+        D_8009D998[i].advance_x = 0;
+        D_8009D998[i].advance_y = 0;
+        D_8009D998[i].texture_x = -1;
+        D_8009D998[i].texture_y = -1;
+        D_8009D998[i].clut_x = -1;
+        D_8009D998[i].clut_y = -1;
+    }
 }

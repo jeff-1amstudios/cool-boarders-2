@@ -680,4 +680,17 @@ void func_8008FC10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
 
 void func_8008FCA4(GsOT_TAG *tag, int font, char *text, int column, int row, int wrap);
 
+typedef struct TmFont {
+    SPRT sprite;
+    DR_MODE draw_mode;
+    short advance_x;
+    short advance_y;
+    int texture_x;
+    int texture_y;
+    int clut_x;
+    int clut_y;
+} TmFont;
+
+void func_8008FDF0(void);
+
 #endif
