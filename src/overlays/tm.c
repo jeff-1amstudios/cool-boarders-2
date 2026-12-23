@@ -979,3 +979,14 @@ int func_8005F150(int index, int value, int distance, int penalty)
     }
     return result;
 }
+
+// FUNCTION: TM.BIN:0x8005F5D0
+void func_8005F5D0(BpSetupState *state, BpSetupSource *source, int *progress)
+{
+    state->values = source->values;
+    state->word_0c = source->word_0c;
+    state->value = source->value;
+    state->link = source->link;
+    state->link->value = state->value;
+    state->link->progress = progress;
+}
