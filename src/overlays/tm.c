@@ -482,6 +482,13 @@ extern BpRandomPoint *D_8009DB68;
 
 extern CVECTOR D_8009DBB4;
 
+extern SpriteTexture D_80092FA0;
+extern short D_80096928[];
+extern POLY_FT4 *func_80013654(GsOT_TAG *tag, POLY_FT4 *packet, int spacing,
+                                int x, int y, SpriteTexture *texture);
+extern PACKET *func_8007AFF4(GsOT_TAG *tag, PACKET *packet, int frame);
+extern PACKET *func_8007AE18(GsOT_TAG *tag, PACKET *packet, int x, int scale);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7299,4 +7306,46 @@ void func_8007AAC0(TmEffects *effects)
 void func_8007AB48(void *effects)
 {
     func_8001F378(effects);
+}
+
+// FUNCTION: TM.BIN:0x8007AB68
+PACKET *func_8007AB68(GsOT_TAG *tag, PACKET *packets, int *state, int frozen)
+{
+    SpriteTexture texture = D_80092FA0;
+    int frame = *state;
+
+    if (frame < 0) {
+        return packets;
+    }
+    if (frame < 5) {
+        packets = (PACKET *)func_80013654(tag, (POLY_FT4 *)packets, 6,
+                    (5 - frame) * 223 / 5 - 63, -47, &texture);
+    } else if ((frame -= 5) < 11) {
+        packets = (PACKET *)func_80013654(tag, (POLY_FT4 *)packets,
+                    D_80096928[frame], -63, -47, &texture);
+    } else if ((frame -= 11) < 20) {
+        packets = (PACKET *)func_80013654(tag, (POLY_FT4 *)packets, 0,
+                    -63, -47, &texture);
+    } else if ((frame -= 20) < 10) {
+        packets = (PACKET *)func_80013654(tag, (POLY_FT4 *)packets, 0,
+                    -63, -47, &texture);
+        packets = func_8007AE18(tag, packets, (frame - 10) * 768, frame * 1024);
+    } else if ((frame -= 10) < 4) {
+        packets = func_8007AFF4(tag, packets, frame);
+        packets = func_8007AE18(tag, packets, 0, (4 - frame) * 1024 + 6144);
+    } else if ((frame -= 4) < 20) {
+        packets = func_8007AFF4(tag, packets, frame + 4);
+        packets = func_8007AE18(tag, packets, 0, 6144);
+    } else if ((frame -= 20) < 10) {
+        packets = func_8007AFF4(tag, packets, frame + 24);
+        packets = func_8007AE18(tag, packets, -frame * 768, (10 - frame) * 6144 / 10);
+    } else if (frame < 5) {
+        packets = func_8007AFF4(tag, packets, frame + 24);
+    } else {
+        *state = -1;
+    }
+    if (*state >= 0 && frozen == 0) {
+        ++*state;
+    }
+    return packets;
 }
