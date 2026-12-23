@@ -380,7 +380,7 @@ extern int *D_8009D950;
 extern void func_8007352C(BpRunScore *score);
 
 extern void func_80073C9C(TmRespawnPlayer *player, unsigned int side, int index);
-extern void func_8007AAC0(void *effects);
+extern void func_8007AAC0(TmEffects *effects);
 
 extern void func_80073E54(TmRespawnPlayer *player, int side);
 
@@ -7275,4 +7275,22 @@ void func_8007A110(TmEffects *state, int x, int y, int z, int active)
     effects->value_0e = x;
     effects->value_10 = z;
     effects->value_12 = active;
+}
+
+// FUNCTION: TM.BIN:0x8007AAC0
+void func_8007AAC0(TmEffects *effects)
+{
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
 }
