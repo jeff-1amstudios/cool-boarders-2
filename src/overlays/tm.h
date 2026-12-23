@@ -453,4 +453,7 @@ int func_80078974(GsOT_TAG *tag, BpFont *font, unsigned char *text,
 
 void func_80078AF4(GsOT_TAG *tag, SPRT *sprite);
 
+void func_80078C78(unsigned char red, unsigned char green, unsigned char blue,
+                   int heading, int pitch);
+
 #endif
