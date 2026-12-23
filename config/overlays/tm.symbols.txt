@@ -282,3 +282,10 @@ func_8006E39C = 0x8006E39C; // type:func
 SpuGetKeyStatus = 0x8003F624; // type:func
 func_80068C08 = 0x80068C08; // type:func
 func_80016A24 = 0x80016A24; // type:func
+
+func_80068C90 = 0x80068C90; // type:func
+func_80069030 = 0x80069030; // type:func
+func_800690C0 = 0x800690C0; // type:func
+D_80094010 = 0x80094010;
+D_80094044 = 0x80094044;
+D_80094064 = 0x80094064;

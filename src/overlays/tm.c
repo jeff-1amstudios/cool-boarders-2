@@ -239,6 +239,12 @@ extern int func_8006E39C(VECTOR *position, int start, BpSurfaceState *surface, i
 
 extern int func_80016A24(unsigned long voice_bit, int sample_index);
 
+extern int D_80094010[];
+extern unsigned short D_80094044[];
+extern unsigned short D_80094064[];
+extern void func_80069030(TmPlayerFeedback *feedback);
+extern int func_800690C0(TmPlayerFeedback *feedback);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3062,4 +3068,79 @@ void func_80068C4C(int sample_index, int mode)
         }
         func_80016A24(0x10000, sample_index);
     }
+}
+
+// FUNCTION: TM.BIN:0x80068C90
+int func_80068C90(BpPlayerReset *player, TmPlayerFeedback *feedback)
+{
+    int *motion = (int *)((unsigned char *)player + 0x6DC);
+    int *stats = &player->word_0734;
+    int *position = (int *)((unsigned char *)player + 0x2C);
+    int value;
+    int index;
+    int i;
+    TmPlayerFeedback *cursor;
+    TmFeedbackMoveView *entry;
+    TmFeedbackRecordView *record;
+    unsigned char turn;
+    int dx, dz;
+
+    if (player->word_0748 != 0) {
+        value = (player->rotation.vy - ratan2(player->vector_48e0.vx,
+                                             player->vector_48e0.vz)) << 20 >> 20;
+        value = value < 0 ? -value : value;
+        value = value > 0x400 ? 0x800 - value : value;
+        value >>= 7;
+        feedback->angle = D_80094064[value];
+    } else {
+        feedback->angle = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        entry = (TmFeedbackMoveView *)((char *)player + i * 4);
+        cursor = (TmPlayerFeedback *)((char *)feedback + i * 2);
+        value = entry->current != 0 ? entry->current : entry->previous;
+        cursor->move_indices[0] = -1;
+        if (value >= 0) {
+            for (index = 0, record = (TmFeedbackRecordView *)player; index < 13;
+                 record = (TmFeedbackRecordView *)((char *)record + 0x48), index++) {
+                if (value == record->id) {
+                    cursor->move_indices[0] = index;
+                    break;
+                }
+            }
+            value = D_80094010[index];
+            if (i != 0) {
+                *((unsigned char *)feedback + i + 4) = value + value / 2;
+            } else {
+                feedback->first_move = value;
+            }
+        }
+    }
+    if (feedback->first_move != 0) feedback->activity = stats[9] + 20;
+    else feedback->activity = 0;
+    dx = position[0] - feedback->x;
+    dz = position[2] - feedback->z;
+    feedback->distance = (unsigned int)SquareRoot0(dx * dx + dz * dz) >> 8;
+    value = feedback->progress * 100 / motion[8];
+    if (value < 50) value = value / 10;
+    else {
+        if (value > 98) value = 100;
+        value = (value - 50) / 5 + 5;
+    }
+    feedback->level = D_80094044[value];
+    value = stats[7];
+    feedback->signed_turn = value;
+    feedback->turn_amount = (value >= 0 ? value * 25 : -value * 25) << 1;
+    turn = feedback->direction == 0 ? -(value > 0) : value >> 31;
+    index = turn & 30;
+    feedback->turn = index;
+    feedback->reserved_07 = 0;
+    value = stats[6];
+    feedback->signed_tilt = value;
+    feedback->tilt_amount = (value >= 0 ? value * 25 : -value * 25) << 3;
+    if (stats[7] != 0 && stats[6] != 0) {
+        feedback->combined_amount = feedback->boosted != 0 ? 100 : 50;
+    }
+    if (stats[1] != 0) func_80069030(feedback);
+    return func_800690C0(feedback);
 }

@@ -77,4 +77,42 @@ int func_80068994(BpStartPlayer *player, int start, short x, short y, short z);
 
 void func_80068C4C(int sample_index, int mode);
 
+typedef struct TmFeedbackMoveView {
+    unsigned char unknown_000[0xC3A];
+    short previous;
+    short current;
+} TmFeedbackMoveView;
+
+typedef struct TmFeedbackRecordView {
+    unsigned char unknown_000[0x88E];
+    short id;
+} TmFeedbackRecordView;
+
+typedef struct TmPlayerFeedback {
+    unsigned char level;
+    unsigned char direction;
+    unsigned char turn;
+    unsigned char activity;
+    unsigned char first_move;
+    unsigned char second_move;
+    unsigned char angle;
+    unsigned char reserved_07;
+    short unknown_08;
+    short turn_amount;
+    short tilt_amount;
+    short combined_amount;
+    unsigned short distance;
+    unsigned char unknown_12[6];
+    int progress;
+    short move_indices[2];
+    short signed_turn;
+    short signed_tilt;
+    short boosted;
+    short unknown_26;
+    int x;
+    int z;
+} TmPlayerFeedback;
+
+int func_80068C90(BpPlayerReset *player, TmPlayerFeedback *feedback);
+
 #endif
