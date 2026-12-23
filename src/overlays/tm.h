@@ -529,4 +529,6 @@ void func_8007DF40(int unused, int mode);
 
 void func_8007E06C(int value);
 
+void func_8007E5CC(int sample, int fadeInDuration, short volume);
+
 #endif

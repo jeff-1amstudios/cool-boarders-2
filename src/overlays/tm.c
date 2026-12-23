@@ -527,6 +527,11 @@ extern int D_8009CBC0;
 extern int D_8009CBC4;
 extern int D_8009CBC8;
 
+extern int D_80096998;
+extern int D_8009699C;
+extern short D_800969A0;
+extern int D_8009CBD0;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8057,4 +8062,14 @@ void func_8007DF40(int unused, int mode)
 void func_8007E06C(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: TM.BIN:0x8007E5CC
+void func_8007E5CC(int sample, int fadeInDuration, short volume)
+{
+    D_80096998 = fadeInDuration;
+    D_8009699C = -1;
+    D_800969A0 = volume;
+    D_8009CBD0 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
