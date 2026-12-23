@@ -5806,3 +5806,9 @@ unsigned int func_80074028(void)
     first.value = first.buttons;
     return D_8009CAD8 = first.buttons | second;
 }
+
+// FUNCTION: TM.BIN:0x800740DC
+unsigned int func_800740DC(unsigned int buttons)
+{
+    return 0;
+}
