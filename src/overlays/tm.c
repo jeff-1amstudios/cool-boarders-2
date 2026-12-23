@@ -51,6 +51,18 @@ extern short D_8009C83A;
 extern short D_8009C83C;
 extern short D_8009C83E;
 
+extern void func_8005E9BC(GsOT *ot, BpPlayer *player, int mode, int next_mode);
+extern int func_8005D428(GsOT *ot, int player, int mode, int next_mode, int value);
+extern void func_80080700(void);
+extern void func_8005D86C(GsOT *ot, int player, RECT *clip, unsigned char r, unsigned char g, unsigned char b);
+extern void func_80016748(void);
+extern void func_80016AEC(void);
+extern BpPlayer *D_8009D978;
+extern short D_8009C85C;
+extern unsigned char D_80093DE4;
+extern unsigned char D_80093DE5;
+extern unsigned char D_80093DE6;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -313,4 +325,49 @@ void func_8005BAB4(int mode)
         D_8009C83E = D_80058E18;
         break;
     }
+}
+
+// FUNCTION: TM.BIN:0x8005D28C
+void func_8005D28C(int mode, int next_mode, int value)
+{
+    int player;
+    GsOT **current;
+    GsOT **base;
+    int offset;
+    int result[2];
+    RECT *clip;
+    int color;
+    GsOT *ot;
+
+    player = 0;
+    base = &D_8009DB6C;
+    func_8005E9BC(*base, D_8009D978, mode, next_mode);
+    result[0] = func_8005D428(*base, 0, mode, next_mode, value);
+    if (mode == next_mode) {
+        func_80080700();
+    }
+    VSync(D_8009B570);
+    current = base;
+    offset = 0;
+    ResetGraph(1);
+    GsSwapDispBuff();
+    do {
+        GsSetOffset(*(short *)((char *)&D_8009C834.vx + offset),
+                    *(short *)((char *)&D_8009C834.vy + offset));
+        clip = (RECT *)&D_8009C838 + player;
+        GsSetClip(clip);
+        if (*(int *)((char *)result + offset) == -1) {
+            color = D_8009C85C * 8;
+            GsSortClear((&D_80093DE4)[color], (&D_80093DE5)[color],
+                        (&D_80093DE6)[color], D_8009DB6C);
+        } else {
+            func_8005D86C(*current, player, clip, 0, 0, 0);
+        }
+        ot = *current++;
+        offset += 4;
+        player++;
+        DrawOTag((u_long *)(ot->org + 0x7FF));
+    } while (player < 1);
+    func_80016748();
+    func_80016AEC();
 }
