@@ -424,4 +424,6 @@ int func_80076660(short texture_x, short texture_y, short clut_x, short clut_y,
 
 int func_800767F0(void);
 
+void func_80076850(void);
+
 #endif

@@ -6607,3 +6607,11 @@ int func_800767F0(void)
     D_8009CB70 = func_8001F1A0(0x24);
     return -(D_8009CB70 != 0);
 }
+
+// FUNCTION: TM.BIN:0x80076850
+void func_80076850(void)
+{
+    func_8001F378(D_8009CB68);
+    func_8001F378(D_8009CB6C);
+    func_8001F378(D_8009CB70);
+}
