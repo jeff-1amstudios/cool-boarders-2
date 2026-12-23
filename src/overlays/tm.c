@@ -126,6 +126,9 @@ extern int func_80074218(void);
 extern int func_80074228(void);
 extern int func_80088FE0(int level, int first, int second, int difference);
 
+extern int func_80015F68(void);
+extern void func_800172B8(void);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1021,4 +1024,12 @@ int func_8005F720(int difference)
         break;
     }
     return result;
+}
+
+// FUNCTION: TM.BIN:0x8005F7B4
+void func_8005F7B4(void)
+{
+    func_80015F68();
+    func_800172B8();
+    SpuSetKey(0, 0x780FF);
 }
