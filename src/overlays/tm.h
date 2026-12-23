@@ -163,4 +163,6 @@ void func_8006A290(GsOT *ot, TmHudEntry *entry);
 
 int func_8006A840(TmPlayerFeedback *feedback, char *text, int line);
 
+void func_8006AB54(GsOT *ot, void *data, int different);
+
 #endif
