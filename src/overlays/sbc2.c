@@ -683,6 +683,10 @@ extern void func_8008BA14(GsOT_TAG *tag, SPRT *sprite);
 
 extern void func_8008BB08(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
+extern SVECTOR D_8009B580;
+extern SVECTOR D_8009B820;
+extern MATRIX D_8009B940;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12550,4 +12554,22 @@ void func_8008AF6C(int font, int translucent, unsigned char red,
         code = sprite->code & 0xFD;
     }
     sprite->code = code;
+}
+
+// FUNCTION: SBC2.BIN:0x8008B130
+void func_8008B130(SVECTOR *input, SVECTOR *output)
+{
+    if (D_8009B580.vx != D_8009B820.vx ||
+        D_8009B580.vy != D_8009B820.vy ||
+        D_8009B580.vz != D_8009B820.vz) {
+        D_8009B940 = D_80058E20;
+        D_8009B580.vx = -D_8009B820.vx;
+        D_8009B580.vy = -D_8009B820.vy;
+        D_8009B580.vz = -D_8009B820.vz;
+        RotMatrix(&D_8009B580, &D_8009B940);
+        D_8009B580 = D_8009B820;
+    }
+    PushMatrix();
+    ApplyMatrixSV(&D_8009B940, input, output);
+    PopMatrix();
 }

@@ -719,3 +719,9 @@ func_8008A80C = 0x8008A80C; // type:func
 func_8008AA40 = 0x8008AA40; // type:func
 func_8008AE04 = 0x8008AE04; // type:func
 func_8008BB08 = 0x8008BB08; // type:func
+
+D_8009B580 = 0x8009B580; // size:0x8
+D_8009B820 = 0x8009B820; // size:0x8
+D_8009B940 = 0x8009B940; // size:0x20
+RotMatrix = 0x800206AC; // type:func
+ApplyMatrixSV = 0x8001FF1C; // type:func
