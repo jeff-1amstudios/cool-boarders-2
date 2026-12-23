@@ -265,6 +265,8 @@ extern char D_8009C970[9];
 extern int D_8009C980;
 extern int D_8009DB84;
 
+extern int func_80076898(GsOT_TAG *tag, int value, int x, int y, int digits);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3500,4 +3502,17 @@ void func_800697C4(int mode)
     D_8009C948.u1 = u + 47;
     D_8009C948.u2 = u;
     D_8009C948.u3 = u + 47;
+}
+
+// FUNCTION: TM.BIN:0x80069A5C
+void func_80069A5C(GsOT *ot, unsigned int value, int x, int y)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    value /= 1000;
+    y -= 104;
+    if (value > 999) {
+        value = 999;
+    }
+    func_80076898(tag, value, x - 10, y, 3);
 }

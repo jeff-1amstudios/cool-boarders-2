@@ -313,3 +313,4 @@ D_8009DB84 = 0x8009DB84; // type:s32 size:0x4
 SetPolyFT4 = 0x80028DD4;
 GetClut = 0x80028B0C;
 GetTPage = 0x80028A3C;
+func_80076898 = 0x80076898;
