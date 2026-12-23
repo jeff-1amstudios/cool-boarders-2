@@ -543,4 +543,6 @@ int func_8007F02C(short side, short first, short second, VECTOR *position, short
 
 int func_8007F178(int x1, int z1, int x2, int z2);
 
+PACKET *func_8007F1CC(GsOT *ot, int index, PACKET *packets, int shift);
+
 #endif
