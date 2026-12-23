@@ -384,6 +384,10 @@ extern void func_8007AAC0(void *effects);
 
 extern void func_80073E54(TmRespawnPlayer *player, int side);
 
+extern unsigned int D_8009CAD8;
+extern int D_8009DD0C;
+extern int D_8009DD10;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5767,4 +5771,12 @@ void func_80073E54(TmRespawnPlayer *player, int side)
         func_80061F7C((BpMotionPlayer *)player, 0);
         func_80061F7C((BpMotionPlayer *)player, 0);
     }
+}
+
+// FUNCTION: TM.BIN:0x80074008
+void func_80074008(void)
+{
+    D_8009CAD8 = 0;
+    D_8009DD0C = 0;
+    D_8009DD10 = 0;
 }
