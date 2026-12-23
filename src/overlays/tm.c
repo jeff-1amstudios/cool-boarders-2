@@ -237,6 +237,8 @@ extern unsigned char D_80094109;
 extern BpRenderEntry *D_8009D958;
 extern int func_8006E39C(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
+extern int func_80016A24(unsigned long voice_bit, int sample_index);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3032,4 +3034,19 @@ int func_80068BA8(unsigned long voice_bit)
         return 0;
     }
     return 0;
+}
+
+// FUNCTION: TM.BIN:0x80068C08
+int func_80068C08(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
+    }
+    return result;
 }
