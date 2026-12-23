@@ -414,6 +414,13 @@ extern TmFeedbackRequirement D_80096040[19][10];
 extern short func_8007452C(int result, int buttons);
 extern int func_80016860();
 
+extern void func_800752F8(GsOT *ot, int reverse);
+extern void func_80087148(int value, void *data);
+extern void func_80074E80(BpPlayer *player);
+extern void func_80074B24(GsOT *ot, int *position, int segment, int course,
+                          int direction, int offset);
+extern int D_8009DBC4;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6013,4 +6020,51 @@ void func_80074854(int result, int volume)
         }
     }
     func_80016860(sample_index, volume);
+}
+
+// FUNCTION: TM.BIN:0x800748E4
+void func_800748E4(BpPlayer *player, GsOT *ot, int *position, int mode, void *data)
+{
+    short segments[20][2];
+    int i;
+    short segment;
+    short course;
+    int direction;
+    int offset;
+    int cursor = (int)data;
+
+    func_800752F8(ot, ((TmRespawnPlayer *)player)->reverse != 0);
+    func_8006B2F4(ot, D_8009CB50);
+    func_80087148((short)D_8009CB58, D_8009CB5C);
+    func_80074E80(player);
+    cursor -= 2;
+    for (i = 0; i < D_8009DBC4; i++) {
+        if (cursor < 0) {
+            segment = cursor + 8;
+            course = D_8009600C == 0 ? 3 : D_8009600C - 1;
+        } else if (cursor < 8) {
+            segment = cursor;
+            course = D_8009600C;
+        } else {
+            segment = cursor % 8;
+            course = (D_8009600C + 1) % 8;
+        }
+        cursor++;
+        segments[i][0] = segment;
+        segments[i][1] = D_80096010[course];
+    }
+    GsSetLightMatrix(&D_80058E20);
+    for (i = 0; i < D_8009DBC4; i++) {
+        if ((unsigned int)(i - 1) < 4) {
+            offset = i == 2 ? -1 : -2;
+        } else {
+            offset = 0;
+        }
+        if (i < 2) {
+            direction = -(segments[i][1] != D_80096010[D_8009600C]);
+        } else {
+            direction = segments[i][1] != D_80096010[D_8009600C];
+        }
+        func_80074B24(ot, position, segments[i][0], segments[i][1], direction, offset);
+    }
 }
