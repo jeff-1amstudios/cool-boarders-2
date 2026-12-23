@@ -515,4 +515,6 @@ POLY_FT4 *func_8007D554(GsOT_TAG *tag, POLY_FT4 *polygon, int y,
 POLY_FT4 *func_8007D678(GsOT_TAG *tag, POLY_FT4 *packet, unsigned int flags,
                         int *state, int paused, int value);
 
+POLY_FT4 *func_8007D864(GsOT_TAG *tag, POLY_FT4 *packet, int x, int y, int value);
+
 #endif
