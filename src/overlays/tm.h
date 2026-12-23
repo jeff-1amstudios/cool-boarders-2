@@ -198,4 +198,6 @@ unsigned int func_8006E964(BpSurfaceState *surface);
 
 int func_8006EBDC(BpSurfaceState *surface, int heading);
 
+int func_8006EDFC(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
+
 #endif
