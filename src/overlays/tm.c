@@ -679,6 +679,10 @@ extern int D_8009D988;
 extern int D_8009D98C;
 extern int D_8009D990;
 
+extern int D_8009D95C;
+extern int D_800A1DA0;
+extern EVECTOR D_8009D660[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10052,4 +10056,22 @@ int func_8008BE7C(DVECTOR *first, DVECTOR *second, DVECTOR *third)
         if (max_x < 1024) return -1;
     }
     return 0;
+}
+
+// FUNCTION: TM.BIN:0x8008F1C8
+void func_8008F1C8(int near_limit, int distance)
+{
+    long offset_x;
+    long offset_y;
+    long projection;
+
+    D_8009D95C = near_limit;
+    D_800A1DA0 = distance;
+    ReadGeomOffset(&offset_x, &offset_y);
+    D_8009D984 = offset_x - D_80058E10 / 2;
+    D_8009D98C = offset_x + D_80058E10 / 2;
+    D_8009D988 = offset_y - D_80058E18 / 2;
+    D_8009D990 = offset_y + D_80058E18 / 2;
+    projection = ReadGeomScreen();
+    InitClip(D_8009D660, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }

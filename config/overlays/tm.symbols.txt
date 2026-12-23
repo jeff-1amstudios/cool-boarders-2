@@ -759,3 +759,10 @@ D_8009D988 = 0x8009D988; // size:0x4
 D_8009D98C = 0x8009D98C; // size:0x4
 D_8009D990 = 0x8009D990; // size:0x4
 func_8008BE7C = 0x8008BE7C; // type:func
+
+func_8008F1C8 = 0x8008F1C8; // type:func
+ReadGeomScreen = 0x8002014C; // type:func
+InitClip = 0x80020E1C; // type:func
+D_8009D95C = 0x8009D95C; // size:0x4
+D_800A1DA0 = 0x800A1DA0; // size:0x4
+D_8009D660 = 0x8009D660;
