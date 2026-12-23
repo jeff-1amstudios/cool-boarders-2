@@ -8,4 +8,6 @@ typedef struct TmRenderTimer {
     short timer;
 } TmRenderTimer;
 
+int func_8005FF98(SbcBoardPlayer *player, int active, int frozen);
+
 #endif
