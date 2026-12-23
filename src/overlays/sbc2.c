@@ -681,6 +681,8 @@ extern EVECTOR D_8009B278[];
 
 extern void func_8008BA14(GsOT_TAG *tag, SPRT *sprite);
 
+extern void func_8008BB08(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12481,4 +12483,39 @@ void func_8008AD90(void)
         ((SbcFontInit *)((char *)D_8009B5B8 + offset))->clut_y = invalid;
         offset += 0x34;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8008AE04
+int func_8008AE04(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    BpFont *font;
+    int index;
+    int y;
+
+    if (D_8009B5B4 < 8) {
+        font = &D_8009B5B8[D_8009B5B4];
+        func_8008BB08(tim, &font->sprite, &font->draw_mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            ((int *)font->unknown_24)[2] = ((unsigned short *)tim)[2];
+            ((int *)font->unknown_24)[3] = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        ((int *)font->unknown_24)[0] = ((unsigned short *)tim)[2];
+        index = D_8009B5B4++;
+        y = ((unsigned short *)tim)[3];
+        font->advance_x = advance_x;
+        font->advance_y = advance_y;
+        ((int *)font->unknown_24)[1] = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
