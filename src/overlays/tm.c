@@ -348,6 +348,9 @@ extern void func_80070A4C(void);
 extern int D_8009C9C4;
 extern int D_8009C9C8[64];
 
+extern int func_8008F47C(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
+                         SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4941,4 +4944,36 @@ void func_80070A4C(void)
         i--;
         entry--;
     } while (i >= 0);
+}
+
+// FUNCTION: TM.BIN:0x80070A7C
+int func_80070A7C(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+                  SVECTOR *edge_end, SVECTOR *intersection)
+{
+    SVECTOR maximum, minimum;
+    int dz, negative_dx, offset;
+    int side_start, side_end;
+
+    maximum.vx = edge_end->vx;
+    maximum.vy = 0;
+    maximum.vz = edge_end->vz;
+    minimum.vx = edge_end->vx;
+    minimum.vy = 0;
+    minimum.vz = edge_end->vz;
+
+    if (maximum.vx < edge_start->vx)
+        maximum.vx = edge_start->vx;
+    if (minimum.vx > edge_start->vx)
+        minimum.vx = edge_start->vx;
+    if (maximum.vz < edge_start->vz)
+        maximum.vz = edge_start->vz;
+    if (minimum.vz > edge_start->vz)
+        minimum.vz = edge_start->vz;
+
+    dz = edge_end->vz - edge_start->vz;
+    negative_dx = edge_start->vx - edge_end->vx;
+    offset = -(dz * edge_start->vx + negative_dx * edge_start->vz);
+    side_start = dz * start->vx + negative_dx * start->vz + offset;
+    side_end = dz * end->vx + negative_dx * end->vz + offset;
+    return func_8008F47C(start, end, side_start, side_end, &maximum, &minimum, intersection);
 }
