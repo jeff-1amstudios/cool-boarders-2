@@ -10234,3 +10234,16 @@ int func_8008FAA0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
     }
     return count;
 }
+
+// FUNCTION: TM.BIN:0x8008FC10
+void func_8008FC10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite = &D_8009D998[font].sprite;
+    int advance_x = D_8009D998[font].advance_x;
+    int advance_y = D_8009D998[font].advance_y;
+    DR_MODE *draw_mode = &D_8009D998[font].draw_mode;
+
+    func_8008FAA0(tag, sprite, (unsigned char *)text, x, y,
+                  advance_x, advance_y, wrap);
+    func_80090AF8(tag, draw_mode);
+}

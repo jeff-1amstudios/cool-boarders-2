@@ -676,4 +676,6 @@ void func_8008FA04(GsOT_TAG *tag, int font);
 int func_8008FAA0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                   int x, int y, int advance_x, int advance_y, int wrap);
 
+void func_8008FC10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
+
 #endif
