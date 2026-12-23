@@ -523,4 +523,6 @@ int func_8007DC64(int value, int divisor);
 
 int func_8007DCFC(int value, int divisor);
 
+int func_8007DD90(int value, int divisor);
+
 #endif
