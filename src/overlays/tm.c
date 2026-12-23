@@ -365,6 +365,13 @@ extern int D_8009CAC8;
 extern short D_80094414;
 extern short D_80094416;
 
+extern int D_80094418;
+extern char D_80092F74[9];
+extern BpFont D_8009D998[8];
+extern void func_8008FCA4(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+
+#include "tm_choice.h"
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5390,4 +5397,42 @@ void func_80072800(GsOT *ot, short x, short y, short width, short height)
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
     func_80090AF8(ot->org, &mode);
+}
+
+// FUNCTION: TM.BIN:0x800729B0
+int func_800729B0(GsOT *ot, char *text, int x, int y,
+                  unsigned int buttons, unsigned int previous_buttons)
+{
+    char *choices;
+    int width;
+    int result;
+    unsigned int pressed;
+
+    func_8008FFCC(D_8009DB94, 0, 84, 84, 112);
+    choices = D_80092F74;
+    if (*text == 0) {
+        D_80094418 = 0;
+    }
+    func_8008FCA4(&ot->org[3], D_8009DB94, text, x, y, 0);
+    width = strlen(choices) * D_8009D998[D_8009DB94].sprite.w / 2;
+    ++y;
+    result = 1;
+    func_8008FCA4(&ot->org[3], D_8009DB94, choices, -1, y, 0);
+    pressed = (buttons ^ previous_buttons) & buttons;
+    if (pressed & 0x840) {
+        result = -(D_80094418 != 0);
+    }
+    if (result == 1) {
+        if (pressed & 0x8000) {
+            D_80094418 = -width;
+        }
+        if (pressed & 0x2000) {
+            D_80094418 = 0;
+        }
+    }
+
+    tm_draw_choice(ot, D_80094418,
+                   y * D_8009D998[D_8009DB94].sprite.h - (D_80058E18 >> 1),
+                   width, D_8009D998[D_8009DB94].sprite.h);
+    return result;
 }

@@ -447,3 +447,9 @@ func_80072800 = 0x80072800; // type:func
 SetDrawMode = 0x8002A6F4; // type:func
 D_80094414 = 0x80094414; // size:0x2
 D_80094416 = 0x80094416; // size:0x2
+
+func_800729B0 = 0x800729B0; // type:func
+func_8008FCA4 = 0x8008FCA4; // type:func
+D_80094418 = 0x80094418; // size:0x4
+D_80092F74 = 0x80092F74; // type:char size:0x9
+D_8009D998 = 0x8009D998; // size:0x1A0

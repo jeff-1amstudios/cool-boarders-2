@@ -258,4 +258,7 @@ void func_80071E3C(BpMotionPlayer *player, int animation, int step, int mode);
 
 void func_80072800(GsOT *ot, short x, short y, short width, short height);
 
+int func_800729B0(GsOT *ot, char *text, int x, int y,
+                  unsigned int buttons, unsigned int previous_buttons);
+
 #endif
