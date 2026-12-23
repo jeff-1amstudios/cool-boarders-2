@@ -10326,3 +10326,15 @@ int func_8008FE64(u_long *tim, short width, short height, short advance_x,
     }
     return index;
 }
+
+// FUNCTION: TM.BIN:0x8008FF9C
+void func_8008FF9C(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    TmFont *base = D_8009D998;
+    TmFont *entry;
+
+    entry = &base[font];
+    entry->sprite.r0 = red;
+    entry->sprite.g0 = green;
+    entry->sprite.b0 = blue;
+}
