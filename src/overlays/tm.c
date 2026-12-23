@@ -1,4 +1,5 @@
 #include "tm.h"
+#include "sbc2.h"
 
 extern void func_8001BF08(void);
 extern void SpuSetKey(long on_off, unsigned long voices);
@@ -203,6 +204,11 @@ extern RECT D_80092670;
 extern RECT D_80092678;
 extern RECT D_80092680;
 extern RECT D_80092688;
+
+extern SbcResultSounds D_80092690;
+extern BpModeSoundBanks D_80092698;
+extern void func_8006496C(int, int);
+extern void func_80016804(void);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -2703,4 +2709,16 @@ void func_80064690(int flip_first, int flip_second)
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
+}
+
+// FUNCTION: TM.BIN:0x80064868
+void func_80064868(void)
+{
+    Sbc2SoundBanks banks;
+
+    banks.player = D_80092690;
+    banks.course = D_80092698;
+    func_8006496C(banks.course.banks[D_8009DBBC->selection],
+                  banks.player.values[((SbcScoreSelectionView *)D_8009DBBC)->player]);
+    func_80016804();
 }

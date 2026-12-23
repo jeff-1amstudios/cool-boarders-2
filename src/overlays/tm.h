@@ -61,4 +61,6 @@ GsCOORDINATE2 *func_8006457C(BpAnimationState *state, GsCOORDINATE2 *parent,
 
 void func_80064690(int flip_first, int flip_second);
 
+void func_80064868(void);
+
 #endif
