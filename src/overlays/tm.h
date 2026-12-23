@@ -637,4 +637,6 @@ PACKET *func_8008A1C8(unsigned long *ot, PACKET *packet, int x, int y,
                       int selection, int first, int second, int third,
                       int fourth, int fifth, int progress);
 
+void func_8008AE60(int radius, SVECTOR *rotation, SVECTOR *result);
+
 #endif

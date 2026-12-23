@@ -9881,3 +9881,13 @@ draw_menu:
     if (i < 2) goto draw_menu;
     return packet;
 }
+
+// FUNCTION: TM.BIN:0x8008AE60
+void func_8008AE60(int radius, SVECTOR *rotation, SVECTOR *result)
+{
+    int horizontal = radius * rcos(rotation->vx) >> 12;
+
+    result->vx = horizontal * rsin(rotation->vy) >> 12;
+    result->vy = radius * rsin(rotation->vx) >> 12;
+    result->vz = horizontal * rcos(rotation->vy) >> 12;
+}
