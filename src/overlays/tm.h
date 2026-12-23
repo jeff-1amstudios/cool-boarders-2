@@ -196,4 +196,6 @@ void func_8006E7D0(BpSurfaceState *surface, SVECTOR *delta, SVECTOR *result);
 
 unsigned int func_8006E964(BpSurfaceState *surface);
 
+int func_8006EBDC(BpSurfaceState *surface, int heading);
+
 #endif
