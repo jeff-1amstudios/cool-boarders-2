@@ -115,4 +115,6 @@ typedef struct TmPlayerFeedback {
 
 int func_80068C90(BpPlayerReset *player, TmPlayerFeedback *feedback);
 
+int func_800690C0(TmPlayerFeedback *score);
+
 #endif

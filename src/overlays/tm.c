@@ -3167,3 +3167,13 @@ void func_80069030(TmPlayerFeedback *score)
     score->move_indices[1] = -1;
     score->unknown_26 = 0;
 }
+
+// FUNCTION: TM.BIN:0x800690C0
+int func_800690C0(TmPlayerFeedback *score)
+{
+    return score->level + score->direction + score->turn
+         + score->first_move + score->second_move
+         + score->activity + score->angle
+         + score->turn_amount + score->tilt_amount
+         + score->combined_amount + score->distance;
+}
