@@ -451,4 +451,6 @@ void func_8007881C(GsOT *ot, char *text, int column, int row, int mode);
 int func_80078974(GsOT_TAG *tag, BpFont *font, unsigned char *text,
                   int x, int y, int advance_x, int advance_y, int wrap);
 
+void func_80078AF4(GsOT_TAG *tag, SPRT *sprite);
+
 #endif
