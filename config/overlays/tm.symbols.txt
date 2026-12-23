@@ -769,3 +769,4 @@ D_8009D660 = 0x8009D660;
 func_8008F308 = 0x8008F308; // type:func
 func_8008F370 = 0x8008F370; // type:func
 func_8008F86C = 0x8008F86C; // type:func
+func_8008FAA0 = 0x8008FAA0; // type:func

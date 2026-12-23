@@ -10194,3 +10194,43 @@ void func_8008FA04(GsOT_TAG *tag, int font)
     D_80058ACC += sizeof(DR_MODE);
     tag->p = packet_address;
 }
+
+// FUNCTION: TM.BIN:0x8008FAA0
+int func_8008FAA0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                  int x, int y, int advance_x, int advance_y, int wrap)
+{
+    int count = 0;
+    unsigned char saved_u;
+    unsigned char saved_v;
+    short column;
+    short row;
+    unsigned char *cursor;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    if (*text != 0) {
+        cursor = text;
+        do {
+            column = *cursor & 15;
+            row = ((unsigned int)*cursor >> 4) - 2;
+            saved_u = sprite->u0;
+            saved_v = sprite->v0;
+            sprite->u0 = saved_u + sprite->w * column;
+            sprite->v0 = sprite->v0 + sprite->h * row;
+            func_80090A74(tag, sprite);
+            sprite->x0 += advance_x;
+            sprite->u0 = saved_u;
+            sprite->v0 = saved_v;
+            if (wrap && (D_80058E10 >> 1) <= sprite->x0) {
+                sprite->x0 = x;
+                sprite->y0 += advance_y;
+                if (sprite->y0 >= (D_80058E18 >> 1)) {
+                    sprite->y0 = -(D_80058E18 >> 1);
+                }
+            }
+            cursor++;
+            count++;
+        } while (*cursor != 0);
+    }
+    return count;
+}
