@@ -223,4 +223,6 @@ int func_80070BE0(VECTOR *start, VECTOR *end, VECTOR *edge_start,
 int func_80070ED4(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection);
 
+void func_80071B3C(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+
 #endif
