@@ -73,4 +73,6 @@ int func_80068754(BpSamplePlayer *player, BpPlayerSample *sample);
 
 void func_80068868(BpPlayerCoordinates *player);
 
+int func_80068994(BpStartPlayer *player, int start, short x, short y, short z);
+
 #endif
