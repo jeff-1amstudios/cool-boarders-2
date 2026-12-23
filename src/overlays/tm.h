@@ -639,4 +639,6 @@ PACKET *func_8008A1C8(unsigned long *ot, PACKET *packet, int x, int y,
 
 void func_8008AE60(int radius, SVECTOR *rotation, SVECTOR *result);
 
+long func_8008AF08(long x, long y, long z, short *angles);
+
 #endif
