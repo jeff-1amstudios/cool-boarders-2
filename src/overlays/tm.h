@@ -328,4 +328,17 @@ unsigned int func_800740DC(unsigned int buttons);
 
 void func_800740E4(void *value);
 
+typedef struct TmFeedbackRequirement {
+    short move_first;
+    short move_second;
+    short turn;
+    short tilt;
+    signed char direction;
+    signed char reverse;
+    signed char completed;
+    unsigned char unknown_0b;
+} TmFeedbackRequirement;
+
+int func_8007428C(GsOT *ot, TmPlayerFeedback *feedback, int buttons);
+
 #endif

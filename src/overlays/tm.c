@@ -410,6 +410,9 @@ extern unsigned char D_8009604A[];
 extern int D_8009CB58;
 extern void *D_8009CB5C;
 
+extern TmFeedbackRequirement D_80096040[19][10];
+extern short func_8007452C(int result, int buttons);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5902,4 +5905,90 @@ int func_80074238(void)
     value = -value;
     value = value < 0 ? 0 : value;
     return value;
+}
+
+// FUNCTION: TM.BIN:0x8007428C
+int func_8007428C(GsOT *ot, TmPlayerFeedback *feedback, int buttons)
+{
+    int result = 0;
+    TmFeedbackRequirement *requirement;
+    int turn;
+    short tilt;
+    int direction;
+    int required_turn;
+
+    requirement = &D_80096040[D_8009CB2C][D_8009CB38];
+    if (feedback != 0) {
+        if (feedback->unknown_26 == -1) {
+            result = -1;
+            direction = feedback->direction;
+            if (requirement->direction == -1) {
+                result = -(direction != 0);
+            }
+            if (requirement->move_first != -1 &&
+                (requirement->move_first != feedback->move_indices[0] ||
+                 requirement->move_second != feedback->move_indices[1])) {
+                result = 0;
+            }
+            required_turn = requirement->turn;
+            if (required_turn != 0) {
+                turn = required_turn;
+                if (requirement->reverse != 0) {
+                    turn = -turn;
+                }
+                if (direction == 0) {
+                    turn = -turn;
+                }
+                if (requirement->tilt == 0) {
+                    turn *= D_8009CB54;
+                } else {
+                    turn *= (D_8009CB54 + 1) / 2;
+                }
+                if ((turn > 0 && feedback->signed_turn < turn) ||
+                    (turn < 0 && feedback->signed_turn > turn)) {
+                    if (requirement->tilt != 0 && requirement->reverse != -1) {
+                        int actual;
+                        turn = turn < 0 ? -turn : turn;
+                        actual = feedback->signed_turn;
+                        actual = actual < 0 ? -actual : actual;
+                        if (actual < turn) {
+                            result = 0;
+                        }
+                    } else {
+                        result = 0;
+                    }
+                }
+            } else {
+                if (requirement->tilt == 0) {
+                    goto no_tilt;
+                }
+                if (feedback->signed_turn != 0) {
+                    result = 0;
+                }
+            }
+            tilt = requirement->tilt;
+            if (tilt != 0) {
+                turn = tilt;
+                if ((turn > 0 && feedback->signed_tilt < turn) ||
+                    (turn < 0 && feedback->signed_tilt > turn)) {
+                    if (requirement->turn != 0) {
+                        if (feedback->signed_tilt == 0) {
+                            result = 0;
+                        }
+                    } else {
+                        result = 0;
+                    }
+                }
+            } else {
+no_tilt:
+                if (requirement->turn != 0 && feedback->signed_tilt != 0) {
+                    result = 0;
+                }
+            }
+        }
+        if (func_8007452C(result, buttons) == -1) {
+            requirement->completed = -1;
+        }
+    }
+    return result;
 }
