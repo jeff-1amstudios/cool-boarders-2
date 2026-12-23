@@ -7922,3 +7922,18 @@ POLY_FT4 *func_8007D864(GsOT_TAG *tag, POLY_FT4 *buffer,
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
     return (POLY_FT4 *)packet;
 }
+
+// FUNCTION: TM.BIN:0x8007DBD8
+int func_8007DBD8(int value, int divisor)
+{
+    int result;
+
+    if (value < 62) {
+        result = value;
+    } else if (value < 72) {
+        result = (value - 61) * 12 / 10 + 61;
+    } else {
+        result = value - 10;
+    }
+    return result * 255 / divisor;
+}
