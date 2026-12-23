@@ -8121,3 +8121,13 @@ int func_8007E620(int fadeOutDuration, int singleStep)
     func_80015D84(0x100000, volume);
     return volume;
 }
+
+// FUNCTION: TM.BIN:0x8007E810
+void func_8007E810(void)
+{
+    D_80096998 = -1;
+    D_8009699C = -1;
+    D_800969A0 = 0;
+    D_8009CBD0 = 0;
+    SpuSetKey(0, 0x100000);
+}
