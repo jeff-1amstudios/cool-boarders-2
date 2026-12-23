@@ -365,3 +365,6 @@ RotTransPers = 0x8002043C; // type:func
 func_8006ACF8 = 0x8006ACF8; // type:func
 
 func_80075C04 = 0x80075C04; // type:func
+
+func_8006B110 = 0x8006B110; // type:func
+func_80078114 = 0x80078114; // type:func

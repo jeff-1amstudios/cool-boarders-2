@@ -301,6 +301,8 @@ extern void func_80075B30(GsOT *ot, int first, int second);
 
 extern void func_80075C04(GsOT *ot, int offset);
 
+extern void func_80078114(GsOT *ot, int x, int y, int value, int frame);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3933,4 +3935,17 @@ void func_8006ACF8(GsOT *ot, int *state, int frozen, int duration, int angle)
             }
         }
     }
+}
+
+// FUNCTION: TM.BIN:0x8006B110
+void func_8006B110(GsOT *ot, int *state, int frozen, int value)
+{
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_80078114(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }

@@ -171,4 +171,6 @@ int func_8006ABF4(int unused, BpPlayerReset *player, int shift, int limit);
 
 void func_8006ACF8(GsOT *ot, int *state, int frozen, int duration, int angle);
 
+void func_8006B110(GsOT *ot, int *state, int frozen, int value);
+
 #endif
