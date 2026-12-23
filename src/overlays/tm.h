@@ -519,4 +519,6 @@ POLY_FT4 *func_8007D864(GsOT_TAG *tag, POLY_FT4 *packet, int x, int y, int value
 
 int func_8007DBD8(int value, int divisor);
 
+int func_8007DC64(int value, int divisor);
+
 #endif
