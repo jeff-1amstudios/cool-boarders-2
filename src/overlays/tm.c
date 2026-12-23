@@ -34,6 +34,8 @@ extern unsigned int D_80093EA4;
 
 extern int D_8009B56C;
 
+extern int D_8009B570;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -214,5 +216,13 @@ void func_8005B8C0(void)
 {
     if (D_8009B56C >= 0) {
         D_8009B56C++;
+    }
+}
+
+// FUNCTION: TM.BIN:0x8005B8E4
+void func_8005B8E4(int value)
+{
+    if (value >= 0 && value != 1) {
+        D_8009B570 = value;
     }
 }
