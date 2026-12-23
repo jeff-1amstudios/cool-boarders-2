@@ -456,4 +456,6 @@ void func_80078AF4(GsOT_TAG *tag, SPRT *sprite);
 void func_80078C78(unsigned char red, unsigned char green, unsigned char blue,
                    int heading, int pitch);
 
+void func_80079A88(void);
+
 #endif

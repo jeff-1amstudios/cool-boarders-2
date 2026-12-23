@@ -7150,3 +7150,9 @@ void func_80078C78(unsigned char red, unsigned char green, unsigned char blue, i
         second_latitude += 0x80;
     } while (ring < 7);
 }
+
+// FUNCTION: TM.BIN:0x80079A88
+void func_80079A88(void)
+{
+    func_8001F378(D_8009CBA8);
+}
