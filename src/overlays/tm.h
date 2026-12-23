@@ -379,4 +379,8 @@ int func_80075204(void);
 
 void func_80075548(void);
 
+void func_8007597C(int index, int texture_x, int texture_y,
+                   int clut_x, int clut_y, int width, int height,
+                   int x, int y, int blend);
+
 #endif
