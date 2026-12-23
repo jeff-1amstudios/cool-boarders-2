@@ -63,6 +63,23 @@ extern unsigned char D_80093DE4;
 extern unsigned char D_80093DE5;
 extern unsigned char D_80093DE6;
 
+extern void func_8005E7D8(GsOT *ot, BpPlayer *player, int mode, int next_mode);
+extern void func_8005F998(BpPlayer *player);
+extern void func_8005FA04(BpPlayer *player, int state);
+extern void func_80060FCC(BpPlayer *player, int changing);
+extern void func_800748E4(BpPlayer *player, GsOT *ot, int *position, int mode, void *data);
+extern void GsScaleScreen(SVECTOR *scale);
+extern int func_8005D92C(int selection, int mode);
+extern void func_80078EA4(GsOT *ot, void *scratch, int distance);
+extern void func_80079B7C(GsOT *ot, int x, int y, int z, int mode, void *scratch, int changing);
+extern void func_8007A540(GsOT *ot, void *effects, GsCOORDINATE2 *coordinate);
+extern void func_8005E09C(GsOT *ot, BpPlayer *player, int index);
+extern void func_8005E410(GsOT *ot, BpPlayer *player);
+extern unsigned short D_8009B538;
+extern SVECTOR D_8009B550;
+extern int D_800939E0;
+extern int D_8009C898;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -370,4 +387,108 @@ void func_8005D28C(int mode, int next_mode, int value)
     } while (player < 1);
     func_80016748();
     func_80016AEC();
+}
+
+// FUNCTION: TM.BIN:0x8005D428
+int func_8005D428(GsOT *ot, int player_index, int mode, int next_mode, int draw_other)
+{
+    BpPlayer *player;
+    BpPlayer *current;
+    BpPlayer **cursor;
+    BpViewState *view;
+    BpMotion *motion;
+    int state;
+    int locked;
+    int changing;
+    int result;
+    int index;
+    int distance;
+
+    player = (&D_8009D978)[player_index];
+    view = *(BpViewState **)(player->unknown_0200 + 0x4D8);
+    state = view->state;
+    locked = *(int *)(player->unknown_0200 + 0x538);
+    motion = (BpMotion *)(player->unknown_0000 + 0x28);
+    changing = -(mode != next_mode);
+    func_8005E7D8(ot, player, mode, next_mode);
+    if (mode == next_mode && mode != 3) {
+        index = 0;
+        if (*(short *)(player->unknown_0200 + 0x46FE) == 0) {
+            if ((motion->buttons ^ motion->previous_buttons) & motion->buttons & D_8009B538) {
+                if (mode == 0 && (unsigned int)(state - 3) >= 2) {
+                    index = -(locked == 0);
+                }
+            } else if (mode == 5) {
+                goto check_state;
+            } else if (*(short *)(player->unknown_0200 + 0x4700) != 0) {
+                if (view->previous_state != state && locked == 0) index = -1;
+            } else if (locked != 0) {
+                if (*(int *)(player->unknown_0200 + 0x53C) == 0) {
+                    view->previous_state = state;
+                    goto check_state;
+                }
+            } else if (*(int *)(player->unknown_0200 + 0x53C) != 0 && view->previous_state != state) {
+                index = -1;
+            }
+        } else if (*(short *)(player->unknown_0200 + 0x4700) == 0) {
+            view->previous_state = state;
+        check_state:
+            if (state == 1) index = -1;
+        }
+        if (index == -1 && (*(TmRenderTimer **)(player->unknown_4910 + 8))->timer < 0) {
+            func_8005F998(player);
+            state = view->state;
+            func_8005FA04(player, state);
+        }
+    }
+    func_80060FCC(player, changing);
+    func_800748E4(player, ot, &motion->x, 1, view->data);
+    GsScaleScreen(&D_8009B550);
+    result = func_8005D92C(D_8009DBBC->selection, motion->mode);
+    if (result == -1) {
+        distance = 150;
+        if (next_mode != 3) distance = -1;
+        func_80078EA4(ot, (void *)(D_800939E0 * 4 + 0x1F800000), distance);
+    }
+    if (D_8009C898 != 0) {
+        if (state != 3 && state != 5) {
+            func_80079B7C(ot, motion->camera_x - motion->previous_x,
+                motion->camera_y - motion->previous_y, motion->camera_z - motion->previous_z,
+                1, (void *)(D_800939E0 * 4 + 0x1F800000), mode != next_mode);
+        } else {
+            func_80079B7C(ot, 0, 0, 0, 1, (void *)(D_800939E0 * 4 + 0x1F800000), 0);
+        }
+    }
+    index = 0;
+    cursor = &D_8009D978;
+    do {
+        current = *cursor;
+        if (*(int *)(current->unknown_0200 + 0xABC) != 0) {
+            if (index == player_index) {
+                if (state == 1 && view->timer < 0 && locked == 0 &&
+                    *(short *)(player->unknown_0200 + 0x46FE) != 3) goto skip;
+                ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[0] = 0;
+                ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[1] = 0;
+                ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[2] = 0;
+            } else {
+                if (draw_other == 0) goto skip;
+                ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[0] = *(int *)(current->unknown_0000 + 0x2C) - motion->x;
+                ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[1] = *(int *)(current->unknown_0000 + 0x30) - motion->y;
+                ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[2] = *(int *)(current->unknown_0000 + 0x34) - motion->z;
+            }
+            func_8007A540(ot, current->effects, &((BpPlayerCoordinates *)current)->body_coordinate);
+            func_8005E09C(ot, current, index);
+            ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[0] = 0;
+            ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[1] = 0;
+            ((BpPlayerCoordinates *)current)->body_coordinate.coord.t[2] = 0;
+        }
+    skip:
+        index++;
+        cursor++;
+    } while (index < 1);
+    func_8005E410(ot, player);
+    if ((*(TmRenderTimer **)(player->unknown_4910 + 8))->timer >= 0) {
+        (*(TmRenderTimer **)(player->unknown_4910 + 8))->timer--;
+    }
+    return result;
 }
