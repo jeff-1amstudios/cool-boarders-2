@@ -6592,3 +6592,18 @@ int func_80076660(short texture_x, short texture_y, short clut_x, short clut_y,
     }
     return index;
 }
+
+// FUNCTION: TM.BIN:0x800767F0
+int func_800767F0(void)
+{
+    D_8009CB68 = func_8001F1A0(0xB4);
+    if (D_8009CB68 == 0) {
+        return 0;
+    }
+    D_8009CB6C = func_8001F1A0(0x6C);
+    if (D_8009CB6C == 0) {
+        return 0;
+    }
+    D_8009CB70 = func_8001F1A0(0x24);
+    return -(D_8009CB70 != 0);
+}

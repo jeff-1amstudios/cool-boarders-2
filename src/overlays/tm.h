@@ -422,4 +422,6 @@ int func_80076660(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,
                   unsigned short display_width, unsigned short display_height, int blend);
 
+int func_800767F0(void);
+
 #endif
