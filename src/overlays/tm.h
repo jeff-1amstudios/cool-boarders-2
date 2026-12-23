@@ -22,4 +22,6 @@ unsigned int func_80061C1C(BpMotionPlayer *player);
 
 void func_80061F7C(BpMotionPlayer *player, int direction);
 
+void func_800634C8(BpStartPlayer *player, int course, int side);
+
 #endif
