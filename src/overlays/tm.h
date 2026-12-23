@@ -660,4 +660,6 @@ int func_8008BE7C(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
 void func_8008F1C8(int near_limit, int distance);
 
+void func_8008F290(int near_limit);
+
 #endif

@@ -10075,3 +10075,9 @@ void func_8008F1C8(int near_limit, int distance)
     projection = ReadGeomScreen();
     InitClip(D_8009D660, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
+
+// FUNCTION: TM.BIN:0x8008F290
+void func_8008F290(int near_limit)
+{
+    D_8009D95C = near_limit;
+}
