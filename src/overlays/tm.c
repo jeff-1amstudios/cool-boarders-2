@@ -1106,3 +1106,34 @@ void func_8005F878(BpMotionState *state, short mode, int value, int x, int y, in
     state->word_1a0 = 0;
     ReadGeomOffset(&D_8009DBC0, &D_8009DBC8);
 }
+
+// FUNCTION: TM.BIN:0x8005F998
+void func_8005F998(BpPlayer *player)
+{
+    BpViewState *view;
+    int state;
+    int heading;
+
+    view = *(BpViewState **)(player->unknown_0200 + 0x4D8);
+    state = view->state;
+    switch (state) {
+    case 0:
+        state = 1;
+        break;
+    case 2:
+        state = 6;
+        break;
+    case 1:
+    case 5:
+    case 6:
+        state = 0;
+        break;
+    }
+    view->state = state;
+    heading = ((BpMotionPlayer *)player)->heading;
+    if (((BpMotionPlayer *)player)->reverse != 0) {
+        heading += 0x800;
+    }
+    *(int *)(view->unknown_0a + 0x10E) = heading;
+    view->timer = 0;
+}
