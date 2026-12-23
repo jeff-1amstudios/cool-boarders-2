@@ -85,6 +85,14 @@ extern long D_8009B560;
 extern void func_8005E67C(BpPlayer *player);
 extern void func_80069B9C(GsOT *ot, BpPlayer *player, int shift);
 
+extern short D_80091E5C[4][2];
+extern int D_80094008;
+extern void *D_8009DB8C;
+extern PACKET *func_8007F1CC(GsOT *ot, int selection, PACKET *packet, int player);
+extern void func_80080ED0(void);
+extern void func_80080FBC(void);
+extern void func_8008107C(void *data);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -599,4 +607,30 @@ void func_8005E09C(GsOT *ot, BpPlayer *player, int index)
     func_80069B9C(ot, player, shift);
     ot->org -= 4;
     ((BpRenderView *)player)->coordinate.coord = saved;
+}
+
+// FUNCTION: TM.BIN:0x8005E2D8
+void func_8005E2D8(GsOT *ot, int player, int mode, int state)
+{
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        if (mode == D_80091E5C[i][0] && state == D_80091E5C[i][1]) {
+            switch (mode) {
+            case 2:
+                D_80058ACC = func_8007F1CC(ot, (short)D_80094008, D_80058ACC, player);
+                break;
+            case 7:
+                func_80080ED0();
+                break;
+            case 9:
+                func_80080FBC();
+                break;
+            }
+        }
+    }
+    if (mode == 9 && ((unsigned int)(state - 0x8E) < 3 ||
+                      (unsigned int)(state - 0xB4) < 5)) {
+        func_8008107C(D_8009DB8C);
+    }
 }
