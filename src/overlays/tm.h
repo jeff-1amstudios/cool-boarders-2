@@ -551,4 +551,6 @@ void func_8007FF60(BpModelResources *resources);
 
 void func_8007FFB0(BpModelHeader *model);
 
+void func_80080668(BpCoordinateHeader *coordinates);
+
 #endif
