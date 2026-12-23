@@ -30,6 +30,8 @@ extern GsOT D_8009C804[2];
 extern PACKET *D_8009C840[2];
 extern GsOT *D_8009DB6C;
 
+extern unsigned int D_80093EA4;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -180,4 +182,19 @@ void func_8005B7AC(void)
         index++;
         ClearOTagR((u_long *)tags, 0x800);
     } while (index < 1);
+}
+
+// FUNCTION: TM.BIN:0x8005B844
+unsigned int func_8005B844(unsigned int value, int mode)
+{
+    switch (mode) {
+    case 0:
+        D_80093EA4 = value;
+        break;
+    case 1:
+        if (D_80093EA4 < ~value)
+            D_80093EA4 += value;
+        break;
+    }
+    return D_80093EA4;
 }
