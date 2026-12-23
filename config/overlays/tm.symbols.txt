@@ -161,3 +161,7 @@ func_8008F2B0 = 0x8008F2B0;
 func_80060C80 = 0x80060C80; // type:func
 func_80060D04 = 0x80060D04; // type:func
 RotMatrixX = 0x8002093C; // type:func
+
+func_80060DA4 = 0x80060DA4; // type:func
+RotMatrixZ = 0x80020C7C; // type:func
+D_80091F50 = 0x80091F50; // size:0x10
