@@ -265,4 +265,6 @@ void func_80073318(void);
 
 void func_80073374(BpRunPlayer *player, short *values, BpRunRecord *saved);
 
+void func_8007352C(BpRunScore *run);
+
 #endif
