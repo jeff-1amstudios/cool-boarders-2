@@ -647,6 +647,8 @@ extern PACKET *func_80088A60(unsigned long *ordering_table, PACKET *packet,
 extern PACKET *func_80088E38(unsigned long *ordering_table, PACKET *packet,
                              int x, int y, unsigned int first, unsigned int second);
 
+extern TmStripTextures D_800936E4;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9545,5 +9547,59 @@ PACKET *func_80088694(unsigned long *ot, PACKET *packet, int x, int y,
                             ((unsigned short *)entry)[2], selected);
     packet = func_80088E38(ot, packet, x + 90, y,
                             ((unsigned short *)entry)[3], ((unsigned short *)entry)[4]);
+    return packet;
+}
+
+// FUNCTION: TM.BIN:0x80088A60
+PACKET *func_80088A60(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int value, int selected)
+{
+    SpriteTexture texture;
+    CVECTOR color;
+    TmStripTextures textures = D_800936E4;
+    int phase = D_80047DC0 & 31;
+    int i;
+    int draw_x = x;
+
+    if (value == 0) {
+        texture = textures.entries[0];
+        texture.w /= 16;
+        i = 0;
+        do {
+            texture.u = textures.entries[0].u + textures.entries[0].w * i / 16;
+            if (selected) {
+                color.b = 144;
+                color.g = color.r = 144 - phase * 3;
+                phase = (phase + 31) % 32;
+            } else {
+                color.r = color.g = color.b = 127;
+            }
+            packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int,
+                               SpriteTexture *, CVECTOR *, int))func_800129E8)
+                               (ot, (SPRT *)packet, draw_x, y, &texture, &color, 0);
+            draw_x += textures.entries[0].w / 16;
+            ++i;
+        } while (i < 16);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    } else {
+        texture = textures.entries[value];
+        texture.w /= 16;
+        i = 0;
+        do {
+            texture.u = textures.entries[value].u + textures.entries[value].w * i / 16;
+            if (selected) {
+                color.r = color.g = color.b = 144 - phase * 3;
+                phase = (phase + 31) % 32;
+            } else {
+                color.r = color.g = color.b = 127;
+            }
+            packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int,
+                               SpriteTexture *, CVECTOR *, int))func_800129E8)
+                               (ot, (SPRT *)packet, draw_x, y, &texture, &color, 0);
+            draw_x += textures.entries[value].w / 16;
+            ++i;
+        } while (i < 16);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[value].tpage);
+    }
     return packet;
 }
