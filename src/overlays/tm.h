@@ -601,4 +601,7 @@ typedef struct TmStripTextures {
 PACKET *func_80088A60(unsigned long *ot, PACKET *packet, int x, int y,
                       unsigned int value, int selected);
 
+PACKET *func_80088E38(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int first, unsigned int second);
+
 #endif

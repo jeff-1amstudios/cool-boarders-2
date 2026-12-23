@@ -649,6 +649,15 @@ extern PACKET *func_80088E38(unsigned long *ordering_table, PACKET *packet,
 
 extern TmStripTextures D_800936E4;
 
+extern RECT D_80093754;
+extern RECT D_8009375C;
+extern CVECTOR D_80093764;
+extern unsigned char D_80093768[2];
+extern unsigned char D_8009376C[2];
+extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet,
+                                  RECT *texture, unsigned short clut, int x, int y,
+                                  unsigned char *string, CVECTOR *color, unsigned short mode);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9601,5 +9610,24 @@ PACKET *func_80088A60(unsigned long *ot, PACKET *packet, int x, int y,
         } while (i < 16);
         packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[value].tpage);
     }
+    return packet;
+}
+
+// FUNCTION: TM.BIN:0x80088E38
+PACKET *func_80088E38(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int first, unsigned int second)
+{
+    RECT label_texture = D_80093754;
+    RECT number_texture = D_8009375C;
+    CVECTOR color = D_80093764;
+
+    packet = func_80012C30(ot, packet, &label_texture, 0x7330, x, y + 2,
+                           D_80093768, &color, 0);
+    packet = func_800130F0(ot, packet, &number_texture, 0x7330, x + 8, y + 2,
+                           first, 4, 0);
+    packet = func_80012C30(ot, packet, &label_texture, 0x7330, x, y + 12,
+                           D_8009376C, &color, 0);
+    packet = func_800130F0(ot, packet, &number_texture, 0x7330, x + 8, y + 12,
+                           second, 4, 0);
     return packet;
 }
