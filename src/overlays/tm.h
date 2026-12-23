@@ -65,4 +65,6 @@ void func_80064868(void);
 
 void func_800649D8(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
+int func_80064C18(BpRiderTuning *tuning, int mode);
+
 #endif
