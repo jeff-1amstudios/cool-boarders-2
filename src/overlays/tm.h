@@ -375,4 +375,6 @@ typedef struct TmCoursePlacementView {
     TmCoursePosition positions[8];
 } TmCoursePlacementView;
 
+int func_80075204(void);
+
 #endif

@@ -430,6 +430,8 @@ extern void func_8008B330(GsDOBJ2 *object, GsOT *ot, int shift,
 
 extern void func_80075114(TmCourseResources *course, int slot, int direction);
 
+extern int rand(void);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6172,4 +6174,29 @@ void func_80075114(TmCourseResources *course, int slot, int direction)
     coordinate->coord.t[1] = position->y;
     coordinate->coord.t[2] = position->z;
     coordinate->flg = 0;
+}
+
+// FUNCTION: TM.BIN:0x80075204
+int func_80075204(void)
+{
+    int selection = -1;
+    int i;
+
+    if (D_8009CB28 == 0 && D_8009CB34 < 10) {
+        selection = D_80096012[0] + 2;
+        if (D_8009CB34 == 7) {
+            selection = 3;
+        }
+    } else {
+        while (selection < 0) {
+            selection = rand() % 12;
+            for (i = 0; i < 3; i++) {
+                if (D_80096010[i] == selection) {
+                    selection = -1;
+                    break;
+                }
+            }
+        }
+    }
+    return selection;
 }
