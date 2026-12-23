@@ -618,4 +618,6 @@ int func_8008918C(CardGameEntry *entry, int level, int first, unsigned int time)
 DR_TPAGE *func_80089C90(unsigned long *ordering_table, TILE_16 *tile, int row,
                    int column, CVECTOR *color);
 
+int func_80089D44(int first, int second, int third, int fourth, int fifth);
+
 #endif

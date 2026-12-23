@@ -658,6 +658,13 @@ extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char
                                   RECT *texture, unsigned short clut, int x, int y,
                                   unsigned char *string, CVECTOR *color, unsigned short mode);
 
+extern SpriteTexture D_80093784;
+extern PACKET *func_8001DE20(unsigned long *ot, SPRT *sprite, int x, int y,
+                             int offset_x, int offset_y);
+extern PACKET *func_8008A1C8(unsigned long *ot, PACKET *packet, int x, int y,
+                            int selection, int first, int second, int third,
+                            int fourth, int fifth, int progress);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9667,4 +9674,133 @@ DR_TPAGE *func_80089C90(unsigned long *ordering_table, TILE_16 *tile, int row,
     ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
     return func_80012B6C(ordering_table, (DR_TPAGE *)(tile + 1), 0x20);
+}
+
+// FUNCTION: TM.BIN:0x80089D44
+int func_80089D44(int first, int second, int third, int fourth, int fifth)
+{
+    RenderBuffer buffers[2];
+    unsigned long ot[2][3];
+    SpriteTexture texture;
+    int results[2];
+    int x = 0;
+    int y = 0;
+    int phase;
+    int timer;
+    int selection;
+    int buffer;
+    unsigned int previous;
+    unsigned int buttons;
+    unsigned int pressed;
+    unsigned int old;
+    int next_timer;
+    int next_phase;
+    int progress = 0;
+    int limit;
+    int step;
+    RenderBuffer *current;
+
+    texture = D_80093784;
+    results[0] = 0;
+    results[1] = 3;
+    func_80012868(buffers, 0x2000);
+    *(unsigned long **)buffers[0].unknown_70 = ot[0];
+    *(unsigned long **)buffers[1].unknown_70 = ot[1];
+    func_80015B70(15, 200);
+    phase = 0;
+    timer = 28;
+    selection = 0;
+    if (second == 0) {
+        limit = 255;
+    } else {
+        limit = 255 - ((second - 1) * 255) / 10;
+    }
+    buffer = D_8004534C;
+    previous = -1;
+    while (phase >= 0) {
+        next_phase = phase;
+        next_timer = -1;
+        buttons = func_8001B320(0, 0);
+        old = previous;
+        previous = buttons;
+        pressed = previous ^ (old & previous);
+        switch (phase) {
+        case 0:
+            if (timer < 3) {
+                x = (timer - 2) * (timer - 2) - 4;
+                y = -x;
+            } else if ((step = timer - 3) < 7) {
+                x = (timer - 7) * (timer - 7) - 16;
+                y = -x;
+            } else {
+                step = timer - 10;
+                x = -(step * 256) / 19;
+                y = (step * 240) / 19;
+            }
+            if (timer == 0) {
+                next_phase = 1;
+                next_timer = -1;
+            }
+            break;
+        case 1:
+            y = 0;
+            x = 0;
+            if (pressed & 0x40) {
+                func_80015B70(18, 128);
+                next_phase = -1;
+            } else if ((pressed & 0x1000) && selection > 0) {
+                func_80015B70(17, 128);
+                selection--;
+                break;
+            } else if ((pressed & 0x4000) && selection <= 0) {
+                func_80015B70(17, 128);
+                selection++;
+                break;
+            }
+            if (progress < limit) {
+                progress++;
+            }
+            break;
+        }
+        current = &buffers[buffer];
+        *(PACKET **)current->unknown_78 = current->allocation;
+        ClearOTag(*(unsigned long **)current->unknown_70, 3);
+        if (phase == 0) {
+            *(SPRT **)current->unknown_78 = func_80012950(
+                *(unsigned long **)current->unknown_70,
+                *(SPRT **)current->unknown_78, 16, 16, &texture, 128);
+            *(DR_TPAGE **)current->unknown_78 = func_80012B6C(
+                *(unsigned long **)current->unknown_70,
+                *(DR_TPAGE **)current->unknown_78, texture.tpage);
+            *(PACKET **)current->unknown_78 = func_800883D0(
+                *(unsigned long **)current->unknown_70,
+                *(PACKET **)current->unknown_78, 0, 0, first, 0);
+        }
+        *(PACKET **)current->unknown_78 = func_8001DE20(
+            *(unsigned long **)current->unknown_70 + 1,
+            *(SPRT **)current->unknown_78, x, y, 0, 0);
+        *(PACKET **)current->unknown_78 = func_8008A1C8(
+            *(unsigned long **)current->unknown_70 + 2,
+            *(PACKET **)current->unknown_78, x, y, phase ? selection : -1,
+            first, second, third, fourth, fifth, progress);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(unsigned long **)current->unknown_70);
+        buffer = (buffer + 1) % 2;
+        if (timer >= 0) {
+            timer--;
+        }
+        phase = next_phase;
+        if (next_timer >= 0) {
+            timer = next_timer;
+        }
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer;
+    return results[selection];
 }
