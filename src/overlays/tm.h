@@ -29,4 +29,31 @@ void func_8006362C(BpRider *rider, int player, int character, int tuning, int op
 
 void func_80063A38(BpPlayer *player, int reverse);
 
+typedef struct TmSetupData {
+    unsigned int word_00;
+    unsigned char *data;
+} TmSetupData;
+
+typedef struct TmSetupRecord {
+    unsigned int word_00;
+    int count;
+    TmSetupData *next;
+} TmSetupRecord;
+
+typedef struct TmSetupWork {
+    BpSetupValues values;
+    unsigned int word_0c;
+    BpSetupInputs inputs;
+    TmSetupRecord *records[101];
+    int *order;
+    int counts[101];
+    unsigned char *data[101];
+    int selected;
+    int previous;
+    int progress;
+    int active;
+} TmSetupWork;
+
+void func_80064304(BpSetupState *first, void *second, int player, int special);
+
 #endif

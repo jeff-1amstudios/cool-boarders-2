@@ -178,13 +178,24 @@ extern int func_80068994(BpStartPlayer *player, int start, short x, short y, sho
 
 extern void *func_8001F1A0(unsigned int size);
 extern void func_80064C18(BpRiderTuning *tuning, int mode);
-extern void func_80064304(void *first, void *second, int player, int special);
+extern void func_80064304(BpSetupState *first, void *second, int player, int special);
 extern BpRiderCourseValues D_8009227C;
 extern BpRiderBaseValues D_8009229C;
 extern BpRiderCourseFlags D_8009251C;
 extern BpRiderCourseScales D_8009265C;
 extern BpRiderProfile D_80093F1C[8];
 extern int D_8009400C;
+
+extern unsigned int D_8009C8D0;
+extern unsigned int D_8009C8D8;
+extern TmSetupRecord **D_8009C8B8;
+extern TmSetupRecord **D_8009C8BC;
+extern int D_80093ED0[];
+extern int D_80093F00[];
+extern unsigned char D_80093FA0[];
+extern void func_80090D28(BpSetupState *first, void *a, void *b, void *c,
+                          int count, unsigned int coordinate);
+extern void func_800644B4(BpSetupState *first, void *second, int index, int start, int end);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -2534,4 +2545,54 @@ void func_80063A38(BpPlayer *player, int reverse)
     state->byte_490a = 0;
     state->byte_490b = 0;
     state->value_48fc = 0;
+}
+
+// FUNCTION: TM.BIN:0x80064304
+void func_80064304(BpSetupState *first, void *second, int player, int special)
+{
+    unsigned int coordinate = 0;
+    int start;
+    int end;
+    int *order;
+    int i;
+    TmSetupRecord **source;
+
+    switch (player) {
+    case 0:
+        coordinate = D_8009C8D0;
+        break;
+    case 1:
+        coordinate = D_8009C8D8;
+        break;
+    }
+    start = 0;
+    if (special == 0) {
+        order = D_80093ED0;
+        start = -120;
+        end = 120;
+        source = D_8009C8B8;
+        for (i = 1; i < 101; i++) {
+            ((TmSetupWork *)first)->records[i] = source[i];
+        }
+    } else {
+        order = D_80093F00;
+        end = 100;
+        for (i = 1; i < 101; i++) {
+            ((TmSetupWork *)first)->records[i] = D_8009C8BC[D_80093FA0[i]];
+        }
+    }
+    ((TmSetupWork *)first)->selected = -1;
+    ((TmSetupWork *)first)->previous = -1;
+    ((TmSetupWork *)first)->active = 1;
+    ((TmSetupWork *)first)->word_0c = coordinate;
+    ((TmSetupWork *)first)->order = order;
+    ((TmSetupWork *)first)->progress = 0;
+    func_80090D28(first, ((TmSetupWork *)first)->inputs.first, ((TmSetupWork *)first)->inputs.second,
+                   ((TmSetupWork *)first)->inputs.third, 32, ((TmSetupWork *)first)->word_0c);
+    for (i = 1; i < 101; i++) {
+        ((TmSetupWork *)first)->counts[i] = ((TmSetupWork *)first)->records[i]->count;
+        ((TmSetupWork *)first)->data[i] = ((TmSetupWork *)first)->records[i]->next->data;
+        ((TmSetupWork *)first)->records[i] = (TmSetupRecord *)((unsigned char *)((TmSetupWork *)first)->records[i] + 8);
+    }
+    func_800644B4(first, second, 1, start, end);
 }
