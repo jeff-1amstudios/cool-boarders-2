@@ -547,4 +547,6 @@ PACKET *func_8007F1CC(GsOT *ot, int index, PACKET *packets, int shift);
 
 void func_8007F9B0(short reverse);
 
+void func_8007FF60(BpModelResources *resources);
+
 #endif
