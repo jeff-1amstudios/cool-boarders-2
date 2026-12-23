@@ -117,4 +117,6 @@ int func_80068C90(BpPlayerReset *player, TmPlayerFeedback *feedback);
 
 int func_800690C0(TmPlayerFeedback *score);
 
+int func_80069118(BpMovePlayer *player);
+
 #endif
