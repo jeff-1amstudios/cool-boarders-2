@@ -119,6 +119,8 @@ extern int D_8009DB70;
 
 extern int func_80069908(GsOT *ot, BpPlayer *resource, unsigned int flags, int fourth, int fifth);
 
+extern int D_80093EA8[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -958,4 +960,22 @@ void func_8005F084(int mode, unsigned int flags)
         result = func_80069908(*ot, resource, selected, zero, zero);
         *(int *)(resource->unknown_0000 + 0x1e0) = result;
     } while (index < 1);
+}
+
+// FUNCTION: TM.BIN:0x8005F150
+int func_8005F150(int index, int value, int distance, int penalty)
+{
+    int result;
+
+    value += 2500;
+    value += (D_80093EA8[index] - distance) / 20;
+    if (penalty != 0) {
+        result = value - penalty * 10;
+    } else {
+        result = value + 500;
+    }
+    if (result < 0) {
+        result = 0;
+    }
+    return result;
 }
