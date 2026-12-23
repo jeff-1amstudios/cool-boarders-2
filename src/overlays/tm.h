@@ -20,4 +20,6 @@ int func_80061A68(BpMotionPlayer *player, int limit, int divisor);
 
 unsigned int func_80061C1C(BpMotionPlayer *player);
 
+void func_80061F7C(BpMotionPlayer *player, int direction);
+
 #endif
