@@ -12372,3 +12372,12 @@ int func_8008A80C(int value, char *buffer, int width, char pad)
     }
     return nonnegative;
 }
+
+// FUNCTION: SBC2.BIN:0x8008A9A4
+void func_8008A9A4(GsOT_TAG *tag, int font)
+{
+    *(DR_MODE *)D_80058ACC = D_8009B5B8[font].draw_mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
