@@ -192,4 +192,6 @@ int func_8006E39C(VECTOR *position, int start, BpSurfaceState *surface, int mode
 
 void func_8006E574(BpSurfaceState *surface, VECTOR *position);
 
+void func_8006E7D0(BpSurfaceState *surface, SVECTOR *delta, SVECTOR *result);
+
 #endif
