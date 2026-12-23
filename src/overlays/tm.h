@@ -133,4 +133,6 @@ typedef struct TmRunScoreBuffer {
 
 void func_80069738(TmRunScoreBuffer *player);
 
+void func_800697C4(int mode);
+
 #endif

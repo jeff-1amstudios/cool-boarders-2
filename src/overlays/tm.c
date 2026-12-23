@@ -259,6 +259,12 @@ extern unsigned short D_8009B534;
 extern unsigned short D_8009B536;
 extern unsigned short D_8009B53A;
 
+extern POLY_FT4 D_8009C948;
+extern char D_8009271C[9];
+extern char D_8009C970[9];
+extern int D_8009C980;
+extern int D_8009DB84;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3458,4 +3464,40 @@ void func_80069738(TmRunScoreBuffer *player)
         player->scores[0] = player->scores[player->count - 1];
         player->count = 1;
     }
+}
+
+// FUNCTION: TM.BIN:0x800697C4
+void func_800697C4(int mode)
+{
+    int texture_index = 4;
+    int texture_stride;
+    int u;
+
+    if (mode != 0) {
+        D_8009C980 = -1;
+    } else {
+        D_8009C980 = 0;
+    }
+
+    __builtin_memcpy(D_8009C970, D_8009271C, sizeof(D_8009271C));
+    D_8009DB84 = 0;
+    D_8009C970[4] = '"';
+
+    SetPolyFT4(&D_8009C948);
+    D_8009C948.r0 = 128;
+    D_8009C948.g0 = 128;
+    D_8009C948.b0 = 128;
+    D_8009C948.clut = GetClut(816, 464);
+    D_8009C948.tpage = GetTPage(0, 2, 384, 256);
+
+    texture_stride = 24;
+    D_8009C948.v0 = 0;
+    D_8009C948.v1 = 0;
+    D_8009C948.v2 = 47;
+    D_8009C948.v3 = 47;
+    u = texture_index * texture_stride;
+    D_8009C948.u0 = u;
+    D_8009C948.u1 = u + 47;
+    D_8009C948.u2 = u;
+    D_8009C948.u3 = u + 47;
 }
