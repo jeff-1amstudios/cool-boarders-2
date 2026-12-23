@@ -613,6 +613,9 @@ extern short D_8009D638;
 extern short D_8009D63C;
 extern short D_8009D640;
 
+extern short D_8009D644;
+extern short D_8009D648;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9162,4 +9165,122 @@ short func_8008741C(short glyph)
         }
     }
     return width;
+}
+
+// FUNCTION: TM.BIN:0x8008745C
+PACKET *func_8008745C(GsOT_TAG *tag, PACKET *packet, short glyph, short x, short mode)
+{
+    int clut_x, clut_y;
+    unsigned char v, u;
+    SPRT *sprite;
+    DR_TPAGE *page;
+    unsigned long command;
+
+    switch (glyph) {
+    case 0:
+        clut_x = 0x380; clut_y = 0x1D2; u = 0x60; v = 0x10;
+        break;
+    case 1:
+        clut_x = 0x390; clut_y = 0x1D2; u = 0x70; v = 0x10;
+        break;
+    case 2:
+        if (mode) {
+            clut_x = 0x370; clut_y = 0x1D2; u = 0x50; v = 0x10;
+        } else {
+            clut_x = 0x360; clut_y = 0x1D2; u = 0x40; v = 0x10;
+        }
+        break;
+    case 3:
+        if (mode) {
+            clut_x = 0x360; clut_y = 0x1D2; u = 0x40; v = 0x10;
+        } else {
+            clut_x = 0x370; clut_y = 0x1D2; u = 0x50; v = 0x10;
+        }
+        break;
+    case 4:
+        clut_x = 0x340; clut_y = 0x1D2; u = 0x20; v = 0x10;
+        break;
+    case 5:
+        clut_x = 0x350; clut_y = 0x1D2; u = 0x30; v = 0x10;
+        break;
+    case 6:
+        clut_x = 0x320; clut_y = 0x1D2; u = 0; v = 0x10;
+        break;
+    case 7:
+        clut_x = 0x330; clut_y = 0x1D2; u = 0x10; v = 0x10;
+        break;
+    case 8:
+        if (D_8009D644 != glyph) D_8009D648 = rand() % 2;
+        if (mode) {
+            if (D_8009D648) {
+                clut_x = 0x3D0; clut_y = 0x1D2; u = 0xB0; v = 0x10;
+            } else {
+                goto random_low;
+            }
+        } else {
+            if (D_8009D648) {
+                clut_x = 0x3C0; clut_y = 0x1D2; u = 0xA0; v = 0x10;
+            } else {
+                clut_x = 0x3B0; clut_y = 0x1D2; u = 0x90; v = 0x10;
+            }
+        }
+        goto random_done;
+    case 9:
+        if (D_8009D644 != glyph) D_8009D648 = rand() % 2;
+        if (mode) {
+            if (D_8009D648) {
+                clut_x = 0x3C0; clut_y = 0x1D2; u = 0xA0; v = 0x10;
+            } else {
+                clut_x = 0x3B0; clut_y = 0x1D2; u = 0x90; v = 0x10;
+            }
+        } else {
+            if (D_8009D648) {
+                clut_x = 0x3D0; clut_y = 0x1D2; u = 0xB0; v = 0x10;
+            } else {
+                goto random_low;
+            }
+        }
+        goto random_done;
+    random_low:
+        clut_x = 0x3A0; clut_y = 0x1D2; u = 0x80; v = 0x10;
+    random_done:
+        D_8009D644 = glyph;
+        break;
+    default:
+        clut_x = 0; clut_y = 0; u = 0; v = 0;
+        break;
+    }
+    sprite = (SPRT *)packet;
+    packet += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x64;
+    if ((unsigned short)(glyph - 4) < 2) {
+        sprite->r0 = 0x80; sprite->g0 = 0x30; sprite->b0 = 0x30;
+    } else if ((unsigned short)(glyph - 6) < 2) {
+        sprite->r0 = 0x30; sprite->g0 = 0x30; sprite->b0 = 0x80;
+    } else {
+        sprite->r0 = 0x80; sprite->g0 = 0x80; sprite->b0 = 0x80;
+    }
+    sprite->clut = GetClut(clut_x, clut_y);
+    sprite->x0 = x - 160;
+    sprite->y0 = 56;
+    sprite->w = 16;
+    sprite->v0 = v;
+    sprite->u0 = u;
+    sprite->h = 12;
+    ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+
+    page = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        command = 0xE1001000 | (GetTPage(0, 0, 0x140, 0) & 0x27FF);
+    } else {
+        command = 0xE1000400 | (GetTPage(0, 0, 0x140, 0) & 0x09FF);
+    }
+    page->code[0] = command;
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    return packet;
 }
