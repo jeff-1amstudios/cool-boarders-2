@@ -4409,3 +4409,38 @@ int func_8006D940(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
     }
     return surface;
 }
+
+// FUNCTION: TM.BIN:0x8006E2B0
+int func_8006E2B0(BpSurfacePlayer *player)
+{
+    BpSurfaceState query;
+    int result;
+    int surface;
+
+    query.y = 0x800;
+    query.surface = -1;
+    query.kind = 0;
+    query.x = 0;
+    query.z = 0;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    func_8006E39C(&player->position, player->start, &query, 0);
+    surface = query.surface;
+    if (surface >= 0) {
+        player->surface = surface;
+        player->location.entry = &D_8009D958[surface];
+        player->location.related[0] = player->location.entry->related[0];
+        player->location.related[1] = player->location.entry->related[1];
+        player->location.related[2] = player->location.entry->related[2];
+        player->location.x = ((int *)player->location.entry->unknown_00)[0];
+        player->location.y = ((int *)player->location.entry->unknown_00)[1];
+        result = -1;
+        player->location.z = ((int *)player->location.entry->unknown_00)[2];
+    } else {
+        result = 0;
+    }
+    return result;
+}
