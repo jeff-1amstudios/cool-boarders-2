@@ -82,7 +82,8 @@ segments:
   - [0x4cc8, c, func_8005F830]
   - [0x4d10, c, func_8005F878]
   - [0x4e30, c, func_8005F998]
-  - [0x4e9c, asm, body_4E9C]
+  - [0x4e9c, c, func_8005FA04]
+  - [0x5134, asm, body_5134]
   # Two nine-entry switch tables and their intervening alignment word.
   - start: 0x372a0
     type: .rodata
@@ -95,4 +96,10 @@ segments:
     name: func_8005F998
     linker_section_order: .data
   - [0x373c8, data, data_373C8]
+  # Seven-entry switch table emitted by func_8005FA04.
+  - start: 0x373cc
+    type: .rodata
+    name: func_8005FA04
+    linker_section_order: .data
+  - [0x373e8, data, data_373E8]
 - [0x47268]
