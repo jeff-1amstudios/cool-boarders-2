@@ -5196,3 +5196,11 @@ void func_80071B3C(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
         D_8009C9B8 = 0;
     }
 }
+
+// FUNCTION: TM.BIN:0x80071C9C
+void func_80071C9C(void)
+{
+    if (D_8009C9B0 != 0) {
+        D_8009C9B0--;
+    }
+}

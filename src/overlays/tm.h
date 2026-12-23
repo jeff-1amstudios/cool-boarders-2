@@ -225,4 +225,6 @@ int func_80070ED4(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
 
 void func_80071B3C(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+void func_80071C9C(void);
+
 #endif
