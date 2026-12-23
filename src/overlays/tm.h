@@ -549,4 +549,6 @@ void func_8007F9B0(short reverse);
 
 void func_8007FF60(BpModelResources *resources);
 
+void func_8007FFB0(BpModelHeader *model);
+
 #endif
