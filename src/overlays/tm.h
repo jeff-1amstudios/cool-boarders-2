@@ -123,4 +123,14 @@ void func_80069388(SbcInputPlayer *player, unsigned int side);
 
 void func_80069704(BpMotionPlayer *player);
 
+typedef struct TmRunScoreBuffer {
+    unsigned char unknown_0000[0x848];
+    BpRunScore *scores;
+    BpRunScore current_score;
+    short capacity;
+    short count;
+} TmRunScoreBuffer;
+
+void func_80069738(TmRunScoreBuffer *player);
+
 #endif

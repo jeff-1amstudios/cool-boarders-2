@@ -3450,3 +3450,12 @@ void func_80069704(BpMotionPlayer *player)
         history_a++;
     } while (i < 16);
 }
+
+// FUNCTION: TM.BIN:0x80069738
+void func_80069738(TmRunScoreBuffer *player)
+{
+    if (player->count == player->capacity) {
+        player->scores[0] = player->scores[player->count - 1];
+        player->count = 1;
+    }
+}
