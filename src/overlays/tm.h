@@ -173,4 +173,6 @@ void func_8006ACF8(GsOT *ot, int *state, int frozen, int duration, int angle);
 
 void func_8006B110(GsOT *ot, int *state, int frozen, int value);
 
+void func_8006B2F4(GsOT *ot, int combo);
+
 #endif

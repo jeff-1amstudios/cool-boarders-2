@@ -303,6 +303,10 @@ extern void func_80075C04(GsOT *ot, int offset);
 
 extern void func_80078114(GsOT *ot, int x, int y, int value, int frame);
 
+extern char D_80092928[11];
+extern int D_8009DB94;
+extern void func_8008FFCC(int font, int mode, int r, int g, int b);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3948,4 +3952,18 @@ void func_8006B110(GsOT *ot, int *state, int frozen, int value)
     frame %= 48;
     func_80078114(ot, -152, 88, value, frame / 6);
     *state = frame;
+}
+
+// FUNCTION: TM.BIN:0x8006B2F4
+void func_8006B2F4(GsOT *ot, int combo)
+{
+    char text[64];
+    int y = -92;
+
+    if (combo > 1) {
+        sprintf(text, D_80092928, combo);
+        func_8008FFCC(D_8009DB94, 0, 64, 128, 64);
+        func_8008FC10(&ot->org[3], D_8009DB94, text, 56, y, 0);
+        func_8008FFCC(D_8009DB94, 0, 128, 128, 128);
+    }
 }
