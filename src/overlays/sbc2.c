@@ -12423,3 +12423,15 @@ int func_8008AA40(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
     }
     return count;
 }
+// FUNCTION: SBC2.BIN:0x8008ABB0
+void func_8008ABB0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite = &D_8009B5B8[font].sprite;
+    int advance_x = D_8009B5B8[font].advance_x;
+    int advance_y = D_8009B5B8[font].advance_y;
+    DR_MODE *draw_mode = &D_8009B5B8[font].draw_mode;
+
+    func_8008AA40(tag, sprite, (unsigned char *)text, x, y,
+                  advance_x, advance_y, wrap);
+    func_8008BA98(tag, draw_mode);
+}
