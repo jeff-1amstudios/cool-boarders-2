@@ -32,6 +32,8 @@ extern GsOT *D_8009DB6C;
 
 extern unsigned int D_80093EA4;
 
+extern int D_8009B56C;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -197,4 +199,12 @@ unsigned int func_8005B844(unsigned int value, int mode)
         break;
     }
     return D_80093EA4;
+}
+
+// FUNCTION: TM.BIN:0x8005B89C
+void func_8005B89C(void)
+{
+    if (D_8009B56C < 0) {
+        D_8009B56C = 0;
+    }
 }
