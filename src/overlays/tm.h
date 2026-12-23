@@ -137,4 +137,13 @@ void func_800697C4(int mode);
 
 int func_80069B34(GsOT *ot, int move_left, int position, int x, int y);
 
+typedef struct TmSurfaceMotionPlayer {
+    unsigned char unknown_000[0x80];
+    BpSurfaceState surface;
+    unsigned char unknown_0d8[0x58];
+    BpSurfaceState alternate_surface;
+} TmSurfaceMotionPlayer;
+
+void func_80069B9C(GsOT *ot, BpPlayer *player, unsigned int shift);
+
 #endif
