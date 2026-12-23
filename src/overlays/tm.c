@@ -546,6 +546,8 @@ extern BpPathRow *D_8009CBD8;
 extern int D_8009CBDC[8];
 extern int D_8009CBFC[8];
 
+extern int func_8007F178(int x1, int z1, int x2, int z2);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8186,4 +8188,29 @@ void func_8007E968(BpPathRow *rows)
         D_8009CBFC[i] = 0;
     }
     D_8009CBD8 = rows;
+}
+
+// FUNCTION: TM.BIN:0x8007F02C
+int func_8007F02C(short side, short first, short second, VECTOR *position, short reverse)
+{
+    int result;
+
+    if (reverse) {
+        position->vx = -D_8009CBD8[first].x[side];
+    } else {
+        position->vx = D_8009CBD8[first].x[side];
+    }
+    position->vz = D_8009CBD8[first].z[side];
+    if (reverse) {
+        result = func_8007F178(-D_8009CBD8[first].x[side],
+                                  D_8009CBD8[first].z[side],
+                                  -D_8009CBD8[second].x[side],
+                                  D_8009CBD8[second].z[side]);
+    } else {
+        result = func_8007F178(D_8009CBD8[first].x[side],
+                                  D_8009CBD8[first].z[side],
+                                  D_8009CBD8[second].x[side],
+                                  D_8009CBD8[second].z[side]);
+    }
+    return (short)result;
 }

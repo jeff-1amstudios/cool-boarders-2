@@ -539,4 +539,6 @@ void func_8007E858(unsigned int preset);
 
 void func_8007E968(BpPathRow *rows);
 
+int func_8007F02C(short side, short first, short second, VECTOR *position, short reverse);
+
 #endif
