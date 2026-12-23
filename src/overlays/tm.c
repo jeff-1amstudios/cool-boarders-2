@@ -292,6 +292,8 @@ extern char D_800928F8[5];
 extern char *D_80094194[13];
 extern char *D_800941C8[6];
 
+extern PACKET *func_8007AB68(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3844,4 +3846,10 @@ int func_8006A840(TmPlayerFeedback *feedback, char *text, int line)
         index--;
     }
     return index;
+}
+
+// FUNCTION: TM.BIN:0x8006AA70
+void func_8006AA70(GsOT *ot, void *data, int different)
+{
+    D_80058ACC = func_8007AB68(&ot->org[3], D_80058ACC, data, different);
 }
