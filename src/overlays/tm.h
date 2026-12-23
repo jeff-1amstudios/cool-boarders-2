@@ -580,4 +580,11 @@ PACKET *func_80087A08(GsOT_TAG *tag, PACKET *packet, char *text, short x, short 
 
 void func_80088164(int mode);
 
+typedef struct TmMenuColors {
+    CVECTOR entries[2];
+} TmMenuColors;
+
+PACKET *func_800883D0(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int selection, int phase);
+
 #endif

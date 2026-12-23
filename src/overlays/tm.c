@@ -630,6 +630,15 @@ extern void func_80012868(RenderBuffer *buffers, unsigned int size);
 extern PACKET *func_800882C8(unsigned long *ot, PACKET *packet, unsigned int buttons,
                               int *state, int x, int y);
 
+extern TmMenuColors D_800936B0;
+extern SpriteTexture D_800936B8;
+extern CardGameEntry card_game_entries[3];
+extern PACKET *func_80088694(unsigned long *ot, PACKET *packet, int x, int y,
+                            int row, CardGameEntry *entry, int selected);
+extern unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packet,
+                            short x, short y, short width, int height, int border,
+                            CVECTOR *color, unsigned int shade, unsigned int flags);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9447,4 +9456,44 @@ void func_80088164(int mode)
     func_8001F378(buffers[0].allocation);
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
+}
+
+// FUNCTION: TM.BIN:0x800883D0
+PACKET *func_800883D0(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int selection, int phase)
+{
+    TmMenuColors colors = D_800936B0;
+    CVECTOR highlight;
+    SpriteTexture texture = D_800936B8;
+    int row_y = y + 60;
+    int row;
+    int draw_x;
+
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ordering_table, (SPRT *)packet, x + 20, row_y,
+                             &texture, 144);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+              int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+              (ordering_table, packet, x + 20, row_y, texture.w,
+               texture.h, 3, &colors.entries[0], 128, 0);
+    row_y = y + 82;
+    row = 0;
+    draw_x = x + 20;
+    do {
+        packet = func_80088694(ordering_table, packet, draw_x, row_y, row,
+                               &card_game_entries[row], selection == row);
+        highlight = colors.entries[0];
+        if (selection == row) {
+            highlight.r += (255 - highlight.r) * phase / 255;
+            highlight.g += (255 - highlight.g) * phase / 255;
+            highlight.b += (255 - highlight.b) * phase / 255;
+        }
+        packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+                  int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+                  (ordering_table, packet, draw_x, row_y, 280, 22, 3, &highlight, 128, 0);
+        ++row;
+        row_y += 28;
+    } while (row < 3);
+    return packet;
 }
