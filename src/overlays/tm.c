@@ -3050,3 +3050,16 @@ int func_80068C08(int sample_index)
     }
     return result;
 }
+
+// FUNCTION: TM.BIN:0x80068C4C
+void func_80068C4C(int sample_index, int mode)
+{
+    if (sample_index >= 0) {
+        if (mode == 5) {
+            sample_index = -1;
+        } else if (mode == 6) {
+            sample_index = -1;
+        }
+        func_80016A24(0x10000, sample_index);
+    }
+}
