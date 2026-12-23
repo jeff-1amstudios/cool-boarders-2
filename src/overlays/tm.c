@@ -208,3 +208,11 @@ void func_8005B89C(void)
         D_8009B56C = 0;
     }
 }
+
+// FUNCTION: TM.BIN:0x8005B8C0
+void func_8005B8C0(void)
+{
+    if (D_8009B56C >= 0) {
+        D_8009B56C++;
+    }
+}
