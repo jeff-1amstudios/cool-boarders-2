@@ -458,6 +458,8 @@ extern DVECTOR *D_8009CB70;
 
 extern int D_8009D994;
 
+extern void func_8008FA04(GsOT_TAG *tag, int font);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6735,5 +6737,68 @@ int func_80076A54(GsOT_TAG *tag, int value, int x, int y)
     D_8009CB68->r0 = 0x80;
     D_8009CB68->g0 = 0x80;
     D_8009CB68->b0 = 0x80;
+    return count;
+}
+
+// FUNCTION: TM.BIN:0x80076C54
+int func_80076C54(GsOT_TAG *tag, int value, int x, int y, int requested_places, int requested_padding)
+{
+    short digits[16];
+    SPRT *sprite = &D_8009D998[D_8009DB88].sprite;
+    unsigned char saved_v = sprite->v0;
+    int spacing = D_8009D998[D_8009DB88].advance_x;
+    int places;
+    int padding;
+    int fixed;
+    int i;
+    int count;
+    unsigned char saved_u;
+
+    sprite->v0 += sprite->h;
+    places = requested_places;
+    padding = requested_padding;
+    if (value < 0) {
+        value = -value;
+    }
+    if (places < 0) {
+        fixed = -1;
+        places = 16;
+        padding = -1;
+    } else {
+        fixed = places;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = padding;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 += sprite->w * digits[i];
+            func_80090A74(tag, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += spacing;
+        } else if (fixed >= 0) {
+            count++;
+            sprite->x0 += spacing;
+        }
+    }
+    func_8008FA04(tag, D_8009DB88);
+    sprite->v0 = saved_v;
     return count;
 }
