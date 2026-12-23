@@ -59,4 +59,6 @@ void func_80064304(BpSetupState *first, void *second, int player, int special);
 GsCOORDINATE2 *func_8006457C(BpAnimationState *state, GsCOORDINATE2 *parent,
                             int offset, int extent);
 
+void func_80064690(int flip_first, int flip_second);
+
 #endif
