@@ -10182,3 +10182,15 @@ int func_8008F86C(int value, char *buffer, int width, char pad)
     }
     return nonnegative;
 }
+
+// FUNCTION: TM.BIN:0x8008FA04
+void func_8008FA04(GsOT_TAG *tag, int font)
+{
+    unsigned long packet_address;
+
+    *(DR_MODE *)D_80058ACC = D_8009D998[font].draw_mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    packet_address = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+    tag->p = packet_address;
+}

@@ -671,4 +671,6 @@ void func_8008F370(VECTOR *start, VECTOR *end, int distance_start, int distance_
 
 int func_8008F86C(int value, char *buffer, int width, char pad);
 
+void func_8008FA04(GsOT_TAG *tag, int font);
+
 #endif
