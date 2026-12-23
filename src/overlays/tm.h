@@ -641,4 +641,7 @@ void func_8008AE60(int radius, SVECTOR *rotation, SVECTOR *result);
 
 long func_8008AF08(long x, long y, long z, short *angles);
 
+void func_8008AFA0(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
+                   unsigned int capacity, unsigned char blockSize);
+
 #endif

@@ -9901,3 +9901,49 @@ long func_8008AF08(long x, long y, long z, short *angles)
     angles[1] = (ratan2(x, z) << 20) >> 20;
     return horizontal;
 }
+
+// FUNCTION: TM.BIN:0x8008AFA0
+void func_8008AFA0(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
+                   unsigned int capacity, unsigned char blockSize)
+{
+    unsigned char previous[256];
+    unsigned char *input = source;
+    unsigned char *output = (unsigned char *)(dest + 1);
+    unsigned char *mask = output;
+    unsigned char *end = (unsigned char *)dest + capacity;
+    int maskSize = blockSize / 8 + (blockSize % 8 != 0);
+    int i;
+    int index;
+
+    dest->magic[0] = 'K';
+    dest->magic[1] = 'i';
+    dest->magic[2] = 'd';
+    dest->blockSize = blockSize;
+
+    for (i = 0; i < maskSize; i++)
+        mask[i] = 0;
+    output += maskSize;
+    for (i = 0; i < blockSize; i++) {
+        output[i] = previous[i] = input[i];
+        index = i / 8;
+        mask[index] |= 1 << (i % 8);
+    }
+    input += blockSize;
+    output += blockSize;
+
+    while (input - source < sourceSize && output < end) {
+        mask = output;
+        for (i = 0; i < maskSize; i++)
+            mask[i] = 0;
+        output += maskSize;
+        for (i = 0; i < blockSize && output < end; i++) {
+            if (input - source + i < sourceSize && input[i] != previous[i]) {
+                *output++ = previous[i] = input[i];
+                index = i / 8;
+                mask[index] |= 1 << (i % 8);
+            }
+        }
+        input += blockSize;
+    }
+    dest->encodedSize = output - (unsigned char *)dest;
+}
