@@ -436,4 +436,11 @@ void func_80077A98(GsOT *ot, int x, int y, unsigned int time);
 
 void func_80077C08(GsOT *ot, int x, int y, int value, int draw_mode);
 
+typedef struct TmPointsSuffix {
+    char text[4];
+} TmPointsSuffix;
+
+void func_80078024(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, int score);
+
 #endif

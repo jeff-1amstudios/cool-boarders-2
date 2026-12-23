@@ -462,6 +462,8 @@ extern void func_8008FA04(GsOT_TAG *tag, int font);
 
 #include "tm_digits.h"
 
+extern char D_80092F9C[4];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6922,4 +6924,21 @@ void func_80077C08(GsOT *ot, int x, int y, int value, int draw_mode)
     if (draw_mode) {
         func_80090AF8(tag, D_8009CB6C + 5);
     }
+}
+
+// FUNCTION: TM.BIN:0x80078024
+void func_80078024(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, int score)
+{
+    char suffix[4];
+    GsOT_TAG *tag = ot->org + 3;
+
+    *(TmPointsSuffix *)suffix = *(TmPointsSuffix *)D_80092F9C;
+    func_80077A98(ot, x, y, first_time);
+    y += 9;
+    func_80077A98(ot, x, y, second_time);
+    y += 9;
+    func_80076C54(tag, score, x, y, 5, -1);
+    x += 40;
+    func_8008FC10(ot->org + 3, D_8009DB88, suffix, x, y, 0);
 }
