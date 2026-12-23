@@ -1275,3 +1275,23 @@ void func_8005FC9C(BpMotionState *state, int *position)
     state->samples[selected].y = position[1];
     state->samples[selected].z = position[2];
 }
+
+// FUNCTION: TM.BIN:0x8005FCE8
+void func_8005FCE8(BpMotionState *state, int amount)
+{
+    int movement[3];
+    int i;
+    BpMotionSample *sample;
+
+    movement[0] = 0;
+    movement[1] = amount * 0x4CD2;
+    movement[2] = amount * -0x83D4;
+    i = 0;
+    do {
+        sample = &state->samples[i];
+        sample->x += movement[0];
+        sample->y += movement[1];
+        sample->z += movement[2];
+        i++;
+    } while (i < 4);
+}
