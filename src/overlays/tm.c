@@ -7174,3 +7174,9 @@ void func_80079AB0(int count)
         D_8009DB68[i].previous_screen.packed = 0x7FFF7FFF;
     }
 }
+
+// FUNCTION: TM.BIN:0x80079FD4
+void func_80079FD4(void)
+{
+    func_8001F378(D_8009DB68);
+}
