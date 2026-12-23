@@ -531,4 +531,6 @@ void func_8007E06C(int value);
 
 void func_8007E5CC(int sample, int fadeInDuration, short volume);
 
+int func_8007E620(int fadeOutDuration, int singleStep);
+
 #endif
