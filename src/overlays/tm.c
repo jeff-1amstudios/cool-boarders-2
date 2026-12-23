@@ -10247,3 +10247,29 @@ void func_8008FC10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
                   advance_x, advance_y, wrap);
     func_80090AF8(tag, draw_mode);
 }
+
+// FUNCTION: TM.BIN:0x8008FCA4
+void func_8008FCA4(GsOT_TAG *tag, int font, char *text, int column, int row, int wrap)
+{
+    BpFont *entry = &D_8009D998[font];
+    int advance_x = D_8009D998[font].advance_x;
+    int advance_y = D_8009D998[font].advance_y;
+    DR_MODE *draw_mode = &D_8009D998[font].draw_mode;
+    int x;
+    int y;
+
+    if (column < 0) {
+        x = -(strlen(text) >> 1) * entry->sprite.w;
+    } else {
+        x = column * entry->sprite.w - (D_80058E10 >> 1);
+    }
+    do {
+        y = 0;
+        if (row >= 0) {
+            y = row * entry->sprite.h - (D_80058E18 >> 1);
+        }
+    } while (0);
+    func_8008FAA0(tag, &entry->sprite, (unsigned char *)text, x, y,
+                  advance_x, advance_y, wrap);
+    func_80090AF8(tag, draw_mode);
+}
