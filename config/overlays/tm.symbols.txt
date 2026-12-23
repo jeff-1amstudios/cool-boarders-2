@@ -358,3 +358,6 @@ func_8006AB90 = 0x8006AB90; // type:func
 func_80076E40 = 0x80076E40; // type:func
 
 func_80075B30 = 0x80075B30; // type:func
+
+func_8006ABF4 = 0x8006ABF4; // type:func
+RotTransPers = 0x8002043C; // type:func
