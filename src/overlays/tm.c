@@ -360,6 +360,8 @@ extern unsigned int D_8009D97C;
 extern void func_8006B5F4(BpPlayer *player);
 extern void func_8007A110(void *effects, int x, int y, int z, int active);
 
+extern int D_8009CAC8;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5340,4 +5342,10 @@ void func_80071E3C(BpMotionPlayer *player, int animation, int step, int mode)
     for (mode = 2; mode != 0; mode--) {
         ((TmFramePlayer *)player)->surfaces[mode] = ((TmFramePlayer *)player)->surfaces[mode - 1];
     }
+}
+
+// FUNCTION: TM.BIN:0x800727F0
+void func_800727F0(void)
+{
+    D_8009CAC8 = 0;
 }
