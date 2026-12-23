@@ -12590,3 +12590,18 @@ void func_8008B2A0(SVECTOR *input, SVECTOR *output)
     ApplyMatrixSV(&D_8009B7F8, input, output);
     PopMatrix();
 }
+
+// FUNCTION: SBC2.BIN:0x8008B3C8
+void func_8008B3C8(SVECTOR *rotation)
+{
+    D_8009B820.vx = 0;
+    D_8009B820.vy = 0;
+    D_8009B820.vz = 0;
+    D_8009B580 = D_8009B820;
+    D_8009B7F8 = D_80058E20;
+    D_8009B940 = D_80058E20;
+    D_8009B820 = *rotation;
+    D_8009B820.vx = (D_8009B820.vx << 20) >> 20;
+    D_8009B820.vy = (D_8009B820.vy << 20) >> 20;
+    D_8009B820.vz = (D_8009B820.vz << 20) >> 20;
+}
