@@ -324,6 +324,13 @@ extern int func_8006DC98(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR 
                          SVECTOR *hit_start, SVECTOR *hit_end, int mode);
 extern void func_80071B3C(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+extern int func_8006CA34(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
+extern void func_8006F560(void *data, void *header);
+extern short D_8009600C;
+extern short D_80096010[];
+extern short D_80096012[];
+extern void *D_8009DD1C[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4441,6 +4448,37 @@ int func_8006E2B0(BpSurfacePlayer *player)
         player->location.z = ((int *)player->location.entry->unknown_00)[2];
     } else {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: TM.BIN:0x8006E39C
+int func_8006E39C(VECTOR *position, int start, BpSurfaceState *surface, int mode)
+{
+    VECTOR local_position;
+    BpRenderEntry *entry;
+    int result;
+    int i;
+
+    entry = &D_8009D958[start];
+    local_position = *position;
+    result = func_8006CA34(&local_position, start, surface, mode);
+    if (surface->surface < 0) {
+        for (i = 0; i <= 2; i++) {
+            if (entry->related[2 - i] >= 0) {
+                result = func_8006CA34(&local_position, entry->related[2 - i], surface, mode);
+                if (surface->surface >= 0) {
+                    break;
+                }
+            }
+        }
+        if (surface->surface < 0 && start == 7) {
+            i = D_80096012[D_8009600C];
+            func_8006F560(D_8009DD1C[i * 0x13D], 0);
+            result = func_8006CA34(&local_position, 0, surface, mode);
+            i = D_80096010[D_8009600C];
+            func_8006F560(D_8009DD1C[i * 0x13D], 0);
+        }
     }
     return result;
 }
