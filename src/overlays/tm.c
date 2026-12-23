@@ -2835,3 +2835,9 @@ inactive:
         playback->animation.word_4dc = -1;
     }
 }
+
+// FUNCTION: TM.BIN:0x80064C10
+void func_80064C10(void)
+{
+    return;
+}
