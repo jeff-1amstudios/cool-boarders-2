@@ -12626,3 +12626,12 @@ void func_8008B50C(void)
     D_80090FC8 = 1;
     D_80090FCA = 0x800;
 }
+
+// FUNCTION: SBC2.BIN:0x8008BA14
+void func_8008BA14(GsOT_TAG *tag, SPRT *sprite)
+{
+    *(SPRT *)D_80058ACC = *sprite;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(SPRT);
+}
