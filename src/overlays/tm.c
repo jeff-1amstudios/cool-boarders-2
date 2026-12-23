@@ -10435,3 +10435,54 @@ void func_80090AF8(GsOT_TAG *tag, DR_MODE *mode)
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(DR_MODE);
 }
+
+// FUNCTION: TM.BIN:0x80090B68
+void func_80090B68(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
+{
+    RECT rect;
+    int tp;
+    int pixels_per_word;
+
+    SetSprt(sprite);
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+
+    tim++;
+    tp = *tim & 3;
+    if ((*tim >> 3) & 1) {
+        tim++;
+        rect.x = tim[1];
+        rect.y = tim[1] >> 16;
+        rect.w = tim[2];
+        rect.h = tim[2] >> 16;
+        sprite->clut = GetClut(rect.x, rect.y);
+        LoadImage(&rect, tim + 3);
+        tim += *tim / 4;
+    } else {
+        tim++;
+    }
+
+    switch (tp) {
+    case 0:
+        pixels_per_word = 4;
+        break;
+    case 1:
+        pixels_per_word = 2;
+        break;
+    default:
+        pixels_per_word = 1;
+        break;
+    }
+
+    rect.x = tim[1];
+    rect.y = tim[1] >> 16;
+    rect.w = tim[2];
+    rect.h = tim[2] >> 16;
+    sprite->w = rect.w * pixels_per_word;
+    sprite->h = rect.h;
+    sprite->u0 = (rect.x - (rect.x & 0xFFC0)) * pixels_per_word;
+    sprite->v0 = rect.y;
+    SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
+    LoadImage(&rect, tim + 3);
+}
