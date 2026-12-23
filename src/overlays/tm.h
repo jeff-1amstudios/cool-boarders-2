@@ -63,4 +63,6 @@ void func_80064690(int flip_first, int flip_second);
 
 void func_80064868(void);
 
+void func_800649D8(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+
 #endif
