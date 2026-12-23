@@ -412,6 +412,7 @@ extern void *D_8009CB5C;
 
 extern TmFeedbackRequirement D_80096040[19][10];
 extern short func_8007452C(int result, int buttons);
+extern int func_80016860();
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -5991,4 +5992,25 @@ no_tilt:
         }
     }
     return result;
+}
+
+// FUNCTION: TM.BIN:0x80074854
+void func_80074854(int result, int volume)
+{
+    int sample_index;
+
+    if (result == -1) {
+        D_8009CB44 = 0;
+        D_8009CB3C = 0;
+        D_8009CB48++;
+        sample_index = 0x1A;
+    } else {
+        D_8009CB44 = -1;
+        D_8009CB4C++;
+        sample_index = 0x1B;
+        if (D_8009CB28 > 0x12) {
+            D_8009CB3C = 0;
+        }
+    }
+    func_80016860(sample_index, volume);
 }
