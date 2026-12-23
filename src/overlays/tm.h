@@ -535,4 +535,6 @@ int func_8007E620(int fadeOutDuration, int singleStep);
 
 void func_8007E810(void);
 
+void func_8007E858(unsigned int preset);
+
 #endif

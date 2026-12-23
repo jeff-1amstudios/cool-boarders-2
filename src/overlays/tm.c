@@ -534,6 +534,14 @@ extern int D_8009CBD0;
 
 extern void func_80015D84(unsigned long voices, int volume);
 
+extern unsigned short D_800969A4[5][6];
+extern unsigned short D_8009B53C;
+extern unsigned short D_8009B53E;
+extern unsigned short D_8009B540;
+extern unsigned short D_8009B542;
+extern unsigned short D_8009B544;
+extern unsigned short D_8009B54E;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8130,4 +8138,36 @@ void func_8007E810(void)
     D_800969A0 = 0;
     D_8009CBD0 = 0;
     SpuSetKey(0, 0x100000);
+}
+
+// FUNCTION: TM.BIN:0x8007E858
+void func_8007E858(unsigned int preset)
+{
+    unsigned short first, second, third, fourth, fifth, sixth;
+
+    if (preset > 4) {
+        preset = 0;
+    }
+    D_8009B530 = 0x1000;
+    D_8009B532 = 0x4000;
+    D_8009B534 = 0x8000;
+    D_8009B536 = 0x2000;
+    D_8009B540 = 0x200;
+    D_8009B542 = 0x400;
+    D_8009B544 = 0x100;
+    D_8009B54A = 4;
+    D_8009B54C = 1;
+    first = D_800969A4[preset][0];
+    second = D_800969A4[preset][1];
+    third = D_800969A4[preset][2];
+    fourth = D_800969A4[preset][3];
+    fifth = D_800969A4[preset][4];
+    sixth = D_800969A4[preset][5];
+    D_8009B54E = 0x800;
+    D_8009B53E = first;
+    D_8009B53A = second;
+    D_8009B538 = third;
+    D_8009B53C = fourth;
+    D_8009B546 = fifth;
+    D_8009B548 = sixth;
 }
