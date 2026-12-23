@@ -56,4 +56,7 @@ typedef struct TmSetupWork {
 
 void func_80064304(BpSetupState *first, void *second, int player, int special);
 
+GsCOORDINATE2 *func_8006457C(BpAnimationState *state, GsCOORDINATE2 *parent,
+                            int offset, int extent);
+
 #endif
