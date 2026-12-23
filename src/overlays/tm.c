@@ -10087,3 +10087,19 @@ void func_8008F2A0(int near_limit)
 {
     D_800A1DA0 = near_limit;
 }
+
+// FUNCTION: TM.BIN:0x8008F2B0
+long func_8008F2B0(short x, short z)
+{
+    int absolute_x = x;
+    int absolute_z;
+
+    if (absolute_x < 0) {
+        absolute_x = -absolute_x;
+    }
+    absolute_z = z;
+    if (absolute_z < 0) {
+        absolute_z = -absolute_z;
+    }
+    return SquareRoot0(absolute_x * absolute_x + absolute_z * absolute_z);
+}
