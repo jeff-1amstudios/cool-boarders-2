@@ -415,7 +415,7 @@ extern short func_8007452C(int result, int buttons);
 extern int func_80016860();
 
 extern void func_800752F8(GsOT *ot, int reverse);
-extern void func_80087148(int value, void *data);
+extern void func_80087148();
 extern void func_80074E80(BpPlayer *player);
 extern void func_80074B24(GsOT *ot, int *position, int segment, int course,
                           int direction, int offset);
@@ -608,6 +608,10 @@ extern short func_8008741C(short glyph);
 extern PACKET *func_8008745C(GsOT_TAG *tag, PACKET *packet, short glyph, short x, short mode);
 extern PACKET *func_8008787C(GsOT_TAG *tag, PACKET *packet, short glyph, short x);
 extern void func_80087948(GsOT_TAG *tag, PACKET *packet, short width);
+
+extern short D_8009D638;
+extern short D_8009D63C;
+extern short D_8009D640;
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9077,4 +9081,67 @@ void func_80086DF0(GsOT_TAG *tag, PACKET *packet, short row, short column, short
         width += func_8008741C(D_8009A360[row][column][i]);
     }
     func_80087948(tag, packet, width);
+}
+
+// FUNCTION: TM.BIN:0x80087148
+void func_80087148(int mode, u_long *data, u_long *frame, int previous)
+{
+    RECT rect;
+    short choice;
+
+    rect.x = 0x2C0;
+    rect.y = 0x1E0;
+    rect.w = 0x40;
+    rect.h = 0x20;
+    if (D_8009D638 > 10) {
+        D_8009D638 = 0;
+    }
+    switch ((short)mode) {
+    case 0:
+        if (D_8009D638 != 0) break;
+        D_8009D63C = (D_8009D63C + 1) % 2;
+        if (D_8009D63C != 0) {
+            frame = data + data[1];
+        } else {
+            frame = data + data[5];
+        }
+        goto upload;
+    case 1:
+        if (D_8009D638 != 0) break;
+        D_8009D63C = (D_8009D63C + 1) % 2;
+        if (D_8009D63C != 0) {
+            frame = data + data[1];
+        } else {
+            frame = data + data[6];
+        }
+        goto upload;
+    case 2:
+        if (D_8009D638 != 0) break;
+        D_8009D640 = (D_8009D640 + 1) % 2;
+        if (D_8009D640 != 0) {
+            frame = data + data[2];
+        } else {
+            frame = data + data[5];
+        }
+        goto upload;
+    case 3:
+        if (D_8009D638 != 0) break;
+        do {
+            choice = rand() % 4;
+        } while ((short)previous == choice);
+        switch (choice) {
+        case 0: choice = 2; break;
+        case 1: choice = 3; break;
+        case 2: choice = 4; break;
+        case 3: choice = 6; break;
+        }
+        frame = data + data[choice];
+    default:
+    upload:
+        if (D_8009D638 == 0) {
+            LoadImage(&rect, frame + 16);
+        }
+        break;
+    }
+    D_8009D638++;
 }
