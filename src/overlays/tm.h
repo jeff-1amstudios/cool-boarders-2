@@ -693,4 +693,7 @@ typedef struct TmFont {
 
 void func_8008FDF0(void);
 
+int func_8008FE64(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr);
+
 #endif

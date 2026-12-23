@@ -683,6 +683,8 @@ extern int D_8009D95C;
 extern int D_800A1DA0;
 extern EVECTOR D_8009D660[];
 
+extern void func_80090B68(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10288,4 +10290,39 @@ void func_8008FDF0(void)
         D_8009D998[i].clut_x = -1;
         D_8009D998[i].clut_y = -1;
     }
+}
+
+// FUNCTION: TM.BIN:0x8008FE64
+int func_8008FE64(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    BpFont *font;
+    int index;
+    int y;
+
+    if (D_8009D994 < 8) {
+        font = (BpFont *)&D_8009D998[D_8009D994];
+        func_80090B68(tim, &font->sprite, &font->draw_mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            ((int *)font->unknown_24)[2] = ((unsigned short *)tim)[2];
+            ((int *)font->unknown_24)[3] = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        ((int *)font->unknown_24)[0] = ((unsigned short *)tim)[2];
+        index = D_8009D994++;
+        y = ((unsigned short *)tim)[3];
+        font->advance_x = advance_x;
+        font->advance_y = advance_y;
+        ((int *)font->unknown_24)[1] = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
