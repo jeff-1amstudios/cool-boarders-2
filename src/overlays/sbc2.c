@@ -12435,3 +12435,28 @@ void func_8008ABB0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
                   advance_x, advance_y, wrap);
     func_8008BA98(tag, draw_mode);
 }
+
+// FUNCTION: SBC2.BIN:0x8008AC44
+void func_8008AC44(GsOT_TAG *tag, int font, char *text, int column, int row, int wrap)
+{
+    SPRT *sprite = &D_8009B5B8[font].sprite;
+    int advance_x = D_8009B5B8[font].advance_x;
+    int advance_y = D_8009B5B8[font].advance_y;
+    DR_MODE *draw_mode = &D_8009B5B8[font].draw_mode;
+    int y;
+
+    if (column < 0) {
+        column = -(strlen(text) >> 1) * sprite->w;
+    } else {
+        column = column * sprite->w - (D_80058E10 >> 1);
+    }
+    do {
+        y = 0;
+        if (row >= 0) {
+            y = row * sprite->h - (D_80058E18 >> 1);
+        }
+    } while (0);
+    func_8008AA40(tag, sprite, (unsigned char *)text,
+                  column, y, advance_x, advance_y, wrap);
+    func_8008BA98(tag, draw_mode);
+}
