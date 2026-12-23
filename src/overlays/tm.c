@@ -425,6 +425,8 @@ extern TmCourseSegment *D_8009DD18;
 extern void func_80074DF8(GsDOBJ2 *object, GsOT *ot, int shift,
                           unsigned long *scratch, int depth, int mode,
                           unsigned int attribute);
+extern void func_8008B330(GsDOBJ2 *object, GsOT *ot, int shift,
+                          unsigned long *scratch);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6108,4 +6110,24 @@ void func_80074B24(GsOT *ot, int *position, int segment, int course,
     entry->objects[0]->coord2->coord.t[0] += position[0];
     entry->objects[0]->coord2->coord.t[1] += position[1];
     entry->objects[0]->coord2->coord.t[2] += position[2];
+}
+
+// FUNCTION: TM.BIN:0x80074DF8
+void func_80074DF8(GsDOBJ2 *object, GsOT *ot, int shift,
+                  unsigned long *scratch, int depth, int mode,
+                  unsigned int attribute)
+{
+    if (object != 0) {
+        object->attribute = attribute;
+        ot->org += depth;
+        switch (mode) {
+        case 1:
+            func_8008B330(object, ot, shift, scratch);
+            break;
+        case 0:
+            GsSortObject4(object, ot, shift, scratch);
+            break;
+        }
+        ot->org -= depth;
+    }
 }
