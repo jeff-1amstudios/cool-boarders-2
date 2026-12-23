@@ -561,4 +561,7 @@ void func_80080830(short mode);
 
 void func_800809A8(BpModelHeader *model, short course, short skip, short reverse);
 
+void func_80080C70(GsOT *ot, short kind, short flags, int index,
+                   int *position, int shift, u_long *scratch);
+
 #endif
