@@ -7294,3 +7294,9 @@ void func_8007AAC0(TmEffects *effects)
         effects->entries[i].value_10 = 0;
     }
 }
+
+// FUNCTION: TM.BIN:0x8007AB48
+void func_8007AB48(void *effects)
+{
+    func_8001F378(effects);
+}

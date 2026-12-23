@@ -483,4 +483,6 @@ void func_8007A110(TmEffects *state, int x, int y, int z, int active);
 
 void func_8007AAC0(TmEffects *effects);
 
+void func_8007AB48(void *effects);
+
 #endif
