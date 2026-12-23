@@ -335,6 +335,16 @@ extern unsigned char *D_8009C9A4;
 extern unsigned short D_8009C9A8;
 extern unsigned short D_8009C9AC;
 
+extern TmCourseRecord D_8009439C[][2];
+extern int D_8009C9B0;
+extern int D_8009C9B4;
+extern int D_8009C9B8;
+extern int D_8009C9BC;
+extern TmCourseRecord *D_8009C9C0;
+extern int D_8009DB80;
+extern int D_8009DB90;
+extern void func_80070A4C(void);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4866,4 +4876,48 @@ void func_8006F560(unsigned char *scene, SbcGeometryHeader *geometry)
     D_8009C9A4 = (unsigned char *)geometry + geometry->offset_0c;
     D_8009C9A8 = geometry->count_04;
     D_8009C9AC = geometry->count_06;
+}
+
+// FUNCTION: TM.BIN:0x8006F5AC
+void func_8006F5AC(void)
+{
+    int i;
+    TmCourseRecord *record;
+
+    i = 0;
+    D_8009C9B0 = 0;
+    D_8009C9C0 = D_8009439C[D_8009DBBC->selection];
+    record = D_8009C9C0;
+    do {
+        i++;
+        record->active = ~record->value >> 31;
+        record++;
+    } while (i < 2);
+    D_8009C9B4 = 0;
+    D_8009C9B8 = -1;
+    D_8009C9BC = 0;
+    D_8009DB70 = 0;
+    switch (D_8009DBBC->selection) {
+    case 0:
+        D_8009DB80 = 1;
+        D_8009DB90 = 1;
+        break;
+    case 1:
+        D_8009DB80 = 1;
+        D_8009DB90 = 4;
+        break;
+    case 10:
+        D_8009DB80 = 3;
+        D_8009DB90 = 3;
+        break;
+    case 14:
+        D_8009DB80 = 76;
+        D_8009DB90 = 76;
+        break;
+    default:
+        D_8009DB80 = 1;
+        D_8009DB90 = 4;
+        break;
+    }
+    func_80070A4C();
 }

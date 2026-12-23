@@ -204,4 +204,12 @@ int func_8006F2A4(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
 
 void func_8006F560(unsigned char *scene, SbcGeometryHeader *geometry);
 
+typedef struct TmCourseRecord {
+    short value;
+    short unknown_02;
+    short active;
+} TmCourseRecord;
+
+void func_8006F5AC(void);
+
 #endif
