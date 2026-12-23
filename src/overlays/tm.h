@@ -407,4 +407,19 @@ void func_80076524(POLY_GT4 *polygon, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int display_width, int display_height);
 
+typedef struct TmHudFontInit {
+    SPRT sprite;
+    DR_MODE mode;
+    short width;
+    short height;
+    int texture_x;
+    int texture_y;
+    int clut_x;
+    int clut_y;
+} TmHudFontInit;
+
+int func_80076660(short texture_x, short texture_y, short clut_x, short clut_y,
+                  unsigned short width, unsigned short height,
+                  unsigned short display_width, unsigned short display_height, int blend);
+
 #endif

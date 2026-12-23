@@ -531,3 +531,5 @@ D_8009CB6C = 0x8009CB6C; // size:0x4
 
 D_8009CB70 = 0x8009CB70; // size:0x4
 SetPolyGT4 = 0x80028DFC; // type:func
+
+D_8009D994 = 0x8009D994; // size:0x4
