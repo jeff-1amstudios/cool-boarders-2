@@ -521,4 +521,6 @@ int func_8007DBD8(int value, int divisor);
 
 int func_8007DC64(int value, int divisor);
 
+int func_8007DCFC(int value, int divisor);
+
 #endif
