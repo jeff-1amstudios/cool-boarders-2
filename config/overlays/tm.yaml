@@ -258,7 +258,8 @@ segments:
   - [0x1ef48, c, func_80079AB0]
   - [0x1f014, asm, body_1F014]
   - [0x1f46c, c, func_80079FD4]
-  - [0x1f494, asm, body_1F494]
+  - [0x1f494, c, func_80079FFC]
+  - [0x1f5a8, asm, body_1F5A8]
   # Two nine-entry switch tables and their intervening alignment word.
   - start: 0x372a0
     type: .rodata

@@ -460,4 +460,23 @@ void func_80079A88(void);
 
 void func_80079AB0(int count);
 
+typedef struct TmEffectEntry {
+    SVECTOR position;
+    int value_08;
+    int value_0c;
+    int value_10;
+} TmEffectEntry;
+
+typedef struct TmEffects {
+    TmEffectEntry *entries;
+    int count;
+    int value_08;
+    short unknown_0c;
+    short value_0e;
+    short value_10;
+    short value_12;
+} TmEffects;
+
+TmEffects *func_80079FFC(int count, CVECTOR *color);
+
 #endif
