@@ -135,4 +135,6 @@ void func_80069738(TmRunScoreBuffer *player);
 
 void func_800697C4(int mode);
 
+int func_80069B34(GsOT *ot, int move_left, int position, int x, int y);
+
 #endif
