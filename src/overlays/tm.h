@@ -557,4 +557,6 @@ void func_800806AC(SbcRelativeVectorHeader *data);
 
 void func_800807C0(void);
 
+void func_80080830(short mode);
+
 #endif

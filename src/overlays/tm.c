@@ -564,6 +564,8 @@ extern u_long D_8009CD98[];
 
 extern u_long D_8009CEE0[];
 
+extern u_long D_8009CF20[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8769,4 +8771,30 @@ void func_800807C0(void)
     rect.x = 0x310;
     StoreImage(&rect, D_8009CEE0 + 16);
     DrawSync(0);
+}
+
+// FUNCTION: TM.BIN:0x80080830
+void func_80080830(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_8009CF20;
+    } else if (mode == 2) {
+        pixels = D_8009CEE0;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels + 16);
+        return;
+    } else {
+        pixels = D_8009CEE0;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_8009CEE0);
 }
