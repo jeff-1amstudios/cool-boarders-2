@@ -299,6 +299,8 @@ extern PACKET *func_8007B2A0(GsOT_TAG *tag, PACKET *packets, int *data, int diff
 extern void func_80076E40(GsOT_TAG *tag, int value, int mode, int first, int second);
 extern void func_80075B30(GsOT *ot, int first, int second);
 
+extern void func_80075C04(GsOT *ot, int offset);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3903,4 +3905,32 @@ int func_8006ABF4(int unused, BpPlayerReset *player, int shift, int limit)
     }
     PopMatrix();
     return visible;
+}
+
+// FUNCTION: TM.BIN:0x8006ACF8
+void func_8006ACF8(GsOT *ot, int *state, int frozen, int duration, int angle)
+{
+    int scale;
+
+    if (*state >= 0) {
+        if (*state < duration) {
+            scale = -150;
+            if (angle >= 0) {
+                scale = 150;
+            } else {
+                angle = -angle;
+            }
+            if (angle > 1024) {
+                angle = 1024;
+            }
+            scale = scale * angle;
+            func_80075C04(ot, scale / 1024);
+        }
+        if (frozen == 0) {
+            ++*state;
+            if (*state >= (duration << 1)) {
+                *state = 0;
+            }
+        }
+    }
 }
