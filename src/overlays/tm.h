@@ -14,4 +14,6 @@ void func_80060DA4(BpPosePlayer *player);
 
 void func_8006143C(BpPlayer *player);
 
+void func_800617F8(SbcSpeedPlayer *player, int force, int half, int strong);
+
 #endif
