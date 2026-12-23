@@ -322,4 +322,6 @@ typedef struct TmRespawnPlayer {
 
 void func_80073770(TmRespawnPlayer *player, unsigned int side);
 
+unsigned int func_80074028(void);
+
 #endif

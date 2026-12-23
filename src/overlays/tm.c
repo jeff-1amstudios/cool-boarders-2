@@ -388,6 +388,9 @@ extern unsigned int D_8009CAD8;
 extern int D_8009DD0C;
 extern int D_8009DD10;
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern unsigned char D_8009CADC[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5779,4 +5782,27 @@ void func_80074008(void)
     D_8009CAD8 = 0;
     D_8009DD0C = 0;
     D_8009DD10 = 0;
+}
+
+// FUNCTION: TM.BIN:0x80074028
+unsigned int func_80074028(void)
+{
+    BpControllerResult first;
+    unsigned int second;
+
+    first.value = func_8001B320(0, D_8009CADC);
+    second = func_8001B320(1, D_8009CADC + 0x24);
+    if (first.value & 0xFFFF0000) {
+        D_8009DD0C = -1;
+    } else {
+        D_8009DD0C = 0;
+    }
+    if (second & 0xFFFF0000) {
+        D_8009DD10 = -1;
+    } else {
+        D_8009DD10 = 0;
+    }
+    second <<= 16;
+    first.value = first.buttons;
+    return D_8009CAD8 = first.buttons | second;
 }
