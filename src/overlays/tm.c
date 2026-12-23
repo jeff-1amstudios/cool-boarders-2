@@ -590,6 +590,9 @@ extern u_long D_8009D008[];
 extern short D_800969E4;
 extern u_long D_8009D308[];
 
+extern unsigned int D_8009CC40;
+extern short D_8009CC44;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8992,5 +8995,30 @@ void func_80080FBC(void)
         rect.w = 2;
         LoadImage(&rect, D_8009D308);
         D_800969E4 = 0;
+    }
+}
+
+// FUNCTION: TM.BIN:0x8008107C
+void func_8008107C(void *data)
+{
+    RECT rect;
+    u_long *frame;
+    u_long *words = data;
+
+    D_8009CC40++;
+    if (D_8009CC40 > 3) {
+        D_8009CC40 = 0;
+        frame = words + words[D_8009CC44 + 1];
+        rect.x = 800;
+        rect.y = 0x1C3;
+        rect.w = 0x10;
+        rect.h = 1;
+        LoadImage(&rect, frame + 5);
+        rect.x = 0x2F0;
+        rect.y = 0x100;
+        rect.w = 0x10;
+        rect.h = 0x40;
+        LoadImage(&rect, frame + 16);
+        D_8009CC44 = (D_8009CC44 + 1) % 2;
     }
 }
