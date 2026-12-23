@@ -430,4 +430,6 @@ int func_80076A54(GsOT_TAG *tag, int value, int x, int y);
 
 int func_80076C54(GsOT_TAG *tag, int value, int x, int y, int places, int padding);
 
+void func_80076E40(GsOT_TAG *tag, int value, int mode, int x, int y);
+
 #endif
