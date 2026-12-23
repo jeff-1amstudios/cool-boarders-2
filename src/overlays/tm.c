@@ -26,6 +26,10 @@ extern CardGameRecord *D_8009D970;
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
 
+extern GsOT D_8009C804[2];
+extern PACKET *D_8009C840[2];
+extern GsOT *D_8009DB6C;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -153,4 +157,27 @@ void func_8005AEB8(FileLoadState *state)
             entry++;
         } while (index < 16);
     }
+}
+
+// FUNCTION: TM.BIN:0x8005B7AC
+void func_8005B7AC(void)
+{
+    GsOT *ot;
+    int buffer = GsGetActiveBuff();
+    GsOT **current;
+    int index;
+    GsOT_TAG *tags;
+
+    GsSetWorkBase(D_8009C840[buffer]);
+    index = 0;
+    current = &D_8009DB6C;
+    ot = &D_8009C804[buffer];
+    do {
+        *current = ot;
+        current++;
+        tags = ot->org;
+        ot += 2;
+        index++;
+        ClearOTagR((u_long *)tags, 0x800);
+    } while (index < 1);
 }
