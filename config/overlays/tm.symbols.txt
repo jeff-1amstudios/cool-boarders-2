@@ -509,3 +509,7 @@ func_8008B330 = 0x8008B330; // type:func
 func_80075114 = 0x80075114; // type:func
 
 rand = 0x800449F8; // type:func
+
+func_80075548 = 0x80075548; // type:func
+func_8007597C = 0x8007597C; // type:func
+D_8009CB60 = 0x8009CB60; // size:0x4
