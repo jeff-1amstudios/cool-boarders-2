@@ -553,4 +553,6 @@ void func_8007FFB0(BpModelHeader *model);
 
 void func_80080668(BpCoordinateHeader *coordinates);
 
+void func_800806AC(SbcRelativeVectorHeader *data);
+
 #endif
