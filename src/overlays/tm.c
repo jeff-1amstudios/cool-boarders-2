@@ -428,6 +428,8 @@ extern void func_80074DF8(GsDOBJ2 *object, GsOT *ot, int shift,
 extern void func_8008B330(GsDOBJ2 *object, GsOT *ot, int shift,
                           unsigned long *scratch);
 
+extern void func_80075114(TmCourseResources *course, int slot, int direction);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6129,5 +6131,23 @@ void func_80074DF8(GsDOBJ2 *object, GsOT *ot, int shift,
             break;
         }
         ot->org -= depth;
+    }
+}
+
+// FUNCTION: TM.BIN:0x80075030
+void func_80075030(void)
+{
+    int course;
+    int slot;
+    unsigned int index;
+
+    for (course = 0; course < 4; course++) {
+        for (slot = 0; slot < 8; slot++) {
+            func_80075114((TmCourseResources *)(D_80096010[course] * 0x4F4 + (int)&D_8009DD18), slot, course - 1);
+        }
+        if (course == D_8009600C) {
+            index = D_80096010[course] * 0x13D;
+            func_8006F560(D_8009DD1C[index], 0);
+        }
     }
 }

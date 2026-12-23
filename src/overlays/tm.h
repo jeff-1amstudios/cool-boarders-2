@@ -349,4 +349,12 @@ typedef struct TmCourseSegment {
 void func_80074B24(GsOT *ot, int *position, int segment, int course,
                   int direction, int offset);
 
+typedef struct TmCourseResources {
+    TmCourseSegment *segments;
+    unsigned char *scene;
+    unsigned char unknown_008[0x4EC];
+} TmCourseResources;
+
+void func_80075030(void);
+
 #endif
