@@ -545,4 +545,6 @@ int func_8007F178(int x1, int z1, int x2, int z2);
 
 PACKET *func_8007F1CC(GsOT *ot, int index, PACKET *packets, int shift);
 
+void func_8007F9B0(short reverse);
+
 #endif
