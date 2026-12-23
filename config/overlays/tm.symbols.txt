@@ -279,3 +279,4 @@ RotMatrixY = 0x80020ADC; // type:func
 
 D_8009D958 = 0x8009D958; // size:0x4
 func_8006E39C = 0x8006E39C; // type:func
+SpuGetKeyStatus = 0x8003F624; // type:func
