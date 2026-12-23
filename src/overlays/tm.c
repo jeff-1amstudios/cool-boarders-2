@@ -5888,3 +5888,18 @@ int func_80074228(void)
 {
     return D_8009CB4C;
 }
+
+// FUNCTION: TM.BIN:0x80074238
+int func_80074238(void)
+{
+    int value;
+
+    value = D_8009CB28 - 1;
+    value = value < 0 ? 0 : value;
+    value /= 2;
+    value = value > 10 ? 10 : value;
+    value -= 10;
+    value = -value;
+    value = value < 0 ? 0 : value;
+    return value;
+}
