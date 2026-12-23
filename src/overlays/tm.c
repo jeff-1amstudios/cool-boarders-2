@@ -6317,3 +6317,66 @@ void func_80075C04(GsOT *ot, int offset)
     func_80090A74(tag, &sprites[2]);
     func_80090AF8(tag, &D_8009CB64[2]);
 }
+
+// FUNCTION: TM.BIN:0x80075C74
+void func_80075C74(GsOT *ot, int x, int y, int selection)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    if (selection == 0) {
+        func_80090A74(tag, &D_8009CB60[9]);
+        func_80090AF8(tag, &D_8009CB64[9]);
+        func_80090A74(tag, &D_8009CB60[5]);
+        func_80090AF8(tag, &D_8009CB64[5]);
+        func_80090A74(tag, &D_8009CB60[6]);
+        func_80090AF8(tag, &D_8009CB64[6]);
+        func_80090A74(tag, &D_8009CB60[7]);
+        func_80090AF8(tag, &D_8009CB64[7]);
+    }
+    switch (selection) {
+    case 0:
+        func_80090A74(tag, &D_8009CB60[10]);
+        func_80090AF8(tag, &D_8009CB64[10]);
+        break;
+    case 5:
+        D_8009CB60[9].x0 = x;
+        D_8009CB60[9].y0 = y;
+        func_80090A74(tag, &D_8009CB60[9]);
+        func_80090AF8(tag, &D_8009CB64[9]);
+        y += 16;
+        D_8009CB60[14].x0 = x;
+        D_8009CB60[14].y0 = y;
+        func_80090A74(tag, &D_8009CB60[14]);
+        func_80090AF8(tag, &D_8009CB64[14]);
+        y += 16;
+        D_8009CB60[15].x0 = x;
+        D_8009CB60[15].y0 = y;
+        func_80090A74(tag, &D_8009CB60[15]);
+        func_80090AF8(tag, &D_8009CB64[15]);
+        break;
+    case 3:
+        D_8009CB60[10].x0 = x;
+        D_8009CB60[10].y0 = y;
+        func_80090A74(tag, &D_8009CB60[10]);
+        func_80090AF8(tag, &D_8009CB64[10]);
+        break;
+    case 4:
+        D_8009CB60[12].x0 = x;
+        D_8009CB60[12].y0 = y;
+        func_80090A74(tag, &D_8009CB60[12]);
+        func_80090AF8(tag, &D_8009CB64[12]);
+        break;
+    case 2:
+        D_8009CB60[11].x0 = x;
+        D_8009CB60[11].y0 = y;
+        func_80090A74(tag, &D_8009CB60[11]);
+        func_80090AF8(tag, &D_8009CB64[11]);
+        break;
+    default:
+        D_8009CB60[9].x0 = x;
+        D_8009CB60[9].y0 = y;
+        func_80090A74(tag, &D_8009CB60[9]);
+        func_80090AF8(tag, &D_8009CB64[9]);
+        break;
+    }
+}

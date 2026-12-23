@@ -391,4 +391,6 @@ void func_80075BB8(GsOT_TAG *tag, int x, int y);
 
 void func_80075C04(GsOT *ot, int offset);
 
+void func_80075C74(GsOT *ot, int x, int y, int selection);
+
 #endif
