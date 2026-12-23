@@ -644,4 +644,12 @@ long func_8008AF08(long x, long y, long z, short *angles);
 void func_8008AFA0(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
                    unsigned int capacity, unsigned char blockSize);
 
+typedef struct TmRelativeTableHeader {
+    unsigned short unknown_00;
+    unsigned char relocation;
+    unsigned char count;
+} TmRelativeTableHeader;
+
+unsigned int func_8008B1A4(TmRelativeTableHeader *table);
+
 #endif
