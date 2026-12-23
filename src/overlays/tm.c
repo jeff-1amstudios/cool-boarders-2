@@ -96,6 +96,8 @@ extern void func_8008107C(void *data);
 extern void func_80080C70(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
+extern void func_8007E090(int distance, short angle, int enabled, int mode, int value);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -732,4 +734,34 @@ void func_8005E67C(BpPlayer *player)
             coordinate->flg = 0;
         } while (i < count);
     }
+}
+
+// FUNCTION: TM.BIN:0x8005E6BC
+void func_8005E6BC(BpPlayer *player, int distance)
+{
+    int enabled;
+    int mode;
+    int value;
+    int angle;
+
+    mode = *(short *)((unsigned char *)player + 0x72E);
+    value = *(int *)((unsigned char *)player + 0x724);
+    enabled = -(*(short *)((unsigned char *)player + 0x96) == 0);
+    angle = ratan2(-*(int *)((unsigned char *)player + 0x48E0),
+                   -*(int *)((unsigned char *)player + 0x48E8))
+            - *(short *)((unsigned char *)player + 0x1DA);
+    angle = (short)(angle * 0x100000 >> 20);
+    switch (D_8009DBBC->selection) {
+    case 3:
+    case 5:
+    case 9:
+        if (*(int *)((unsigned char *)player + 0x148) == -1 && enabled == -1) {
+            mode = 4;
+        }
+        break;
+    }
+    if ((unsigned int)(**(unsigned short **)((unsigned char *)player + 0x6D8) - 3) < 2) {
+        enabled = 0;
+    }
+    func_8007E090(distance, (short)angle, enabled, mode, value);
 }
