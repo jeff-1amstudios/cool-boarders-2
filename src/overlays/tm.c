@@ -345,6 +345,9 @@ extern int D_8009DB80;
 extern int D_8009DB90;
 extern void func_80070A4C(void);
 
+extern int D_8009C9C4;
+extern int D_8009C9C8[64];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4920,4 +4923,22 @@ void func_8006F5AC(void)
         break;
     }
     func_80070A4C();
+}
+
+// FUNCTION: TM.BIN:0x80070A4C
+void func_80070A4C(void)
+{
+    int *entry;
+    int i;
+    int empty;
+
+    D_8009C9C4 = 0;
+    empty = -1;
+    i = 63;
+    entry = &D_8009C9C8[63];
+    do {
+        *entry = empty;
+        i--;
+        entry--;
+    } while (i >= 0);
 }

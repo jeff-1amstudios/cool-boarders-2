@@ -212,4 +212,6 @@ typedef struct TmCourseRecord {
 
 void func_8006F5AC(void);
 
+void func_80070A4C(void);
+
 #endif
