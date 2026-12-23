@@ -284,6 +284,14 @@ extern char D_80092810[7];
 extern int D_8009DB88;
 extern void func_8008FC10(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
 
+extern char D_800928D0[10];
+extern char D_800928DC[10];
+extern char D_800928E8[11];
+extern char D_800928F4[4];
+extern char D_800928F8[5];
+extern char *D_80094194[13];
+extern char *D_800941C8[6];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3784,4 +3792,56 @@ void func_8006A290(GsOT *ot, TmHudEntry *entry)
         func_8008FC10(ot->org + 3, D_8009DB88, lines[i], x, y, 0);
         y += 8;
     }
+}
+
+// FUNCTION: TM.BIN:0x8006A840
+int func_8006A840(TmPlayerFeedback *feedback, char *text, int line)
+{
+    int index;
+    char degrees[16];
+
+    text[0] = '\0';
+    if (line == 0) {
+        if (feedback->direction != 0 &&
+            (*(int *)&feedback->signed_turn != 0 || feedback->move_indices[0] >= 0)) {
+            __builtin_memcpy(text, D_800928D0, 10);
+        }
+        if (feedback->turn != 0) {
+            strcat(text, D_800928DC);
+        } else if (feedback->signed_turn != 0 && feedback->signed_tilt == 0) {
+            strcat(text, D_800928E8);
+        }
+        if (feedback->signed_tilt != 0) {
+            index = feedback->signed_tilt < 0;
+            if (feedback->signed_turn != 0) {
+                index += 2;
+                if (feedback->boosted != 0) {
+                    index += 2;
+                }
+            }
+            strcat(text, D_800941C8[index]);
+        }
+        index = feedback->signed_turn;
+        if (index != 0) {
+            if (index < 0) index = -index;
+            sprintf(degrees, D_800928F4, index * 180);
+            strcat(text, degrees);
+        }
+    } else {
+        index = feedback->move_indices[0];
+        if (index >= 0) {
+            strcpy(text, D_80094194[index]);
+        }
+        index = feedback->move_indices[1];
+        if (index >= 0) {
+            strcat(text, D_800928F8);
+            strcat(text, D_80094194[index]);
+        }
+    }
+    index = strlen(text);
+    while (index != 0 && text[index - 1] == ' ') {
+        text[index - 1] = '\0';
+        index--;
+    }
+    return index;
 }

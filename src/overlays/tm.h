@@ -161,4 +161,6 @@ typedef struct TmScoreLabels {
 
 void func_8006A290(GsOT *ot, TmHudEntry *entry);
 
+int func_8006A840(TmPlayerFeedback *feedback, char *text, int line);
+
 #endif
