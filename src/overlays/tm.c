@@ -542,6 +542,10 @@ extern unsigned short D_8009B542;
 extern unsigned short D_8009B544;
 extern unsigned short D_8009B54E;
 
+extern BpPathRow *D_8009CBD8;
+extern int D_8009CBDC[8];
+extern int D_8009CBFC[8];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8170,4 +8174,16 @@ void func_8007E858(unsigned int preset)
     D_8009B53C = fourth;
     D_8009B546 = fifth;
     D_8009B548 = sixth;
+}
+
+// FUNCTION: TM.BIN:0x8007E968
+void func_8007E968(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_8009CBDC[i] = 0;
+        D_8009CBFC[i] = 0;
+    }
+    D_8009CBD8 = rows;
 }

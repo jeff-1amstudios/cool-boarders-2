@@ -537,4 +537,6 @@ void func_8007E810(void);
 
 void func_8007E858(unsigned int preset);
 
+void func_8007E968(BpPathRow *rows);
+
 #endif

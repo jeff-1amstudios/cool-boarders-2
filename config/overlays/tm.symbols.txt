@@ -620,3 +620,8 @@ D_8009B540 = 0x8009B540; // type:u16 size:0x2
 D_8009B542 = 0x8009B542; // type:u16 size:0x2
 D_8009B544 = 0x8009B544; // type:u16 size:0x2
 D_8009B54E = 0x8009B54E; // type:u16 size:0x2
+
+func_8007E968 = 0x8007E968; // type:func
+D_8009CBD8 = 0x8009CBD8; // size:0x4
+D_8009CBDC = 0x8009CBDC; // size:0x20
+D_8009CBFC = 0x8009CBFC; // size:0x20
