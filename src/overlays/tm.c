@@ -9348,3 +9348,51 @@ PACKET *func_80087948(GsOT_TAG *tag, PACKET *packet, int width)
     ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
     return packet + sizeof(POLY_F4);
 }
+
+// FUNCTION: TM.BIN:0x80087A08
+PACKET *func_80087A08(GsOT_TAG *tag, PACKET *packet, char *text, short x, short y)
+{
+    SPRT *sprite;
+    DR_TPAGE *page;
+    short length;
+    short i;
+    int glyph;
+    int row;
+    unsigned long command;
+
+    length = strlen(text);
+    for (i = 0; i < length; i++) {
+        glyph = (short)((unsigned char)text[i] - 32);
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        if (glyph != 0) {
+            ((PrimitiveTag *)sprite)->length = 4;
+            sprite->code = 0x64;
+            sprite->r0 = 0x80;
+            sprite->g0 = 0x80;
+            sprite->b0 = 0x80;
+            sprite->clut = GetClut(0x3E0, 0x1CC);
+            row = glyph / 16;
+            sprite->u0 = (glyph - row * 16) * 8;
+            sprite->v0 = row * 12;
+            sprite->x0 = i * 8 + (short)(x - 160);
+            sprite->y0 = y - 120;
+            sprite->w = 8;
+            sprite->h = 12;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+        }
+    }
+    page = (DR_TPAGE *)packet;
+    packet += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        command = 0xE1001000 | (GetTPage(0, 0, 0x140, 0x100) & 0x27FF);
+    } else {
+        command = 0xE1000400 | (GetTPage(0, 0, 0x140, 0x100) & 0x09FF);
+    }
+    page->code[0] = command;
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    return packet;
+}
