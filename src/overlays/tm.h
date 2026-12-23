@@ -267,4 +267,59 @@ void func_80073374(BpRunPlayer *player, short *values, BpRunRecord *saved);
 
 void func_8007352C(BpRunScore *run);
 
+typedef struct TmRespawnStart {
+    short course;
+    short start;
+    unsigned char mode;
+    unsigned char unknown_05;
+    short heading;
+    short x;
+    short z;
+} TmRespawnStart;
+
+typedef struct TmRespawnPlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0xAA];
+    short heading;
+    unsigned char unknown_01dc[0x4E8];
+    int animation;
+    int animation_frame;
+    unsigned char unknown_06cc[0xC];
+    BpMotionState *motion;
+    unsigned char unknown_06dc[0x50];
+    short start_mode;
+    unsigned char unknown_072e[0x7E];
+    unsigned char fade;
+    unsigned char unknown_07ad[0x9B];
+    unsigned char *records;
+    unsigned char unknown_084c[0x28];
+    int saved_28;
+    int saved_2c;
+    unsigned char unknown_087c[4];
+    short record_count;
+    short record_index;
+    int record_pending;
+    unsigned char unknown_0888[0x3C4];
+    short reverse;
+    unsigned char unknown_0c4e[0x66];
+    int input_count;
+    unsigned char unknown_0cb8[0x160];
+    short input_history[7500];
+    unsigned char unknown_48b0[4];
+    int countdown;
+    unsigned char unknown_48b8[4];
+    VECTOR position;
+    int start;
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0x18];
+    void *effects;
+    unsigned char unknown_4910[6];
+    unsigned char status;
+} TmRespawnPlayer;
+
+void func_80073770(TmRespawnPlayer *player, unsigned int side);
+
 #endif
