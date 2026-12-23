@@ -446,4 +446,6 @@ void func_80078024(GsOT *ot, int x, int y, unsigned int first_time,
 void func_800784D0(GsOT *ot, int x, int y, unsigned int time,
                    int first_value, int second_value);
 
+void func_8007881C(GsOT *ot, char *text, int column, int row, int mode);
+
 #endif

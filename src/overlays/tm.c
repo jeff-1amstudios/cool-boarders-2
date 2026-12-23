@@ -470,6 +470,9 @@ extern char D_80092F9C[4];
 
 extern void func_8007705C(GsOT *ot, int x, int y, unsigned int time);
 
+extern void func_80078974(GsOT_TAG *tag, BpFont *font, char *text, int x, int y,
+                         int advance_x, int advance_y, int mode);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6990,4 +6993,28 @@ void func_800784D0(GsOT *ot, int x, int y, unsigned int time,
     D_8009CB68->g0 = 0x40;
     D_8009CB68->b0 = 0x40;
     TmDrawComparisonDigits(tag, sprite, x, y, second_value, width, 5, 5, 1);
+}
+
+// FUNCTION: TM.BIN:0x8007881C
+void func_8007881C(GsOT *ot, char *text, int column, int row, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    BpFont *font = &D_8009D998[D_8009DB94];
+    int advance_x = D_8009D998[D_8009DB94].advance_x;
+    int advance_y = D_8009D998[D_8009DB94].advance_y;
+    DR_MODE *draw_mode = &D_8009D998[D_8009DB94].draw_mode;
+    int x;
+    int y;
+
+    if (column < 0) {
+        x = -strlen(text) * font->sprite.w;
+    } else {
+        x = column * font->sprite.w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    if (row >= 0) {
+        y = row * font->sprite.h - (D_80058E18 >> 1);
+    }
+    func_80078974(tag, font, text, x, y, advance_x, advance_y, mode);
+    func_80090AF8(tag, draw_mode);
 }
