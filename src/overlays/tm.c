@@ -587,6 +587,9 @@ extern short D_8009D000;
 extern short D_800969E2;
 extern u_long D_8009D008[];
 
+extern short D_800969E4;
+extern u_long D_8009D308[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8967,5 +8970,27 @@ void func_80080ED0(void)
         rect.y = 0x100;
         LoadImage(&rect, D_8009D008);
         D_800969E2 = 0;
+    }
+}
+
+// FUNCTION: TM.BIN:0x80080FBC
+void func_80080FBC(void)
+{
+    RECT rect;
+
+    D_800969E4++;
+    if (D_800969E4 > 1) {
+        rect.x = 0x360;
+        rect.y = 0x100;
+        rect.w = 2;
+        rect.h = 0x60;
+        StoreImage(&rect, D_8009D308);
+        rect.x = 0x362;
+        rect.w = 0x1E;
+        MoveImage(&rect, 0x360, 0x100);
+        rect.x = 0x37E;
+        rect.w = 2;
+        LoadImage(&rect, D_8009D308);
+        D_800969E4 = 0;
     }
 }
