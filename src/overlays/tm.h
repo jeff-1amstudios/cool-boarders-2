@@ -578,4 +578,6 @@ PACKET *func_80087948(GsOT_TAG *tag, PACKET *packet, int width);
 
 PACKET *func_80087A08(GsOT_TAG *tag, PACKET *packet, char *text, short x, short y);
 
+void func_80088164(int mode);
+
 #endif
