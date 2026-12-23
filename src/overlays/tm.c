@@ -10396,3 +10396,24 @@ void func_80090300(SVECTOR *input, SVECTOR *output)
     ApplyMatrixSV(&D_8009DBD0, input, output);
     PopMatrix();
 }
+
+// FUNCTION: TM.BIN:0x8009056C
+void func_8009056C(void)
+{
+    D_8009B530 = 0x1000;
+    D_8009B532 = 0x4000;
+    D_8009B534 = 0x8000;
+    D_8009B536 = 0x2000;
+    D_8009B538 = 0x10;
+    D_8009B53A = 0x40;
+    D_8009B53C = 0x80;
+    D_8009B53E = 0x20;
+    D_8009B540 = 0x200;
+    D_8009B542 = 0x400;
+    D_8009B544 = 0x100;
+    D_8009B546 = 8;
+    D_8009B548 = 2;
+    D_8009B54A = 4;
+    D_8009B54C = 1;
+    D_8009B54E = 0x800;
+}
