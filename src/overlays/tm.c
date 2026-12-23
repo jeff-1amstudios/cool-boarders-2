@@ -276,6 +276,9 @@ extern void func_80076064(GsOT *ot, int x, int y);
 extern SVECTOR D_80092728;
 extern MATRIX D_80058EE0;
 
+extern PACKET *func_8007B4B8(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
+extern void func_8006A290(GsOT *ot, TmHudEntry *entry);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3720,4 +3723,23 @@ int func_80069E0C(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
     }
     GsSetProjection(*(unsigned short *)camera->unknown_0a);
     return angle;
+}
+
+// FUNCTION: TM.BIN:0x8006A1F0
+void func_8006A1F0(GsOT *ot, TmHudEntry *entry, int *state, int direction, int shift, int extra)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int value = *(int *)(entry->unknown + 0x14);
+
+    if (direction < 0) {
+        value = -value;
+    } else if (direction == 0) {
+        value = 0;
+    }
+    if (*state >= 0) {
+        D_80058ACC = func_8007B4B8(tag, D_80058ACC, value, state, shift);
+    }
+    if (D_8009DB84 != 0) {
+        func_8006A290(ot, entry);
+    }
 }

@@ -149,4 +149,10 @@ void func_80069B9C(GsOT *ot, BpPlayer *player, unsigned int shift);
 int func_80069E0C(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
                   GsDOBJ2 *object, int previous_angle, int show, int shift);
 
+typedef struct TmHudEntry {
+    unsigned char unknown[0x34];
+} TmHudEntry;
+
+void func_8006A1F0(GsOT *ot, TmHudEntry *entry, int *state, int direction, int shift, int extra);
+
 #endif

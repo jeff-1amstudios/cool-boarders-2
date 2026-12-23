@@ -332,3 +332,7 @@ GsSetRefView2 = 0x8002F760; // type:func
 GsGetLw = 0x8002FED4; // type:func
 GsSetLightMatrix = 0x8002E630; // type:func
 GsSortObject4 = 0x80032908; // type:func
+
+func_8006A1F0 = 0x8006A1F0; // type:func
+func_8006A290 = 0x8006A290; // type:func
+func_8007B4B8 = 0x8007B4B8; // type:func
