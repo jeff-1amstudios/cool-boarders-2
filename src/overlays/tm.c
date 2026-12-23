@@ -157,6 +157,15 @@ extern int D_80091F90;
 
 extern void func_80090300(SVECTOR *input, SVECTOR *output);
 
+extern unsigned int D_8009D954;
+extern unsigned int D_8009DBA0;
+extern unsigned int D_8009DBA8;
+extern unsigned int D_8009DC00;
+extern unsigned int D_8009DB98;
+extern unsigned int D_8009DB9C;
+extern char *D_8009DB7C;
+extern char D_80092004[30];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2214,4 +2223,18 @@ void func_80061F7C(BpMotionPlayer *player, int direction)
 void func_80062E84(void)
 {
     return;
+}
+
+// FUNCTION: TM.BIN:0x80062E8C
+void func_80062E8C(void)
+{
+    char *record_path = D_80092004;
+
+    D_8009D954 = 0;
+    D_8009DBA0 = 0;
+    D_8009DBA8 = 0;
+    D_8009DC00 = 0;
+    D_8009DB98 = 0;
+    D_8009DB9C = 0;
+    D_8009DB7C = record_path;
 }
