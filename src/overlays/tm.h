@@ -604,4 +604,15 @@ PACKET *func_80088A60(unsigned long *ot, PACKET *packet, int x, int y,
 PACKET *func_80088E38(unsigned long *ot, PACKET *packet, int x, int y,
                       unsigned int first, unsigned int second);
 
+typedef struct TmCardEntryRankingView {
+    unsigned char name[4];
+    unsigned short level;
+    unsigned short first;
+    unsigned short second;
+    unsigned short unknown_0a;
+    unsigned int time;
+} TmCardEntryRankingView;
+
+int func_8008918C(CardGameEntry *entry, int level, int first, unsigned int time);
+
 #endif

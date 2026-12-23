@@ -9631,3 +9631,23 @@ PACKET *func_80088E38(unsigned long *ot, PACKET *packet, int x, int y,
                            second, 4, 0);
     return packet;
 }
+
+// FUNCTION: TM.BIN:0x8008918C
+int func_8008918C(CardGameEntry *entry, int level, int first, unsigned int time)
+{
+    TmCardEntryRankingView *ranking = (TmCardEntryRankingView *)entry;
+    int result = -1;
+    int i = 0;
+
+    do {
+        if (level < ranking[i].level ||
+            (level == ranking[i].level &&
+             (ranking[i].first < first ||
+              (first == ranking[i].first && time < ranking[i].time)))) {
+            result = i;
+            break;
+        }
+        ++i;
+    } while (i < 3);
+    return result;
+}
