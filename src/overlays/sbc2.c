@@ -12460,3 +12460,25 @@ void func_8008AC44(GsOT_TAG *tag, int font, char *text, int column, int row, int
                   column, y, advance_x, advance_y, wrap);
     func_8008BA98(tag, draw_mode);
 }
+
+// FUNCTION: SBC2.BIN:0x8008AD90
+void func_8008AD90(void)
+{
+    int i;
+    int offset;
+    int invalid;
+
+    D_8009B5B4 = 0;
+    i = 0;
+    invalid = -1;
+    offset = 0;
+    for (; i < 8; i++) {
+        ((SbcFontInit *)((char *)D_8009B5B8 + offset))->width = 0;
+        ((SbcFontInit *)((char *)D_8009B5B8 + offset))->height = 0;
+        ((SbcFontInit *)((char *)D_8009B5B8 + offset))->texture_x = invalid;
+        ((SbcFontInit *)((char *)D_8009B5B8 + offset))->texture_y = invalid;
+        ((SbcFontInit *)((char *)D_8009B5B8 + offset))->clut_x = invalid;
+        ((SbcFontInit *)((char *)D_8009B5B8 + offset))->clut_y = invalid;
+        offset += 0x34;
+    }
+}
