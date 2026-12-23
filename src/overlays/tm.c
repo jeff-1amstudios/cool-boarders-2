@@ -593,6 +593,15 @@ extern u_long D_8009D308[];
 extern unsigned int D_8009CC40;
 extern short D_8009CC44;
 
+extern int D_8009D628;
+extern int D_8009D62C;
+extern short D_8009D630;
+extern short D_8009A35C;
+extern int D_8009D624;
+extern int D_8009D620;
+extern int D_8009A2DC[][2];
+extern int D_8009A2E0[][2];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9021,4 +9030,15 @@ void func_8008107C(void *data)
         LoadImage(&rect, frame + 16);
         D_8009CC44 = (D_8009CC44 + 1) % 2;
     }
+}
+
+// FUNCTION: TM.BIN:0x80081168
+void func_80081168(short value)
+{
+    D_8009D628 = 0;
+    D_8009D62C = 0;
+    D_8009D630 = value;
+    D_8009D624 = D_8009A2E0[D_8009DBBC->selection][0];
+    D_8009D620 = D_8009A2DC[D_8009DBBC->selection][0];
+    D_8009A35C++;
 }
