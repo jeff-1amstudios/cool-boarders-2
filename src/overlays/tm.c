@@ -9145,3 +9145,21 @@ void func_80087148(int mode, u_long *data, u_long *frame, int previous)
     }
     D_8009D638++;
 }
+
+// FUNCTION: TM.BIN:0x8008741C
+short func_8008741C(short glyph)
+{
+    int width = 0x10;
+
+    if (glyph >= 10) {
+        if (glyph < 12) {
+            width = 0x18;
+        } else {
+            width = 0x28;
+            if (glyph < 14) {
+                width = 0x20;
+            }
+        }
+    }
+    return width;
+}
