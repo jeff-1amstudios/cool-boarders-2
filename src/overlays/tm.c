@@ -296,6 +296,9 @@ extern PACKET *func_8007AB68(GsOT_TAG *tag, PACKET *packets, int *data, int diff
 
 extern PACKET *func_8007B2A0(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
+extern void func_80076E40(GsOT_TAG *tag, int value, int mode, int first, int second);
+extern void func_80075B30(GsOT *ot, int first, int second);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3860,4 +3863,11 @@ void func_8006AA70(GsOT *ot, void *data, int different)
 void func_8006AB54(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007B2A0(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: TM.BIN:0x8006AB90
+void func_8006AB90(GsOT *ot, int value, int mode, int first, int second)
+{
+    func_80076E40(&ot->org[3], value, mode, first - 0x84, second + 0x50);
+    func_80075B30(ot, first, second);
 }
