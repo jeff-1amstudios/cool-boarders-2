@@ -12531,3 +12531,23 @@ void func_8008AF3C(int font, unsigned char red, unsigned char green, unsigned ch
     entry->sprite.g0 = green;
     entry->sprite.b0 = blue;
 }
+
+// FUNCTION: SBC2.BIN:0x8008AF6C
+void func_8008AF6C(int font, int translucent, unsigned char red,
+                   unsigned char green, unsigned char blue)
+{
+    BpFont *fonts = D_8009B5B8;
+    SPRT *sprite;
+    unsigned char code;
+
+    sprite = &fonts[font].sprite;
+    sprite->r0 = red;
+    sprite->g0 = green;
+    sprite->b0 = blue;
+    if (translucent) {
+        code = sprite->code | 2;
+    } else {
+        code = sprite->code & 0xFD;
+    }
+    sprite->code = code;
+}
