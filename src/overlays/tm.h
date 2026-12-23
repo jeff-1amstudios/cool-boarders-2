@@ -397,4 +397,6 @@ void func_80075F0C(GsOT *ot, int mode);
 
 void func_8007610C(GsOT *ot);
 
+void func_8007615C(void);
+
 #endif
