@@ -362,6 +362,9 @@ extern void func_8007A110(void *effects, int x, int y, int z, int active);
 
 extern int D_8009CAC8;
 
+extern short D_80094414;
+extern short D_80094416;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5348,4 +5351,43 @@ void func_80071E3C(BpMotionPlayer *player, int animation, int step, int mode)
 void func_800727F0(void)
 {
     D_8009CAC8 = 0;
+}
+
+// FUNCTION: TM.BIN:0x80072800
+void func_80072800(GsOT *ot, short x, short y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_80094414) {
+        D_80094416 += 10;
+        if (D_80094416 > 255) {
+            D_80094416 = 255;
+            D_80094414 = 0;
+        }
+    } else {
+        D_80094416 -= 10;
+        if (D_80094416 < 0) {
+            D_80094416 = 0;
+            D_80094414 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_80094416;
+    tile.g0 = D_80094416;
+    tile.b0 = D_80094416;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_80090AF8(ot->org, &mode);
 }

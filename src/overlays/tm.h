@@ -256,4 +256,6 @@ typedef struct TmFramePlayer {
 
 void func_80071E3C(BpMotionPlayer *player, int animation, int step, int mode);
 
+void func_80072800(GsOT *ot, short x, short y, short width, short height);
+
 #endif

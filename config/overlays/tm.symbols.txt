@@ -442,3 +442,8 @@ func_8007A110 = 0x8007A110; // type:func
 
 func_800727F0 = 0x800727F0; // type:func
 D_8009CAC8 = 0x8009CAC8; // type:u32 size:0x4
+
+func_80072800 = 0x80072800; // type:func
+SetDrawMode = 0x8002A6F4; // type:func
+D_80094414 = 0x80094414; // size:0x2
+D_80094416 = 0x80094416; // size:0x2
