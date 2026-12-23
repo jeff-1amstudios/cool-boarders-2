@@ -2168,6 +2168,12 @@ void func_80061DE8(BpMotionPlayer *player, int direction)
     *(int *)((unsigned char *)player + 0x48D8) += velocity.vz * 0x3840;
 }
 
+// FUNCTION: TM.BIN:0x80062E7C
+int func_80062E7C(void)
+{
+    return -1;
+}
+
 // FUNCTION: TM.BIN:0x80061F7C
 void func_80061F7C(BpMotionPlayer *player, int direction)
 {
