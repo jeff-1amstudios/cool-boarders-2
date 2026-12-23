@@ -782,3 +782,4 @@ ApplyMatrixSV = 0x8001FF1C; // type:func
 D_8009D968 = 0x8009D968; // size:0x8
 D_8009DBF8 = 0x8009DBF8; // size:0x8
 D_800A1D80 = 0x800A1D80; // size:0x20
+D_8009DBD0 = 0x8009DBD0; // size:0x20
