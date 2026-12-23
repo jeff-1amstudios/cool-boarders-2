@@ -665,6 +665,15 @@ extern PACKET *func_8008A1C8(unsigned long *ot, PACKET *packet, int x, int y,
                             int selection, int first, int second, int third,
                             int fourth, int fifth, int progress);
 
+extern TmResultMenuTextures D_80093790;
+extern TmResultTextures D_800937A4;
+extern TmResultLabelPositions D_800937E0;
+extern TmStripTextures D_80093810;
+extern RECT D_80093880;
+extern CVECTOR D_80093888;
+extern PACKET *func_8008A6E0(unsigned long *ot, PACKET *packet, int x, int progress);
+extern PACKET *func_8008AD74(unsigned long *ot, PACKET *packet, int x, int y, int width);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9803,4 +9812,72 @@ int func_80089D44(int first, int second, int third, int fourth, int fifth)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
     return results[selection];
+}
+
+// FUNCTION: TM.BIN:0x8008A1C8
+PACKET *func_8008A1C8(unsigned long *ot, PACKET *packet, int x, int y,
+                      int selection, int first, int second, int third,
+                      int fourth, int fifth, int progress)
+{
+    TmResultMenuTextures menu = D_80093790;
+    TmResultTextures labels = D_800937A4;
+    TmResultLabelPositions positions = D_800937E0;
+    TmStripTextures levels = D_80093810;
+    RECT digits = D_80093880;
+    CVECTOR color = D_80093888;
+    int i;
+    SpriteTexture *texture;
+    TmResultLabelPosition *position;
+    int label_x;
+    int number_x;
+    int row_y;
+    int offset;
+    int shade;
+    SpriteTexture *level_texture;
+    SpriteTexture *menu_texture;
+
+    i = 0;
+    texture = labels.entries;
+    position = positions.entries;
+draw_label:
+    {
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                  func_80012950)(ot, (SPRT *)packet, position->x + x, position->y, texture, shade = 128);
+        position++;
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+        texture++;
+        i++;
+    }
+    if (i < 6) goto draw_label;
+    label_x = x + 74;
+    level_texture = &levels.entries[second];
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ot, (SPRT *)packet, label_x, 76, level_texture, shade);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, level_texture->tpage);
+    number_x = x + 88;
+    packet = func_800130F0(ot, packet, &digits, 0x7376, number_x, 110, third, 4, &color);
+    packet = func_800130F0(ot, packet, &digits, 0x7376, number_x, 130, fourth, 4, &color);
+    packet = func_800888EC(ot, packet, label_x, 150, fifth);
+    packet = func_8008A6E0(ot, packet, x, progress);
+    row_y = 48;
+    i = 0;
+    offset = 0;
+draw_menu:
+    {
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                  func_80012950)(ot, (SPRT *)packet, 240, y + row_y,
+                  menu_texture = (SpriteTexture *)((unsigned char *)&menu + offset), 128);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, menu_texture->tpage);
+        if (i == selection) {
+            int pulse = ((D_80047DC0 & 15) >> 1) - 22;
+            packet = func_8008AD74(ot, packet, 240 + menu_texture->w / 2,
+                         row_y + menu_texture->h / 2 - 8,
+                         menu_texture->w - pulse);
+        }
+        i++;
+        row_y += 16 + menu_texture->h;
+        offset += 10;
+    }
+    if (i < 2) goto draw_menu;
+    return packet;
 }

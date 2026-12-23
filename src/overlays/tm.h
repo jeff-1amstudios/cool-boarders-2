@@ -620,4 +620,21 @@ DR_TPAGE *func_80089C90(unsigned long *ordering_table, TILE_16 *tile, int row,
 
 int func_80089D44(int first, int second, int third, int fourth, int fifth);
 
+typedef struct TmResultMenuTextures {
+    SpriteTexture entries[2];
+} TmResultMenuTextures;
+
+typedef struct TmResultLabelPosition {
+    int x;
+    int y;
+} TmResultLabelPosition;
+
+typedef struct TmResultLabelPositions {
+    TmResultLabelPosition entries[6];
+} TmResultLabelPositions;
+
+PACKET *func_8008A1C8(unsigned long *ot, PACKET *packet, int x, int y,
+                      int selection, int first, int second, int third,
+                      int fourth, int fifth, int progress);
+
 #endif
