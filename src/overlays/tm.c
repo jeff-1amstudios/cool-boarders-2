@@ -6295,3 +6295,14 @@ void func_80075B30(GsOT *ot, int first, int second)
     sprites[1].x0 = x;
     sprites[1].y0 = y;
 }
+
+// FUNCTION: TM.BIN:0x80075BB8
+void func_80075BB8(GsOT_TAG *tag, int x, int y)
+{
+    SPRT *sprite = D_8009CB60;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80090A74(tag, sprite);
+    func_80090AF8(tag, D_8009CB64);
+}

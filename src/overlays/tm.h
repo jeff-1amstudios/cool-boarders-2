@@ -387,4 +387,6 @@ void func_80075AF8(void);
 
 void func_80075B30(GsOT *ot, int first, int second);
 
+void func_80075BB8(GsOT_TAG *tag, int x, int y);
+
 #endif
