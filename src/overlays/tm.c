@@ -607,7 +607,7 @@ extern short D_8009B3B4[][10];
 extern short func_8008741C(short glyph);
 extern PACKET *func_8008745C(GsOT_TAG *tag, PACKET *packet, short glyph, short x, short mode);
 extern PACKET *func_8008787C(GsOT_TAG *tag, PACKET *packet, short glyph, short x);
-extern void func_80087948(GsOT_TAG *tag, PACKET *packet, short width);
+extern PACKET *func_80087948(GsOT_TAG *tag, PACKET *packet, int width);
 
 extern short D_8009D638;
 extern short D_8009D63C;
@@ -9317,4 +9317,34 @@ PACKET *func_8008787C(GsOT_TAG *tag, PACKET *packet, short glyph, short x)
         break;
     }
     return packet;
+}
+
+// FUNCTION: TM.BIN:0x80087948
+PACKET *func_80087948(GsOT_TAG *tag, PACKET *packet, int width)
+{
+    POLY_F4 *polygon = (POLY_F4 *)packet;
+    int center;
+    int left;
+    int right;
+
+    ((PrimitiveTag *)polygon)->length = 5;
+    polygon->code = 0x28;
+    polygon->r0 = 0x80;
+    polygon->g0 = 0xC0;
+    polygon->b0 = 0x80;
+    center = (320 - (short)width) / 2;
+    left = center - 164;
+    right = width + center - 156;
+    polygon->x0 = left;
+    polygon->y0 = 54;
+    polygon->x1 = right;
+    polygon->y1 = 54;
+    polygon->x2 = left;
+    polygon->y2 = 70;
+    polygon->x3 = right;
+    polygon->y3 = 70;
+    polygon->code |= 2;
+    ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+    return packet + sizeof(POLY_F4);
 }

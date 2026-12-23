@@ -574,4 +574,6 @@ PACKET *func_8008745C(GsOT_TAG *tag, PACKET *packet, short glyph, short x, short
 
 PACKET *func_8008787C(GsOT_TAG *tag, PACKET *packet, short glyph, short x);
 
+PACKET *func_80087948(GsOT_TAG *tag, PACKET *packet, int width);
+
 #endif
