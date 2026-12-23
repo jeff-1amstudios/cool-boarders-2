@@ -175,4 +175,6 @@ void func_8006B110(GsOT *ot, int *state, int frozen, int value);
 
 void func_8006B2F4(GsOT *ot, int combo);
 
+void func_8006B3A4(GsOT *ot, int value, void *position, int changing);
+
 #endif

@@ -109,7 +109,7 @@ extern void func_8006ADB4(GsOT *ot, void *position, int heading, void *entries,
 extern short D_8009C850;
 
 extern void func_8006AA70(GsOT *ot, void *position, int changing);
-extern void func_8006B3A4(GsOT *ot, int value, void *position, int changing);
+extern PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packets, int value, void *position);
 extern void func_80069A5C(GsOT *ot, unsigned int value, int unused, int flags);
 extern void func_80069AB4(GsOT *ot, int changing);
 extern int D_8009B564;
@@ -3966,4 +3966,10 @@ void func_8006B2F4(GsOT *ot, int combo)
         func_8008FC10(&ot->org[3], D_8009DB94, text, 56, y, 0);
         func_8008FFCC(D_8009DB94, 0, 128, 128, 128);
     }
+}
+
+// FUNCTION: TM.BIN:0x8006B3A4
+void func_8006B3A4(GsOT *ot, int data, void *different, int changing)
+{
+    D_80058ACC = func_80087C70(&ot->org[3], D_80058ACC, data, different);
 }
