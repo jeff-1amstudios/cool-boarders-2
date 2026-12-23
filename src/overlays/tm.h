@@ -485,4 +485,6 @@ void func_8007AAC0(TmEffects *effects);
 
 void func_8007AB48(void *effects);
 
+PACKET *func_8007AE18(GsOT_TAG *tag, PACKET *packets, int angle, int scale);
+
 #endif
