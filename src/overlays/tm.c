@@ -372,6 +372,11 @@ extern void func_8008FCA4(GsOT_TAG *tag, int font, char *text, int x, int y, int
 
 #include "tm_choice.h"
 
+extern short D_8009441C[10][348];
+extern int D_80095F4C[][3];
+extern BpCourseStartSelection D_8009CAD0;
+extern int *D_8009D950;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5435,4 +5440,11 @@ int func_800729B0(GsOT *ot, char *text, int x, int y,
                    y * D_8009D998[D_8009DB94].sprite.h - (D_80058E18 >> 1),
                    width, D_8009D998[D_8009DB94].sprite.h);
     return result;
+}
+
+// FUNCTION: TM.BIN:0x800732CC
+void func_800732CC(int course)
+{
+    D_8009CAD0.entries = D_8009441C[course];
+    D_8009D950 = D_80095F4C[course];
 }
