@@ -496,6 +496,15 @@ extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
 extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
                             unsigned int tpage);
 
+extern TmHudAnimationTable D_80092FD4;
+extern TmHudAnimationTiming D_8009301C;
+extern int D_80096940;
+extern int D_80096944;
+extern PACKET *func_8007C1F4(GsOT_TAG *tag, PACKET *packet, int x, int y, int value, int offset);
+extern PACKET *func_8007C448(GsOT_TAG *tag, PACKET *packet, int value, int frame);
+extern PACKET *func_8007C7E0(GsOT_TAG *tag, PACKET *packet, int value, int frame);
+extern PACKET *func_8007BE1C(GsOT_TAG *tag, PACKET *packet, int x, int y, short *entry, int scale, int angle);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7443,6 +7452,137 @@ PACKET *func_8007B2A0(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
         if (*state >= 0 && paused == 0) {
             ++*state;
         }
+    }
+    return packet;
+}
+
+// FUNCTION: TM.BIN:0x8007B4B8
+PACKET *func_8007B4B8(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused)
+{
+    TmHudAnimationTable table;
+    TmHudAnimationTiming timing;
+    int frame;
+    int delta;
+
+    table = D_80092FD4;
+    timing = D_8009301C;
+    frame = *state;
+    if (frame < 0) {
+        return packet;
+    }
+    if (frame == 0) {
+        D_80096944 = value;
+        if (value < 0) {
+            D_80096940 = 6;
+        } else if (value == 0) {
+            D_80096940 = 0;
+        } else if (value < 600) {
+            D_80096940 = 1;
+        } else if (value < 700) {
+            D_80096940 = 2;
+        } else if (value < 800) {
+            D_80096940 = 3;
+        } else if (value < 900) {
+            D_80096940 = 4;
+        } else {
+            D_80096940 = 5;
+        }
+    }
+    if (frame < timing.frames[D_80096940][0]) {
+        switch (D_80096940) {
+        case 0:
+            if (frame < 5) {
+                packet = func_8007BE1C(tag, packet, 0, -40, table.values[D_80096940], frame << 11, 0);
+            } else {
+                packet = func_8007BE1C(tag, packet, 0, -40, table.values[D_80096940], ((8 - frame) * 8192) / 3 + 4096, 0);
+            }
+            break;
+        case 1:
+        case 2:
+            delta = timing.frames[D_80096940][0] - frame;
+            packet = func_8007C1F4(tag, packet, delta * delta, -32, D_80096944, -104);
+            delta = timing.frames[D_80096940][0] - frame - 4;
+            packet = func_8007BE1C(tag, packet, 0, -delta * delta - 24, table.values[D_80096940], (frame << 12) / timing.frames[D_80096940][0], 0);
+            break;
+        case 3:
+        case 4:
+            packet = func_8007C448(tag, packet, D_80096944, frame);
+            packet = func_8007BE1C(tag, packet, 0, -40, table.values[D_80096940], (frame << 12) / timing.frames[D_80096940][0], (timing.frames[D_80096940][0] - frame) * 386);
+            break;
+        case 5:
+            packet = func_8007C7E0(tag, packet, D_80096944, frame);
+            delta = timing.frames[D_80096940][0] - frame - 2;
+            packet = func_8007BE1C(tag, packet, 0, -delta * delta - 36, table.values[D_80096940], (timing.frames[D_80096940][0] - frame) * 368 + 4096, 0);
+            break;
+        case 6:
+            delta = timing.frames[D_80096940][0] - frame;
+            packet = func_8007C1F4(tag, packet, delta * delta, -32, -D_80096944, -104);
+            {
+                int end = timing.frames[D_80096940][0] - 1;
+                delta = frame * frame - end * end;
+            }
+            packet = func_8007BE1C(tag, packet, 0, delta - 40, table.values[D_80096940], 4096, 0);
+            break;
+        }
+    } else {
+        frame -= timing.frames[D_80096940][0];
+        switch (D_80096940) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            if (frame < timing.frames[D_80096940][1]) {
+                packet = func_8007BE1C(tag, packet, 0, -40, table.values[D_80096940], 4096, 0);
+                packet = func_8007C1F4(tag, packet, 0, -32, D_80096944, -104);
+            } else {
+                frame -= timing.frames[D_80096940][1];
+                if (frame < timing.frames[D_80096940][2]) {
+                    delta = frame * frame;
+                    packet = func_8007BE1C(tag, packet, delta, -40, table.values[D_80096940], 4096, 0);
+                    packet = func_8007C1F4(tag, packet, -delta, -32, D_80096944, -104);
+                } else {
+                    *state = -1;
+                }
+            }
+            break;
+        case 0:
+            if (frame < timing.frames[0][1]) {
+                packet = func_8007BE1C(tag, packet, 0, -40, table.values[0], 4096, 0);
+            } else {
+                frame -= timing.frames[0][1];
+                if (frame < timing.frames[0][2]) {
+                    packet = func_8007BE1C(tag, packet, frame * frame, -40, table.values[0], 4096, 0);
+                } else {
+                    *state = -1;
+                }
+            }
+            break;
+        case 6:
+            if (frame < timing.frames[6][1]) {
+                if (frame < 8) {
+                    packet = func_8007BE1C(tag, packet, 0, (frame - 3) * (frame - 3) - 56, table.values[6], 4096, 0);
+                } else {
+                    packet = func_8007BE1C(tag, packet, 0, -40, table.values[6], 4096, 0);
+                }
+                packet = func_8007C1F4(tag, packet, 0, -32, -D_80096944, -104);
+            } else {
+                frame -= timing.frames[6][1];
+                if (frame < timing.frames[6][2]) {
+                    packet = func_8007C1F4(tag, packet, -frame * frame, -32, -D_80096944, -104);
+                }
+                if (frame < 30) {
+                    delta = frame * frame;
+                    packet = func_8007BE1C(tag, packet, 0, delta - 40, table.values[D_80096940], 4096, 0);
+                } else {
+                    *state = -1;
+                }
+            }
+            break;
+        }
+    }
+    if (*state >= 0 && paused == 0) {
+        *state += 1;
     }
     return packet;
 }

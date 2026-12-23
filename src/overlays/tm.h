@@ -489,4 +489,14 @@ PACKET *func_8007AE18(GsOT_TAG *tag, PACKET *packets, int angle, int scale);
 
 PACKET *func_8007B2A0(GsOT_TAG *tag, PACKET *packet, int *state, int paused);
 
+typedef struct TmHudAnimationTable {
+    short values[7][5];
+} TmHudAnimationTable;
+
+typedef struct TmHudAnimationTiming {
+    short frames[7][3];
+} TmHudAnimationTiming;
+
+PACKET *func_8007B4B8(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused);
+
 #endif
