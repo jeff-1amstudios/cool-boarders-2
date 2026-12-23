@@ -689,6 +689,8 @@ extern MATRIX D_8009B940;
 
 extern MATRIX D_8009B7F8;
 
+extern void func_8008B5D4(GsDOBJ3 *object);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12694,4 +12696,37 @@ void func_8008BB08(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     sprite->v0 = rect.y;
     SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
     LoadImage(&rect, tim + 3);
+}
+
+// FUNCTION: SBC2.BIN:0x8008BCC8
+void func_8008BCC8(BpAnimationState *state, GsDOBJ3 *objects,
+                   GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                   int object_count, unsigned long *pmd)
+{
+    GsDOBJ3 *object;
+    int i;
+
+    i = 0;
+    state->active_count = 0;
+    state->objects = objects;
+    state->object_count = object_count;
+    object = objects;
+    for (; i < object_count; i++) {
+        object->attribute = 0x80000000;
+        object->coord2 = coordinates;
+        coordinates->param = parameters;
+        object->pmd = 0;
+        object->base = 0;
+        object->sv = 0;
+        object->id = -1;
+        object++;
+        coordinates++;
+        parameters++;
+    }
+    GsLinkObject3((unsigned long)pmd, objects);
+    for (i = 0; i < object_count; i++) {
+        if (objects[i].pmd != 0) {
+            func_8008B5D4(&objects[i]);
+        }
+    }
 }
