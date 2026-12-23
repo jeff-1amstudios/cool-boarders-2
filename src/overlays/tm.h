@@ -509,4 +509,7 @@ typedef struct TmResultBounce {
 
 POLY_FT4 *func_8007CC14(GsOT_TAG *tag, POLY_FT4 *packet, int value, int *state, int paused);
 
+POLY_FT4 *func_8007D554(GsOT_TAG *tag, POLY_FT4 *polygon, int y,
+                        SpriteTexture *texture, int height);
+
 #endif
