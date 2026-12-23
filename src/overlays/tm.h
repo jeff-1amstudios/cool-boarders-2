@@ -443,4 +443,7 @@ typedef struct TmPointsSuffix {
 void func_80078024(GsOT *ot, int x, int y, unsigned int first_time,
                    unsigned int second_time, int score);
 
+void func_800784D0(GsOT *ot, int x, int y, unsigned int time,
+                   int first_value, int second_value);
+
 #endif

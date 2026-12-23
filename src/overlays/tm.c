@@ -465,6 +465,11 @@ extern void func_8008FA04(GsOT_TAG *tag, int font);
 
 extern char D_80092F9C[4];
 
+
+#include "tm_comparison_digits.h"
+
+extern void func_8007705C(GsOT *ot, int x, int y, unsigned int time);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6962,4 +6967,27 @@ void func_80078114(GsOT *ot, int x, int y, int value, int frame)
     first_length = value % 10;
     TmDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
     func_80090AF8(tag, D_8009CB6C + 8);
+}
+
+// FUNCTION: TM.BIN:0x800784D0
+void func_800784D0(GsOT *ot, int x, int y, unsigned int time,
+                   int first_value, int second_value)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_8009CB68;
+    int width = D_8009CB70->vx;
+    int height = D_8009CB70->vy;
+
+    func_8007705C(ot, x, y, time);
+    y += 13;
+    D_8009CB68->r0 = 0x40;
+    D_8009CB68->g0 = 0x80;
+    D_8009CB68->b0 = 0x80;
+    x += width * 3;
+    TmDrawComparisonDigits(tag, sprite, x, y, first_value, width, 5, 5, 1);
+    y += 1 + height;
+    D_8009CB68->r0 = 0x80;
+    D_8009CB68->g0 = 0x40;
+    D_8009CB68->b0 = 0x40;
+    TmDrawComparisonDigits(tag, sprite, x, y, second_value, width, 5, 5, 1);
 }
