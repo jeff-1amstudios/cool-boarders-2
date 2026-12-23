@@ -602,6 +602,13 @@ extern int D_8009D620;
 extern int D_8009A2DC[][2];
 extern int D_8009A2E0[][2];
 
+extern short D_8009A360[][10][11];
+extern short D_8009B3B4[][10];
+extern short func_8008741C(short glyph);
+extern PACKET *func_8008745C(GsOT_TAG *tag, PACKET *packet, short glyph, short x, short mode);
+extern PACKET *func_8008787C(GsOT_TAG *tag, PACKET *packet, short glyph, short x);
+extern void func_80087948(GsOT_TAG *tag, PACKET *packet, short width);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9041,4 +9048,33 @@ void func_80081168(short value)
     D_8009D624 = D_8009A2E0[D_8009DBBC->selection][0];
     D_8009D620 = D_8009A2DC[D_8009DBBC->selection][0];
     D_8009A35C++;
+}
+
+// FUNCTION: TM.BIN:0x80086DF0
+void func_80086DF0(GsOT_TAG *tag, PACKET *packet, short row, short column, short mode)
+{
+    short width = 0;
+    short i;
+    short x;
+
+    for (i = 0; i < D_8009B3B4[row][column]; i++) {
+        width += func_8008741C(D_8009A360[row][column][i]);
+    }
+    x = (320 - width) / 2;
+    if (row == 4 && column == 3) {
+        mode = 0;
+    }
+    if (row == 18 && column == 6) {
+        mode = 0;
+    }
+    width = 0;
+    for (i = 0; i < D_8009B3B4[row][column]; i++) {
+        if (D_8009A360[row][column][i] < 10) {
+            packet = func_8008745C(tag, packet, D_8009A360[row][column][i], width + x, mode);
+        } else {
+            packet = func_8008787C(tag, packet, D_8009A360[row][column][i], width + x);
+        }
+        width += func_8008741C(D_8009A360[row][column][i]);
+    }
+    func_80087948(tag, packet, width);
 }

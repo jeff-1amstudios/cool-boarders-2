@@ -566,4 +566,6 @@ void func_80080C70(GsOT *ot, short kind, short flags, int index,
 
 void func_80081168(short value);
 
+void func_80086DF0(GsOT_TAG *tag, PACKET *packet, short row, short column, short mode);
+
 #endif
