@@ -132,6 +132,8 @@ extern void func_800172B8(void);
 extern int func_80015F98(void);
 extern void func_800173C0();
 
+extern int func_80073590(BpPlayer *player);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1047,4 +1049,19 @@ void func_8005F7EC(void)
     if (selected >= 0) {
         func_800173C0(selected, 2);
     }
+}
+
+// FUNCTION: TM.BIN:0x8005F830
+void func_8005F830(const unsigned char *source)
+{
+    int i;
+    BpPlayer *player;
+
+    i = 0;
+    player = D_8009D978;
+    do {
+        player->unknown_0200[0xABC + i] = source[i];
+        i++;
+    } while (i < 4);
+    func_80073590(player);
 }
