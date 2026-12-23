@@ -6151,3 +6151,25 @@ void func_80075030(void)
         }
     }
 }
+
+// FUNCTION: TM.BIN:0x80075114
+void func_80075114(TmCourseResources *course, int slot, int direction)
+{
+    VECTOR offset;
+    TmCoursePlacementView *placement = (TmCoursePlacementView *)course;
+    TmCoursePosition *position;
+    GsCOORDINATE2 *coordinate;
+
+    position = &placement->segments[slot].position;
+    offset.vx = 0;
+    offset.vy = direction * 0x4CD2;
+    offset.vz = direction * -0x83D4;
+    position->x = placement->positions[slot].x;
+    position->y = placement->positions[slot].y + offset.vy;
+    position->z = placement->positions[slot].z + offset.vz;
+    coordinate = &placement->coordinates[slot];
+    coordinate->coord.t[0] = position->x;
+    coordinate->coord.t[1] = position->y;
+    coordinate->coord.t[2] = position->z;
+    coordinate->flg = 0;
+}

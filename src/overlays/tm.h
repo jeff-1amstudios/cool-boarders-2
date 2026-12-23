@@ -357,4 +357,22 @@ typedef struct TmCourseResources {
 
 void func_80075030(void);
 
+typedef struct TmCoursePosition {
+    long x;
+    long y;
+    long z;
+} TmCoursePosition;
+
+typedef struct TmPositionedCourseSegment {
+    TmCoursePosition position;
+    unsigned char unknown_0c[0x2C];
+} TmPositionedCourseSegment;
+
+typedef struct TmCoursePlacementView {
+    TmPositionedCourseSegment *segments;
+    unsigned char unknown_004[0x210];
+    GsCOORDINATE2 coordinates[8];
+    TmCoursePosition positions[8];
+} TmCoursePlacementView;
+
 #endif
