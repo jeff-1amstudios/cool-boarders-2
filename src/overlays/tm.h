@@ -190,4 +190,6 @@ int func_8006E2B0(BpSurfacePlayer *player);
 
 int func_8006E39C(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
+void func_8006E574(BpSurfaceState *surface, VECTOR *position);
+
 #endif
