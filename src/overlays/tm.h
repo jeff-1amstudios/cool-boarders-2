@@ -664,4 +664,6 @@ void func_8008F290(int near_limit);
 
 void func_8008F2A0(int near_limit);
 
+int func_8008F308(short x, short z);
+
 #endif
