@@ -182,4 +182,6 @@ void func_8006B3E0(int course, int direction);
 int func_8006BEE8(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
                   int list, int index);
 
+unsigned int func_8006CD38(BpModelObject *object, SVECTOR *point, BpSurfaceState *surface);
+
 #endif
