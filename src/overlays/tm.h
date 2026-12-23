@@ -587,4 +587,11 @@ typedef struct TmMenuColors {
 PACKET *func_800883D0(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
+typedef struct TmMenuRowTextures {
+    SpriteTexture entries[3];
+} TmMenuRowTextures;
+
+PACKET *func_80088694(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int row, CardGameEntry *entry, int selected);
+
 #endif
