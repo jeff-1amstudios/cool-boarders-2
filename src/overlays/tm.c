@@ -357,6 +357,9 @@ extern void func_80090428(void *data);
 extern void func_80061DE8(BpMotionPlayer *player, int direction);
 extern unsigned int D_8009D97C;
 
+extern void func_8006B5F4(BpPlayer *player);
+extern void func_8007A110(void *effects, int x, int y, int z, int active);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5260,4 +5263,81 @@ int func_80071CC0(BpMotionPlayer *player, int timer, int hold)
     timer--;
 done:
     return timer;
+}
+
+// FUNCTION: TM.BIN:0x80071E3C
+void func_80071E3C(BpMotionPlayer *player, int animation, int step, int mode)
+{
+    BpMotionState *state;
+    BpSurfaceState surface;
+    int x;
+    int saved_y;
+    int *position;
+    int *previous;
+
+    state = ((TmFramePlayer *)player)->motion;
+    ((TmFramePlayer *)player)->acceleration.vx = 0;
+    ((TmFramePlayer *)player)->acceleration.vy = 0;
+    ((TmFramePlayer *)player)->acceleration.vz = 0;
+    surface.x = 0;
+    surface.y = 0x800;
+    surface.z = 0;
+    surface.surface = -1;
+    surface.mode = 2;
+    surface.height = 0;
+    surface.word_18 = 0;
+    surface.word_54 = 0;
+    surface.word_50 = 0;
+    func_80090428(&((TmFramePlayer *)player)->rotation);
+    func_8006E2B0((BpSurfacePlayer *)player);
+    position = &((TmFramePlayer *)player)->surfaces[0].x;
+    previous = &((TmFramePlayer *)player)->surfaces[1].x;
+    if (mode == -1) {
+        x = (((TmFramePlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+        mode = x * x;
+        x = (((TmFramePlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        ((TmFramePlayer *)player)->speed = SquareRoot12(mode + x * x);
+        func_8006143C((BpPlayer *)player);
+        func_8006B5F4((BpPlayer *)player);
+    } else {
+        mode = func_8006CA34((VECTOR *)position, ((TmFramePlayer *)player)->surfaces[0].surface, &surface, 0);
+        surface.x = 0;
+        surface.y = 0x800;
+        surface.z = 0;
+        surface.surface = -1;
+        surface.mode = 2;
+        surface.height = 0;
+        surface.word_18 = 0;
+        surface.word_54 = 0;
+        surface.word_50 = 0;
+        x = func_8006CA34((VECTOR *)position, ((TmFramePlayer *)player)->surfaces[0].surface, &surface, 1);
+        if (surface.surface >= 0 && x < mode && x >= ((TmFramePlayer *)player)->surfaces[0].y) {
+            mode = x;
+        }
+        position[1] = mode;
+    }
+    func_8005FC9C(state, position);
+    func_800649D8((BpAnimationPlayback *)((unsigned char *)player + 0x1E4), animation, step, 0);
+    saved_y = ((TmFramePlayer *)player)->secondary_matrix.t[1];
+    ((TmFramePlayer *)player)->animation = animation;
+    ((TmFramePlayer *)player)->matrix = D_80058E20;
+    ((TmFramePlayer *)player)->secondary_matrix = D_80058E20;
+    RotMatrixY(((TmFramePlayer *)player)->rotation.vy, &((TmFramePlayer *)player)->matrix);
+    RotMatrixX(((TmFramePlayer *)player)->pitch, &((TmFramePlayer *)player)->secondary_matrix);
+    ((TmFramePlayer *)player)->secondary_matrix.t[1] = saved_y;
+    ((TmFramePlayer *)player)->coordinate_dirty = 0;
+    ((TmFramePlayer *)player)->secondary_dirty = 0;
+    if (((TmFramePlayer *)player)->surfaces[0].mode == 0) {
+        mode = 1;
+    } else {
+        mode = 1;
+        if (((TmFramePlayer *)player)->surfaces[0].mode >= 0) {
+            mode = ((TmFramePlayer *)player)->surfaces[0].mode > 2;
+        }
+    }
+    func_8007A110(((TmFramePlayer *)player)->effects, position[0] - previous[0],
+                  position[1] - previous[1], position[2] - previous[2], mode);
+    for (mode = 2; mode != 0; mode--) {
+        ((TmFramePlayer *)player)->surfaces[mode] = ((TmFramePlayer *)player)->surfaces[mode - 1];
+    }
 }
