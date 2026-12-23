@@ -2209,3 +2209,9 @@ void func_80061F7C(BpMotionPlayer *player, int direction)
     *(int *)((unsigned char *)player + 0x48D4) += velocity.vy * 0x3840;
     *(int *)((unsigned char *)player + 0x48D8) += velocity.vz * 0x3840;
 }
+
+// FUNCTION: TM.BIN:0x80062E84
+void func_80062E84(void)
+{
+    return;
+}
