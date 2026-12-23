@@ -572,4 +572,6 @@ short func_8008741C(short glyph);
 
 PACKET *func_8008745C(GsOT_TAG *tag, PACKET *packet, short glyph, short x, short mode);
 
+PACKET *func_8008787C(GsOT_TAG *tag, PACKET *packet, short glyph, short x);
+
 #endif

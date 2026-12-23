@@ -697,3 +697,11 @@ D_8009D640 = 0x8009D640;
 
 D_8009D644 = 0x8009D644; // size:0x2
 D_8009D648 = 0x8009D648; // size:0x2
+
+func_80087A08 = 0x80087A08; // type:func
+D_800935E8 = 0x800935E8; // type:char size:0x4
+D_800935EC = 0x800935EC; // type:char size:0x4
+D_800935F0 = 0x800935F0; // type:char size:0x5
+D_800935F8 = 0x800935F8; // type:char size:0x5
+D_80093600 = 0x80093600; // type:char size:0x7
+D_80093608 = 0x80093608; // type:char size:0x7

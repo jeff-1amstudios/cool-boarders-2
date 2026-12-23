@@ -616,6 +616,14 @@ extern short D_8009D640;
 extern short D_8009D644;
 extern short D_8009D648;
 
+extern char D_800935E8[4];
+extern char D_800935EC[4];
+extern char D_800935F0[5];
+extern char D_800935F8[5];
+extern char D_80093600[7];
+extern char D_80093608[7];
+extern PACKET *func_80087A08(GsOT_TAG *tag, PACKET *packet, char *text, short x, short y);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9282,5 +9290,31 @@ PACKET *func_8008745C(GsOT_TAG *tag, PACKET *packet, short glyph, short x, short
     page->code[0] = command;
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    return packet;
+}
+
+// FUNCTION: TM.BIN:0x8008787C
+PACKET *func_8008787C(GsOT_TAG *tag, PACKET *packet, short glyph, short x)
+{
+    switch ((short)(glyph - 10)) {
+    case 0:
+        packet = func_80087A08(tag, packet, D_800935E8, x, 176);
+        break;
+    case 1:
+        packet = func_80087A08(tag, packet, D_800935EC, x, 176);
+        break;
+    case 2:
+        packet = func_80087A08(tag, packet, D_800935F0, x, 176);
+        break;
+    case 3:
+        packet = func_80087A08(tag, packet, D_800935F8, x, 176);
+        break;
+    case 4:
+        packet = func_80087A08(tag, packet, D_80093600, x, 176);
+        break;
+    case 5:
+        packet = func_80087A08(tag, packet, D_80093608, x, 176);
+        break;
+    }
     return packet;
 }
