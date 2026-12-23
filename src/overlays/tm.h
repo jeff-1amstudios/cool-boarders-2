@@ -177,4 +177,6 @@ void func_8006B2F4(GsOT *ot, int combo);
 
 void func_8006B3A4(GsOT *ot, int value, void *position, int changing);
 
+void func_8006B3E0(int course, int direction);
+
 #endif
