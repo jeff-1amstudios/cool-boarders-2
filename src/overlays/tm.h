@@ -263,4 +263,6 @@ int func_800729B0(GsOT *ot, char *text, int x, int y,
 
 void func_80073318(void);
 
+void func_80073374(BpRunPlayer *player, short *values, BpRunRecord *saved);
+
 #endif

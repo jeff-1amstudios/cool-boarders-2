@@ -377,6 +377,8 @@ extern int D_80095F4C[][3];
 extern BpCourseStartSelection D_8009CAD0;
 extern int *D_8009D950;
 
+extern void func_8007352C(BpRunScore *score);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5470,4 +5472,49 @@ void func_80073318(void)
         course++;
         offset += 0x2B8;
     } while (course < 10);
+}
+
+// FUNCTION: TM.BIN:0x80073374
+void func_80073374(BpRunPlayer *player, short *values, BpRunRecord *saved)
+{
+    BpRunRecord *record = &player->record;
+    int course = D_8009DBBC->selection;
+    int i, j;
+    int offset;
+    int *counts;
+
+    player->word_0cb8 = 0;
+    player->word_0cb4 = 0;
+    bzero((unsigned char *)record, sizeof(*record));
+    *(int *)&player->record = 0;
+    player->record.mode = D_80094008;
+    player->record.course = course;
+    player->record.values[0] = values[0];
+    player->record.values[1] = values[1];
+    player->record.value_0e = 0;
+    player->record.value_10 = 0;
+    player->record.value_12 = 0;
+    player->record.word_04 = 0;
+    i = 0;
+    offset = 0x14;
+    do {
+        func_8007352C((BpRunScore *)((char *)record + offset));
+        i++;
+        offset += sizeof(BpRunScore);
+    } while (i < 6);
+    func_8007352C(&player->score);
+    counts = D_8009D950;
+    i = 0;
+    player->current_score = &record->scores[0];
+    do {
+        record->offsets[i] = 0;
+        for (j = 0; j < i; j++) {
+            record->offsets[i] += counts[j];
+        }
+        i++;
+    } while (i < 4);
+    if (saved != 0 && saved->signature != 0 &&
+        saved->course == D_8009DBBC->selection && saved->mode == D_80094008) {
+        *record = *saved;
+    }
 }
