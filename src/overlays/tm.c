@@ -155,6 +155,8 @@ extern int func_8006EBDC(BpSurfaceState *surface, int heading);
 extern int D_80091F8C;
 extern int D_80091F90;
 
+extern void func_80090300(SVECTOR *input, SVECTOR *output);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2128,4 +2130,40 @@ void func_80061D84(BpMotionPlayer *player, int alternate)
         acceleration = -D_80091F8C;
     acceleration *= **(int **)((unsigned char *)player + 0xC30) >> 6;
     *(int *)((unsigned char *)player + 0x48D4) += acceleration / 64;
+}
+
+// FUNCTION: TM.BIN:0x80061DE8
+void func_80061DE8(BpMotionPlayer *player, int direction)
+{
+    int force;
+    int x;
+    int z;
+    SVECTOR velocity;
+
+    force = 0x64000;
+    if (player->reverse == 0)
+        force = -0x64000;
+    x = 0;
+    z = 0;
+    switch (direction) {
+    case 0:
+        z = (force >> 4) / 900;
+        break;
+    case 1:
+        z = (-force >> 4) / 900;
+        break;
+    case 2:
+        x = (-force >> 4) / 900;
+        break;
+    case 3:
+        x = (force >> 4) / 900;
+        break;
+    }
+    velocity.vx = x;
+    velocity.vy = 0;
+    velocity.vz = z;
+    func_80090300(&velocity, &velocity);
+    *(int *)((unsigned char *)player + 0x48D0) += velocity.vx * 0x3840;
+    *(int *)((unsigned char *)player + 0x48D4) += velocity.vy * 0x3840;
+    *(int *)((unsigned char *)player + 0x48D8) += velocity.vz * 0x3840;
 }
