@@ -674,6 +674,11 @@ extern CVECTOR D_80093888;
 extern PACKET *func_8008A6E0(unsigned long *ot, PACKET *packet, int x, int progress);
 extern PACKET *func_8008AD74(unsigned long *ot, PACKET *packet, int x, int y, int width);
 
+extern int D_8009D984;
+extern int D_8009D988;
+extern int D_8009D98C;
+extern int D_8009D990;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10008,4 +10013,21 @@ int func_8008B200(BpKidHeader *source, unsigned char *output)
         output += blockSize;
     }
     return -1;
+}
+
+// FUNCTION: TM.BIN:0x8008BE04
+short func_8008BE04(short x, short y)
+{
+    short result = x < D_8009D984;
+
+    if (D_8009D98C < x) {
+        result |= 2;
+    }
+    if (y < D_8009D988) {
+        result |= 4;
+    }
+    if (D_8009D990 < y) {
+        result |= 8;
+    }
+    return result;
 }

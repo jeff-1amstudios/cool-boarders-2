@@ -654,4 +654,6 @@ unsigned int func_8008B1A4(TmRelativeTableHeader *table);
 
 int func_8008B200(BpKidHeader *source, unsigned char *output);
 
+short func_8008BE04(short x, short y);
+
 #endif
