@@ -421,6 +421,11 @@ extern void func_80074B24(GsOT *ot, int *position, int segment, int course,
                           int direction, int offset);
 extern int D_8009DBC4;
 
+extern TmCourseSegment *D_8009DD18;
+extern void func_80074DF8(GsDOBJ2 *object, GsOT *ot, int shift,
+                          unsigned long *scratch, int depth, int mode,
+                          unsigned int attribute);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6067,4 +6072,40 @@ void func_800748E4(BpPlayer *player, GsOT *ot, int *position, int mode, void *da
         }
         func_80074B24(ot, position, segments[i][0], segments[i][1], direction, offset);
     }
+}
+
+// FUNCTION: TM.BIN:0x80074B24
+void func_80074B24(GsOT *ot, int *position, int segment, int course,
+                  int direction, int offset)
+{
+    unsigned int work = course * 0x13D;
+    TmCourseSegment *entry = (&D_8009DD18)[work] + segment;
+    MATRIX matrix;
+    unsigned int attributes;
+    unsigned int detail_attributes;
+    int mode;
+
+    entry->objects[0]->coord2->coord.t[0] -= position[0];
+    entry->objects[0]->coord2->coord.t[1] -= position[1];
+    entry->objects[0]->coord2->coord.t[2] -= position[2];
+    entry->objects[0]->coord2->flg = 0;
+    GsGetLs(entry->objects[0]->coord2, &matrix);
+    GsSetLsMatrix(&matrix);
+    work = (D_800A1DC8 != 0) << 3;
+    attributes = work;
+    detail_attributes = attributes;
+    if (offset != 0) {
+        attributes |= 0x400;
+        detail_attributes |= 0x400;
+    }
+    mode = offset != 0;
+    func_80074DF8(entry->objects[1], ot, 3, (unsigned long *)(D_800939E0 * 4 + 0x1F800000), 8, 0, detail_attributes);
+    func_80074DF8(entry->objects[2], ot, 3, (unsigned long *)(D_800939E0 * 4 + 0x1F800000), 0x30, mode, detail_attributes);
+    func_80074DF8(entry->objects[3], ot, 3, (unsigned long *)(D_800939E0 * 4 + 0x1F800000), 8, mode, detail_attributes);
+    func_80074DF8(entry->objects[4], ot, 3, (unsigned long *)(D_800939E0 * 4 + 0x1F800000), 0x18, mode, attributes);
+    func_80074DF8(entry->objects[5], ot, 3, (unsigned long *)(D_800939E0 * 4 + 0x1F800000), 8, mode, detail_attributes);
+    func_80074DF8(entry->objects[0], ot, 3, (unsigned long *)(D_800939E0 * 4 + 0x1F800000), 0x18, mode, attributes);
+    entry->objects[0]->coord2->coord.t[0] += position[0];
+    entry->objects[0]->coord2->coord.t[1] += position[1];
+    entry->objects[0]->coord2->coord.t[2] += position[2];
 }

@@ -341,4 +341,12 @@ typedef struct TmFeedbackRequirement {
 
 int func_8007428C(GsOT *ot, TmPlayerFeedback *feedback, int buttons);
 
+typedef struct TmCourseSegment {
+    unsigned char unknown_00[0x20];
+    GsDOBJ2 *objects[6];
+} TmCourseSegment;
+
+void func_80074B24(GsOT *ot, int *position, int segment, int course,
+                  int direction, int offset);
+
 #endif
