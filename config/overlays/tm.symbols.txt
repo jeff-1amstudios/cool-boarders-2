@@ -336,3 +336,8 @@ GsSortObject4 = 0x80032908; // type:func
 func_8006A1F0 = 0x8006A1F0; // type:func
 func_8006A290 = 0x8006A290; // type:func
 func_8007B4B8 = 0x8007B4B8; // type:func
+
+func_8008FC10 = 0x8008FC10; // type:func
+D_800927D8 = 0x800927D8; // size:0x38
+D_80092810 = 0x80092810; // type:char size:0x7
+D_8009DB88 = 0x8009DB88; // size:0x4

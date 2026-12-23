@@ -155,4 +155,10 @@ typedef struct TmHudEntry {
 
 void func_8006A1F0(GsOT *ot, TmHudEntry *entry, int *state, int direction, int shift, int extra);
 
+typedef struct TmScoreLabels {
+    char *text[14];
+} TmScoreLabels;
+
+void func_8006A290(GsOT *ot, TmHudEntry *entry);
+
 #endif
