@@ -117,6 +117,8 @@ extern int func_80070320(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *p
 extern void func_800711D4(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern int D_8009DB70;
 
+extern int func_80069908(GsOT *ot, BpPlayer *resource, unsigned int flags, int fourth, int fifth);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -925,4 +927,35 @@ void func_8005ED30(void)
         }
         ((BpMotionPlayer *)player)->heading = angle;
     }
+}
+
+// FUNCTION: TM.BIN:0x8005F084
+void func_8005F084(int mode, unsigned int flags)
+{
+    BpPlayer *resource;
+    BpPlayer **current;
+    int index;
+    int zero;
+    int result;
+    unsigned int selected;
+    GsOT **ot;
+
+    index = 0;
+    zero = 0;
+    ot = &D_8009DB6C;
+    current = &D_8009D978;
+    do {
+        resource = *current;
+        selected = 0;
+        if (index == 0) {
+            result = 2;
+            if (mode == result) {
+                selected = flags & -(**(short **)(resource->unknown_0200 + 0x4d8) != 3);
+            }
+        }
+        current++;
+        index++;
+        result = func_80069908(*ot, resource, selected, zero, zero);
+        *(int *)(resource->unknown_0000 + 0x1e0) = result;
+    } while (index < 1);
 }
