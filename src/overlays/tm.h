@@ -12,4 +12,6 @@ int func_8005FF98(SbcBoardPlayer *player, int active, int frozen);
 
 void func_80060DA4(BpPosePlayer *player);
 
+void func_8006143C(BpPlayer *player);
+
 #endif
