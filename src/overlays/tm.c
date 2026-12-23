@@ -562,6 +562,8 @@ extern void func_800806AC(SbcRelativeVectorHeader *data);
 extern short D_800969E0;
 extern u_long D_8009CD98[];
 
+extern u_long D_8009CEE0[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8752,4 +8754,19 @@ void func_80080700(void)
         LoadImage(&rect, D_8009CD98);
         D_800969E0 = 0;
     }
+}
+
+// FUNCTION: TM.BIN:0x800807C0
+void func_800807C0(void)
+{
+    RECT rect;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    StoreImage(&rect, D_8009CEE0);
+    rect.x = 0x310;
+    StoreImage(&rect, D_8009CEE0 + 16);
+    DrawSync(0);
 }

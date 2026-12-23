@@ -555,4 +555,6 @@ void func_80080668(BpCoordinateHeader *coordinates);
 
 void func_800806AC(SbcRelativeVectorHeader *data);
 
+void func_800807C0(void);
+
 #endif
