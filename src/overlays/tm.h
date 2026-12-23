@@ -487,4 +487,6 @@ void func_8007AB48(void *effects);
 
 PACKET *func_8007AE18(GsOT_TAG *tag, PACKET *packets, int angle, int scale);
 
+PACKET *func_8007B2A0(GsOT_TAG *tag, PACKET *packet, int *state, int paused);
+
 #endif
