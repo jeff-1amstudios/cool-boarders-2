@@ -6439,3 +6439,12 @@ void func_800760BC(GsOT *ot)
     func_80090A74(tag, D_8009CB60 + 16);
     func_80090AF8(tag, D_8009CB64 + 16);
 }
+
+// FUNCTION: TM.BIN:0x8007610C
+void func_8007610C(GsOT *ot)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    func_80090A74(tag, D_8009CB60 + 17);
+    func_80090AF8(tag, D_8009CB64 + 17);
+}
