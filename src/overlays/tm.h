@@ -527,4 +527,6 @@ int func_8007DD90(int value, int divisor);
 
 void func_8007DF40(int unused, int mode);
 
+void func_8007E06C(int value);
+
 #endif

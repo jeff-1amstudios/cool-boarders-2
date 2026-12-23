@@ -8052,3 +8052,9 @@ void func_8007DF40(int unused, int mode)
     D_8009CBBC = 0;
     D_8009CBC0 = mode;
 }
+
+// FUNCTION: TM.BIN:0x8007E06C
+void func_8007E06C(int value)
+{
+    SpuSetKey(0, 0x600000);
+}

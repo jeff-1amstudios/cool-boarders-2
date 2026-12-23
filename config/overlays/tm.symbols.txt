@@ -4,6 +4,7 @@ D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
 func_8001BF08 = 0x8001BF08;
 SpuSetKey = 0x8003F3F4;
+func_8007E06C = 0x8007E06C; // type:func
 func_80012770 = 0x80012770;
 func_80062110 = 0x80062110;
 func_80015C8C = 0x80015C8C;
