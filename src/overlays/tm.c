@@ -460,6 +460,8 @@ extern int D_8009D994;
 
 extern void func_8008FA04(GsOT_TAG *tag, int font);
 
+#include "tm_digits.h"
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6901,4 +6903,23 @@ void func_80077A98(GsOT *ot, int x, int y, unsigned int time)
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
     func_8008FC10(ot->org + 3, D_8009DB88, text, x, y, 0);
+}
+
+// FUNCTION: TM.BIN:0x80077C08
+void func_80077C08(GsOT *ot, int x, int y, int value, int draw_mode)
+{
+    int suffix_zero = 0;
+    int suffix_one = 1;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_8009CB68 + 5;
+    int width = D_8009CB70[5].vx;
+    SPRT *suffix = D_8009CB68 + 6;
+
+    TmDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
+    x += width * 6;
+    TmDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
+    TmDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    if (draw_mode) {
+        func_80090AF8(tag, D_8009CB6C + 5);
+    }
 }

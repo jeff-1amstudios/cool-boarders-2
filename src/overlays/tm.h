@@ -434,4 +434,6 @@ void func_80076E40(GsOT_TAG *tag, int value, int mode, int x, int y);
 
 void func_80077A98(GsOT *ot, int x, int y, unsigned int time);
 
+void func_80077C08(GsOT *ot, int x, int y, int value, int draw_mode);
+
 #endif
