@@ -325,11 +325,15 @@ extern int func_8006DC98(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR 
 extern void func_80071B3C(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
 extern int func_8006CA34(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
-extern void func_8006F560(void *data, void *header);
 extern short D_8009600C;
 extern short D_80096010[];
 extern short D_80096012[];
 extern void *D_8009DD1C[];
+
+extern unsigned char *D_8009C9A0;
+extern unsigned char *D_8009C9A4;
+extern unsigned short D_8009C9A8;
+extern unsigned short D_8009C9AC;
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -4852,4 +4856,14 @@ int func_8006F2A4(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: TM.BIN:0x8006F560
+void func_8006F560(unsigned char *scene, SbcGeometryHeader *geometry)
+{
+    D_8009D958 = (BpRenderEntry *)(scene + 8);
+    D_8009C9A0 = (unsigned char *)geometry + geometry->offset_08;
+    D_8009C9A4 = (unsigned char *)geometry + geometry->offset_0c;
+    D_8009C9A8 = geometry->count_04;
+    D_8009C9AC = geometry->count_06;
 }

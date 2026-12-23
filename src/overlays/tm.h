@@ -202,4 +202,6 @@ int func_8006EDFC(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
 
 int func_8006F2A4(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
 
+void func_8006F560(unsigned char *scene, SbcGeometryHeader *geometry);
+
 #endif
