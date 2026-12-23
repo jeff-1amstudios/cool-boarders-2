@@ -326,4 +326,6 @@ unsigned int func_80074028(void);
 
 unsigned int func_800740DC(unsigned int buttons);
 
+void func_800740E4(void *value);
+
 #endif

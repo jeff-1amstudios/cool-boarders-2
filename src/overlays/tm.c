@@ -391,6 +391,25 @@ extern int D_8009DD10;
 extern unsigned int func_8001B320(int port, unsigned char *state);
 extern unsigned char D_8009CADC[];
 
+extern short D_80096014;
+extern short D_80096016;
+extern void func_80075030(void);
+extern short D_8009CB30;
+extern int D_8009CB3C;
+extern short D_8009CB28;
+extern short D_8009CB2C;
+extern short D_8009CB34;
+extern short D_8009CB38;
+extern int D_8009CB40;
+extern short D_8009CB44;
+extern int D_8009CB48;
+extern int D_8009CB4C;
+extern int D_8009CB50;
+extern short D_8009CB54;
+extern unsigned char D_8009604A[];
+extern int D_8009CB58;
+extern void *D_8009CB5C;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5811,4 +5830,42 @@ unsigned int func_80074028(void)
 unsigned int func_800740DC(unsigned int buttons)
 {
     return 0;
+}
+
+// FUNCTION: TM.BIN:0x800740E4
+void func_800740E4(void *value)
+{
+    int row;
+    int column;
+    int cursor;
+
+    D_8009600C = 1;
+    D_80096010[0] = 2;
+    D_80096012[0] = 12;
+    D_80096014 = 0;
+    D_80096016 = 1;
+    func_80075030();
+    D_8009CB30 = 99;
+    D_8009CB3C = -1;
+    D_8009CB28 = 0;
+    D_8009CB2C = 0;
+    D_8009CB34 = 0;
+    D_8009CB38 = 0;
+    D_8009CB40 = 60;
+    D_8009CB44 = 0;
+    D_8009CB48 = 0;
+    D_8009CB4C = 0;
+    D_8009CB50 = 0;
+    D_8009CB54 = 1;
+    for (row = 0; row < 19; row++) {
+        column = 9;
+        cursor = row * 120 + 108;
+        do {
+            D_8009604A[cursor] = 0;
+            column--;
+            cursor -= 12;
+        } while (column >= 0);
+    }
+    D_8009CB58 = 0;
+    D_8009CB5C = value;
 }
