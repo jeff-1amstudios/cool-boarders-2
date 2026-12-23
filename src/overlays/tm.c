@@ -6878,3 +6878,27 @@ void func_80076E40(GsOT_TAG *tag, int value, int mode, int x, int y)
     D_80058ACC = (PACKET *)polygon;
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
 }
+
+// FUNCTION: TM.BIN:0x80077A98
+void func_80077A98(GsOT *ot, int x, int y, unsigned int time)
+{
+    char text[9];
+    unsigned int minutes;
+    unsigned int seconds;
+    int remainder;
+
+    minutes = time / 60000;
+    seconds = time / 1000;
+    remainder = seconds - minutes * 60;
+    text[0] = minutes % 10 + '0';
+    text[8] = 0;
+    text[1] = '\'';
+    text[2] = remainder / 10 + '0';
+    text[3] = remainder - remainder / 10 * 10 + '0';
+    text[4] = '"';
+    remainder = time - seconds * 1000;
+    text[5] = remainder / 100 + '0';
+    text[6] = remainder / 10 - remainder / 100 * 10 + '0';
+    text[7] = remainder - remainder / 10 * 10 + '0';
+    func_8008FC10(ot->org + 3, D_8009DB88, text, x, y, 0);
+}

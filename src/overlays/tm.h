@@ -432,4 +432,6 @@ int func_80076C54(GsOT_TAG *tag, int value, int x, int y, int places, int paddin
 
 void func_80076E40(GsOT_TAG *tag, int value, int mode, int x, int y);
 
+void func_80077A98(GsOT *ot, int x, int y, unsigned int time);
+
 #endif
