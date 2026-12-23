@@ -395,7 +395,7 @@ extern void func_80078A50(GsOT *ot, int x, int y, int value, int frame);
 extern char D_8008D968[6];
 
 extern int func_8007E0A8(int selection, int node);
-extern void func_8008AF3C(int font, int red, int green, int blue);
+extern void func_8008AF3C(int font, unsigned char red, unsigned char green, unsigned char blue);
 extern Sbc2MarkerColors D_8008D970;
 extern char D_8008D990[2];
 extern char D_8008D994[2];
@@ -12518,4 +12518,16 @@ int func_8008AE04(u_long *tim, short width, short height, short advance_x,
         index = -1;
     }
     return index;
+}
+
+// FUNCTION: SBC2.BIN:0x8008AF3C
+void func_8008AF3C(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    BpFont *base = D_8009B5B8;
+    BpFont *entry;
+
+    entry = &base[font];
+    entry->sprite.r0 = red;
+    entry->sprite.g0 = green;
+    entry->sprite.b0 = blue;
 }
