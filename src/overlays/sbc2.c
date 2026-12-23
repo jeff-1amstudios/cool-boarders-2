@@ -12767,3 +12767,28 @@ GsDOBJ3 *func_8008C4C8(BpAnimationState *state, unsigned long id)
     }
     return object;
 }
+
+// FUNCTION: SBC2.BIN:0x8008C520
+GsDOBJ3 *func_8008C520(BpAnimationState *state, unsigned long id, const unsigned long *ids)
+{
+    int count = (int)state->objects->pmd[3];
+    int index;
+    GsDOBJ3 *object;
+
+    for (index = 0; index < count; index++, ids++) {
+        if (id == *ids) {
+            break;
+        }
+    }
+    if (index < count) {
+        object = &state->objects[index];
+        if (object->id == -1) {
+            object->id = id;
+            object->attribute = 0;
+            GsInitCoordinate2(0, object->coord2);
+        }
+    } else {
+        object = 0;
+    }
+    return object;
+}
