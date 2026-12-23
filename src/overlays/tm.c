@@ -10137,3 +10137,48 @@ void func_8008F370(VECTOR *start, VECTOR *end, int distance_start, int distance_
     out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
     out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
 }
+
+// FUNCTION: TM.BIN:0x8008F86C
+int func_8008F86C(int value, char *buffer, int width, char pad)
+{
+    int i;
+    int j;
+    int nonnegative;
+    char temp;
+
+    if (value < 0) {
+        nonnegative = 0;
+        value = -value;
+    } else {
+        nonnegative = -1;
+    }
+
+    for (i = 0; value > 0 && (width <= 0 || i < width); i++) {
+        buffer[i] = value % 10 + '0';
+        value /= 10;
+    }
+    if (width <= 0)
+        width = i;
+    if (i == 0)
+        buffer[i++] = '0';
+    for (; i < width; i++)
+        buffer[i] = pad;
+
+    for (i = 0; i < width / 2; i++) {
+        temp = buffer[i];
+        buffer[i] = buffer[width - i - 1];
+        buffer[width - i - 1] = temp;
+    }
+    buffer[width] = '\0';
+
+    if (pad == '\0') {
+        i = 0;
+        while (buffer[i] == '\0')
+            i++;
+        j = 0;
+        while (buffer[i] != '\0')
+            buffer[j++] = buffer[i++];
+        buffer[j] = buffer[i];
+    }
+    return nonnegative;
+}

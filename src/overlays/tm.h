@@ -669,4 +669,6 @@ int func_8008F308(short x, short z);
 void func_8008F370(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
                    VECTOR *out);
 
+int func_8008F86C(int value, char *buffer, int width, char pad);
+
 #endif
