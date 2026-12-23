@@ -2901,3 +2901,16 @@ int func_80064C18(BpRiderTuning *tuning, int mode)
     ((int *)tuning)[19] = kind;
     return mode;
 }
+
+// FUNCTION: TM.BIN:0x800686DC
+void func_800686DC(BpSamplePlayer *player, BpPlayerSample *sample)
+{
+    sample->dx = player->start.surface.x - player->start.initial_surface.x;
+    sample->dy = player->start.surface.y - player->start.initial_surface.y;
+    sample->dz = player->start.surface.z - player->start.initial_surface.z;
+    sample->pitch = player->body_rotation.vx;
+    sample->heading = player->body_rotation.vy;
+    sample->secondary_pitch = player->secondary_pitch;
+    sample->animation = player->playback.animation.word_4e0;
+    sample->mode = player->start.surface.mode;
+}
