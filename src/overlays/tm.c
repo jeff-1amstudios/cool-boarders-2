@@ -98,6 +98,15 @@ extern void func_80080C70(GsOT *ot, int kind, int flags, int index,
 
 extern void func_8007E090(int distance, short angle, int enabled, int mode, int value);
 
+extern int func_80069B34(GsOT *ot, int direction, int position, int unused, int value);
+extern void func_8006AB04(GsOT *ot, int kind, void *position, int changing, int value);
+extern void func_8006AAAC(GsOT *ot, int kind, void *position, int changing, int value);
+extern void func_8006A448(GsOT *ot, void *entry, void *position, int changing, int value);
+extern void func_8006B1A0(GsOT *ot, void *position, int changing, int value, int limit);
+extern void func_8006ADB4(GsOT *ot, void *position, int heading, void *entries,
+                          int count, int unused, int x, int y, int flags);
+extern short D_8009C850;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -764,4 +773,52 @@ void func_8005E6BC(BpPlayer *player, int distance)
         enabled = 0;
     }
     func_8007E090(distance, (short)angle, enabled, mode, value);
+}
+
+// FUNCTION: TM.BIN:0x8005E7D8
+void func_8005E7D8(GsOT *ot, BpPlayer *player, int mode, int next_mode)
+{
+    int changing;
+    unsigned char *hud;
+    int index;
+    int *stats;
+    unsigned int flags;
+    int amount;
+    int value;
+
+    changing = -(mode != next_mode);
+    hud = (unsigned char *)player + 0x7C8;
+    index = *(short *)((unsigned char *)player + 0x882) - 1;
+    stats = &((BpPlayerReset *)player)->word_0734;
+    if (index < 0) index = 0;
+    flags = (unsigned short)((BpPlayerReset *)player)->value_076c;
+    if ((*(BpViewState **)((unsigned char *)player + 0x6D8))->state == 1 ||
+        D_8009DBBC->mode == 6) {
+        *(short *)((unsigned char *)player + 0x7BA) =
+            func_80069B34(ot, *(short *)((unsigned char *)player + 0x7C0),
+                         *(short *)((unsigned char *)player + 0x7BA), 0, 0);
+    } else {
+        *(short *)((unsigned char *)player + 0x7BA) = 200;
+    }
+    func_8006AB04(ot, 2, hud + 0x1C, changing, *(int *)(hud + 0x20));
+    func_8006AAAC(ot, *(int *)(hud + 8), hud + 4, changing,
+                  *(short *)((unsigned char *)player + 0x4914));
+    value = 120;
+    if (D_8009C850 != 0) {
+        func_8006A448(ot, index * 0x34 + *(unsigned char **)((unsigned char *)player + 0x848),
+                      hud + 0x44, changing, value);
+    }
+    if (next_mode != 3) {
+        amount = stats[7];
+        if (amount != 0) {
+            value = amount * 180;
+            if (value < 0) value = amount * -180;
+            func_8006B1A0(ot, hud + 0x3C, changing, value, *(int *)(hud + 0x40));
+        }
+        value = 5;
+        func_8006ADB4(ot, (unsigned char *)player + 0xE08,
+                      *(short *)((unsigned char *)player + 0xCAE),
+                      *(void **)((unsigned char *)player + 0x848),
+                      *(short *)((unsigned char *)player + 0x882), 0, -8, value, flags);
+    }
 }

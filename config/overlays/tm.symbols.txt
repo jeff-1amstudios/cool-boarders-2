@@ -112,3 +112,11 @@ func_8005E550 = 0x8005E550; // type:func
 func_8005E6BC = 0x8005E6BC; // type:func
 func_8007E090 = 0x8007E090; // type:func
 ratan2 = 0x80025560; // type:func
+
+func_80069B34 = 0x80069B34;
+func_8006AB04 = 0x8006AB04;
+func_8006AAAC = 0x8006AAAC;
+func_8006A448 = 0x8006A448;
+func_8006B1A0 = 0x8006B1A0;
+func_8006ADB4 = 0x8006ADB4;
+D_8009C850 = 0x8009C850; // type:s16 size:0x2
