@@ -80,6 +80,11 @@ extern SVECTOR D_8009B550;
 extern int D_800939E0;
 extern int D_8009C898;
 
+extern int D_800939DC;
+extern long D_8009B560;
+extern void func_8005E67C(BpPlayer *player);
+extern void func_80069B9C(GsOT *ot, BpPlayer *player, int shift);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -535,4 +540,63 @@ int func_8005D92C(int mode, int player_mode)
         break;
     }
     return result;
+}
+
+// FUNCTION: TM.BIN:0x8005E09C
+void func_8005E09C(GsOT *ot, BpPlayer *player, int index)
+{
+    MATRIX local_screen;
+    MATRIX local_world;
+    MATRIX saved;
+    VECTOR scale;
+    VECTOR temporary;
+    int count = ((BpRenderView *)player)->object_count;
+    GsDOBJ3 *objects = ((BpRenderView *)player)->objects;
+    int forward = ((BpRenderView *)player)->forward_order;
+    int shift;
+    int i;
+    int offset;
+    GsDOBJ3 *object;
+    SVECTOR rotation;
+    int value;
+    int invalid;
+
+    saved = ((BpRenderView *)player)->coordinate.coord;
+    shift = D_800939DC + 3;
+    memset_800449E8((unsigned char *)&temporary, 0, sizeof(temporary));
+    temporary.vx = (&D_8009B560)[index];
+    temporary.vy = (&D_8009B560)[index];
+    temporary.vz = (&D_8009B560)[index];
+    i = 0;
+    scale = temporary;
+    ScaleMatrix(&((BpRenderView *)player)->coordinate.coord, &scale);
+    func_8005E67C(player);
+    if (count > 0) {
+        offset = 0;
+        do {
+            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            if (forward == 0) {
+                value = count - 1;
+                value -= i;
+                invalid = value * 24;
+                object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
+            }
+            value = object->id;
+            invalid = -1;
+            if (value != invalid && object->pmd != 0) {
+                object->attribute = 0;
+                GsGetLws(object->coord2, &local_world, &local_screen);
+                GsSetLsMatrix(&local_screen);
+                GsSortObject3(object, ot, shift);
+            }
+            i++;
+            offset += sizeof(GsDOBJ3);
+        } while (i < count);
+    }
+    GsGetLs(&((BpRenderView *)player)->coordinate, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    ot->org += 4;
+    func_80069B9C(ot, player, shift);
+    ot->org -= 4;
+    ((BpRenderView *)player)->coordinate.coord = saved;
 }
