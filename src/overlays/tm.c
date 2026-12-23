@@ -9651,3 +9651,20 @@ int func_8008918C(CardGameEntry *entry, int level, int first, unsigned int time)
     } while (i < 3);
     return result;
 }
+
+// FUNCTION: TM.BIN:0x80089C90
+DR_TPAGE *func_80089C90(unsigned long *ordering_table, TILE_16 *tile, int row,
+                   int column, CVECTOR *color)
+{
+    ((PrimitiveTag *)tile)->length = 2;
+    tile->code = 0x78;
+    tile->x0 = column * 16 + 237;
+    tile->y0 = row * 28 + 85;
+    tile->r0 = color->r;
+    tile->g0 = color->g;
+    tile->b0 = color->b;
+    tile->code |= 2;
+    ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
+    ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+    return func_80012B6C(ordering_table, (DR_TPAGE *)(tile + 1), 0x20);
+}
