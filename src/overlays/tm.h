@@ -662,4 +662,6 @@ void func_8008F1C8(int near_limit, int distance);
 
 void func_8008F290(int near_limit);
 
+void func_8008F2A0(int near_limit);
+
 #endif

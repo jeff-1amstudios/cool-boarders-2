@@ -10081,3 +10081,9 @@ void func_8008F290(int near_limit)
 {
     D_8009D95C = near_limit;
 }
+
+// FUNCTION: TM.BIN:0x8008F2A0
+void func_8008F2A0(int near_limit)
+{
+    D_800A1DA0 = near_limit;
+}
