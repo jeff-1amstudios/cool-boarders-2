@@ -5448,3 +5448,26 @@ void func_800732CC(int course)
     D_8009CAD0.entries = D_8009441C[course];
     D_8009D950 = D_80095F4C[course];
 }
+
+// FUNCTION: TM.BIN:0x80073318
+void func_80073318(void)
+{
+    int course = 0;
+    short *base = D_8009441C[0];
+    int offset = 0;
+    short *entry;
+    short *current;
+
+    do {
+        entry = base;
+        while (1) {
+            current = (short *)(offset + (int)entry);
+            entry += 6;
+            if (current[0] < 0) break;
+            current[3] = -current[3];
+            current[4] = -current[4];
+        }
+        course++;
+        offset += 0x2B8;
+    } while (course < 10);
+}

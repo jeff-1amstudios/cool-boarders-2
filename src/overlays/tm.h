@@ -261,4 +261,6 @@ void func_80072800(GsOT *ot, short x, short y, short width, short height);
 int func_800729B0(GsOT *ot, char *text, int x, int y,
                   unsigned int buttons, unsigned int previous_buttons);
 
+void func_80073318(void);
+
 #endif
