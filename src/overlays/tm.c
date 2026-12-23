@@ -10126,3 +10126,14 @@ int func_8008F308(short x, short z)
     root = SquareRoot12(absolute_z << 12);
     return ((root >> 11) & 1) + (root >> 12);
 }
+
+// FUNCTION: TM.BIN:0x8008F370
+void func_8008F370(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+                   VECTOR *out)
+{
+    int total = distance_start + distance_end;
+
+    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
+    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
+    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+}
