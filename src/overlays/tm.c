@@ -351,6 +351,12 @@ extern int D_8009C9C8[64];
 extern int func_8008F47C(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
+extern void func_80071E3C(BpMotionPlayer *player, int animation, int mode, int end_frame);
+extern void func_800808EC(short value);
+extern void func_80090428(void *data);
+extern void func_80061DE8(BpMotionPlayer *player, int direction);
+extern unsigned int D_8009D97C;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5203,4 +5209,55 @@ void func_80071C9C(void)
     if (D_8009C9B0 != 0) {
         D_8009C9B0--;
     }
+}
+
+// FUNCTION: TM.BIN:0x80071CC0
+int func_80071CC0(BpMotionPlayer *player, int timer, int hold)
+{
+    short flag;
+    int animation;
+
+    flag = (signed char)((BpPlayer *)player)->unknown_4910[6];
+    if (timer == -1) {
+        timer = 0x82;
+    } else if (timer == -2) {
+        timer = 0x46;
+    }
+    if (timer >= 0x47) {
+        func_80071E3C(player, 0x60, 1, 0);
+        if (hold != 0) {
+            if (timer < 0x48) {
+                goto done;
+            }
+            timer--;
+            goto done;
+        }
+    } else if (timer >= 0x29) {
+        if (timer == 0x46) {
+            *(int *)(player->unknown_708 + 0xC0) = 0;
+            if (flag << 16 <= 0) {
+                func_80016860(0x10, 0x80);
+                func_80068C08(1);
+            }
+        }
+        func_80071E3C(player, 0x61, 1, 0);
+    } else if (timer < 0x1F) {
+        if (timer == 0x1E) {
+            func_800808EC(*(short *)&D_8009D97C);
+            func_80090428(player->unknown_040 + 0x198);
+            func_80061DE8(player, 0);
+            if (flag << 16 <= 0) {
+                func_80016860(0x19, 0x80);
+                func_80068C08(2);
+            }
+        }
+        animation = 0x62;
+        if (timer < 0xB) {
+            animation = player->reverse + 0x24;
+        }
+        func_80071E3C(player, animation, 1, -1);
+    }
+    timer--;
+done:
+    return timer;
 }

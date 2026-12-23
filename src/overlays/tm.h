@@ -227,4 +227,6 @@ void func_80071B3C(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
 
 void func_80071C9C(void);
 
+int func_80071CC0(BpMotionPlayer *player, int timer, int hold);
+
 #endif
