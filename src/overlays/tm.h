@@ -458,4 +458,6 @@ void func_80078C78(unsigned char red, unsigned char green, unsigned char blue,
 
 void func_80079A88(void);
 
+void func_80079AB0(int count);
+
 #endif
