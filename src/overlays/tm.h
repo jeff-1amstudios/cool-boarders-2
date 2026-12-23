@@ -393,4 +393,6 @@ void func_80075C04(GsOT *ot, int offset);
 
 void func_80075C74(GsOT *ot, int x, int y, int selection);
 
+void func_80075F0C(GsOT *ot, int mode);
+
 #endif

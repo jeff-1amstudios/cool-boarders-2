@@ -6380,3 +6380,41 @@ void func_80075C74(GsOT *ot, int x, int y, int selection)
         break;
     }
 }
+
+// FUNCTION: TM.BIN:0x80075F0C
+void func_80075F0C(GsOT *ot, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int index;
+    SPRT *sprite;
+    int x, y;
+
+    func_80090A74(tag, D_8009CB60 + 3);
+    func_80090AF8(tag, D_8009CB64 + 3);
+    func_80090A74(tag, D_8009CB60 + 4);
+    func_80090AF8(tag, D_8009CB64 + 4);
+    switch (mode) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_8009CB60 + index;
+    x = sprite->x0;
+    y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_80090A74(tag, sprite);
+    func_80090AF8(tag, D_8009CB64 + index);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80090A74(tag, D_8009CB60 + 8);
+    func_80090AF8(tag, D_8009CB64 + 8);
+}
