@@ -399,4 +399,8 @@ void func_8007610C(GsOT *ot);
 
 void func_8007615C(void);
 
+void func_800763E4(int index, int texture_x, int texture_y, int clut_x,
+                   int clut_y, int width, int height,
+                   int display_width, int display_height, int blend);
+
 #endif
