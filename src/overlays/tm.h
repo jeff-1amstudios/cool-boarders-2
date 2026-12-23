@@ -217,4 +217,7 @@ void func_80070A4C(void);
 int func_80070A7C(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection);
 
+int func_80070BE0(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+                  VECTOR *edge_end, VECTOR *intersection);
+
 #endif
