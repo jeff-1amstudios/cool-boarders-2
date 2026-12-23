@@ -134,6 +134,9 @@ extern void func_800173C0();
 
 extern int func_80073590(BpPlayer *player);
 
+extern long D_8009DBC0;
+extern long D_8009DBC8;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1064,4 +1067,42 @@ void func_8005F830(const unsigned char *source)
         i++;
     } while (i < 4);
     func_80073590(player);
+}
+
+// FUNCTION: TM.BIN:0x8005F878
+void func_8005F878(BpMotionState *state, short mode, int value, int x, int y, int z)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        state->history_a[i] = 0;
+        state->history_b[i] = 0;
+    }
+    state->angle_buffer = state->angles;
+    for (i = 3; i >= 0; i--) {
+        state->angles[i] = 0;
+    }
+    state->mode = mode;
+    state->value = value;
+    state->samples[0].x = x;
+    state->samples[0].y = y;
+    state->samples[0].z = z;
+    state->samples[0].rotation.vx = 0;
+    state->samples[0].rotation.vy = 0;
+    state->samples[0].rotation.vz = 0;
+    state->samples[0].active = 1;
+    state->negative_height = -state->height;
+    for (i = 1; i < 4; i++) {
+        state->samples[i] = state->samples[0];
+    }
+    state->selected = -1;
+    state->timer = -10;
+    state->word_124 = 0;
+    state->word_128 = 0;
+    state->word_190 = 0;
+    state->word_194 = 0;
+    state->word_198 = 0;
+    state->word_19c = 0;
+    state->word_1a0 = 0;
+    ReadGeomOffset(&D_8009DBC0, &D_8009DBC8);
 }

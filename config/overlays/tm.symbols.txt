@@ -146,3 +146,8 @@ func_800173C0 = 0x800173C0; // type:func
 func_8005F7EC = 0x8005F7EC; // type:func
 
 func_80073590 = 0x80073590;
+
+func_8005F878 = 0x8005F878; // type:func
+ReadGeomOffset = 0x8002012C; // type:func
+D_8009DBC0 = 0x8009DBC0; // size:0x4
+D_8009DBC8 = 0x8009DBC8; // size:0x4
