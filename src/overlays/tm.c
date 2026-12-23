@@ -6260,3 +6260,14 @@ void func_8007597C(int index, int texture_x, int texture_y,
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
+
+// FUNCTION: TM.BIN:0x80075AB0
+int func_80075AB0(void)
+{
+    D_8009CB60 = func_8001F1A0(18 * sizeof(SPRT));
+    if (D_8009CB60 == 0) {
+        return 0;
+    }
+    D_8009CB64 = func_8001F1A0(18 * sizeof(DR_MODE));
+    return -(D_8009CB64 != 0);
+}
