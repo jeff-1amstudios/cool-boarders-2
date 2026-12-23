@@ -1,0 +1,133 @@
+#include "tm.h"
+
+extern void func_8001BF08(void);
+extern void SpuSetKey(long on_off, unsigned long voices);
+extern void func_80012770(int width, int height);
+extern int func_80062110(FileLoadState *state, int mode);
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern int func_8001EC78(void *data);
+extern int DrawSync(int mode);
+extern void func_8005AEB8(FileLoadState *state);
+extern int func_8001C67C(unsigned int *state, int mode);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern void func_8001827C(void);
+extern short D_80047CF8[10];
+extern int D_80047D14;
+extern SbcSelectionState *D_8009DBBC;
+extern int D_8009DBAC;
+extern EndingSelectionView ending_selection_view;
+extern short D_800570DC;
+extern CardGameSettings *D_8009D980;
+extern CardGameSettings *D_8009DBB0;
+extern volatile int *D_8009DB74;
+extern CardGameRecord *D_8009D970;
+
+// FUNCTION: TM.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    short saved_course;
+    int result;
+    void **assets;
+    SbcSelectionState *selection;
+
+    func_8001BF08();
+    {
+        char *base = (char *)&ending_selection_view;
+        int record_index = D_800570DC;
+        D_8009D980 = (CardGameSettings *)(base + 0x2C);
+        D_8009DBB0 = (CardGameSettings *)(base + 0x46);
+        D_8009DBBC = (SbcSelectionState *)base;
+        D_8009DB74 = (volatile int *)(base + 0x50);
+        D_80047D14 = 0;
+        D_8009D970 = (CardGameRecord *)((char *)&ending_selection_view + 0x59C) + record_index;
+    }
+    SpuSetKey(0, 0x800000);
+    assets = 0;
+    if (D_8009DBBC->mode == 0) {
+        state->file_5c = 0;
+    }
+    func_80012770(320, 240);
+    D_8009DBAC = state->unknown_04;
+    saved_course = D_8009DBBC->course;
+    switch (D_8009DBBC->mode) {
+    case 0:
+    case 5:
+        D_8009DBBC->course = 14;
+        break;
+    case 1:
+        D_8009DBBC->course = D_80047CF8[D_8009DBBC->selection];
+        break;
+    case 2:
+    case 3:
+    case 4:
+        selection = D_8009DBBC;
+        if (saved_course != 10) {
+            selection->course = D_80047CF8[saved_course];
+        } else {
+            selection->course = 0;
+        }
+        break;
+    case 7:
+        D_8009DBBC->course = 15;
+        break;
+    case 8:
+        D_8009DBBC->course = 20;
+        break;
+    default:
+        D_8009DBBC->course = 0;
+        break;
+    }
+    result = func_80062110(state, 0);
+    D_8009DBBC->course = saved_course;
+    if (result < 5) {
+        if (result >= 2) {
+            goto handle;
+        }
+        goto reset;
+    } else if (result != 5) {
+        goto reset;
+    }
+    goto finish;
+handle:
+    switch (D_8009DBBC->mode) {
+    case 0:
+        D_8009DBBC->mode = 1;
+        func_80015C8C(0xDC9, 0x800000, 12, 192);
+        func_8001EC78(assets[3]);
+        DrawSync(0);
+        func_8001EC78(assets[4]);
+        DrawSync(0);
+        func_8005AEB8(state);
+        return func_8001C67C((unsigned int *)state, 2);
+    case 1:
+        func_80015C8C(0xDC9, 0x800000, 12, 192);
+        D_8009DBBC->mode = 0;
+        *D_8009DB74 = *D_8009DB74 + 1;
+        if (result == 2) {
+            func_8005AEB8(state);
+            result = func_8001C67C((unsigned int *)state, 1);
+            state->file_5c = 0;
+            return result;
+        }
+        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        return 6;
+    case 2: goto load_mode;
+    case 3: goto load_mode;
+    case 4: goto load_mode;
+    case 5: goto load_mode;
+    case 6: goto load_mode;
+    case 7: goto load_mode;
+    case 8: goto load_mode;
+    default: goto load_mode;
+    }
+load_mode:
+    func_8001C208((ModeAssetLoadState *)state, 0);
+    goto finish;
+reset:
+    func_8001BF08();
+    func_8001C130(state, 1);
+finish:
+    func_8001827C();
+    return 3;
+}

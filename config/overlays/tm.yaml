@@ -22,7 +22,7 @@ options:
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.rodata, .text, .data, .bss]
+  section_order: [.text, .rodata, .data, .bss]
   symbol_addrs_path: [config/overlays/tm.symbols.txt]
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/tm/undefined_funcs.txt
@@ -40,7 +40,16 @@ segments:
   start: 0x0
   vram: 0x8005ab68
   subsegments:
-  - [0x0, rodata, header]
-  - [0x4, asm, body]
-  - [0x372a0, data, data]
+  - start: 0x0
+    type: rodata
+    name: header
+    linker_section_order: .text
+  - [0x4, c, tm]
+  - [0x350, asm, body]
+  # Two nine-entry switch tables and their intervening alignment word.
+  - start: 0x372a0
+    type: .rodata
+    name: tm
+    linker_section_order: .data
+  - [0x372ec, data, data_372EC]
 - [0x47268]
