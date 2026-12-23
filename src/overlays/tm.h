@@ -24,4 +24,7 @@ void func_80061F7C(BpMotionPlayer *player, int direction);
 
 void func_800634C8(BpStartPlayer *player, int course, int side);
 
+void func_8006362C(BpRider *rider, int player, int character, int tuning, int option,
+                   void *first, void *second, void *third);
+
 #endif
