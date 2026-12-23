@@ -584,6 +584,9 @@ extern short D_8009CFFC;
 extern short D_8009CFFE;
 extern short D_8009D000;
 
+extern short D_800969E2;
+extern u_long D_8009D008[];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8936,4 +8939,33 @@ void func_80080C70(GsOT *ot, short kind, short flags, int index,
     GsGetLs(&D_8009CF90, &local_screen);
     GsSetLsMatrix(&local_screen);
     GsSortObject4(&D_8009CFE0, ot, shift, scratch);
+}
+
+// FUNCTION: TM.BIN:0x80080ED0
+void func_80080ED0(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_800969E2++;
+    if (D_800969E2 > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_8009D008);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_8009D008);
+        D_800969E2 = 0;
+    }
 }
