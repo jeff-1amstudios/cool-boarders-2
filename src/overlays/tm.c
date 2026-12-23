@@ -5876,3 +5876,9 @@ void func_800741FC(void)
     D_8009CB3C = 0;
     D_8009CB44 = -1;
 }
+
+// FUNCTION: TM.BIN:0x80074218
+int func_80074218(void)
+{
+    return D_8009CB48;
+}
