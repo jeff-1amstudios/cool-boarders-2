@@ -267,6 +267,10 @@ extern int D_8009DB84;
 
 extern int func_80076898(GsOT_TAG *tag, int value, int x, int y, int digits);
 
+extern int D_8009418C;
+extern int D_80094190;
+extern void func_800760BC(GsOT *ot);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3515,4 +3519,16 @@ void func_80069A5C(GsOT *ot, unsigned int value, int x, int y)
         value = 999;
     }
     func_80076898(tag, value, x - 10, y, 3);
+}
+
+// FUNCTION: TM.BIN:0x80069AB4
+void func_80069AB4(GsOT *ot, int different)
+{
+    if (D_8009418C != 0) {
+        func_800760BC(ot);
+    }
+    if (different == 0 && --D_80094190 == 0) {
+        D_80094190 = 10;
+        D_8009418C = -(D_8009418C == 0);
+    }
 }
