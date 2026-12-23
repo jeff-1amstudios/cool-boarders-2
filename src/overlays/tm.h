@@ -479,4 +479,6 @@ typedef struct TmEffects {
 
 TmEffects *func_80079FFC(int count, CVECTOR *color);
 
+void func_8007A110(TmEffects *state, int x, int y, int z, int active);
+
 #endif
