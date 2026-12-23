@@ -566,6 +566,24 @@ extern u_long D_8009CEE0[];
 
 extern u_long D_8009CF20[];
 
+extern long D_8009CF60[2];
+extern long D_8009CF68[2];
+extern long D_8009CF70[2];
+extern long D_8009CF78[2];
+extern long D_8009CF80[2];
+extern long D_8009CF88[2];
+extern short D_8009CFF0[2];
+extern short D_8009D004[2];
+extern GsCOORDINATE2 D_8009CF90;
+extern GsDOBJ2 D_8009CFE0;
+
+extern SVECTOR D_8009CFF4;
+/* Halfword alias of D_8009CFF4.vy, retained for matching store scheduling. */
+extern short D_8009CFF6;
+extern short D_8009CFFC;
+extern short D_8009CFFE;
+extern short D_8009D000;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8823,4 +8841,71 @@ void func_800808EC(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_8009CEE0 + 16);
+}
+
+// FUNCTION: TM.BIN:0x800809A8
+void func_800809A8(BpModelHeader *model, short course, short skip, short reverse)
+{
+    switch (course) {
+    case 3:
+        D_8009CF60[0] = -199;
+        D_8009CF68[0] = 0;
+        D_8009CF70[0] = -231;
+        D_8009CF78[0] = 0x31413;
+        D_8009CF80[0] = 0x303B5;
+        D_8009CF88[0] = -0x3A152;
+        D_8009CFF0[0] = 150;
+        D_8009CFF4.vx = 0;
+        D_8009CFF6 = 454;
+        D_8009CFF4.vz = 0;
+        D_8009CF60[1] = -19;
+        D_8009CF68[1] = 14;
+        D_8009CF70[1] = -56;
+        D_8009CF78[1] = 0x381A8;
+        D_8009CF80[1] = 0x48A31;
+        D_8009CF88[1] = -0x60434;
+        D_8009CFF0[1] = 360;
+        D_8009CFFC = 139;
+        D_8009CFFE = 212;
+        D_8009D000 = -160;
+        D_8009D004[0] = 0;
+        D_8009D004[1] = 0;
+        if (reverse) {
+            D_8009CF60[0] = 199;
+            D_8009CF60[1] = 19;
+            D_8009CF78[0] = -0x31413;
+            D_8009CF78[1] = -0x381A8;
+            D_8009CFF4.vy = -454;
+            D_8009CFFE = -212;
+        }
+        break;
+    case 4:
+        D_8009CF60[0] = 121;
+        D_8009CF68[0] = 47;
+        D_8009CF70[0] = -135;
+        D_8009CF78[0] = -0x449D7;
+        D_8009CF80[0] = 0x309E4;
+        D_8009CF88[0] = -0x1E0AA;
+        D_8009CFF0[0] = 120;
+        D_8009CFF4.vx = 0;
+        D_8009CFF6 = 0;
+        D_8009CFF4.vz = 0;
+        D_8009D004[0] = 0;
+        if (reverse) {
+            D_8009CF60[0] = -121;
+            D_8009CF78[0] = 0x449D7;
+            D_8009CFF6 = 0;
+        }
+        break;
+    }
+    if (!skip) {
+        if (reverse) {
+            func_8007FFB0(model);
+        }
+        model++;
+        GsInitCoordinate2(0, &D_8009CF90);
+        GsLinkObject4((u_long)model, &D_8009CFE0, 0);
+        D_8009CFE0.coord2 = &D_8009CF90;
+        D_8009CFE0.attribute = 0;
+    }
 }
