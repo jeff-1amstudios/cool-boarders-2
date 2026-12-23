@@ -5882,3 +5882,9 @@ int func_80074218(void)
 {
     return D_8009CB48;
 }
+
+// FUNCTION: TM.BIN:0x80074228
+int func_80074228(void)
+{
+    return D_8009CB4C;
+}
