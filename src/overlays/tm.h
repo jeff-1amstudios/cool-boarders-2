@@ -146,4 +146,7 @@ typedef struct TmSurfaceMotionPlayer {
 
 void func_80069B9C(GsOT *ot, BpPlayer *player, unsigned int shift);
 
+int func_80069E0C(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
+                  GsDOBJ2 *object, int previous_angle, int show, int shift);
+
 #endif
