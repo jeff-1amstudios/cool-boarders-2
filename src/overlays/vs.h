@@ -785,4 +785,16 @@ int func_80072054(VECTOR *start, VECTOR *end, VECTOR *edge_start,
 int func_80072348(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection);
 
+typedef struct VsEdgeMotionView {
+    unsigned char unknown_0000[0x48E8];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48fc[8];
+    short collision;
+    unsigned char unknown_4906[0x18];
+    signed char secondary_view;
+} VsEdgeMotionView;
+
+void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+
 #endif

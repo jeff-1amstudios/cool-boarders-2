@@ -5503,3 +5503,51 @@ int func_80072348(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
     }
     return result;
 }
+
+// FUNCTION: VS.BIN:0x80072FB0
+void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    short secondary_view;
+    int edge_heading;
+    int movement_heading;
+    int heading;
+    int difference;
+    int speed;
+    int component;
+    int trig;
+
+    secondary_view = ((VsEdgeMotionView *)player)->secondary_view;
+    edge_heading = ratan2(edge->vx, edge->vz);
+    movement_heading = ratan2(movement->vx, movement->vz);
+    difference = (movement_heading - edge_heading) << 20 >> 20;
+    if ((unsigned int)(difference + 0x400) > 0x800) {
+        heading = edge_heading - 0x800;
+        if (edge_heading < 1) {
+            heading = edge_heading + 0x800;
+        }
+        edge_heading = heading;
+        difference = (movement_heading - edge_heading) << 20 >> 20;
+    }
+    speed = ((VsEdgeMotionView *)player)->speed;
+    trig = rcos(difference);
+    speed = (speed >> 6) * (trig >> 6);
+    trig = rsin(edge_heading);
+    component = speed >> 6;
+    ((VsEdgeMotionView *)player)->velocity.vx = component * (trig >> 6);
+    trig = rcos(edge_heading);
+    component = component * (trig >> 6);
+    difference = ((VsEdgeMotionView *)player)->velocity.vx >> 6;
+    speed = difference * difference;
+    difference = component >> 6;
+    ((VsEdgeMotionView *)player)->velocity.vz = component;
+    ((VsEdgeMotionView *)player)->speed = SquareRoot12(speed + difference * difference);
+    if (((VsEdgeMotionView *)player)->collision == -1) {
+        ((VsEdgeMotionView *)player)->speed = 0;
+        ((VsEdgeMotionView *)player)->velocity.vx = 0;
+        ((VsEdgeMotionView *)player)->velocity.vz = 0;
+    }
+    ((VsEdgeMotionView *)player)->collision = -1;
+    if (secondary_view <= 0) {
+        D_800A22E8 = 0;
+    }
+}
