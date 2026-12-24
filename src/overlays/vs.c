@@ -432,6 +432,8 @@ extern unsigned char D_800A34B4;
 extern unsigned short D_8009D646;
 extern int rand(void);
 
+extern int D_800A23F8;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5822,4 +5824,10 @@ void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other
             player->finish_timer = 0;
         timer++;
     } while (player->finish_timer != -2);
+}
+
+// FUNCTION: VS.BIN:0x80073F34
+void func_80073F34(void)
+{
+    D_800A23F8 = 0;
 }
