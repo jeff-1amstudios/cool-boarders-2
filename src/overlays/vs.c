@@ -321,6 +321,8 @@ extern int func_80092E64(short x, short z);
 extern void func_80076CBC(GsOT_TAG *ot, int value, int x, int y);
 extern void func_80075E20(GsOT_TAG *ot, int x, int y);
 
+extern int func_80076B00(GsOT_TAG *ot, int value, int x, int y, int digits);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3893,4 +3895,17 @@ int func_8006ABE4(GsOT *ot, VsResourceAllocation *player, int active, int x, int
         func_80075E20(tags, x + 24, draw_y);
     }
     return distance;
+}
+
+// FUNCTION: VS.BIN:0x8006AD2C
+void func_8006AD2C(GsOT *ot, unsigned int value, int first, int second)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    value /= 1000;
+    second -= 104;
+    if (value > 99) {
+        value = 99;
+    }
+    func_80076B00(tag, value, first, second, 2);
 }
