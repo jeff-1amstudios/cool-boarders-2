@@ -288,6 +288,8 @@ extern unsigned short D_8009D62C;
 extern unsigned short D_8009D634;
 extern void func_8006624C(VsInputHistoryPlayer *player, int mode, int frozen);
 
+extern int func_8006F8F4(VECTOR *position, int start, BpSurfaceState *surface, int mode);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3289,4 +3291,53 @@ void func_80069B80(VsPlayerCoordinates *player)
     player->secondary_coordinate.coord.t[1] = saved_y;
     player->secondary_coordinate.flg = 0;
     player->body_coordinate.flg = 0;
+}
+
+// FUNCTION: VS.BIN:0x80069CAC
+int func_80069CAC(VsSpawnPlayerView *player, int start, short x, short y, short z)
+{
+    BpSurfaceState query;
+    VECTOR position;
+    VECTOR offset_position;
+    BpSurfaceState *surface;
+    VsStartLocation *location;
+    VsRenderEntry *entry;
+    int result;
+    int height;
+
+    entry = &D_800A323C[start];
+    memset_800449E8((unsigned char *)&offset_position, 0, sizeof(offset_position));
+    result = 0;
+    offset_position.vx = ((int *)entry->unknown_00)[0] + x;
+    offset_position.vy = ((int *)entry->unknown_00)[1] + y;
+    offset_position.vz = ((int *)entry->unknown_00)[2] + z;
+    position = offset_position;
+    query.y = 0x800;
+    query.surface = -1;
+    query.kind = 0;
+    query.x = 0;
+    query.z = 0;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    surface = &((BpStartPlayer *)player)->surface;
+    height = func_8006F8F4(&position, start, &query, 0);
+    if (query.surface >= 0) {
+        *surface = query;
+        ((BpStartPlayer *)player)->surface.surface = surface->surface;
+        location = (VsStartLocation *)player->unknown_000;
+        location->entry = &D_800A323C[surface->surface];
+        location->related[0] = location->entry->related[0];
+        location->related[1] = location->entry->related[1];
+        location->related[2] = location->entry->related[2];
+        location->x = ((int *)location->entry->unknown_00)[0];
+        location->y = ((int *)location->entry->unknown_00)[1];
+        result = -1;
+        location->z = ((int *)location->entry->unknown_00)[2];
+        surface->y = height;
+        surface->mode = 0;
+    }
+    return result;
 }

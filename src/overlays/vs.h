@@ -652,4 +652,11 @@ typedef struct VsPlayerCoordinates {
 
 void func_80069B80(VsPlayerCoordinates *player);
 
+typedef struct VsStartLocation {
+    VsRenderEntry *entry;
+    int x, y, z;
+    unsigned char unknown_10[4];
+    short related[3];
+} VsStartLocation;
+
 #endif
