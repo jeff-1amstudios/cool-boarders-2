@@ -218,6 +218,15 @@ extern VsSnapshot *D_800A2200;
 extern VsSnapshot *D_800A2204;
 extern VsSnapshot *D_800A2208;
 
+extern unsigned int D_800A3238;
+extern unsigned int D_800A3498;
+extern unsigned int D_800A34A4;
+extern unsigned int D_800A34F8;
+extern unsigned int D_800A3490;
+extern unsigned int D_800A3494;
+extern char *D_800A3474;
+extern char D_80095B58[30];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2611,4 +2620,18 @@ void func_80063FF0(void)
     func_8001F378(D_800A3470);
     func_8001F378(D_800A2204);
     func_8001F378(D_800A2208);
+}
+
+// FUNCTION: VS.BIN:0x80064048
+void func_80064048(int selection)
+{
+    char *record_path = D_80095B58;
+
+    D_800A3238 = 0;
+    D_800A3498 = 0;
+    D_800A34A4 = 0;
+    D_800A34F8 = 0;
+    D_800A3490 = 0;
+    D_800A3494 = 0;
+    D_800A3474 = record_path;
 }
