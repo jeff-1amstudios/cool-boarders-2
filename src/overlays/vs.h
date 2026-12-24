@@ -984,4 +984,8 @@ typedef struct VsHudFontInit {
     int clut_y;
 } VsHudFontInit;
 
+typedef struct VsPointsSuffix {
+    char text[4];
+} VsPointsSuffix;
+
 #endif
