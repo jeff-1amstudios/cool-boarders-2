@@ -236,3 +236,11 @@ void func_8005BA68(void)
         D_8009D6BC = 0;
     }
 }
+
+// FUNCTION: VS.BIN:0x8005BA8C
+void func_8005BA8C(void)
+{
+    if (D_8009D6BC >= 0) {
+        D_8009D6BC++;
+    }
+}
