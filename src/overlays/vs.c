@@ -140,6 +140,8 @@ extern void func_8006AD80(GsOT *, int);
 extern int D_8009D660;
 extern int D_8009D6B4;
 
+extern int func_8006ABE4(GsOT *ot, VsResourceAllocation *player, int active, int x, int y);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -959,4 +961,40 @@ void func_8005F2A4(GsOT *ot, VsResourceAllocation *resource, int first, int seco
                 func_8006AD80(ot, flags);
         }
     }
+}
+
+// FUNCTION: VS.BIN:0x8005FBF0
+void func_8005FBF0(int mode, int active)
+{
+    unsigned int i = 0;
+    GsOT **tables = D_800A3460;
+    VsResourceAllocation **players = D_800A3260;
+    VsResourceAllocation *player;
+    int x, y, enabled;
+    unsigned int table;
+
+    do {
+        x = 0;
+        y = 0;
+        table = 0;
+        player = *players;
+        enabled = 0;
+        if (i < 2) {
+            if (D_800A3234 == 1) {
+                x = 8;
+                if (i == 0)
+                    x = 24;
+            } else {
+                x = 88;
+                y = -56;
+            }
+            table = i != 0;
+            if (mode == 2 && *((VsHudPlayerView *)player)->surface != 3)
+                enabled = active;
+        }
+        players++;
+        i++;
+        *(int *)(player->unknown_00 + 0x1e0) =
+            func_8006ABE4(tables[table], player, enabled, x, y);
+    } while ((int)i < 2);
 }
