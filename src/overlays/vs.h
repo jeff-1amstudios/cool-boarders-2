@@ -639,4 +639,17 @@ void func_800699F4(VsSamplePlayer *player, BpPlayerSample *sample);
 
 int func_80069A6C(VsSamplePlayer *player, BpPlayerSample *sample);
 
+typedef struct VsPlayerCoordinates {
+    unsigned char unknown_0000[0x188];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR body_rotation;
+    unsigned char unknown_01e0[0xA80];
+    GsCOORDINATE2 secondary_coordinate;
+    short secondary_pitch;
+    short unknown_0cb2;
+    short secondary_heading;
+} VsPlayerCoordinates;
+
+void func_80069B80(VsPlayerCoordinates *player);
+
 #endif
