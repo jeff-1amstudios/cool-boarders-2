@@ -6558,3 +6558,11 @@ int func_80076A58(void)
     D_800A2468 = func_8001F1A0(0x24);
     return -(D_800A2468 != 0);
 }
+
+// FUNCTION: VS.BIN:0x80076AB8
+void func_80076AB8(void)
+{
+    func_8001F378(D_800A2460);
+    func_8001F378(D_800A2464);
+    func_8001F378(D_800A2468);
+}
