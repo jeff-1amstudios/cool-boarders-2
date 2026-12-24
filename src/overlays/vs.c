@@ -6142,3 +6142,9 @@ unsigned int func_800756F4(void)
     first.value = first.buttons;
     return D_800A2408 = first.buttons | second;
 }
+
+// FUNCTION: VS.BIN:0x800757A8
+unsigned int func_800757A8(unsigned int buttons)
+{
+    return buttons >> 16;
+}
