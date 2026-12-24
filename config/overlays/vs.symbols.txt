@@ -418,3 +418,10 @@ D_800A22F8 = 0x800A22F8; // type:u32 size:0x100
 
 func_80071EF0 = 0x80071EF0; // type:func
 func_80092FD8 = 0x80092FD8; // type:func
+
+func_80073110 = 0x80073110; // type:func
+func_800756F4 = 0x800756F4; // type:func
+func_800757A8 = 0x800757A8; // type:func
+func_800734F8 = 0x800734F8; // type:func
+func_80080554 = 0x80080554; // type:func
+func_80093F84 = 0x80093F84; // type:func

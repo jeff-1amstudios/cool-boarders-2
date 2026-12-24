@@ -797,4 +797,23 @@ typedef struct VsEdgeMotionView {
 
 void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+typedef struct VsFinishPlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x1AC];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x5E8];
+    int state_7c8;
+    unsigned char unknown_07cc[0x488];
+    short direction;
+    unsigned char unknown_0c56[2];
+    int alternate;
+    unsigned char unknown_0c5c[0x3C8C];
+    VECTOR velocity;
+    unsigned char unknown_48f8[0x1C];
+    void *effects;
+} VsFinishPlayer;
+
+void func_80073110(VsFinishPlayer *player, VsFinishPlayer *other, int mode);
+
 #endif

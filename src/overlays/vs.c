@@ -421,6 +421,12 @@ extern int D_800A22F8[64];
 extern int func_80092FD8(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
+extern unsigned int func_800756F4(void);
+extern unsigned int func_800757A8(unsigned int buttons);
+extern void func_800734F8(void *player, int animation, int active, int end_frame);
+extern void func_80080554(int value);
+extern void func_80093F84(SVECTOR *rotation);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5550,4 +5556,94 @@ void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
     if (secondary_view <= 0) {
         D_800A22E8 = 0;
     }
+}
+
+// FUNCTION: VS.BIN:0x80073110
+void func_80073110(VsFinishPlayer *player, VsFinishPlayer *other, int mode)
+{
+    unsigned int buttons = 0;
+    unsigned int previous;
+    int frame;
+    int animation;
+
+    func_8007A728(player->effects);
+    if (other != 0) {
+        func_8007A728(other->effects);
+    }
+    if (mode == 4) {
+        func_80016860(16, 128);
+        func_80069F20(0);
+        player->state_7c8 = 0;
+        for (frame = 0; frame < 30; frame++) {
+            previous = buttons;
+            func_8005B948();
+            buttons = func_800756F4();
+            func_800757A8(buttons);
+            player->buttons = buttons;
+            if (((buttons ^ previous) & buttons & (D_8009D63E << 16)) != 0) {
+                D_800A3494 = ~D_800A3494;
+            }
+            animation = 99;
+            if (player->alternate == 0) animation = 97;
+            if (D_800A34B8->mode != 3) animation = 97;
+            func_800734F8(player, animation, 1, 0);
+            if (other != 0) {
+                animation = 99;
+                if (other->alternate == 0) animation = 97;
+                if (D_800A34B8->mode != 3) animation = 97;
+                func_800734F8(other, animation, 1, 0);
+            }
+            func_8005D8BC(mode, mode, 0);
+        }
+        for (frame = 0; frame < 8; frame++) {
+            func_8005B948();
+            func_8005D8BC(mode, mode, 0);
+        }
+        func_80016860(25, 128);
+        func_80069F20(1);
+    }
+    func_80080554(D_800A3268);
+    func_80093F84(&player->rotation);
+    func_80062E8C((VsPlayerDirectionalImpulseView *)player, 0);
+    if (other != 0) {
+        func_80062E8C((VsPlayerDirectionalImpulseView *)other, 0);
+    }
+    for (frame = 0; frame < 30; frame++) {
+        previous = buttons;
+        func_8005B948();
+        buttons = func_800756F4();
+        func_800757A8(buttons);
+        player->buttons = buttons;
+        if (((buttons ^ previous) & buttons & (D_8009D63E << 16)) != 0) {
+            D_800A3494 = ~D_800A3494;
+        }
+        if (frame < 20) {
+            animation = 100;
+            if (player->alternate == 0) animation = 98;
+            if (D_800A34B8->mode != 3) animation = 98;
+            func_800734F8(player, animation, 1, -1);
+            if (other != 0) {
+                animation = 100;
+                if (other->alternate == 0) animation = 98;
+                if (D_800A34B8->mode != 3) animation = 98;
+                func_800734F8(other, animation, 1, -1);
+            }
+        } else {
+            func_800734F8(player, player->direction + 36, 1, -1);
+            if (other != 0) {
+                func_800734F8(other, other->direction + 36, 1, -1);
+            }
+        }
+        {
+            int x = (player->velocity.vx >> 4) / 30 >> 6;
+            int squared = x * x;
+            x = (player->velocity.vz >> 4) / 30 >> 6;
+            x = x * x;
+            squared += x;
+            squared = SquareRoot12(squared);
+            func_8005EEE0((VsPlayerHeadingView *)player, squared >> 12);
+        }
+        func_8005D8BC(mode, mode, 0);
+    }
+    func_800756D4();
 }
