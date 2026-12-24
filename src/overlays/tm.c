@@ -10656,3 +10656,22 @@ void func_80091798(BpAnimationState *state, const int *indices,
         source->id = saved.id;
     }
 }
+
+// FUNCTION: TM.BIN:0x800918C4
+int func_800918C4(unsigned int *entry)
+{
+    int result = 0;
+    unsigned int base = (unsigned int)entry;
+    BpRelocationHeader *header = (BpRelocationHeader *)entry;
+    int count = header->count;
+
+    if (header->type == 2) {
+        entry += 2;
+        for (; count != 0; count--, entry++) {
+            *entry = base + *entry;
+        }
+        result = -1;
+        header->type = -header->type;
+    }
+    return result;
+}
