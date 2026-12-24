@@ -415,6 +415,9 @@ extern void func_80071EC0(void);
 
 extern int func_80016860(int sample_index, unsigned char volume);
 
+extern int D_800A22F4;
+extern int D_800A22F8[64];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5278,4 +5281,22 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
     }
 done:
     return result;
+}
+
+// FUNCTION: VS.BIN:0x80071EC0
+void func_80071EC0(void)
+{
+    int *entry;
+    int i;
+    int empty;
+
+    D_800A22F4 = 0;
+    empty = -1;
+    i = 63;
+    entry = &D_800A22F8[63];
+    do {
+        *entry = empty;
+        i--;
+        entry--;
+    } while (i >= 0);
 }

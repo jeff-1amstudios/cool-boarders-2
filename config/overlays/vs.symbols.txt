@@ -412,3 +412,6 @@ D_800A3488 = 0x800A3488; // type:u32 size:0x4
 func_80070A20 = 0x80070A20; // type:func
 func_80071EC0 = 0x80071EC0; // type:func
 func_80071794 = 0x80071794; // type:func
+
+D_800A22F4 = 0x800A22F4; // type:u32 size:0x4
+D_800A22F8 = 0x800A22F8; // type:u32 size:0x100
