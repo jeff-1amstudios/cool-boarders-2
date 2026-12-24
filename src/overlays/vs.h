@@ -385,4 +385,21 @@ typedef struct VsPosePlayer {
 
 void func_80061D94(VsPosePlayer *player);
 
+typedef struct VsSurfaceMotionPlayer {
+    unsigned char unknown_0000[0x80];
+    BpSurfaceState surface;
+    unsigned char unknown_00d8[0x58];
+    BpSurfaceState alternate_surface;
+    unsigned char unknown_0188[0xAD4];
+    int slow;
+    unsigned char unknown_0c60[0x3C78];
+    int motion_x;
+    int motion_y;
+    int motion_z;
+    unsigned char unknown_48e4[8];
+    int vertical_speed;
+} VsSurfaceMotionPlayer;
+
+void func_8006246C(VsSurfaceMotionPlayer *player);
+
 #endif
