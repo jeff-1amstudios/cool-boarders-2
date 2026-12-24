@@ -462,4 +462,15 @@ typedef struct VsPlayerImpulseView {
 
 void func_80062E28(VsPlayerImpulseView *player, int alternate);
 
+typedef struct VsPlayerDirectionalImpulseView {
+    unsigned char unknown_0000[0xC54];
+    short direction;
+    unsigned char unknown_0c56[0x3C82];
+    int acceleration_x;
+    int acceleration_y;
+    int acceleration_z;
+} VsPlayerDirectionalImpulseView;
+
+void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode);
+
 #endif

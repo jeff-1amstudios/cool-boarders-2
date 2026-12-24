@@ -185,6 +185,8 @@ extern int func_80070050(BpSurfaceState *surface, int heading);
 extern int D_80095AE0;
 extern int D_80095AE4;
 
+extern void func_80093E5C(SVECTOR *source, SVECTOR *destination);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2401,4 +2403,40 @@ void func_80062E28(VsPlayerImpulseView *player, int alternate)
     else
         impulse = -D_80095AE0;
     player->acceleration_y += (impulse * (player->parameters->scale >> 6)) / 64;
+}
+
+// FUNCTION: VS.BIN:0x80062E8C
+void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode)
+{
+    int impulse;
+    int x;
+    int z;
+    SVECTOR offset;
+
+    impulse = 0x64000;
+    if (player->direction == 0)
+        impulse = -0x64000;
+    x = 0;
+    z = 0;
+    switch (mode) {
+    case 0:
+        z = (impulse >> 4) / 900;
+        break;
+    case 1:
+        z = (-impulse >> 4) / 900;
+        break;
+    case 2:
+        x = (-impulse >> 4) / 900;
+        break;
+    case 3:
+        x = (impulse >> 4) / 900;
+        break;
+    }
+    offset.vx = x;
+    offset.vy = 0;
+    offset.vz = z;
+    func_80093E5C(&offset, &offset);
+    player->acceleration_x += offset.vx * 0x3840;
+    player->acceleration_y += offset.vy * 0x3840;
+    player->acceleration_z += offset.vz * 0x3840;
 }
