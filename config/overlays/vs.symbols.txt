@@ -98,3 +98,6 @@ D_80058E20 = 0x80058E20; // size:0x20
 D_800A323C = 0x800A323C; // size:0x4
 D_800A34C0 = 0x800A34C0; // type:s32 size:0x4
 func_8005E388 = 0x8005E388; // type:func
+func_8005EEA0 = 0x8005EEA0; // type:func
+func_8006AE68 = 0x8006AE68; // type:func
+D_8009D658 = 0x8009D658; // size:0x4

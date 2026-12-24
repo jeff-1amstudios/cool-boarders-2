@@ -112,6 +112,10 @@ extern void func_8005E388(GsOT *ot, short *state, void *position,
                           int index, int fifth, int sixth, int seventh,
                           int mode, int ninth);
 
+extern long D_8009D658;
+extern void func_8005EEA0(VsResourceAllocation *player);
+extern void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -653,4 +657,63 @@ void func_8005E238(GsOT *ot, short *state, void *position, int mode, int data)
     } while (index < 3);
     D_800A21D8 = (int)data;
     func_8005E388(ot, state, position, (int)data, -1, 0, D_800A34C0, mode, 2);
+}
+
+// FUNCTION: VS.BIN:0x8005E9F8
+void func_8005E9F8(GsOT *ot, VsResourceAllocation *player, int index)
+{
+    MATRIX local_screen;
+    MATRIX local_world;
+    MATRIX saved;
+    VECTOR scale;
+    VECTOR temporary;
+    int count = ((VsRenderView *)player)->object_count;
+    GsDOBJ3 *objects = ((VsRenderView *)player)->objects;
+    int forward = ((VsRenderView *)player)->forward_order;
+    int shift;
+    int i;
+    int offset;
+    GsDOBJ3 *object;
+    SVECTOR rotation;
+    int value;
+    int invalid;
+
+    saved = ((VsRenderView *)player)->coordinate.coord;
+    shift = D_800975C0 + 3;
+    memset_800449E8((unsigned char *)&temporary, 0, sizeof(temporary));
+    temporary.vx = (&D_8009D658)[index];
+    temporary.vy = (&D_8009D658)[index];
+    temporary.vz = (&D_8009D658)[index];
+    i = 0;
+    scale = temporary;
+    ScaleMatrix(&((VsRenderView *)player)->coordinate.coord, &scale);
+    func_8005EEA0(player);
+    if (count > 0) {
+        offset = 0;
+        do {
+            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            if (forward == 0) {
+                value = count - 1;
+                value -= i;
+                invalid = value * 24;
+                object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
+            }
+            value = object->id;
+            invalid = -1;
+            if (value != invalid && object->pmd != 0) {
+                object->attribute = 0;
+                GsGetLws(object->coord2, &local_world, &local_screen);
+                GsSetLsMatrix(&local_screen);
+                GsSortObject3(object, ot, shift);
+            }
+            i++;
+            offset += sizeof(GsDOBJ3);
+        } while (i < count);
+    }
+    GsGetLs(&((VsRenderView *)player)->coordinate, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    ot->org += 4;
+    func_8006AE68(ot, player, shift);
+    ot->org -= 4;
+    ((VsRenderView *)player)->coordinate.coord = saved;
 }
