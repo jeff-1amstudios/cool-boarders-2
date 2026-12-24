@@ -897,4 +897,39 @@ typedef struct VsPlaybackResetView {
 
 void func_80074AB8(VsResourceAllocation *player, short *settings, VsPlaybackRecord *saved);
 
+typedef struct VsImpactCameraState {
+    short mode;
+    short state;
+    unsigned char unknown_004[0x1A0];
+    int height;
+} VsImpactCameraState;
+
+typedef struct VsImpactPlayer {
+    unsigned char unknown_0000[0x3C];
+    short height;
+    unsigned char unknown_003e[0x69A];
+    VsImpactCameraState *camera;
+    unsigned char unknown_06dc[0xE6];
+    short state_7c2;
+    unsigned char unknown_07c4[0x4EC];
+    short rotation_x;
+    unsigned char unknown_0cb2[0x24];
+    unsigned short impact_count;
+    unsigned char unknown_0cd8[0x3BE4];
+    int impact;
+    unsigned char unknown_48c0[4];
+    VECTOR position;
+    int saved_height;
+    unsigned char unknown_48d8[0x10];
+    VECTOR velocity;
+    unsigned char unknown_48f8[0x20];
+    short count_impacts;
+    unsigned char unknown_491a[4];
+    signed char secondary_view;
+    unsigned char sound_enabled;
+    VsSpawn *spawn;
+} VsImpactPlayer;
+
+void func_80074D74(VsImpactPlayer *player, int impact, VECTOR *position);
+
 #endif

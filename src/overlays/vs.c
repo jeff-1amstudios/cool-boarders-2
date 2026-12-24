@@ -5994,3 +5994,35 @@ void func_80074C70(VsResultEntry *entry)
     score->origin_z = 0;
     score->reverse = 0;
 }
+
+// FUNCTION: VS.BIN:0x80074D74
+void func_80074D74(VsImpactPlayer *player, int impact, VECTOR *position)
+{
+    VsImpactCameraState *camera = player->camera;
+    int sound_enabled = player->sound_enabled;
+    int secondary = player->secondary_view;
+    int category = player->spawn->variant;
+    short *height = &player->height;
+
+    if (camera->mode != 3) {
+        if (camera->state == 1 || camera->state == 5) {
+            camera->mode = 3;
+        } else {
+            func_80060A18((VsResourceAllocation *)player, 3);
+            camera->height = player->height;
+        }
+        player->saved_height = *height;
+        player->position = *position;
+        player->velocity.vx >>= 1;
+        player->rotation_x = 0;
+        player->impact = impact;
+        player->state_7c2 = 0;
+        player->velocity.vz >>= 1;
+        if (player->count_impacts != 0) {
+            player->impact_count++;
+        }
+        if (secondary == 0 && sound_enabled != 0) {
+            func_80069F64(14, category);
+        }
+    }
+}
