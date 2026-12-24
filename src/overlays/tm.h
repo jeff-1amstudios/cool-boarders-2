@@ -705,4 +705,8 @@ void func_80090190(SVECTOR *input, SVECTOR *output);
 
 void func_80090DF4(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
 
+BpAnimationFrame *func_80090E9C(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode);
+
 #endif

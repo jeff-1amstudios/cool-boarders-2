@@ -692,6 +692,9 @@ extern MATRIX D_8009DBD0;
 
 extern GsF_LIGHT D_8009D920[3];
 
+extern void *func_80090F40(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10501,4 +10504,21 @@ void func_80090DF4(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
     if (third != 0) {
         D_8009D920[2] = *third;
     }
+}
+
+// FUNCTION: TM.BIN:0x80090E9C
+BpAnimationFrame *func_80090E9C(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_80090F40(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }
