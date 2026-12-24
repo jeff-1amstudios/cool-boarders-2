@@ -602,4 +602,24 @@ typedef struct VsCourseBanks {
 
 void func_80065C58(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
+typedef struct VsInputHistoryPlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[4];
+    unsigned char unknown_0188[0x5C];
+    BpAnimationPlayback playback;
+    unsigned char unknown_06d8[0x57C];
+    short direction;
+    unsigned char unknown_0c56[0x66];
+    int input_count;
+    int frame_count;
+    unsigned char unknown_0cc4[0x15C];
+    unsigned short input_history[7500];
+    unsigned char unknown_48b8[0x30];
+    int velocity_x;
+    int velocity_y;
+    int velocity_z;
+} VsInputHistoryPlayer;
+
+int func_8006988C(VsInputHistoryPlayer *player, int state);
+
 #endif

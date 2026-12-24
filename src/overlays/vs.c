@@ -284,6 +284,10 @@ extern unsigned char D_80097CEB[];
 extern unsigned char D_80097CEC[];
 extern signed char D_80097CED[];
 
+extern unsigned short D_8009D62C;
+extern unsigned short D_8009D634;
+extern void func_8006624C(VsInputHistoryPlayer *player, int mode, int frozen);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3183,4 +3187,43 @@ parameters_ready:
     position[16] = D_80097CED[kind * 10];
     position[19] = category;
     return mode;
+}
+
+// FUNCTION: VS.BIN:0x8006988C
+int func_8006988C(VsInputHistoryPlayer *player, int state)
+{
+    int previous_mode = player->surfaces[1].mode;
+    unsigned int buttons = D_8009D62C | D_8009D634;
+    BpAnimationPlayback *playback = &player->playback;
+    int animation = player->direction + 0x24;
+    int index;
+    int i;
+
+    player->surfaces[0].kind = buttons;
+    if (state < 30) {
+        if (state == 0) {
+            state = 1;
+            player->velocity_x /= 2;
+            player->velocity_z /= 2;
+        }
+        func_8006624C(player, 0, 0);
+        if (previous_mode == 0) {
+            state++;
+        }
+    } else {
+        func_80065C58(playback, animation, 2, 0);
+        player->playback.animation.word_4e0 = animation;
+    }
+    index = player->input_count;
+    player->frame_count++;
+    if (index < 7500) {
+        player->input_count = index + 1;
+        player->input_history[index] = buttons;
+    }
+    i = 2;
+    do {
+        player->surfaces[i] = player->surfaces[i - 1];
+        i--;
+    } while (i != 0);
+    return state;
 }
