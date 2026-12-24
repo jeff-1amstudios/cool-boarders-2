@@ -483,6 +483,7 @@ extern void func_80093560(GsOT_TAG *tag, int font);
 
 #include "vs_time_digits.h"
 #include "vs_digits.h"
+#include "vs_variable_digits.h"
 
 extern char D_80096ADC[4];
 
@@ -6941,4 +6942,24 @@ void func_80077FD0(GsOT *ot, int x, int y, unsigned int first_time,
     func_80076EBC(tag, score, x, y, 5, -1);
     x += 40;
     func_8009376C(ot->org + 3, D_800A3480, suffix, x, y, 0);
+}
+
+// FUNCTION: VS.BIN:0x800780C0
+void func_800780C0(GsOT *ot, int x, int y, int value, int frame)
+{
+    int first_length = value / 10;
+    GsOT_TAG *tag = ot->org + 3;
+    int first_width = D_800A2468[7].vx;
+    int first_height = D_800A2468[7].vy;
+    SPRT *first = D_800A2460 + 7;
+    int second_width = D_800A2468[8].vx;
+    SPRT *second = D_800A2460 + 8;
+    int second_height = D_800A2468[8].vy;
+
+    VsDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
+    x += first_length * first_width;
+    y += first_height - second_height;
+    first_length = value % 10;
+    VsDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
+    func_80094654(tag, D_800A2464 + 8);
 }
