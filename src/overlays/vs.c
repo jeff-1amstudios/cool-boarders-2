@@ -6963,3 +6963,9 @@ void func_800780C0(GsOT *ot, int x, int y, int value, int frame)
     VsDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
     func_80094654(tag, D_800A2464 + 8);
 }
+
+// FUNCTION: VS.BIN:0x8007847C
+void func_8007847C(void)
+{
+    return;
+}
