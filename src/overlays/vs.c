@@ -447,6 +447,9 @@ extern unsigned int D_800A2408;
 extern int D_800A3604;
 extern int D_800A3608;
 
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern unsigned char D_800A240C[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6115,4 +6118,27 @@ void func_800756D4(void)
     D_800A2408 = 0;
     D_800A3604 = 0;
     D_800A3608 = 0;
+}
+
+// FUNCTION: VS.BIN:0x800756F4
+unsigned int func_800756F4(void)
+{
+    BpControllerResult first;
+    unsigned int second;
+
+    first.value = func_8001B320(0, D_800A240C);
+    second = func_8001B320(1, D_800A240C + 0x24);
+    if (first.value & 0xFFFF0000) {
+        D_800A3604 = -1;
+    } else {
+        D_800A3604 = 0;
+    }
+    if (second & 0xFFFF0000) {
+        D_800A3608 = -1;
+    } else {
+        D_800A3608 = 0;
+    }
+    second <<= 16;
+    first.value = first.buttons;
+    return D_800A2408 = first.buttons | second;
 }
