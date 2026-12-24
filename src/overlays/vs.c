@@ -47,6 +47,28 @@ extern void func_80094654(GsOT_TAG *tag, DR_MODE *mode);
 extern TILE D_800A2198;
 extern DR_MODE D_800A21B4;
 
+
+extern int D_80058E10;
+extern int D_80058E18;
+extern short D_800A2150;
+extern short D_800A2152;
+extern short D_800A2154;
+extern short D_800A2156;
+extern short D_800A2158;
+extern short D_800A215A;
+extern short D_800A215C;
+extern short D_800A215E;
+extern short D_800A2160;
+extern short D_800A2162;
+extern short D_800A2164;
+extern short D_800A2166;
+extern short D_8009D698;
+extern short D_8009D69A;
+extern short D_8009D69C;
+extern short D_8009D69E;
+extern short D_8009D6A0;
+extern short D_8009D6A2;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -290,4 +312,53 @@ void func_8005BBA8(GsOT *ot, unsigned char intensity)
         D_80058ACC += sizeof(TILE);
         func_80094654(&ot->org[3], &D_800A21B4);
     }
+}
+
+// FUNCTION: VS.BIN:0x8005BC80
+void func_8005BC80(int mode)
+{
+    switch (mode) {
+    case 1:
+        D_800A2150 = D_80058E10 / 4;
+        D_800A2152 = D_80058E18 / 2;
+        D_800A2154 = D_80058E10 * 3 / 4;
+        D_800A2156 = D_80058E18 / 2;
+        D_800A2158 = 0;
+        D_800A215A = 0;
+        D_800A215C = D_80058E10 / 2;
+        D_800A215E = D_80058E18;
+        D_800A2160 = D_80058E10 / 2;
+        D_800A2162 = 0;
+        D_800A2164 = D_80058E10 / 2;
+        D_800A2166 = D_80058E18;
+        break;
+    case 2:
+        D_800A2150 = D_80058E10 / 2;
+        D_800A2152 = D_80058E18 / 4;
+        D_800A2154 = D_80058E10 / 2;
+        D_800A2156 = D_80058E18 * 3 / 4;
+        D_800A2158 = 0;
+        D_800A215A = 0;
+        D_800A215C = D_80058E10;
+        D_800A215E = D_80058E18 / 2;
+        D_800A2160 = 0;
+        D_800A2162 = D_80058E18 / 2;
+        D_800A2164 = D_80058E10;
+        D_800A2166 = D_80058E18 / 2;
+        break;
+    default:
+        D_800A2158 = 0;
+        D_800A215A = 0;
+        D_800A2150 = D_80058E10 / 2;
+        D_800A2152 = D_80058E18 / 2;
+        D_800A215C = D_80058E10;
+        D_800A215E = D_80058E18;
+        break;
+    }
+    D_8009D69C = 0;
+    D_8009D69E = 0;
+    D_8009D698 = D_80058E10 / 2;
+    D_8009D69A = D_80058E18 / 2;
+    D_8009D6A0 = D_80058E10;
+    D_8009D6A2 = D_80058E18;
 }
