@@ -443,6 +443,10 @@ extern BpCourseStartSelection D_800A2400;
 
 extern void func_80075520();
 
+extern unsigned int D_800A2408;
+extern int D_800A3604;
+extern int D_800A3608;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6103,4 +6107,12 @@ void func_80075520(VsManualControlPlayer *player, int side)
         func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
         func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
     }
+}
+
+// FUNCTION: VS.BIN:0x800756D4
+void func_800756D4(void)
+{
+    D_800A2408 = 0;
+    D_800A3604 = 0;
+    D_800A3608 = 0;
 }
