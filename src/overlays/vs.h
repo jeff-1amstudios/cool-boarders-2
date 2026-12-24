@@ -402,4 +402,36 @@ typedef struct VsSurfaceMotionPlayer {
 
 void func_8006246C(VsSurfaceMotionPlayer *player);
 
+typedef struct VsSpeedSettings {
+    unsigned char unknown_00[14];
+    short speed_percent;
+} VsSpeedSettings;
+
+typedef struct VsSpeedPlayer {
+    unsigned char unknown_000[0x6FC];
+    int speed;
+    unsigned char unknown_700[0x34];
+    int mode;
+    int active;
+    unsigned char unknown_73c[0x30];
+    unsigned short boost_timer;
+    unsigned char unknown_76e[0x4CA];
+    VsSpeedSettings *settings;
+    unsigned char unknown_c3c[0x20];
+    int slope;
+    unsigned char unknown_c60[0x3C78];
+    int acceleration_x;
+    int acceleration_y;
+    int acceleration_z;
+    unsigned char unknown_48e4[4];
+    int velocity_x;
+    int velocity_y;
+    int velocity_z;
+    unsigned char unknown_48f4[8];
+    int deceleration;
+} VsSpeedPlayer;
+
+void func_80062828(VsSpeedPlayer *player, int braking, int half_speed, int strong,
+                   int timer_mode, int scale);
+
 #endif
