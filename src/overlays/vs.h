@@ -678,4 +678,17 @@ typedef struct VsScorePlayer {
 
 int func_80069FF8(VsScorePlayer *player, BpScore *score);
 
+typedef struct VsMovePlayer {
+    unsigned char unknown_000[0x28];
+    unsigned int input;
+    unsigned char unknown_02c[0x12];
+    short airborne;
+    unsigned char unknown_040[0x40];
+    unsigned int previous_input;
+    unsigned char unknown_084[0x80C];
+    BpMoveInput moves[13];
+} VsMovePlayer;
+
+int func_8006A480(VsMovePlayer *player);
+
 #endif
