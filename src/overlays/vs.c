@@ -796,3 +796,22 @@ int func_8005ED74(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
     }
     return 0;
 }
+
+// FUNCTION: VS.BIN:0x8005EEA0
+void func_8005EEA0(VsResourceAllocation *player)
+{
+    int scratch[2];
+    GsDOBJ3 *object = ((VsResetView *)player)->render.objects;
+    int count = ((VsResetView *)player)->render.object_count;
+    int i = 0;
+    GsCOORDINATE2 *coordinate;
+
+    ((VsResetView *)player)->render.coordinate.flg = 0;
+    ((VsResetView *)player)->reset_c60 = 0;
+    if (count > 0) {
+        do {
+            coordinate = (object++)->coord2;
+            coordinate->flg = 0;
+        } while (++i < count);
+    }
+}

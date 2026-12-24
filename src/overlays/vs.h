@@ -56,4 +56,10 @@ typedef struct VsMotion {
     int previous_x, previous_y, previous_z;
 } VsMotion;
 
+typedef struct VsResetView {
+    VsRenderView render;
+    unsigned char unknown_c58[8];
+    unsigned long reset_c60;
+} VsResetView;
+
 #endif
