@@ -6209,3 +6209,14 @@ void func_80075BE4(int index, int texture_x, int texture_y,
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
+
+// FUNCTION: VS.BIN:0x80075D18
+int func_80075D18(void)
+{
+    D_800A2458 = func_8001F1A0(18 * sizeof(SPRT));
+    if (D_800A2458 == 0) {
+        return 0;
+    }
+    D_800A245C = func_8001F1A0(18 * sizeof(DR_MODE));
+    return -(D_800A245C != 0);
+}
