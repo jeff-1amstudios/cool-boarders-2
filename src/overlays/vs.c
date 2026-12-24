@@ -3240,3 +3240,32 @@ void func_800699F4(VsSamplePlayer *player, BpPlayerSample *sample)
     sample->animation = player->playback.animation.word_4e0;
     sample->mode = player->surfaces[0].mode;
 }
+
+// FUNCTION: VS.BIN:0x80069A6C
+int func_80069A6C(VsSamplePlayer *player, BpPlayerSample *sample)
+{
+    if ((unsigned short)sample->animation < 2) {
+        return 0;
+    }
+
+    if (sample->mode != 0x80) {
+        player->surfaces[0].x += sample->dx;
+        player->surfaces[0].y += sample->dy;
+        player->surfaces[0].z += sample->dz;
+        player->body_rotation.vx = sample->pitch;
+        player->body_rotation.vy = sample->heading;
+        player->body_rotation.vz = 0;
+        player->secondary_pitch = sample->secondary_pitch;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->surfaces[0].mode = sample->mode;
+    } else {
+        func_80069CAC((VsSpawnPlayerView *)player, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        player->body_rotation.vx = sample->pitch;
+        player->body_rotation.vy = sample->heading;
+        player->body_rotation.vz = 0;
+        player->secondary_pitch = 0;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->surfaces[0].mode = 0;
+    }
+    return -1;
+}

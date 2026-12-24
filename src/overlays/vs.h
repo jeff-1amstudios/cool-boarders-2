@@ -637,4 +637,6 @@ typedef struct VsSamplePlayer {
 
 void func_800699F4(VsSamplePlayer *player, BpPlayerSample *sample);
 
+int func_80069A6C(VsSamplePlayer *player, BpPlayerSample *sample);
+
 #endif
