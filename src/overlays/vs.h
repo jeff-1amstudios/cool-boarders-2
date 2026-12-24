@@ -722,4 +722,6 @@ typedef struct VsScoreLabels {
     char *text[14];
 } VsScoreLabels;
 
+void func_8006BEC0(GsOT *ot, void *data, int different);
+
 #endif

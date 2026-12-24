@@ -363,6 +363,8 @@ extern PACKET *func_8008C48C(GsOT_TAG *tag, PACKET *packet, int *state, int shif
 extern PACKET *func_8008B1F8(GsOT_TAG *tag, PACKET *packet, int *value,
                            int *state, int shift, int active);
 
+extern PACKET *func_8007AF08(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4302,4 +4304,10 @@ void func_8006BE68(GsOT *ot, int *state, int shift, int *value)
     int active = settings->mode != 3;
 
     D_80058ACC = func_8008B1F8(tag, packet, value, state, shift, active);
+}
+
+// FUNCTION: VS.BIN:0x8006BEC0
+void func_8006BEC0(GsOT *ot, void *data, int different)
+{
+    D_80058ACC = func_8007AF08(&ot->org[3], D_80058ACC, data, different);
 }
