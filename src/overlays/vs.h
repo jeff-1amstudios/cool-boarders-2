@@ -862,4 +862,6 @@ typedef struct VsFinishSequenceAnimation {
     int offset;
 } VsFinishSequenceAnimation;
 
+void func_80073F44(GsOT *ot, short x, short y, short width, short height);
+
 #endif
