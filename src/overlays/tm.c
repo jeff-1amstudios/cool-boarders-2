@@ -690,6 +690,8 @@ extern MATRIX D_800A1D80;
 
 extern MATRIX D_8009DBD0;
 
+extern GsF_LIGHT D_8009D920[3];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10485,4 +10487,18 @@ void func_80090B68(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     sprite->v0 = rect.y;
     SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
     LoadImage(&rect, tim + 3);
+}
+
+// FUNCTION: TM.BIN:0x80090DF4
+void func_80090DF4(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+{
+    if (first != 0) {
+        D_8009D920[0] = *first;
+    }
+    if (second != 0) {
+        D_8009D920[1] = *second;
+    }
+    if (third != 0) {
+        D_8009D920[2] = *third;
+    }
 }

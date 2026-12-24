@@ -786,3 +786,5 @@ D_8009DBD0 = 0x8009DBD0; // size:0x20
 
 SetSprt = 0x80028E38; // type:func
 LoadImage = 0x80029AAC; // type:func
+
+D_8009D920 = 0x8009D920; // size:0x30

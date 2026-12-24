@@ -703,4 +703,6 @@ void func_8008FFCC(int font, int translucent, unsigned char red,
 
 void func_80090190(SVECTOR *input, SVECTOR *output);
 
+void func_80090DF4(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
+
 #endif
