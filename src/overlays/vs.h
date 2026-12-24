@@ -782,4 +782,7 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
 int func_80072054(VECTOR *start, VECTOR *end, VECTOR *edge_start,
                   VECTOR *edge_end, VECTOR *intersection);
 
+int func_80072348(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+                  SVECTOR *edge_end, SVECTOR *intersection);
+
 #endif
