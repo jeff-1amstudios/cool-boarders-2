@@ -7132,3 +7132,9 @@ void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, i
         second_latitude += 0x80;
     } while (ring < 7);
 }
+
+// FUNCTION: VS.BIN:0x800796F0
+void func_800796F0(void)
+{
+    func_8001F378(D_800A24A0);
+}
