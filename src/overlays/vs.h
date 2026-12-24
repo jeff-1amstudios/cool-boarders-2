@@ -434,4 +434,19 @@ typedef struct VsSpeedPlayer {
 void func_80062828(VsSpeedPlayer *player, int braking, int half_speed, int strong,
                    int timer_mode, int scale);
 
+typedef struct VsPlayerSlopeView {
+    unsigned char unknown_000[0x28];
+    BpSurfaceState surface;
+    unsigned char unknown_080[0xB0];
+    BpSurfaceState alternate_surface;
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    VsPitchMotionState *motion;
+    unsigned char unknown_6dc[0x5E4];
+    int history_index;
+} VsPlayerSlopeView;
+
+unsigned int func_80062CC0(VsPlayerSlopeView *player);
+
 #endif
