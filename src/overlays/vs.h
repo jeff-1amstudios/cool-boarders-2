@@ -752,4 +752,14 @@ typedef struct VsSurfaceCollisionPlayer {
 
 int func_80070270(BpPlayer *player, BpSurfaceState *previous, BpSurfaceState *next);
 
+typedef struct VsGeometryHeader {
+    unsigned int unknown_00;
+    short count_04;
+    short count_06;
+    int offset_08;
+    int offset_0c;
+} VsGeometryHeader;
+
+void func_800709D4(unsigned char *scene, VsGeometryHeader *geometry);
+
 #endif

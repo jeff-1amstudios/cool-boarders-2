@@ -397,6 +397,11 @@ extern int func_8006F1F0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR 
 extern void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_80072648(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+extern unsigned char *D_800A22D0;
+extern unsigned char *D_800A22D4;
+extern unsigned short D_800A22D8;
+extern unsigned short D_800A22DC;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5023,4 +5028,14 @@ int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: VS.BIN:0x800709D4
+void func_800709D4(unsigned char *scene, VsGeometryHeader *geometry)
+{
+    D_800A323C = (VsRenderEntry *)(scene + 8);
+    D_800A22D0 = (unsigned char *)geometry + geometry->offset_08;
+    D_800A22D4 = (unsigned char *)geometry + geometry->offset_0c;
+    D_800A22D8 = geometry->count_04;
+    D_800A22DC = geometry->count_06;
 }
