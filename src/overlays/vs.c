@@ -273,6 +273,17 @@ extern BpAnimationFrame *func_80095474(unsigned int frame_index, BpAnimationFram
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
 
+extern unsigned char D_80097CE4[];
+extern unsigned char D_80097CE5[];
+extern unsigned char D_80097CE6[];
+extern unsigned char D_80097CE7[];
+extern unsigned char D_80097CE8[];
+extern unsigned char D_80097CE9[];
+extern unsigned char D_80097CEA[];
+extern unsigned char D_80097CEB[];
+extern unsigned char D_80097CEC[];
+extern signed char D_80097CED[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3122,4 +3133,54 @@ inactive:
 void func_80065E90(int active)
 {
     return;
+}
+
+// FUNCTION: VS.BIN:0x80065E98
+int func_80065E98(int *position, int mode)
+{
+    int kind = position[0];
+    int acceleration = 0xC94E;
+    int deceleration = 0x7308;
+    int speed;
+    int handling;
+    int category;
+
+    if (mode == 1) {
+        handling = D_80097CE9[kind * 10];
+        position[15] = D_80097CEC[kind * 10] * 0x1000 / 360;
+        speed = (D_80097CE6[kind * 10] * 0xA000 / 36) * 11 / 17;
+        category = 1;
+    } else {
+        if (mode < 2) goto default_mode;
+        if (mode >= 4) goto default_mode;
+        handling = D_80097CE8[kind * 10];
+        position[15] = D_80097CEB[kind * 10] * 0x1000 / 360;
+        speed = (D_80097CE5[kind * 10] * 0xA000 / 36) * 11 / 17;
+        category = 2;
+        goto parameters_ready;
+    default_mode:
+        handling = D_80097CE7[kind * 10];
+        position[15] = D_80097CEA[kind * 10] * 0x1000 / 360;
+        speed = (D_80097CE4[kind * 10] * 0xA000 / 36) * 11 / 17;
+        category = 0;
+    }
+parameters_ready:
+    position[9] = acceleration;
+    position[10] = deceleration;
+    position[12] = 0x10000;
+    position[14] = 4;
+    position[11] = (handling + 4) * 0xF000 / 0x4F1A0;
+    speed = speed * 110 / 100;
+    position[8] = speed;
+    position[13] = handling * 0x19000 / 0x4F1A0;
+    position[4] = speed / 2;
+    position[1] = speed / 12;
+    position[2] = speed / 6;
+    position[3] = speed / 3;
+    position[5] = speed * 2 / 3;
+    position[6] = speed * 5 / 6;
+    position[7] = speed * 11 / 12;
+    position[16] = D_80097CED[kind * 10];
+    position[19] = category;
+    return mode;
 }
