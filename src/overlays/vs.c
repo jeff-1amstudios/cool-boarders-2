@@ -492,6 +492,11 @@ extern int func_800785DC(GsOT_TAG *tag, VsHudFontInit *font, char *text,
 
 extern void func_8007875C(GsOT_TAG *tag, SPRT *sprite);
 
+extern SVECTOR *D_800A24A0;
+extern unsigned char D_800A24A4;
+extern unsigned char D_800A24A5;
+extern unsigned char D_800A24A6;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7077,4 +7082,53 @@ void func_8007875C(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: VS.BIN:0x800788E0
+void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+{
+    int ring;
+    int angle;
+    int column;
+    int latitude;
+    int second_latitude;
+    int step;
+    int accumulated;
+    int outer_latitude;
+
+    D_800A24A0 = func_8001F1A0(0x500);
+    ring = 0;
+    D_800A24A4 = red;
+    D_800A24A5 = green;
+    D_800A24A6 = blue;
+    outer_latitude = pitch + 0xE80;
+    step = pitch + 0x280;
+    accumulated = step;
+    do {
+        latitude = accumulated / 4 + 0xC00;
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_800A24A0[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            D_800A24A0[ring * 16 + column].vy = rsin(latitude);
+            D_800A24A0[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        accumulated += step;
+    } while (ring < 3);
+    ring = 0;
+    second_latitude = outer_latitude;
+    do {
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_800A24A0[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            D_800A24A0[ring * 16 + column + 48].vy = rsin(second_latitude);
+            D_800A24A0[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        second_latitude += 0x80;
+    } while (ring < 7);
 }

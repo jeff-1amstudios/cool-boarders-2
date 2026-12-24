@@ -988,4 +988,7 @@ typedef struct VsPointsSuffix {
     char text[4];
 } VsPointsSuffix;
 
+void func_800788E0(unsigned char red, unsigned char green, unsigned char blue,
+                   int heading, int pitch);
+
 #endif
