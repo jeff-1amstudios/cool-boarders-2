@@ -77,7 +77,8 @@ extern unsigned char D_800979C9[];
 extern unsigned char D_800979CA[];
 extern void func_8005F2A4(GsOT *ot, VsResourceAllocation *resource, int first, int second);
 extern int func_8005DB44(GsOT *ot, int player, int first, int second, int mode);
-extern void func_8005E0D4(GsOT *ot, int player, RECT *clip, int red, int green, int blue);
+extern void func_8005E0D4(GsOT *ot, int player, RECT *clip,
+                           unsigned char red, unsigned char green, unsigned char blue);
 extern void func_80016748(void);
 extern void func_80016AEC(void);
 
@@ -574,4 +575,24 @@ next:
     } while (i < 2);
     func_8005EC34(ot, current);
     return result;
+}
+
+// FUNCTION: VS.BIN:0x8005E0D4
+void func_8005E0D4(GsOT *ot, int player, RECT *clip,
+                   unsigned char red, unsigned char green, unsigned char blue)
+{
+    TILE *tile = (TILE *)D_80058ACC;
+
+    ((GsOT_TAG *)tile)->num = 3;
+    tile->code = 0x60;
+    tile->r0 = red;
+    tile->g0 = green;
+    tile->b0 = blue;
+    tile->x0 = -clip->w / 2;
+    tile->y0 = -clip->h / 2;
+    tile->w = clip->w;
+    tile->h = clip->h;
+    ((GsOT_TAG *)tile)->p = ot->org[0x7FF].p;
+    ot->org[0x7FF].p = (unsigned long)tile;
+    D_80058ACC = (PACKET *)(tile + 1);
 }
