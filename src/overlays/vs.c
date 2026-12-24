@@ -2603,3 +2603,12 @@ int func_80063ECC(void)
     *D_800A2208 = *D_800A2200;
     return -1;
 }
+
+// FUNCTION: VS.BIN:0x80063FF0
+void func_80063FF0(void)
+{
+    func_8001F378(D_800A3254);
+    func_8001F378(D_800A3470);
+    func_8001F378(D_800A2204);
+    func_8001F378(D_800A2208);
+}
