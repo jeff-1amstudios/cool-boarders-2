@@ -182,6 +182,9 @@ extern void func_8006F9E8(BpSurfaceState *surface, VECTOR *position);
 
 extern int func_80070050(BpSurfaceState *surface, int heading);
 
+extern int D_80095AE0;
+extern int D_80095AE4;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2386,4 +2389,16 @@ unsigned int func_80062CC0(VsPlayerSlopeView *player)
     second = (second << 20) >> 20;
     first = (first << 20) >> 20;
     return (first << 16) | (second & 0xFFFF);
+}
+
+// FUNCTION: VS.BIN:0x80062E28
+void func_80062E28(VsPlayerImpulseView *player, int alternate)
+{
+    int impulse;
+
+    if (alternate != 0)
+        impulse = -D_80095AE4;
+    else
+        impulse = -D_80095AE0;
+    player->acceleration_y += (impulse * (player->parameters->scale >> 6)) / 64;
 }

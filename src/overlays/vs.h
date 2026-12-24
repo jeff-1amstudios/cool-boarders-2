@@ -449,4 +449,17 @@ typedef struct VsPlayerSlopeView {
 
 unsigned int func_80062CC0(VsPlayerSlopeView *player);
 
+typedef struct VsImpulseParameters {
+    int scale;
+} VsImpulseParameters;
+
+typedef struct VsPlayerImpulseView {
+    unsigned char unknown_0000[0xC38];
+    VsImpulseParameters *parameters;
+    unsigned char unknown_0c3c[0x3CA0];
+    int acceleration_y;
+} VsPlayerImpulseView;
+
+void func_80062E28(VsPlayerImpulseView *player, int alternate);
+
 #endif
