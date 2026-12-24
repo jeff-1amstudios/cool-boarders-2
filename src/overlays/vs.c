@@ -6256,3 +6256,14 @@ void func_80075E20(GsOT_TAG *tag, int x, int y)
     func_800945D0(tag, sprite);
     func_80094654(tag, D_800A245C);
 }
+
+// FUNCTION: VS.BIN:0x80075E6C
+void func_80075E6C(GsOT *ot, int offset)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprites = D_800A2458;
+
+    sprites[2].x0 = offset - sprites[2].w / 2;
+    func_800945D0(tag, &sprites[2]);
+    func_80094654(tag, &D_800A245C[2]);
+}
