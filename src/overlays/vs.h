@@ -973,4 +973,15 @@ typedef struct VsManualControlPlayer {
     short direction;
 } VsManualControlPlayer;
 
+typedef struct VsHudFontInit {
+    SPRT sprite;
+    DR_MODE mode;
+    short width;
+    short height;
+    int texture_x;
+    int texture_y;
+    int clut_x;
+    int clut_y;
+} VsHudFontInit;
+
 #endif
