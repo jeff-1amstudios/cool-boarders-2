@@ -116,3 +116,12 @@ func_8006C46C = 0x8006C46C; // type:func
 func_8006C0F0 = 0x8006C0F0; // type:func
 func_8006B4BC = 0x8006B4BC; // type:func
 func_8006BEFC = 0x8006BEFC; // type:func
+
+func_8006BD1C = 0x8006BD1C; // type:func
+func_8006BE68 = 0x8006BE68; // type:func
+func_8006BE2C = 0x8006BE2C; // type:func
+func_8006AD2C = 0x8006AD2C; // type:func
+func_8006C5C0 = 0x8006C5C0; // type:func
+func_8006AD80 = 0x8006AD80; // type:func
+D_8009D660 = 0x8009D660; // size:0x4
+D_8009D6B4 = 0x8009D6B4; // type:s32 size:0x4

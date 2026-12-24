@@ -131,6 +131,15 @@ extern void func_8006C0F0(GsOT *, void *, int, VsHudRecord *, int, int, int, int
 extern void func_8006B4BC(GsOT *, VsHudRecord *, int *, int, int, int);
 extern void func_8006BEFC(GsOT *, int, int, int, int);
 
+extern void func_8006BD1C(GsOT *, int *, int);
+extern void func_8006BE68(GsOT *, int *, int, void *);
+extern void func_8006BE2C(GsOT *, int *, int);
+extern void func_8006AD2C(GsOT *, unsigned int, int, int);
+extern void func_8006C5C0(GsOT *, int, int, int, int);
+extern void func_8006AD80(GsOT *, int);
+extern int D_8009D660;
+extern int D_8009D6B4;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -914,5 +923,40 @@ void func_8005EFFC(GsOT *ot, VsResourceAllocation *resource, int first, int seco
             y = 16;
         }
         func_8006BEFC(ot, player->value_491c, 1, x, y);
+    }
+}
+
+// FUNCTION: VS.BIN:0x8005F2A4
+void func_8005F2A4(GsOT *ot, VsResourceAllocation *resource, int first, int second)
+{
+    int x = 0;
+    int y = 0;
+    int flags = -(unsigned int)(first != second);
+    int value0 = ((VsHudSummaryView *)D_800A3260[0])->value_3c;
+    int value1 = ((VsHudSummaryView *)D_800A3260[1])->value_3c;
+    int time0 = ((VsHudSummaryView *)D_800A3260[0])->time;
+    int time1 = ((VsHudSummaryView *)D_800A3260[1])->time;
+    int time;
+
+    func_8006BD1C(ot, &((VsHudSummaryView *)resource)->state_7c8, flags);
+    func_8006BE68(ot, &((VsHudSummaryView *)resource)->state_7f0, flags, &D_8009D660);
+    func_8006BDB0(ot, 1, &((VsHudSummaryView *)resource)->state_7e0, flags, 0);
+    func_8006BE2C(ot, &((VsHudSummaryView *)resource)->state_7ec, flags);
+    if (second != 3) {
+        if (((VsHudSummaryView *)resource)->time >= 0) {
+            time = time0;
+            if (time1 < time) time = time1;
+            if (D_800A3234 == 2) {
+                y = 92;
+                x = 120;
+            }
+            func_8006AD2C(ot, time, x, y);
+        }
+        func_8006C5C0(ot, value0, value1, ((VsHudSummaryView *)resource)->course->value, D_800A3234);
+    } else {
+        if (D_8009D6B4 < 8) {
+            if (D_8009D6B4 >= 6)
+                func_8006AD80(ot, flags);
+        }
     }
 }

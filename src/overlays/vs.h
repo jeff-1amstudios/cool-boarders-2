@@ -139,4 +139,25 @@ typedef struct VsHudPlayerView {
     short value_491c;
 } VsHudPlayerView;
 
+typedef struct VsHudCourseView {
+    unsigned char unknown_00[0x5c];
+    short value;
+} VsHudCourseView;
+
+typedef struct VsHudSummaryView {
+    unsigned char unknown_0000[0x3c];
+    short value_3c;
+    unsigned char unknown_003e[0x78a];
+    int state_7c8;
+    unsigned char unknown_07cc[0x14];
+    int state_7e0;
+    unsigned char unknown_07e4[8];
+    int state_7ec;
+    int state_7f0;
+    unsigned char unknown_07f4[0x14];
+    int time;
+    unsigned char unknown_080c[0x4114];
+    VsHudCourseView *course;
+} VsHudSummaryView;
+
 #endif
