@@ -22,6 +22,13 @@ extern int D_800A34A8;
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
 
+extern void func_8007A7B0(void *allocation);
+extern void func_800796F0(void);
+extern VsResourceAllocation *D_800A3260[2];
+extern void *D_8009D6C4[2];
+extern VsAllocationPair D_800A2140[2];
+extern void *D_800A2174;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -149,4 +156,30 @@ void func_8005AEA8(FileLoadState *state)
             entry++;
         } while (index < 16);
     }
+}
+
+// FUNCTION: VS.BIN:0x8005B87C
+void func_8005B87C(void)
+{
+    int i;
+    VsResourceAllocation **objects;
+    void **allocations;
+
+    i = 0;
+    objects = D_800A3260;
+    allocations = D_8009D6C4;
+    do {
+        ++i;
+        func_8007A7B0((*objects)->resource);
+        func_8001F378(*allocations++);
+        func_8001F378(*objects++);
+    } while (i < 2);
+    i = 0;
+    do {
+        func_8001F378(D_800A2140[i].first);
+        func_8001F378(D_800A2140[i].second);
+        ++i;
+    } while (i < 2);
+    func_8001F378(D_800A2174);
+    func_800796F0();
 }

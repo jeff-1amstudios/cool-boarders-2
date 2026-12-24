@@ -12,4 +12,14 @@ typedef struct VsSelectionStateView {
 
 int func_8005AB6C(FileLoadState *state);
 
+typedef struct VsResourceAllocation {
+    unsigned char unknown_00[0x4914];
+    void *resource;
+} VsResourceAllocation;
+
+typedef struct VsAllocationPair {
+    void *first;
+    void *second;
+} VsAllocationPair;
+
 #endif
