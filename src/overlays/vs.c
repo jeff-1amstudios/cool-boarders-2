@@ -2937,3 +2937,15 @@ check_index:
 done:
     return root;
 }
+
+// FUNCTION: VS.BIN:0x800658B8
+void func_800658B8(unsigned char *state, int alternate, int mode)
+{
+    int player = 3;
+
+    if (alternate == 0) {
+        player = 2;
+    }
+    func_800654E4((VsSetupState *)(state + 0x1E4), state + 0xC60,
+                  player, mode);
+}
