@@ -5884,3 +5884,26 @@ void func_80074A10(int course)
     D_800A2400.entries = D_80098000[course];
     D_800A3230 = D_80099B30[course];
 }
+
+// FUNCTION: VS.BIN:0x80074A5C
+void func_80074A5C(void)
+{
+    int course = 0;
+    short *base = D_80098000[0];
+    int offset = 0;
+    short *entry;
+    short *current;
+
+    do {
+        entry = base;
+        while (1) {
+            current = (short *)(offset + (int)entry);
+            entry += 6;
+            if (current[0] < 0) break;
+            current[3] = -current[3];
+            current[4] = -current[4];
+        }
+        course++;
+        offset += 0x2B8;
+    } while (course < 10);
+}
