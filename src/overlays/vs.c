@@ -120,6 +120,8 @@ extern int D_80097BEC;
 extern void func_800808D8(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
+extern void func_8007DCF8(int value, short angle, int active, int mode, int extra);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -814,4 +816,29 @@ void func_8005EEA0(VsResourceAllocation *player)
             coordinate->flg = 0;
         } while (++i < count);
     }
+}
+
+// FUNCTION: VS.BIN:0x8005EEE0
+void func_8005EEE0(VsPlayerHeadingView *view, int value)
+{
+    int mode = view->mode;
+    int extra = view->value_724;
+    int active = -(unsigned int)(view->state_96 == 0);
+    int angle;
+
+    angle = ratan2(-view->motion_x, -view->motion_z) - view->heading;
+    angle = (angle << 20) >> 20;
+    switch (D_800A34B8->selection) {
+    case 3:
+    case 5:
+    case 9:
+        if (view->state_148 == -1 && active == -1) {
+            mode = 4;
+        }
+        break;
+    }
+    if ((unsigned int)(*view->surface - 3) < 2) {
+        active = 0;
+    }
+    func_8007DCF8(value, (short)angle, active, mode, extra);
 }
