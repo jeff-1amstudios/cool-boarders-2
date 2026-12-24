@@ -6879,3 +6879,27 @@ void func_800772C4(GsOT *ot, int x, int y, unsigned int time)
     D_800A2460->g0 = 0x80;
     D_800A2460->b0 = 0x80;
 }
+
+// FUNCTION: VS.BIN:0x80077A44
+void func_80077A44(GsOT *ot, int x, int y, unsigned int time)
+{
+    char text[9];
+    unsigned int minutes;
+    unsigned int seconds;
+    int remainder;
+
+    minutes = time / 60000;
+    seconds = time / 1000;
+    remainder = seconds - minutes * 60;
+    text[0] = minutes % 10 + '0';
+    text[8] = 0;
+    text[1] = '\'';
+    text[2] = remainder / 10 + '0';
+    text[3] = remainder - remainder / 10 * 10 + '0';
+    text[4] = '"';
+    remainder = time - seconds * 1000;
+    text[5] = remainder / 100 + '0';
+    text[6] = remainder / 10 - remainder / 100 * 10 + '0';
+    text[7] = remainder - remainder / 10 * 10 + '0';
+    func_8009376C(ot->org + 3, D_800A3480, text, x, y, 0);
+}
