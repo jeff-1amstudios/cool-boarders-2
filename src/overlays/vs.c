@@ -132,7 +132,7 @@ extern void func_8006C0F0(GsOT *, void *, int, VsHudRecord *, int, int, int, int
 extern void func_8006B4BC(GsOT *, VsHudRecord *, int *, int, int, int);
 extern void func_8006BEFC(GsOT *, int, int, int, int);
 
-extern void func_8006BD1C(GsOT *, int *, int);
+extern void func_8006BD1C(GsOT *, void *, int);
 extern void func_8006BE68(GsOT *, int *, int, void *);
 extern void func_8006BE2C(GsOT *, int *, int);
 extern void func_8006AD2C(GsOT *, unsigned int, int, int);
@@ -347,6 +347,8 @@ extern char D_80096444[4];
 extern char D_80096448[5];
 extern char *D_80097D78[13];
 extern char *D_80097DAC[6];
+
+extern PACKET *func_8007A7D0(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -4245,4 +4247,10 @@ int func_8006BB1C(BpScore *score, char *text, int moves)
         value--;
     }
     return value;
+}
+
+// FUNCTION: VS.BIN:0x8006BD1C
+void func_8006BD1C(GsOT *ot, void *data, int different)
+{
+    D_80058ACC = func_8007A7D0(&ot->org[3], D_80058ACC, data, different);
 }
