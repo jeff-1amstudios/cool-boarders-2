@@ -6389,3 +6389,12 @@ void func_80076324(GsOT *ot)
     func_800945D0(tag, D_800A2458 + 16);
     func_80094654(tag, D_800A245C + 16);
 }
+
+// FUNCTION: VS.BIN:0x80076374
+void func_80076374(GsOT *ot)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    func_800945D0(tag, D_800A2458 + 17);
+    func_80094654(tag, D_800A245C + 17);
+}
