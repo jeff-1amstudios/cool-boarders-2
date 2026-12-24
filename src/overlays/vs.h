@@ -246,4 +246,10 @@ typedef struct VsTimingPlayerView {
     short player_kind;
 } VsTimingPlayerView;
 
+/* Extended view of the selection state; the shared prefix stays unchanged. */
+typedef struct VsSelectionOptionView {
+    VsSelectionStateView state;
+    short option;
+} VsSelectionOptionView;
+
 #endif

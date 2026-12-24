@@ -157,6 +157,9 @@ extern int *D_800A3230;
 extern int D_8009D6B0;
 extern int D_800A21C4[];
 
+extern int D_8009D664;
+extern int func_8008B3E4(int selection, int *option, int active);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1227,4 +1230,32 @@ int func_800601C0(int total, int time)
         }
     }
     return total;
+}
+
+// FUNCTION: VS.BIN:0x80060680
+int func_80060680(void)
+{
+    int active = D_800A34B8->mode != 3;
+    int result;
+    int *option;
+
+    if (((VsTimingPlayerView *)D_800A3260[0])->player_kind ==
+        ((VsTimingPlayerView *)D_800A3260[1])->player_kind) {
+        *(long *)&D_8009D664 = -1;
+    }
+    option = &D_8009D660;
+    result = func_8008B3E4(D_800A34B8->selection, option, active);
+    ((VsSelectionOptionView *)D_800A34B8)->option = *option;
+    if (result != 1) {
+        if (result < 2) {
+            if (result == 0) {
+                result = 2;
+            } else {
+                result = 0;
+            }
+        } else {
+            result = 0;
+        }
+    }
+    return result;
 }
