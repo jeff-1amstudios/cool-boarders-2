@@ -153,6 +153,10 @@ extern int func_80069CAC(VsSpawnPlayerView *player, int entry, short x, short y,
 extern void func_80064684(VsSpawnPlayerView *player, int mode, int direction);
 extern void func_80064BF0(void *player, int forward_order);
 
+extern int *D_800A3230;
+extern int D_8009D6B0;
+extern int D_800A21C4[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1145,4 +1149,82 @@ void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, 
     player->heading = heading;
     player->saved_speed = speed;
     player->velocity = velocity;
+}
+
+// FUNCTION: VS.BIN:0x800601C0
+int func_800601C0(int total, int time)
+{
+    int second_player = 0;
+    int first_player = 0;
+    int i = 0;
+    int *bonuses = D_800A3230;
+    VsResourceAllocation **players = D_800A3260;
+    VsTimingPlayerView *player;
+    int checkpoint;
+    int previous;
+    int j;
+    int last_checkpoint;
+    int last_time;
+
+    do {
+        player = (VsTimingPlayerView *)players[i];
+        checkpoint = player->checkpoint;
+        previous = player->previous_checkpoint;
+        if (checkpoint < 4) {
+            player->checkpoint_times[checkpoint] = time;
+            if (player->player_kind == 1)
+                D_800A21C4[checkpoint] = time;
+        }
+        if (checkpoint >= 2 && checkpoint > previous) {
+            if (D_8009D6B0 >= checkpoint) {
+                if (checkpoint < 4)
+                    player->timing_state = 0;
+            }
+            if (D_8009D6B0 < checkpoint && checkpoint < 4) {
+                total += bonuses[checkpoint - 1];
+                D_8009D6B0 = checkpoint;
+                j = 0;
+                do {
+                    ((VsTimingPlayerView *)D_800A3260[j])->progress_state = 0;
+                    j++;
+                } while (j < 2);
+            }
+            if ((unsigned int)i < 2 && checkpoint >= 4)
+                player->finished_time = player->elapsed_time;
+        } else {
+            if (player->timing_state == 0)
+                player->timing_state = -1;
+        }
+        i++;
+    } while (i < 2);
+
+    last_checkpoint = 0;
+    last_time = 0;
+    i = 0;
+    do {
+        player = (VsTimingPlayerView *)D_800A3260[i];
+        if (player->player_kind == 1)
+            first_player = i;
+        if (player->timing_state == 0) {
+            j = player->checkpoint - 1;
+            player->time_difference = player->checkpoint_times[j] - D_800A21C4[j];
+            if (player->player_kind == 2) {
+                last_checkpoint = j;
+                last_time = player->checkpoint_times[j];
+                second_player = i;
+            }
+        }
+        i++;
+    } while (i < 2);
+    if (last_checkpoint != 0) {
+        VsTimingPlayerView *player = (VsTimingPlayerView *)D_800A3260[first_player];
+        player->time_difference = D_800A21C4[last_checkpoint] - last_time;
+        player->timing_state = 0;
+        if (player->time_difference == 0) {
+            VsTimingPlayerView *player = (VsTimingPlayerView *)D_800A3260[second_player];
+            player->time_difference = 0;
+            player->timing_state = 0;
+        }
+    }
+    return total;
 }

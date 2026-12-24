@@ -140,3 +140,8 @@ func_8007A728 = 0x8007A728; // type:func
 func_80069CAC = 0x80069CAC; // type:func
 func_80064684 = 0x80064684; // type:func
 func_80064BF0 = 0x80064BF0; // type:func
+
+func_800601C0 = 0x800601C0; // type:func
+D_800A3230 = 0x800A3230; // size:0x4
+D_8009D6B0 = 0x8009D6B0; // type:s32 size:0x4
+D_800A21C4 = 0x800A21C4;

@@ -228,4 +228,22 @@ typedef struct VsSpawnPlayerView {
     VsSpawn *spawn;
 } VsSpawnPlayerView;
 
+typedef struct VsTimingPlayerView {
+    unsigned char unknown_000[0x7e0];
+    int progress_state;
+    int timing_state;
+    int time_difference;
+    unsigned char unknown_7ec[0x4ca];
+    short checkpoint;
+    short previous_checkpoint;
+    unsigned char unknown_cba[2];
+    int elapsed_time;
+    unsigned char unknown_cc0[0x12];
+    short finished_time;
+    unsigned char unknown_cd4[0x13c];
+    int checkpoint_times[4];
+    unsigned char unknown_e20[0x3afc];
+    short player_kind;
+} VsTimingPlayerView;
+
 #endif
