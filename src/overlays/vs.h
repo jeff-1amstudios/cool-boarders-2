@@ -991,4 +991,23 @@ typedef struct VsPointsSuffix {
 void func_800788E0(unsigned char red, unsigned char green, unsigned char blue,
                    int heading, int pitch);
 
+typedef struct VsEffectEntry {
+    SVECTOR position;
+    int value_08;
+    int value_0c;
+    int value_10;
+} VsEffectEntry;
+
+typedef struct VsEffects {
+    VsEffectEntry *entries;
+    int count;
+    int value_08;
+    short unknown_0c;
+    short value_0e;
+    short value_10;
+    short value_12;
+} VsEffects;
+
+VsEffects *func_80079C64(int count, CVECTOR *color);
+
 #endif

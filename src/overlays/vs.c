@@ -500,6 +500,8 @@ extern unsigned char D_800A24A6;
 extern int D_800A3244;
 extern BpRandomPoint *D_800A3458;
 
+extern CVECTOR D_800A34B0;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7161,4 +7163,33 @@ void func_80079718(int count)
 void func_80079C3C(void)
 {
     func_8001F378(D_800A3458);
+}
+
+// FUNCTION: VS.BIN:0x80079C64
+VsEffects *func_80079C64(int count, CVECTOR *color)
+{
+    VsEffects *effects;
+    int i;
+
+    effects = func_8001F1A0(count * sizeof(VsEffectEntry) + sizeof(VsEffects));
+    effects->entries = (VsEffectEntry *)(effects + 1);
+    effects->count = count;
+    effects->value_08 = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    if (color == 0) {
+        D_800A34B0.b = 0x7F;
+        D_800A34B0.g = 0x7F;
+        D_800A34B0.r = 0x7F;
+    } else {
+        D_800A34B0 = *color;
+    }
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
+    return effects;
 }
