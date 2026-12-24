@@ -951,4 +951,26 @@ typedef struct VsFrameUpdatePlayer {
 
 void func_80075384(VsFrameUpdatePlayer *player, int unused, int entry);
 
+typedef struct VsManualControlMotion {
+    unsigned char unknown_000[0x28];
+    int *reset_value;
+} VsManualControlMotion;
+
+typedef struct VsManualControlPlayer {
+    unsigned char unknown_000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_02c[0x54];
+    unsigned int previous_buttons;
+    unsigned char unknown_084[0x104];
+    int reset_188;
+    MATRIX matrix;
+    unsigned char unknown_1ac[0x2C];
+    SVECTOR rotation;
+    unsigned char unknown_1e0[4];
+    BpAnimationPlayback playback;
+    VsManualControlMotion *motion;
+    unsigned char unknown_6dc[0x578];
+    short direction;
+} VsManualControlPlayer;
+
 #endif

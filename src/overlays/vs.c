@@ -441,7 +441,7 @@ extern short D_80098000[10][348];
 extern int D_80099B30[16][3];
 extern BpCourseStartSelection D_800A2400;
 
-extern void func_80075520(VsFrameUpdatePlayer *player);
+extern void func_80075520();
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6065,5 +6065,42 @@ void func_80075384(VsFrameUpdatePlayer *player, int unused, int entry)
     }
     for (index = 2; index != 0; index--) {
         player->surfaces[index] = player->surfaces[index - 1];
+    }
+}
+
+// FUNCTION: VS.BIN:0x80075520
+void func_80075520(VsManualControlPlayer *player, int side)
+{
+    VsManualControlMotion *motion = player->motion;
+    unsigned int buttons = player->buttons;
+    unsigned int previous_buttons = player->previous_buttons;
+    int shift;
+    int animation;
+
+    player->rotation.vx = 0;
+    player->rotation.vz = 0;
+    func_80093F84(&player->rotation);
+    shift = side << 4;
+    if (buttons & ((unsigned int)D_8009D62E << shift)) {
+        player->rotation.vy += 40;
+    }
+    if (buttons & ((unsigned int)D_8009D62C << shift)) {
+        player->rotation.vy -= 40;
+    }
+    player->matrix = D_80058E20;
+    RotMatrixY(player->rotation.vy, &player->matrix);
+    animation = player->direction + 7;
+    player->reset_188 = 0;
+    player->playback.animation.word_4e0 = animation;
+    func_80062CC0((VsPlayerSlopeView *)player);
+    func_80065C58(&player->playback, animation, 2, 0);
+    func_800615B4((VsPlayerCameraView *)player, 0, 0);
+    *motion->reset_value = 0;
+    if ((buttons ^ previous_buttons) & buttons & ((unsigned int)D_8009D632 << shift)) {
+        func_80060A18((VsResourceAllocation *)player, 0);
+        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
     }
 }
