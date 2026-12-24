@@ -3372,3 +3372,34 @@ int func_80069F20(int sample_index)
     }
     return result;
 }
+
+// FUNCTION: VS.BIN:0x80069F64
+void func_80069F64(int sample_index, int category)
+{
+    if (sample_index >= 0) {
+        if (category == 5) {
+            if (sample_index < 20) {
+                if (sample_index >= 15) {
+                    sample_index = 0x40;
+                } else {
+                    sample_index = 0x41;
+                }
+            } else {
+                sample_index = 0x41;
+            }
+        } else if (category == 6) {
+            if (sample_index < 20) {
+                if (sample_index >= 15) {
+                    sample_index = 0x42;
+                } else {
+                    sample_index = 0x43;
+                }
+            } else {
+                sample_index = 0x43;
+            }
+        } else {
+            sample_index += category * 10;
+        }
+        func_80016A24(0x10000, sample_index);
+    }
+}
