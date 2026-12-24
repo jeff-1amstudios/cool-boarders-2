@@ -6267,3 +6267,66 @@ void func_80075E6C(GsOT *ot, int offset)
     func_800945D0(tag, &sprites[2]);
     func_80094654(tag, &D_800A245C[2]);
 }
+
+// FUNCTION: VS.BIN:0x80075EDC
+void func_80075EDC(GsOT *ot, int x, int y, int selection)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    if (selection == 0) {
+        func_800945D0(tag, &D_800A2458[9]);
+        func_80094654(tag, &D_800A245C[9]);
+        func_800945D0(tag, &D_800A2458[5]);
+        func_80094654(tag, &D_800A245C[5]);
+        func_800945D0(tag, &D_800A2458[6]);
+        func_80094654(tag, &D_800A245C[6]);
+        func_800945D0(tag, &D_800A2458[7]);
+        func_80094654(tag, &D_800A245C[7]);
+    }
+    switch (selection) {
+    case 0:
+        func_800945D0(tag, &D_800A2458[10]);
+        func_80094654(tag, &D_800A245C[10]);
+        break;
+    case 5:
+        D_800A2458[9].x0 = x;
+        D_800A2458[9].y0 = y;
+        func_800945D0(tag, &D_800A2458[9]);
+        func_80094654(tag, &D_800A245C[9]);
+        y += 16;
+        D_800A2458[14].x0 = x;
+        D_800A2458[14].y0 = y;
+        func_800945D0(tag, &D_800A2458[14]);
+        func_80094654(tag, &D_800A245C[14]);
+        y += 16;
+        D_800A2458[15].x0 = x;
+        D_800A2458[15].y0 = y;
+        func_800945D0(tag, &D_800A2458[15]);
+        func_80094654(tag, &D_800A245C[15]);
+        break;
+    case 3:
+        D_800A2458[10].x0 = x;
+        D_800A2458[10].y0 = y;
+        func_800945D0(tag, &D_800A2458[10]);
+        func_80094654(tag, &D_800A245C[10]);
+        break;
+    case 4:
+        D_800A2458[12].x0 = x;
+        D_800A2458[12].y0 = y;
+        func_800945D0(tag, &D_800A2458[12]);
+        func_80094654(tag, &D_800A245C[12]);
+        break;
+    case 2:
+        D_800A2458[11].x0 = x;
+        D_800A2458[11].y0 = y;
+        func_800945D0(tag, &D_800A2458[11]);
+        func_80094654(tag, &D_800A245C[11]);
+        break;
+    default:
+        D_800A2458[9].x0 = x;
+        D_800A2458[9].y0 = y;
+        func_800945D0(tag, &D_800A2458[9]);
+        func_80094654(tag, &D_800A245C[9]);
+        break;
+    }
+}
