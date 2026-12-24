@@ -3341,3 +3341,17 @@ int func_80069CAC(VsSpawnPlayerView *player, int start, short x, short y, short 
     }
     return result;
 }
+
+// FUNCTION: VS.BIN:0x80069EC0
+int func_80069EC0(unsigned long voice_bit)
+{
+    switch (SpuGetKeyStatus(voice_bit)) {
+    case 0:
+    case 3:
+        return -1;
+    case 1:
+    case 2:
+        return 0;
+    }
+    return 0;
+}

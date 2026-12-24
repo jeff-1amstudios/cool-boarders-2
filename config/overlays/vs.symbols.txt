@@ -287,3 +287,6 @@ func_800699F4 = 0x800699F4; // type:func
 func_80069A6C = 0x80069A6C; // type:func
 
 func_8006F8F4 = 0x8006F8F4; // type:func
+
+SpuGetKeyStatus = 0x8003F624; // type:func
+func_80069EC0 = 0x80069EC0; // type:func
