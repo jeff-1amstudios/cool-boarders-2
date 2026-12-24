@@ -502,6 +502,13 @@ extern BpRandomPoint *D_800A3458;
 
 extern CVECTOR D_800A34B0;
 
+extern SpriteTexture D_80096AE0;
+extern short D_80099BF0[11];
+extern POLY_FT4 *func_80013654(unsigned long *ot, POLY_FT4 *packet,
+                              int spacing, int x, int y, SpriteTexture *texture);
+extern POLY_FT4 *func_8007AC5C(GsOT_TAG *ot, POLY_FT4 *packet, int frame);
+extern POLY_FT4 *func_8007AA80(GsOT_TAG *ot, POLY_FT4 *packet, int x, int scale);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7281,4 +7288,50 @@ void func_8007A728(VsEffects *effects)
 void func_8007A7B0(void *effects)
 {
     func_8001F378(effects);
+}
+
+// FUNCTION: VS.BIN:0x8007A7D0
+PACKET *func_8007A7D0(GsOT_TAG *ot, PACKET *packets, int *counter, int paused)
+{
+    POLY_FT4 *packet = (POLY_FT4 *)packets;
+    SpriteTexture texture;
+    int frame;
+
+    do {
+        texture = D_80096AE0;
+        frame = *counter;
+
+        if (frame < 0) {
+            return (PACKET *)packet;
+        }
+    } while (0);
+    if (frame < 5) {
+        packet = func_80013654((unsigned long *)ot, packet, 6,
+                              (5 - frame) * 223 / 5 - 63, -47, &texture);
+    } else if ((frame -= 5) < 11) {
+        packet = func_80013654((unsigned long *)ot, packet, D_80099BF0[frame],
+                              -63, -47, &texture);
+    } else if ((frame -= 11) < 20) {
+        packet = func_80013654((unsigned long *)ot, packet, 0, -63, -47, &texture);
+    } else if ((frame -= 20) < 10) {
+        packet = func_80013654((unsigned long *)ot, packet, 0, -63, -47, &texture);
+        packet = func_8007AA80(ot, packet, (frame - 10) * 768, frame * 1024);
+    } else if ((frame -= 10) < 4) {
+        packet = func_8007AC5C(ot, packet, frame);
+        packet = func_8007AA80(ot, packet, 0, (4 - frame) * 1024 + 6144);
+    } else if ((frame -= 4) < 20) {
+        packet = func_8007AC5C(ot, packet, frame + 4);
+        packet = func_8007AA80(ot, packet, 0, 6144);
+    } else if ((frame -= 20) < 10) {
+        packet = func_8007AC5C(ot, packet, frame + 24);
+        packet = func_8007AA80(ot, packet, -frame * 768, (10 - frame) * 6144 / 10);
+    } else if (frame < 5) {
+        packet = func_8007AC5C(ot, packet, frame + 24);
+    } else {
+        *counter = -1;
+    }
+    if (*counter >= 0 && paused == 0) {
+        (*counter)++;
+    }
+    return (PACKET *)packet;
 }
