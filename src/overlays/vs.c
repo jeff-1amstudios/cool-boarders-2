@@ -367,6 +367,8 @@ extern PACKET *func_8007AF08(GsOT_TAG *tag, PACKET *packets, int *data, int diff
 
 extern void func_800770A8(GsOT_TAG *tag, int value, int mode, int x, int y);
 
+extern void func_800780C0(GsOT *ot, int x, int y, int value, int frame);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4318,4 +4320,17 @@ void func_8006BEC0(GsOT *ot, void *data, int different)
 void func_8006BEFC(GsOT *ot, int value, int mode, int x, int y)
 {
     func_800770A8(&ot->org[3], value, mode, x - 132, y + 80);
+}
+
+// FUNCTION: VS.BIN:0x8006C3DC
+void func_8006C3DC(GsOT *ot, int *state, int frozen, int value)
+{
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_800780C0(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }
