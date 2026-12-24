@@ -6220,3 +6220,10 @@ int func_80075D18(void)
     D_800A245C = func_8001F1A0(18 * sizeof(DR_MODE));
     return -(D_800A245C != 0);
 }
+
+// FUNCTION: VS.BIN:0x80075D60
+void func_80075D60(void)
+{
+    func_8001F378(D_800A2458);
+    func_8001F378(D_800A245C);
+}
