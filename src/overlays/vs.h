@@ -375,4 +375,14 @@ typedef struct VsPlayerMotionView {
 
 void func_800615B4(VsPlayerCameraView *player, int progress, int frozen);
 
+#include "bp.h"
+
+typedef struct VsPosePlayer {
+    BpMotionPlayer player;
+    unsigned char unknown_48e8[0x38];
+    BpPoseInput *pose;
+} VsPosePlayer;
+
+void func_80061D94(VsPosePlayer *player);
+
 #endif
