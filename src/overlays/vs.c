@@ -481,6 +481,8 @@ extern VsHudFontInit D_800A3288[8];
 
 extern void func_80093560(GsOT_TAG *tag, int font);
 
+#include "vs_time_digits.h"
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6831,4 +6833,49 @@ void func_800770A8(GsOT_TAG *tag, int value, int mode, int x, int y)
     polygon++;
     D_80058ACC = (PACKET *)polygon;
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
+}
+
+// FUNCTION: VS.BIN:0x800772C4
+void func_800772C4(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char digit_u;
+    unsigned char separator_u;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_800A2468;
+    sprite = D_800A2460;
+    width = size->vx;
+    digit_u = sprite->u0;
+    separator_u = digit_u + sprite->w * 10;
+    D_800A2460->r0 = 0x60;
+    D_800A2460->g0 = 0x80;
+    D_800A2460->b0 = 0x60;
+    value = (time / 60000) % 10;
+    VsDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+    sprite->u0 = separator_u;
+    VsDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = (time / 1000) % 60;
+    VsDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+    sprite->u0 = separator_u;
+    VsDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = time % 1000;
+    VsDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+    func_80094654(tag, D_800A2464);
+    D_800A2460->r0 = 0x80;
+    D_800A2460->g0 = 0x80;
+    D_800A2460->b0 = 0x80;
 }
