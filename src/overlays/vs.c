@@ -187,6 +187,27 @@ extern int D_80095AE4;
 
 extern void func_80093E5C(SVECTOR *source, SVECTOR *destination);
 
+extern short D_80010CE4[];
+extern GsF_LIGHT D_800A3428[3];
+extern short D_800A3268;
+extern void *D_800A2270;
+extern int D_80097B80;
+extern void func_80064048(int selection);
+extern void func_80064090(int selection);
+extern void func_80094950(GsF_LIGHT *, GsF_LIGHT *, GsF_LIGHT *);
+extern void func_80074AB8(VsResourceAllocation *, short *, int);
+extern void func_80070A20(void);
+extern void func_80065E90(int);
+extern void func_8006AAA0(short);
+extern void func_80073F34(void);
+extern void func_80074A10(int);
+extern void func_800756D4(void);
+extern void func_80080498(int);
+extern void func_80080610(void *, int, short, short);
+extern void func_8007F618(short);
+extern void func_800166A4(void);
+extern void func_80016804(void);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2475,4 +2496,85 @@ void func_80063020(VsPlayerDirectionalImpulseView *player, int mode)
     player->acceleration_x += offset.vx * 0x3840;
     player->acceleration_y += offset.vy * 0x3840;
     player->acceleration_z += offset.vz * 0x3840;
+}
+
+// FUNCTION: VS.BIN:0x80063600
+void func_80063600(short *settings, int mode, int active, int fourth)
+{
+    int enabled;
+    int selection;
+    short option;
+    short second_option;
+    int load_mode;
+    int index;
+    int letter;
+    VsResourceAllocation **player;
+    VsResourceAllocation **base;
+
+    enabled = -(D_80010CE4[settings[0]] != 0);
+    selection = settings[10];
+    load_mode = -1;
+    if (active == 0) {
+        option = -(D_800A34AC->cd_volume != 0);
+    } else {
+        option = -1;
+    }
+    second_option = -(D_800A34AC->effect_volume != 0);
+    func_80064048(selection);
+    func_80064090(selection);
+    func_80094950(&D_800A3428[0], &D_800A3428[1], &D_800A3428[2]);
+    switch (mode) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+        base = D_800A3260;
+        index = 0;
+        letter = 'U';
+        player = base;
+        do {
+            if (index == 0) {
+                func_80074AB8(*base, settings, 0);
+                (*base)->unknown_00[0xCC4] = letter;
+                (*base)->unknown_00[0xCC5] = 'S';
+                (*base)->unknown_00[0xCC6] = 'E';
+                (*base)->unknown_00[0xCC7] = 'R';
+            } else {
+                func_80074AB8(*player, settings + 5, 0);
+                (*player)->unknown_00[0xCC4] = 'C';
+                (*player)->unknown_00[0xCC5] = 'P';
+                (*player)->unknown_00[0xCC6] = letter;
+                (*player)->unknown_00[0xCC7] = ' ';
+            }
+            index++;
+            player++;
+        } while (index < 2);
+        break;
+    case 6:
+        load_mode = 0;
+        break;
+    }
+    func_80070A20();
+    func_8005AF34(selection, enabled, option, fourth, load_mode);
+    func_80065E90(active);
+    func_8006AAA0(second_option);
+    func_80073F34();
+    func_80074A10(selection);
+    func_800756D4();
+    D_800A3268 = 0;
+    func_80080498(0);
+    if (selection >= 5) goto finished;
+    if (selection < 3) goto finished;
+    if (D_800A2270 != 0) {
+        func_80080610(D_800A2270, selection, *(short *)&D_80097B80,
+                      *(short *)&D_80097BEC);
+        D_80097B80 = 1;
+    }
+finished:
+    func_8007F618(*(short *)&D_80097BEC);
+    func_800166A4();
+    func_80016804();
 }
