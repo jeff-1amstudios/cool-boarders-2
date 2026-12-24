@@ -329,6 +329,9 @@ extern void func_80076324(GsOT *ot);
 
 extern void func_800762CC(GsOT *ot, int x, int y);
 
+extern SVECTOR D_80096284;
+extern MATRIX D_80058EE0;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3945,4 +3948,59 @@ int func_8006AE00(GsOT *ot, int move_left, int position, int x, int y)
     }
     func_800762CC(ot, position + x, y - 52);
     return position;
+}
+
+// FUNCTION: VS.BIN:0x8006AE68
+void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift)
+{
+    SVECTOR v0, v1, v2, v3;
+    long p, flag;
+    BpSurfaceState *surface = &((VsSurfaceMotionPlayer *)player)->surface;
+    int *position = &surface->x;
+    int selected = ((VsSurfaceMotionPlayer *)player)->alternate_surface.word_18;
+    POLY_FT4 *quad;
+    long depth;
+    int height;
+
+    memset_800449E8((unsigned char *)&v0, 0, sizeof(v0));
+    v0.vx = 96;
+    v0.vy = 0;
+    v0.vz = 96;
+    memset_800449E8((unsigned char *)&v1, 0, sizeof(v1));
+    v1.vx = 96;
+    v1.vy = 0;
+    v1.vz = -96;
+    memset_800449E8((unsigned char *)&v2, 0, sizeof(v2));
+    v2.vx = -96;
+    v2.vy = 0;
+    v2.vz = 96;
+    v3 = D_80096284;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    quad = (POLY_FT4 *)D_80058ACC;
+    *quad = D_800A2278;
+    if (surface->mode == 0) {
+        height = position[1];
+    } else if (selected == -1) {
+        height = ((VsSurfaceMotionPlayer *)player)->alternate_surface.height;
+    } else {
+        height = surface->height;
+    }
+    height -= position[1];
+    v0.vy = height;
+    v1.vy = height;
+    v2.vy = height;
+    v3.vy = height;
+    depth = RotTransPers4(&v0, &v1, &v2, &v3,
+                         (long *)&quad->x0, (long *)&quad->x1,
+                         (long *)&quad->x2, (long *)&quad->x3, &p, &flag);
+    if (flag >= 0) {
+        depth >>= shift;
+        quad->code |= 2;
+        ((GsOT_TAG *)quad)->p = ot->org[depth].p;
+        ot->org[depth].p = (unsigned long)quad;
+        quad++;
+    }
+    D_80058ACC = (PACKET *)quad;
+    PopMatrix();
 }
