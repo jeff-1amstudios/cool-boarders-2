@@ -715,4 +715,7 @@ typedef struct VsInputResults {
 
 void func_8006A6F0(VsInputPlayer *player, unsigned int side);
 
+int func_8006B0D8(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
+                  GsDOBJ2 *object, int previous_angle, int show, int shift);
+
 #endif
