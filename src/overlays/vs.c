@@ -251,6 +251,13 @@ extern unsigned char D_80097B84[];
 extern void func_80094884(VsSetupState *, int, int, int, int, VsSnapshot *);
 extern void func_800656DC(VsSetupState *, void *, int, int, int);
 
+extern RECT D_800961C4;
+extern RECT D_800961CC;
+extern RECT D_800961D4;
+extern RECT D_800961DC;
+extern void func_800139C4(unsigned char *buffer);
+extern void func_80013A20(unsigned char *data);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2948,4 +2955,39 @@ void func_800658B8(unsigned char *state, int alternate, int mode)
     }
     func_800654E4((VsSetupState *)(state + 0x1E4), state + 0xC60,
                   player, mode);
+}
+
+// FUNCTION: VS.BIN:0x800658F4
+void func_800658F4(int flip_first, int flip_second)
+{
+    RECT first_image = D_800961C4;
+    RECT second_image = D_800961CC;
+    RECT first_detail = D_800961D4;
+    RECT second_detail = D_800961DC;
+    u_long pixels[2048];
+
+    if (flip_first == -1) {
+        StoreImage(&first_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&first_image, pixels);
+        DrawSync(0);
+        StoreImage(&first_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&first_detail, pixels);
+        DrawSync(0);
+    }
+    if (flip_second == -1) {
+        StoreImage(&second_image, pixels);
+        DrawSync(0);
+        func_800139C4((unsigned char *)pixels);
+        LoadImage(&second_image, pixels);
+        DrawSync(0);
+        StoreImage(&second_detail, pixels);
+        DrawSync(0);
+        func_80013A20((unsigned char *)pixels);
+        LoadImage(&second_detail, pixels);
+        DrawSync(0);
+    }
 }
