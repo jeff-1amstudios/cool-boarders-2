@@ -290,6 +290,8 @@ extern void func_8006624C(VsInputHistoryPlayer *player, int mode, int frozen);
 
 extern int func_8006F8F4(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
+extern int func_80016A24(unsigned long voice_bit, int sample_index);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3354,4 +3356,19 @@ int func_80069EC0(unsigned long voice_bit)
         return 0;
     }
     return 0;
+}
+
+// FUNCTION: VS.BIN:0x80069F20
+int func_80069F20(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
+    }
+    return result;
 }
