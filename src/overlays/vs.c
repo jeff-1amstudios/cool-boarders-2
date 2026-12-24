@@ -27,7 +27,7 @@ extern void func_800796F0(void);
 extern VsResourceAllocation *D_800A3260[2];
 extern void *D_8009D6C4[2];
 extern VsAllocationPair D_800A2140[2];
-extern void *D_800A2174;
+extern int *D_800A2174;
 extern PACKET *D_800A2168[2];
 extern GsOT D_800A20F0[2][2];
 extern GsOT *D_800A3460[2];
@@ -102,6 +102,15 @@ extern SVECTOR D_8009D648;
 extern int D_800A21C0;
 extern unsigned char D_8009FBE0[];
 extern unsigned char D_8009D6D0[];
+
+extern int D_800A2170;
+extern int D_800A21D8;
+extern MATRIX D_80058E20;
+extern VsRenderEntry *D_800A323C;
+extern int D_800A34C0;
+extern void func_8005E388(GsOT *ot, short *state, void *position,
+                          int index, int fifth, int sixth, int seventh,
+                          int mode, int ninth);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -619,4 +628,29 @@ int func_8005E194(int mode, int player_mode)
         break;
     }
     return result;
+}
+
+// FUNCTION: VS.BIN:0x8005E238
+void func_8005E238(GsOT *ot, short *state, void *position, int mode, int data)
+{
+    int related;
+    int index;
+    int empty = -1;
+
+    D_800A2170 = 0;
+    for (index = 19; index >= 0; index--) {
+        ((int *)D_800A2174)[index] = empty;
+    }
+    index = 0;
+    GsSetLightMatrix(&D_80058E20);
+    D_800A21D8 = -1;
+    do {
+        related = D_800A323C[(int)data].related[index];
+        if (related >= 0) {
+            func_8005E388(ot, state, position, related, -1, 0, 1, 0, 0);
+        }
+        index++;
+    } while (index < 3);
+    D_800A21D8 = (int)data;
+    func_8005E388(ot, state, position, (int)data, -1, 0, D_800A34C0, mode, 2);
 }
