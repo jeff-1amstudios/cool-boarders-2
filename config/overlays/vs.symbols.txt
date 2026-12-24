@@ -492,3 +492,7 @@ D_800A24A0 = 0x800A24A0; // size:0x4
 D_800A24A4 = 0x800A24A4; // type:u8 size:0x1
 D_800A24A5 = 0x800A24A5; // type:u8 size:0x1
 D_800A24A6 = 0x800A24A6; // type:u8 size:0x1
+
+func_80079718 = 0x80079718; // type:func
+D_800A3244 = 0x800A3244; // size:0x4
+D_800A3458 = 0x800A3458; // size:0x4

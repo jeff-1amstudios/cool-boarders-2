@@ -497,6 +497,9 @@ extern unsigned char D_800A24A4;
 extern unsigned char D_800A24A5;
 extern unsigned char D_800A24A6;
 
+extern int D_800A3244;
+extern BpRandomPoint *D_800A3458;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7137,4 +7140,19 @@ void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, i
 void func_800796F0(void)
 {
     func_8001F378(D_800A24A0);
+}
+
+// FUNCTION: VS.BIN:0x80079718
+void func_80079718(int count)
+{
+    int i;
+
+    D_800A3244 = count;
+    D_800A3458 = func_8001F1A0(count * sizeof(BpRandomPoint));
+    for (i = 0; i < count; i++) {
+        D_800A3458[i].position.vx = rand() << 1;
+        D_800A3458[i].position.vy = rand() << 1;
+        D_800A3458[i].position.vz = rand() << 1;
+        D_800A3458[i].previous_screen.packed = 0x7FFF7FFF;
+    }
 }
