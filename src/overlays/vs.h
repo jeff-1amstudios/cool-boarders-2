@@ -742,4 +742,14 @@ typedef struct VsSurfacePlayer {
 
 int func_8006F808(VsSurfacePlayer *player);
 
+typedef struct VsSurfaceCollisionPlayer {
+    unsigned char unknown_0000[0x48E8];
+    VECTOR velocity;
+    int unknown_48f8;
+    int unknown_48fc;
+    int clearance;
+} VsSurfaceCollisionPlayer;
+
+int func_80070270(BpPlayer *player, BpSurfaceState *previous, BpSurfaceState *next);
+
 #endif
