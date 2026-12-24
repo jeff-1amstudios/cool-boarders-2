@@ -252,4 +252,12 @@ typedef struct VsSelectionOptionView {
     short option;
 } VsSelectionOptionView;
 
+typedef struct VsSurfaceHeadingView {
+    short state;
+    unsigned char unknown_002[6];
+    short timer;
+    unsigned char unknown_00a[0x10e];
+    int heading;
+} VsSurfaceHeadingView;
+
 #endif

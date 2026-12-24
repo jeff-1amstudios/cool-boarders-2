@@ -1353,3 +1353,33 @@ void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y,
     ((BpMotionState *)surface)->word_1a0 = 0;
     ReadGeomOffset(&D_800A34BC, &D_800A34C4);
 }
+
+// FUNCTION: VS.BIN:0x800609AC
+void func_800609AC(VsResourceAllocation *allocation)
+{
+    VsSpawnPlayerView *player = (VsSpawnPlayerView *)allocation;
+    VsSurfaceHeadingView *surface = (VsSurfaceHeadingView *)player->surface;
+    int state = surface->state;
+    int heading;
+
+    switch (state) {
+    case 0:
+        state = 1;
+        break;
+    case 2:
+        state = 6;
+        break;
+    case 1:
+    case 5:
+    case 6:
+        state = 0;
+        break;
+    }
+    surface->state = state;
+    heading = player->heading;
+    if (player->forward_order != 0) {
+        heading += 0x800;
+    }
+    surface->heading = heading;
+    surface->timer = 0;
+}
