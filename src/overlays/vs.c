@@ -487,8 +487,10 @@ extern void func_80093560(GsOT_TAG *tag, int font);
 
 extern char D_80096ADC[4];
 
-extern void func_800785DC(GsOT_TAG *tag, VsHudFontInit *font, char *text,
+extern int func_800785DC(GsOT_TAG *tag, VsHudFontInit *font, char *text,
                           int x, int y, int width, int height, int mode);
+
+extern void func_8007875C(GsOT_TAG *tag, SPRT *sprite);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6995,4 +6997,42 @@ void func_80078484(GsOT *ot, char *text, int column, int row, int mode)
     }
     func_800785DC(tag, font, text, x, y, width, height, mode);
     func_80094654(tag, draw_mode);
+}
+
+// FUNCTION: VS.BIN:0x800785DC
+int func_800785DC(GsOT_TAG *tag, VsHudFontInit *font, char *string,
+                  int x, int y, int advance_x, int advance_y, int wrap)
+{
+    int count = 0;
+    unsigned char *text = (unsigned char *)string;
+
+    font->sprite.x0 = x;
+    font->sprite.y0 = y;
+    advance_x *= 2;
+    advance_y *= 2;
+    while (text[count]) {
+        short column = text[count] & 0xF;
+        short row = (text[count] >> 4) - 2;
+        unsigned char u = font->sprite.u0;
+        unsigned char v = font->sprite.v0;
+
+        font->sprite.u0 += font->sprite.w * column;
+        font->sprite.v0 += font->sprite.h * row;
+        func_8007875C(tag, &font->sprite);
+        font->sprite.x0 += advance_x;
+        font->sprite.u0 = u;
+        font->sprite.v0 = v;
+
+        if (wrap) {
+            if (font->sprite.x0 >= (D_80058E10 >> 1)) {
+                font->sprite.x0 = x;
+                font->sprite.y0 += advance_y;
+                if (font->sprite.y0 >= (D_80058E18 >> 1)) {
+                    font->sprite.y0 = -(D_80058E18 >> 1);
+                }
+            }
+        }
+        count++;
+    }
+    return count;
 }

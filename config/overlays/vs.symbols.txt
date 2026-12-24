@@ -482,3 +482,5 @@ D_80096ADC = 0x80096ADC; // type:char size:0x4
 func_8007847C = 0x8007847C; // type:func
 
 func_800785DC = 0x800785DC; // type:func
+
+func_8007875C = 0x8007875C; // type:func
