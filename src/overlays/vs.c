@@ -2440,3 +2440,39 @@ void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode)
     player->acceleration_y += offset.vy * 0x3840;
     player->acceleration_z += offset.vz * 0x3840;
 }
+
+// FUNCTION: VS.BIN:0x80063020
+void func_80063020(VsPlayerDirectionalImpulseView *player, int mode)
+{
+    int impulse;
+    int x;
+    int z;
+    SVECTOR offset;
+
+    impulse = 0x64000;
+    if (player->direction == 0)
+        impulse = -0x64000;
+    x = 0;
+    z = 0;
+    switch (mode) {
+    case 0:
+        z = (impulse >> 4) / 900;
+        break;
+    case 1:
+        z = (-impulse >> 4) / 900;
+        break;
+    case 2:
+        x = (-impulse >> 4) / 900;
+        break;
+    case 3:
+        x = (impulse >> 4) / 900;
+        break;
+    }
+    offset.vx = x;
+    offset.vy = 0;
+    offset.vz = z;
+    func_80093E5C(&offset, &offset);
+    player->acceleration_x += offset.vx * 0x3840;
+    player->acceleration_y += offset.vy * 0x3840;
+    player->acceleration_z += offset.vz * 0x3840;
+}

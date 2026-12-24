@@ -473,4 +473,6 @@ typedef struct VsPlayerDirectionalImpulseView {
 
 void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode);
 
+void func_80063020(VsPlayerDirectionalImpulseView *player, int mode);
+
 #endif
