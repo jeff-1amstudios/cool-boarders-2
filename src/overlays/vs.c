@@ -6330,3 +6330,41 @@ void func_80075EDC(GsOT *ot, int x, int y, int selection)
         break;
     }
 }
+
+// FUNCTION: VS.BIN:0x80076174
+void func_80076174(GsOT *ot, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int index;
+    SPRT *sprite;
+    int x, y;
+
+    func_800945D0(tag, D_800A2458 + 3);
+    func_80094654(tag, D_800A245C + 3);
+    func_800945D0(tag, D_800A2458 + 4);
+    func_80094654(tag, D_800A245C + 4);
+    switch (mode) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_800A2458 + index;
+    x = sprite->x0;
+    y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_800945D0(tag, sprite);
+    func_80094654(tag, D_800A245C + index);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_800945D0(tag, D_800A2458 + 8);
+    func_80094654(tag, D_800A245C + 8);
+}
