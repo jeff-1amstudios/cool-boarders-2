@@ -374,6 +374,9 @@ extern int D_800A348C;
 extern void func_80093B28(int font, int translucent, unsigned char red,
                           unsigned char green, unsigned char blue);
 
+extern int func_8007D718(int selection, int value);
+extern PACKET *func_80086B48(GsOT_TAG *tag, PACKET *packet, int different, int first, int second);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4373,4 +4376,15 @@ void func_8006C46C(GsOT *ot, int *counter, int different, int value, int directi
             --*counter;
         }
     }
+}
+
+// FUNCTION: VS.BIN:0x8006C5C0
+void func_8006C5C0(GsOT *ot, int first, int second, int unused, int mode)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    int selection = D_800A34B8->selection;
+    int first_value = func_8007D718(selection, first);
+    int second_value = func_8007D718(selection, second);
+
+    D_80058ACC = func_80086B48(tag, D_80058ACC, mode != 1, first_value, second_value);
 }
