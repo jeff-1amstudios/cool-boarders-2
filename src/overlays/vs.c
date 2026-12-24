@@ -327,6 +327,8 @@ extern int D_80097D70;
 extern int D_80097D74;
 extern void func_80076324(GsOT *ot);
 
+extern void func_800762CC(GsOT *ot, int x, int y);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3924,4 +3926,23 @@ void func_8006AD80(GsOT *ot, int different)
         D_80097D74 = 10;
         D_80097D70 = -(D_80097D70 == 0);
     }
+}
+
+// FUNCTION: VS.BIN:0x8006AE00
+int func_8006AE00(GsOT *ot, int move_left, int position, int x, int y)
+{
+    if (move_left != 0) {
+        position -= 4;
+    } else {
+        position += 4;
+    }
+    if (position < 80) {
+        position = 80;
+    }
+
+    if (position > 160) {
+        position = 160;
+    }
+    func_800762CC(ot, position + x, y - 52);
+    return position;
 }
