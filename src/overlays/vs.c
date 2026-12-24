@@ -7276,3 +7276,9 @@ void func_8007A728(VsEffects *effects)
         effects->entries[i].value_10 = 0;
     }
 }
+
+// FUNCTION: VS.BIN:0x8007A7B0
+void func_8007A7B0(void *effects)
+{
+    func_8001F378(effects);
+}
