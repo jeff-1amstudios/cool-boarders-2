@@ -724,4 +724,6 @@ typedef struct VsScoreLabels {
 
 void func_8006BEC0(GsOT *ot, void *data, int different);
 
+void func_8006C654(int course, int direction);
+
 #endif
