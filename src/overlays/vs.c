@@ -323,6 +323,10 @@ extern void func_80075E20(GsOT_TAG *ot, int x, int y);
 
 extern int func_80076B00(GsOT_TAG *ot, int value, int x, int y, int digits);
 
+extern int D_80097D70;
+extern int D_80097D74;
+extern void func_80076324(GsOT *ot);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3908,4 +3912,16 @@ void func_8006AD2C(GsOT *ot, unsigned int value, int first, int second)
         value = 99;
     }
     func_80076B00(tag, value, first, second, 2);
+}
+
+// FUNCTION: VS.BIN:0x8006AD80
+void func_8006AD80(GsOT *ot, int different)
+{
+    if (D_80097D70 != 0) {
+        func_80076324(ot);
+    }
+    if (different == 0 && --D_80097D74 == 0) {
+        D_80097D74 = 10;
+        D_80097D70 = -(D_80097D70 == 0);
+    }
 }
