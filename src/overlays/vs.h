@@ -43,4 +43,17 @@ typedef struct VsRenderView {
     short forward_order;
 } VsRenderView;
 
+typedef struct VsMotion {
+    int unknown_00;
+    int x, y, z;
+    unsigned char unknown_10[4];
+    short mode;
+    unsigned char unknown_16[0x42];
+    unsigned int buttons;
+    int camera_x, camera_y, camera_z;
+    unsigned char unknown_68[0x48];
+    unsigned int previous_buttons;
+    int previous_x, previous_y, previous_z;
+} VsMotion;
+
 #endif

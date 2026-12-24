@@ -116,6 +116,10 @@ extern long D_8009D658;
 extern void func_8005EEA0(VsResourceAllocation *player);
 extern void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift);
 
+extern int D_80097BEC;
+extern void func_800808D8(GsOT *ot, int kind, int flags, int index,
+                          int *position, int shift, void *scratch);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -716,4 +720,43 @@ void func_8005E9F8(GsOT *ot, VsResourceAllocation *player, int index)
     func_8006AE68(ot, player, shift);
     ot->org -= 4;
     ((VsRenderView *)player)->coordinate.coord = saved;
+}
+
+// FUNCTION: VS.BIN:0x8005EC34
+void func_8005EC34(GsOT *ot, VsResourceAllocation *player)
+{
+    int offset = 0;
+    int kind = -1;
+    int flags = 0;
+    int shift = D_800975C0 + 3;
+    VsMotion *motion = (VsMotion *)((unsigned char *)player + 0x28);
+    int mode = motion->mode;
+    int *position = &motion->x;
+
+    switch (D_800A34B8->selection) {
+    case 3:
+        if ((unsigned int)(mode - 99) < 12) {
+            kind = 0;
+        } else {
+            offset = 8;
+            if (mode < 148) break;
+            kind = 1;
+        }
+        flags = -1;
+        offset = 8;
+        break;
+    case 4:
+        if (mode == 83) {
+            kind = 0;
+            flags = -1;
+            offset = 48;
+        }
+        break;
+    }
+    if ((unsigned int)(D_800A34B8->mode - 1) < 2 && kind >= 0) {
+        ot->org += offset;
+        func_800808D8(ot, kind, (short)flags >> 15, (short)D_80097BEC,
+                      position, shift, (void *)(D_800975C4 * 4 + 0x1F800000));
+        ot->org -= offset;
+    }
 }
