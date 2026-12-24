@@ -142,6 +142,8 @@ extern int D_8009D6B4;
 
 extern int func_8006ABE4(GsOT *ot, VsResourceAllocation *player, int active, int x, int y);
 
+extern int D_80097A8C[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -997,4 +999,20 @@ void func_8005FBF0(int mode, int active)
         *(int *)(player->unknown_00 + 0x1e0) =
             func_8006ABE4(tables[table], player, enabled, x, y);
     } while ((int)i < 2);
+}
+
+// FUNCTION: VS.BIN:0x8005FCF4
+int func_8005FCF4(int index, int value, int difference, int penalty)
+{
+    int result;
+
+    value += 2500;
+    value += (D_80097A8C[index] - difference) / 20;
+    if (penalty != 0)
+        result = value - penalty * 10;
+    else
+        result = value + 500;
+    if (result < 0)
+        result = 0;
+    return result;
 }

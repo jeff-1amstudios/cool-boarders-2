@@ -128,3 +128,6 @@ D_8009D6B4 = 0x8009D6B4; // type:s32 size:0x4
 
 func_8005FBF0 = 0x8005FBF0; // type:func
 func_8006ABE4 = 0x8006ABE4; // type:func
+
+func_8005FCF4 = 0x8005FCF4; // type:func
+D_80097A8C = 0x80097A8C;
