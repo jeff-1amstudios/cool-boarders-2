@@ -163,6 +163,9 @@ extern int func_8008B3E4(int selection, int *option, int active);
 extern int func_80015F68(void);
 extern void func_800172B8(void);
 
+extern int func_80015F98(void);
+extern void func_800173C0();
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1295,4 +1298,16 @@ void func_800607C8(void)
     func_80015F68();
     func_800172B8();
     SpuSetKey(0, 0x780FF);
+}
+
+// FUNCTION: VS.BIN:0x80060800
+void func_80060800(void)
+{
+    int selected;
+
+    func_80015F98();
+    selected = D_800A34B8->record;
+    if (selected >= 0) {
+        func_800173C0(selected, 2);
+    }
 }
