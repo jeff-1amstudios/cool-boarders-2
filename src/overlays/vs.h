@@ -770,4 +770,13 @@ typedef struct VsCourseRecord {
 
 void func_80070A20(void);
 
+typedef struct VsEdgePlayer {
+    unsigned char unknown_0000[0x491e];
+    signed char muted;
+    unsigned char volume;
+} VsEdgePlayer;
+
+int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
+                  VECTOR *position, unsigned int surface);
+
 #endif
