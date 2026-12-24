@@ -6543,3 +6543,18 @@ int func_800768C8(short texture_x, short texture_y, short clut_x, short clut_y,
     }
     return index;
 }
+
+// FUNCTION: VS.BIN:0x80076A58
+int func_80076A58(void)
+{
+    D_800A2460 = func_8001F1A0(0xB4);
+    if (D_800A2460 == 0) {
+        return 0;
+    }
+    D_800A2464 = func_8001F1A0(0x6C);
+    if (D_800A2464 == 0) {
+        return 0;
+    }
+    D_800A2468 = func_8001F1A0(0x24);
+    return -(D_800A2468 != 0);
+}
