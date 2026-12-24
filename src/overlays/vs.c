@@ -1383,3 +1383,180 @@ void func_800609AC(VsResourceAllocation *allocation)
     surface->heading = heading;
     surface->timer = 0;
 }
+
+// FUNCTION: VS.BIN:0x80060A18
+void func_80060A18(VsResourceAllocation *allocation, int mode)
+{
+    VsPlayerCameraView *player = (VsPlayerCameraView *)allocation;
+    VsCameraModeView *state = player->camera;
+    int primary = -(player->secondary_view < 1);
+    int height;
+
+    switch (mode) {
+    case 5:
+        state = player->camera;
+        state->camera_mode = 5;
+        state->projection = 600;
+        state->height = 400;
+        state->distance = 200;
+        state->view.vpx = player->x;
+        state->view.vpy = (player->y + player->target_y) >> 1;
+        state->view.vpz = player->z;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        state->view.super = 0;
+        if (primary == -1) {
+            GsSetProjection(state->projection);
+        }
+        state->rotation.vx = 0;
+        state->rotation.vy = 0;
+        state->rotation.vz = 0;
+        height = 250;
+        if (D_800A3234 == 1) {
+            height = 400;
+        }
+        state->height = height;
+        state->negative_height = -height;
+        break;
+    case 2:
+        state->camera_mode = 2;
+        state->projection = 150;
+        state->height = 400;
+        state->distance = 200;
+        state->view.vpz = 585;
+        state->view.super = &state->camera_coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (primary == -1) {
+            GsSetProjection(state->projection);
+        }
+        state->rotation.vx = 0;
+        state->rotation.vy = 0;
+        state->rotation.vz = 0;
+        height = 250;
+        if (D_800A3234 == 1) {
+            height = 400;
+        }
+        state->height = height;
+        state->negative_height = -height;
+        break;
+    case 1:
+        state->camera_mode = 1;
+        state->projection = 150;
+        state->height = 250;
+        state->distance = 250;
+        state->view.vrz = -585;
+        state->view.super = &state->camera_coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vpz = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.rz = 0;
+        if (primary == -1) {
+            GsSetProjection(state->projection);
+        }
+        return;
+    case 0:
+        state->projection = 150;
+        state->height = 400;
+        state->distance = 200;
+        state->view.vpz = 585;
+        state->view.super = &state->camera_coordinate;
+        state->camera_mode = 0;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (primary == -1) {
+            GsSetProjection(state->projection);
+        }
+        height = 250;
+        if (D_800A3234 == 1) {
+            height = 400;
+        }
+        state->height = height;
+        state->negative_height = -height;
+        break;
+    case 6:
+        state->camera_mode = 6;
+        state->projection = 250;
+        state->height = 400;
+        state->distance = 200;
+        state->view.vpz = 1170;
+        state->view.super = &state->camera_coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (primary == -1) {
+            GsSetProjection(state->projection);
+        }
+        height = 250;
+        if (D_800A3234 == 1) {
+            height = 400;
+        }
+        state->height = height;
+        state->negative_height = -height;
+        break;
+    case 3:
+        state->camera_mode = 3;
+        state->projection = 150;
+        state->height = 400;
+        state->distance = 200;
+        state->view.vpz = 585;
+        state->view.super = &state->camera_coordinate;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (primary == -1) {
+            GsSetProjection(state->projection);
+        }
+        height = 250;
+        if (D_800A3234 == 1) {
+            height = 400;
+        }
+        state->height = height;
+        state->negative_height = -height;
+        break;
+    case 4:
+        state->projection = 150;
+        state->height = 400;
+        state->distance = 200;
+        state->view.vpz = 585;
+        state->view.super = &state->camera_coordinate;
+        state->camera_mode = 0;
+        state->view.vpx = 0;
+        state->view.vpy = 0;
+        state->view.vrx = 0;
+        state->view.vry = 0;
+        state->view.vrz = 0;
+        state->view.rz = 0;
+        if (primary == -1) {
+            GsSetProjection(state->projection);
+        }
+        height = 250;
+        if (D_800A3234 == 1) {
+            height = 400;
+        }
+        state->negative_height = -height;
+        state->height = height;
+        state->camera_mode = 4;
+        return;
+    default:
+        return;
+    }
+}
