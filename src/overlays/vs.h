@@ -864,4 +864,37 @@ typedef struct VsFinishSequenceAnimation {
 
 void func_80073F44(GsOT *ot, short x, short y, short width, short height);
 
+typedef struct VsResultEntry {
+    unsigned char unknown_00[0x14];
+    int score;
+    unsigned char unknown_18[0x1C];
+} VsResultEntry;
+
+typedef struct VsPlaybackRecord {
+    int valid;
+    int word_04;
+    signed char mode;
+    unsigned char course;
+    short character;
+    short option;
+    short finished;
+    short value_10;
+    short penalty;
+    VsResultEntry entries[6];
+    int cumulative[4];
+    unsigned short inputs[7500];
+} VsPlaybackRecord;
+
+typedef struct VsPlaybackResetView {
+    unsigned char unknown_0000[0x850];
+    VsResultEntry *entries;
+    VsResultEntry current_entry;
+    unsigned char unknown_0888[0x434];
+    int history_count;
+    int frame_count;
+    VsPlaybackRecord record;
+} VsPlaybackResetView;
+
+void func_80074AB8(VsResourceAllocation *player, short *settings, VsPlaybackRecord *saved);
+
 #endif

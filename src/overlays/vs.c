@@ -195,7 +195,7 @@ extern int D_80097B80;
 extern void func_80064048(int selection);
 extern void func_80064090(int selection);
 extern void func_80094950(GsF_LIGHT *, GsF_LIGHT *, GsF_LIGHT *);
-extern void func_80074AB8(VsResourceAllocation *, short *, int);
+extern void func_80074C70(VsResultEntry *entry);
 extern void func_80070A20(void);
 extern void func_80065E90(int);
 extern void func_8006AAA0(int);
@@ -5906,4 +5906,60 @@ void func_80074A5C(void)
         course++;
         offset += 0x2B8;
     } while (course < 10);
+}
+
+// FUNCTION: VS.BIN:0x80074AB8
+void func_80074AB8(VsResourceAllocation *player, short *settings, VsPlaybackRecord *saved)
+{
+    VsPlaybackRecord *record = &((VsPlaybackResetView *)player)->record;
+    int course = D_800A34B8->selection;
+    short workspace[2];
+    int i;
+    int offset;
+    int j;
+    int *bonuses;
+    int *cursor;
+    VsPlaybackRecord *row;
+
+    ((VsPlaybackResetView *)player)->frame_count = 0;
+    ((VsPlaybackResetView *)player)->history_count = 0;
+    bzero((unsigned char *)record, sizeof(*record));
+    *(int *)((unsigned char *)player + 0xCC4) = 0;
+    ((VsPlaybackResetView *)player)->record.mode = D_80097BEC;
+    ((VsPlaybackResetView *)player)->record.course = course;
+    ((VsPlaybackResetView *)player)->record.character = settings[0];
+    ((VsPlaybackResetView *)player)->record.option = settings[1];
+    ((VsPlaybackResetView *)player)->record.finished = 0;
+    ((VsPlaybackResetView *)player)->record.value_10 = 0;
+    ((VsPlaybackResetView *)player)->record.penalty = 0;
+    ((VsPlaybackResetView *)player)->record.word_04 = 0;
+    i = 0;
+    offset = 0x14;
+    do {
+        func_80074C70((VsResultEntry *)((unsigned char *)record + offset));
+        i++;
+        offset += 0x34;
+    } while (i < 6);
+    func_80074C70(&((VsPlaybackResetView *)player)->current_entry);
+    bonuses = D_800A3230;
+    ((VsPlaybackResetView *)player)->entries = &record->entries[0];
+    i = 0;
+    do {
+        record->cumulative[i] = 0;
+        j = 0;
+        if (i > 0) {
+            row = (VsPlaybackRecord *)((unsigned char *)record + i * 4);
+            cursor = bonuses;
+            do {
+                row->cumulative[0] += *cursor++;
+                j++;
+            } while (j < i);
+        }
+        i++;
+    } while (i < 4);
+    if (saved != 0 && saved->valid != 0 &&
+        saved->course == D_800A34B8->selection &&
+        saved->mode == D_80097BEC) {
+        *record = *saved;
+    }
 }
