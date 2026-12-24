@@ -779,4 +779,7 @@ typedef struct VsEdgePlayer {
 int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
                   VECTOR *position, unsigned int surface);
 
+int func_80072054(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+                  VECTOR *edge_end, VECTOR *intersection);
+
 #endif
