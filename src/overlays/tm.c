@@ -10539,3 +10539,28 @@ GsDOBJ3 *func_80091528(BpAnimationState *state, unsigned long id)
     }
     return object;
 }
+
+// FUNCTION: TM.BIN:0x80091580
+GsDOBJ3 *func_80091580(BpAnimationState *state, unsigned long id, const unsigned long *ids)
+{
+    int count = (int)state->objects->pmd[3];
+    int index;
+    GsDOBJ3 *object;
+
+    for (index = 0; index < count; index++, ids++) {
+        if (id == *ids) {
+            break;
+        }
+    }
+    if (index < count) {
+        object = &state->objects[index];
+        if (object->id == -1) {
+            object->id = id;
+            object->attribute = 0;
+            GsInitCoordinate2(0, object->coord2);
+        }
+    } else {
+        object = 0;
+    }
+    return object;
+}

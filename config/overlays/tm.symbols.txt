@@ -790,3 +790,5 @@ LoadImage = 0x80029AAC; // type:func
 D_8009D920 = 0x8009D920; // size:0x30
 func_80090F40 = 0x80090F40; // type:func
 func_80091528 = 0x80091528; // type:func
+
+func_80091580 = 0x80091580; // type:func
