@@ -171,3 +171,7 @@ D_800A34C4 = 0x800A34C4; // type:s32 size:0x4
 func_80060D4C = 0x80060D4C; // type:func
 
 func_80060D98 = 0x80060D98; // type:func
+
+func_80060F88 = 0x80060F88; // type:func
+func_80093B7C = 0x80093B7C; // type:func
+func_80092E0C = 0x80092E0C; // type:func
