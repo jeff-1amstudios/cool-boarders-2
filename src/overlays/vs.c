@@ -341,6 +341,13 @@ extern char D_8009636C[7];
 extern int D_800A3480;
 extern void func_8009376C(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
 
+extern char D_8009642C[10];
+extern char D_80096438[10];
+extern char D_80096444[4];
+extern char D_80096448[5];
+extern char *D_80097D78[13];
+extern char *D_80097DAC[6];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4183,4 +4190,59 @@ void func_8006B56C(GsOT *ot, VsHudRecord *entry)
         func_8009376C(ot->org + 3, D_800A3480, lines[i], x, y, 0);
         y += 8;
     }
+}
+
+// FUNCTION: VS.BIN:0x8006BB1C
+int func_8006BB1C(BpScore *score, char *text, int moves)
+{
+    int value;
+    char buffer[16];
+
+    *text = 0;
+    if (moves == 0) {
+        if (score->reverse != 0 &&
+            (*(int *)score->rotations != 0 || score->move_index[0] >= 0)) {
+            __builtin_memcpy(text, D_8009642C, sizeof(D_8009642C));
+        }
+        if (score->reverse_bonus != 0) {
+            strcat(text, D_80096438);
+        }
+        if (score->rotations[1] != 0) {
+            value = (unsigned int)(int)score->rotations[1] >> 31;
+            if (score->rotations[0] != 0) {
+                value += 2;
+                if (score->combined_flag != 0) {
+                    value += 2;
+                }
+            }
+            strcat(text, D_80097DAC[value]);
+        }
+        value = score->rotations[0];
+        if (value != 0) {
+            if (value < 0) {
+                value = -value;
+            }
+            sprintf(buffer, D_80096444, value * 180);
+            strcat(text, buffer);
+        }
+    } else {
+        value = score->move_index[0];
+        if (value >= 0) {
+            strcpy(text, D_80097D78[value]);
+        }
+        value = score->move_index[1];
+        if (value >= 0) {
+            strcat(text, D_80096448);
+            strcat(text, D_80097D78[value]);
+        }
+    }
+    value = strlen(text);
+    while (value != 0) {
+        if (text[value - 1] != ' ') {
+            break;
+        }
+        text[value - 1] = 0;
+        value--;
+    }
+    return value;
 }
