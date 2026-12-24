@@ -932,4 +932,23 @@ typedef struct VsImpactPlayer {
 
 void func_80074D74(VsImpactPlayer *player, int impact, VECTOR *position);
 
+typedef struct VsFrameUpdatePlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0xA8];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x5CC];
+    unsigned char active;
+    unsigned char unknown_07ad[0x50F];
+    int history_count;
+    unsigned char unknown_0cc0[0x160];
+    unsigned short input_history[7500];
+    int frame_state;
+    unsigned char unknown_48bc[0x62];
+    signed char secondary_view;
+    unsigned char sound_enabled;
+} VsFrameUpdatePlayer;
+
+void func_80075384(VsFrameUpdatePlayer *player, int unused, int entry);
+
 #endif

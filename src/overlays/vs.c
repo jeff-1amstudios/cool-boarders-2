@@ -441,6 +441,8 @@ extern short D_80098000[10][348];
 extern int D_80099B30[16][3];
 extern BpCourseStartSelection D_800A2400;
 
+extern void func_80075520(VsFrameUpdatePlayer *player);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6024,5 +6026,44 @@ void func_80074D74(VsImpactPlayer *player, int impact, VECTOR *position)
         if (secondary == 0 && sound_enabled != 0) {
             func_80069F64(14, category);
         }
+    }
+}
+
+// FUNCTION: VS.BIN:0x80075384
+void func_80075384(VsFrameUpdatePlayer *player, int unused, int entry)
+{
+    short secondary = player->secondary_view;
+    int sound_enabled = player->sound_enabled;
+    int count;
+    int index;
+
+    if (entry >= 0 && D_800A2400.entries[entry * 6] >= 0) {
+        func_80060A18((VsResourceAllocation *)player, 0);
+        player->rotation.vx = 0;
+        player->rotation.vz = 0;
+        func_80093F84(&player->rotation);
+        if (((signed char *)D_800A2400.entries)[entry * 12 + 5] != 0) {
+            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+        }
+        if (secondary == 0 && sound_enabled != 0) {
+            func_80069F20(-1);
+        }
+    } else {
+        func_80075520(player);
+    }
+    player->frame_state = 0;
+    if (secondary <= 0) {
+        player->active = 0;
+    }
+    count = player->history_count;
+    if (count < 7500) {
+        player->history_count = count + 1;
+        player->input_history[count] = player->surfaces[0].kind;
+    }
+    for (index = 2; index != 0; index--) {
+        player->surfaces[index] = player->surfaces[index - 1];
     }
 }
