@@ -1026,4 +1026,7 @@ typedef struct VsPopupTimings {
 
 PACKET *func_8007B120(GsOT_TAG *tag, PACKET *packet, int score, int *counter, int paused);
 
+PACKET *func_8007BA84(GsOT_TAG *ordering_table, PACKET *packet,
+                       int x, int y, SpriteTexture *texture, int scale, int angle);
+
 #endif
