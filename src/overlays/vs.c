@@ -144,6 +144,15 @@ extern int func_8006ABE4(GsOT *ot, VsResourceAllocation *player, int active, int
 
 extern int D_80097A8C[];
 
+extern int func_80065E98(int *position, int mode);
+extern void func_80064300(VsSpawnPlayerView *player);
+extern void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y, int z);
+extern int func_8007EC94(short side, short first, short second, VECTOR *position, short reverse);
+extern void func_8007A728(void *effects);
+extern int func_80069CAC(VsSpawnPlayerView *player, int entry, short x, short y, short z);
+extern void func_80064684(VsSpawnPlayerView *player, int mode, int direction);
+extern void func_80064BF0(void *player, int forward_order);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1015,4 +1024,125 @@ int func_8005FCF4(int index, int value, int difference, int penalty)
     if (result < 0)
         result = 0;
     return result;
+}
+
+// FUNCTION: VS.BIN:0x8005FD5C
+void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, int reset_position)
+{
+    VECTOR position;
+    VECTOR velocity;
+    int entry;
+    VsRenderEntry *render;
+    VsRenderEntry *table;
+    VsSurfaceState *surface;
+    int *track;
+    int heading;
+    int speed;
+    int i;
+    int track_value;
+
+    entry = spawn->entry;
+    player->spawn = spawn;
+    table = D_800A323C;
+    surface = player->surface;
+    track = &player->track_position;
+    player->value_c38 = spawn->value_54;
+    player->spawn_index = spawn->index;
+    player->spawn_kind = spawn->kind;
+    heading = (player->forward_order != 0) << 11;
+    player->spawn_flags = spawn->flags;
+    render = &table[entry];
+    track_value = spawn->track_position;
+    player->value_720 = 0;
+    player->value_724 = 0;
+    player->value_72c = 0;
+    player->track_position = track_value;
+    player->mode = func_80065E98(track, 0);
+    func_80064300(player);
+    func_8006088C(surface, 0, 0, 0, 0, 0);
+    surface->value_06 = 0;
+    surface->value_08 = -1;
+    surface->value_02 = 0;
+    surface->value_04 = 0;
+    surface->entry = entry;
+    surface->value_1a8 = 0;
+    surface->value_1ac = 0;
+    surface->value_1b0 = 0;
+    func_80060174(player->render_data, spawn, &player->reset_c60);
+    player->active = 1;
+    if (reset_position == -1) {
+        int largest = -1;
+        long x, z;
+        long base_x;
+        speed = 0;
+        for (i = 0; i < 3; i++) {
+            int value = render->related[i];
+            if (value < largest) value = largest;
+            largest = value;
+        }
+        i = spawn->variant;
+        heading = (short)func_8007EC94(i, entry, largest, &position, (short)D_80097BEC);
+        x = position.vx;
+        base_x = ((VECTOR *)render)->vx;
+        z = position.vz;
+        position.vy = 0;
+        position.vx = x - base_x;
+        position.vz = z - ((VECTOR *)render)->vz;
+        speed = track[8];
+        velocity.vx = -(speed >> 6) * (rsin(heading) >> 6);
+        velocity.vy = 0;
+        velocity.vz = -(speed >> 6) * (rcos(heading) >> 6);
+        if (player->motion[0].state == 0) velocity.vy = player->velocity.vy;
+        if (player->forward_order != 0) heading = (heading + 0x800) << 20 >> 20;
+    } else {
+        speed = 0;
+        position.vx = 0;
+        position.vy = 0;
+        position.vz = 0;
+        velocity = position;
+    }
+    if (reset_motion == -1) {
+        VsSpawnPlayerView *cursor;
+        int j;
+        func_8007A728(player->effects);
+        player->motion[3].position.vy = 0x800;
+        player->motion[3].mode = -1;
+        player->motion[3].unknown_00 = 0;
+        player->motion[3].position.vx = 0;
+        player->motion[3].position.vz = 0;
+        player->motion[3].state = 2;
+        player->motion[3].value_4c = 0;
+        player->motion[3].value_18 = 0;
+        player->motion[3].value_54 = 0;
+        player->motion[3].value_50 = 0;
+        j = 0;
+        do {
+            cursor = (VsSpawnPlayerView *)((unsigned char *)player + j * 0x58);
+            cursor->motion[0].unknown_00 = 0;
+            cursor->motion[0].position.vx = 0;
+            cursor->motion[0].position.vy = 0x800;
+            cursor->motion[0].position.vz = 0;
+            cursor->motion[0].mode = -1;
+            cursor->motion[0].state = 2;
+            cursor->motion[0].value_4c = 0;
+            cursor->motion[0].value_18 = 0;
+            cursor->motion[0].value_54 = 0;
+            cursor->motion[0].value_50 = 0;
+            j++;
+        } while (j < 3);
+        if (spawn->placement < 0) {
+            func_80069CAC(player, spawn->entry, (short)position.vx, (short)position.vy, (short)position.vz);
+            player->motion[1] = player->motion[0];
+        } else {
+            int direction = 1;
+            short remainder = player->spawn->index;
+            remainder %= 2;
+            if (remainder != 0) direction = -1;
+            func_80064684(player, D_800A34B8->selection, direction);
+        }
+    }
+    func_80064BF0(player, player->forward_order);
+    player->heading = heading;
+    player->saved_speed = speed;
+    player->velocity = velocity;
 }
