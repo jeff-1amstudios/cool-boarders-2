@@ -317,6 +317,10 @@ extern char D_800A22A0[9];
 extern int D_800A22B0;
 extern int D_800A347C;
 
+extern int func_80092E64(short x, short z);
+extern void func_80076CBC(GsOT_TAG *ot, int value, int x, int y);
+extern void func_80075E20(GsOT_TAG *ot, int x, int y);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3867,4 +3871,26 @@ void func_8006AAA0(int mode)
     D_800A2278.u1 = u + 47;
     D_800A2278.u2 = u;
     D_800A2278.u3 = u + 47;
+}
+
+// FUNCTION: VS.BIN:0x8006ABE4
+int func_8006ABE4(GsOT *ot, VsResourceAllocation *player, int active, int x, int y)
+{
+    VsSamplePlayer *motion = (VsSamplePlayer *)player;
+    GsOT_TAG *tags = ot->org + 4;
+    int distance;
+    int value;
+    int draw_y;
+
+    draw_y = y + 80;
+    distance = func_80092E64((short)(motion->surfaces[1].x - motion->surfaces[2].x),
+                             (short)(motion->surfaces[1].z - motion->surfaces[2].z));
+    value = distance * 108000 / 170500;
+    value = value * 100 / 110;
+    value = value * 100 / 160;
+    if (active != 0) {
+        func_80076CBC(tags, value, x, draw_y);
+        func_80075E20(tags, x + 24, draw_y);
+    }
+    return distance;
 }
