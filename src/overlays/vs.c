@@ -232,6 +232,9 @@ extern int D_800A3658;
 
 extern int D_800A3650;
 
+extern BpStartOffsets D_80095C50;
+extern BpStartOffsets D_80095D10;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2714,4 +2717,30 @@ void func_80064300(VsSpawnPlayerView *player)
     GsInitCoordinate2(0, &((BpMotionTransform *)camera)->coordinate);
     func_80060A18((VsResourceAllocation *)player, 0);
     GsSetRefView2(&camera->view);
+}
+
+// FUNCTION: VS.BIN:0x80064684
+void func_80064684(VsSpawnPlayerView *player, int course, int side)
+{
+    BpStartOffsets x_offsets;
+    BpStartOffsets z_offsets;
+    int column;
+    int x;
+    short z;
+
+    x_offsets = D_80095C50;
+    z_offsets = D_80095D10;
+
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_80097BEC == -1)
+        x = -x;
+
+    func_80069CAC(player, 1, x, 0, z);
+    player->motion[1] = player->motion[0];
 }
