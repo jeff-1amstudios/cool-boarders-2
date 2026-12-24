@@ -816,4 +816,25 @@ typedef struct VsFinishPlayer {
 
 void func_80073110(VsFinishPlayer *player, VsFinishPlayer *other, int mode);
 
+typedef struct VsFinishAnimationPlayer {
+    unsigned char unknown_0000[0x2C];
+    VECTOR position;
+    short surface_index;
+    unsigned char unknown_003e[0x42];
+    BpSurfaceState surfaces[3];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR body_rotation;
+    int distance;
+    BpAnimationPlayback playback;
+    BpMotionState *motion;
+    unsigned char unknown_06dc[0x584];
+    GsCOORDINATE2 secondary_coordinate;
+    SVECTOR secondary_rotation;
+    unsigned char unknown_0cb8[0x3C20];
+    int motion_x, motion_y, motion_z;
+    int unknown_48e4;
+    VECTOR velocity;
+    int speed;
+} VsFinishAnimationPlayer;
+
 #endif

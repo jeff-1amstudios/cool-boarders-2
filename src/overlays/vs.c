@@ -423,9 +423,10 @@ extern int func_80092FD8(SVECTOR *start, SVECTOR *end, int side_start, int side_
 
 extern unsigned int func_800756F4(void);
 extern unsigned int func_800757A8(unsigned int buttons);
-extern void func_800734F8(void *player, int animation, int active, int end_frame);
+extern void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode);
 extern void func_80080554(int value);
 extern void func_80093F84(SVECTOR *rotation);
+extern void func_8006C868(VsSurfaceMotionPlayer *player);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -5646,4 +5647,72 @@ void func_80073110(VsFinishPlayer *player, VsFinishPlayer *other, int mode)
         func_8005D8BC(mode, mode, 0);
     }
     func_800756D4();
+}
+
+// FUNCTION: VS.BIN:0x800734F8
+void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode)
+{
+    BpSurfaceState query;
+    int height;
+    int other_height;
+    int value;
+    long saved_y;
+    unsigned char *surface;
+    VECTOR *position;
+    BpMotionState *motion = ((VsFinishAnimationPlayer *)player)->motion;
+
+    ((VsFinishAnimationPlayer *)player)->motion_x = 0;
+    ((VsFinishAnimationPlayer *)player)->motion_y = 0;
+    ((VsFinishAnimationPlayer *)player)->motion_z = 0;
+    query.x = 0;
+    query.y = 0x800;
+    query.z = 0;
+    query.surface = -1;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    func_80093F84(&((VsFinishAnimationPlayer *)player)->body_rotation);
+    func_8006F808((VsSurfacePlayer *)player);
+    position = &((VsFinishAnimationPlayer *)player)->position;
+    if (mode == -1) {
+        other_height = (((VsFinishAnimationPlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+        height = other_height * other_height;
+        other_height = (((VsFinishAnimationPlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        value = other_height * other_height;
+        ((VsFinishAnimationPlayer *)player)->speed = SquareRoot12(height + value);
+        func_8006246C((VsSurfaceMotionPlayer *)player);
+        func_8006C868((VsSurfaceMotionPlayer *)player);
+    } else {
+        height = func_8006DF8C(position, ((VsFinishAnimationPlayer *)player)->surface_index, &query, 0);
+        query.x = 0;
+        query.y = 0x800;
+        query.z = 0;
+        query.surface = -1;
+        query.mode = 2;
+        query.height = 0;
+        query.word_18 = 0;
+        query.word_54 = 0;
+        query.word_50 = 0;
+        other_height = func_8006DF8C(position, ((VsFinishAnimationPlayer *)player)->surface_index, &query, 1);
+        if (query.surface >= 0 && other_height < height && ((VsFinishAnimationPlayer *)player)->position.vy <= other_height)
+            height = other_height;
+        position->vy = height;
+    }
+    func_80060D4C(motion, (int *)position);
+    func_80065C58(&((VsFinishAnimationPlayer *)player)->playback, animation, active, 0);
+    saved_y = ((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord.t[1];
+    ((VsFinishAnimationPlayer *)player)->playback.animation.word_4e0 = animation;
+    ((VsFinishAnimationPlayer *)player)->body_coordinate.coord = D_80058E20;
+    ((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord = D_80058E20;
+    RotMatrixY(((VsFinishAnimationPlayer *)player)->body_rotation.vy, &((VsFinishAnimationPlayer *)player)->body_coordinate.coord);
+    RotMatrixX(((VsFinishAnimationPlayer *)player)->secondary_rotation.vx, &((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord);
+    ((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord.t[1] = saved_y;
+    saved_y = 2;
+    surface = (unsigned char *)&((VsFinishAnimationPlayer *)player)->surfaces[0] + 0x30;
+    ((VsFinishAnimationPlayer *)player)->body_coordinate.flg = 0;
+    ((VsFinishAnimationPlayer *)player)->secondary_coordinate.flg = 0;
+    for (; saved_y != 0; saved_y--, surface -= 0x58)
+        *(BpSurfaceState *)(surface + 0x28) = *(BpSurfaceState *)(surface - 0x30);
 }
