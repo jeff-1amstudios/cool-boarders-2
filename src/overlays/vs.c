@@ -2692,3 +2692,13 @@ void func_80064090(int course)
         GsSetLightMode(0);
     }
 }
+
+// FUNCTION: VS.BIN:0x800642D8
+void func_800642D8(GsOT *ot, GsOT_TAG *tags, unsigned long length)
+{
+    ot->org = tags;
+    ot->length = length;
+    ot->tag = tags + (1UL << length) - 1;
+    ot->offset = 0;
+    ot->point = 0;
+}
