@@ -28,6 +28,11 @@ extern VsResourceAllocation *D_800A3260[2];
 extern void *D_8009D6C4[2];
 extern VsAllocationPair D_800A2140[2];
 extern void *D_800A2174;
+extern PACKET *D_800A2168[2];
+extern GsOT D_800A20F0[2][2];
+extern GsOT *D_800A3460[2];
+extern GsOT D_8009D668[2];
+extern GsOT *D_800A34A0;
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -182,4 +187,25 @@ void func_8005B87C(void)
     } while (i < 2);
     func_8001F378(D_800A2174);
     func_800796F0();
+}
+
+// FUNCTION: VS.BIN:0x8005B948
+void func_8005B948(void)
+{
+    int active;
+    GsOT *ot;
+    GsOT **current;
+    int i;
+
+    active = GsGetActiveBuff();
+    GsSetWorkBase(D_800A2168[active]);
+    i = 0;
+    current = D_800A3460;
+    for (; i < 2; i++) {
+        ot = &D_800A20F0[i][active];
+        current[i] = ot;
+        ClearOTagR((u_long *)ot->org, 0x800);
+    }
+    D_800A34A0 = &D_8009D668[active];
+    ClearOTagR((u_long *)D_800A34A0->org, 0x10);
 }
