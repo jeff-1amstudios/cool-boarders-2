@@ -304,3 +304,10 @@ D_8009D63E = 0x8009D63E; // type:u16 size:0x2
 D_8009D640 = 0x8009D640; // type:u16 size:0x2
 D_8009D642 = 0x8009D642; // type:u16 size:0x2
 D_8009D644 = 0x8009D644; // type:u16 size:0x2
+
+func_8006A6F0 = 0x8006A6F0; // type:func
+func_8006A938 = 0x8006A938; // type:func
+D_8009D628 = 0x8009D628; // type:u16 size:0x2
+D_8009D62A = 0x8009D62A; // type:u16 size:0x2
+D_8009D62E = 0x8009D62E; // type:u16 size:0x2
+D_8009D632 = 0x8009D632; // type:u16 size:0x2

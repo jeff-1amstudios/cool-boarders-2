@@ -691,4 +691,28 @@ typedef struct VsMovePlayer {
 
 int func_8006A480(VsMovePlayer *player);
 
+typedef struct VsInputMotion {
+    unsigned char unknown_00[0x10];
+    int x;
+    int y;
+} VsInputMotion;
+
+typedef struct VsInputPlayer {
+    unsigned char unknown_000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_02c[0x12];
+    short airborne;
+    unsigned char unknown_040[0x6F4];
+    VsInputMotion motion;
+    unsigned char unknown_74c[0x28];
+    BpResetEntry entries[2][2];
+} VsInputPlayer;
+
+typedef struct VsInputResults {
+    int first;
+    int second;
+} VsInputResults;
+
+void func_8006A6F0(VsInputPlayer *player, unsigned int side);
+
 #endif
