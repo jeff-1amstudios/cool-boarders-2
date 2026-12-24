@@ -1,3 +1,14 @@
 // VS.BIN; reference SHA-256 is pinned in config/overlays.json.
 D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
+ending_selection_view = 0x800570C8;
+D_800570DC = 0x800570DC; // type:s16 size:0x2
+D_80047CF8 = 0x80047CF8; // size:0x14
+D_800A326C = 0x800A326C; // type:u32 size:0x4
+D_800A34AC = 0x800A34AC; // type:u32 size:0x4
+D_800A34B8 = 0x800A34B8; // type:u32 size:0x4
+D_800A346C = 0x800A346C; // type:u32 size:0x4
+D_800A3250 = 0x800A3250; // type:u32 size:0x4
+D_800A34A8 = 0x800A34A8; // type:u32 size:0x4
+func_800631B4 = 0x800631B4; // type:func
+func_8005AEA8 = 0x8005AEA8; // type:func

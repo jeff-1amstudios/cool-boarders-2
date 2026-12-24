@@ -1,0 +1,129 @@
+#include "vs.h"
+
+extern void func_8001BF08(void);
+extern void func_80012770(int width, int height);
+extern int func_800631B4(FileLoadState *state, int mode);
+extern void func_8005AEA8(FileLoadState *state);
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern int func_8001EC78(void *data);
+extern void func_8001C67C(unsigned int *state, int mode);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern EndingSelectionView ending_selection_view;
+extern short D_800570DC;
+extern short D_80047CF8[10];
+extern CardGameSettings *D_800A326C;
+extern CardAudioSettings *D_800A34AC;
+extern VsSelectionStateView *D_800A34B8;
+extern int *D_800A346C;
+extern CardGameRecord *D_800A3250;
+extern int D_800A34A8;
+
+// FUNCTION: VS.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    short record;
+    int result;
+    FileLoadState *assets;
+    unsigned char *base;
+    CardGameRecord *records;
+
+    func_8001BF08();
+    base = (unsigned char *)&ending_selection_view;
+    D_800A326C = (CardGameSettings *)(base + 0x2c);
+    D_800A34AC = (CardAudioSettings *)(base + 0x46);
+    D_800A34B8 = (VsSelectionStateView *)base;
+    D_800A346C = (int *)(base + 0x50);
+    records = (CardGameRecord *)(base + 0x59c);
+    D_800A3250 = records + D_800570DC;
+    SpuSetKey(0, 0x800000);
+    /* The reference uses a zero base for the two asset loads below. */
+    assets = 0;
+    if (D_800A34B8->mode == 0)
+        state->file_5c = 0;
+    func_80012770(320, 240);
+    D_800A34A8 = state->unknown_04;
+    record = D_800A34B8->record;
+    switch (D_800A34B8->mode) {
+    case 0:
+    case 5:
+        D_800A34B8->record = 14;
+        break;
+    case 1:
+        D_800A34B8->record = D_80047CF8[D_800A34B8->selection];
+        break;
+    case 2:
+    case 3:
+    case 4:
+        D_800A34B8->record = record != 10 ? D_80047CF8[record] : 0;
+        break;
+    case 7:
+        D_800A34B8->record = 15;
+        break;
+    case 8:
+        D_800A34B8->record = 20;
+        break;
+    default:
+        D_800A34B8->record = 0;
+        break;
+    }
+    result = func_800631B4(state, 0);
+    D_800A34B8->record = record;
+    if (result < 5) {
+        if (result >= 2)
+            goto menu;
+    } else if (result == 5) {
+        return 3;
+    }
+    goto fallback;
+
+menu:
+    switch (D_800A34B8->mode) {
+    case 0:
+        D_800A34B8->mode = 1;
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        func_8001EC78(assets->file_13);
+        DrawSync(0);
+        func_8001EC78(assets->file_14);
+        DrawSync(0);
+        func_8005AEA8(state);
+        func_8001C67C((unsigned int *)state, 2);
+        /* This transition leaves the return value unspecified. */
+        return;
+    case 1:
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        D_800A34B8->mode = 0;
+        ++*D_800A346C;
+        if (result == 2) {
+            func_8005AEA8(state);
+            func_8001C67C((unsigned int *)state, 1);
+            state->file_5c = 0;
+            /* This transition leaves the return value unspecified. */
+            return;
+        }
+        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        return 6;
+    case 2:
+        goto select_mode;
+    case 3:
+        goto select_mode;
+    case 4:
+        goto select_mode;
+    case 5:
+        goto select_mode;
+    case 6:
+        goto select_mode;
+    case 7:
+        goto select_mode;
+    case 8:
+        goto select_mode;
+    }
+select_mode:
+    func_8001C208((ModeAssetLoadState *)state, 0);
+    return 3;
+
+fallback:
+    func_8001BF08();
+    func_8001C130(state, 1);
+    return 3;
+}
