@@ -36,6 +36,8 @@ extern GsOT *D_800A34A0;
 
 extern unsigned int D_80097A88;
 
+extern int D_8009D6BC;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -225,4 +227,12 @@ unsigned int func_8005BA10(unsigned int value, int mode)
         break;
     }
     return D_80097A88;
+}
+
+// FUNCTION: VS.BIN:0x8005BA68
+void func_8005BA68(void)
+{
+    if (D_8009D6BC < 0) {
+        D_8009D6BC = 0;
+    }
 }
