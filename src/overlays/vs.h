@@ -1010,4 +1010,20 @@ typedef struct VsEffects {
 
 VsEffects *func_80079C64(int count, CVECTOR *color);
 
+typedef struct VsPopupTextures {
+    SpriteTexture entries[7];
+} VsPopupTextures;
+
+typedef struct VsPopupTiming {
+    short enter;
+    short hold;
+    short exit;
+} VsPopupTiming;
+
+typedef struct VsPopupTimings {
+    VsPopupTiming entries[7];
+} VsPopupTimings;
+
+PACKET *func_8007B120(GsOT_TAG *tag, PACKET *packet, int score, int *counter, int paused);
+
 #endif
