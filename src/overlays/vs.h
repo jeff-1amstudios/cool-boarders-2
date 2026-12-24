@@ -573,4 +573,23 @@ typedef struct VsObjectState {
 void func_800647E8(VsObjectState *object, int player, int index, int kind,
                    int value, int x, int y, int z);
 
+typedef union VsSetupStream {
+    int count;
+    union VsSetupStream *next;
+} VsSetupStream;
+
+typedef struct VsSetupAnimationView {
+    VsSetupValues values;
+    VsSnapshot *snapshot;
+    int x, y, z;
+    VsSetupStream *volatile streams[101];
+    void *table;
+    int counts[101];
+    int limits[101];
+    int selected;
+    int previous;
+    int timer;
+    int active;
+} VsSetupAnimationView;
+
 #endif

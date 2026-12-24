@@ -243,6 +243,14 @@ extern VsObjectEntry D_80097B00[];
 extern int D_80097BF0;
 extern void func_800654E4(VsSetupState *setup, void *second, int player, int mode);
 
+extern VsSetupStream **D_800A21E0;
+extern VsSetupStream **D_800A21E4;
+extern unsigned char D_80097AB4[];
+extern unsigned char D_80097AE4[];
+extern unsigned char D_80097B84[];
+extern void func_80094884(VsSetupState *, int, int, int, int, VsSnapshot *);
+extern void func_800656DC(VsSetupState *, void *, int, int, int);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2815,4 +2823,51 @@ void func_800647E8(VsObjectState *object, int player, int index, int kind,
     object->value = setup->value;
     object->link = setup->link;
     func_8001F378(setup);
+}
+
+// FUNCTION: VS.BIN:0x800654E4
+void func_800654E4(VsSetupState *setup, void *second, int player, int mode)
+{
+    VsSnapshot *snapshot = 0;
+    void *table;
+    int start;
+    int end;
+    int i;
+
+    switch (player) {
+    case 0: snapshot = D_800A21F8; break;
+    case 1: snapshot = D_800A2200; break;
+    case 2: snapshot = D_800A2204; break;
+    case 3: snapshot = D_800A2208; break;
+    }
+    start = 0;
+    if (mode == 0) {
+        table = D_80097AB4;
+        start = -120;
+        end = 120;
+        for (i = 1; i < 101; i++)
+            ((VsSetupAnimationView *)setup)->streams[i] = D_800A21E0[i];
+    } else {
+        table = D_80097AE4;
+        end = 100;
+        for (i = 1; i < 101; i++)
+            ((VsSetupAnimationView *)setup)->streams[i] = D_800A21E4[D_80097B84[i]];
+    }
+    ((VsSetupAnimationView *)setup)->selected = -1;
+    ((VsSetupAnimationView *)setup)->previous = -1;
+    ((VsSetupAnimationView *)setup)->active = 1;
+    ((VsSetupAnimationView *)setup)->snapshot = snapshot;
+    ((VsSetupAnimationView *)setup)->table = table;
+    ((VsSetupAnimationView *)setup)->timer = 0;
+    func_80094884(setup, ((VsSetupAnimationView *)setup)->x, ((VsSetupAnimationView *)setup)->y, ((VsSetupAnimationView *)setup)->z, 32, ((VsSetupAnimationView *)setup)->snapshot);
+    for (i = 1; i < 101; i++) {
+        int limit;
+        int count = ((VsSetupAnimationView *)setup)->streams[i][1].count;
+        VsSetupStream *stream = ((VsSetupAnimationView *)setup)->streams[i];
+        ((VsSetupAnimationView *)setup)->counts[i] = count;
+        limit = stream[2].next[1].count;
+        ((VsSetupAnimationView *)setup)->streams[i] += 2;
+        ((VsSetupAnimationView *)setup)->limits[i] = limit;
+    }
+    func_800656DC(setup, second, 1, start, end);
 }
