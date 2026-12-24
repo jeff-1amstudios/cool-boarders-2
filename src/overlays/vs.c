@@ -262,6 +262,10 @@ extern VsCharacterBanks D_800961E4;
 extern VsCourseBanks D_800961F4;
 extern void func_80065BEC(int course_bank, int character_bank);
 
+extern void func_80015FC8(void);
+extern void func_80016010();
+extern int func_80016220(void);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -3005,4 +3009,15 @@ void func_80065ACC(void)
     func_80065BEC(courses.values[D_800A34B8->selection],
                   characters.values[D_800A34B8->unknown_00[0]]);
     func_80016804();
+}
+
+// FUNCTION: VS.BIN:0x80065BEC
+void func_80065BEC(int first_bank, int second_bank)
+{
+    func_80015FC8();
+    VSync(3);
+    func_80016010(first_bank, second_bank, -1);
+    while (func_80016220() != 0) {
+        VSync(0);
+    }
 }
