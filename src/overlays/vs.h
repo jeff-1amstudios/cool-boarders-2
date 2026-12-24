@@ -837,4 +837,29 @@ typedef struct VsFinishAnimationPlayer {
     int speed;
 } VsFinishAnimationPlayer;
 
+typedef struct VsFinishSequencePlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x1B4];
+    int camera_value;
+    unsigned char unknown_01e4[0x5E8];
+    int finish_counter;
+    int finish_state;
+    unsigned char unknown_07d4[0x1C];
+    int finish_timer;
+    unsigned char unknown_07f4[0x4BC];
+    short secondary_pitch;
+    unsigned char unknown_0cb2[0x3C66];
+    short finish_flag;
+} VsFinishSequencePlayer;
+
+void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other, int result);
+
+typedef struct VsFinishSequenceAnimation {
+    int animations[2];
+    int selected;
+    int mode;
+    int offset;
+} VsFinishSequenceAnimation;
+
 #endif

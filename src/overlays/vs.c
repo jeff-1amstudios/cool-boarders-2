@@ -428,6 +428,10 @@ extern void func_80080554(int value);
 extern void func_80093F84(SVECTOR *rotation);
 extern void func_8006C868(VsSurfaceMotionPlayer *player);
 
+extern unsigned char D_800A34B4;
+extern unsigned short D_8009D646;
+extern int rand(void);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5715,4 +5719,107 @@ void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode)
     ((VsFinishAnimationPlayer *)player)->secondary_coordinate.flg = 0;
     for (; saved_y != 0; saved_y--, surface -= 0x58)
         *(BpSurfaceState *)(surface + 0x28) = *(BpSurfaceState *)(surface - 0x30);
+}
+
+// FUNCTION: VS.BIN:0x80073C50
+void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other, int result)
+{
+    VsFinishSequenceAnimation animations[2];
+    int i;
+    int sample;
+    int timer;
+    unsigned int buttons;
+    unsigned int other_buttons;
+    unsigned int previous_buttons;
+    unsigned int previous_other_buttons;
+    VsResourceAllocation **players;
+    VsFinishSequenceAnimation *entry;
+    VsFinishPlayer *current;
+
+    player->secondary_pitch = 0;
+    player->finish_flag = 0;
+    if (other) {
+        other->secondary_pitch = 0;
+        other->finish_flag = 0;
+    }
+    for (timer = 0; timer < 2; timer++) {
+        animations[timer].animations[0] = 94;
+        animations[timer].animations[1] = 95;
+        animations[timer].offset = 0;
+        animations[timer].selected = 0;
+        animations[timer].mode = 1;
+    }
+    player->finish_counter = 0;
+    other->finish_counter = 0;
+    switch (result) {
+    case -1:
+        player->finish_state = 10;
+        other->finish_state = 9;
+        rand();
+        sample = 9;
+        animations[1].animations[0] = 90;
+        animations[1].animations[1] = 91;
+        animations[1].offset = 0;
+        break;
+    case -2:
+        player->finish_state = 9;
+        other->finish_state = 10;
+        rand();
+        sample = 7;
+        animations[0].animations[0] = 90;
+        animations[0].animations[1] = 91;
+        animations[0].offset = 0;
+        break;
+    case 0:
+    default:
+        sample = 8;
+        player->finish_state = 11;
+        other->finish_state = 11;
+        break;
+    }
+    timer = 0;
+    if ((unsigned int)(result + 2) < 2) {
+        rand();
+        sample = 7;
+    }
+    other_buttons = 0;
+    buttons = 0;
+    D_800A34B4 = 0;
+    func_80069F20(sample);
+    do {
+        previous_buttons = buttons;
+        previous_other_buttons = other_buttons;
+        func_8005B948();
+        buttons = func_800756F4();
+        other_buttons = func_800757A8(buttons);
+        player->buttons = buttons;
+        if (other)
+            other->buttons = other_buttons;
+        players = D_800A3260;
+        func_8005BBA8(D_800A34A0, D_800A34B4);
+        for (i = 0; i < 40;) {
+            entry = (VsFinishSequenceAnimation *)((unsigned char *)animations + i);
+            if (((VsFinishAnimationPlayer *)*players)->playback.animation.word_4e0 == entry->animations[0] + entry->offset &&
+                ((VsFinishAnimationPlayer *)*players)->playback.animation.word_4dc == -1) {
+                entry->selected = 1;
+                entry->mode = 2;
+            }
+            current = (VsFinishPlayer *)*players;
+            do {
+                players++;
+                i += 20;
+                func_800734F8(current, entry->animations[entry->selected] + animations[0].offset, entry->mode, 0);
+            } while (0);
+        }
+        func_8005FBF0(2, -1);
+        func_8005EEE0((VsPlayerHeadingView *)player, player->camera_value);
+        func_8005D8BC(5, 5, -1);
+        if ((buttons ^ previous_buttons) & buttons & D_8009D646)
+            timer = timer < 180 ? 180 : timer;
+        if ((other_buttons ^ previous_other_buttons) & other_buttons & D_8009D646)
+            timer = timer < 180 ? 180 : timer;
+        if (timer == 180)
+            player->finish_timer = 0;
+        timer++;
+    } while (player->finish_timer != -2);
 }
