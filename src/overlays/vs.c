@@ -320,7 +320,7 @@ extern int D_800A22B0;
 extern int D_800A347C;
 
 extern int func_80092E64(short x, short z);
-extern void func_80076CBC(GsOT_TAG *ot, int value, int x, int y);
+extern int func_80076CBC(GsOT_TAG *ot, int value, int x, int y);
 extern void func_80075E20(GsOT_TAG *ot, int x, int y);
 
 extern int func_80076B00(GsOT_TAG *ot, int value, int x, int y, int digits);
@@ -6627,5 +6627,64 @@ int func_80076B00(GsOT_TAG *ot, int value, int x, int y, int digits)
         }
     }
     func_80094654(ot, D_800A2464 + 1);
+    return count;
+}
+
+// FUNCTION: VS.BIN:0x80076CBC
+int func_80076CBC(GsOT_TAG *tag, int value, int x, int y)
+{
+    short digits[16];
+    int places = 3;
+    int empty = -1;
+    int padding;
+    int i;
+    int width = D_800A2468->vx;
+    SPRT *sprite;
+    int count;
+    unsigned char saved_u;
+
+    D_800A2460->r0 = 0x80;
+    D_800A2460->g0 = 0x40;
+    D_800A2460->b0 = 0x40;
+    sprite = D_800A2460;
+    if (value < 0) {
+        value = -value;
+    }
+    i = 0;
+    padding = 3;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = empty;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 += sprite->w * digits[i];
+            func_800945D0(tag, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += width;
+        } else if (padding >= 0) {
+            count++;
+            sprite->x0 += width;
+        }
+    }
+    func_80094654(tag, D_800A2464);
+    D_800A2460->r0 = 0x80;
+    D_800A2460->g0 = 0x80;
+    D_800A2460->b0 = 0x80;
     return count;
 }
