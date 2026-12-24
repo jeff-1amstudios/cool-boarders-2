@@ -731,4 +731,15 @@ int func_8006D15C(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
 
 int func_8006EE98(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
 
+typedef struct VsSurfacePlayer {
+    VsStartLocation location;
+    unsigned char unknown_1c[0x20];
+    short surface;
+    unsigned char unknown_3e[0x46];
+    VECTOR position;
+    short start;
+} VsSurfacePlayer;
+
+int func_8006F808(VsSurfacePlayer *player);
+
 #endif
