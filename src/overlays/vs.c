@@ -149,7 +149,7 @@ extern int func_80065E98(int *position, int mode);
 extern void func_80064300(VsSpawnPlayerView *player);
 extern void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y, int z);
 extern int func_8007EC94(short side, short first, short second, VECTOR *position, short reverse);
-extern void func_8007A728(void *effects);
+extern void func_8007A728(VsEffects *effects);
 extern int func_80069CAC(VsSpawnPlayerView *player, int entry, short x, short y, short z);
 extern void func_80064684(VsSpawnPlayerView *player, int mode, int direction);
 extern void func_80064BF0(void *player, int forward_order);
@@ -7257,4 +7257,22 @@ void func_80079D78(VsEffects *state, int x, int y, int z, int active)
     effects->value_0e = x;
     effects->value_10 = z;
     effects->value_12 = active;
+}
+
+// FUNCTION: VS.BIN:0x8007A728
+void func_8007A728(VsEffects *effects)
+{
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
 }
