@@ -709,4 +709,6 @@ BpAnimationFrame *func_80090E9C(unsigned int frame_index, BpAnimationFrame *fram
                                 BpAnimationState *state, const int *coordinate_indices,
                                 unsigned long *pmd, int mode);
 
+GsDOBJ3 *func_80091528(BpAnimationState *state, unsigned long id);
+
 #endif
