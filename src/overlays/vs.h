@@ -600,4 +600,6 @@ typedef struct VsCourseBanks {
     short values[16];
 } VsCourseBanks;
 
+void func_80065C58(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+
 #endif
