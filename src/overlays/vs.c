@@ -198,7 +198,7 @@ extern void func_80094950(GsF_LIGHT *, GsF_LIGHT *, GsF_LIGHT *);
 extern void func_80074AB8(VsResourceAllocation *, short *, int);
 extern void func_80070A20(void);
 extern void func_80065E90(int);
-extern void func_8006AAA0(short);
+extern void func_8006AAA0(int);
 extern void func_80073F34(void);
 extern void func_80074A10(int);
 extern void func_800756D4(void);
@@ -310,6 +310,12 @@ extern unsigned short D_8009D62E;
 extern unsigned short D_8009D632;
 extern int func_8006A938(BpResetEntry *entry, int amount,
     unsigned int positive, unsigned int negative, unsigned int held);
+
+extern POLY_FT4 D_800A2278;
+extern char D_80096278[9];
+extern char D_800A22A0[9];
+extern int D_800A22B0;
+extern int D_800A347C;
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3825,4 +3831,40 @@ void func_8006AA6C(BpMotionPlayer *player)
         i++;
         history_a++;
     } while (i < 16);
+}
+
+// FUNCTION: VS.BIN:0x8006AAA0
+void func_8006AAA0(int mode)
+{
+    int texture_index = 4;
+    int texture_stride;
+    int u;
+
+    if (mode != 0) {
+        D_800A22B0 = -1;
+    } else {
+        D_800A22B0 = 0;
+    }
+
+    __builtin_memcpy(D_800A22A0, D_80096278, sizeof(D_80096278));
+    D_800A347C = 0;
+    D_800A22A0[4] = '"';
+
+    SetPolyFT4(&D_800A2278);
+    D_800A2278.r0 = 128;
+    D_800A2278.g0 = 128;
+    D_800A2278.b0 = 128;
+    D_800A2278.clut = GetClut(816, 464);
+    D_800A2278.tpage = GetTPage(0, 2, 384, 256);
+
+    texture_stride = 24;
+    D_800A2278.v0 = 0;
+    D_800A2278.v1 = 0;
+    D_800A2278.v2 = 47;
+    D_800A2278.v3 = 47;
+    u = texture_index * texture_stride;
+    D_800A2278.u0 = u;
+    D_800A2278.u1 = u + 47;
+    D_800A2278.u2 = u;
+    D_800A2278.u3 = u + 47;
 }
