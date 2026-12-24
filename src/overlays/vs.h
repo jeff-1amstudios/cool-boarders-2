@@ -622,4 +622,19 @@ typedef struct VsInputHistoryPlayer {
 
 int func_8006988C(VsInputHistoryPlayer *player, int state);
 
+typedef struct VsSamplePlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0x58];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR body_rotation;
+    int distance;
+    BpAnimationPlayback playback;
+    unsigned char unknown_06d8[0x588];
+    GsCOORDINATE2 secondary_coordinate;
+    short secondary_pitch;
+} VsSamplePlayer;
+
+void func_800699F4(VsSamplePlayer *player, BpPlayerSample *sample);
+
 #endif
