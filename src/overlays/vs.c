@@ -3809,3 +3809,20 @@ int func_8006A938(BpResetEntry *entry, int amount, unsigned int positive_input,
     }
     return result;
 }
+
+// FUNCTION: VS.BIN:0x8006AA6C
+void func_8006AA6C(BpMotionPlayer *player)
+{
+    int i = 0;
+    BpMotionState *motion = player->motion;
+    int *history_b = motion->history_b;
+    int *history_a = motion->history_a;
+
+    do {
+        *history_a = 0;
+        *history_b = 0;
+        history_b++;
+        i++;
+        history_a++;
+    } while (i < 16);
+}
