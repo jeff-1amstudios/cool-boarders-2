@@ -491,4 +491,86 @@ typedef struct VsSnapshot {
     unsigned int words[11000];
 } VsSnapshot;
 
+typedef struct VsSetupValues {
+    unsigned int word_00, word_04, word_08;
+} VsSetupValues;
+
+typedef struct VsSetupLink {
+    unsigned char unknown_00[0x1C];
+    int value;
+    unsigned char unknown_20[0x28];
+    int *progress;
+} VsSetupLink;
+
+typedef struct VsSetupState {
+    VsSetupValues values;
+    unsigned int word_0c;
+    unsigned char unknown_0010[0x4DC];
+    short value;
+    unsigned char unknown_04ee[2];
+    VsSetupLink *link;
+} VsSetupState;
+
+typedef struct VsObjectCourseValues {
+    short course[16];
+} VsObjectCourseValues;
+
+typedef struct VsObjectSpeeds {
+    int values[2][10][8];
+} VsObjectSpeeds;
+
+typedef struct VsObjectLimits {
+    short values[2][10][8];
+} VsObjectLimits;
+
+typedef struct VsObjectPercentages {
+    short course[10];
+} VsObjectPercentages;
+
+typedef struct VsObjectTables {
+    VsObjectCourseValues course;
+    VsObjectSpeeds speeds;
+    VsObjectLimits limits;
+    VsObjectPercentages percentages;
+} VsObjectTables;
+
+typedef struct VsObjectParameters {
+    int kind;
+    unsigned char unknown_04[0x40];
+    int value_44;
+    int value_48;
+    int unknown_4c;
+} VsObjectParameters;
+
+typedef struct VsObjectEntry {
+    unsigned char unknown[16];
+} VsObjectEntry;
+
+typedef struct VsObjectState {
+    short active;
+    unsigned char flag;
+    unsigned char index;
+    VsObjectParameters parameters;
+    VsObjectEntry *entry;
+    short count;
+    unsigned char reverse;
+    unsigned char flag_5b;
+    short course_value;
+    short limit;
+    short timer;
+    short value_62;
+    short value_64;
+    short value_66;
+    int speed;
+    int value_6c;
+    VsSetupValues values;
+    unsigned int word_0c;
+    unsigned char unknown_0080[0x1200];
+    VsSetupLink *link;
+    short value;
+} VsObjectState;
+
+void func_800647E8(VsObjectState *object, int player, int index, int kind,
+                   int value, int x, int y, int z);
+
 #endif
