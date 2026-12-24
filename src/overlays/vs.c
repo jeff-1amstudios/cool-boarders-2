@@ -388,6 +388,8 @@ extern BpCoursePoint D_80097ECC[3];
 extern BpCoursePoint D_80097F08[4];
 extern BpCoursePoint D_80097F58[2];
 
+extern int func_800704BC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4463,4 +4465,32 @@ void func_8006C654(int course, int direction)
             }
         }
     }
+}
+
+// FUNCTION: VS.BIN:0x8006D15C
+int func_8006D15C(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int index)
+{
+    int unused[2]; /* Preserves the reference stack frame. */
+    int matched = -1;
+    int segment = 0;
+
+    if (D_800A22C8[list] - 1 > 0) {
+        do {
+            if (points[segment].index <= index && index <= points[segment + 1].index) {
+                matched = func_800704BC(&points[segment].position,
+                                      &points[segment + 1].position, position, 0);
+                if (matched != 0) {
+                    break;
+                }
+            } else {
+                matched = 0;
+            }
+            segment++;
+        } while (segment < D_800A22C8[list] - 1);
+    }
+    if (matched == 0) {
+        segment = -1;
+    }
+    return segment;
 }

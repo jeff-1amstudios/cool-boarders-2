@@ -726,4 +726,7 @@ void func_8006BEC0(GsOT *ot, void *data, int different);
 
 void func_8006C654(int course, int direction);
 
+int func_8006D15C(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int index);
+
 #endif
