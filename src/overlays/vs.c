@@ -487,6 +487,9 @@ extern void func_80093560(GsOT_TAG *tag, int font);
 
 extern char D_80096ADC[4];
 
+extern void func_800785DC(GsOT_TAG *tag, VsHudFontInit *font, char *text,
+                          int x, int y, int width, int height, int mode);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6968,4 +6971,28 @@ void func_800780C0(GsOT *ot, int x, int y, int value, int frame)
 void func_8007847C(void)
 {
     return;
+}
+
+// FUNCTION: VS.BIN:0x80078484
+void func_80078484(GsOT *ot, char *text, int column, int row, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    VsHudFontInit *font = &D_800A3288[D_800A348C];
+    DR_MODE *draw_mode = &D_800A3288[D_800A348C].mode;
+    int width = D_800A3288[D_800A348C].width;
+    int height = D_800A3288[D_800A348C].height;
+    int x;
+    int y;
+
+    if (column < 0) {
+        x = -strlen(text) * font->sprite.w;
+    } else {
+        x = column * font->sprite.w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    if (row >= 0) {
+        y = row * font->sprite.h - (D_80058E18 >> 1);
+    }
+    func_800785DC(tag, font, text, x, y, width, height, mode);
+    func_80094654(tag, draw_mode);
 }
