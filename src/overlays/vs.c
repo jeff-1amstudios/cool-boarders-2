@@ -1259,3 +1259,29 @@ int func_80060680(void)
     }
     return result;
 }
+
+// FUNCTION: VS.BIN:0x80060738
+int func_80060738(VsTimingPlayerView *player)
+{
+    VsSelectionStateView *settings = D_800A34B8;
+    int active = settings->mode != 3;
+    int result;
+    int *option;
+
+    player->finished_time = player->elapsed_time;
+    option = &D_8009D660;
+    result = func_8008B3E4(settings->selection, option, active);
+    ((VsSelectionOptionView *)D_800A34B8)->option = *option;
+    if (result != 1) {
+        if (result < 2) {
+            if (result == 0) {
+                result = 2;
+            } else {
+                result = 0;
+            }
+        } else {
+            result = 0;
+        }
+    }
+    return result;
+}
