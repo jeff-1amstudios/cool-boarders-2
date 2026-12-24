@@ -399,3 +399,15 @@ D_800A22D0 = 0x800A22D0; // size:0x4
 D_800A22D4 = 0x800A22D4; // size:0x4
 D_800A22D8 = 0x800A22D8; // size:0x2
 D_800A22DC = 0x800A22DC; // size:0x2
+
+D_80097F80 = 0x80097F80;
+D_800A22E0 = 0x800A22E0; // type:u32 size:0x4
+D_800A22E4 = 0x800A22E4; // type:u32 size:0x4
+D_800A22E8 = 0x800A22E8; // type:u32 size:0x4
+D_800A22EC = 0x800A22EC; // type:u32 size:0x4
+D_800A22F0 = 0x800A22F0; // type:u32 size:0x4
+D_800A3468 = 0x800A3468; // type:u32 size:0x4
+D_800A3478 = 0x800A3478; // type:u32 size:0x4
+D_800A3488 = 0x800A3488; // type:u32 size:0x4
+func_80070A20 = 0x80070A20; // type:func
+func_80071EC0 = 0x80071EC0; // type:func

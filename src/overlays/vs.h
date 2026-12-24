@@ -762,4 +762,12 @@ typedef struct VsGeometryHeader {
 
 void func_800709D4(unsigned char *scene, VsGeometryHeader *geometry);
 
+typedef struct VsCourseRecord {
+    short value;
+    short unknown_02;
+    short active;
+} VsCourseRecord;
+
+void func_80070A20(void);
+
 #endif

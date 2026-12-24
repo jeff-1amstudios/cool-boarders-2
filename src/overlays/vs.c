@@ -402,6 +402,17 @@ extern unsigned char *D_800A22D4;
 extern unsigned short D_800A22D8;
 extern unsigned short D_800A22DC;
 
+extern VsCourseRecord D_80097F80[][2];
+extern int D_800A22E0;
+extern int D_800A22E4;
+extern int D_800A22E8;
+extern int D_800A22EC;
+extern VsCourseRecord *D_800A22F0;
+extern int D_800A3468;
+extern int D_800A3478;
+extern int D_800A3488;
+extern void func_80071EC0(void);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5038,4 +5049,48 @@ void func_800709D4(unsigned char *scene, VsGeometryHeader *geometry)
     D_800A22D4 = (unsigned char *)geometry + geometry->offset_0c;
     D_800A22D8 = geometry->count_04;
     D_800A22DC = geometry->count_06;
+}
+
+// FUNCTION: VS.BIN:0x80070A20
+void func_80070A20(void)
+{
+    int i;
+    VsCourseRecord *record;
+
+    i = 0;
+    D_800A22E0 = 0;
+    D_800A22F0 = D_80097F80[D_800A34B8->selection];
+    record = D_800A22F0;
+    do {
+        i++;
+        record->active = ~record->value >> 31;
+        record++;
+    } while (i < 2);
+    D_800A22E4 = 0;
+    D_800A22E8 = -1;
+    D_800A22EC = 0;
+    D_800A3468 = 0;
+    switch (D_800A34B8->selection) {
+    case 0:
+        D_800A3478 = 1;
+        D_800A3488 = 1;
+        break;
+    case 1:
+        D_800A3478 = 1;
+        D_800A3488 = 4;
+        break;
+    case 10:
+        D_800A3478 = 3;
+        D_800A3488 = 3;
+        break;
+    case 14:
+        D_800A3478 = 76;
+        D_800A3488 = 76;
+        break;
+    default:
+        D_800A3478 = 1;
+        D_800A3488 = 4;
+        break;
+    }
+    func_80071EC0();
 }
