@@ -133,7 +133,7 @@ extern void func_8006B4BC(GsOT *, VsHudRecord *, int *, int, int, int);
 extern void func_8006BEFC(GsOT *, int, int, int, int);
 
 extern void func_8006BD1C(GsOT *, void *, int);
-extern void func_8006BE68(GsOT *, int *, int, void *);
+extern void func_8006BE68(GsOT *, int *, int, int *);
 extern void func_8006BE2C(GsOT *, int *, int);
 extern void func_8006AD2C(GsOT *, unsigned int, int, int);
 extern void func_8006C5C0(GsOT *, int, int, int, int);
@@ -359,6 +359,9 @@ extern PACKET *func_8007D2E0(GsOT_TAG *tag, PACKET *packet, int value,
                               int *state, int flags, int extra);
 
 extern PACKET *func_8008C48C(GsOT_TAG *tag, PACKET *packet, int *state, int shift);
+
+extern PACKET *func_8008B1F8(GsOT_TAG *tag, PACKET *packet, int *value,
+                           int *state, int shift, int active);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -4288,4 +4291,15 @@ void func_8006BDB0(GsOT *ot, int value, int *state, int flags, int extra)
 void func_8006BE2C(GsOT *ot, int *state, int shift)
 {
     D_80058ACC = func_8008C48C(ot->org, D_80058ACC, state, shift);
+}
+
+// FUNCTION: VS.BIN:0x8006BE68
+void func_8006BE68(GsOT *ot, int *state, int shift, int *value)
+{
+    VsSelectionStateView *settings = D_800A34B8;
+    GsOT_TAG *tag = ot->org;
+    PACKET *packet = D_80058ACC;
+    int active = settings->mode != 3;
+
+    D_80058ACC = func_8008B1F8(tag, packet, value, state, shift, active);
 }
