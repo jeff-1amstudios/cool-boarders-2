@@ -356,4 +356,23 @@ typedef union VsPitchWork {
     short *cursor;
 } VsPitchWork;
 
+typedef struct VsPlayerMotionView {
+    unsigned char unknown_0000[0x2C];
+    VECTOR position;
+    short state;
+    short airborne;
+    unsigned char unknown_0040[0x19A];
+    short heading;
+    unsigned char unknown_01dc[0x4FC];
+    struct BpMotionState *motion;
+    unsigned char unknown_06dc[0x28];
+    int progress;
+    unsigned char unknown_0708[0x54C];
+    short reverse;
+    unsigned char unknown_0c56[0x3C96];
+    int vertical_motion;
+} VsPlayerMotionView;
+
+void func_800615B4(VsPlayerCameraView *player, int progress, int frozen);
+
 #endif
