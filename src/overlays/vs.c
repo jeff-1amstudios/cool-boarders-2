@@ -332,6 +332,10 @@ extern void func_800762CC(GsOT *ot, int x, int y);
 extern SVECTOR D_80096284;
 extern MATRIX D_80058EE0;
 
+extern PACKET *func_80086A58(GsOT_TAG *tag, PACKET *packet, int alternate,
+                              int value, int *state, int flags);
+extern void func_8006B56C(GsOT *ot, VsHudRecord *record);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4113,4 +4117,28 @@ int func_8006B0D8(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
     }
     GsSetProjection(*(unsigned short *)camera->unknown_0a);
     return angle;
+}
+
+// FUNCTION: VS.BIN:0x8006B4BC
+void func_8006B4BC(GsOT *ot, VsHudRecord *record, int *state,
+                   int direction, int flags, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    /* The shared record layout is opaque; its word at 0x14 is signed. */
+    int value = ((int *)record)[5];
+    int alternate;
+
+    if (direction < 0) {
+        value = -value;
+    } else if (direction == 0) {
+        value = 0;
+    }
+    alternate = mode ^ 1;
+    if (*state >= 0) {
+        D_80058ACC = func_80086A58(tag, D_80058ACC, alternate != 0,
+                                  value, state, flags);
+    }
+    if (D_800A347C != 0) {
+        func_8006B56C(ot, record);
+    }
 }
