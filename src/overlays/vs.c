@@ -482,6 +482,7 @@ extern VsHudFontInit D_800A3288[8];
 extern void func_80093560(GsOT_TAG *tag, int font);
 
 #include "vs_time_digits.h"
+#include "vs_digits.h"
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -6902,4 +6903,23 @@ void func_80077A44(GsOT *ot, int x, int y, unsigned int time)
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
     func_8009376C(ot->org + 3, D_800A3480, text, x, y, 0);
+}
+
+// FUNCTION: VS.BIN:0x80077BB4
+void func_80077BB4(GsOT *ot, int x, int y, int value, int draw_mode)
+{
+    int suffix_zero = 0;
+    int suffix_one = 1;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = D_800A2460 + 5;
+    int width = D_800A2468[5].vx;
+    SPRT *suffix = D_800A2460 + 6;
+
+    VsDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
+    x += width * 6;
+    VsDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
+    VsDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    if (draw_mode) {
+        func_80094654(tag, D_800A2464 + 5);
+    }
 }
