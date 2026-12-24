@@ -45,7 +45,8 @@ segments:
     name: header
     linker_section_order: .text
   - [0x4, c, func_8005AB6C]
-  - [0x340, asm, body_340]
+  - [0x340, c, func_8005AEA8]
+  - [0x3cc, asm, body_3cc]
   - start: 0x3adfc
     type: .rodata
     name: func_8005AB6C

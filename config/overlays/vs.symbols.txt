@@ -12,3 +12,5 @@ D_800A3250 = 0x800A3250; // type:u32 size:0x4
 D_800A34A8 = 0x800A34A8; // type:u32 size:0x4
 func_800631B4 = 0x800631B4; // type:func
 func_8005AEA8 = 0x8005AEA8; // type:func
+func_8001F378 = 0x8001F378; // type:func
+D_800570E0 = 0x800570E0; // type:s32 size:0x4

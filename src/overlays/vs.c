@@ -19,6 +19,9 @@ extern int *D_800A346C;
 extern CardGameRecord *D_800A3250;
 extern int D_800A34A8;
 
+extern int func_8001F378(void *allocation);
+extern int D_800570E0;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -126,4 +129,24 @@ fallback:
     func_8001BF08();
     func_8001C130(state, 1);
     return 3;
+}
+
+// FUNCTION: VS.BIN:0x8005AEA8
+void func_8005AEA8(FileLoadState *state)
+{
+    void *allocation;
+    void **entry;
+    int index;
+
+    if (D_800570E0 < 2 && (index = 2, D_800570E0 >= 0)) {
+        entry = (void **)&state->file_5c;
+        do {
+            allocation = *entry;
+            if (allocation != 0 && (unsigned int)allocation < (unsigned int)state->unknown_04) {
+                func_8001F378(allocation);
+            }
+            index++;
+            entry++;
+        } while (index < 16);
+    }
 }
