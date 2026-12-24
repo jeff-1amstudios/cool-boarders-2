@@ -3117,3 +3117,9 @@ inactive:
         playback->animation.word_4dc = -1;
     }
 }
+
+// FUNCTION: VS.BIN:0x80065E90
+void func_80065E90(int active)
+{
+    return;
+}
