@@ -434,3 +434,8 @@ D_800A23F8 = 0x800A23F8; // type:u32 size:0x4
 
 D_80097FF8 = 0x80097FF8; // size:0x2
 D_80097FFA = 0x80097FFA; // size:0x2
+
+func_80074A10 = 0x80074A10; // type:func
+D_80098000 = 0x80098000; // size:0x1B30
+D_80099B30 = 0x80099B30; // size:0xC0
+D_800A2400 = 0x800A2400; // size:0x8

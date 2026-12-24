@@ -437,6 +437,10 @@ extern int D_800A23F8;
 extern short D_80097FF8;
 extern short D_80097FFA;
 
+extern short D_80098000[10][348];
+extern int D_80099B30[16][3];
+extern BpCourseStartSelection D_800A2400;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -5872,4 +5876,11 @@ void func_80073F44(GsOT *ot, short x, short y, short width, short height)
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
     func_80094654(ot->org, &mode);
+}
+
+// FUNCTION: VS.BIN:0x80074A10
+void func_80074A10(int course)
+{
+    D_800A2400.entries = D_80098000[course];
+    D_800A3230 = D_80099B30[course];
 }
