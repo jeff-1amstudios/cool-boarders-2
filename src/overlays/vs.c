@@ -479,6 +479,8 @@ extern DVECTOR *D_800A2468;
 extern int D_800A3280;
 extern VsHudFontInit D_800A3288[8];
 
+extern void func_80093560(GsOT_TAG *tag, int font);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -6686,5 +6688,71 @@ int func_80076CBC(GsOT_TAG *tag, int value, int x, int y)
     D_800A2460->r0 = 0x80;
     D_800A2460->g0 = 0x80;
     D_800A2460->b0 = 0x80;
+    return count;
+}
+
+// FUNCTION: VS.BIN:0x80076EBC
+int func_80076EBC(GsOT_TAG *tag, int value, short x, short y, int max_places, int pad_value)
+{
+    short digits[16];
+    VsHudFontInit *font;
+    int width;
+    int places;
+    int padding;
+    int fixed;
+    int i;
+    int count;
+    unsigned char saved_u;
+    unsigned char saved_v;
+
+    font = &D_800A3288[D_800A3480];
+    saved_v = font->sprite.v0;
+    width = D_800A3288[D_800A3480].width;
+    font->sprite.v0 = saved_v + font->sprite.h;
+    places = max_places;
+    padding = pad_value;
+    if (value < 0) {
+        value = -value;
+    }
+    if (places < 0) {
+        fixed = -1;
+        places = 16;
+        padding = -1;
+    } else {
+        fixed = places;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = padding;
+    }
+    count = 0;
+    font->sprite.x0 = x;
+    font->sprite.y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = font->sprite.u0;
+            font->sprite.u0 = saved_u + font->sprite.w * digits[i];
+            func_800945D0(tag, &font->sprite);
+            font->sprite.u0 = saved_u;
+            count++;
+            font->sprite.x0 += width;
+        } else if (fixed >= 0) {
+            count++;
+            font->sprite.x0 += width;
+        }
+    }
+    func_80093560(tag, D_800A3480);
+    font->sprite.v0 = saved_v;
     return count;
 }
