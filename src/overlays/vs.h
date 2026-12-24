@@ -22,4 +22,9 @@ typedef struct VsAllocationPair {
     void *second;
 } VsAllocationPair;
 
+typedef union VsRenderScratch {
+    int value;
+    int angle;
+} VsRenderScratch;
+
 #endif

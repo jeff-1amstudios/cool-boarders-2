@@ -81,6 +81,27 @@ extern void func_8005E0D4(GsOT *ot, int player, RECT *clip, int red, int green, 
 extern void func_80016748(void);
 extern void func_80016AEC(void);
 
+extern void func_8005EFFC(GsOT *, VsResourceAllocation *, int, int);
+extern void func_800609AC(VsResourceAllocation *);
+extern void func_80060A18(VsResourceAllocation *, int);
+extern void func_80061FBC(VsResourceAllocation *, int);
+extern void func_8005E238(GsOT *, short *, void *, int, int);
+extern int func_8005E194(int, int);
+extern void func_80078B0C(GsOT *, void *, int);
+extern void func_800797E4(GsOT *, int, int, int, int, void *, int);
+extern void func_80060174(void *, void *, void *);
+extern void func_8005E9F8(GsOT *, VsResourceAllocation *, int);
+extern int func_8006BF30(GsOT *, VsResourceAllocation *, int, int);
+extern void func_8006C034(GsOT *, void *, int, int, int, int);
+extern void func_8005EC34(GsOT *, VsResourceAllocation *);
+extern int D_800975C0;
+extern int D_800975C4;
+extern unsigned short D_8009D630;
+extern SVECTOR D_8009D648;
+extern int D_800A21C0;
+extern unsigned char D_8009FBE0[];
+extern unsigned char D_8009D6D0[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -424,4 +445,133 @@ void func_8005D8BC(int first, int second, int mode)
     DrawOTag((unsigned long *)(D_800A34A0->org + 0xf));
     func_80016748();
     func_80016AEC();
+}
+
+// FUNCTION: VS.BIN:0x8005DB44
+int func_8005DB44(GsOT *ot, int player, int first, int second, int mode)
+{
+    VsResourceAllocation *current = D_800A3260[player];
+    short *state = *(short **)(current->unknown_00 + 0x6d8);
+    int action = state[0];
+    int depth = D_800975C0 + 3;
+    int different = -(first != second);
+    int busy = *(int *)(current->unknown_00 + 0x738);
+    unsigned char *transform = current->unknown_00 + 0x28;
+    int result;
+    unsigned char *markers;
+    int i, stride, slot;
+    VsResourceAllocation *other;
+    int angle;
+    VsRenderScratch scratch;
+    unsigned char *work;
+
+    func_8005EFFC(ot, current, first, second);
+    if (first == second && second != 3) {
+        i = 0;
+        if (*(short *)(current->unknown_00 + 0x4906) == 0) {
+            if (((*(unsigned int *)(current->unknown_00 + 0x80) ^
+                  *(unsigned int *)(current->unknown_00 + 0xd8)) &
+                  *(unsigned int *)(current->unknown_00 + 0x80) & D_8009D630) != 0) {
+                if (second == 0 && (unsigned int)(action - 3) >= 2)
+                    i = -(busy == 0);
+            } else if (second == 5) {
+                if (action == 1) i = -1;
+            } else if (*(short *)(current->unknown_00 + 0x4908) != 0) {
+                if (state[2] != action && busy == 0) i = -1;
+            } else if (busy != 0) {
+                if (*(int *)(current->unknown_00 + 0x73c) == 0) {
+                    state[2] = action;
+                    if (action == 1) i = -1;
+                }
+            } else if (*(int *)(current->unknown_00 + 0x73c) != 0 && state[2] != action) {
+                i = -1;
+            }
+        } else if (*(short *)(current->unknown_00 + 0x4908) == 0) {
+            state[2] = action;
+            if (action == 1) i = -1;
+        }
+        if (i == -1 && *(short *)(*(unsigned char **)((unsigned char *)current + 0x4920) + 0x64) < 0) {
+            func_800609AC(current);
+            action = state[0];
+        }
+        func_80060A18(current, action);
+    }
+    func_80061FBC(current, different);
+    func_8005E238(ot, state, transform + 4, 1, *(int *)(state + 0xd2));
+    GsScaleScreen(&D_8009D648);
+    result = func_8005E194(D_800A34B8->selection, *(short *)(transform + 0x14));
+    if (result == -1) {
+        scratch.value = 150;
+        if (second != 3) scratch.value = -1;
+        func_80078B0C(ot, (void *)(D_800975C4 * 4 + 0x1f800000), scratch.value);
+    }
+    if (D_800A21C0 != 0) {
+        if (action != 3 && action != 5) {
+            func_800797E4(ot,
+                *(int *)(transform + 0x5c) - *(int *)(transform + 0xb4),
+                *(int *)(transform + 0x60) - *(int *)(transform + 0xb8),
+                *(int *)(transform + 0x64) - *(int *)(transform + 0xbc),
+                1, (void *)(D_800975C4 * 4 + 0x1f800000), first != second);
+        } else {
+            func_800797E4(ot, 0, 0, 0, 1, (void *)(D_800975C4 * 4 + 0x1f800000), 0);
+        }
+    }
+    i = 0;
+    markers = current->unknown_00 + 0x7fc;
+    stride = 0;
+    slot = 0;
+    do {
+        other = D_800A3260[i];
+        if (*(int *)(other->unknown_00 + 0xcc4) != 0) {
+            if (i == player) {
+                if (action == 1 && state[4] < 0 && busy == 0 &&
+                    *(short *)(current->unknown_00 + 0x4906) != 3)
+                    goto next;
+                *(int *)(other->unknown_00 + 0x1a0) = 0;
+                *(int *)(other->unknown_00 + 0x1a4) = 0;
+                *(int *)(other->unknown_00 + 0x1a8) = 0;
+            } else {
+                if (mode == 0) goto next;
+                *(int *)(other->unknown_00 + 0x1a0) = *(int *)(other->unknown_00 + 0x2c) - *(int *)(transform + 4);
+                *(int *)(other->unknown_00 + 0x1a4) = *(int *)(other->unknown_00 + 0x30) - *(int *)(transform + 8);
+                *(int *)(other->unknown_00 + 0x1a8) = *(int *)(other->unknown_00 + 0x34) - *(int *)(transform + 12);
+            }
+            if (i != player) {
+                work = D_8009FBE0;
+                work += stride;
+                func_80060174(other->unknown_00 + 0x1e4, work, other->unknown_00 + 0xc60);
+                *(unsigned char **)((unsigned char *)other + 0x4920) = work;
+            }
+            func_8005E9F8(ot, other, i);
+            if (second == 0) {
+                if (i == player) goto clear;
+                if (func_8006BF30(ot, other, depth, -32) == 0) {
+                    if (i <= player) work = markers + slot;
+                    else work = markers + (i - 1) * 8;
+                    angle = ratan2(*(int *)(other->unknown_00 + 0x84) - *(int *)(transform + 0x5c),
+                                   *(int *)(other->unknown_00 + 0x8c) - *(int *)(transform + 0x64));
+                    scratch.angle = (*(int *)(state + 0x8c) - angle) << 20 >> 20;
+                    func_8006C034(ot, work, different, *(short *)(work + 4),
+                        scratch.angle,
+                        *(short *)((unsigned char *)other + 0x491c));
+                }
+            }
+            if (i != player) {
+                work = D_8009D6D0;
+                work += stride;
+                func_80060174(other->unknown_00 + 0x1e4, work, other->unknown_00 + 0xc60);
+                *(unsigned char **)((unsigned char *)other + 0x4920) = work;
+            }
+clear:
+            *(int *)(other->unknown_00 + 0x1a0) = 0;
+            *(int *)(other->unknown_00 + 0x1a4) = 0;
+            *(int *)(other->unknown_00 + 0x1a8) = 0;
+        }
+next:
+        stride += 0x1288;
+        i++;
+        slot += 8;
+    } while (i < 2);
+    func_8005EC34(ot, current);
+    return result;
 }
