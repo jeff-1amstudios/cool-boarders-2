@@ -69,6 +69,18 @@ extern short D_8009D69E;
 extern short D_8009D6A0;
 extern short D_8009D6A2;
 
+extern unsigned short D_8009D63C;
+extern int D_800A3234;
+extern short D_800A2184;
+extern unsigned char D_800979C8[];
+extern unsigned char D_800979C9[];
+extern unsigned char D_800979CA[];
+extern void func_8005F2A4(GsOT *ot, VsResourceAllocation *resource, int first, int second);
+extern int func_8005DB44(GsOT *ot, int player, int first, int second, int mode);
+extern void func_8005E0D4(GsOT *ot, int player, RECT *clip, int red, int green, int blue);
+extern void func_80016748(void);
+extern void func_80016AEC(void);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -361,4 +373,55 @@ void func_8005BC80(int mode)
     D_8009D69A = D_80058E18 / 2;
     D_8009D6A0 = D_80058E10;
     D_8009D6A2 = D_80058E18;
+}
+
+// FUNCTION: VS.BIN:0x8005D8BC
+void func_8005D8BC(int first, int second, int mode)
+{
+    unsigned int held0 = *(unsigned int *)(D_800A3260[0]->unknown_00 + 0x80);
+    unsigned int old0 = *(unsigned int *)(D_800A3260[0]->unknown_00 + 0xd8);
+    unsigned int held1 = *(unsigned int *)(D_800A3260[1]->unknown_00 + 0x80);
+    unsigned int old1 = *(unsigned int *)(D_800A3260[1]->unknown_00 + 0xd8);
+    int player;
+    int results[2];
+    RECT *clip;
+    int color;
+    GsOT *table;
+
+    if (first == second) {
+        if (((held0 ^ old0) & held0 & D_8009D63C) ||
+            ((held1 ^ old1) & held1 & D_8009D63C)) {
+            if (D_800A3234 == 2)
+                D_800A3234 = 1;
+            else
+                D_800A3234 = 2;
+            func_8005BC80(D_800A3234);
+        }
+    }
+    player = 0;
+    func_8005F2A4(D_800A34A0, D_800A3260[0], first, second);
+    results[0] = func_8005DB44(D_800A3460[0], 0, first, second, mode);
+    results[1] = func_8005DB44(D_800A3460[1], 1, first, second, mode);
+    VSync(D_8009D6C0);
+    ResetGraph(1);
+    GsSwapDispBuff();
+    while (player < 2) {
+        GsSetOffset(*(short *)((char *)&D_800A2150 + player * 4), *(short *)((char *)&D_800A2152 + player * 4));
+        clip = (RECT *)(&D_800A2158 + player * 4);
+        GsSetClip(clip);
+        if (results[player] == -1) {
+            color = D_800A2184 * 8;
+            func_8005E0D4(D_800A3460[player], player, clip, D_800979C8[color], D_800979C9[color], D_800979CA[color]);
+        } else {
+            func_8005E0D4(D_800A3460[player], player, clip, 0, 0, 0);
+        }
+        table = D_800A3460[player];
+        player++;
+        DrawOTag((unsigned long *)(table->org + 0x7ff));
+    }
+    GsSetOffset(D_8009D698, D_8009D69A);
+    GsSetClip((RECT *)&D_8009D69C);
+    DrawOTag((unsigned long *)(D_800A34A0->org + 0xf));
+    func_80016748();
+    func_80016AEC();
 }
