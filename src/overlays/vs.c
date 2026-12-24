@@ -365,6 +365,8 @@ extern PACKET *func_8008B1F8(GsOT_TAG *tag, PACKET *packet, int *value,
 
 extern PACKET *func_8007AF08(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
+extern void func_800770A8(GsOT_TAG *tag, int value, int mode, int x, int y);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4310,4 +4312,10 @@ void func_8006BE68(GsOT *ot, int *state, int shift, int *value)
 void func_8006BEC0(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007AF08(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: VS.BIN:0x8006BEFC
+void func_8006BEFC(GsOT *ot, int value, int mode, int x, int y)
+{
+    func_800770A8(&ot->org[3], value, mode, x - 132, y + 80);
 }
