@@ -208,6 +208,16 @@ extern void func_8007F618(short);
 extern void func_800166A4(void);
 extern void func_80016804(void);
 
+extern void *func_8001F1A0(unsigned int size);
+extern VsAllocationCounts *D_800A21EC;
+extern VsAllocationEntries *D_800A21F0;
+extern GsDOBJ2 *D_800A3254;
+extern GsCOORDINATE2 *D_800A3470;
+extern VsSnapshot *D_800A21F8;
+extern VsSnapshot *D_800A2200;
+extern VsSnapshot *D_800A2204;
+extern VsSnapshot *D_800A2208;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2577,4 +2587,19 @@ finished:
     func_8007F618(*(short *)&D_80097BEC);
     func_800166A4();
     func_80016804();
+}
+
+// FUNCTION: VS.BIN:0x80063ECC
+int func_80063ECC(void)
+{
+    unsigned short count = D_800A21F0->count;
+    D_800A3254 = func_8001F1A0(D_800A21EC->count << 4);
+    if (D_800A3254 == 0) return 0;
+    D_800A3470 = func_8001F1A0(count * 80);
+    if (D_800A3470 == 0) return 0;
+    D_800A2204 = func_8001F1A0(44000);
+    D_800A2208 = func_8001F1A0(44000);
+    *D_800A2204 = *D_800A21F8;
+    *D_800A2208 = *D_800A2200;
+    return -1;
 }

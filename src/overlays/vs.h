@@ -475,4 +475,20 @@ void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode);
 
 void func_80063020(VsPlayerDirectionalImpulseView *player, int mode);
 
+int func_80063ECC(void);
+
+typedef struct VsAllocationCounts {
+    int unknown_00, unknown_04;
+    int count;
+} VsAllocationCounts;
+
+typedef struct VsAllocationEntries {
+    int unknown_00;
+    unsigned short count;
+} VsAllocationEntries;
+
+typedef struct VsSnapshot {
+    unsigned int words[11000];
+} VsSnapshot;
+
 #endif
