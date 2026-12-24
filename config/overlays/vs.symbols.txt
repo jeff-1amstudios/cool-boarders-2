@@ -27,3 +27,5 @@ D_800A20F0 = 0x800A20F0; // size:0x50
 D_800A3460 = 0x800A3460; // size:0x8
 D_8009D668 = 0x8009D668; // size:0x28
 D_800A34A0 = 0x800A34A0; // size:0x4
+func_8005BA10 = 0x8005BA10; // type:func
+D_80097A88 = 0x80097A88; // type:u32 size:0x4

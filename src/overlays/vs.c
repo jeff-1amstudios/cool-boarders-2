@@ -34,6 +34,8 @@ extern GsOT *D_800A3460[2];
 extern GsOT D_8009D668[2];
 extern GsOT *D_800A34A0;
 
+extern unsigned int D_80097A88;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -208,4 +210,19 @@ void func_8005B948(void)
     }
     D_800A34A0 = &D_8009D668[active];
     ClearOTagR((u_long *)D_800A34A0->org, 0x10);
+}
+
+// FUNCTION: VS.BIN:0x8005BA10
+unsigned int func_8005BA10(unsigned int value, int mode)
+{
+    switch (mode) {
+    case 0:
+        D_80097A88 = value;
+        break;
+    case 1:
+        if (D_80097A88 < ~value)
+            D_80097A88 += value;
+        break;
+    }
+    return D_80097A88;
 }
