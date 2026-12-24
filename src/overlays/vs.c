@@ -288,6 +288,8 @@ extern unsigned short D_8009D62C;
 extern unsigned short D_8009D634;
 extern void func_8006624C(VsInputHistoryPlayer *player, int mode, int frozen);
 
+extern int func_8006DF8C(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
+
 extern int func_8006F8F4(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
 extern int func_80016A24(unsigned long voice_bit, int sample_index);
@@ -4623,6 +4625,30 @@ int func_8006F808(VsSurfacePlayer *player)
         player->location.z = ((int *)player->location.entry->unknown_00)[2];
     } else {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: VS.BIN:0x8006F8F4
+int func_8006F8F4(VECTOR *position, int start, BpSurfaceState *surface, int mode)
+{
+    VECTOR local_position;
+    VsRenderEntry *entry;
+    int result;
+    int i;
+
+    entry = &D_800A323C[start];
+    local_position = *position;
+    result = func_8006DF8C(&local_position, start, surface, mode);
+    if (surface->surface < 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry->related[2 - i] >= 0) {
+                result = func_8006DF8C(&local_position, entry->related[2 - i], surface, mode);
+                if (surface->surface >= 0) {
+                    break;
+                }
+            }
+        }
     }
     return result;
 }
