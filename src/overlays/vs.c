@@ -7156,3 +7156,9 @@ void func_80079718(int count)
         D_800A3458[i].previous_screen.packed = 0x7FFF7FFF;
     }
 }
+
+// FUNCTION: VS.BIN:0x80079C3C
+void func_80079C3C(void)
+{
+    func_8001F378(D_800A3458);
+}
