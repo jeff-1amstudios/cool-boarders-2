@@ -336,6 +336,11 @@ extern PACKET *func_80086A58(GsOT_TAG *tag, PACKET *packet, int alternate,
                               int value, int *state, int flags);
 extern void func_8006B56C(GsOT *ot, VsHudRecord *record);
 
+extern VsScoreLabels D_80096334;
+extern char D_8009636C[7];
+extern int D_800A3480;
+extern void func_8009376C(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4140,5 +4145,42 @@ void func_8006B4BC(GsOT *ot, VsHudRecord *record, int *state,
     }
     if (D_800A347C != 0) {
         func_8006B56C(ot, record);
+    }
+}
+
+// FUNCTION: VS.BIN:0x8006B56C
+void func_8006B56C(GsOT *ot, VsHudRecord *entry)
+{
+    VsScoreLabels labels;
+    char lines[14][32];
+    int values[14];
+    BpScore *score = (BpScore *)entry;
+    int i;
+    int x;
+    int y;
+
+    labels = D_80096334;
+    values[0] = score->total;
+    values[1] = score->height_bonus;
+    values[2] = score->reverse;
+    values[3] = score->reverse_bonus;
+    values[4] = score->move_bonus[0];
+    values[5] = score->move_bonus[1];
+    values[6] = score->duration_bonus;
+    values[7] = score->heading_bonus;
+    values[8] = score->rotation_bonus[0];
+    values[9] = score->rotation_bonus[1];
+    values[10] = score->combined_bonus;
+    values[11] = score->distance_bonus;
+    values[12] = score->unknown_07;
+    values[13] = score->unknown_08[0];
+    x = -152;
+    y = -16;
+    for (i = 0; i < 14; i++) {
+        sprintf(lines[i], D_8009636C, labels.text[i], values[i]);
+    }
+    for (i = 0; i < 12; i++) {
+        func_8009376C(ot->org + 3, D_800A3480, lines[i], x, y, 0);
+        y += 8;
     }
 }
