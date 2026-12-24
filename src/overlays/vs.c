@@ -122,6 +122,15 @@ extern void func_800808D8(GsOT *ot, int kind, int flags, int index,
 
 extern void func_8007DCF8(int value, short angle, int active, int mode, int extra);
 
+extern int D_8009D6A4;
+extern int func_8006AE00(GsOT *, int, int, int, int);
+extern void func_8006BDB0(GsOT *, int, int *, int, int);
+extern void func_8006BD58(GsOT *, int, int *, int, int);
+extern void func_8006C46C(GsOT *, int *, int, int, int);
+extern void func_8006C0F0(GsOT *, void *, int, VsHudRecord *, int, int, int, int, int);
+extern void func_8006B4BC(GsOT *, VsHudRecord *, int *, int, int, int);
+extern void func_8006BEFC(GsOT *, int, int, int, int);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -841,4 +850,69 @@ void func_8005EEE0(VsPlayerHeadingView *view, int value)
         active = 0;
     }
     func_8007DCF8(value, (short)angle, active, mode, extra);
+}
+
+// FUNCTION: VS.BIN:0x8005EFFC
+void func_8005EFFC(GsOT *ot, VsResourceAllocation *resource, int first, int second)
+{
+    VsHudPlayerView *player = (VsHudPlayerView *)resource;
+    int flags = -(unsigned int)(first != second);
+    VsHudDisplayView *display = &player->display;
+    VsHudSlideView *slide = &player->slide;
+    int index = player->record_count - 1;
+    VsHudMotionView *motion = &player->motion;
+    int x;
+    int y;
+    unsigned int value;
+    int rotation;
+    int magnitude;
+
+    if (index < 0) index = 0;
+    x = 0;
+    if (*player->surface == 1 || D_800A34B8->mode == 6) {
+        y = D_800A3234;
+        if (y == 2) {
+            y = 28;
+        } else {
+            y = -10;
+            x = -64;
+        }
+        slide->position = func_8006AE00(ot, slide->direction, slide->position, x, y);
+    } else {
+        player->slide.position = 200;
+    }
+    func_8006BDB0(ot, -D_800A3234, &display->second_state, flags, display->second_value);
+    func_8006BD58(ot, display->first_value, &display->first_state, flags, player->value_491c);
+    if (second != 3) {
+        rotation = motion->rotation;
+        if (rotation != 0) {
+            magnitude = rotation * 180;
+            if (magnitude < 0) magnitude = -magnitude;
+            func_8006C46C(ot, &display->rotation_state, flags, magnitude, display->rotation_value);
+        }
+        x = 80;
+        if (D_800A3234 == 2) {
+            x = 0;
+            y = 0;
+        } else {
+            y = -36;
+        }
+        magnitude = D_8009D6A4;
+        value = magnitude == 4 ? (int)player->value_cd6 : (int)motion->value;
+        func_8006C0F0(ot, player->state_e10, player->value_cb6, player->records,
+                      player->record_count, x, y, magnitude, value);
+        if (D_8009D6A4 == 1 && display->record_state >= 0) {
+            display->record_state = -1;
+        }
+        func_8006B4BC(ot, player->records + index, &display->record_state,
+                      display->record_value, flags, D_800A3234);
+        x = 72;
+        if (D_800A3234 == 2) {
+            x = -8;
+            y = -40;
+        } else {
+            y = 16;
+        }
+        func_8006BEFC(ot, player->value_491c, 1, x, y);
+    }
 }

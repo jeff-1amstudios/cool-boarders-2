@@ -83,4 +83,60 @@ typedef struct VsPlayerHeadingView {
 
 void func_8005EEE0(VsPlayerHeadingView *view, int value);
 
+typedef struct VsHudMotionView {
+    unsigned char unknown_00[0x1c];
+    int rotation;
+    unsigned char unknown_20[0x18];
+    unsigned short value;
+    unsigned char unknown_3a[2];
+} VsHudMotionView;
+
+typedef struct VsHudSlideView {
+    unsigned char unknown_00[14];
+    short position;
+    unsigned char unknown_10[4];
+    short direction;
+    unsigned char unknown_16[6];
+} VsHudSlideView;
+
+typedef struct VsHudDisplayView {
+    int unknown_00;
+    int first_state;
+    int first_value;
+    int unknown_0c;
+    int record_state;
+    int record_value;
+    int unknown_18;
+    int second_state;
+    int second_value;
+    unsigned char unknown_24[0x20];
+    int rotation_state;
+    int rotation_value;
+} VsHudDisplayView;
+
+typedef struct VsHudRecord {
+    unsigned char unknown_00[0x34];
+} VsHudRecord;
+
+typedef struct VsHudPlayerView {
+    unsigned char unknown_000[0x6d8];
+    short *surface;
+    unsigned char unknown_6dc[0x58];
+    VsHudMotionView motion;
+    unsigned char unknown_770[0x3c];
+    VsHudSlideView slide;
+    VsHudDisplayView display;
+    unsigned char unknown_814[0x3c];
+    VsHudRecord *records;
+    unsigned char unknown_854[0x36];
+    short record_count;
+    unsigned char unknown_88c[0x42a];
+    short value_cb6;
+    unsigned char unknown_cb8[0x1e];
+    short value_cd6;
+    unsigned char unknown_cd8[0x138];
+    unsigned char state_e10[0x3b0c];
+    short value_491c;
+} VsHudPlayerView;
+
 #endif
