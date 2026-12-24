@@ -592,4 +592,12 @@ typedef struct VsSetupAnimationView {
     int active;
 } VsSetupAnimationView;
 
+typedef struct VsCharacterBanks {
+    short values[7];
+} VsCharacterBanks;
+
+typedef struct VsCourseBanks {
+    short values[16];
+} VsCourseBanks;
+
 #endif

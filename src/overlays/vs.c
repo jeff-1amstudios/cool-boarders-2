@@ -258,6 +258,10 @@ extern RECT D_800961DC;
 extern void func_800139C4(unsigned char *buffer);
 extern void func_80013A20(unsigned char *data);
 
+extern VsCharacterBanks D_800961E4;
+extern VsCourseBanks D_800961F4;
+extern void func_80065BEC(int course_bank, int character_bank);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2990,4 +2994,15 @@ void func_800658F4(int flip_first, int flip_second)
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
+}
+
+// FUNCTION: VS.BIN:0x80065ACC
+void func_80065ACC(void)
+{
+    VsCharacterBanks characters = D_800961E4;
+    VsCourseBanks courses = D_800961F4;
+
+    func_80065BEC(courses.values[D_800A34B8->selection],
+                  characters.values[D_800A34B8->unknown_00[0]]);
+    func_80016804();
 }
