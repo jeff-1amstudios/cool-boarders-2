@@ -1,4 +1,5 @@
 #include "vs.h"
+#include "bp.h"
 
 extern void func_8001BF08(void);
 extern void func_80012770(int width, int height);
@@ -165,6 +166,9 @@ extern void func_800172B8(void);
 
 extern int func_80015F98(void);
 extern void func_800173C0();
+
+extern long D_800A34BC;
+extern long D_800A34C4;
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1310,4 +1314,42 @@ void func_80060800(void)
     if (selected >= 0) {
         func_800173C0(selected, 2);
     }
+}
+
+// FUNCTION: VS.BIN:0x8006088C
+void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y, int z)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        ((BpMotionState *)surface)->history_a[i] = 0;
+        ((BpMotionState *)surface)->history_b[i] = 0;
+    }
+    ((BpMotionState *)surface)->angle_buffer = ((BpMotionState *)surface)->angles;
+    for (i = 3; i >= 0; i--) {
+        ((BpMotionState *)surface)->angles[i] = 0;
+    }
+    ((BpMotionState *)surface)->mode = mode;
+    ((BpMotionState *)surface)->value = value;
+    ((BpMotionState *)surface)->samples[0].x = x;
+    ((BpMotionState *)surface)->samples[0].y = y;
+    ((BpMotionState *)surface)->samples[0].z = z;
+    ((BpMotionState *)surface)->samples[0].rotation.vx = 0;
+    ((BpMotionState *)surface)->samples[0].rotation.vy = 0;
+    ((BpMotionState *)surface)->samples[0].rotation.vz = 0;
+    ((BpMotionState *)surface)->samples[0].active = 1;
+    ((BpMotionState *)surface)->negative_height = -((BpMotionState *)surface)->height;
+    for (i = 1; i < 4; i++) {
+        ((BpMotionState *)surface)->samples[i] = ((BpMotionState *)surface)->samples[0];
+    }
+    ((BpMotionState *)surface)->selected = -1;
+    ((BpMotionState *)surface)->timer = -10;
+    ((BpMotionState *)surface)->word_124 = 0;
+    ((BpMotionState *)surface)->word_128 = 0;
+    ((BpMotionState *)surface)->word_190 = 0;
+    ((BpMotionState *)surface)->word_194 = 0;
+    ((BpMotionState *)surface)->word_198 = 0;
+    ((BpMotionState *)surface)->word_19c = 0;
+    ((BpMotionState *)surface)->word_1a0 = 0;
+    ReadGeomOffset(&D_800A34BC, &D_800A34C4);
 }
