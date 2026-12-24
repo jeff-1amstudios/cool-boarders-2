@@ -1560,3 +1560,16 @@ void func_80060A18(VsResourceAllocation *allocation, int mode)
         return;
     }
 }
+
+// FUNCTION: VS.BIN:0x80060D4C
+void func_80060D4C(BpMotionState *state, int *position)
+{
+    unsigned int selected;
+
+    selected = state->selected + 1;
+    selected &= -(unsigned int)((int)selected < 4);
+    state->selected = selected;
+    state->samples[selected].x = position[0];
+    state->samples[selected].y = position[1];
+    state->samples[selected].z = position[2];
+}
