@@ -6245,3 +6245,14 @@ void func_80075D98(GsOT *ot, int first, int second)
     sprites[1].x0 = x;
     sprites[1].y0 = y;
 }
+
+// FUNCTION: VS.BIN:0x80075E20
+void func_80075E20(GsOT_TAG *tag, int x, int y)
+{
+    SPRT *sprite = D_800A2458;
+
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_800945D0(tag, sprite);
+    func_80094654(tag, D_800A245C);
+}
