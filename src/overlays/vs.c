@@ -39,6 +39,11 @@ extern unsigned int D_80097A88;
 extern int D_8009D6BC;
 extern int D_8009D6C0;
 
+extern PACKET *D_80058ACC;
+extern TILE D_800A2188;
+extern DR_MODE D_800A21A8;
+extern void func_80094654(GsOT_TAG *tag, DR_MODE *mode);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -251,5 +256,20 @@ void func_8005BAB0(int value)
 {
     if (value >= 0 && value != 1) {
         D_8009D6C0 = value;
+    }
+}
+
+// FUNCTION: VS.BIN:0x8005BAD0
+void func_8005BAD0(GsOT *ot, unsigned char intensity)
+{
+    if (intensity != 0) {
+        D_800A2188.r0 = intensity;
+        D_800A2188.g0 = intensity;
+        D_800A2188.b0 = intensity;
+        *(TILE *)D_80058ACC = D_800A2188;
+        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+        ot->org[3].p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+        func_80094654(&ot->org[3], &D_800A21A8);
     }
 }
