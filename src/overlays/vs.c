@@ -350,6 +350,9 @@ extern char *D_80097DAC[6];
 
 extern PACKET *func_8007A7D0(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
+extern int D_800A3600;
+extern PACKET *func_8007C87C(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -4253,4 +4256,11 @@ int func_8006BB1C(BpScore *score, char *text, int moves)
 void func_8006BD1C(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007A7D0(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: VS.BIN:0x8006BD58
+void func_8006BD58(GsOT *ot, int value, int *state, int shift, int extra)
+{
+    D_800A3600 = extra - 1;
+    D_80058ACC = func_8007C87C(&ot->org[3], D_80058ACC, value, state, shift);
 }
