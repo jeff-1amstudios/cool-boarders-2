@@ -151,3 +151,11 @@ func_8008B3E4 = 0x8008B3E4; // type:func
 D_8009D664 = 0x8009D664; // type:s32 size:0x4
 
 func_80060738 = 0x80060738; // type:func
+
+func_800607C8 = 0x800607C8; // type:func
+
+func_80015F68 = 0x80015F68; // type:func
+
+func_800172B8 = 0x800172B8; // type:func
+
+SpuSetKey = 0x8003F3F4; // type:func

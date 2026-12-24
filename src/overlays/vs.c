@@ -160,6 +160,9 @@ extern int D_800A21C4[];
 extern int D_8009D664;
 extern int func_8008B3E4(int selection, int *option, int active);
 
+extern int func_80015F68(void);
+extern void func_800172B8(void);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1284,4 +1287,12 @@ int func_80060738(VsTimingPlayerView *player)
         }
     }
     return result;
+}
+
+// FUNCTION: VS.BIN:0x800607C8
+void func_800607C8(void)
+{
+    func_80015F68();
+    func_800172B8();
+    SpuSetKey(0, 0x780FF);
 }
