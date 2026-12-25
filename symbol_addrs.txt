@@ -702,3 +702,4 @@ _patch_gte = 0x800256E0; // type:func
 EnterCriticalSection = 0x8003CB2C; // type:func
 ExitCriticalSection = 0x8003CB3C; // type:func
 SpuQuit = 0x8003F094; // type:func
+pad_calibration = 0x80057FC2; // size:0x1A segment:main can_be_referenced:False

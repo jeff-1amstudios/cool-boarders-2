@@ -596,4 +596,19 @@ typedef struct BmpHeaderBuffer {
     unsigned int important_colors;
 } BmpHeaderBuffer;
 
+typedef struct StickCalibration {
+    short center[2];
+    short deadZone;
+    short range;
+} StickCalibration;
+
+typedef struct PadCalibration {
+    StickCalibration sticks[2];
+    short twistCenter;
+    short twistDeadZone;
+    short twistRange;
+    short buttonDeadZone;
+    short buttonRange;
+} PadCalibration;
+
 #endif

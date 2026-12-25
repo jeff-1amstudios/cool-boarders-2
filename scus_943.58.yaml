@@ -9,864 +9,2410 @@ options:
   platform: psx
   compiler: PSYQ
   generated_asm_macros_directory: build/include
-
-  # asm_path: asm
-  # src_path: src
-  # build_path: build
-  # create_asm_dependencies: True
-
   ld_script_path: build/scus_943.58.ld
-  ld_dependencies: True
-
-  find_file_boundaries: False
-  gp_value: 0x80050274
-  # ld_gp_expression: main_SCOMMON_START + 0x7FF0
-
-  o_as_suffix: True
-  use_legacy_include_asm: False
-  migrate_rodata_to_functions: False
-  # Keep rodata independent until original object ownership is reviewed.
-  pair_rodata_to_text: False
-
-  section_order: [".rodata", ".text", ".data", ".bss"]
-  # auto_link_sections: [".data", ".rodata", ".bss"]
-
+  ld_dependencies: true
+  find_file_boundaries: false
+  gp_value: 2147811956
+  o_as_suffix: true
+  use_legacy_include_asm: false
+  migrate_rodata_to_functions: false
+  pair_rodata_to_text: false
+  section_order:
+  - .rodata
+  - .text
+  - .data
+  - .bss
   symbol_addrs_path:
-    - symbol_addrs.txt
+  - symbol_addrs.txt
   reloc_addrs_path:
-    - reloc_addrs.txt
-
+  - reloc_addrs.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/undefined_syms_auto.txt
-
-  # Preserve the observed non-16-byte-aligned section boundaries.
-  ld_align_section_vram_end: False
-
+  ld_align_section_vram_end: false
   extensions_path: tools/splat_ext
-
   subalign: 2
-
   string_encoding: ASCII
   data_string_encoding: ASCII
   rodata_string_guesser_level: 2
   data_string_guesser_level: 2
-
-  # Uncomment this line if you need to use the maspsx reorder workaround hack
-  # https://github.com/mkst/maspsx?tab=readme-ov-file#include_asm-reordering-workaround-hack
-  # include_asm_macro_style: maspsx_hack
 segments:
-  - name: header
-    type: header
-    start: 0x0
-
-  - name: main
-    type: code
-    start: 0x800
-    vram: 0x80010000
-    # bss_size: Please fill out this value when you figure out the bss size
-    subsegments:
-      - [0x800, rodata, 800]
-      # Nine switch destinations emitted by func_8001C208 at the original table.
-      - start: 0x1470
-        type: .rodata
-        name: func_8001C208
-        linker_section_order: .rodata
-      - [0x1494, rodata, asset_and_course_tables]
-      - start: 0x1554
-        type: .rodata
-        name: func_8001C6EC
-        linker_section_order: .rodata
-      - [0x1578, rodata, course_paths_and_lookup_tables]
-      # Three serial command tables, including one alignment word.
-      - [0x224C, rodata, comb_control_tables]
-      - [0x2298, rodata, sdk_strings_and_jump_tables]
-      # 0x283C..0x28F4 is a pointer table, not code. First code is a return stub.
-      - [0x28F4, asm, boot]
-      - [0x29B8, c, boot_main]
-      - [0x2A8C, c, func_8001228C]
-      - [0x2B78, c, func_80012378]
-      - [0x2BF8, c, func_800123F8]
-      - [0x2D08, c, func_80012508]
-      - [0x2E3C, c, func_8001263C]
-      - [0x2F70, c, func_80012770]
-      - [0x3068, c, func_80012868]
-      - [0x3150, c, func_80012950]
-      - [0x31E8, c, func_800129E8]
-      - [0x32E8, c, func_80012AE8]
-      - [0x336C, c, func_80012B6C]
-      - [0x3430, c, func_80012C30]
-      - [0x36A0, c, func_80012EA0]
-      - [0x38F0, c, func_800130F0]
-      - [0x3B40, c, func_80013340]
-      - [0x3E54, c, func_80013654]
-      - [0x40D0, c, func_800138D0]
-      - [0x41C4, c, func_800139C4]
-      - [0x4220, c, func_80013A20]
-      - [0x42A0, c, func_80013AA0]
-      - [0x4330, c, func_80013B30]
-      - [0x4360, c, func_80013B60]
-      - [0x4424, c, func_80013C24]
-      - [0x4470, c, func_80013C70]
-      - [0x47B8, c, func_80013FB8]
-      - [0x48A0, c, func_800140A0]
-      - [0x4AF0, c, func_800142F0]
-      - [0x4B88, c, func_80014388]
-      - [0x4BE0, c, func_800143E0]
-      - [0x587C, c, func_8001507C]
-      - [0x594C, c, func_8001514C]
-      - [0x5D08, c, func_80015508]
-      - [0x5F9C, c, func_8001579C]
-      - [0x6014, c, func_80015814]
-      - [0x6148, c, func_80015948]
-      - [0x6370, c, func_80015B70]
-      - [0x648C, c, func_80015C8C]
-      - [0x6584, c, func_80015D84]
-      - [0x6618, c, func_80015E18]
-      - [0x66C8, c, func_80015EC8]
-      - [0x6768, c, func_80015F68]
-      - [0x6798, c, func_80015F98]
-      - [0x67C8, c, func_80015FC8]
-      - [0x6810, c, func_80016010]
-      - [0x6A20, c, func_80016220]
-      - [0x6A78, c, func_80016278]
-      - [0x6B54, c, func_80016354]
-      - [0x6EA4, c, func_800166A4]
-      - [0x6EDC, c, func_800166DC]
-      - [0x6F48, c, func_80016748]
-      - [0x7004, c, func_80016804]
-      - [0x7060, c, func_80016860]
-      - [0x7128, c, func_80016928]
-      - [0x7224, c, func_80016A24]
-      - [0x72EC, c, func_80016AEC]
-      - [0x76E4, c, func_80016EE4]
-      - [0x7844, c, func_80017044]
-      - [0x7874, c, func_80017074]
-      - [0x7A8C, c, func_8001728C]
-      - [0x7AB8, c, func_800172B8]
-      - [0x7BC0, c, func_800173C0]
-      - [0x7C2C, c, func_8001742C]
-      - [0x7C70, c, func_80017470]
-      - [0x807C, c, func_8001787C]
-      - [0x80AC, c, func_800178AC]
-      - [0x80CC, c, func_800178CC]
-      - [0x8200, c, func_80017A00]
-      - [0x8258, c, func_80017A58]
-      - [0x82C0, c, func_80017AC0]
-      - [0x8318, c, func_80017B18]
-      - [0x8364, c, func_80017B64]
-      - [0x84FC, c, func_80017CFC]
-      - [0x85E8, c, func_80017DE8]
-      - [0x8844, c, func_80018044]
-      - [0x8950, c, func_80018150]
-      - [0x89D4, c, func_800181D4]
-      - [0x8A30, c, func_80018230]
-      - [0x8A64, c, func_80018264]
-      - [0x8A7C, c, func_8001827C]
-      - [0x8E04, c, func_80018604]
-      - [0x8E78, c, func_80018678]
-      - [0x8F68, c, func_80018768]
-      - [0x9008, c, func_80018808]
-      - [0x9168, c, func_80018968]
-      - [0x94C0, c, func_80018CC0]
-      - [0x9744, c, func_80018F44]
-      - [0x9858, c, func_80019058]
-      - [0x9954, c, func_80019154]
-      - [0x9C28, c, func_80019428]
-      - [0x9D30, c, func_80019530]
-      - [0x9DF8, c, func_800195F8]
-      - [0x9F48, c, func_80019748]
-      - [0xA120, c, func_80019920]
-      - [0xABDC, c, func_8001A3DC]
-      - [0xAC10, c, func_8001A410]
-      - [0xACD4, c, func_8001A4D4]
-      - [0xAE08, c, func_8001A608]
-      - [0xAEB8, c, func_8001A6B8]
-      - [0xB100, c, func_8001A900]
-      - [0xB2D0, c, func_8001AAD0]
-      - [0xB5C8, c, func_8001ADC8]
-      - [0xB614, c, func_8001AE14]
-      - [0xB6E0, c, func_8001AEE0]
-      - [0xB7D0, c, func_8001AFD0]
-      - [0xB9AC, c, func_8001B1AC]
-      - [0xBA28, c, func_8001B228]
-      - [0xBB20, c, func_8001B320]
-      - [0xBD9C, c, func_8001B59C]
-      - [0xBDB4, c, func_8001B5B4]
-      - [0xBDD0, c, func_8001B5D0]
-      - [0xBE4C, c, func_8001B64C]
-      - [0xBEA8, asm, func_8001B6A8]
-      - [0xC1A4, c, func_8001B9A4]
-      - [0xC278, c, func_8001BA78]
-      - [0xC2FC, c, func_8001BAFC]
-      - [0xC4B4, c, func_8001BCB4]
-      - [0xC5D8, c, func_8001BDD8]
-      - [0xC708, c, func_8001BF08]
-      - [0xC748, c, func_8001BF48]
-      - [0xC7FC, c, func_8001BFFC]
-      - [0xC868, c, func_8001C068]
-      - [0xC8D4, c, clear_words]
-      - [0xC8F4, c, clear_words_flag]
-      - [0xC930, c, func_8001C130]
-      - [0xCA08, c, func_8001C208]
-      - [0xCBC4, c, func_8001C3C4]
-      - [0xCE28, c, func_8001C628]
-      - [0xCE7C, c, func_8001C67C]
-      - [0xCEEC, c, func_8001C6EC]
-      - [0xD414, c, func_8001CC14]
-      - [0xD8EC, c, func_8001D0EC]
-      - [0xDDC8, c, func_8001D5C8]
-      - [0xE0B4, c, func_8001D8B4]
-      - [0xE168, c, func_8001D968]
-      - [0xE298, c, func_8001DA98]
-      - [0xE2D4, c, func_8001DAD4]
-      - [0xE310, c, func_8001DB10]
-      - [0xE560, c, func_8001DD60]
-      - [0xE620, c, func_8001DE20]
-      - [0xE7CC, c, func_8001DFCC]
-      - [0xEC14, c, func_8001E414]
-      - [0xEC68, c, func_8001E468]
-      - [0xED60, c, func_8001E560]
-      - [0xEDAC, c, func_8001E5AC]
-      - [0xEEF4, c, func_8001E6F4]
-      - [0xF0C0, c, func_8001E8C0]
-      - [0xF0E0, c, func_8001E8E0]
-      - [0xF168, c, func_8001E968]
-      - [0xF254, c, func_8001EA54]
-      - [0xF328, c, func_8001EB28]
-      - [0xF394, c, func_8001EB94]
-      - [0xF450, c, func_8001EC50]
-      - [0xF468, c, func_8001EC68]
-      - [0xF478, c, func_8001EC78]
-      - [0xF574, c, func_8001ED74]
-      - [0xF6E0, c, func_8001EEE0]
-      - [0xF7E4, c, func_8001EFE4]
-      - [0xF950, c, func_8001F150]
-      - [0xF9A0, c, func_8001F1A0]
-      - [0xFA8C, c, func_8001F28C]
-      - [0xFB78, c, func_8001F378]
-      - [0xFCA8, c, func_8001F4A8]
-      - [0xFDDC, asm, rsin]
-      - [0xFE18, asm, sin_1]
-      - [0xFEA8, asm, rcos]
-      - [0xFF48, asm, catan]
-      - [0x10024, asm, InitGeom]
-      - [0x100AC, asm, SquareRoot0]
-      - [0x1013C, asm, InvSquareRoot]
-      - [0x101C8, asm, VectorNormalS]
-      - [0x102F4, asm, MatrixNormal]
-      - [0x103DC, asm, SquareRoot12]
-      - [0x1047C, asm, ApplyMatrixLV]
-      - [0x105DC, asm, PushMatrix]
-      - [0x1067C, asm, PopMatrix]
-      - [0x1071C, asm, ApplyMatrixSV]
-      - [0x1077C, asm, TransMatrix]
-      - [0x107AC, asm, ScaleMatrix]
-      - [0x108DC, asm, SetRotMatrix]
-      - [0x1090C, asm, SetTransMatrix]
-      - [0x1092C, asm, ReadGeomOffset]
-      - [0x1094C, asm, ReadGeomScreen]
-      - [0x1095C, asm, LocalLight]
-      - [0x10980, asm, DpqColor]
-      - [0x1099C, asm, NormalColor]
-      - [0x109B8, asm, NormalColor3]
-      - [0x109F4, asm, NormalColorDpq]
-      - [0x10A18, asm, NormalColorDpq3]
-      - [0x10A60, asm, NormalColorCol]
-      - [0x10A80, asm, NormalColorCol3]
-      - [0x10AC4, asm, ColorDpq]
-      - [0x10AEC, asm, ColorCol]
-      - [0x10B10, asm, AverageSZ3]
-      - [0x10B20, asm, AverageSZ4]
-      - [0x10B3C, asm, RotTransSV]
-      - [0x10B6C, asm, SquareSS12]
-      - [0x10BA4, asm, SquareSS0]
-      - [0x10BDC, asm, SquareSL12]
-      - [0x10C0C, asm, SquareSL0]
-      - [0x10C3C, asm, RotTransPers]
-      - [0x10C6C, asm, RotTransPers4]
-      - [0x10CEC, asm, RotAverage4]
-      - [0x10D6C, asm, RotAverageNclip3]
-      - [0x10DFC, asm, RotAverageNclip4]
-      - [0x10EAC, asm, RotMatrix]
-      - [0x1113C, asm, RotMatrixX]
-      - [0x112DC, asm, RotMatrixY]
-      - [0x1147C, asm, RotMatrixZ]
-      - [0x1161C, asm, InitClip]
-      - [0x11724, asm, Clip3FP]
-      - [0x11794, asm, Clip3F]
-      - [0x118DC, asm, RotTrans]
-      - [0x1190C, asm, ClipF]
-      - [0x120F0, asm, ZClipF]
-      - [0x121B8, asm, LoadAverage12]
-      - [0x12208, asm, LoadAverage0]
-      - [0x12258, asm, LoadAverageShort12]
-      - [0x122E0, asm, LoadAverageShort0]
-      - [0x12368, asm, LoadAverageByte]
-      - [0x123C8, asm, LoadAverageCol]
-      - [0x12448, asm, Clip3GP]
-      - [0x124D0, asm, Clip4GP]
-      - [0x12568, asm, Clip3G]
-      - [0x1270C, asm, Clip4G]
-      - [0x128FC, asm, ClipG]
-      - [0x130FC, asm, ZClipG]
-      - [0x13218, asm, Clip3FTP]
-      - [0x132A0, asm, Clip4FTP]
-      - [0x13338, asm, Clip3FT]
-      - [0x134A8, asm, Clip4FT]
-      - [0x13654, asm, ClipFT]
-      - [0x13E54, asm, ZClipFT]
-      - [0x13F70, asm, Clip3GTP]
-      - [0x14010, asm, Clip4GTP]
-      - [0x140C8, asm, Clip3GT]
-      - [0x14298, asm, Clip4GT]
-      - [0x144C8, asm, ClipGT]
-      - [0x14CC8, asm, ZClipGT]
-      - [0x14E00, asm, GsTMDdivTF3L]
-      - [0x150F8, asm, ReadSZfifo3]
-      - [0x15118, asm, RotAverage3]
-      - [0x15178, asm, RotAverageNclipColorCol3]
-      - [0x15248, asm, GsTMDdivTG3L]
-      - [0x154C0, asm, RCpolyFT3]
-      - [0x158C0, asm, RCpolyGT3]
-      - [0x15D60, asm, ratan2]
-      - [0x15EE0, asm, _patch_gte]
-      - [0x15F80, asm, GsTMDfastNF3]
-      - [0x160BC, asm, GsTMDfastF3NL]
-      - [0x161FC, asm, GsTMDfastF3L]
-      - [0x16344, asm, GsTMDfastF3LFG]
-      - [0x16490, asm, GsTMDfastNF4]
-      - [0x165F8, asm, GsTMDfastF4NL]
-      - [0x16764, asm, GsTMDfastF4L]
-      - [0x168DC, asm, GsTMDfastF4LFG]
-      - [0x16A60, asm, GsTMDfastNG3]
-      - [0x16BA8, asm, GsTMDfastG3NL]
-      - [0x16CE8, asm, GsTMDfastG3L]
-      - [0x16E78, asm, GsTMDfastG3LFG]
-      - [0x17010, asm, GsTMDfastNG4]
-      - [0x17190, asm, GsTMDfastG4NL]
-      - [0x17304, asm, GsTMDfastG4L]
-      - [0x174E4, asm, GsTMDfastG4LFG]
-      - [0x176D0, asm, GsTMDfastTNF4]
-      - [0x17870, asm, GsTMDfastTF4NL]
-      - [0x17A0C, asm, GsTMDfastTF4L]
-      - [0x17BB8, asm, GsTMDfastTF4LFG]
-      - [0x17D70, asm, GsTMDfastTNG4]
-      - [0x17F2C, asm, GsTMDfastTG4NL]
-      - [0x180C4, asm, GsTMDfastTG4L]
-      - [0x182D0, asm, GsTMDfastTG4LFG]
-      - [0x184E0, asm, LoadTPage]
-      - [0x185CC, asm, LoadClut]
-      - [0x18634, asm, LoadClut2]
-      - [0x1869C, asm, SetDefDrawEnv]
-      - [0x1876C, asm, SetDefDispEnv]
-      - [0x187A8, asm, SetDumpFnt]
-      - [0x187E8, asm, FntLoad]
-      - [0x1888C, asm, FntOpen]
-      - [0x18B44, asm, FntFlush]
-      - [0x18E5C, asm, FntPrint]
-      - [0x1923C, asm, GetTPage]
-      - [0x1930C, asm, GetClut]
-      - [0x19324, asm, DumpTPage]
-      - [0x193F4, asm, DumpClut]
-      - [0x19434, asm, NextPrim]
-      - [0x19450, asm, IsEndPrim]
-      - [0x1946C, asm, AddPrim]
-      - [0x194A8, asm, AddPrims]
-      - [0x194E4, asm, CatPrim]
-      - [0x19508, asm, TermPrim]
-      - [0x19520, asm, SetSemiTrans]
-      - [0x19548, asm, SetShadeTex]
-      - [0x19570, asm, SetPolyF3]
-      - [0x19584, asm, SetPolyFT3]
-      - [0x19598, asm, SetPolyG3]
-      - [0x195AC, asm, SetPolyGT3]
-      - [0x195C0, asm, SetPolyF4]
-      - [0x195D4, asm, SetPolyFT4]
-      - [0x195E8, asm, SetPolyG4]
-      - [0x195FC, asm, SetPolyGT4]
-      - [0x19610, asm, SetSprt8]
-      - [0x19624, asm, SetSprt16]
-      - [0x19638, asm, SetSprt]
-      - [0x1964C, asm, SetTile1]
-      - [0x19660, asm, SetTile8]
-      - [0x19674, asm, SetTile16]
-      - [0x19688, asm, SetTile]
-      - [0x1969C, asm, SetLineF2]
-      - [0x196B0, asm, SetLineG2]
-      - [0x196C4, asm, SetLineF3]
-      - [0x196E4, asm, SetLineG3]
-      - [0x19704, asm, SetLineF4]
-      - [0x19724, asm, SetLineG4]
-      - [0x19744, asm, SetDrawTPage]
-      - [0x197F8, asm, SetDrawMove]
-      - [0x19858, asm, SetDrawLoad]
-      - [0x198C4, asm, MargePrim]
-      - [0x198FC, asm, DumpDrawEnv]
-      - [0x19A7C, asm, DumpDispEnv]
-      - [0x19B28, asm, ResetGraph]
-      - [0x19CAC, asm, SetGraphReverse]
-      - [0x19DC0, asm, SetGraphDebug]
-      - [0x19E24, asm, SetGraphQueue]
-      - [0x19ED0, asm, GetGraphType]
-      - [0x19EE0, asm, GetGraphDebug]
-      - [0x19EF0, asm, DrawSyncCallback]
-      - [0x19F4C, asm, SetDispMask]
-      - [0x19FE8, asm, DrawSync]
-      - [0x1A054, asm, checkRECT]
-      - [0x1A17C, asm, ClearImage]
-      - [0x1A210, asm, ClearImage2]
-      - [0x1A2AC, asm, LoadImage]
-      - [0x1A310, asm, StoreImage]
-      - [0x1A374, asm, MoveImage]
-      - [0x1A438, asm, ClearOTag]
-      - [0x1A4F0, asm, ClearOTagR]
-      - [0x1A588, asm, DrawPrim]
-      - [0x1A5E8, asm, DrawOTag]
-      - [0x1A65C, asm, PutDrawEnv]
-      - [0x1A760, asm, DrawOTagEnv]
-      - [0x1A87C, asm, GetDrawEnv]
-      - [0x1A8B4, asm, PutDispEnv]
-      - [0x1AD5C, asm, GetDispEnv]
-      - [0x1AD94, asm, GetODE]
-      - [0x1ADC4, asm, SetTexWindow]
-      - [0x1AE00, asm, SetDrawArea]
-      - [0x1AE84, asm, SetDrawOffset]
-      - [0x1AEC8, asm, SetPriority]
-      - [0x1AEF4, asm, SetDrawMode]
-      - [0x1AF4C, asm, SetDrawEnv]
-      - [0x1B164, asm, SetDrawEnv2]
-      - [0x1B3F4, asm, get_mode]
-      - [0x1B44C, asm, get_cs]
-      - [0x1B518, asm, get_ce]
-      - [0x1B5E4, asm, get_ofs]
-      - [0x1B628, asm, get_tw]
-      - [0x1B6AC, asm, get_dx]
-      - [0x1B75C, asm, _status]
-      - [0x1B774, asm, _otc]
-      - [0x1B85C, asm, _clr]
-      - [0x1BAB8, asm, _dws]
-      - [0x1BCF4, asm, _drs]
-      - [0x1BF78, asm, _ctl]
-      - [0x1BFA0, asm, _getctl]
-      - [0x1BFB4, asm, _cwb]
-      - [0x1C004, asm, _cwc]
-      - [0x1C050, asm, _param]
-      - [0x1C080, asm, _addque]
-      - [0x1C0A4, asm, _addque2]
-      - [0x1C384, asm, _exeque]
-      - [0x1C670, asm, _reset]
-      - [0x1C7CC, asm, _sync]
-      - [0x1C914, asm, set_alarm]
-      - [0x1C948, asm, get_alarm]
-      - [0x1CAB4, asm, _version]
-      - [0x1CB90, asm, memset_8002C390]
-      - [0x1CBBC, asm, OpenTIM]
-      - [0x1CBCC, asm, ReadTIM]
-      - [0x1CC34, asm, OpenTMD]
-      - [0x1CC74, asm, ReadTMD]
-      - [0x1CF20, asm, get_tim_addr]
-      - [0x1D040, asm, get_tmd_addr]
-      - [0x1D1D8, asm, unpack_packet]
-      - [0x1E358, asm, GsInitGraph]
-      - [0x1E3D0, asm, gpu_init]
-      - [0x1E540, asm, GsInitGraph2]
-      - [0x1E5B8, asm, valiable_init]
-      - [0x1E81C, asm, GsSortClear]
-      - [0x1E958, asm, GsGetActiveBuff]
-      - [0x1E968, asm, GsSetDrawBuffOffset]
-      - [0x1EA7C, asm, SetGeomOffset]
-      - [0x1EA9C, asm, GsSetDrawBuffClip]
-      - [0x1EB2C, asm, GsSetOffset]
-      - [0x1EC24, asm, GsSetClip]
-      - [0x1ECA4, asm, GsSwapDispBuff]
-      - [0x1ED58, asm, GsInitCoordinate2]
-      - [0x1EDD4, asm, GsInitCoord2param]
-      - [0x1EE00, asm, GsSetLsMatrix]
-      - [0x1EE30, asm, GsSetLightMatrix]
-      - [0x1EECC, asm, GsSetLightMatrix2]
-      - [0x1EF00, asm, GsMulCoord0]
-      - [0x1EF94, asm, GsMulCoord2]
-      - [0x1F018, asm, GsMulCoord3]
-      - [0x1F09C, asm, print_matrix]
-      - [0x1F10C, asm, print_vector]
-      - [0x1F140, asm, MulMatrix0]
-      - [0x1F250, asm, MulMatrix]
-      - [0x1F360, asm, MulMatrix2]
-      - [0x1F470, asm, SetLightMatrix]
-      - [0x1F4A0, asm, GsSetNearClip]
-      - [0x1F4B0, asm, GsDefDispBuff]
-      - [0x1F550, asm, GsInit3D]
-      - [0x1F5C8, asm, GsMapModelingData]
-      - [0x1F640, asm, GsSetProjection]
-      - [0x1F660, asm, SetGeomScreen]
-      - [0x1F670, asm, GsSetFlatLight]
-      - [0x1FB4C, asm, gte_set_lc]
-      - [0x1FBB4, asm, gte_read_lc]
-      - [0x1FC04, asm, SetColorMatrix]
-      - [0x1FC34, asm, GsSetLightMode]
-      - [0x1FCC0, asm, GsSetFogParam]
-      - [0x1FD10, asm, SetVertex0]
-      - [0x1FD20, asm, SetVertex1]
-      - [0x1FD30, asm, SetVertex2]
-      - [0x1FD40, asm, SetVertexTri]
-      - [0x1FD60, asm, SetRGBfifo]
-      - [0x1FD74, asm, SetIR123]
-      - [0x1FD88, asm, SetIR0]
-      - [0x1FD94, asm, SetSZfifo3]
-      - [0x1FDA8, asm, SetSZfifo4]
-      - [0x1FDC0, asm, SetSXSYfifo]
-      - [0x1FDD4, asm, SetRii]
-      - [0x1FDE8, asm, SetMAC123]
-      - [0x1FDFC, asm, SetData32]
-      - [0x1FE08, asm, SetDQA]
-      - [0x1FE14, asm, SetDQB]
-      - [0x1FE20, asm, SetFarColor]
-      - [0x1FE40, asm, GsSetAmbient]
-      - [0x1FE68, asm, SetBackColor]
-      - [0x1FE88, asm, GsDrawOt]
-      - [0x1FEAC, asm, GsClearOt]
-      - [0x1FF04, asm, gte_init]
-      - [0x1FF50, asm, GsSetWorkBase]
-      - [0x1FF60, asm, GsSetRefView2]
-      - [0x20334, asm, scale_view_param]
-      - [0x20424, asm, select_max_param]
-      - [0x204EC, asm, len_param]
-      - [0x20508, asm, TransposeMatrix]
-      - [0x20558, asm, gte_rotate_z_matrix]
-      - [0x20610, asm, Gssub_make_matrix]
-      - [0x206D4, asm, GsGetLw]
-      - [0x20998, asm, GsGetLs]
-      - [0x20C6C, asm, GsGetLws]
-      - [0x20F8C, asm, GsScaleScreen]
-      - [0x210B4, asm, GsSetRefView2L]
-      - [0x216C0, asm, csqrt_1]
-      - [0x21814, asm, csqrt]
-      - [0x218B0, asm, LightColor]
-      - [0x218D8, asm, DpqColorLight]
-      - [0x21900, asm, DpqColor3]
-      - [0x2193C, asm, Intpl]
-      - [0x21960, asm, Square12]
-      - [0x21988, asm, Square0]
-      - [0x219B0, asm, AverageZ3]
-      - [0x219D0, asm, AverageZ4]
-      - [0x219F4, asm, OuterProduct12]
-      - [0x21A4C, asm, OuterProduct0]
-      - [0x21AA4, asm, Lzc]
-      - [0x21AC0, asm, GsLinkObject3]
-      - [0x21B44, asm, GsSortObject3]
-      - [0x21E7C, asm, RotPMD_F3]
-      - [0x21F6C, asm, RotPMD_G3]
-      - [0x2205C, asm, RotPMD_FT3]
-      - [0x22164, asm, RotPMD_GT3]
-      - [0x2226C, asm, RotPMD_F4]
-      - [0x22358, asm, RotPMD_G4]
-      - [0x22444, asm, RotPMD_FT4]
-      - [0x22548, asm, RotPMD_GT4]
-      - [0x2264C, asm, RotPMD_SV_F3]
-      - [0x22758, asm, RotPMD_SV_G3]
-      - [0x22864, asm, RotPMD_SV_FT3]
-      - [0x22988, asm, RotPMD_SV_GT3]
-      - [0x22AAC, asm, RotPMD_SV_F4]
-      - [0x22BD8, asm, RotPMD_SV_G4]
-      - [0x22D04, asm, RotPMD_SV_FT4]
-      - [0x22E48, asm, RotPMD_SV_GT4]
-      - [0x22F8C, asm, GsLinkObject4]
-      - [0x23108, asm, GsSortObject4]
-      - [0x2399C, asm, GsTMDdivF3L]
-      - [0x23E0C, asm, RotAverageNclipColorDpq3]
-      - [0x23EDC, asm, GsTMDdivF3NL]
-      - [0x240C4, asm, GsTMDdivNF3]
-      - [0x242AC, asm, GsTMDdivTF3LFG]
-      - [0x245AC, asm, GsTMDdivTF3NL]
-      - [0x24834, asm, GsTMDdivTNF3]
-      - [0x24ABC, asm, GsTMDdivG3L]
-      - [0x24F44, asm, RotAverageNclipColorDpq3_1]
-      - [0x25044, asm, GsTMDdivG3NL]
-      - [0x2523C, asm, GsTMDdivNG3]
-      - [0x256B0, asm, GsTMDdivTG3NL]
-      - [0x258E0, asm, GsTMDdivTNG3]
-      - [0x25B1C, asm, GsTMDdivF4L]
-      - [0x25D84, asm, ReadSZfifo4]
-      - [0x25DA4, asm, GsTMDdivF4LFG]
-      - [0x26010, asm, GsTMDdivF4NL]
-      - [0x26248, asm, GsTMDdivNF4]
-      - [0x26484, asm, GsTMDdivTF4L]
-      - [0x26720, asm, GsTMDdivTF4LFG]
-      - [0x269C0, asm, GsTMDdivTF4NL]
-      - [0x26C40, asm, GsTMDdivTNF4]
-      - [0x26EC4, asm, GsTMDdivG4L]
-      - [0x2716C, asm, GsTMDdivG4LFG]
-      - [0x2742C, asm, GsTMDdivG4NL]
-      - [0x27684, asm, GsTMDdivNG4]
-      - [0x278E0, asm, GsTMDdivTG4L]
-      - [0x27BC8, asm, GsTMDdivTG4LFG]
-      - [0x27EC8, asm, GsTMDdivTG4NL]
-      - [0x28150, asm, GsTMDdivTNG4]
-      - [0x283F8, asm, RCpolyF3]
-      - [0x28768, asm, RCpolyG3]
-      - [0x28B78, asm, RCpolyF4]
-      - [0x28FF8, asm, RCpolyFT4]
-      - [0x29518, asm, RCpolyG4]
-      - [0x29A68, asm, RCpolyGT4]
-      - [0x2A088, asm, GsTMDfastTNF3]
-      - [0x2A1F4, asm, GsTMDfastTF3NL]
-      - [0x2A358, asm, GsTMDfastTF3L]
-      - [0x2A4C8, asm, GsTMDfastTF3LFG]
-      - [0x2A638, asm, GsTMDfastTNG3]
-      - [0x2A7B0, asm, GsTMDfastTG3NL]
-      - [0x2A90C, asm, GsTMDfastTG3L]
-      - [0x2AAC0, asm, GsTMDfastTG3LFG]
-      - [0x2AC78, asm, GsTMDfastG3GL]
-      - [0x2AE64, asm, GsTMDfastG3GLFG]
-      - [0x2B050, asm, GsTMDfastG3GNL]
-      - [0x2B1B8, asm, GsTMDfastF3GL]
-      - [0x2B3BC, asm, GsTMDfastF3GLFG]
-      - [0x2B5C0, asm, GsTMDfastF3GNL]
-      - [0x2B73C, asm, GsTMDfastF4GL]
-      - [0x2B9C4, asm, GsTMDfastF4GLFG]
-      - [0x2BC4C, asm, GsTMDfastF4GNL]
-      - [0x2BE24, asm, GsTMDfastG4GL]
-      - [0x2C094, asm, GsTMDfastG4GLFG]
-      - [0x2C304, asm, GsTMDfastG4GNL]
-      - [0x2C4C8, asm, PadInit]
-      - [0x2C518, asm, PadRead]
-      - [0x2C540, asm, PadStop]
-      - [0x2C560, asm, VSync]
-      - [0x2C6A8, asm, v_wait]
-      - [0x2C744, asm, ResetCallback]
-      - [0x2C774, asm, InterruptCallback]
-      - [0x2C7A4, asm, DMACallback]
-      - [0x2C7D4, asm, VSyncCallback]
-      - [0x2C808, asm, VSyncCallbacks]
-      - [0x2C838, asm, StopCallback]
-      - [0x2C868, asm, RestartCallback]
-      - [0x2C898, asm, CheckCallback]
-      - [0x2C8A8, asm, GetIntrMask]
-      - [0x2C8C0, asm, SetIntrMask]
-      - [0x2C8DC, asm, startIntr]
-      - [0x2C9B8, asm, trapIntr]
-      - [0x2CBA0, asm, setIntr]
-      - [0x2CCF4, asm, stopIntr]
-      - [0x2CDA0, asm, restartIntr]
-      - [0x2CE28, asm, memclr_8003C628]
-      - [0x2CE54, asm, startIntrVSync]
-      - [0x2CEAC, asm, trapIntrVSync]
-      - [0x2CF24, asm, setIntrVSync]
-      - [0x2CF50, asm, memclr_8003C750]
-      - [0x2CF7C, asm, startIntrDMA]
-      - [0x2CFCC, asm, trapIntrDMA]
-      - [0x2D150, asm, setIntrDMA]
-      - [0x2D1F8, asm, memclr_8003C9F8]
-      - [0x2D224, asm, SetVideoMode]
-      - [0x2D23C, asm, GetVideoMode]
-      - [0x2D24C, asm, InitHeap]
-      # Copied 16-byte patch template and 12 following zero bytes, not a function.
-      - [0x2D25C, asm, FlushCache]
-      - [0x2D26C, asm, GPU_cw]
-      - [0x2D27C, asm, _bu_init]
-      - [0x2D294, asm, _96_remove]
-      - [0x2D2AC, asm, OpenEvent]
-      - [0x2D2BC, asm, CloseEvent]
-      - [0x2D2CC, asm, TestEvent]
-      - [0x2D2DC, asm, EnableEvent]
-      - [0x2D2EC, asm, PAD_dr]
-      - [0x2D2FC, asm, ReturnFromException]
-      - [0x2D30C, asm, ResetEntryInt]
-      - [0x2D31C, asm, HookEntryInt]
-      - [0x2D32C, asm, EnterCriticalSection]
-      - [0x2D33C, asm, ExitCriticalSection]
-      - [0x2D34C, asm, open]
-      - [0x2D35C, asm, lseek]
-      - [0x2D36C, asm, read]
-      - [0x2D37C, asm, write]
-      - [0x2D38C, asm, close]
-      - [0x2D39C, asm, format]
-      - [0x2D3AC, asm, ChangeClearPAD]
-      - [0x2D3BC, asm, ChangeClearRCnt]
-      - [0x2D3CC, asm, SetInitPadFlag]
-      - [0x2D3DC, asm, ReadInitPadFlag]
-      - [0x2D3EC, asm, PAD_init]
-      - [0x2D478, asm, InitPAD]
-      - [0x2D504, asm, StartPAD]
-      - [0x2D534, asm, StopPAD]
-      - [0x2D564, asm, SetPatchPad]
-      - [0x2D5E4, asm, RemovePatchPad]
-      - [0x2D61C, asm, _Pad1]
-      - [0x2D684, asm, _IsVSync]
-      - [0x2D6C4, asm, InitPAD2]
-      - [0x2D6D4, asm, StartPAD2]
-      - [0x2D6E4, asm, StopPAD2]
-      - [0x2D6F4, asm, PAD_init2]
-      - [0x2D704, asm, SysEnqIntRP]
-      - [0x2D714, asm, SysDeqIntRP]
-      - [0x2D724, asm, EnablePAD]
-      - [0x2D738, asm, DesablePAD]
-      - [0x2D74C, asm, _patch_pad]
-      - [0x2D7B4, asm, SendPAD]
-      - [0x2D814, asm, _SendPAD]
-      - [0x2D83C, asm, _send_pad]
-      - start: 0x2D8B8
-        type: data
-        name: event_patch_template
-        # Data embedded in the original text section, at its original position.
-        linker_section: .text
-        linker_section_order: .text
-      - [0x2D8D4, asm, AddCOMB]
-      - [0x2D90C, asm, DelCOMB]
-      - [0x2D94C, asm, ChangeClearSIO]
-      - [0x2D954, asm, SioAnsyncRead]
-      - [0x2D9B4, asm, SioSyncroRead]
-      - [0x2DC34, asm, SioAnsyncWrite]
-      - [0x2DC98, asm, SioSyncroWrite]
-      - [0x2DF14, asm, _comb_control]
-      - [0x2E428, asm, EvalpSio]
-      - [0x2E4A4, asm, HandleSio]
-      - [0x2E83C, asm, r_sioinit]
-      - [0x2E95C, asm, r_sioopen]
-      - [0x2E964, asm, r_sioclose]
-      - [0x2E96C, asm, r_sioremove]
-      - [0x2EA0C, asm, r_siostrategy]
-      - [0x2EAF8, asm, __nulldev]
-      - [0x2EB00, asm, DeliverEvent]
-      - [0x2EB10, asm, AddDrv]
-      - [0x2EB20, asm, DelDrv]
-      - [0x2EB30, asm, _SpuInit]
-      - [0x2EC28, asm, SpuStart]
-      - [0x2ECA4, asm, _spu_init]
-      - [0x2EF38, asm, _spu_writeByIO]
-      - [0x2F104, asm, _spu_FiDMA]
-      - [0x2F1D4, asm, _spu_r_]
-      - [0x2F290, asm, _spu_t]
-      - [0x2F520, asm, _spu_write]
-      - [0x2F5A8, asm, _spu_read]
-      - [0x2F610, asm, _spu_FsetRXX]
-      - [0x2F658, asm, _spu_FsetRXXa]
-      - [0x2F6FC, asm, _spu_FgetRXXa]
-      - [0x2F738, asm, _spu_FsetPCR]
-      - [0x2F798, asm, _spu_FsetDelayW]
-      - [0x2F7C4, asm, _spu_FsetDelayR]
-      - [0x2F7F0, asm, _spu_FwaitFs]
-      - [0x2F850, asm, _SpuDataCallback]
-      - [0x2F874, asm, SpuInit]
-      - [0x2F894, asm, SpuQuit]
-      - [0x2F910, asm, DisableEvent]
-      - [0x2F920, asm, SpuSetMute]
-      - [0x2F978, asm, SpuSetNoiseVoice]
-      - [0x2F99C, asm, _SpuSetAnyVoice]
-      - [0x2FBA4, asm, SpuSetNoiseClock]
-      - [0x2FBF4, asm, SpuSetKey]
-      - [0x2FDF0, asm, SpuSetKeyOnWithAttr]
-      - [0x2FE24, asm, SpuGetKeyStatus]
-      - [0x2FEB8, asm, SpuRead]
-      - [0x2FF18, asm, SpuSetTransferStartAddr]
-      - [0x2FF70, asm, SpuSetTransferMode]
-      - [0x2FFA4, asm, SpuWritePartly]
-      - [0x30030, asm, SpuIsTransferCompleted]
-      - [0x300D8, asm, SpuSetCommonAttr]
-      - [0x3046C, asm, SpuSetVoiceAttr]
-      - [0x30494, asm, _SpuSetVoiceAttr]
-      - [0x30B04, asm, _spu_note2pitch]
-      - [0x30BF4, asm, _spu_pitch2note]
-      - [0x30D50, asm, StSetRing]
-      - [0x30D80, asm, CdInit]
-      - [0x30E10, asm, def_cbsync]
-      - [0x30E38, asm, def_cbready]
-      - [0x30E60, asm, def_cbread]
-      - [0x30E88, asm, CdStatus]
-      - [0x30E98, asm, CdMode]
-      - [0x30EA8, asm, CdLastCom]
-      - [0x30EB8, asm, CdLastPos]
-      - [0x30EC8, asm, CdReset]
-      - [0x30F34, asm, CdFlush]
-      - [0x30F54, asm, CdSetDebug]
-      - [0x30F6C, asm, CdComstr]
-      - [0x30FA0, asm, CdIntstr]
-      - [0x30FD4, asm, CdSync]
-      - [0x30FF4, asm, CdReady]
-      - [0x31014, asm, CdSyncCallback]
-      - [0x3102C, asm, CdReadyCallback]
-      - [0x31044, asm, CdControl]
-      - [0x3117C, asm, CdControlF]
-      - [0x312A8, asm, CdControlB]
-      - [0x313EC, asm, CdMix]
-      - [0x3140C, asm, CdGetSector]
-      - [0x3142C, asm, CdDataCallback]
-      - [0x31450, asm, CdDataSync]
-      - [0x31470, asm, CdIntToPos]
-      - [0x31574, asm, CdPosToInt]
-      - [0x315F4, asm, getintr]
-      - [0x31B7C, asm, CD_sync]
-      - [0x31DFC, asm, CD_ready]
-      - [0x320C8, asm, CD_cw]
-      - [0x324E4, asm, CD_vol]
-      - [0x3256C, asm, CD_flush]
-      - [0x3264C, asm, CD_initvol]
-      - [0x32740, asm, CD_initintr]
-      - [0x32790, asm, CD_init]
-      - [0x3297C, asm, CD_datasync]
-      - [0x32AE8, asm, CD_getsector]
-      - [0x32BE8, asm, CD_set_test_parmnum]
-      - [0x32BF8, asm, callback]
-      - [0x32CDC, asm, CdSearchFile]
-      - [0x32FA8, asm, _cmp]
-      - [0x32FC8, asm, CD_newmedia]
-      - [0x332A8, asm, CD_searchdir]
-      - [0x33350, asm, CD_cachefile]
-      - [0x335FC, asm, cd_read]
-      - [0x33668, asm, memcpy_80042E68]
-      - [0x3369C, asm, cb_read]
-      - [0x338B0, asm, cd_read_retry]
-      - [0x33A7C, asm, CdReadBreak]
-      - [0x33ACC, asm, CdRead]
-      - [0x33BAC, asm, CdReadSync]
-      - [0x33C78, asm, CdReadCallback]
-      - [0x33C90, asm, CdRead2]
-      - [0x33D24, asm, StCdInterrupt2]
-      - [0x33D44, asm, StClearRing]
-      - [0x33DA4, asm, StUnSetRing]
-      - [0x33DFC, asm, data_ready_callback]
-      - [0x33E8C, asm, StGetBackloc]
-      - [0x33EEC, asm, StSetStream]
-      - [0x33F74, asm, StFreeRing]
-      - [0x3402C, asm, init_ring_status]
-      - [0x34068, asm, StGetNext]
-      - [0x3412C, asm, StSetMask]
-      - [0x3414C, asm, StCdInterrupt]
-      - [0x34ABC, asm, mem2mem]
-      - [0x34AF0, asm, dma_execute]
-      - [0x34CAC, asm, _card_info]
-      - [0x34CBC, asm, _card_load]
-      - [0x34CCC, asm, _card_clear]
-      - [0x34D04, asm, _card_write]
-      - [0x34D14, asm, _new_card]
-      - [0x34D24, asm, InitCARD]
-      - [0x34D78, asm, StartCARD]
-      - [0x34DB0, asm, StopCARD]
-      - [0x34DE0, asm, InitCARD2]
-      - [0x34DF0, asm, StartCARD2]
-      - [0x34E00, asm, StopCARD2]
-      - [0x34E68, asm, _patch_card]
-      - [0x34F20, asm, _patch_card2]
-      - [0x35040, asm, PCcreat]
-      - [0x35060, asm, PCread]
-      - [0x35120, asm, _SN_write]
-      - [0x35138, asm, exit]
-      - [0x35150, asm, puts]
-      - [0x35168, asm, setjmp]
-      - [0x35178, asm, strcat]
-      - [0x35188, asm, strcmp]
-      - [0x35198, asm, strncmp]
-      - [0x351A8, asm, strcpy]
-      - [0x351B8, asm, strlen]
-      - [0x351C8, asm, bzero]
-      - [0x351D8, asm, memcpy_800449D8]
-      - [0x351E8, asm, memset_800449E8]
-      - [0x351F8, asm, rand]
-      - [0x35208, asm, srand]
-      - [0x35218, asm, printf]
-      - [0x35228, asm, sprintf]
-      - [0x35A84, asm, memchr]
-      - [0x35A94, asm, memmove]
-      - [0x35B00, asm, bcmp]
-      - [0x35BA8, data, 35BA8] # estimated
-  - [0x41000]
+- name: header
+  type: header
+  start: 0
+- name: main
+  type: code
+  start: 2048
+  vram: 2147549184
+  subsegments:
+  - - 2048
+    - rodata
+    - 800
+  - start: 5232
+    type: .rodata
+    name: func_8001C208
+    linker_section_order: .rodata
+  - - 5268
+    - rodata
+    - asset_and_course_tables
+  - start: 5460
+    type: .rodata
+    name: func_8001C6EC
+    linker_section_order: .rodata
+  - - 5496
+    - rodata
+    - course_paths_and_lookup_tables
+  - - 8780
+    - rodata
+    - comb_control_tables
+  - - 8856
+    - rodata
+    - sdk_strings_and_jump_tables
+  - - 10484
+    - asm
+    - boot
+  - - 10680
+    - c
+    - boot_main
+  - - 10892
+    - c
+    - func_8001228C
+  - - 11128
+    - c
+    - func_80012378
+  - - 11256
+    - c
+    - func_800123F8
+  - - 11528
+    - c
+    - func_80012508
+  - - 11836
+    - c
+    - func_8001263C
+  - - 12144
+    - c
+    - func_80012770
+  - - 12392
+    - c
+    - func_80012868
+  - - 12624
+    - c
+    - func_80012950
+  - - 12776
+    - c
+    - func_800129E8
+  - - 13032
+    - c
+    - func_80012AE8
+  - - 13164
+    - c
+    - func_80012B6C
+  - - 13360
+    - c
+    - func_80012C30
+  - - 13984
+    - c
+    - func_80012EA0
+  - - 14576
+    - c
+    - func_800130F0
+  - - 15168
+    - c
+    - func_80013340
+  - - 15956
+    - c
+    - func_80013654
+  - - 16592
+    - c
+    - func_800138D0
+  - - 16836
+    - c
+    - func_800139C4
+  - - 16928
+    - c
+    - func_80013A20
+  - - 17056
+    - c
+    - func_80013AA0
+  - - 17200
+    - c
+    - func_80013B30
+  - - 17248
+    - c
+    - func_80013B60
+  - - 17444
+    - c
+    - func_80013C24
+  - - 17520
+    - c
+    - func_80013C70
+  - - 18360
+    - c
+    - func_80013FB8
+  - - 18592
+    - c
+    - func_800140A0
+  - - 19184
+    - c
+    - func_800142F0
+  - - 19336
+    - c
+    - func_80014388
+  - - 19424
+    - c
+    - func_800143E0
+  - - 22652
+    - c
+    - func_8001507C
+  - - 22860
+    - c
+    - func_8001514C
+  - - 23816
+    - c
+    - func_80015508
+  - - 24476
+    - c
+    - func_8001579C
+  - - 24596
+    - c
+    - func_80015814
+  - - 24904
+    - c
+    - func_80015948
+  - - 25456
+    - c
+    - func_80015B70
+  - - 25740
+    - c
+    - func_80015C8C
+  - - 25988
+    - c
+    - func_80015D84
+  - - 26136
+    - c
+    - func_80015E18
+  - - 26312
+    - c
+    - func_80015EC8
+  - - 26472
+    - c
+    - func_80015F68
+  - - 26520
+    - c
+    - func_80015F98
+  - - 26568
+    - c
+    - func_80015FC8
+  - - 26640
+    - c
+    - func_80016010
+  - - 27168
+    - c
+    - func_80016220
+  - - 27256
+    - c
+    - func_80016278
+  - - 27476
+    - c
+    - func_80016354
+  - - 28324
+    - c
+    - func_800166A4
+  - - 28380
+    - c
+    - func_800166DC
+  - - 28488
+    - c
+    - func_80016748
+  - - 28676
+    - c
+    - func_80016804
+  - - 28768
+    - c
+    - func_80016860
+  - - 28968
+    - c
+    - func_80016928
+  - - 29220
+    - c
+    - func_80016A24
+  - - 29420
+    - c
+    - func_80016AEC
+  - - 30436
+    - c
+    - func_80016EE4
+  - - 30788
+    - c
+    - func_80017044
+  - - 30836
+    - c
+    - func_80017074
+  - - 31372
+    - c
+    - func_8001728C
+  - - 31416
+    - c
+    - func_800172B8
+  - - 31680
+    - c
+    - func_800173C0
+  - - 31788
+    - c
+    - func_8001742C
+  - - 31856
+    - c
+    - func_80017470
+  - - 32892
+    - c
+    - func_8001787C
+  - - 32940
+    - c
+    - func_800178AC
+  - - 32972
+    - c
+    - func_800178CC
+  - - 33280
+    - c
+    - func_80017A00
+  - - 33368
+    - c
+    - func_80017A58
+  - - 33472
+    - c
+    - func_80017AC0
+  - - 33560
+    - c
+    - func_80017B18
+  - - 33636
+    - c
+    - func_80017B64
+  - - 34044
+    - c
+    - func_80017CFC
+  - - 34280
+    - c
+    - func_80017DE8
+  - - 34884
+    - c
+    - func_80018044
+  - - 35152
+    - c
+    - func_80018150
+  - - 35284
+    - c
+    - func_800181D4
+  - - 35376
+    - c
+    - func_80018230
+  - - 35428
+    - c
+    - func_80018264
+  - - 35452
+    - c
+    - func_8001827C
+  - - 36356
+    - c
+    - func_80018604
+  - - 36472
+    - c
+    - func_80018678
+  - - 36712
+    - c
+    - func_80018768
+  - - 36872
+    - c
+    - func_80018808
+  - - 37224
+    - c
+    - func_80018968
+  - - 38080
+    - c
+    - func_80018CC0
+  - - 38724
+    - c
+    - func_80018F44
+  - - 39000
+    - c
+    - func_80019058
+  - - 39252
+    - c
+    - func_80019154
+  - - 39976
+    - c
+    - func_80019428
+  - - 40240
+    - c
+    - func_80019530
+  - - 40440
+    - c
+    - func_800195F8
+  - - 40776
+    - c
+    - func_80019748
+  - - 41248
+    - c
+    - func_80019920
+  - - 43996
+    - c
+    - func_8001A3DC
+  - - 44048
+    - c
+    - func_8001A410
+  - - 44244
+    - c
+    - func_8001A4D4
+  - - 44552
+    - c
+    - func_8001A608
+  - - 44728
+    - c
+    - func_8001A6B8
+  - - 45312
+    - c
+    - func_8001A900
+  - - 45776
+    - c
+    - func_8001AAD0
+  - - 46536
+    - c
+    - func_8001ADC8
+  - - 46612
+    - c
+    - func_8001AE14
+  - - 46816
+    - c
+    - func_8001AEE0
+  - - 47056
+    - c
+    - func_8001AFD0
+  - - 47532
+    - c
+    - func_8001B1AC
+  - - 47656
+    - c
+    - func_8001B228
+  - - 47904
+    - c
+    - func_8001B320
+  - - 48540
+    - c
+    - func_8001B59C
+  - - 48564
+    - c
+    - func_8001B5B4
+  - - 48592
+    - c
+    - func_8001B5D0
+  - - 48716
+    - c
+    - func_8001B64C
+  - - 48808
+    - c
+    - func_8001B6A8
+  - - 49572
+    - c
+    - func_8001B9A4
+  - - 49784
+    - c
+    - func_8001BA78
+  - - 49916
+    - c
+    - func_8001BAFC
+  - - 50356
+    - c
+    - func_8001BCB4
+  - - 50648
+    - c
+    - func_8001BDD8
+  - - 50952
+    - c
+    - func_8001BF08
+  - - 51016
+    - c
+    - func_8001BF48
+  - - 51196
+    - c
+    - func_8001BFFC
+  - - 51304
+    - c
+    - func_8001C068
+  - - 51412
+    - c
+    - clear_words
+  - - 51444
+    - c
+    - clear_words_flag
+  - - 51504
+    - c
+    - func_8001C130
+  - - 51720
+    - c
+    - func_8001C208
+  - - 52164
+    - c
+    - func_8001C3C4
+  - - 52776
+    - c
+    - func_8001C628
+  - - 52860
+    - c
+    - func_8001C67C
+  - - 52972
+    - c
+    - func_8001C6EC
+  - - 54292
+    - c
+    - func_8001CC14
+  - - 55532
+    - c
+    - func_8001D0EC
+  - - 56776
+    - c
+    - func_8001D5C8
+  - - 57524
+    - c
+    - func_8001D8B4
+  - - 57704
+    - c
+    - func_8001D968
+  - - 58008
+    - c
+    - func_8001DA98
+  - - 58068
+    - c
+    - func_8001DAD4
+  - - 58128
+    - c
+    - func_8001DB10
+  - - 58720
+    - c
+    - func_8001DD60
+  - - 58912
+    - c
+    - func_8001DE20
+  - - 59340
+    - c
+    - func_8001DFCC
+  - - 60436
+    - c
+    - func_8001E414
+  - - 60520
+    - c
+    - func_8001E468
+  - - 60768
+    - c
+    - func_8001E560
+  - - 60844
+    - c
+    - func_8001E5AC
+  - - 61172
+    - c
+    - func_8001E6F4
+  - - 61632
+    - c
+    - func_8001E8C0
+  - - 61664
+    - c
+    - func_8001E8E0
+  - - 61800
+    - c
+    - func_8001E968
+  - - 62036
+    - c
+    - func_8001EA54
+  - - 62248
+    - c
+    - func_8001EB28
+  - - 62356
+    - c
+    - func_8001EB94
+  - - 62544
+    - c
+    - func_8001EC50
+  - - 62568
+    - c
+    - func_8001EC68
+  - - 62584
+    - c
+    - func_8001EC78
+  - - 62836
+    - c
+    - func_8001ED74
+  - - 63200
+    - c
+    - func_8001EEE0
+  - - 63460
+    - c
+    - func_8001EFE4
+  - - 63824
+    - c
+    - func_8001F150
+  - - 63904
+    - c
+    - func_8001F1A0
+  - - 64140
+    - c
+    - func_8001F28C
+  - - 64376
+    - c
+    - func_8001F378
+  - - 64680
+    - c
+    - func_8001F4A8
+  - - 64988
+    - asm
+    - rsin
+  - - 65048
+    - asm
+    - sin_1
+  - - 65192
+    - asm
+    - rcos
+  - - 65352
+    - asm
+    - catan
+  - - 65572
+    - asm
+    - InitGeom
+  - - 65708
+    - asm
+    - SquareRoot0
+  - - 65852
+    - asm
+    - InvSquareRoot
+  - - 65992
+    - asm
+    - VectorNormalS
+  - - 66292
+    - asm
+    - MatrixNormal
+  - - 66524
+    - asm
+    - SquareRoot12
+  - - 66684
+    - asm
+    - ApplyMatrixLV
+  - - 67036
+    - asm
+    - PushMatrix
+  - - 67196
+    - asm
+    - PopMatrix
+  - - 67356
+    - asm
+    - ApplyMatrixSV
+  - - 67452
+    - asm
+    - TransMatrix
+  - - 67500
+    - asm
+    - ScaleMatrix
+  - - 67804
+    - asm
+    - SetRotMatrix
+  - - 67852
+    - asm
+    - SetTransMatrix
+  - - 67884
+    - asm
+    - ReadGeomOffset
+  - - 67916
+    - asm
+    - ReadGeomScreen
+  - - 67932
+    - asm
+    - LocalLight
+  - - 67968
+    - asm
+    - DpqColor
+  - - 67996
+    - asm
+    - NormalColor
+  - - 68024
+    - asm
+    - NormalColor3
+  - - 68084
+    - asm
+    - NormalColorDpq
+  - - 68120
+    - asm
+    - NormalColorDpq3
+  - - 68192
+    - asm
+    - NormalColorCol
+  - - 68224
+    - asm
+    - NormalColorCol3
+  - - 68292
+    - asm
+    - ColorDpq
+  - - 68332
+    - asm
+    - ColorCol
+  - - 68368
+    - asm
+    - AverageSZ3
+  - - 68384
+    - asm
+    - AverageSZ4
+  - - 68412
+    - asm
+    - RotTransSV
+  - - 68460
+    - asm
+    - SquareSS12
+  - - 68516
+    - asm
+    - SquareSS0
+  - - 68572
+    - asm
+    - SquareSL12
+  - - 68620
+    - asm
+    - SquareSL0
+  - - 68668
+    - asm
+    - RotTransPers
+  - - 68716
+    - asm
+    - RotTransPers4
+  - - 68844
+    - asm
+    - RotAverage4
+  - - 68972
+    - asm
+    - RotAverageNclip3
+  - - 69116
+    - asm
+    - RotAverageNclip4
+  - - 69292
+    - asm
+    - RotMatrix
+  - - 69948
+    - asm
+    - RotMatrixX
+  - - 70364
+    - asm
+    - RotMatrixY
+  - - 70780
+    - asm
+    - RotMatrixZ
+  - - 71196
+    - asm
+    - InitClip
+  - - 71460
+    - asm
+    - Clip3FP
+  - - 71572
+    - asm
+    - Clip3F
+  - - 71900
+    - asm
+    - RotTrans
+  - - 71948
+    - asm
+    - ClipF
+  - - 73968
+    - asm
+    - ZClipF
+  - - 74168
+    - asm
+    - LoadAverage12
+  - - 74248
+    - asm
+    - LoadAverage0
+  - - 74328
+    - asm
+    - LoadAverageShort12
+  - - 74464
+    - asm
+    - LoadAverageShort0
+  - - 74600
+    - asm
+    - LoadAverageByte
+  - - 74696
+    - asm
+    - LoadAverageCol
+  - - 74824
+    - asm
+    - Clip3GP
+  - - 74960
+    - asm
+    - Clip4GP
+  - - 75112
+    - asm
+    - Clip3G
+  - - 75532
+    - asm
+    - Clip4G
+  - - 76028
+    - asm
+    - ClipG
+  - - 78076
+    - asm
+    - ZClipG
+  - - 78360
+    - asm
+    - Clip3FTP
+  - - 78496
+    - asm
+    - Clip4FTP
+  - - 78648
+    - asm
+    - Clip3FT
+  - - 79016
+    - asm
+    - Clip4FT
+  - - 79444
+    - asm
+    - ClipFT
+  - - 81492
+    - asm
+    - ZClipFT
+  - - 81776
+    - asm
+    - Clip3GTP
+  - - 81936
+    - asm
+    - Clip4GTP
+  - - 82120
+    - asm
+    - Clip3GT
+  - - 82584
+    - asm
+    - Clip4GT
+  - - 83144
+    - asm
+    - ClipGT
+  - - 85192
+    - asm
+    - ZClipGT
+  - - 85504
+    - asm
+    - GsTMDdivTF3L
+  - - 86264
+    - asm
+    - ReadSZfifo3
+  - - 86296
+    - asm
+    - RotAverage3
+  - - 86392
+    - asm
+    - RotAverageNclipColorCol3
+  - - 86600
+    - asm
+    - GsTMDdivTG3L
+  - - 87232
+    - asm
+    - RCpolyFT3
+  - - 88256
+    - asm
+    - RCpolyGT3
+  - - 89440
+    - asm
+    - ratan2
+  - - 89824
+    - asm
+    - _patch_gte
+  - - 89984
+    - asm
+    - GsTMDfastNF3
+  - - 90300
+    - asm
+    - GsTMDfastF3NL
+  - - 90620
+    - asm
+    - GsTMDfastF3L
+  - - 90948
+    - asm
+    - GsTMDfastF3LFG
+  - - 91280
+    - asm
+    - GsTMDfastNF4
+  - - 91640
+    - asm
+    - GsTMDfastF4NL
+  - - 92004
+    - asm
+    - GsTMDfastF4L
+  - - 92380
+    - asm
+    - GsTMDfastF4LFG
+  - - 92768
+    - asm
+    - GsTMDfastNG3
+  - - 93096
+    - asm
+    - GsTMDfastG3NL
+  - - 93416
+    - asm
+    - GsTMDfastG3L
+  - - 93816
+    - asm
+    - GsTMDfastG3LFG
+  - - 94224
+    - asm
+    - GsTMDfastNG4
+  - - 94608
+    - asm
+    - GsTMDfastG4NL
+  - - 94980
+    - asm
+    - GsTMDfastG4L
+  - - 95460
+    - asm
+    - GsTMDfastG4LFG
+  - - 95952
+    - asm
+    - GsTMDfastTNF4
+  - - 96368
+    - asm
+    - GsTMDfastTF4NL
+  - - 96780
+    - asm
+    - GsTMDfastTF4L
+  - - 97208
+    - asm
+    - GsTMDfastTF4LFG
+  - - 97648
+    - asm
+    - GsTMDfastTNG4
+  - - 98092
+    - asm
+    - GsTMDfastTG4NL
+  - - 98500
+    - asm
+    - GsTMDfastTG4L
+  - - 99024
+    - asm
+    - GsTMDfastTG4LFG
+  - - 99552
+    - asm
+    - LoadTPage
+  - - 99788
+    - asm
+    - LoadClut
+  - - 99892
+    - asm
+    - LoadClut2
+  - - 99996
+    - asm
+    - SetDefDrawEnv
+  - - 100204
+    - asm
+    - SetDefDispEnv
+  - - 100264
+    - asm
+    - SetDumpFnt
+  - - 100328
+    - asm
+    - FntLoad
+  - - 100492
+    - asm
+    - FntOpen
+  - - 101188
+    - asm
+    - FntFlush
+  - - 101980
+    - asm
+    - FntPrint
+  - - 102972
+    - asm
+    - GetTPage
+  - - 103180
+    - asm
+    - GetClut
+  - - 103204
+    - asm
+    - DumpTPage
+  - - 103412
+    - asm
+    - DumpClut
+  - - 103476
+    - asm
+    - NextPrim
+  - - 103504
+    - asm
+    - IsEndPrim
+  - - 103532
+    - asm
+    - AddPrim
+  - - 103592
+    - asm
+    - AddPrims
+  - - 103652
+    - asm
+    - CatPrim
+  - - 103688
+    - asm
+    - TermPrim
+  - - 103712
+    - asm
+    - SetSemiTrans
+  - - 103752
+    - asm
+    - SetShadeTex
+  - - 103792
+    - asm
+    - SetPolyF3
+  - - 103812
+    - asm
+    - SetPolyFT3
+  - - 103832
+    - asm
+    - SetPolyG3
+  - - 103852
+    - asm
+    - SetPolyGT3
+  - - 103872
+    - asm
+    - SetPolyF4
+  - - 103892
+    - asm
+    - SetPolyFT4
+  - - 103912
+    - asm
+    - SetPolyG4
+  - - 103932
+    - asm
+    - SetPolyGT4
+  - - 103952
+    - asm
+    - SetSprt8
+  - - 103972
+    - asm
+    - SetSprt16
+  - - 103992
+    - asm
+    - SetSprt
+  - - 104012
+    - asm
+    - SetTile1
+  - - 104032
+    - asm
+    - SetTile8
+  - - 104052
+    - asm
+    - SetTile16
+  - - 104072
+    - asm
+    - SetTile
+  - - 104092
+    - asm
+    - SetLineF2
+  - - 104112
+    - asm
+    - SetLineG2
+  - - 104132
+    - asm
+    - SetLineF3
+  - - 104164
+    - asm
+    - SetLineG3
+  - - 104196
+    - asm
+    - SetLineF4
+  - - 104228
+    - asm
+    - SetLineG4
+  - - 104260
+    - asm
+    - SetDrawTPage
+  - - 104440
+    - asm
+    - SetDrawMove
+  - - 104536
+    - asm
+    - SetDrawLoad
+  - - 104644
+    - asm
+    - MargePrim
+  - - 104700
+    - asm
+    - DumpDrawEnv
+  - - 105084
+    - asm
+    - DumpDispEnv
+  - - 105256
+    - asm
+    - ResetGraph
+  - - 105644
+    - asm
+    - SetGraphReverse
+  - - 105920
+    - asm
+    - SetGraphDebug
+  - - 106020
+    - asm
+    - SetGraphQueue
+  - - 106192
+    - asm
+    - GetGraphType
+  - - 106208
+    - asm
+    - GetGraphDebug
+  - - 106224
+    - asm
+    - DrawSyncCallback
+  - - 106316
+    - asm
+    - SetDispMask
+  - - 106472
+    - asm
+    - DrawSync
+  - - 106580
+    - asm
+    - checkRECT
+  - - 106876
+    - asm
+    - ClearImage
+  - - 107024
+    - asm
+    - ClearImage2
+  - - 107180
+    - asm
+    - LoadImage
+  - - 107280
+    - asm
+    - StoreImage
+  - - 107380
+    - asm
+    - MoveImage
+  - - 107576
+    - asm
+    - ClearOTag
+  - - 107760
+    - asm
+    - ClearOTagR
+  - - 107912
+    - asm
+    - DrawPrim
+  - - 108008
+    - asm
+    - DrawOTag
+  - - 108124
+    - asm
+    - PutDrawEnv
+  - - 108384
+    - asm
+    - DrawOTagEnv
+  - - 108668
+    - asm
+    - GetDrawEnv
+  - - 108724
+    - asm
+    - PutDispEnv
+  - - 109916
+    - asm
+    - GetDispEnv
+  - - 109972
+    - asm
+    - GetODE
+  - - 110020
+    - asm
+    - SetTexWindow
+  - - 110080
+    - asm
+    - SetDrawArea
+  - - 110212
+    - asm
+    - SetDrawOffset
+  - - 110280
+    - asm
+    - SetPriority
+  - - 110324
+    - asm
+    - SetDrawMode
+  - - 110412
+    - asm
+    - SetDrawEnv
+  - - 110948
+    - asm
+    - SetDrawEnv2
+  - - 111604
+    - asm
+    - get_mode
+  - - 111692
+    - asm
+    - get_cs
+  - - 111896
+    - asm
+    - get_ce
+  - - 112100
+    - asm
+    - get_ofs
+  - - 112168
+    - asm
+    - get_tw
+  - - 112300
+    - asm
+    - get_dx
+  - - 112476
+    - asm
+    - _status
+  - - 112500
+    - asm
+    - _otc
+  - - 112732
+    - asm
+    - _clr
+  - - 113336
+    - asm
+    - _dws
+  - - 113908
+    - asm
+    - _drs
+  - - 114552
+    - asm
+    - _ctl
+  - - 114592
+    - asm
+    - _getctl
+  - - 114612
+    - asm
+    - _cwb
+  - - 114692
+    - asm
+    - _cwc
+  - - 114768
+    - asm
+    - _param
+  - - 114816
+    - asm
+    - _addque
+  - - 114852
+    - asm
+    - _addque2
+  - - 115588
+    - asm
+    - _exeque
+  - - 116336
+    - asm
+    - _reset
+  - - 116684
+    - asm
+    - _sync
+  - - 117012
+    - asm
+    - set_alarm
+  - - 117064
+    - asm
+    - get_alarm
+  - - 117428
+    - asm
+    - _version
+  - - 117648
+    - asm
+    - memset_8002C390
+  - - 117692
+    - asm
+    - OpenTIM
+  - - 117708
+    - asm
+    - ReadTIM
+  - - 117812
+    - asm
+    - OpenTMD
+  - - 117876
+    - asm
+    - ReadTMD
+  - - 118560
+    - asm
+    - get_tim_addr
+  - - 118848
+    - asm
+    - get_tmd_addr
+  - - 119256
+    - asm
+    - unpack_packet
+  - - 123736
+    - asm
+    - GsInitGraph
+  - - 123856
+    - asm
+    - gpu_init
+  - - 124224
+    - asm
+    - GsInitGraph2
+  - - 124344
+    - asm
+    - valiable_init
+  - - 124956
+    - asm
+    - GsSortClear
+  - - 125272
+    - asm
+    - GsGetActiveBuff
+  - - 125288
+    - asm
+    - GsSetDrawBuffOffset
+  - - 125564
+    - asm
+    - SetGeomOffset
+  - - 125596
+    - asm
+    - GsSetDrawBuffClip
+  - - 125740
+    - asm
+    - GsSetOffset
+  - - 125988
+    - asm
+    - GsSetClip
+  - - 126116
+    - asm
+    - GsSwapDispBuff
+  - - 126296
+    - asm
+    - GsInitCoordinate2
+  - - 126420
+    - asm
+    - GsInitCoord2param
+  - - 126464
+    - asm
+    - GsSetLsMatrix
+  - - 126512
+    - asm
+    - GsSetLightMatrix
+  - - 126668
+    - asm
+    - GsSetLightMatrix2
+  - - 126720
+    - asm
+    - GsMulCoord0
+  - - 126868
+    - asm
+    - GsMulCoord2
+  - - 127000
+    - asm
+    - GsMulCoord3
+  - - 127132
+    - asm
+    - print_matrix
+  - - 127244
+    - asm
+    - print_vector
+  - - 127296
+    - asm
+    - MulMatrix0
+  - - 127568
+    - asm
+    - MulMatrix
+  - - 127840
+    - asm
+    - MulMatrix2
+  - - 128112
+    - asm
+    - SetLightMatrix
+  - - 128160
+    - asm
+    - GsSetNearClip
+  - - 128176
+    - asm
+    - GsDefDispBuff
+  - - 128336
+    - asm
+    - GsInit3D
+  - - 128456
+    - asm
+    - GsMapModelingData
+  - - 128576
+    - asm
+    - GsSetProjection
+  - - 128608
+    - asm
+    - SetGeomScreen
+  - - 128624
+    - asm
+    - GsSetFlatLight
+  - - 129868
+    - asm
+    - gte_set_lc
+  - - 129972
+    - asm
+    - gte_read_lc
+  - - 130052
+    - asm
+    - SetColorMatrix
+  - - 130100
+    - asm
+    - GsSetLightMode
+  - - 130240
+    - asm
+    - GsSetFogParam
+  - - 130320
+    - asm
+    - SetVertex0
+  - - 130336
+    - asm
+    - SetVertex1
+  - - 130352
+    - asm
+    - SetVertex2
+  - - 130368
+    - asm
+    - SetVertexTri
+  - - 130400
+    - asm
+    - SetRGBfifo
+  - - 130420
+    - asm
+    - SetIR123
+  - - 130440
+    - asm
+    - SetIR0
+  - - 130452
+    - asm
+    - SetSZfifo3
+  - - 130472
+    - asm
+    - SetSZfifo4
+  - - 130496
+    - asm
+    - SetSXSYfifo
+  - - 130516
+    - asm
+    - SetRii
+  - - 130536
+    - asm
+    - SetMAC123
+  - - 130556
+    - asm
+    - SetData32
+  - - 130568
+    - asm
+    - SetDQA
+  - - 130580
+    - asm
+    - SetDQB
+  - - 130592
+    - asm
+    - SetFarColor
+  - - 130624
+    - asm
+    - GsSetAmbient
+  - - 130664
+    - asm
+    - SetBackColor
+  - - 130696
+    - asm
+    - GsDrawOt
+  - - 130732
+    - asm
+    - GsClearOt
+  - - 130820
+    - asm
+    - gte_init
+  - - 130896
+    - asm
+    - GsSetWorkBase
+  - - 130912
+    - asm
+    - GsSetRefView2
+  - - 131892
+    - asm
+    - scale_view_param
+  - - 132132
+    - asm
+    - select_max_param
+  - - 132332
+    - asm
+    - len_param
+  - - 132360
+    - asm
+    - TransposeMatrix
+  - - 132440
+    - asm
+    - gte_rotate_z_matrix
+  - - 132624
+    - asm
+    - Gssub_make_matrix
+  - - 132820
+    - asm
+    - GsGetLw
+  - - 133528
+    - asm
+    - GsGetLs
+  - - 134252
+    - asm
+    - GsGetLws
+  - - 135052
+    - asm
+    - GsScaleScreen
+  - - 135348
+    - asm
+    - GsSetRefView2L
+  - - 136896
+    - asm
+    - csqrt_1
+  - - 137236
+    - asm
+    - csqrt
+  - - 137392
+    - asm
+    - LightColor
+  - - 137432
+    - asm
+    - DpqColorLight
+  - - 137472
+    - asm
+    - DpqColor3
+  - - 137532
+    - asm
+    - Intpl
+  - - 137568
+    - asm
+    - Square12
+  - - 137608
+    - asm
+    - Square0
+  - - 137648
+    - asm
+    - AverageZ3
+  - - 137680
+    - asm
+    - AverageZ4
+  - - 137716
+    - asm
+    - OuterProduct12
+  - - 137804
+    - asm
+    - OuterProduct0
+  - - 137892
+    - asm
+    - Lzc
+  - - 137920
+    - asm
+    - GsLinkObject3
+  - - 138052
+    - asm
+    - GsSortObject3
+  - - 138876
+    - asm
+    - RotPMD_F3
+  - - 139116
+    - asm
+    - RotPMD_G3
+  - - 139356
+    - asm
+    - RotPMD_FT3
+  - - 139620
+    - asm
+    - RotPMD_GT3
+  - - 139884
+    - asm
+    - RotPMD_F4
+  - - 140120
+    - asm
+    - RotPMD_G4
+  - - 140356
+    - asm
+    - RotPMD_FT4
+  - - 140616
+    - asm
+    - RotPMD_GT4
+  - - 140876
+    - asm
+    - RotPMD_SV_F3
+  - - 141144
+    - asm
+    - RotPMD_SV_G3
+  - - 141412
+    - asm
+    - RotPMD_SV_FT3
+  - - 141704
+    - asm
+    - RotPMD_SV_GT3
+  - - 141996
+    - asm
+    - RotPMD_SV_F4
+  - - 142296
+    - asm
+    - RotPMD_SV_G4
+  - - 142596
+    - asm
+    - RotPMD_SV_FT4
+  - - 142920
+    - asm
+    - RotPMD_SV_GT4
+  - - 143244
+    - asm
+    - GsLinkObject4
+  - - 143624
+    - asm
+    - GsSortObject4
+  - - 145820
+    - asm
+    - GsTMDdivF3L
+  - - 146956
+    - asm
+    - RotAverageNclipColorDpq3
+  - - 147164
+    - asm
+    - GsTMDdivF3NL
+  - - 147652
+    - asm
+    - GsTMDdivNF3
+  - - 148140
+    - asm
+    - GsTMDdivTF3LFG
+  - - 148908
+    - asm
+    - GsTMDdivTF3NL
+  - - 149556
+    - asm
+    - GsTMDdivTNF3
+  - - 150204
+    - asm
+    - GsTMDdivG3L
+  - - 151364
+    - asm
+    - RotAverageNclipColorDpq3_1
+  - - 151620
+    - asm
+    - GsTMDdivG3NL
+  - - 152124
+    - asm
+    - GsTMDdivNG3
+  - - 153264
+    - asm
+    - GsTMDdivTG3NL
+  - - 153824
+    - asm
+    - GsTMDdivTNG3
+  - - 154396
+    - asm
+    - GsTMDdivF4L
+  - - 155012
+    - asm
+    - ReadSZfifo4
+  - - 155044
+    - asm
+    - GsTMDdivF4LFG
+  - - 155664
+    - asm
+    - GsTMDdivF4NL
+  - - 156232
+    - asm
+    - GsTMDdivNF4
+  - - 156804
+    - asm
+    - GsTMDdivTF4L
+  - - 157472
+    - asm
+    - GsTMDdivTF4LFG
+  - - 158144
+    - asm
+    - GsTMDdivTF4NL
+  - - 158784
+    - asm
+    - GsTMDdivTNF4
+  - - 159428
+    - asm
+    - GsTMDdivG4L
+  - - 160108
+    - asm
+    - GsTMDdivG4LFG
+  - - 160812
+    - asm
+    - GsTMDdivG4NL
+  - - 161412
+    - asm
+    - GsTMDdivNG4
+  - - 162016
+    - asm
+    - GsTMDdivTG4L
+  - - 162760
+    - asm
+    - GsTMDdivTG4LFG
+  - - 163528
+    - asm
+    - GsTMDdivTG4NL
+  - - 164176
+    - asm
+    - GsTMDdivTNG4
+  - - 164856
+    - asm
+    - RCpolyF3
+  - - 165736
+    - asm
+    - RCpolyG3
+  - - 166776
+    - asm
+    - RCpolyF4
+  - - 167928
+    - asm
+    - RCpolyFT4
+  - - 169240
+    - asm
+    - RCpolyG4
+  - - 170600
+    - asm
+    - RCpolyGT4
+  - - 172168
+    - asm
+    - GsTMDfastTNF3
+  - - 172532
+    - asm
+    - GsTMDfastTF3NL
+  - - 172888
+    - asm
+    - GsTMDfastTF3L
+  - - 173256
+    - asm
+    - GsTMDfastTF3LFG
+  - - 173624
+    - asm
+    - GsTMDfastTNG3
+  - - 174000
+    - asm
+    - GsTMDfastTG3NL
+  - - 174348
+    - asm
+    - GsTMDfastTG3L
+  - - 174784
+    - asm
+    - GsTMDfastTG3LFG
+  - - 175224
+    - asm
+    - GsTMDfastG3GL
+  - - 175716
+    - asm
+    - GsTMDfastG3GLFG
+  - - 176208
+    - asm
+    - GsTMDfastG3GNL
+  - - 176568
+    - asm
+    - GsTMDfastF3GL
+  - - 177084
+    - asm
+    - GsTMDfastF3GLFG
+  - - 177600
+    - asm
+    - GsTMDfastF3GNL
+  - - 177980
+    - asm
+    - GsTMDfastF4GL
+  - - 178628
+    - asm
+    - GsTMDfastF4GLFG
+  - - 179276
+    - asm
+    - GsTMDfastF4GNL
+  - - 179748
+    - asm
+    - GsTMDfastG4GL
+  - - 180372
+    - asm
+    - GsTMDfastG4GLFG
+  - - 180996
+    - asm
+    - GsTMDfastG4GNL
+  - - 181448
+    - asm
+    - PadInit
+  - - 181528
+    - asm
+    - PadRead
+  - - 181568
+    - asm
+    - PadStop
+  - - 181600
+    - asm
+    - VSync
+  - - 181928
+    - asm
+    - v_wait
+  - - 182084
+    - asm
+    - ResetCallback
+  - - 182132
+    - asm
+    - InterruptCallback
+  - - 182180
+    - asm
+    - DMACallback
+  - - 182228
+    - asm
+    - VSyncCallback
+  - - 182280
+    - asm
+    - VSyncCallbacks
+  - - 182328
+    - asm
+    - StopCallback
+  - - 182376
+    - asm
+    - RestartCallback
+  - - 182424
+    - asm
+    - CheckCallback
+  - - 182440
+    - asm
+    - GetIntrMask
+  - - 182464
+    - asm
+    - SetIntrMask
+  - - 182492
+    - asm
+    - startIntr
+  - - 182712
+    - asm
+    - trapIntr
+  - - 183200
+    - asm
+    - setIntr
+  - - 183540
+    - asm
+    - stopIntr
+  - - 183712
+    - asm
+    - restartIntr
+  - - 183848
+    - asm
+    - memclr_8003C628
+  - - 183892
+    - asm
+    - startIntrVSync
+  - - 183980
+    - asm
+    - trapIntrVSync
+  - - 184100
+    - asm
+    - setIntrVSync
+  - - 184144
+    - asm
+    - memclr_8003C750
+  - - 184188
+    - asm
+    - startIntrDMA
+  - - 184268
+    - asm
+    - trapIntrDMA
+  - - 184656
+    - asm
+    - setIntrDMA
+  - - 184824
+    - asm
+    - memclr_8003C9F8
+  - - 184868
+    - asm
+    - SetVideoMode
+  - - 184892
+    - asm
+    - GetVideoMode
+  - - 184908
+    - asm
+    - InitHeap
+  - - 184924
+    - asm
+    - FlushCache
+  - - 184940
+    - asm
+    - GPU_cw
+  - - 184956
+    - asm
+    - _bu_init
+  - - 184980
+    - asm
+    - _96_remove
+  - - 185004
+    - asm
+    - OpenEvent
+  - - 185020
+    - asm
+    - CloseEvent
+  - - 185036
+    - asm
+    - TestEvent
+  - - 185052
+    - asm
+    - EnableEvent
+  - - 185068
+    - asm
+    - PAD_dr
+  - - 185084
+    - asm
+    - ReturnFromException
+  - - 185100
+    - asm
+    - ResetEntryInt
+  - - 185116
+    - asm
+    - HookEntryInt
+  - - 185132
+    - asm
+    - EnterCriticalSection
+  - - 185148
+    - asm
+    - ExitCriticalSection
+  - - 185164
+    - asm
+    - open
+  - - 185180
+    - asm
+    - lseek
+  - - 185196
+    - asm
+    - read
+  - - 185212
+    - asm
+    - write
+  - - 185228
+    - asm
+    - close
+  - - 185244
+    - asm
+    - format
+  - - 185260
+    - asm
+    - ChangeClearPAD
+  - - 185276
+    - asm
+    - ChangeClearRCnt
+  - - 185292
+    - asm
+    - SetInitPadFlag
+  - - 185308
+    - asm
+    - ReadInitPadFlag
+  - - 185324
+    - asm
+    - PAD_init
+  - - 185464
+    - asm
+    - InitPAD
+  - - 185604
+    - asm
+    - StartPAD
+  - - 185652
+    - asm
+    - StopPAD
+  - - 185700
+    - asm
+    - SetPatchPad
+  - - 185828
+    - asm
+    - RemovePatchPad
+  - - 185884
+    - asm
+    - _Pad1
+  - - 185988
+    - asm
+    - _IsVSync
+  - - 186052
+    - asm
+    - InitPAD2
+  - - 186068
+    - asm
+    - StartPAD2
+  - - 186084
+    - asm
+    - StopPAD2
+  - - 186100
+    - asm
+    - PAD_init2
+  - - 186116
+    - asm
+    - SysEnqIntRP
+  - - 186132
+    - asm
+    - SysDeqIntRP
+  - - 186148
+    - asm
+    - EnablePAD
+  - - 186168
+    - asm
+    - DesablePAD
+  - - 186188
+    - asm
+    - _patch_pad
+  - - 186292
+    - asm
+    - SendPAD
+  - - 186388
+    - asm
+    - _SendPAD
+  - - 186428
+    - asm
+    - _send_pad
+  - start: 186552
+    type: data
+    name: event_patch_template
+    linker_section: .text
+    linker_section_order: .text
+  - - 186580
+    - asm
+    - AddCOMB
+  - - 186636
+    - asm
+    - DelCOMB
+  - - 186700
+    - asm
+    - ChangeClearSIO
+  - - 186708
+    - asm
+    - SioAnsyncRead
+  - - 186804
+    - asm
+    - SioSyncroRead
+  - - 187444
+    - asm
+    - SioAnsyncWrite
+  - - 187544
+    - asm
+    - SioSyncroWrite
+  - - 188180
+    - asm
+    - _comb_control
+  - - 189480
+    - asm
+    - EvalpSio
+  - - 189604
+    - asm
+    - HandleSio
+  - - 190524
+    - asm
+    - r_sioinit
+  - - 190812
+    - asm
+    - r_sioopen
+  - - 190820
+    - asm
+    - r_sioclose
+  - - 190828
+    - asm
+    - r_sioremove
+  - - 190988
+    - asm
+    - r_siostrategy
+  - - 191224
+    - asm
+    - __nulldev
+  - - 191232
+    - asm
+    - DeliverEvent
+  - - 191248
+    - asm
+    - AddDrv
+  - - 191264
+    - asm
+    - DelDrv
+  - - 191280
+    - asm
+    - _SpuInit
+  - - 191528
+    - asm
+    - SpuStart
+  - - 191652
+    - asm
+    - _spu_init
+  - - 192312
+    - asm
+    - _spu_writeByIO
+  - - 192772
+    - asm
+    - _spu_FiDMA
+  - - 192980
+    - asm
+    - _spu_r_
+  - - 193168
+    - asm
+    - _spu_t
+  - - 193824
+    - asm
+    - _spu_write
+  - - 193960
+    - asm
+    - _spu_read
+  - - 194064
+    - asm
+    - _spu_FsetRXX
+  - - 194136
+    - asm
+    - _spu_FsetRXXa
+  - - 194300
+    - asm
+    - _spu_FgetRXXa
+  - - 194360
+    - asm
+    - _spu_FsetPCR
+  - - 194456
+    - asm
+    - _spu_FsetDelayW
+  - - 194500
+    - asm
+    - _spu_FsetDelayR
+  - - 194544
+    - asm
+    - _spu_FwaitFs
+  - - 194640
+    - asm
+    - _SpuDataCallback
+  - - 194676
+    - asm
+    - SpuInit
+  - - 194708
+    - asm
+    - SpuQuit
+  - - 194832
+    - asm
+    - DisableEvent
+  - - 194848
+    - asm
+    - SpuSetMute
+  - - 194936
+    - asm
+    - SpuSetNoiseVoice
+  - - 194972
+    - asm
+    - _SpuSetAnyVoice
+  - - 195492
+    - asm
+    - SpuSetNoiseClock
+  - - 195572
+    - asm
+    - SpuSetKey
+  - - 196080
+    - asm
+    - SpuSetKeyOnWithAttr
+  - - 196132
+    - asm
+    - SpuGetKeyStatus
+  - - 196280
+    - asm
+    - SpuRead
+  - - 196376
+    - asm
+    - SpuSetTransferStartAddr
+  - - 196464
+    - asm
+    - SpuSetTransferMode
+  - - 196516
+    - asm
+    - SpuWritePartly
+  - - 196656
+    - asm
+    - SpuIsTransferCompleted
+  - - 196824
+    - asm
+    - SpuSetCommonAttr
+  - - 197740
+    - asm
+    - SpuSetVoiceAttr
+  - - 197780
+    - asm
+    - _SpuSetVoiceAttr
+  - - 199428
+    - asm
+    - _spu_note2pitch
+  - - 199668
+    - asm
+    - _spu_pitch2note
+  - - 200016
+    - asm
+    - StSetRing
+  - - 200064
+    - asm
+    - CdInit
+  - - 200208
+    - asm
+    - def_cbsync
+  - - 200248
+    - asm
+    - def_cbready
+  - - 200288
+    - asm
+    - def_cbread
+  - - 200328
+    - asm
+    - CdStatus
+  - - 200344
+    - asm
+    - CdMode
+  - - 200360
+    - asm
+    - CdLastCom
+  - - 200376
+    - asm
+    - CdLastPos
+  - - 200392
+    - asm
+    - CdReset
+  - - 200500
+    - asm
+    - CdFlush
+  - - 200532
+    - asm
+    - CdSetDebug
+  - - 200556
+    - asm
+    - CdComstr
+  - - 200608
+    - asm
+    - CdIntstr
+  - - 200660
+    - asm
+    - CdSync
+  - - 200692
+    - asm
+    - CdReady
+  - - 200724
+    - asm
+    - CdSyncCallback
+  - - 200748
+    - asm
+    - CdReadyCallback
+  - - 200772
+    - asm
+    - CdControl
+  - - 201084
+    - asm
+    - CdControlF
+  - - 201384
+    - asm
+    - CdControlB
+  - - 201708
+    - asm
+    - CdMix
+  - - 201740
+    - asm
+    - CdGetSector
+  - - 201772
+    - asm
+    - CdDataCallback
+  - - 201808
+    - asm
+    - CdDataSync
+  - - 201840
+    - asm
+    - CdIntToPos
+  - - 202100
+    - asm
+    - CdPosToInt
+  - - 202228
+    - asm
+    - getintr
+  - - 203644
+    - asm
+    - CD_sync
+  - - 204284
+    - asm
+    - CD_ready
+  - - 205000
+    - asm
+    - CD_cw
+  - - 206052
+    - asm
+    - CD_vol
+  - - 206188
+    - asm
+    - CD_flush
+  - - 206412
+    - asm
+    - CD_initvol
+  - - 206656
+    - asm
+    - CD_initintr
+  - - 206736
+    - asm
+    - CD_init
+  - - 207228
+    - asm
+    - CD_datasync
+  - - 207592
+    - asm
+    - CD_getsector
+  - - 207848
+    - asm
+    - CD_set_test_parmnum
+  - - 207864
+    - asm
+    - callback
+  - - 208092
+    - asm
+    - CdSearchFile
+  - - 208808
+    - asm
+    - _cmp
+  - - 208840
+    - asm
+    - CD_newmedia
+  - - 209576
+    - asm
+    - CD_searchdir
+  - - 209744
+    - asm
+    - CD_cachefile
+  - - 210428
+    - asm
+    - cd_read
+  - - 210536
+    - asm
+    - memcpy_80042E68
+  - - 210588
+    - asm
+    - cb_read
+  - - 211120
+    - asm
+    - cd_read_retry
+  - - 211580
+    - asm
+    - CdReadBreak
+  - - 211660
+    - asm
+    - CdRead
+  - - 211884
+    - asm
+    - CdReadSync
+  - - 212088
+    - asm
+    - CdReadCallback
+  - - 212112
+    - asm
+    - CdRead2
+  - - 212260
+    - asm
+    - StCdInterrupt2
+  - - 212292
+    - asm
+    - StClearRing
+  - - 212388
+    - asm
+    - StUnSetRing
+  - - 212476
+    - asm
+    - data_ready_callback
+  - - 212620
+    - asm
+    - StGetBackloc
+  - - 212716
+    - asm
+    - StSetStream
+  - - 212852
+    - asm
+    - StFreeRing
+  - - 213036
+    - asm
+    - init_ring_status
+  - - 213096
+    - asm
+    - StGetNext
+  - - 213292
+    - asm
+    - StSetMask
+  - - 213324
+    - asm
+    - StCdInterrupt
+  - - 215740
+    - asm
+    - mem2mem
+  - - 215792
+    - asm
+    - dma_execute
+  - - 216236
+    - asm
+    - _card_info
+  - - 216252
+    - asm
+    - _card_load
+  - - 216268
+    - asm
+    - _card_clear
+  - - 216324
+    - asm
+    - _card_write
+  - - 216340
+    - asm
+    - _new_card
+  - - 216356
+    - asm
+    - InitCARD
+  - - 216440
+    - asm
+    - StartCARD
+  - - 216496
+    - asm
+    - StopCARD
+  - - 216544
+    - asm
+    - InitCARD2
+  - - 216560
+    - asm
+    - StartCARD2
+  - - 216576
+    - asm
+    - StopCARD2
+  - - 216680
+    - asm
+    - _patch_card
+  - - 216864
+    - asm
+    - _patch_card2
+  - - 217152
+    - asm
+    - PCcreat
+  - - 217184
+    - asm
+    - PCread
+  - - 217376
+    - asm
+    - _SN_write
+  - - 217400
+    - asm
+    - exit
+  - - 217424
+    - asm
+    - puts
+  - - 217448
+    - asm
+    - setjmp
+  - - 217464
+    - asm
+    - strcat
+  - - 217480
+    - asm
+    - strcmp
+  - - 217496
+    - asm
+    - strncmp
+  - - 217512
+    - asm
+    - strcpy
+  - - 217528
+    - asm
+    - strlen
+  - - 217544
+    - asm
+    - bzero
+  - - 217560
+    - asm
+    - memcpy_800449D8
+  - - 217576
+    - asm
+    - memset_800449E8
+  - - 217592
+    - asm
+    - rand
+  - - 217608
+    - asm
+    - srand
+  - - 217624
+    - asm
+    - printf
+  - - 217640
+    - asm
+    - sprintf
+  - - 219780
+    - asm
+    - memchr
+  - - 219796
+    - asm
+    - memmove
+  - - 219904
+    - asm
+    - bcmp
+  - - 220072
+    - data
+    - 35BA8
+- - 266240

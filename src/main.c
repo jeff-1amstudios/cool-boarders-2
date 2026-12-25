@@ -526,6 +526,8 @@ extern void *D_8004862C;
 extern void func_80044830(int fd);
 extern int func_8001E6F4(char *filename, int x, int y, int width, int height, void *buffer);
 
+extern PadCalibration pad_calibration;
+
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
 {
@@ -10098,4 +10100,72 @@ void func_8001B5D0(void)
             (&D_80047D18)[port] = 0;
         }
     }
+}
+
+// FUNCTION: SCUS_943.58:0x8001B6A8
+void func_8001B6A8(unsigned char *input, unsigned char *output)
+{
+    int i;
+    short delta;
+    short negative;
+
+    switch (input[4]) {
+    case 0x53:
+    case 0x73:
+        for (i = 0; i < 4; i++) {
+            delta = input[i] - pad_calibration.sticks[i / 2].center[i % 2];
+            if (delta < 0) {
+                delta = -delta;
+                negative = -1;
+            } else {
+                negative = 0;
+            }
+            delta -= pad_calibration.sticks[i / 2].deadZone;
+            if (delta < 0) {
+                delta = 0;
+            } else if (delta > pad_calibration.sticks[i / 2].range) {
+                delta = 127;
+            } else {
+                delta = delta * 127 / pad_calibration.sticks[i / 2].range;
+            }
+            output[i] = negative ? -delta + 128 : delta + 128;
+        }
+        break;
+
+    case 0x23:
+        delta = input[0] - pad_calibration.twistCenter;
+        if (delta < 0) {
+            delta = -delta;
+            negative = -1;
+        } else {
+            negative = 0;
+        }
+        delta -= pad_calibration.twistDeadZone;
+        if (delta < 0) {
+            delta = 0;
+        } else if (delta > pad_calibration.twistRange) {
+            delta = 127;
+        } else {
+            delta = delta * 127 / pad_calibration.twistRange;
+        }
+        output[0] = negative ? -delta + 128 : delta + 128;
+        for (i = 1; i < 4; i++) {
+            delta = input[i] - pad_calibration.buttonDeadZone;
+            if (delta < 0) {
+                output[i] = 0;
+            } else if (delta > pad_calibration.buttonRange) {
+                output[i] = 255;
+            } else {
+                output[i] = delta * 255 / pad_calibration.buttonRange;
+            }
+        }
+        break;
+
+    default:
+        for (i = 0; i < 4; i++) {
+            output[i] = input[i];
+        }
+        break;
+    }
+    output[4] = input[4];
 }
