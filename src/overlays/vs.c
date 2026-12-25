@@ -599,6 +599,9 @@ extern short D_800A28F4;
 extern short D_800A28F6;
 extern short D_800A28F8;
 
+extern short D_80099CAA;
+extern u_long D_800A2900[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9003,5 +9006,34 @@ void func_80080610(BpModelHeader *model, short course, short skip, short reverse
         GsLinkObject4((u_long)model, &D_800A28D8, 0);
         D_800A28D8.coord2 = &D_800A2888;
         D_800A28D8.attribute = 0;
+    }
+}
+
+// FUNCTION: VS.BIN:0x80080B38
+void func_80080B38(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_80099CAA++;
+    if (D_80099CAA > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_800A2900);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_800A2900);
+        D_80099CAA = 0;
     }
 }
