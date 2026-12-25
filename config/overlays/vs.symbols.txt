@@ -621,3 +621,17 @@ D_800A2F1C = 0x800A2F1C; // type:u32 size:0x4
 D_800A2F18 = 0x800A2F18; // type:u32 size:0x4
 D_8009D5A4 = 0x8009D5A4;
 D_8009D5A8 = 0x8009D5A8;
+
+func_80086DE0 = 0x80086DE0; // type:func
+
+func_80086F9C = 0x80086F9C; // type:func
+
+func_80012868 = 0x80012868; // type:func
+
+func_80015B70 = 0x80015B70; // type:func
+
+func_8001B320 = 0x8001B320; // type:func
+
+D_8004534C = 0x8004534C; // type:s16 size:0x2
+
+D_80047DC0 = 0x80047DC0; // type:u16 size:0x2

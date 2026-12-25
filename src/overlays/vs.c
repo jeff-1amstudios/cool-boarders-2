@@ -617,6 +617,13 @@ extern unsigned int D_800A2F18;
 extern unsigned int D_8009D5A4[][2];
 extern unsigned int D_8009D5A8[][2];
 
+extern void func_80012868(RenderBuffer *buffers, unsigned int size);
+extern int func_80015B70(int sample, int volume);
+extern void *func_80086F9C(u_long *ot, void *cursor, unsigned int pressed,
+                           BpMenuState *state, int fifth, int sixth);
+extern short D_8004534C;
+extern unsigned short D_80047DC0;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9167,4 +9174,59 @@ PACKET *func_80086D60(GsOT_TAG *tag, PACKET *packet, int alternate,
         }
     }
     return packet;
+}
+
+// FUNCTION: VS.BIN:0x80086DE0
+int func_80086DE0(int event, int selection, int value, int mode)
+{
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    BpMenuState state;
+    int index;
+    unsigned int buttons;
+    unsigned int pressed;
+    unsigned int current;
+    RenderBuffer *buffer;
+
+    func_80012868(buffers, 0x4000);
+    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    if (event == 1) {
+        func_80015B70(0x12, 0x80);
+        state.active = 1;
+        state.delay = 20;
+    } else {
+        state.active = 0;
+        state.delay = 0;
+    }
+    index = D_8004534C;
+    state.value = value;
+    state.selection = selection;
+    state.initial_selection = selection;
+    state.mode = mode;
+    state.timer = 0;
+    buttons = -1;
+    while (state.active >= 0) {
+        current = func_8001B320(0, 0);
+        pressed = buttons;
+        buttons = current;
+        buffer = &buffers[index];
+        pressed = bp_menu_prepare_buffer(buffer, pressed, buttons);
+        ClearOTag(*(u_long **)buffer->unknown_70, 3);
+        *(void **)buffer->unknown_78 = func_80086F9C(
+            *(u_long **)buffer->unknown_70, *(void **)buffer->unknown_78,
+            pressed, &state, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(u_long **)buffer->unknown_70);
+        index = (index + 1) % 2;
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
+    return state.selection;
 }
