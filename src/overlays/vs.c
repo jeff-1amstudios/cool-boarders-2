@@ -680,6 +680,10 @@ extern int D_800A3274;
 extern int D_800A3278;
 extern int D_800A327C;
 
+extern int D_800A3240;
+extern int D_800A3630;
+extern EVECTOR D_800A2F40[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10424,4 +10428,22 @@ int func_8008F9D8(DVECTOR *first, DVECTOR *second, DVECTOR *third)
         if (max_x < 1024) return -1;
     }
     return 0;
+}
+
+// FUNCTION: VS.BIN:0x80092D24
+void func_80092D24(int near_limit, int distance)
+{
+    long offset_x;
+    long offset_y;
+    long projection;
+
+    D_800A3240 = near_limit;
+    D_800A3630 = distance;
+    ReadGeomOffset(&offset_x, &offset_y);
+    D_800A3270 = offset_x - D_80058E10 / 2;
+    D_800A3278 = offset_x + D_80058E10 / 2;
+    D_800A3274 = offset_y - D_80058E18 / 2;
+    D_800A327C = offset_y + D_80058E18 / 2;
+    projection = ReadGeomScreen();
+    InitClip(D_800A2F40, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
