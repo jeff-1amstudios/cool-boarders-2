@@ -675,6 +675,11 @@ extern BpMenuTextures D_80097440;
 extern DR_OFFSET *func_8008D970(u_long *ordering_table, void *cursor,
                                 int value, int mode, unsigned int frame);
 
+extern int D_800A3270;
+extern int D_800A3274;
+extern int D_800A3278;
+extern int D_800A327C;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10380,4 +10385,21 @@ int func_8008ED5C(BpKidHeader *source, unsigned char *output)
         output += blockSize;
     }
     return -1;
+}
+
+// FUNCTION: VS.BIN:0x8008F960
+short func_8008F960(short x, short y)
+{
+    short result = x < D_800A3270;
+
+    if (D_800A3278 < x) {
+        result |= 2;
+    }
+    if (y < D_800A3274) {
+        result |= 4;
+    }
+    if (D_800A327C < y) {
+        result |= 8;
+    }
+    return result;
 }
