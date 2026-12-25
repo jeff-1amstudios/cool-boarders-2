@@ -1041,4 +1041,6 @@ typedef struct VsResultBounce {
     short heights[4];
 } VsResultBounce;
 
+int func_8007E288(int fadeOutDuration, int singleStep);
+
 #endif
