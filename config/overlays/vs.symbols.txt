@@ -695,3 +695,4 @@ D_800A3270 = 0x800A3270; // type:s32 size:0x4
 D_800A3274 = 0x800A3274; // type:s32 size:0x4
 D_800A3278 = 0x800A3278; // type:s32 size:0x4
 D_800A327C = 0x800A327C; // type:s32 size:0x4
+func_8008F9D8 = 0x8008F9D8; // type:func
