@@ -1094,4 +1094,7 @@ POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
 
 long func_8008EA64(long x, long y, long z, short *angles);
 
+void func_8008EAFC(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
+                   unsigned int capacity, unsigned char blockSize);
+
 #endif
