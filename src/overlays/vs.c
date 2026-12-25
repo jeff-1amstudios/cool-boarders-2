@@ -9147,3 +9147,24 @@ PACKET *func_80086A58(GsOT_TAG *tag, PACKET *packet, int alternate,
     }
     return packet;
 }
+
+// FUNCTION: VS.BIN:0x80086D60
+PACKET *func_80086D60(GsOT_TAG *tag, PACKET *packet, int alternate,
+                       int *state, int paused, int extra)
+{
+    int y;
+
+    if (*state >= 0) {
+        y = -48;
+        if (alternate != 0) {
+            y = -16;
+        }
+        packet = func_8007D4CC(tag, packet, 0, y, extra);
+        if (*state >= 41) {
+            *state = -1;
+        } else if (paused == 0) {
+            ++*state;
+        }
+    }
+    return packet;
+}
