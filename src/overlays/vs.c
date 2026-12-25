@@ -9608,3 +9608,18 @@ DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
     } while (i < 2);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
+
+// FUNCTION: VS.BIN:0x80089B40
+int func_80089B40(unsigned short bits)
+{
+    int count = 0;
+    int bit = 0;
+
+    do {
+        if ((bits >> bit) & 1) {
+            count++;
+        }
+        bit++;
+    } while (bit < 16);
+    return count;
+}
