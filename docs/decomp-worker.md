@@ -51,6 +51,12 @@ Candidate C and header files have trailing blank lines removed after source
 scope review, before the whitespace check and content hashing. Other whitespace
 errors still fail review. Exact full-file validation remains required.
 
+Saved-branch replay also strips trailing spaces from new symbol lines and
+omits trailing blank symbol additions before checking its private index.
+Main's existing symbol text stays byte-for-byte intact; the original WIP
+remains in branch history and the retry archive. Private-index whitespace
+failures print Git's file and line diagnostic even when the checkout is clean.
+
 Accepted function blocks may receive inserted built-in scalar/pointer casts for
 type reconciliation. The scope audit preserves every other byte and reports
 image-qualified IDs for rejected block edits. Cast permission is provisional:

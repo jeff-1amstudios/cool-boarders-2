@@ -247,7 +247,12 @@ def replay_plan(root, active, head, main):
                             if definitions[match[1]] != int(match[2], 16):
                                 raise ValueError('Symbol address changed on main: ' + match[1])
                         else:
-                            pending.append(line)
+                            pending.append(line.rstrip(' \t'))
+                    # Symbol checkpoints may carry trailing blank lines too.
+                    # Normalize only replayed additions; retain main's exact
+                    # prefix and the original candidate in history/archive.
+                    while pending and not pending[-1].strip():
+                        pending.pop()
                     result = current
                     if pending:
                         result += ('' if current.endswith('\n') else '\n') + '\n'.join(pending) + '\n'
@@ -1026,7 +1031,10 @@ class Runner:
                     listing = self.w.git('ls-tree', main, '--', name).split()
                     mode = listing[0] if listing else '100644'
                     private_git('update-index', '--add', '--cacheinfo', mode, blob, name)
-                private_git('diff', '--cached', '--check', main)
+                # Let Git's path/line diagnostic reach the saved run output;
+                # check_output hides it behind a bare CalledProcessError.
+                subprocess.run(['git', 'diff', '--cached', '--check', main],
+                               cwd=self.w.ROOT, env=env, check=True)
                 tree = private_git('write-tree')
                 message = (f"Replay {key(active)} onto current main\n\n"
                            f"Saved candidate: {head}\nAccepted baseline: {main}\n"
