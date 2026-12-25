@@ -539,6 +539,15 @@ extern PACKET *func_8007D4CC(GsOT_TAG *tag, PACKET *packet, int x, int y, int ex
 
 extern char D_80096C14[4];
 
+extern SoundTransferBank sound_transfer_banks[2];
+extern const int D_80096C18[];
+extern const int D_80096C2C[];
+extern int D_800A24B0;
+extern int D_800A24B4;
+extern int D_800A24B8;
+extern int D_800A24BC;
+extern int D_800A24C0;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8113,4 +8122,43 @@ int func_8007D9F8(int value, int divisor)
         result = value - 86;
     }
     return result * 255 / divisor;
+}
+
+// FUNCTION: VS.BIN:0x8007DBA8
+void func_8007DBA8(int unused, int mode)
+{
+    SpuVoiceAttr voice;
+
+    if (mode != 2) {
+        voice.mask = 0xFF9F;
+        voice.voice = 0x200000;
+        voice.volume.left = 0;
+        voice.volume.right = 0;
+        voice.volmode.left = 0;
+        voice.volmode.right = 0;
+        voice.pitch = D_80096C18[mode];
+        voice.a_mode = 1;
+        voice.s_mode = 1;
+        voice.r_mode = 3;
+        voice.ar = 0;
+        voice.dr = 0;
+        voice.sr = 0;
+        voice.rr = 0;
+        voice.sl = 0xF;
+        voice.addr = sound_transfer_banks[0].transfer_start +
+            sound_transfer_banks[0].offsets[D_80096C2C[mode]];
+        SpuSetKeyOnWithAttr(&voice);
+    }
+
+    voice.mask = 0xFF0F;
+    voice.voice = 0x400000;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseVoice(1, 0x400000);
+    D_800A24BC = 50;
+    SpuSetNoiseClock(D_800A24BC);
+    D_800A24C0 = 0;
+    SpuSetKey(1, 0x400000);
+    D_800A24B0 = 0x5CE;
+    D_800A24B4 = 0;
+    D_800A24B8 = mode;
 }
