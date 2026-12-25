@@ -101,3 +101,10 @@ Reviewed 2026-12-14: [session 1797180718077778000](1797180718077778000.md),
 five deferred notes. Preserved instruction-policy blockers, register allocation
 experiments and BIOS-stub limitations as function-specific evidence. Subsequent
 explicit breakpoint authorization and exact acceptance are recorded in OPT-002.
+
+Reviewed 2026-12-26: [BP retry session 1798197453292515000](1798197453292515000.md),
+one accepted note for `BP.BIN:0x8005BCE0`, matched by an Astra 6.3 worker after
+273 reconstruction trials and one formatting recheck. Promoted SCHED-007 for
+initialized local-array scope and prologue scheduling; extended LAYOUT-001 with
+a table ending at an existing accepted boundary. Recorded qualifier uncertainty
+and the numeric branch-target correction; no pending notes in this scope.

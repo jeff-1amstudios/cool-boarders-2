@@ -210,3 +210,44 @@ as well as scheduling when varying the assignment point.
 Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc` `--aspsx-version 2.56 --expand-div -G0`,
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## SCHED-007 — Verified: local array initialization scope can change the prologue
+
+Scope: `BP.BIN:0x8005BCE0`, accepted `0e855e0a` on 2026-12-26.
+The complete 283488-byte BP.BIN matches pinned SHA-256
+`b5422780197f468835494e495079871823470f9fe314f2666d1e32c431ddb797`.
+See the [controlled review](reviews/1798197453292515000.md).
+
+An explicit pair of timer stores in trial 264 gave the correct frame and text
+size but used the incoming argument directly for subtraction, omitted one
+independent stack reload and put a register clear in the branch delay slot.
+Declaration-time initialization at function scope (270) recovered the reloads
+but misplaced the register saves. Declaring the initialized array inside a
+block immediately after scalar initialization (273) matched the whole function.
+Simplified source shapes:
+
+```c
+/* Before: array at function scope, with later element stores. */
+short expiry_frames[2];
+/* initialize scalar state */
+expiry_frames[0] = 150;
+expiry_frames[1] = 150;
+
+/* Accepted: */
+/* initialize scalar state */
+{
+    short expiry_frames[2] = { 150, 150 };
+    /* timer arithmetic and remaining function body */
+}
+```
+
+The accepted prologue independently reloads SP+0x28 at 0x8005BD38, BD3C and
+BD64, and stores the fade threshold at SP+0x80 in the branch delay slot.
+Try the initialization and lifetime of an actual local data object before
+inventing padding. This verifies one viable source shape, not original syntax
+or a general scheduler rule.
+
+Recipe: old-gcc release 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
+maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
+`--aspsx-version 2.56 --expand-div -G0`; GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

@@ -30,3 +30,11 @@ Recipe: old-gcc release 0.17, gcc-2.7.2-psx `-O2 -G0 -mips1`; maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`, `--aspsx-version 2.56 --expand-div -G0`;
 GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 See the [durable validation and review record](reviews/1795595998382409000.md).
+
+Independent boundary case: `BP.BIN:0x8005BCE0`, accepted `0e855e0a` on
+2026-12-26, owns 96 bytes at file offsets `0x3ADC8..0x3AE28` (end exclusive).
+Its tables end exactly at the existing `.rodata` boundary for
+`func_8005F8F8`. Preserve that accepted boundary as the explicit end; a
+zero-length retained-data suffix would duplicate it. The entire 283488-byte
+BP.BIN is exact under the recipe above; see the
+[BP review](reviews/1798197453292515000.md).
