@@ -1043,4 +1043,6 @@ typedef struct VsResultBounce {
 
 int func_8007E288(int fadeOutDuration, int singleStep);
 
+PACKET *func_8007EE34(GsOT *ot, int index, PACKET *packets, int shift);
+
 #endif
