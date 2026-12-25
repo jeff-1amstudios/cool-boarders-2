@@ -968,4 +968,31 @@ typedef struct BpKidHeader {
     unsigned int encodedSize;
 } BpKidHeader;
 
+typedef struct BpNearbyPlayer {
+    int time;
+    unsigned short range;
+    short player;
+} BpNearbyPlayer;
+
+unsigned char func_8001BCB4(int countdown, unsigned char value);
+void func_8001742C(int mode);
+void func_8001E414(void);
+void func_8005D1AC(int first, int second, int mode);
+void func_8005E700(BpPlayer *player, int distance);
+void func_8005EA24(void);
+unsigned int func_8005F5BC(unsigned int time, int adjustment);
+int func_8005F6C0(BpPlayer *player);
+void func_8005F714(void);
+void func_8005F74C(void);
+int func_80068B10(int id);
+void func_800724E0(BpPlayer *player, int index, int mode);
+void func_80072680(void);
+void func_80073600(BpPlayer *player, int index);
+void func_80073B2C(BpPlayer *player, int side, int entry);
+void func_80074A88(GsOT *ot);
+void func_8007C22C(int mode, int value);
+void func_80093718(GsOT_TAG *tag, int font, char *text, int mode, int style, int value);
+
+int func_8005BCE0(int mode, int frame_limit);
+
 #endif

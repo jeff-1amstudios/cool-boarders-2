@@ -341,7 +341,7 @@ extern void func_80073E98(void);
 extern int D_8009FEA8;
 extern unsigned short D_8009D62C;
 extern unsigned short D_8009D634;
-extern short D_800958CC;
+extern volatile short D_800958CC;
 extern short D_800958CE;
 extern unsigned char D_8009FC90;
 extern unsigned char D_8009FCC8;
@@ -648,6 +648,12 @@ extern BpMenuTextures D_800973F8;
 
 extern DR_OFFSET *func_8008D888(u_long *ordering_table, void *cursor,
                                 int value, int mode, unsigned int frame);
+
+extern short D_80097940[];
+extern short D_80097942[];
+extern int D_8005AB5C;
+extern char D_80095908[7];
+extern char D_80095910[31];
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -10221,4 +10227,596 @@ void func_80092DE4(VECTOR *start, VECTOR *end, int distance_start, int distance_
     out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
     out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
     out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+}
+
+// FUNCTION: BP.BIN:0x8005BCE0
+int func_8005BCE0(int mode, int end_frame)
+{
+    int limit;
+    unsigned int previous_buttons2;
+    unsigned short range;
+    short result;
+    unsigned int buttons;
+    /* Reused for the OT index, input sample, saved flags and nearby player slot. */
+    unsigned int input_work;
+    unsigned int previous_buttons;
+    unsigned int pressed;
+    BpViewState *control;
+    int phase;
+    BpMenuEntry *event;
+    int index;
+    BpPlayer *player;
+    BpPlayer **players;
+    GsOT *draw_ot;
+    unsigned char shade;
+    BpNearbyPlayer *nearby;
+    int value;
+    short lap_count;
+    short lap;
+    /* Button edges, menu X, race time and course ID have disjoint lifetimes. */
+    int scratch;
+    int frame_or_time;
+    short section;
+    int state;
+    unsigned int buttons2;
+    BpPlayer *primary;
+    void *table;
+    int can_pause;
+    int resume_state;
+    int menu_result;
+    int pause_controller;
+    int previous_remaining;
+    int idle_frames;
+    unsigned short volume;
+    int fade_step;
+    int fade_start;
+
+    buttons = 0;
+    menu_result = -1;
+    buttons2 = 0;
+    pause_controller = -1;
+    previous_remaining = 0;
+    idle_frames = 0x96;
+    {
+        short expiry_frames[2] = { 0x96, 0x96 };
+
+        fade_step = 5;
+        volume = 0;
+        fade_start = end_frame - 255 / fade_step;
+        phase = end_frame;
+        table = D_8009FA4C;
+        primary = *(BpPlayer **)table;
+        if (fade_start == end_frame) {
+            fade_start = end_frame - 1;
+        }
+        D_8009D660 = mode;
+        func_80015C8C(0x5ce, 0x100000, 0x21, 0);
+        func_8007C22C(4, 0);
+        table = D_8009FA20;
+        D_80097A40 = *(int *)((unsigned char *)primary + 0xe08) + *(int *)table;
+        /* These words also have a viewport-coordinate view during setup. */
+        *(void **)&D_8009E93C = func_8001F1A0(120000);
+        if (*(void **)&D_8009E93C != 0) {
+            *(void **)&D_8009E940 = func_8001F1A0(120000);
+        }
+        func_8001BCB4(-1, 2);
+        if (end_frame == 0) {
+            D_8009D660 = 2;
+        }
+        if (D_8009D660 == 2) {
+            state = 0;
+            index = 0;
+
+            do {
+                player = D_8009FA4C[index];
+                range = *(short *)((unsigned char *)player + 0xcae) + 1;
+                *(unsigned short *)((unsigned char *)player + 0xcae) = range;
+                ((unsigned int *)((unsigned char *)player + 0xe08))[(short)range] = 0;
+                for (frame_or_time = 0; frame_or_time < 3; ++frame_or_time) {
+                    *(unsigned int *)((unsigned char *)player + frame_or_time * 0x58 + 0x28) = 0;
+                }
+                ++index;
+            } while (index < 1);
+        } else {
+            state = 3;
+            if (D_8009D660 != 8) {
+                func_8005F964(primary, 5);
+            }
+            func_800718A4(primary, 0, 3);
+            index = 0;
+
+            do {
+                player = D_8009FA4C[index];
+                for (frame_or_time = 0; frame_or_time < 3; ++frame_or_time) {
+                    *(unsigned int *)((unsigned char *)player + frame_or_time * 0x58 + 0x28) = 0;
+                }
+                ++index;
+            } while (index < 1);
+            fade_step = 0xff / (phase - fade_start);
+        }
+        ((short *)D_8009D674)[1] = *(short *)D_8009D674;
+        can_pause = -(unsigned int)(state != 3);
+
+        resume_state = state;
+        if (-1 < D_8009FC94[0xb]) {
+            func_80017074((int)D_8009FC94[0xb], 2);
+        }
+        /* Run frames until an exit request is posted. */
+        while (!D_8009D664) {
+            {
+                GsOT *ot;
+                int buffer;
+                input_work = 0;
+                buffer = GsGetActiveBuff();
+                GsSetWorkBase(((PACKET **)&D_8009E93C)[buffer]);
+                ot = &D_8009E900[buffer];
+                do {
+                    (&D_8009FC44)[input_work] = &ot[input_work * 2];
+                    ClearOTagR((u_long *)ot[input_work * 2].org, 0x800);
+                    input_work++;
+                } while ((int)input_work < 1);
+            }
+            previous_buttons = buttons;
+            buttons = func_80073EB8();
+            input_work = func_80073F6C(buttons);
+            previous_buttons2 = buttons2;
+            buttons2 = input_work;
+
+            /* Modes 6 to 8 read the recorded input for the current frame. */
+            if (D_8009D660 < 9) {
+                index = 0;
+                if (D_8009D660 <= 5)
+                    goto use_controller;
+
+                do {
+                    player = D_8009FA4C[index];
+                    frame_or_time = *(int *)((unsigned char *)player + 0xcb4);
+
+                    ++index;
+                    *(unsigned int *)((unsigned char *)player + 0x28) = (unsigned int)*(
+                        unsigned short *)(frame_or_time * 2 + (unsigned char *)player + 0xe18);
+                } while (index < 1);
+            } else {
+                index = 0;
+            use_controller:
+                players = D_8009FA4C;
+                do {
+                    player = *players;
+                    if ((index == 0) || (*(int *)((unsigned char *)player + 0xcbc) == 0)) {
+                        *(unsigned int *)((unsigned char *)player + 0x28) = buttons;
+                    } else {
+                        frame_or_time = *(int *)((unsigned char *)player + 0xcb4);
+                        *(unsigned int *)((unsigned char *)player + 0x28) = (unsigned int)*(
+                            unsigned short *)(frame_or_time * 2 + (unsigned char *)player + 0xe18);
+                    }
+                    ++players;
+                    ++index;
+                } while (index < 1);
+            }
+
+            draw_ot = D_8009FC44;
+            if (D_8009FCC8 != 0) {
+                D_8009E95C.r0 = D_8009FCC8;
+                D_8009E95C.g0 = D_8009FCC8;
+                D_8009E95C.b0 = D_8009FCC8;
+                *(TILE *)D_80058ACC = D_8009E95C;
+                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_8009456C(&draw_ot->org[3], &D_8009E97C);
+            }
+            draw_ot = D_8009FC44;
+            shade = *(unsigned char *)((unsigned char *)primary + 0x7ac);
+            if (shade != 0) {
+                D_8009E95C.r0 = shade;
+                D_8009E95C.g0 = shade;
+                D_8009E95C.b0 = shade;
+                *(TILE *)D_80058ACC = D_8009E95C;
+                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_8009456C(&draw_ot->org[3], &D_8009E97C);
+            }
+            if (D_8009D660 == 2) {
+                if ((buttons & 0x20) != 0) {
+                    if ((D_8009FC88->effect_volume != 0) &&
+                        (((buttons ^ previous_buttons) & buttons & 1) != 0)) {
+                        D_8009FC5C = -(unsigned int)(D_8009FC5C == 0);
+                    }
+                    if ((D_8009FC88->cd_volume != 0) &&
+                        (((buttons ^ previous_buttons) & buttons & 2) != 0)) {
+                        D_8009E94C = -(unsigned short)(D_8009E94C != -1);
+                    }
+                }
+            } else {
+                index = 0;
+                if (D_8009FCC8 == 0) {
+                    if (D_8009D660 == 8) {
+                        index = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x8f0) != 0);
+                    } else if ((((buttons ^ previous_buttons) & buttons & 0x800) != 0) ||
+                               (((buttons2 ^ previous_buttons2) & buttons2 & 0x800) != 0)) {
+                        index = -1;
+                    }
+                }
+                if (index == -1) {
+                    fade_start = *(int *)((unsigned char *)primary + 0xcb4);
+                    phase = fade_start + 0xff / fade_step;
+                    if (*(short *)((unsigned char *)primary + 0xcca) < phase) {
+                        fade_step = 0xff / (*(short *)((unsigned char *)primary + 0xcca) - fade_start);
+                    }
+                }
+                if (fade_start <= *(int *)((unsigned char *)primary + 0xcb4)) {
+                    if (*(int *)((unsigned char *)primary + 0xcb4) == fade_start) {
+                        func_8001742C(4);
+                    }
+                    limit = D_8009FCC8 + fade_step;
+                    limit = limit > 0xff ? 0xff : limit;
+                    D_8009FCC8 = (unsigned char)limit;
+                    if (limit == 0xff) {
+                        D_8009D664 = 3;
+                    }
+                }
+            }
+            if (((D_8009FE64 != 0) && (state == 0)) && (*(short *)D_8009D674 != 3)) {
+                state = 2;
+                resume_state = 0;
+                menu_result = -1;
+                pause_controller = -1;
+                func_8005F714();
+            }
+            scratch = (buttons ^ previous_buttons) & buttons;
+            if ((scratch & D_8009D63C) != 0) {
+                D_8009D65C = -(unsigned int)(D_8009D65C == 0);
+            }
+            switch (state) {
+            case 0:
+            case 3:
+                /* Advance each player while preserving temporary control flags. */
+                if ((can_pause != 0) && (*(short *)D_8009D674 != 3)) {
+                    if (((buttons ^ previous_buttons) & buttons & 0x800) != 0) {
+                        resume_state = state;
+                        state = 2;
+                        menu_result = -1;
+                        pause_controller =
+                            -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x800) != 0);
+                    }
+                    if (state - 1U < 2) {
+                        func_80016860(0x16, 0x80);
+                        func_8005F714();
+                    }
+                }
+                for (index = 0; index < 1; ++index) {
+                    player = D_8009FA4C[index];
+                    control = *(BpViewState **)((unsigned char *)player + 0x6d8);
+                    if (index != 0) {
+                        frame_or_time = D_8009FC74;
+                        D_8009FC74 = 0;
+                    }
+                    input_work = *(unsigned short *)((unsigned char *)player + 0x4910);
+                    switch (control->state) {
+                    case 3:
+                        *(unsigned short *)((unsigned char *)player + 0x4910) = 0;
+                        func_80073600(player, 0);
+                        control->unknown_06 = -1;
+                        break;
+                    case 4:
+                        if (*(signed char *)((unsigned char *)player + 0x4916) > 0)
+                            goto normal_motion;
+                        *(unsigned short *)((unsigned char *)player + 0x4910) = 0;
+                        func_80073B2C(player, 0, 0xffffffff);
+                        break;
+                    default:
+                    normal_motion:
+                        if (control->unknown_06 != 0) {
+                            func_8005F964(player, (int)control->unknown_02);
+                            control->unknown_06 = 0;
+                        }
+                        control->unknown_02 = control->state;
+                        func_80064F38(player, 0, 0);
+                        if (*(short *)((unsigned char *)player + 0x48b8) != 0) {
+                            func_800734C0(player, 0x3c, (VECTOR *)((unsigned char *)player + 0x2c));
+                        }
+                    }
+                    if (index != 0) {
+                        D_8009FC74 = frame_or_time;
+                    }
+                    *(unsigned short *)((unsigned char *)player + 0x4910) = input_work;
+                    *(short *)((unsigned char *)player + 0x1da) =
+                        (short)(((int)*(short *)((unsigned char *)player + 0x1da) << 0x14) >> 0x14);
+                    *(short *)((unsigned char *)player + 0xca8) =
+                        (short)(((int)*(short *)((unsigned char *)player + 0xca8) << 0x14) >> 0x14);
+                }
+                break;
+            case 1:
+                if (((scratch & 0x800) != 0) ||
+                    (((buttons2 ^ previous_buttons2) & buttons2 & 0x800) != 0)) {
+                    state = resume_state;
+                    func_8005F74C();
+                    pause_controller = -1;
+                }
+                pressed = (buttons ^ previous_buttons) & buttons & 0x100;
+                if ((pressed != 0) || (((buttons2 ^ previous_buttons2) & buttons2 & 0x100) != 0)) {
+                    state = 2;
+                    pause_controller = -(unsigned int)(pressed != 0);
+                }
+                break;
+            case 2:
+                func_80093A40(D_8009FC6C, 0, 0x80, 0x80, 0x80);
+                func_80093718(D_8009FC44->org + 3, D_8009FC6C, D_80095908, 0xffffffff, 0xd, 0);
+                if (pause_controller == -1) {
+                    scratch = (unsigned short)D_800958CC;
+                    menu_result = func_80072BA0(D_8009FC44, D_8009FEA0, 6, (short)scratch, D_800958CE,
+                                                buttons, previous_buttons);
+                } else if (pause_controller == 0) {
+                    scratch = (unsigned short)D_800958CC;
+                    menu_result = func_80072BA0(0, D_8009FEA0, 6, (short)scratch, D_800958CE, buttons2,
+                                                previous_buttons2);
+                }
+                switch (menu_result) {
+                case 3:
+                    D_8009D664 = 1;
+                    break;
+                case 5:
+                    D_8009D664 = 3;
+                    break;
+                case 4:
+                    D_8009D664 = 2;
+                    break;
+                case -2:
+                case 0:
+                case 1:
+                case 2:
+                default:
+                    func_80072680();
+                    state = resume_state;
+                    menu_result = -1;
+                    pause_controller = -1;
+                    func_8005F74C();
+                    break;
+                case -1:
+                    break;
+                }
+                break;
+            }
+
+            func_8005F024(D_8009D660, 0);
+            index = 0;
+            func_8005E700(primary, *(unsigned int *)((unsigned char *)primary + 0x1e0));
+            func_8005EA24();
+
+            /* The nearby table omits the current player. */
+
+            do {
+                player = D_8009FA4C[index];
+                frame_or_time = 0;
+                do {
+                    limit = 0x1e;
+                    if (index != frame_or_time) {
+                        input_work = index < frame_or_time ? frame_or_time - 1 : frame_or_time;
+                        nearby = (BpNearbyPlayer *)((unsigned char *)player +
+                                                    (0x7fc + (short)input_work * 8));
+                        value = *(short *)((unsigned char *)player + 0x94);
+                        if (value == *(short *)((unsigned char *)D_8009FA4C[frame_or_time] + 0x94)) {
+                            limit = 3;
+                            nearby->player = (short)frame_or_time;
+                        } else if (value ==
+                                   *(short *)((unsigned char *)D_8009FA4C[frame_or_time] + 0x94) + 1) {
+                            limit = 7;
+                            nearby->player = (short)frame_or_time;
+                        }
+                        nearby->range = limit;
+                        if (limit < 30) {
+                            if (nearby->time < 0)
+                                nearby->time = 0;
+                        } else {
+                            nearby->time = -1;
+                        }
+                    }
+                    ++frame_or_time;
+                } while (frame_or_time < 1);
+                ++index;
+            } while (index < 1);
+
+            switch (D_8009D660) {
+            case 2:
+                limit = (((*(int *)((unsigned char *)primary + 0x48f0) * 0x24) / 10) * 0x11) / 0xb;
+                if (limit < *(int *)((unsigned char *)primary + 0x6fc) >> 1) {
+                    if ((state == resume_state) &&
+                        (*(short *)(*(int *)((unsigned char *)primary + 0x4918) + 100) < 1)) {
+                        --idle_frames;
+                    }
+                } else {
+                    idle_frames = 0x96;
+                }
+                if (idle_frames == 0) {
+                    func_80068B10(0x10);
+                    idle_frames = 0x96;
+                }
+                if (-1 < D_8009D668) {
+                    D_80097A40 = func_8005F5BC(D_80097A40, D_8009D668 * 0x21);
+                }
+                limit = 1;
+                for (index = 0; index < limit; ++index) {
+                    player = D_8009FA4C[index];
+                    lap_count = *(short *)((unsigned char *)player + 0xcae);
+                    if (lap_count > 0) {
+                        lap = lap_count;
+                        scratch = D_80097A40;
+                        if (lap_count > 3)
+                            lap = 3;
+                        frame_or_time =
+                            scratch - *(int *)((int)lap * 4 + (unsigned char *)player + 0xe08);
+                        if (frame_or_time >= 0) {
+                            *(int *)((unsigned char *)player + 0x800) = frame_or_time;
+                            if ((frame_or_time / 1000 == 10) && (previous_remaining / 1000 != 10)) {
+                                func_80068B10(0x11);
+                            }
+                            expiry_frames[index] = 0x1e;
+                        } else {
+                            if (state == resume_state) {
+                                control = *(BpViewState **)((unsigned char *)player + 0x6d8);
+                                if (1U < (unsigned int)((unsigned short)control->state - 3)) {
+                                    if (expiry_frames[index] > 0) {
+                                        *(int *)((unsigned char *)player + 0x48e0) =
+                                            *(int *)((unsigned char *)player + 0x48e0) / 2;
+                                        *(int *)((unsigned char *)player + 0x48e8) =
+                                            *(int *)((unsigned char *)player + 0x48e8) / 2;
+                                    } else {
+                                        D_8009D664 = 4;
+                                    }
+                                }
+                                --expiry_frames[index];
+                            }
+                            *(unsigned int *)((unsigned char *)player + 0x800) = 0;
+                        }
+                        if (index == limit - 1) {
+                            previous_remaining = frame_or_time;
+                        }
+                    }
+                }
+                index = 0;
+                do {
+                    event = (BpMenuEntry *)(index * sizeof(*event) + (unsigned int)D_8009E950);
+                    if (event->enabled) {
+                        section = *(short *)((unsigned char *)primary + 0x94);
+                        if (section == event->value &&
+                            *(short *)((unsigned char *)primary + 0xec) != section) {
+                            /* After input handling, reuse the previous button word for the sound ID. */
+                            previous_buttons = (unsigned short)event->unknown;
+                            event->enabled = 0;
+                            if ((short)previous_buttons != 4)
+                                func_80068B10((short)previous_buttons);
+                        }
+                    }
+                    index++;
+                } while (index < 10);
+                scratch = D_8009FC94[10];
+                index = *(short *)((unsigned char *)primary + 0x3c);
+                if (scratch == 2 || scratch == 9) {
+                    if (index >= *(short *)((int)D_80097940 + scratch * 4) &&
+                        index <= *(short *)((int)D_80097942 + scratch * 4)) {
+                        volume++;
+                    } else {
+                        volume -= 5;
+                    }
+                }
+                if (0x80 < (short)volume) {
+                    volume = 0x80;
+                }
+                if ((int)((unsigned int)volume << 0x10) < 0) {
+                    volume = 0;
+                }
+                if (state == resume_state) {
+                    func_80015D84(0x100000, (int)(short)volume);
+                } else {
+                    func_80015D84(0x100000, 0);
+                }
+                break;
+            case 6:
+            case 7:
+            case 9:
+                if (end_frame <= *(int *)((unsigned char *)primary + 0xcb4)) {
+                    D_8009D664 = 3;
+                    goto mode_done;
+                }
+                break;
+            case 8:
+                if (end_frame <= *(int *)((unsigned char *)primary + 0xcb4)) {
+                    D_8009D664 = 3;
+                }
+                func_80093A40(D_8009FC6C, 0, 0x40, 0x40, 0x80);
+                func_80093A40(D_8009FC6C, 0, 0x80, 0x80, 0x80);
+                if ((*(unsigned int *)((unsigned char *)primary + 0xcb4) & 0x30) != 0) {
+                    func_80093A40(D_8009FC6C, 0, 0x40, 0x40, 0x80);
+                    func_80074A88(D_8009FC44);
+                    func_80093718(D_8009FC44->org + 3, D_8009FC6C, D_80095910, 0xffffffff, 0xe, 0);
+                    func_80093A40(D_8009FC6C, 0, 0x80, 0x80, 0x80);
+                }
+            default:
+            mode_done:
+                break;
+            }
+
+            func_8005D1AC(state, resume_state, -1);
+            index = -1;
+            if (*(short *)(*(int *)((unsigned char *)primary + 0x4918) + 0x66) == 0) {
+                D_8009D664 = 5;
+            }
+            if (D_8005AB5C == index) {
+                D_8009D664 = 3;
+                func_8001E414();
+            }
+        }
+
+        if (D_8009D660 == 6) {
+            D_8009D664 = 8;
+        }
+        func_8001742C(4);
+        SpuSetKey(0, 0x1880ff);
+        switch (D_8009D664) {
+        case 5:
+            *(short *)((unsigned char *)primary + 0xcca) =
+                (short)*(unsigned int *)((unsigned char *)primary + 0xcb4);
+            result = func_800720D8(primary, 0);
+            break;
+        case 4:
+        case 6:
+        case 7:
+            func_8007C358(0);
+            func_800724E0(primary, 0, 0);
+            do {
+                GsOT *ot;
+                int buffer;
+                previous_buttons = 0;
+                buffer = GsGetActiveBuff();
+                GsSetWorkBase(((PACKET **)&D_8009E93C)[buffer]);
+                ot = &D_8009E900[buffer];
+                do {
+                    (&D_8009FC44)[previous_buttons] = &ot[previous_buttons * 2];
+                    ClearOTagR((u_long *)ot[previous_buttons * 2].org, 0x800);
+                    previous_buttons++;
+                } while ((int)previous_buttons < 1);
+            } while (0);
+            result = -2;
+            break;
+        case 8:
+            result = -1;
+            break;
+        case 1:
+            result = 2;
+            break;
+        case 2:
+            result = 1;
+            break;
+        default:
+            result = 0;
+            break;
+        }
+        if (D_8009D660 == 2) {
+            func_800733BC((BpRunScore *)((unsigned char *)*(void **)((unsigned char *)primary + 0x848) +
+                                         *(short *)((unsigned char *)primary + 0x882) * 0x34));
+        }
+        DrawSync(0);
+        func_8001F378(*(void **)&D_8009E93C);
+        func_8001F378(*(void **)&D_8009E940);
+        func_8001728C();
+        SpuSetKey(0, 0x7f0000);
+        if (D_8009D664 == 5) {
+            index = 0;
+
+            do {
+                BpPlayer *finished = D_8009FA4C[index];
+                index++;
+                *(short *)((unsigned char *)finished + 0xccc) =
+                    (short)*(unsigned int *)((unsigned char *)finished + 0xcb4);
+            } while (index < 1);
+        }
+        if (result == -1) {
+            result = func_8005F6C0(primary);
+        }
+        func_8001728C();
+        func_80015F98();
+        SpuSetKey(0, 0x7f80ff);
+        return (int)result;
+    }
 }
