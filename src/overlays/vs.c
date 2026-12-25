@@ -8064,3 +8064,18 @@ int func_8007D8CC(int value, int divisor)
     }
     return result * 255 / divisor;
 }
+
+// FUNCTION: VS.BIN:0x8007D964
+int func_8007D964(int value, int divisor)
+{
+    int result;
+
+    if (value < 83) {
+        result = value;
+    } else if (value < 129) {
+        result = (value - 82) * 59 / 46 + 82;
+    } else {
+        result = value - 46;
+    }
+    return result * 255 / divisor;
+}
