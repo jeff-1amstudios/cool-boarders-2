@@ -542,3 +542,5 @@ D_800A24B4 = 0x800A24B4; // size:0x4
 D_800A24B8 = 0x800A24B8; // size:0x4
 D_800A24BC = 0x800A24BC; // size:0x4
 D_800A24C0 = 0x800A24C0; // size:0x4
+
+func_8007DCD4 = 0x8007DCD4; // type:func

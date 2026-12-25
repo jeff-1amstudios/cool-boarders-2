@@ -8162,3 +8162,9 @@ void func_8007DBA8(int unused, int mode)
     D_800A24B4 = 0;
     D_800A24B8 = mode;
 }
+
+// FUNCTION: VS.BIN:0x8007DCD4
+void func_8007DCD4(int value)
+{
+    SpuSetKey(0, 0x600000);
+}
