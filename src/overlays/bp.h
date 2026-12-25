@@ -995,4 +995,14 @@ void func_80093718(GsOT_TAG *tag, int font, char *text, int mode, int style, int
 
 int func_8005BCE0(int mode, int frame_limit);
 
+typedef struct BpRenderCamera {
+    unsigned char unknown_00[12];
+    int origin_x, origin_y, origin_z;
+    int target_x, target_y, target_z;
+    int unknown_24;
+    int rotated;
+    unsigned char unknown_2c[44];
+    MATRIX rotation;
+} BpRenderCamera;
+
 #endif
