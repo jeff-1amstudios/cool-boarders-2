@@ -554,3 +554,8 @@ D_80099C6C = 0x80099C6C; // type:u16 size:0x3C
 D_8009D636 = 0x8009D636; // type:u16 size:0x2
 D_8009D638 = 0x8009D638; // type:u16 size:0x2
 D_8009D63A = 0x8009D63A; // type:u16 size:0x2
+
+func_8007E5D0 = 0x8007E5D0; // type:func
+D_800A24D0 = 0x800A24D0; // size:0x4
+D_800A24D4 = 0x800A24D4; // type:s32 size:0x20
+D_800A24F4 = 0x800A24F4; // type:s32 size:0x20

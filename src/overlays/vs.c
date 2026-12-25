@@ -560,6 +560,10 @@ extern unsigned short D_8009D636;
 extern unsigned short D_8009D638;
 extern unsigned short D_8009D63A;
 
+extern BpPathRow *D_800A24D0;
+extern int D_800A24D4[8];
+extern int D_800A24F4[8];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8269,4 +8273,16 @@ void func_8007E4C0(unsigned int mapping)
     D_8009D634 = D_80099C6C[mapping][3];
     D_8009D63E = D_80099C6C[mapping][4];
     D_8009D640 = D_80099C6C[mapping][5];
+}
+
+// FUNCTION: VS.BIN:0x8007E5D0
+void func_8007E5D0(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_800A24D4[i] = 0;
+        D_800A24F4[i] = 0;
+    }
+    D_800A24D0 = rows;
 }
