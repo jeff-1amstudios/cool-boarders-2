@@ -6847,6 +6847,22 @@ void func_8009376C(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
     func_80094654(tag, mode);
 }
 
+// FUNCTION: VS.BIN:0x8009394C
+void func_8009394C(void)
+{
+    int i;
+
+    D_800A3280 = 0;
+    for (i = 0; i < 8; i++) {
+        D_800A3288[i].width = 0;
+        D_800A3288[i].height = 0;
+        D_800A3288[i].texture_x = -1;
+        D_800A3288[i].texture_y = -1;
+        D_800A3288[i].clut_x = -1;
+        D_800A3288[i].clut_y = -1;
+    }
+}
+
 // FUNCTION: VS.BIN:0x80076CBC
 int func_80076CBC(GsOT_TAG *tag, int value, int x, int y)
 {
