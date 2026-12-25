@@ -10453,3 +10453,9 @@ void func_80092DEC(int near_limit)
 {
     D_800A3240 = near_limit;
 }
+
+// FUNCTION: VS.BIN:0x80092DFC
+void func_80092DFC(int near_limit)
+{
+    D_800A3630 = near_limit;
+}
