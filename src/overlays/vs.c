@@ -580,6 +580,8 @@ extern void func_80080314(VsRelativeVectorHeader *data);
 extern short D_80099CA8;
 extern u_long D_800A2690[];
 
+extern u_long D_800A27D8[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8851,4 +8853,19 @@ void func_80080368(void)
         LoadImage(&rect, D_800A2690);
         D_80099CA8 = 0;
     }
+}
+
+// FUNCTION: VS.BIN:0x80080428
+void func_80080428(void)
+{
+    RECT rect;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    StoreImage(&rect, D_800A27D8);
+    rect.x = 0x310;
+    StoreImage(&rect, D_800A27D8 + 16);
+    DrawSync(0);
 }
