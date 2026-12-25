@@ -664,6 +664,10 @@ extern int func_8005E594(VECTOR *origin, MATRIX *coordinate, VECTOR *direction);
 extern void func_8008EDA4(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
 extern void func_8005E31C(GsOT *ot, int shift, int mode, int index);
 
+extern void func_80063028(BpPlayer *player);
+extern void func_8005F7D8(BpMotionState *state, short mode, int value, int x, int y, int z);
+extern void func_8005F570(BpSetupState *state, BpSetupSource *source, int *progress);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -11138,5 +11142,160 @@ void func_8005DA14(GsOT *ot, BpViewState *state, int *position,
                                   limit - 1, near_depth, attribute_depth);
             }
         }
+    }
+}
+
+// FUNCTION: BP.BIN:0x8005F158
+void func_8005F158(void *player, void *rider, int reset, int placement)
+{
+    VECTOR position;
+    VECTOR velocity;
+    int index;
+    int speed;
+    BpStartMotion *motion;
+    BpViewState *view;
+    int angle;
+    BpRenderEntry *entry;
+    BpRenderEntry *table;
+    BpRiderTuning *tuning;
+
+    {
+        BpPlayerInit *state = player;
+        BpRider *source = rider;
+        int tuning_index;
+
+        index = source->active;
+        state->rider = source;
+        table = D_8009FA28;
+        motion = state->motion;
+        tuning = &state->tuning;
+        state->profile = source->profile;
+        state->variant = source->variant;
+        state->alternate = source->alternate;
+        angle = (state->reverse != 0) << 11;
+        state->byte_4917 = source->unknown_5b;
+        tuning_index = source->tuning.index;
+        entry = table + index;
+        tuning->word_44 = 0;
+        tuning->word_48 = 0;
+        state->value_72c = 0;
+        tuning->index = tuning_index;
+        /* The setup call here also supplies a mode in the low half of v0. */
+        state->tuning_mode =
+            ((int (*)(BpRiderTuning *, int))func_80064B84)(tuning, 0);
+    }
+
+    func_80063028(player);
+    func_8005F7D8(&motion->state.motion, 0, 0, 0, 0, 0);
+    view = (BpViewState *)motion;
+    view->unknown_06 = 0;
+    view->timer = -1;
+    view->unknown_02 = 0;
+    view->previous_state = 0;
+    motion->state.saved_height = index;
+    motion->x = 0;
+    motion->y = 0;
+    motion->z = 0;
+
+    {
+        BpPlayerInit *state = player;
+
+        func_8005F570(&state->setup, rider, &state->progress);
+        ((BpAnimationState *)&state->setup)->word_4e0 = 1;
+    }
+
+    if (placement == -1) {
+        int maximum = -1;
+        int related_index;
+
+        speed = 0;
+        do {
+            related_index = 0;
+        } while (0);
+        while (related_index < 3) {
+            int related_value = entry->related[related_index];
+            if (related_value < maximum)
+                related_value = maximum;
+            maximum = related_value;
+            related_index++;
+        }
+
+        angle = (short)func_8007D318(((BpRider *)rider)->character, index,
+                                      (short)maximum, &position, (short)D_80097BA4);
+        position.vx -= *(int *)(entry->unknown_00);
+        position.vy = 0;
+        position.vz -= *(int *)(entry->unknown_00 + 8);
+
+        speed = *(int *)(tuning->unknown_04 + 0x1C);
+        velocity.vx = -(speed >> 6) * (rsin(angle) >> 6);
+        velocity.vy = 0;
+        velocity.vz = -(speed >> 6) * (rcos(angle) >> 6);
+        if (((BpPlayerInit *)player)->surfaces[0].mode == 0)
+            velocity.vy = ((BpPlayerInit *)player)->velocity.vy;
+        if (((BpPlayerInit *)player)->reverse != 0)
+            angle = (int)((unsigned int)(angle + 0x800) << 20) >> 20;
+    } else {
+        speed = 0;
+        position.vx = 0;
+        position.vy = 0;
+        position.vz = 0;
+        velocity = position;
+    }
+
+    if (reset == -1) {
+        BpPlayerInit *state;
+        BpSurfaceState *surface;
+        int i;
+
+        func_80078DAC(((BpPlayer *)player)->effects);
+        state = player;
+        surface = &state->surfaces[3];
+        surface->y = 0x800;
+        surface->surface = -1;
+        surface->kind = 0;
+        surface->x = 0;
+        surface->z = 0;
+        surface->mode = 2;
+        surface->height = 0;
+        surface->word_18 = 0;
+        surface->word_54 = 0;
+        surface->word_50 = 0;
+        for (i = 0; i < 3; i++) {
+            state->surfaces[i].kind = 0;
+            state->surfaces[i].x = 0;
+            state->surfaces[i].y = 0x800;
+            state->surfaces[i].z = 0;
+            state->surfaces[i].surface = -1;
+            state->surfaces[i].mode = 2;
+            state->surfaces[i].height = 0;
+            state->surfaces[i].word_18 = 0;
+            state->surfaces[i].word_54 = 0;
+            state->surfaces[i].word_50 = 0;
+        }
+
+        if (((BpRider *)rider)->option < 0) {
+            BpStartPlayer *start = player;
+
+            func_8006889C(start, ((BpRider *)rider)->active, (short)position.vx,
+                          (short)position.vy, (short)position.vz);
+            start->initial_surface = start->surface;
+        } else {
+            int direction = 1;
+            int mode = ((BpPlayerInit *)player)->rider->variant;
+            short remainder = mode % 2;
+
+            if (remainder != 0)
+                direction = -1;
+            func_800633AC(player, D_8009FC94[10], direction);
+        }
+    }
+
+    {
+        BpPlayerInit *state = player;
+
+        func_8006391C(player, state->reverse);
+        state->heading = angle;
+        state->speed = speed;
+        state->velocity = velocity;
     }
 }

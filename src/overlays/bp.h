@@ -1005,4 +1005,38 @@ typedef struct BpRenderCamera {
     MATRIX rotation;
 } BpRenderCamera;
 
+typedef struct BpStartMotion {
+    BpMotionExtended state;
+    int x, y, z;
+} BpStartMotion;
+
+typedef struct BpPlayerInit {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[4];
+    unsigned char unknown_0188[0x52];
+    short heading;
+    unsigned char unknown_01dc[8];
+    BpSetupState setup;
+    BpStartMotion *motion;
+    BpRiderTuning tuning;
+    short value_72c;
+    short tuning_mode;
+    unsigned char unknown_0730[0x500];
+    BpRiderProfile *profile;
+    unsigned char unknown_0c34[0x18];
+    short reverse;
+    unsigned char unknown_0c4e[0xa];
+    int progress;
+    unsigned char unknown_0c5c[0x3c84];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0x18];
+    void *effects;
+    unsigned char unknown_4910[4];
+    short variant;
+    unsigned char alternate;
+    unsigned char byte_4917;
+    BpRider *rider;
+} BpPlayerInit;
+
 #endif
