@@ -10615,3 +10615,29 @@ int func_800935FC(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
     }
     return count;
 }
+
+// FUNCTION: VS.BIN:0x80093800
+void func_80093800(GsOT_TAG *tag, int font, unsigned char *text,
+                   int column, int row, int wrap)
+{
+    SPRT *sprite = &D_800A3288[font].sprite;
+    DR_MODE *mode = &D_800A3288[font].mode;
+    int width = D_800A3288[font].width;
+    int height = D_800A3288[font].height;
+    int x;
+    int y;
+
+    if (column < 0) {
+        x = -(strlen(text) >> 1) * sprite->w;
+    } else {
+        x = column * sprite->w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    do {
+        if (row >= 0) {
+            y = row * sprite->h - (D_80058E18 >> 1);
+        }
+    } while (0);
+    func_800935FC(tag, sprite, text, x, y, width, height, wrap);
+    func_80094654(tag, mode);
+}
