@@ -10447,3 +10447,9 @@ void func_80092D24(int near_limit, int distance)
     projection = ReadGeomScreen();
     InitClip(D_800A2F40, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
 }
+
+// FUNCTION: VS.BIN:0x80092DEC
+void func_80092DEC(int near_limit)
+{
+    D_800A3240 = near_limit;
+}
