@@ -8795,3 +8795,15 @@ void func_8007FC18(BpModelHeader *model)
         }
     }
 }
+
+// FUNCTION: VS.BIN:0x800802D0
+void func_800802D0(BpCoordinateHeader *coordinates)
+{
+    unsigned short count = coordinates->coordinate_count;
+    short i;
+
+    coordinates++;
+    for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+        ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
