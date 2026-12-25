@@ -1109,4 +1109,6 @@ int func_8008F9D8(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
 GsDOBJ3 *func_80095084(BpAnimationState *state, unsigned long id);
 
+GsDOBJ3 *func_800950DC(BpAnimationState *state, unsigned long id, const unsigned long *ids);
+
 #endif
