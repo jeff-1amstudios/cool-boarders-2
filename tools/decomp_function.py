@@ -71,6 +71,9 @@ def prepare(identity, sync_types):
     matched = r.matching_saved_candidate(session)
     if not matched:
         export(worker, active, sync_types=sync_types)
+    if active.get('retry_sync'):
+        print(f'Retry replay evidence: {directory}/retry-replay/replay.json; '
+              'reconcile any listed dependencies from retry-replay/saved/.')
     active['interactive_ready'] = True
     worker.save_state(session)
     print(f'Ready: {key(active)}; context: {active["context"]}/context.json')

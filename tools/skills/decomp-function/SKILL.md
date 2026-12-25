@@ -9,7 +9,7 @@ Work directly with the user on one image-qualified function. Keep the candidate
 open across conversation turns; do not launch a reconstruction subprocess with
 `decomp.py start`. This chat performs both source reconstruction and supervisor
 review, using Python for branch changes and acceptance. Do not spawn matching
-workers. The existing bounded merge-conflict repair remains permitted by AGENTS.
+workers. The existing bounded repair of legacy in-progress merges remains permitted by AGENTS. New retries replay the saved function onto current main without a textual merge; read `retry-replay/replay.json` and reconcile any listed dependencies from `retry-replay/saved/` before matching.
 
 ## Prepare once
 
@@ -47,7 +47,7 @@ tools/.venv/bin/python tools/decomp_function.py --quiet prepare IMAGE:0xADDRESS
 ```
 
 This uses existing persistent branches, donor selection, structural preflight,
-branch merge/recovery rules and fresh Ghidra export. It does no pre-batch rebuild.
+candidate replay/legacy merge recovery rules and fresh Ghidra export. It does no pre-batch rebuild.
 At 100% on a freshly compiled saved candidate it skips reconstruction/export and
 goes directly to containing-file validation and, when needed, layout repair.
 Donor restart takes precedence over that optimization.

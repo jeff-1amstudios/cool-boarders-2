@@ -62,6 +62,197 @@ def merge_repair_evidence(worker, directory, active, head, main, conflicts):
             ['git', 'show', f'{main}:{name}'], cwd=worker.ROOT))
 
 
+def replay_lines(before, candidate, current):
+    """Translate independent line edits; refuse overlapping semantic changes."""
+    if candidate == before or candidate == current:
+        return current
+    if current == before:
+        return candidate
+    old, saved, latest = (text.splitlines(keepends=True)
+                          for text in (before, candidate, current))
+    mapping = {}
+    for a, b, length in difflib.SequenceMatcher(None, old, latest, autojunk=False).get_matching_blocks():
+        mapping.update((a + n, b + n) for n in range(length))
+    edits = []
+    for operation, low, high, start, end in difflib.SequenceMatcher(
+            None, old, saved, autojunk=False).get_opcodes():
+        if operation == 'equal':
+            continue
+        replacement = saved[start:end]
+        if operation == 'insert':
+            # Shared extern/include append collisions are additions, not a
+            # reason to bring back the entire stale shared prefix.
+            if replacement and ''.join(replacement) in current:
+                continue
+            if high == len(old):
+                at = len(latest)
+            elif high in mapping:
+                at = mapping[high]
+            else:
+                raise ValueError('Insertion anchor changed on main')
+            edits.append((at, at, replacement))
+        else:
+            positions = [mapping.get(i) for i in range(low, high)]
+            if (not positions or any(p is None for p in positions)
+                    or positions != list(range(positions[0], positions[0] + high - low))):
+                raise ValueError('Candidate and main changed the same declaration')
+            edits.append((positions[0], positions[-1] + 1, replacement))
+    for low, high, replacement in sorted(edits, reverse=True):
+        latest[low:high] = replacement
+    return ''.join(latest)
+
+
+def replay_config(before, candidate, current):
+    """Merge Splat boundaries by offset, never by neighbouring YAML lines."""
+    if candidate == before or candidate == current:
+        return copy.deepcopy(current)
+    if current == before:
+        return copy.deepcopy(candidate)
+    if isinstance(before, dict) and isinstance(candidate, dict) and isinstance(current, dict):
+        if before.keys() != candidate.keys() or before.keys() != current.keys():
+            raise ValueError('Splat mapping keys changed')
+        return {name: replay_config(before[name], candidate[name], current[name]) for name in before}
+    if isinstance(before, list) and isinstance(candidate, list) and isinstance(current, list):
+        def offset(row):
+            return row.get('start') if isinstance(row, dict) else row[0] if isinstance(row, list) and row else None
+        if all(isinstance(offset(row), int) for rows in (before, candidate, current) for row in rows):
+            tables = [{offset(row): row for row in rows} for rows in (before, candidate, current)]
+            old, saved, latest = tables
+            if any(len(table) != len(rows) for table, rows in zip(tables, (before, candidate, current))):
+                raise ValueError('Duplicate Splat boundary')
+            result = copy.deepcopy(latest)
+            for address in old.keys() | saved.keys():
+                if old.get(address) == saved.get(address):
+                    continue
+                if (address in old and address in saved and address in latest
+                        and all(isinstance(table[address], dict) for table in tables)):
+                    result[address] = replay_config(old[address], saved[address], latest[address])
+                    continue
+                # A saved retained-assembly suffix may now begin an accepted C
+                # unit. Its boundary already exists; preserve main's ownership.
+                if (address not in old and address in latest
+                        and isinstance(saved.get(address), list) and saved[address][1] == 'asm'):
+                    continue
+                if latest.get(address) not in (old.get(address), saved.get(address), None):
+                    raise ValueError(f'Splat boundary changed on main: {address:#x}')
+                if address in saved:
+                    result[address] = copy.deepcopy(saved[address])
+                else:
+                    result.pop(address, None)
+            return [result[address] for address in sorted(result)]
+        if len(before) == len(candidate) == len(current):
+            return [replay_config(a, b, c) for a, b, c in zip(before, candidate, current)]
+    raise ValueError('Incompatible Splat value')
+
+
+def replay_plan(root, active, head, main):
+    """Return only the selected function and compatible support-file additions.
+
+    Incompatible dependencies stay on main's version and are explicitly queued
+    for reconstruction from the archived source. Never lose the function body.
+    """
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=root)
+
+    base = git('merge-base', head, main).decode().strip()
+    tracked = {commit: set(git('ls-tree', '-r', '--name-only', commit).decode().splitlines())
+               for commit in (base, head, main)}
+
+    def contents(commit, name):
+        return git('show', f'{commit}:{name}').decode() if name in tracked[commit] else ''
+
+    changed = [p.decode() for p in git('diff', '--name-only', '-z', base, head).split(b'\0') if p]
+    source = source_file(active)
+    header = str(Path(source).with_suffix('.h'))
+    permitted = {source, header, active['build_config'], active['symbol_file']}
+    for name in changed:
+        path = Path(name)
+        local_header = name not in tracked[base] and path.parent == Path(source).parent and path.suffix == '.h'
+        if (name not in permitted and not local_header or path.is_absolute() or '..' in path.parts
+                or name not in tracked[head]):
+            raise RuntimeError('Unrelated branch change prevents candidate replay: ' + name)
+        mode = git('ls-tree', head, '--', name).decode().split()[0]
+        if mode not in ('100644', '100755'):
+            raise RuntimeError('Non-file candidate change: ' + name)
+    old_shared, old_blocks = sections(contents(base, source))
+    saved_shared, saved_blocks = sections(contents(head, source))
+    main_shared, main_blocks = sections(contents(main, source))
+    identity = key(active)
+    if identity in main_blocks:
+        raise RuntimeError('Selected function is already present on main')
+    # An empty WIP marker has no candidate. It can still advance to main.
+    block = saved_blocks.get(identity)
+    original_block = block
+    if block is not None:
+        # WIP checkpoints may predate whitespace checks. Keep the exact snapshot
+        # in the archive, but do not make retries fail on blank-line spaces.
+        block = '\n'.join(line.rstrip(' \t') for line in block.split('\n'))
+    for name in old_blocks.keys() | saved_blocks.keys():
+        if name == identity:
+            continue
+        old, saved = old_blocks.get(name, '').rstrip(), saved_blocks.get(name, '').rstrip()
+        if old != saved and not review_cast_insertions(old, saved):
+            raise RuntimeError('Unrelated function change prevents candidate replay: ' + name)
+    review_shared_extension(old_shared, saved_shared, selected_symbol=active['name'], selected_source=block or '')
+    files, unresolved = {}, []
+    try:
+        shared = replay_lines(old_shared, saved_shared, main_shared)
+        review_shared_extension(main_shared, shared, selected_symbol=active['name'], selected_source=block or '')
+    except (ValueError, Rejected) as error:
+        shared = main_shared
+        unresolved.append(dict(path=source, reason=str(error), scope='shared declarations'))
+    text = shared + ''.join(main_blocks.values())
+    if block is not None:
+        text = text.rstrip() + '\n\n' + block.rstrip() + '\n'
+    if text != contents(main, source):
+        files[source] = text
+    for name in changed:
+        if name == source:
+            continue
+        before, candidate, current = (contents(commit, name) for commit in (base, head, main))
+        # Audit the saved delta before using it, even if its dependency will
+        # require manual reconciliation against main's newer types/layout.
+        if name == active['build_config']:
+            review_split(yaml.safe_load(before), yaml.safe_load(candidate), active)
+        elif name == active['symbol_file']:
+            review_symbol_additions(before, candidate)
+        elif name in tracked[base]:
+            review_header_extension(before, candidate)
+        try:
+            if name == active['build_config']:
+                merged = replay_config(yaml.safe_load(before), yaml.safe_load(candidate), yaml.safe_load(current))
+                review_split(yaml.safe_load(current), merged, active)
+                result = yaml.safe_dump(merged, sort_keys=False)
+            else:
+                if name == active['symbol_file']:
+                    additions = review_symbol_additions(before, candidate)
+                    definitions = {m[1]: int(m[2], 16) for line in current.splitlines()
+                                   if (m := re.match(r'\s*(\w+)\s*=\s*(0x[0-9a-fA-F]+);', line))}
+                    pending = []
+                    for line in additions:
+                        match = re.match(r'\s*(\w+)\s*=\s*(0x[0-9a-fA-F]+);', line)
+                        if match and match[1] in definitions:
+                            if definitions[match[1]] != int(match[2], 16):
+                                raise ValueError('Symbol address changed on main: ' + match[1])
+                        else:
+                            pending.append(line)
+                    result = current
+                    if pending:
+                        result += ('' if current.endswith('\n') else '\n') + '\n'.join(pending) + '\n'
+                    review_symbol_additions(current, result)
+                else:
+                    result = replay_lines(before, candidate, current)
+                    if name in tracked[main]:
+                        review_header_extension(current, result)
+            if result != current:
+                files[name] = result
+        except (ValueError, Rejected) as error:
+            unresolved.append(dict(path=name, reason=str(error), scope='candidate dependency'))
+    return dict(base=base, old_head=head, main=main, paths=changed,
+                target=identity, unresolved=unresolved,
+                selected_whitespace_normalized=block != original_block), files
+
+
 USAGE_LIMIT = re.compile(
     r'usage[ _-]limit|quota exceeded|insufficient_quota|rate[ _-]limit[ _-]exceeded'
     r'|out of (?:codex )?credits|insufficient credits|credits? (?:exhausted|depleted)', re.I
@@ -611,7 +802,7 @@ class Runner:
         """Archive an audited WIP and merge main's tree without textual conflicts.
 
         The old branch tip remains a parent. Only an accepted donor authorizes
-        abandoning its candidate; ordinary retries still use a normal merge.
+        abandoning its candidate; ordinary retries replay their saved function.
         """
         active = session['active']
         directory = self.w.ROOT / active['context']
@@ -730,12 +921,11 @@ class Runner:
             session["active"]["phase"] = "updating_branch"
             session["active"]["branch_update_head"] = session['head']
             self.w.save_state(session)
-            # Donor retries explicitly supersede the archived candidate while
-            # preserving history. Ordinary retries retain normal merge handling.
+            # Replay onto main instead of textually merging stale image files.
             if (self.w.ROOT / session['active']['context'] / 'reuse.json').is_file():
                 self.supersede_branch(session)
             else:
-                self.merge_branch(session)
+                self.replay_branch(session)
         else:
             self.w.git("switch", "-c", branch, "main")
         session["branch"] = branch
@@ -745,6 +935,93 @@ class Runner:
         self.w.save_state(session)
         self.invariant(session)
         print(f"Function branch: {branch} (base {session['integration_head'][:12]})", flush=True)
+
+    def replay_branch(self, session):
+        """Install current main plus the saved function, preserving both parents.
+
+        Prepare the entire tree in a private index before moving HEAD. Recovery
+        verifies the recorded tree and refs and can only fast-forward this branch.
+        Legacy in-progress merges continue through merge_branch instead.
+        """
+        active = session['active']
+        main = session['integration_head']
+        head = self.w.git('rev-parse', 'HEAD')
+        pending = subprocess.run(['git', 'rev-parse', '--verify', '-q', 'MERGE_HEAD'],
+                                 cwd=self.w.ROOT, capture_output=True)
+        if (self.w.git('branch', '--show-current') != active['branch']
+                or self.w.git('rev-parse', 'refs/heads/main') != main
+                or self.w.changes() or self.w.git('diff', '--cached', '--name-only')
+                or pending.returncode == 0):
+            raise RuntimeError('Candidate replay requires the recorded clean function branch')
+        sync = active.get('retry_sync')
+        if sync is None:
+            if head != active['branch_update_head']:
+                raise RuntimeError('Function branch moved before candidate replay')
+            if head == main:
+                return
+            directory = self.w.ROOT / active['context'] / 'retry-replay'
+            directory.mkdir(parents=True, exist_ok=True)
+            base = self.w.git('merge-base', head, main)
+            (directory / 'candidate.patch').write_bytes(subprocess.check_output(
+                ['git', 'diff', '--binary', base, head], cwd=self.w.ROOT))
+            paths = self.w.git('diff', '--name-only', base, head).splitlines()
+            for name in paths:
+                # Archive only regular tracked blobs, never follow worktree links.
+                listing = self.w.git('ls-tree', head, '--', name).split()
+                if listing and listing[0] in ('100644', '100755'):
+                    destination = directory / 'saved' / name
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(subprocess.check_output(
+                        ['git', 'show', f'{head}:{name}'], cwd=self.w.ROOT))
+            sync, files = replay_plan(self.w.ROOT, active, head, main)
+            source = source_file(active)
+            if (directory / 'saved' / source).exists():
+                block = sections((directory / 'saved' / source).read_text())[1].get(key(active))
+                if block:
+                    (directory / 'candidate.c').write_text(block)
+            index = directory / 'index'
+            index.unlink(missing_ok=True)
+            env = dict(os.environ, GIT_INDEX_FILE=str(index.resolve()))
+
+            def private_git(*args, data=None):
+                return subprocess.check_output(['git', *args], cwd=self.w.ROOT, env=env, input=data).decode().strip()
+
+            try:
+                private_git('read-tree', main)
+                for name, text in files.items():
+                    blob = private_git('hash-object', '-w', '--stdin', data=text.encode())
+                    listing = self.w.git('ls-tree', main, '--', name).split()
+                    mode = listing[0] if listing else '100644'
+                    private_git('update-index', '--add', '--cacheinfo', mode, blob, name)
+                private_git('diff', '--cached', '--check', main)
+                tree = private_git('write-tree')
+                message = (f"Replay {key(active)} onto current main\n\n"
+                           f"Saved candidate: {head}\nAccepted baseline: {main}\n"
+                           "Prior source and dependencies retained in history and retry-replay/.\n")
+                commit = private_git('commit-tree', tree, '-p', head, '-p', main, data=message.encode())
+            finally:
+                index.unlink(missing_ok=True)
+            sync.update(commit=commit, tree=tree)
+            self.w.write(directory / 'replay.json', sync)
+            active.update(retry_sync=sync, phase='replaying_branch')
+            self.w.save_state(session)
+        parents = self.w.git('rev-list', '--parents', '-n', '1', sync['commit']).split()
+        if (sync['main'] != main or parents != [sync['commit'], sync['old_head'], main]
+                or head not in (sync['old_head'], sync['commit'])
+                or self.w.git('rev-parse', sync['commit'] + '^{tree}') != sync['tree']):
+            raise RuntimeError('Candidate replay state changed; preserving checkout')
+        if (self.w.git('rev-parse', 'HEAD') != head
+                or self.w.git('branch', '--show-current') != active['branch']
+                or self.w.git('rev-parse', 'refs/heads/main') != main
+                or self.w.changes() or self.w.git('diff', '--cached', '--name-only')):
+            raise RuntimeError('Checkout changed during candidate replay; preserving it')
+        if head != sync['commit']:
+            self.w.git('merge', '--ff-only', sync['commit'])
+        session['head'] = sync['commit']
+        active.update(working_head=sync['commit'], phase='working')
+        self.w.save_state(session)
+        print(f"Replayed saved candidate onto main; {len(sync['unresolved'])} dependencies need reconciliation. "
+              f"Evidence: {active['context']}/retry-replay/replay.json", flush=True)
 
     def merge_branch(self, session):
         """Let a bounded agent resolve a real conflicted merge; Python owns Git."""
@@ -965,6 +1242,14 @@ class Runner:
                 "Its source, header, symbols and split configuration are the working candidate; "
                 "edit them in place. Use fresh Ghidra output as reference.\n"
             )
+            if active.get('retry_sync'):
+                starting_point += (
+                    f"Read {directory / 'retry-replay/replay.json'} before editing. "
+                    "The function was replayed onto current main without a textual merge. "
+                    "Reconcile any listed dependencies using retry-replay/saved/ and candidate.patch; "
+                    "these preserve prior declarations, types, symbols and splits. "
+                    "Keep current accepted content; never restore whole archived image files.\n"
+                )
             if saved:
                 starting_point += f"Read {directory / 'resume.json'} for prior diagnostics and notes; the branch source takes precedence over archived C.\n"
         elif saved:
@@ -1368,23 +1653,29 @@ class Runner:
             session['active'] = dict(session['interrupted'][-1])
         active = session['active']
         phase = active.get('phase')
-        if phase not in (None, 'creating_branch', 'working', 'checkpointed', 'updating_branch', 'repairing_merge', 'superseding_branch',
+        if phase not in (None, 'creating_branch', 'working', 'checkpointed', 'updating_branch', 'repairing_merge', 'superseding_branch', 'replaying_branch',
                          'restoring_main', 'interrupted'):
             raise RuntimeError(f"Cannot automatically recover phase {phase}; inspect Git/analysis state"
                                + (' or run recover-ghidra' if phase == 'syncing_ghidra' else ''))
         branch = self.w.git('branch', '--show-current')
         head = self.w.git('rev-parse', 'HEAD')
         main_head = self.w.git('rev-parse', 'refs/heads/main')
-        if phase in ('updating_branch', 'repairing_merge', 'superseding_branch') and branch != 'main':
+        if phase in ('updating_branch', 'repairing_merge', 'superseding_branch', 'replaying_branch') and branch != 'main':
             if main_head != session['integration_head']:
                 raise RuntimeError('main moved during function-branch update; refusing recovery')
             if (self.w.ROOT / active['context'] / 'reuse.json').is_file():
                 self.supersede_branch(session)
-            else:
+            elif phase == 'replaying_branch':
+                self.replay_branch(session)
+            elif phase == 'repairing_merge' or subprocess.run(
+                    ['git', 'rev-parse', '--verify', '-q', 'MERGE_HEAD'], cwd=self.w.ROOT,
+                    capture_output=True).returncode == 0:
                 self.merge_branch(session)
                 session['head'] = self.w.git('rev-parse', 'HEAD')
                 active.update(working_head=session['head'], phase='working')
                 self.w.save_state(session)
+            else:
+                self.replay_branch(session)
             self.switch(session, 'main', main_head)
             branch, head, phase = 'main', main_head, 'interrupted'
         # Recovery archives this attempt and reselects the target from fresh

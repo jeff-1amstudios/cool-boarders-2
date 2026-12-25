@@ -29,7 +29,11 @@ do not install dependencies, change tools or perform repository maintenance.
   symbols with current main. Prior source and notes remain reference material.
   Compile the minimally adapted donor before algorithm changes; record the
   donor, replacement reason and first-check outcome in `knowledge.md`.
-- Otherwise, if the selected function already exists in the branch's image source, edit it
+- When `retry-replay/replay.json` is supplied, read it before editing. Reconcile
+  its listed dependencies using `retry-replay/saved/` and `candidate.patch`; main’s
+  accepted declarations, types and boundaries take precedence. Do not restore
+  whole archived image files. The saved function has already been replayed.
+- Without an accepted donor, if the selected function exists in the branch's image source, edit it
   directly; that working candidate takes precedence over archived snapshots.
   When it is absent and a resume manifest is supplied, start from its saved function candidate and
   read the prior diagnostics and notes. Carry forward useful shared declarations
