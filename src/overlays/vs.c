@@ -10554,3 +10554,12 @@ int func_800933C8(int value, char *buffer, int width, char pad)
     }
     return nonnegative;
 }
+
+// FUNCTION: VS.BIN:0x80093560
+void func_80093560(GsOT_TAG *tag, int font)
+{
+    *(DR_MODE *)D_80058ACC = D_800A3288[font].mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
