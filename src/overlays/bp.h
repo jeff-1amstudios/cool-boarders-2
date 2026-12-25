@@ -1039,4 +1039,18 @@ typedef struct BpPlayerInit {
     BpRider *rider;
 } BpPlayerInit;
 
+typedef struct BpCheckpointView {
+    unsigned char unknown_0000[0x7E0];
+    int timer;
+    int state;
+    int difference;
+    unsigned char unknown_07ec[0x4C2];
+    short checkpoint;
+    short previous_checkpoint;
+    unsigned char unknown_0cb2[0x156];
+    int checkpoint_times[4];
+    unsigned char unknown_0e18[0x3AFC];
+    short mode;
+} BpCheckpointView;
+
 #endif

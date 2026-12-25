@@ -11299,3 +11299,47 @@ void func_8005F158(void *player, void *rider, int reset, int placement)
         state->velocity = velocity;
     }
 }
+
+// FUNCTION: BP.BIN:0x8005F5BC
+unsigned int func_8005F5BC(unsigned int time, int elapsed)
+{
+    int i = 0;
+    BpCheckpointView *player;
+    int checkpoint;
+    int previous;
+
+    for (; i < 1; i++) {
+        player = (BpCheckpointView *)D_8009FA4C[i];
+        checkpoint = player->checkpoint;
+        previous = player->previous_checkpoint;
+        if (checkpoint < 4) {
+            player->checkpoint_times[previous] = elapsed;
+            if (player->mode == 1) {
+                D_8009E998[previous] = elapsed;
+            }
+        }
+        if (checkpoint >= 2 && previous < checkpoint) {
+            previous = checkpoint < 4;
+            if (previous) {
+                player->timer = 0;
+                player->state = 0;
+                player->difference = elapsed
+                    - player->checkpoint_times[checkpoint - 2]
+                    - D_8009FA40->words[checkpoint - 2];
+            }
+            if (i == 0) {
+                if (previous) {
+                    player->checkpoint_times[checkpoint] = elapsed;
+                    time += D_8009FA20[checkpoint - 1];
+                } else {
+                    D_8009D664 = 5;
+                }
+            }
+        } else {
+            if (player->state == 0) {
+                player->state = -1;
+            }
+        }
+    }
+    return time;
+}
