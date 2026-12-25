@@ -534,6 +534,9 @@ extern short D_800A24A8;
 extern short D_800A24AC;
 extern PACKET *func_8007D1BC(GsOT_TAG *, PACKET *, int, SpriteTexture *, int);
 
+extern SpriteTexture D_80096C08;
+extern PACKET *func_8007D4CC(GsOT_TAG *tag, PACKET *packet, int x, int y, int extra);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7925,4 +7928,39 @@ PACKET *func_8007D1BC(GsOT_TAG *tag, PACKET *packet, int y,
     ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
     return (PACKET *)(polygon + 1);
+}
+
+// FUNCTION: VS.BIN:0x8007D2E0
+PACKET *func_8007D2E0(GsOT_TAG *tag, PACKET *packet, int flags,
+                        int *counter, int paused, int extra)
+{
+    SpriteTexture texture = D_80096C08;
+    int frame = *counter;
+
+    if (frame < 0) return packet;
+    if (flags & 1) {
+        if (frame < 5) {
+            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        6, (5 - frame) * 223 / 5 - 63, -64, &texture);
+        } else if ((frame -= 5) < 11) {
+            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        D_80099BF0[frame], -63, -64, &texture);
+        } else if ((frame -= 11) < 20) {
+            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        0, -63, -64, &texture);
+        } else if ((frame -= 20) < 5) {
+            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                        6, -frame * 223 / 5 - 63, -64, &texture);
+        } else {
+            *counter = -1;
+        }
+    } else if (frame >= 41) {
+        *counter = -1;
+    }
+    if (flags & 2) {
+        if (*counter < 0) return packet;
+        packet = func_8007D4CC(tag, packet, 0, -76, extra);
+    }
+    if (*counter >= 0 && paused == 0) ++*counter;
+    return packet;
 }
