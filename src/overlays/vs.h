@@ -1079,4 +1079,11 @@ DR_TPAGE *func_80088CF4(unsigned long *ordering_table, SPRT *sprite, int x, int 
 DR_TPAGE *func_80088F68(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
                         unsigned int value, int highlighted, int mode);
 
+typedef struct VsMarkerTextures {
+    Sprite16Texture entries[2];
+} VsMarkerTextures;
+
+DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int x, int y, int spacing);
+
 #endif

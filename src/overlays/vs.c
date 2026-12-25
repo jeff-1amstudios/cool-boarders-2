@@ -650,6 +650,8 @@ extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
 
 extern SpriteTexture D_80097238;
 
+extern VsMarkerTextures D_80097244;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9584,4 +9586,25 @@ DR_TPAGE *func_80088F68(unsigned long *ordering_table, SPRT *sprite, int start_x
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     } while (value != 0);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+}
+
+// FUNCTION: VS.BIN:0x800892B8
+DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int x, int y, int spacing)
+{
+    VsMarkerTextures textures;
+    int i;
+    int shade;
+
+    textures = D_80097244;
+    i = 0;
+    shade = 0x80;
+    x = x - spacing / 2 - 8;
+    do {
+        sprite = ((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
+                  func_80012AE8)(ordering_table, sprite, x, y, &textures.entries[i], shade);
+        x += spacing;
+        i++;
+    } while (i < 2);
+    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
