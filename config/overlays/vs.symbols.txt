@@ -559,3 +559,5 @@ func_8007E5D0 = 0x8007E5D0; // type:func
 D_800A24D0 = 0x800A24D0; // size:0x4
 D_800A24D4 = 0x800A24D4; // type:s32 size:0x20
 D_800A24F4 = 0x800A24F4; // type:s32 size:0x20
+
+func_8007EDE0 = 0x8007EDE0; // type:func
