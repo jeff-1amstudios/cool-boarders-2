@@ -548,6 +548,11 @@ extern int D_800A24B8;
 extern int D_800A24BC;
 extern int D_800A24C0;
 
+extern int D_80099C60;
+extern int D_80099C64;
+extern short D_80099C68;
+extern int D_800A24C8;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8167,4 +8172,14 @@ void func_8007DBA8(int unused, int mode)
 void func_8007DCD4(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: VS.BIN:0x8007E234
+void func_8007E234(int sample, int fadeInDuration, short volume)
+{
+    D_80099C60 = fadeInDuration;
+    D_80099C64 = -1;
+    D_80099C68 = volume;
+    D_800A24C8 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
