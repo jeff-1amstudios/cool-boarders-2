@@ -608,6 +608,15 @@ extern u_long D_800A2C00[];
 extern unsigned int D_800A2538;
 extern short D_800A253C;
 
+extern unsigned int D_800A2F20;
+extern unsigned int D_800A2F24;
+extern unsigned short D_800A2F28;
+extern short D_8009D624;
+extern unsigned int D_800A2F1C;
+extern unsigned int D_800A2F18;
+extern unsigned int D_8009D5A4[][2];
+extern unsigned int D_8009D5A8[][2];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9089,4 +9098,15 @@ void func_80080CE4(void *data)
         LoadImage(&rect, frame + 16);
         D_800A253C = (D_800A253C + 1) % 2;
     }
+}
+
+// FUNCTION: VS.BIN:0x80080DD0
+void func_80080DD0(unsigned short value)
+{
+    D_800A2F20 = 0;
+    D_800A2F24 = 0;
+    D_800A2F28 = value;
+    D_800A2F1C = D_8009D5A8[D_800A34B8->selection][0];
+    D_8009D624++;
+    D_800A2F18 = D_8009D5A4[D_800A34B8->selection][0];
 }
