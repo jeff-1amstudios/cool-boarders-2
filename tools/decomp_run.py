@@ -22,6 +22,18 @@ from decomp_runtime import DEFAULT_AGENT_TOKENS, usage
 SUPPORT_MODEL = 'gpt-6.1-sol'
 SUPPORT_EFFORT = 'medium'
 
+# Supervisor-reviewed ordinary stack data initializers. Approval covers only the
+# exact containing block and declaration; subsequent edits require review again.
+# BP's two signed-short countdowns are initialized to 150, matching the halfword
+# stores at 0x8005BD5C/0x8005BD60. This does not establish binary acceptance.
+REVIEWED_STACK_ARRAYS = {
+    'BP.BIN:0x8005BCE0': {
+        'source': 'src/overlays/bp.c',
+        'block_sha256': 'eed3fcaa942ed36166d36cefd8ff41bff20f3314fba1cf8f896006dab6df0a33',
+        'declarations': ('short expiry_frames[2] = { 0x96, 0x96 };',),
+    },
+}
+
 
 class Rejected(RuntimeError):
     """An ordinary unsuccessful candidate, which can be archived and restored."""
@@ -467,6 +479,12 @@ def review_layout_data(expected, after, unit):
                 rebuilt.append(data)
                 suffix = next((r for r in proposed if isinstance(r, list) and len(r) == 3
                                and r[1] == row[1] and start < r[0] <= high), None)
+                if suffix is None and following in proposed:
+                    # Ownership may consume the remainder of this data span.
+                    # Its existing next boundary is already an explicit end;
+                    # do not duplicate or rename an accepted unit at that offset.
+                    cursor = high
+                    continue
                 if suffix is None or not re.fullmatch(r'[A-Za-z_]\w*', str(suffix[2])):
                     raise Rejected('Selected rodata needs an explicit retained-data end boundary')
                 cursor = suffix[0]
@@ -649,7 +667,22 @@ def review_source(root, paths, entry, symbol, *, checkpoint=False):
         clean = without_gte_asm(clean)
         if re.search(r"\b(?:asm|__asm|__asm__|INCLUDE_ASM|GLOBAL_ASM|__attribute__)\b|\.(?:incbin|word|byte)\b|##", clean):
             raise Rejected(f"Assembly/byte embedding or section attributes in {path.name}")
-        if re.search(r'\[[^\]]*\]\s*=\s*(?:\{|")', clean):
+        array_check = clean
+        if path.suffix == '.c':
+            # Keep all other syntax/embedding checks on the unmodified source.
+            # Only the initialized-array review uses these explicit approvals.
+            shared, blocks = sections(text)
+            for identity, block in blocks.items():
+                approved = REVIEWED_STACK_ARRAYS.get(identity)
+                if (approved and path == root / approved['source']
+                        and hashlib.sha256(block.rstrip().encode()).hexdigest() == approved['block_sha256']):
+                    for declaration in approved['declarations']:
+                        if block.count(declaration) != 1:
+                            raise Rejected('Reviewed stack initializer changed: ' + identity)
+                        block = block.replace(declaration, '', 1)
+                    blocks[identity] = block
+            array_check = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', shared + ''.join(blocks.values()), flags=re.S)
+        if re.search(r'\[[^\]]*\]\s*=\s*(?:\{|")', array_check):
             raise Rejected(f"Initialized arrays require manual source review: {path.name}")
         for line in clean.splitlines():
             if not line.lstrip().startswith("#"):
