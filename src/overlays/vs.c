@@ -555,6 +555,11 @@ extern int D_800A24C8;
 
 extern void func_80015D84(unsigned long voices, int volume);
 
+extern unsigned short D_80099C6C[5][6];
+extern unsigned short D_8009D636;
+extern unsigned short D_8009D638;
+extern unsigned short D_8009D63A;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -8240,4 +8245,28 @@ void func_8007E478(void)
     D_80099C68 = 0;
     D_800A24C8 = 0;
     SpuSetKey(0, 0x100000);
+}
+
+// FUNCTION: VS.BIN:0x8007E4C0
+void func_8007E4C0(unsigned int mapping)
+{
+    if (mapping > 4) {
+        mapping = 0;
+    }
+    D_8009D628 = 0x1000;
+    D_8009D62A = 0x4000;
+    D_8009D62C = 0x8000;
+    D_8009D62E = 0x2000;
+    D_8009D638 = 0x200;
+    D_8009D63A = 0x400;
+    D_8009D63C = 0x100;
+    D_8009D642 = 4;
+    D_8009D644 = 1;
+    D_8009D646 = 0x800;
+    D_8009D636 = D_80099C6C[mapping][0];
+    D_8009D632 = D_80099C6C[mapping][1];
+    D_8009D630 = D_80099C6C[mapping][2];
+    D_8009D634 = D_80099C6C[mapping][3];
+    D_8009D63E = D_80099C6C[mapping][4];
+    D_8009D640 = D_80099C6C[mapping][5];
 }
