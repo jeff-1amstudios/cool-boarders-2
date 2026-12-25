@@ -1073,4 +1073,7 @@ typedef struct VsRankingTextures {
 PACKET *func_800888D4(unsigned long *ordering_table, PACKET *packet,
                      int x, int y, int index, unsigned int *record, int selected);
 
+DR_TPAGE *func_80088CF4(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+                         int time, int highlighted);
+
 #endif
