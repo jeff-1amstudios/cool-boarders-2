@@ -10765,3 +10765,18 @@ void func_80093E5C(SVECTOR *input, SVECTOR *output)
     ApplyMatrixSV(&D_800A34C8, input, output);
     PopMatrix();
 }
+
+// FUNCTION: VS.BIN:0x80093F84
+void func_80093F84(SVECTOR *rotation)
+{
+    D_800A34F0.vx = 0;
+    D_800A34F0.vy = 0;
+    D_800A34F0.vz = 0;
+    D_800A3248 = D_800A34F0;
+    D_800A34C8 = D_80058E20;
+    D_800A3610 = D_80058E20;
+    D_800A34F0 = *rotation;
+    D_800A34F0.vx = (D_800A34F0.vx << 20) >> 20;
+    D_800A34F0.vy = (D_800A34F0.vy << 20) >> 20;
+    D_800A34F0.vz = (D_800A34F0.vz << 20) >> 20;
+}
