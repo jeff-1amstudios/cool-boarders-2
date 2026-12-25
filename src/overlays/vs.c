@@ -527,6 +527,13 @@ extern PACKET *func_8007BE5C(GsOT_TAG *, PACKET *, int, int, int, int);
 extern PACKET *func_8007C0B0(GsOT_TAG *, PACKET *, int, int);
 extern PACKET *func_8007C448(GsOT_TAG *, PACKET *, int, int);
 
+extern VsResultTextures D_80096BA4;
+extern VsResultVariants D_80096BE0;
+extern VsResultBounce D_80096C00;
+extern short D_800A24A8;
+extern short D_800A24AC;
+extern PACKET *func_8007D1BC(GsOT_TAG *, PACKET *, int, SpriteTexture *, int);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -7759,5 +7766,132 @@ PACKET *func_8007BE5C(GsOT_TAG *tag, PACKET *packet,
         ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
         ((PrimitiveTag *)tag)->address = (unsigned long)page;
     }
+    return packet;
+}
+
+// FUNCTION: VS.BIN:0x8007C87C
+PACKET *func_8007C87C(GsOT_TAG *tag, PACKET *packet, int value, int *counter, int paused)
+{
+    VsResultTextures textures = D_80096BA4;
+    VsResultVariants variants = D_80096BE0;
+    VsResultBounce bounce = D_80096C00;
+    int frame = *counter;
+    int group;
+    int kind;
+    int alternate;
+    int delta;
+    int y;
+    int lift;
+
+    if (frame < 0) return packet;
+    if (frame == 0) {
+        D_800A24A8 = 3;
+        D_800A24AC = bounce.heights[3];
+    }
+    kind = value % 4;
+    group = value / 4;
+    alternate = group == 1;
+    if (frame == 0 && group == 2) {
+        frame = 36;
+        *counter = frame;
+    }
+    if (frame < 5) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                    (5 - frame) * 223 / 5 - 63, -47, &textures.entries[alternate]);
+    } else if ((frame -= 5) < 11) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, D_80099BF0[frame],
+                    -63, -47, &textures.entries[alternate]);
+    } else if ((frame -= 11) < 20) {
+        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                    -63, -47, &textures.entries[alternate]);
+    } else {
+        frame -= 20;
+        switch (kind) {
+        case 0:
+            if (frame < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                    -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
+            } else *counter = -1;
+            break;
+        case 1:
+            if (frame < 17) {
+                if (frame < 5 && group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                        -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
+                }
+                delta = 12 - frame;
+                lift = -delta * delta * 3;
+                if (lift < 0) lift += 3;
+                y = lift >> 2;
+                if (value != 13) {
+                    packet = func_8007BA84(tag, packet, 0, y - 5,
+                        &textures.entries[2], frame * 4096 / 17, 0);
+                } else {
+                    packet = func_8007BA84(tag, packet, 0, y - 5,
+                        &variants.entries[D_800A3600], frame * 4096 / 17, 0);
+                }
+            } else if ((frame -= 17) < 193) {
+                if (value != 13) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                        -63, -44, &textures.entries[2]);
+                } else {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                        -variants.entries[D_800A3600].w / 2, -44, &variants.entries[D_800A3600]);
+                }
+            } else *counter = -1;
+            break;
+        case 2:
+            if (frame < 11) {
+                delta = frame * frame - 100;
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                    -63, frame * frame - 144, &textures.entries[3]);
+                if (group != 2) {
+                    packet = func_8007D1BC(tag, packet, -32, &textures.entries[alternate],
+                        delta < -31 ? -31 : delta);
+                }
+            } else if ((frame -= 11) < 34) {
+                int elapsed = frame - D_800A24AC + 1;
+                delta = elapsed * elapsed - bounce.heights[D_800A24A8] * bounce.heights[D_800A24A8];
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                    -63, delta - 44, &textures.entries[3]);
+                if (group < 2) {
+                    packet = func_8007D1BC(tag, packet, -32, &textures.entries[alternate],
+                        delta < -31 ? -31 : delta);
+                }
+                if (delta >= 0) {
+                    --D_800A24A8;
+                    D_800A24AC = bounce.heights[D_800A24A8] + frame;
+                }
+            } else if ((frame -= 34) < 165) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                    -63, -44, &textures.entries[3]);
+            } else *counter = -1;
+            break;
+        case 3:
+            if (frame < 5) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                    (5 - frame) * 223 / 5 - 63, -44, &textures.entries[4]);
+                if (group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                        -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
+                }
+            } else if ((frame -= 5) < 11) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, D_80099BF0[frame],
+                    -63, -44, &textures.entries[4]);
+                if (group != 2) {
+                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                        -(frame + 5) * 223 / 5 - 63, -47, &textures.entries[alternate]);
+                }
+            } else if ((frame -= 11) < 194) {
+                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                    -63, -44, &textures.entries[4]);
+            } else *counter = -1;
+            break;
+        default:
+            *counter = -1;
+            break;
+        }
+    }
+    if (*counter >= 0 && paused == 0) ++*counter;
     return packet;
 }
