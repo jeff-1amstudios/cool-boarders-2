@@ -10694,3 +10694,15 @@ int func_800939C0(u_long *tim, short width, short height, short advance_x,
     }
     return index;
 }
+
+// FUNCTION: VS.BIN:0x80093AF8
+void func_80093AF8(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    VsHudFontInit *base = D_800A3288;
+    VsHudFontInit *entry;
+
+    entry = &base[font];
+    entry->sprite.r0 = red;
+    entry->sprite.g0 = green;
+    entry->sprite.b0 = blue;
+}
