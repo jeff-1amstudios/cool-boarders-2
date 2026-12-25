@@ -573,6 +573,8 @@ class Runner:
         self.agent_tokens = getattr(args, "agent_tokens", None)
         if self.agent_tokens is None:
             self.agent_tokens = DEFAULT_AGENT_TOKENS if args.agent_command is None else 0
+            if getattr(args, "deferred", False):
+                self.agent_tokens *= 2
         if self.agent_tokens < 0:
             raise RuntimeError("Worker token budget must be nonnegative")
         if self.agent_tokens and args.agent_command is not None:

@@ -538,7 +538,7 @@ def main():
     batch.add_argument("--effort", help="Main decomp worker reasoning effort (default: Codex configuration; repair workers always use medium)")
     batch.add_argument("--model", help="Main decomp worker model (default: Codex configuration; repair workers always use gpt-6.1-sol)")
     batch.add_argument("--agent-seconds", type=int, default=900, help="Hard timeout for the worker subprocess only; excludes supervisor Ghidra and validation")
-    batch.add_argument("--agent-tokens", type=int, help=f"Stop Codex at {DEFAULT_AGENT_TOKENS:,} uncached input plus output tokens by default; 0 disables the budget")
+    batch.add_argument("--agent-tokens", type=int, help=f"Stop Codex at {DEFAULT_AGENT_TOKENS:,} uncached input plus output tokens by default ({DEFAULT_AGENT_TOKENS * 2:,} with --deferred); explicit values override the default; 0 disables the budget")
     batch.add_argument("--sync-types", action="store_true",
                        help="Refresh cached Ghidra type declarations once before matching (default: reuse cache/source headers)")
     batch.add_argument("--verbose", action="store_true", help="Also print file-read output and echoed compiler/assembler commands")

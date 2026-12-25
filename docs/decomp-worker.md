@@ -38,7 +38,8 @@ their own command timeouts. Each function worker receives its full allowance;
 Ghidra export, validation and feedback do not consume it.
 
 The default Codex launcher also stops each attempt at **100,000 uncached input
-plus output tokens**. Set `--agent-tokens N` to change the threshold or
+plus output tokens**, doubled to **200,000** for `--deferred` batches.
+Set `--agent-tokens N` to override either default with that exact threshold or
 `--agent-tokens 0` to use the time limit alone. The worker stops on the first
 Codex usage update at or above the threshold. An individual model response can
 take it past the threshold before usage is reported. The supervisor archives the

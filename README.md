@@ -9,7 +9,7 @@ the 657 overlay functions added after the [retained assembly audit](docs/assembl
 An image can reach 100% in the table while still containing unlisted code.
 
 <!-- progress:start -->
-Snapshot: **23 December 2026**. Counts cover non-SDK function instances across all 15 images.
+Snapshot: **25 December 2026**. Counts cover non-SDK function instances across all 15 images.
 
 | Binary | Functions | Percent | Deferred |
 | --- | ---: | ---: | ---: |
@@ -25,16 +25,16 @@ Snapshot: **23 December 2026**. Counts cover non-SDK function instances across a
 | `MODE_SEL.BIN` | 77 / 94 | 81.91% | 17 |
 | `OMT.BIN` | 264 / 326 | 80.98% | 57 |
 | `SBC1.BIN` | 270 / 316 | 85.44% | 29 |
-| `SBC2.BIN` | 263 / 330 | 79.70% | 25 |
-| `TM.BIN` | 0 / 349 | 0.00% | 0 |
-| `VS.BIN` | 0 / 346 | 0.00% | 0 |
-| **Total** | **2,257 / 3,553** | **63.52%** | **504** |
+| `SBC2.BIN` | 289 / 330 | 87.58% | 29 |
+| `TM.BIN` | 279 / 349 | 79.94% | 51 |
+| `VS.BIN` | 277 / 346 | 80.06% | 40 |
+| **Total** | **2,839 / 3,553** | **79.90%** | **599** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 0 curated holds remain outside the deferred count.
 
 The inventory contains **4,639** detected function instances, including **1,086 PsyQ entries** excluded from the table. Of these, 608 have typed `UNIMPL()` stubs. All SDK code remains in assembly. Boundaries are provisional and duplicate bodies are counted per image. Counts come from `reports/decomp/targets.json` and the persistent `reports/decomp/deferred.json`, excluding targets already covered by C.
 
-**Latest accepted-image rebuild: `SBC2.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
+**Latest accepted-image rebuild: `VS.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
 <!-- progress:end -->
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
