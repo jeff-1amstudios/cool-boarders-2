@@ -8231,3 +8231,13 @@ int func_8007E288(int fadeOutDuration, int singleStep)
     func_80015D84(0x100000, volume);
     return volume;
 }
+
+// FUNCTION: VS.BIN:0x8007E478
+void func_8007E478(void)
+{
+    D_80099C60 = -1;
+    D_80099C64 = -1;
+    D_80099C68 = 0;
+    D_800A24C8 = 0;
+    SpuSetKey(0, 0x100000);
+}
