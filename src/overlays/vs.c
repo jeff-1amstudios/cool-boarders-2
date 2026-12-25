@@ -11079,3 +11079,113 @@ BpAnimationFrame *func_80095474(unsigned int frame_index, BpAnimationFrame *fram
     }
     return frame;
 }
+
+// FUNCTION: VS.BIN:0x80095518
+void *func_80095518(void *command, BpAnimationState *state,
+                     const int *coordinate_indices, unsigned long *pmd, int mode)
+{
+    GsDOBJ3 fallback_object;
+    MATRIX fallback_matrix;
+    GsCOORD2PARAM fallback_parameters;
+    int *cursor = command;
+    unsigned int header = *cursor++;
+    unsigned int id = header & 0xffff;
+    unsigned int opcode = (header >> 16) & 15;
+    unsigned int flags = (header >> 20) & 15;
+    unsigned int length = header >> 24;
+    GsDOBJ3 *found = func_80095084(state, id);
+    GsDOBJ3 *object = found;
+    MATRIX *matrix;
+    GsCOORD2PARAM *parameters;
+
+    if (found == 0) {
+        object = &fallback_object;
+        matrix = &fallback_matrix;
+        parameters = &fallback_parameters;
+    } else {
+        parameters = found->coord2->param;
+        matrix = &found->coord2->coord;
+        found->coord2->flg = 0;
+    }
+    switch (opcode) {
+    case 0:
+        object->attribute = (object->attribute & cursor[0]) | cursor[1];
+        break;
+    case 1:
+        if (flags & 1) {
+            if (flags & 2) {
+                parameters->rotate.vx -= cursor[0] / 360;
+                parameters->rotate.vy -= cursor[1] / 360;
+                parameters->rotate.vz -= cursor[2] / 360;
+                cursor += 3;
+            }
+            if (flags & 4) {
+                parameters->scale.vx = (parameters->scale.vx * ((short *)cursor)[0]) >> 12;
+                parameters->scale.vy = (parameters->scale.vy * ((short *)cursor)[1]) >> 12;
+                parameters->scale.vz = (parameters->scale.vz * ((short *)cursor)[2]) >> 12;
+                cursor += 2;
+            }
+            if (flags & 8) {
+                parameters->trans.vx -= cursor[0];
+                parameters->trans.vy -= cursor[1];
+                parameters->trans.vz -= cursor[2];
+            }
+            RotMatrix(&parameters->rotate, matrix);
+            ScaleMatrix(matrix, &parameters->scale);
+            TransMatrix(matrix, &parameters->trans);
+        } else {
+            if (flags & 2) {
+                parameters->rotate.vx = cursor[0] / 360;
+                parameters->rotate.vy = cursor[1] / 360;
+                parameters->rotate.vz = cursor[2] / 360;
+                cursor += 3;
+                RotMatrix(&parameters->rotate, matrix);
+            }
+            if (flags & 4) {
+                parameters->scale.vx = ((short *)cursor)[0];
+                parameters->scale.vy = ((short *)cursor)[1];
+                parameters->scale.vz = ((short *)cursor)[2];
+                cursor += 2;
+                if (!(flags & 2)) {
+                    RotMatrix(&parameters->rotate, matrix);
+                }
+                ScaleMatrix(matrix, &parameters->scale);
+            }
+            if (flags & 8) {
+                parameters->trans.vx = cursor[0];
+                parameters->trans.vy = cursor[1];
+                parameters->trans.vz = cursor[2];
+                TransMatrix(matrix, &parameters->trans);
+            }
+        }
+        break;
+    case 3:
+        if (mode != 2) {
+            unsigned long parent_id = *cursor;
+            if (parent_id == 0 || parent_id == 0xffff) {
+                object->coord2->super = 0;
+            } else {
+                object->coord2->super = func_80095084(state, parent_id)->coord2;
+            }
+        }
+        break;
+    case 2:
+        func_800952F4(state, coordinate_indices, id, *(unsigned short *)cursor);
+        break;
+    case 8:
+        switch (flags) {
+        case 0:
+            if (found == 0) {
+                func_8009518C(state, id);
+            }
+            break;
+        case 1:
+            if (found != 0) {
+                func_80095258(state, id);
+            }
+            break;
+        }
+        break;
+    }
+    return (unsigned int *)command + length;
+}
