@@ -1056,4 +1056,6 @@ typedef struct VsRelativeVectorHeader {
 
 void func_80080314(VsRelativeVectorHeader *data);
 
+void func_80080C24(void);
+
 #endif

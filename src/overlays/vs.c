@@ -602,6 +602,9 @@ extern short D_800A28F8;
 extern short D_80099CAA;
 extern u_long D_800A2900[];
 
+extern short D_80099CAC;
+extern u_long D_800A2C00[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9035,5 +9038,27 @@ void func_80080B38(void)
         rect.y = 0x100;
         LoadImage(&rect, D_800A2900);
         D_80099CAA = 0;
+    }
+}
+
+// FUNCTION: VS.BIN:0x80080C24
+void func_80080C24(void)
+{
+    RECT rect;
+
+    D_80099CAC++;
+    if (D_80099CAC > 1) {
+        rect.x = 0x360;
+        rect.y = 0x100;
+        rect.w = 2;
+        rect.h = 0x60;
+        StoreImage(&rect, D_800A2C00);
+        rect.x = 0x362;
+        rect.w = 0x1E;
+        MoveImage(&rect, 0x360, 0x100);
+        rect.x = 0x37E;
+        rect.w = 2;
+        LoadImage(&rect, D_800A2C00);
+        D_80099CAC = 0;
     }
 }
