@@ -1076,4 +1076,7 @@ PACKET *func_800888D4(unsigned long *ordering_table, PACKET *packet,
 DR_TPAGE *func_80088CF4(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                          int time, int highlighted);
 
+DR_TPAGE *func_80088F68(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
+                        unsigned int value, int highlighted, int mode);
+
 #endif
