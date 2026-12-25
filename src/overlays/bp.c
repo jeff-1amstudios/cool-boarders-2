@@ -655,6 +655,9 @@ extern int D_8005AB5C;
 extern char D_80095908[7];
 extern char D_80095910[31];
 
+extern void func_8006A95C(GsOT *ot, int *data, int value, int fourth,
+                          int fifth, int sixth, int seventh, int eighth, int ninth);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -10819,4 +10822,45 @@ int func_8005BCE0(int mode, int end_frame)
         SpuSetKey(0, 0x7f80ff);
         return (int)result;
     }
+}
+
+// FUNCTION: BP.BIN:0x8005E81C
+void func_8005E81C(GsOT *ot, BpPlayer *player, int first, int second)
+{
+    int different = -(first != second);
+    int *render = (int *)((unsigned char *)player + 0x7C8);
+    int *motion = (int *)((unsigned char *)player + 0x734);
+    unsigned short flags = *(unsigned short *)((unsigned char *)player + 0x76C);
+    BpViewState *view = *(BpViewState **)((unsigned char *)player + 0x6D8);
+    int value;
+    int display_value;
+
+    /* The two single-pass blocks preserve the saved-register allocation. */
+    if (view->state == 1 || *(int *)(D_8009FC94 + 12) == 6) {
+        do {
+            *(short *)((unsigned char *)player + 0x7BA) =
+                func_800699B4(ot, *(short *)((unsigned char *)player + 0x7C0),
+                              *(short *)((unsigned char *)player + 0x7BA), 0, 0);
+        } while (0);
+    } else {
+        *(short *)((unsigned char *)player + 0x7BA) = 200;
+    }
+
+    do {
+        if (second != 3) {
+            value = motion[7];
+            if (value != 0) {
+                display_value = value * 180;
+                if (display_value < 0) display_value = -display_value;
+                func_8006ACC0(ot, render + 15, different, display_value, render[16]);
+            }
+
+            display_value = -1;
+            func_8006A95C(ot, (int *)((unsigned char *)player + 0xE08),
+                          *(short *)((unsigned char *)player + 0xCAE),
+                          *(int *)((unsigned char *)player + 0x848),
+                          *(short *)((unsigned char *)player + 0x882),
+                          0, 0, display_value, flags);
+        }
+    } while (0);
 }
