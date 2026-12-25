@@ -202,7 +202,7 @@ extern void func_8006AAA0(int);
 extern void func_80073F34(void);
 extern void func_80074A10(int);
 extern void func_800756D4(void);
-extern void func_80080498(int);
+extern void func_80080498(short mode);
 extern void func_80080610(void *, int, short, short);
 extern void func_8007F618(short);
 extern void func_800166A4(void);
@@ -581,6 +581,7 @@ extern short D_80099CA8;
 extern u_long D_800A2690[];
 
 extern u_long D_800A27D8[];
+extern u_long D_800A2818[];
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8868,4 +8869,30 @@ void func_80080428(void)
     rect.x = 0x310;
     StoreImage(&rect, D_800A27D8 + 16);
     DrawSync(0);
+}
+
+// FUNCTION: VS.BIN:0x80080498
+void func_80080498(short mode)
+{
+    RECT rect;
+    u_long *pixels;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_800A2818;
+    } else if (mode == 2) {
+        pixels = D_800A27D8;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels + 16);
+        return;
+    } else {
+        pixels = D_800A27D8;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_800A27D8);
 }
