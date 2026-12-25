@@ -1058,4 +1058,19 @@ void func_80080314(VsRelativeVectorHeader *data);
 
 void func_80080C24(void);
 
+typedef struct VsStatusIcons {
+    Sprite16Texture entries[7];
+} VsStatusIcons;
+
+typedef struct VsStatusPages {
+    unsigned short entries[7];
+} VsStatusPages;
+
+typedef struct VsRankingTextures {
+    SpriteTexture entries[12];
+} VsRankingTextures;
+
+PACKET *func_800888D4(unsigned long *ordering_table, PACKET *packet,
+                     int x, int y, int index, unsigned int *record, int selected);
+
 #endif
