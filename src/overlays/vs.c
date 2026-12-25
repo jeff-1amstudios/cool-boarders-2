@@ -9110,3 +9110,40 @@ void func_80080DD0(unsigned short value)
     D_8009D624++;
     D_800A2F18 = D_8009D5A4[D_800A34B8->selection][0];
 }
+
+// FUNCTION: VS.BIN:0x80086A58
+PACKET *func_80086A58(GsOT_TAG *tag, PACKET *packet, int alternate,
+                       int value, int *state, int flags)
+{
+    int finished = 0;
+    int phase;
+    int x;
+    int left;
+
+    if (value == 0) return packet;
+    if (value < 0) value = -value;
+    phase = *state;
+    left = -104;
+    if (phase < 16) {
+        x = 16 - phase;
+        packet = func_8007BE5C(tag, packet, x * x, -32, value, left);
+    } else {
+        phase -= 16;
+        if (phase < 20) {
+            packet = func_8007BE5C(tag, packet, 0, -32, value, left);
+        } else {
+            phase -= 20;
+            if (phase < 16) {
+                packet = func_8007BE5C(tag, packet, -phase * phase, -32, value, left);
+            } else {
+                finished = 1;
+            }
+        }
+    }
+    if (finished) {
+        *state = -1;
+    } else if (flags == 0) {
+        ++*state;
+    }
+    return packet;
+}
