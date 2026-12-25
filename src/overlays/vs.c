@@ -10263,3 +10263,13 @@ void func_8008E9BC(int radius, SVECTOR *rotation, SVECTOR *result)
     result->vy = radius * rsin(rotation->vx) >> 12;
     result->vz = horizontal * rcos(rotation->vy) >> 12;
 }
+
+// FUNCTION: VS.BIN:0x8008EA64
+long func_8008EA64(long x, long y, long z, short *angles)
+{
+    long horizontal = SquareRoot0(x * x + z * z);
+
+    angles[0] = (ratan2(y, horizontal) << 20) >> 20;
+    angles[1] = (ratan2(x, z) << 20) >> 20;
+    return horizontal;
+}

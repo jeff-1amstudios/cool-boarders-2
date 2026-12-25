@@ -1092,4 +1092,6 @@ SPRT *func_8008AE8C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
 POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
                        u_long *model, SVECTOR *rotation, short variant);
 
+long func_8008EA64(long x, long y, long z, short *angles);
+
 #endif
