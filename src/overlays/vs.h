@@ -1086,4 +1086,7 @@ typedef struct VsMarkerTextures {
 DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
                         int x, int y, int spacing);
 
+SPRT *func_8008AE8C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+                     int selection, int *values, int show_second);
+
 #endif
