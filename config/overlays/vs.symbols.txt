@@ -716,3 +716,4 @@ D_800A34F0 = 0x800A34F0; // size:0x8
 D_800A3610 = 0x800A3610; // size:0x20
 D_800A34C8 = 0x800A34C8; // size:0x20
 D_800A3200 = 0x800A3200; // size:0x30
+func_80094A9C = 0x80094A9C; // type:func

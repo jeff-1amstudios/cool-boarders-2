@@ -694,6 +694,9 @@ extern MATRIX D_800A34C8;
 
 extern GsF_LIGHT D_800A3200[3];
 
+extern void *func_80094A9C(void *command, BpAnimationState *state,
+                            const int *coordinate_indices, unsigned long *pmd, int mode);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10885,4 +10888,21 @@ void func_80094950(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
     if (third != 0) {
         D_800A3200[2] = *third;
     }
+}
+
+// FUNCTION: VS.BIN:0x800949F8
+BpAnimationFrame *func_800949F8(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *state, const int *coordinate_indices,
+                                unsigned long *pmd, int mode)
+{
+    unsigned int count = frame->command_count;
+    unsigned int i;
+
+    if (frame->start <= frame_index) {
+        frame++;
+        for (i = 0; i < count; i++) {
+            frame = func_80094A9C(frame, state, coordinate_indices, pmd, mode);
+        }
+    }
+    return frame;
 }
