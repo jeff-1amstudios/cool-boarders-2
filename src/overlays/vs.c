@@ -10253,3 +10253,13 @@ POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
     }
     return cursor;
 }
+
+// FUNCTION: VS.BIN:0x8008E9BC
+void func_8008E9BC(int radius, SVECTOR *rotation, SVECTOR *result)
+{
+    int horizontal = radius * rcos(rotation->vx) >> 12;
+
+    result->vx = horizontal * rsin(rotation->vy) >> 12;
+    result->vy = radius * rsin(rotation->vx) >> 12;
+    result->vz = horizontal * rcos(rotation->vy) >> 12;
+}
