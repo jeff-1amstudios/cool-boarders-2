@@ -1097,4 +1097,12 @@ long func_8008EA64(long x, long y, long z, short *angles);
 void func_8008EAFC(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
                    unsigned int capacity, unsigned char blockSize);
 
+typedef struct VsRelativeTableHeader {
+    unsigned short unknown_00;
+    unsigned char relocation;
+    unsigned char count;
+} VsRelativeTableHeader;
+
+unsigned int func_8008ED00(VsRelativeTableHeader *table);
+
 #endif

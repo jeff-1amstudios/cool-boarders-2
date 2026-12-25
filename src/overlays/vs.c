@@ -10319,3 +10319,29 @@ void func_8008EAFC(unsigned char *source, BpKidHeader *dest, unsigned int source
     }
     dest->encodedSize = output - (unsigned char *)dest;
 }
+
+// FUNCTION: VS.BIN:0x8008ED00
+unsigned int func_8008ED00(VsRelativeTableHeader *table)
+{
+    unsigned int *base = (unsigned int *)table;
+    unsigned int count = table->count;
+    unsigned int offset;
+    unsigned int *source;
+    unsigned int **destination;
+    int i;
+
+    if (table->relocation != 0 && table->relocation < 255) {
+        i = 1;
+        if (count != 0) {
+            source = (unsigned int *)(table + 1);
+            destination = (unsigned int **)table;
+            do {
+                offset = *source++;
+                destination[i] = base + offset;
+                i++;
+            } while (i <= (int)count);
+        }
+        table->relocation = 0;
+    }
+    return count;
+}
