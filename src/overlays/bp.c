@@ -1348,6 +1348,38 @@ void func_8005E95C(GsOT *ot, BpPlayer *player, int first, int second)
     }
 }
 
+// FUNCTION: BP.BIN:0x8005F024
+void func_8005F024(int mode, int flags)
+{
+    BpPlayer *player;
+    BpPlayer **current;
+    int index;
+    int zero;
+    int result;
+    int draw;
+    GsOT **ot;
+
+    index = 0;
+    zero = 0;
+    ot = &D_8009FC44;
+    current = D_8009FA4C;
+    do {
+        player = *current;
+        draw = 0;
+        if (index == 0) {
+            result = 2;
+            if (mode == result) {
+                BpViewState *view = (BpViewState *)((BpMotionPlayer *)player)->motion;
+                draw = flags & -(view->state != 3);
+            }
+        }
+        current++;
+        index++;
+        result = func_8006978C(*ot, (BpDistancePlayer *)player, draw, zero, zero);
+        ((BpPlayerReset *)player)->distance = result;
+    } while (index < 1);
+}
+
 // FUNCTION: BP.BIN:0x8005F0F0
 int func_8005F0F0(int index, int value, int elapsed, int penalty)
 {
