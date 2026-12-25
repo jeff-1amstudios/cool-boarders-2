@@ -1047,4 +1047,13 @@ PACKET *func_8007EE34(GsOT *ot, int index, PACKET *packets, int shift);
 
 void func_8007FBC8(BpModelResources *resources);
 
+typedef struct VsRelativeVectorHeader {
+    unsigned int unknown_00;
+    short count;
+    short unknown_06;
+    unsigned int offset;
+} VsRelativeVectorHeader;
+
+void func_80080314(VsRelativeVectorHeader *data);
+
 #endif

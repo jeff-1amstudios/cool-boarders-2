@@ -575,7 +575,7 @@ extern BpQuadTemplate D_80096CD0;
 
 extern void func_8007FC18(BpModelHeader *model);
 extern void func_800802D0(BpCoordinateHeader *coordinates);
-extern void func_80080314(void *data);
+extern void func_80080314(VsRelativeVectorHeader *data);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -8805,5 +8805,25 @@ void func_800802D0(BpCoordinateHeader *coordinates)
     coordinates++;
     for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
+    }
+}
+
+// FUNCTION: VS.BIN:0x80080314
+void func_80080314(VsRelativeVectorHeader *data)
+{
+    short i = 0;
+    unsigned int offset = data->offset >> 2;
+    short count = data->count;
+    int *cursor;
+    int limit;
+
+    if (count > 0) {
+        limit = count;
+        cursor = (int *)((offset << 2) + (unsigned int)data);
+        do {
+            i++;
+            *cursor = -*cursor;
+            cursor += 2;
+        } while ((short)i < limit);
     }
 }
