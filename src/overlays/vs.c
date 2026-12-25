@@ -10801,3 +10801,12 @@ void func_800940C8(void)
     D_8009D644 = 1;
     D_8009D646 = 0x800;
 }
+
+// FUNCTION: VS.BIN:0x800945D0
+void func_800945D0(GsOT_TAG *tag, SPRT *sprite)
+{
+    *(SPRT *)D_80058ACC = *sprite;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(SPRT);
+}
