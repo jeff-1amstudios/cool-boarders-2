@@ -684,6 +684,8 @@ extern int D_800A3240;
 extern int D_800A3630;
 extern EVECTOR D_800A2F40[];
 
+extern void func_800946C4(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10656,4 +10658,39 @@ void func_80093800(GsOT_TAG *tag, int font, unsigned char *text,
     } while (0);
     func_800935FC(tag, sprite, text, x, y, width, height, wrap);
     func_80094654(tag, mode);
+}
+
+// FUNCTION: VS.BIN:0x800939C0
+int func_800939C0(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    VsHudFontInit *font;
+    int index;
+    int y;
+
+    if (D_800A3280 < 8) {
+        font = &D_800A3288[D_800A3280];
+        func_800946C4(tim, &font->sprite, &font->mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            ((int *)((unsigned char *)font + 0x24))[2] = ((unsigned short *)tim)[2];
+            ((int *)((unsigned char *)font + 0x24))[3] = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        ((int *)((unsigned char *)font + 0x24))[0] = ((unsigned short *)tim)[2];
+        index = D_800A3280++;
+        y = ((unsigned short *)tim)[3];
+        font->width = advance_x;
+        font->height = advance_y;
+        ((int *)((unsigned char *)font + 0x24))[1] = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
