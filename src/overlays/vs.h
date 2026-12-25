@@ -1107,4 +1107,6 @@ unsigned int func_8008ED00(VsRelativeTableHeader *table);
 
 int func_8008F9D8(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
+GsDOBJ3 *func_80095084(BpAnimationState *state, unsigned long id);
+
 #endif
