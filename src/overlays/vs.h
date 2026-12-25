@@ -1089,4 +1089,7 @@ DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
 SPRT *func_8008AE8C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                      int selection, int *values, int show_second);
 
+POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
+                       u_long *model, SVECTOR *rotation, short variant);
+
 #endif
