@@ -9345,3 +9345,46 @@ void *func_80086F9C(u_long *ot, void *cursor, unsigned int pressed,
     state->active = active;
     return cursor;
 }
+
+// FUNCTION: VS.BIN:0x8008751C
+unsigned char *func_8008751C(u_long *ot, unsigned char *packet, int value, int selection,
+                             int time, int mode, int x, int y)
+{
+    int offset_x;
+    int offset_y;
+    int progress;
+
+    if (value != 0) {
+        offset_x = (time * 320) * time / 400;
+        offset_y = 0;
+        progress = 0;
+    } else {
+        offset_x = 0;
+        offset_y = 0;
+        progress = (time << 8) / 20;
+    }
+    packet = func_8008778C(ot + 1, packet, selection, offset_x + x,
+                           offset_y + y, progress, mode, 0);
+    if (value != 1) {
+        offset_x = (time * 320) * time / 400;
+        offset_y = 48;
+        progress = 0;
+    } else {
+        offset_x = 0;
+        offset_y = (20 - time) * 48 / 20;
+        progress = (time << 8) / 20;
+    }
+    packet = func_80087DE8(ot + 1, packet, selection, offset_x + x,
+                           offset_y + y, progress, mode, 0);
+    if (value != 2) {
+        offset_x = (time * 320) * time / 400;
+        offset_y = 96;
+        progress = 0;
+    } else {
+        offset_x = 0;
+        offset_y = (20 - time) * 96 / 20;
+        progress = (time << 8) / 20;
+    }
+    return func_80088474(ot + 1, packet, selection, offset_x + x,
+                         offset_y + y, progress, mode, 0);
+}
