@@ -690,6 +690,8 @@ extern SVECTOR D_800A3248;
 extern SVECTOR D_800A34F0;
 extern MATRIX D_800A3610;
 
+extern MATRIX D_800A34C8;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10746,5 +10748,20 @@ void func_80093CEC(SVECTOR *input, SVECTOR *output)
     }
     PushMatrix();
     ApplyMatrixSV(&D_800A3610, input, output);
+    PopMatrix();
+}
+
+// FUNCTION: VS.BIN:0x80093E5C
+void func_80093E5C(SVECTOR *input, SVECTOR *output)
+{
+    if (D_800A3248.vx != D_800A34F0.vx ||
+        D_800A3248.vy != D_800A34F0.vy ||
+        D_800A3248.vz != D_800A34F0.vz) {
+        D_800A3248 = D_800A34F0;
+        D_800A34C8 = D_80058E20;
+        RotMatrix(&D_800A34F0, &D_800A34C8);
+    }
+    PushMatrix();
+    ApplyMatrixSV(&D_800A34C8, input, output);
     PopMatrix();
 }
