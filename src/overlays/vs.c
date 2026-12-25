@@ -10459,3 +10459,19 @@ void func_80092DFC(int near_limit)
 {
     D_800A3630 = near_limit;
 }
+
+// FUNCTION: VS.BIN:0x80092E0C
+long func_80092E0C(short x, short z)
+{
+    int absolute_x = x;
+    int absolute_z;
+
+    if (absolute_x < 0) {
+        absolute_x = -absolute_x;
+    }
+    absolute_z = z;
+    if (absolute_z < 0) {
+        absolute_z = -absolute_z;
+    }
+    return SquareRoot0(absolute_x * absolute_x + absolute_z * absolute_z);
+}
