@@ -605,6 +605,9 @@ extern u_long D_800A2900[];
 extern short D_80099CAC;
 extern u_long D_800A2C00[];
 
+extern unsigned int D_800A2538;
+extern short D_800A253C;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9060,5 +9063,30 @@ void func_80080C24(void)
         rect.w = 2;
         LoadImage(&rect, D_800A2C00);
         D_80099CAC = 0;
+    }
+}
+
+// FUNCTION: VS.BIN:0x80080CE4
+void func_80080CE4(void *data)
+{
+    RECT rect;
+    u_long *frame;
+    u_long *words = data;
+
+    D_800A2538++;
+    if (D_800A2538 > 3) {
+        D_800A2538 = 0;
+        frame = words + words[D_800A253C + 1];
+        rect.x = 800;
+        rect.y = 0x1C3;
+        rect.w = 0x10;
+        rect.h = 1;
+        LoadImage(&rect, frame + 5);
+        rect.x = 0x2F0;
+        rect.y = 0x100;
+        rect.w = 0x10;
+        rect.h = 0x40;
+        LoadImage(&rect, frame + 16);
+        D_800A253C = (D_800A253C + 1) % 2;
     }
 }

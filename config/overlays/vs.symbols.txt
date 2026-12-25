@@ -607,3 +607,7 @@ D_800A2900 = 0x800A2900;
 func_80080C24 = 0x80080C24; // type:func
 D_80099CAC = 0x80099CAC; // type:s16 size:0x2
 D_800A2C00 = 0x800A2C00;
+
+func_80080CE4 = 0x80080CE4; // type:func
+D_800A2538 = 0x800A2538; // type:u32 size:0x4
+D_800A253C = 0x800A253C; // type:s16 size:0x2
