@@ -408,11 +408,16 @@ If a saved update fails after the C commit was accepted, the batch stops with ph
 The agent uses `tools/.venv/bin/python tools/decomp_step.py` for compact selected-object diagnostics. It recompiles the selected C unit, reuses a hash-checked assembly reference when possible, and prints a short diff. Its task ends when that function matches and its feedback proposal is written; it does not run containing-file validation. A score is diagnostic only. The compiler recipe remains provisional and fixed during each attempt. The agent should restore its best candidate before finishing; the hard timeout preserves whatever is actually in the checkout.
 
 If fresh supervisor diagnostics report 100% for the selected unit but the full-file
-comparison fails, Python launches one layout-repair agent on the same branch and
+comparison fails, or linking/Splat fails with unresolved symbols before a comparison
+report can be written, Python launches one integration/layout-repair agent on the same branch and
 candidate. This follow-up receives the same configured time/token allowance and
 model/effort, separately from the first worker. It preserves the matching C and
 may carve the selected unit's generated read-only data out of retained data using
-explicit `.rodata` ownership and the original `linker_section_order`. Unrelated
+explicit `.rodata` ownership and the original `linker_section_order`. For symbol
+failures it reconciles candidate-only names with accepted symbols at the same
+address, removing or correcting candidate-added aliases while preserving accepted
+definitions and callers. It must report repairs requiring out-of-scope changes
+as blockers. Unrelated
 boundaries, options, declarations and compiler settings remain protected. This
 addresses cases such as a compiler-emitted switch table being linked before code
 while its original bytes remain in retained data.
@@ -431,8 +436,8 @@ timing under `layout-repair/`. Token totals and worker time include both agents.
 The follow-up updates the original attempt's `knowledge.md`. Python reruns all
 candidate audits and the exact containing-file gate before acceptance. One failed
 repair ends in a normal preserved deferral; there is no recursive agent loop.
-Compilation failures without a fresh full-file mismatch report, scope failures
-and scores below 100% do not trigger this repair pass. Saved ownership splits
+Failures without a fresh 100% object report, unrecognized build failures, scope
+failures and scores below 100% do not trigger this repair pass. Saved ownership splits
 remain subject to the same narrow audit on later persistent-branch retries.
 
 Retries merge the saved branch with current main before any decompiler export.

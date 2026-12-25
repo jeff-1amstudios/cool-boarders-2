@@ -1255,10 +1255,11 @@ class Runner:
         _, current_blocks = sections(current_source.read_text() if current_source.exists() else '')
         if layout_repair:
             starting_point = (
-                'The selected object reached 100% diagnostics, but the pinned full-file comparison failed.\n'
-                'Preserve its existing C implementation and repair its layout in place. '
-                f'Read {directory / "before/validation.json"}, the saved object diagnostics, candidate patch '
-                f'and candidate/validate.log under {directory / "before"}.\n'
+                'The selected object reached 100% diagnostics, but containing-file validation failed.\n'
+                'Preserve its existing C implementation and repair its integration in place. '
+                f'Read candidate/validate.log, the saved object diagnostics and candidate patch under '
+                f'{directory / "before"}. Read before/validation.json if present; a build/link failure '
+                'can prevent the full-file comparison from running.\n'
             )
         elif (directory / 'reuse.json').is_file():
             reuse = json.loads((directory / 'reuse.json').read_text())
@@ -1317,6 +1318,14 @@ class Runner:
                 '\n\n# Layout-repair assignment\n'
                 'This follow-up repairs the already implemented selected function. Preserve its C, '
                 'shared declarations and types. Do not restart from Ghidra or a donor. '
+                'For symbol-resolution failures, compare the candidate patch and symbol addresses with '
+                'accepted definitions. Prefer the existing build symbol at an address over a new alias. '
+                'Reconcile candidate-only names in the selected function and its new declarations; '
+                'remove or correct candidate-added aliases that hide an accepted symbol from Splat. '
+                'Preserve accepted symbol definitions, callers and header layouts. Add an absolute alias '
+                'only when the pinned address and the existing symbol metadata justify it; never invent '
+                'storage or change runtime addresses to make a linker error disappear. If the repair '
+                'requires changes outside candidate scope, record the exact blocker instead. '
                 'You may additionally carve selected-function read-only data out of retained data/rodata '
                 'in the supplied split config: use an explicit .rodata dictionary named after the C unit, '
                 'linker_section_order matching the original data section, and an explicit retained-data '
@@ -1333,7 +1342,7 @@ class Runner:
             f"Work on existing branch {active['branch']}; Python owns branch switches and commits.\n"
             f"Read {context_directory / 'context.json'} and {context_directory / 'target.s'}.\n"
             + starting_point
-            + ("No Ghidra decompiler export is needed for this layout-only pass; use the saved C and target assembly.\n"
+            + ("No Ghidra decompiler export is needed for this integration pass; use the saved C and target assembly.\n"
                if layout_repair else
                f"Fresh reference pseudocode: {context_directory / 'ghidra/target.ghidra.c'}.\n"
                f"Consult relevant cached types in {context_directory / 'ghidra/ghidra-types.h'}.\n")
@@ -1560,7 +1569,7 @@ class Runner:
                 if (directory / name).is_file():
                     shutil.copy2(directory / name, snapshot / name)
             shutil.copytree(directory / 'candidate', snapshot / 'candidate')
-            print(f'Object diagnostic matched but full-file gate failed; launching layout repair for {key(active)}', flush=True)
+            print(f'Object diagnostic matched but containing-file validation failed; launching integration/layout repair for {key(active)}', flush=True)
             active['layout_repair'] = True
             self.w.save_state(session)
             stop = self.launch(session, layout_repair=True)
@@ -1588,15 +1597,26 @@ class Runner:
         return paths, expected_hashes
 
     def layout_repair_needed(self, active):
-        """Use fresh supervisor diagnostics, never a worker's claimed score."""
+        """Repair layout mismatches or symbol-resolution failures after a fresh 100%."""
         directory = self.w.ROOT / active['context']
         try:
-            comparison = json.loads((directory / 'validation.json').read_text())
             report = json.loads((directory / 'validation-object-report.json').read_text())
             unit = next(u for u in report['units'] if u['name'] == active['unit'])
+            if unit['measures'].get('fuzzy_match_percent') != 100.0:
+                return False
+            comparison_path = directory / 'validation.json'
+            if not comparison_path.exists():
+                # validate() clears prior reports before running the gate. A
+                # fresh object report can survive a subsequent link/Splat
+                # failure, even though no full-image report was produced.
+                # Do not spend a repair pass on timeouts or tool outages.
+                log = (directory / 'candidate/validate.log').read_text()
+                return bool(re.search(
+                    r'undefined reference to |Error: Unable to determine a segment '
+                    r'for the following user-declared symbols\.', log))
+            comparison = json.loads(comparison_path.read_text())
             image = comparison.get('image', Path(comparison.get('original', '')).name)
-            return (comparison['identical'] is False and image == active.get('image', 'SCUS_943.58')
-                    and unit['measures'].get('fuzzy_match_percent') == 100.0)
+            return comparison['identical'] is False and image == active.get('image', 'SCUS_943.58')
         except (OSError, ValueError, KeyError, StopIteration, TypeError):
             return False
 

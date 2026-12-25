@@ -106,6 +106,13 @@ do not install dependencies, change tools or perform repository maintenance.
   This specific Splat ownership repair is allowed; other options remain fixed.
 - New symbols may be inserted anywhere in the supplied symbol file. Preserve
   existing definitions and their order; do not add duplicate symbol names.
+  Before adding a name, check for an existing build symbol at the same address
+  and prefer reusing it. A new alias can suppress Splat's generated definition
+  for an accepted name and break other callers even at 100% object similarity.
+  In a supervisor repair pass, reconcile or remove candidate-added aliases and
+  adjust only the selected function and its candidate-only declarations.
+  Preserve accepted names, addresses and metadata; record any required
+  out-of-scope change as a blocker.
 - Splat symbol metadata does not support `type:data`. For data symbols, omit
   `type` when unknown, or use a supported type such as `u32`, `u8` or `char`
   when evidenced. Keep the C extern's type in the image source.
