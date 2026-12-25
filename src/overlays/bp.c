@@ -658,6 +658,8 @@ extern char D_80095910[31];
 extern void func_8006A95C(GsOT *ot, int *data, int value, int fourth,
                           int fifth, int sixth, int seventh, int eighth, int ninth);
 
+extern int func_8007BD9C(int mode, int entry);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -10863,4 +10865,83 @@ void func_8005E81C(GsOT *ot, BpPlayer *player, int first, int second)
                           0, 0, display_value, flags);
         }
     } while (0);
+}
+
+// FUNCTION: BP.BIN:0x8005EA24
+void func_8005EA24(void)
+{
+    int values[3][1];
+    int course = ((BpSelectionView *)D_8009FC94)->course;
+    int i = 0;
+    int j;
+    int k;
+    int entry;
+    int rank;
+    BpRenderEntry *origin;
+    BpRenderEntry *target;
+
+    do {
+        values[0][i] = ((BpSurfacePlayer *)D_8009FA4C[i])->start;
+        values[1][i] = i + 1;
+        values[2][i] = func_8007BD9C(course,
+            ((BpSurfacePlayer *)D_8009FA4C[i])->start);
+        i++;
+    } while (i < 1);
+
+    i = 0;
+    do {
+        j = 0;
+        do {
+            if (i != j) {
+                if (values[2][i] < values[2][j]) {
+                    if (values[1][i] < values[1][j]) {
+                        rank = values[1][i];
+                        values[1][i] = values[1][j];
+                        values[1][j] = rank;
+                    }
+                } else {
+                    entry = values[0][i];
+                    k = 0;
+                    if (entry == values[0][j]) {
+                        origin = D_8009FA28 + entry;
+                        do {
+                            if (entry < origin->related[k]) {
+                                entry = origin->related[k];
+                            }
+                            k++;
+                        } while (k < 3);
+                        target = D_8009FA28 + entry;
+                        entry = ratan2(
+                            ((BpSurfacePlayer *)D_8009FA4C[j])->position.vx -
+                            ((BpSurfacePlayer *)D_8009FA4C[i])->position.vx,
+                            ((BpSurfacePlayer *)D_8009FA4C[j])->position.vz -
+                            ((BpSurfacePlayer *)D_8009FA4C[i])->position.vz) - ratan2(
+                            *(int *)target->unknown_00 - *(int *)origin->unknown_00,
+                            *(int *)(target->unknown_00 + 8) - *(int *)(origin->unknown_00 + 8));
+                        entry <<= 20;
+                        entry >>= 20;
+                        if ((unsigned int)(entry + 0x400) >= 0x801) {
+                            if (values[1][i] > values[1][j]) {
+                                rank = values[1][i];
+                                values[1][i] = values[1][j];
+                                values[1][j] = rank;
+                            }
+                        } else if (values[1][i] < values[1][j]) {
+                            rank = values[1][i];
+                            values[1][i] = values[1][j];
+                            values[1][j] = rank;
+                        }
+                    }
+                }
+            }
+            j++;
+        } while (j < 1);
+        i++;
+    } while (i < 1);
+
+    i = 0;
+    do {
+        *(short *)((unsigned char *)D_8009FA4C[i] + 0x4914) = values[1][i];
+        i++;
+    } while (i < 1);
 }

@@ -133,8 +133,8 @@ segments:
     - c
     - func_8005E95C
   - - 16060
-    - asm
-    - body_3ebc
+    - c
+    - func_8005EA24
   - - 16744
     - c
     - func_8005ECD0
