@@ -15,7 +15,7 @@ extern void *func_8001F1A0(unsigned int size);
 extern void *func_800782E8(int count, CVECTOR *color);
 extern void func_80078DAC(void *effects);
 extern void func_800641E8(void *first, void *second, int player, int special);
-extern void func_80076F64(int red, int green, int blue, int first, int second);
+extern void func_80076F64(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
 extern short *D_8009FC94;
 extern CVECTOR D_80095904;
 extern BpPlayer *D_8009FA4C[];
@@ -406,7 +406,7 @@ extern DVECTOR *D_8009EC38;
 
 extern void func_80076158(GsOT *ot, int x, int y, unsigned int time);
 
-extern void *D_8009EC70;
+extern SVECTOR *D_8009EC70;
 
 extern int D_8009FA30;
 extern BpRandomPoint *D_8009FC40;
@@ -735,6 +735,10 @@ extern void func_800612DC(BpPlayer *player);
 extern void func_80061698(BpSpeedPlayer *player, int braking, int slow, int strong);
 
 #include "bp_time_digits.h"
+
+extern unsigned char D_8009EC74;
+extern unsigned char D_8009EC75;
+extern unsigned char D_8009EC76;
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -6522,6 +6526,55 @@ void func_80076DE0(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: BP.BIN:0x80076F64
+void func_80076F64(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+{
+    int ring;
+    int angle;
+    int column;
+    int latitude;
+    int second_latitude;
+    int step;
+    int accumulated;
+    int outer_latitude;
+
+    D_8009EC70 = func_8001F1A0(0x500);
+    ring = 0;
+    D_8009EC74 = red;
+    D_8009EC75 = green;
+    D_8009EC76 = blue;
+    outer_latitude = pitch + 0xE80;
+    step = pitch + 0x280;
+    accumulated = step;
+    do {
+        latitude = accumulated / 4 + 0xC00;
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_8009EC70[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            D_8009EC70[ring * 16 + column].vy = rsin(latitude);
+            D_8009EC70[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        accumulated += step;
+    } while (ring < 3);
+    ring = 0;
+    second_latitude = outer_latitude;
+    do {
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_8009EC70[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            D_8009EC70[ring * 16 + column + 48].vy = rsin(second_latitude);
+            D_8009EC70[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        second_latitude += 0x80;
+    } while (ring < 7);
 }
 
 // FUNCTION: BP.BIN:0x80077D74
