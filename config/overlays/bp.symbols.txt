@@ -795,3 +795,16 @@ func_800759D8 = 0x800759D8; // type:func
 D_8009FC8C = 0x8009FC8C; // size:0x4
 
 D_8009FD60 = 0x8009FD60; // size:0x100
+
+SpuSetKeyOnWithAttr = 0x8003F5F0; // type:func
+SpuSetVoiceAttr = 0x8003FC6C; // type:func
+SpuSetNoiseVoice = 0x8003F178; // type:func
+SpuSetNoiseClock = 0x8003F3A4; // type:func
+sound_transfer_banks = 0x80058F80; // size:0x28
+D_80096A64 = 0x80096A64; // size:0x14
+D_80096A78 = 0x80096A78; // size:0x14
+D_8009EC80 = 0x8009EC80; // size:0x4
+D_8009EC84 = 0x8009EC84; // size:0x4
+D_8009EC88 = 0x8009EC88; // size:0x4
+D_8009EC8C = 0x8009EC8C; // size:0x4
+D_8009EC90 = 0x8009EC90; // size:0x4

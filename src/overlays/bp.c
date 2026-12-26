@@ -744,6 +744,15 @@ extern CVECTOR D_8009FC8C;
 
 extern DVECTOR D_8009FD60[4][16];
 
+extern SoundTransferBank sound_transfer_banks[2];
+extern unsigned long D_80096A64[5];
+extern int D_80096A78[5];
+extern int D_8009EC80;
+extern int D_8009EC84;
+extern int D_8009EC88;
+extern long D_8009EC8C;
+extern int D_8009EC90;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -15042,4 +15051,49 @@ POLY_FT4 *func_800792E0(unsigned long *tag, POLY_FT4 *packet, int frame)
     page->tag = (page->tag & 0xFF000000) | (*tag & 0xFFFFFF);
     *tag = (*tag & 0xFF000000) | ((unsigned long)page & 0xFFFFFF);
     return (POLY_FT4 *)next;
+}
+
+// FUNCTION: BP.BIN:0x8007C22C
+void func_8007C22C(int unused, int mode)
+{
+    SpuVoiceAttr voice;
+    int offset;
+
+    if (mode != 2) {
+        unsigned long pitch;
+
+        offset = mode * sizeof(int);
+        pitch = *(unsigned long *)((unsigned char *)D_80096A64 + offset);
+
+        voice.mask = 0xFF9F;
+        voice.voice = 0x200000;
+        voice.a_mode = 1;
+        voice.s_mode = 1;
+        voice.r_mode = 3;
+        voice.sl = 15;
+        voice.volume.left = 0;
+        voice.volume.right = 0;
+        voice.volmode.left = 0;
+        voice.volmode.right = 0;
+        voice.ar = 0;
+        voice.dr = 0;
+        voice.sr = 0;
+        voice.rr = 0;
+        voice.pitch = pitch;
+        voice.addr = sound_transfer_banks[0].transfer_start +
+            sound_transfer_banks[0].offsets[*(const int *)((unsigned char *)D_80096A78 + offset)];
+        SpuSetKeyOnWithAttr(&voice);
+    }
+    voice.mask = 0xFF0F;
+    voice.voice = 0x400000;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseVoice(1, 0x400000);
+    D_8009EC8C = 50;
+    SpuSetNoiseClock(50);
+    D_8009EC90 = 0;
+    SpuSetKey(1, 0x400000);
+    D_8009EC80 = 0x5CE;
+    D_8009EC84 = 0;
+    offset = mode;
+    D_8009EC88 = offset;
 }
