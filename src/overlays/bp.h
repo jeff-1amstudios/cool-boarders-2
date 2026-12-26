@@ -1509,4 +1509,40 @@ typedef struct BpRelativeVectorHeader {
     unsigned int offset;
 } BpRelativeVectorHeader;
 
+typedef struct BpCameraRecord {
+    short first, last;
+    unsigned char mode;
+    signed char aim;
+    unsigned char unknown_06[2];
+    int x, y, z;
+    int target_x, target_y, target_z;
+    short section;
+    short unknown_22;
+} BpCameraRecord;
+
+typedef union BpCourseCamera {
+    BpCameraState camera;
+    BpMotionExtended motion;
+} BpCourseCamera;
+
+typedef struct BpCameraPlayer {
+    unsigned char unknown_0000[0x84];
+    VECTOR position;
+    short section;
+    unsigned char unknown_0096[0x36];
+    int ground_y;
+    unsigned char unknown_00d0[0xC];
+    VECTOR previous;
+    unsigned char unknown_00ec[0xEE];
+    short heading;
+    unsigned char unknown_01dc[0x4FC];
+    BpCourseCamera *camera;
+    unsigned char unknown_06dc[0x16C];
+    BpRunScore *current_score;
+    unsigned char unknown_084c[0x400];
+    short reverse;
+    unsigned char unknown_0c4e[0x3CA2];
+    int scale;
+} BpCameraPlayer;
+
 #endif
