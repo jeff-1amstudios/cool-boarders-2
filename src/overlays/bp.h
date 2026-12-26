@@ -1626,4 +1626,20 @@ typedef union BpGT3Scratch {
     BpGT3Division division;
 } BpGT3Scratch;
 
+typedef struct BpTexturedTriangle {
+    unsigned short count;
+    unsigned short header;
+    short uv0;
+    unsigned short clut;
+    short uv1;
+    unsigned short tpage;
+    short uv2;
+    unsigned short unused;
+    unsigned short normal;
+    unsigned short vertex0, vertex1, vertex2;
+} BpTexturedTriangle;
+
+PACKET *func_80092224(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
+                      PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
+
 #endif
