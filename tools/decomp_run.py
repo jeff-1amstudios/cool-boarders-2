@@ -157,6 +157,34 @@ def replay_config(before, candidate, current):
     raise ValueError('Incompatible Splat value')
 
 
+def reconcile_accepted_prototypes(before, candidate, accepted):
+    """Drop stale prototype edits already represented by accepted declarations.
+
+    Audit every other saved edit normally. In particular, this does not authorize
+    a prototype change merely because it occurs in an old candidate.
+    """
+    prototype = re.compile(r'^(?:extern[ \t]+)?[A-Za-z_][\w \t*]*?'
+                           r'\b([A-Za-z_]\w*)[ \t]*\([^;{}]*\)[ \t]*;', re.M)
+
+    def declarations(text):
+        return {match[1]: match for match in prototype.finditer(text)}
+
+    def canonical(text):
+        return re.sub(r'\s+', '', re.sub(r'^extern\s+', '', text))
+
+    old, saved, current = map(declarations, (before, candidate, accepted))
+    reconciled = []
+    edits = []
+    for name in old.keys() & saved.keys() & current.keys():
+        prior, proposed, approved = old[name][0], saved[name][0], current[name][0]
+        if prior != proposed and canonical(proposed) == canonical(approved):
+            edits.append((saved[name].start(), saved[name].end(), prior))
+            reconciled.append(name)
+    for start, end, text in sorted(edits, reverse=True):
+        candidate = candidate[:start] + text + candidate[end:]
+    return candidate, sorted(reconciled)
+
+
 def replay_plan(root, active, head, main):
     """Return only the selected function and compatible support-file additions.
 
@@ -205,6 +233,8 @@ def replay_plan(root, active, head, main):
         old, saved = old_blocks.get(name, '').rstrip(), saved_blocks.get(name, '').rstrip()
         if old != saved and not review_cast_insertions(old, saved):
             raise RuntimeError('Unrelated function change prevents candidate replay: ' + name)
+    saved_shared, reconciled_prototypes = reconcile_accepted_prototypes(
+        old_shared, saved_shared, main_shared + '\n' + contents(main, header))
     review_shared_extension(old_shared, saved_shared, selected_symbol=active['name'], selected_source=block or '')
     files, unresolved = {}, []
     try:
@@ -267,6 +297,7 @@ def replay_plan(root, active, head, main):
             unresolved.append(dict(path=name, reason=str(error), scope='candidate dependency'))
     return dict(base=base, old_head=head, main=main, paths=changed,
                 target=identity, unresolved=unresolved,
+                reconciled_prototypes=reconciled_prototypes,
                 selected_whitespace_normalized=block != original_block), files
 
 
