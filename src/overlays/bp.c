@@ -6700,6 +6700,25 @@ void func_800783FC(void *state, int x, int y, int z, int active)
     effects->value_12 = active;
 }
 
+// FUNCTION: BP.BIN:0x80078DAC
+void func_80078DAC(void *state)
+{
+    BpEffects *effects = state;
+    int i;
+
+    effects->value_08 = 0;
+    effects->unknown_0c = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
+}
+
 // FUNCTION: BP.BIN:0x80078E34
 void func_80078E34(void *effects)
 {
