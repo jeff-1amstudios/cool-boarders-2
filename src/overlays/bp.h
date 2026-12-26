@@ -1561,4 +1561,8 @@ typedef struct BpMarkerTextures {
     Sprite16Texture entries[2];
 } BpMarkerTextures;
 
+typedef struct BpMenuParticle {
+    int x, y, size;
+} BpMenuParticle;
+
 #endif
