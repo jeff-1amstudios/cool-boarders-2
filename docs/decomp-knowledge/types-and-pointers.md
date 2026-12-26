@@ -82,3 +82,16 @@ Recipe: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
 maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
 `--aspsx-version 2.56 --expand-div -G0`; GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+Additional accepted TYPE-002 evidence: `BP.BIN:0x80070DE8` in session
+`1798261433035470000`. Casting an already signed 12-bit angle to short when
+copying it into the absolute-value scratch retained the copied pseudo as the
+negation source through CSE. Combine later removed the conversion without
+extra shifts; the target `negu s7,s7` replaced `negu s7,s2`. The saved
+`.cse2`/`.combine` evidence explains this single source/output relationship,
+not original local widths. The attempt's `validation.json` records identical
+full BP.BIN bytes; see its integration commit in the session
+[review](reviews/1798261433035470000.md). Recipe: old-gcc 0.17 gcc-2.7.2-psx
+`-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
