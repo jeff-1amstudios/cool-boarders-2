@@ -1581,4 +1581,65 @@ typedef struct CombOptionView {
 void func_8005AF30(int course, int character_flag, int motion_flag,
                    int alternate, int active);
 
+typedef struct CombCamera {
+    short state;
+    short unknown_02;
+    short previous_state;
+    short unknown_06;
+    short flag;
+    unsigned char unknown_0a[0x10E];
+    int heading;
+    unsigned char unknown_11c[0x88];
+    int draw_parameter;
+} CombCamera;
+
+typedef struct CombMarker {
+    int state;
+    short duration;
+    short unknown_06;
+} CombMarker;
+
+typedef struct CombPlayerView {
+    int unknown_00;
+    VECTOR position;
+    short region;
+    unsigned char unknown_16[0x42];
+    unsigned int buttons;
+    VECTOR current;
+    unsigned char unknown_6c[0x44];
+    unsigned int previous_buttons;
+    VECTOR previous;
+} CombPlayerView;
+
+typedef struct CombRenderPlayer {
+    unsigned char unknown_0000[0x28];
+    CombPlayerView view;
+    unsigned char unknown_00ec[0x9C];
+    GsCOORDINATE2 render_transform;
+    unsigned char unknown_01d8[0x1C];
+    void *buffer_1f4;
+    void *buffer_1f8;
+    void *buffer_1fc;
+    unsigned char unknown_0200[0x4D8];
+    CombCamera *camera;
+    unsigned char unknown_06dc[0x5C];
+    int motion;
+    int previous_motion;
+    unsigned char unknown_0740[0xBC];
+    CombMarker marker;
+    unsigned char unknown_0804[0x4C0];
+    int active;
+    unsigned char unknown_0cc8[0x3C3E];
+    short state;
+    short previous_state;
+    unsigned char unknown_490a[0xA];
+    CombEffects *effects;
+    unsigned char unknown_4918[4];
+    short marker_parameter;
+    short unknown_491e;
+    CombPoseInput *pose;
+} CombRenderPlayer;
+
+int func_8005D910(GsOT *ot, int view, int first, int second, int mode);
+
 #endif

@@ -757,6 +757,11 @@ extern int D_800A4A8C;
 extern int D_8009FFA0;
 extern int D_8009FF9C;
 
+extern void func_80078FAC(GsOT *ot, void *scratch, int limit);
+extern void func_80079C84(GsOT *ot, int x, int y, int z, int mode, void *scratch, int different);
+extern void func_8007A648(GsOT *ot, CombEffects *effects, GsCOORDINATE2 *transform);
+extern int func_8006BD38(GsOT *ot, CombPlayer *player, int depth, int offset);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -11899,4 +11904,122 @@ void func_8005AF30(int course, int character_flag, int motion_flag, int alternat
     }
     D_8009FFA0 = 0;
     D_8009FF9C = ((CombOptionView *)D_800A5D5C)->flag != 0;
+}
+
+// FUNCTION: COMB.BIN:0x8005D910
+int func_8005D910(GsOT *ot, int view, int first, int second, int mode)
+{
+    CombRenderPlayer *player;
+    CombCamera *camera;
+    CombPlayerView *position;
+    CombRenderPlayer *other;
+    int state;
+    int depth;
+    int different;
+    int motion;
+    int result;
+    CombMarker *markers;
+    int index;
+    CombMarker *marker;
+    int limit;
+    int slot;
+    long angle;
+
+    player = (CombRenderPlayer *)D_800A5B10[view];
+    camera = player->camera;
+    state = camera->state;
+    depth = D_80099ED0 + 3;
+    different = -(first != second);
+    motion = player->motion;
+    position = &player->view;
+    func_8005EEE0(ot, (CombPlayerHudView *)player, first, second);
+    if (first == second && second != 3) {
+        index = 0;
+        if (player->state == 0) {
+            if (((position->buttons ^ position->previous_buttons) & position->buttons & D_8009FF60) != 0) {
+                if (second == 0 && (unsigned int)(state - 3) >= 2) {
+                    index = -(motion == 0);
+                }
+            } else if (second == 5) {
+                if (state == 1) index = -1;
+            } else if (player->previous_state != 0) {
+                if (camera->previous_state != state && motion == 0) index = -1;
+            } else if (motion != 0) {
+                if (player->previous_motion == 0) {
+                    camera->previous_state = state;
+                    if (state == 1) index = -1;
+                }
+            } else if (player->previous_motion != 0 && camera->previous_state != state) {
+                index = -1;
+            }
+        } else if (player->previous_state == 0) {
+            camera->previous_state = state;
+            if (state == 1) index = -1;
+        }
+        if (index == -1 && player->pose->amount < 0) {
+            func_800608D4((CombPlayerSurfaceMotionView *)player);
+            state = camera->state;
+            func_80060940((CombPlayerCameraView *)player, state);
+        }
+    }
+    func_80061E48((CombCameraPlayerView *)player, different);
+    func_8005DF88(ot, camera, &position->position, 1, camera->draw_parameter);
+    GsScaleScreen((SVECTOR *)&D_8009FF78);
+    result = func_8005DEE4(D_800A5D5C->course, position->region);
+    if (result == -1) {
+        limit = 150;
+        if (second != 3) limit = -1;
+        func_80078FAC(ot, (void *)(D_80099ED4 * 4 + 0x1F800000), limit);
+    }
+    if (D_800A4A78 != 0) {
+        if (state != 3 && state != 5) {
+            func_80079C84(ot, position->current.vx - position->previous.vx,
+                         position->current.vy - position->previous.vy,
+                         position->current.vz - position->previous.vz,
+                         1, (void *)(D_80099ED4 * 4 + 0x1F800000), first != second);
+        } else {
+            func_80079C84(ot, 0, 0, 0, 1, (void *)(D_80099ED4 * 4 + 0x1F800000), 0);
+        }
+    }
+    index = 0;
+    markers = &player->marker;
+    do {
+        other = (CombRenderPlayer *)D_800A5B10[index];
+        if (other->active != 0) {
+            if (index == view) {
+                if (state == 1 && camera->flag < 0 && motion == 0 && player->state != 3) goto next_player;
+                other->render_transform.coord.t[0] = 0;
+                other->render_transform.coord.t[1] = 0;
+                other->render_transform.coord.t[2] = 0;
+            } else {
+                if (mode == 0) goto next_player;
+                other->render_transform.coord.t[0] = other->view.position.vx - position->position.vx;
+                other->render_transform.coord.t[1] = other->view.position.vy - position->position.vy;
+                other->render_transform.coord.t[2] = other->view.position.vz - position->position.vz;
+            }
+            func_8007A648(ot, other->effects, &other->render_transform);
+            func_8005E7A4(ot, (CombPlayer *)other, index);
+            if (second == 0 && index != view && func_8006BD38(ot, (CombPlayer *)other, depth, -32) == 0) {
+                if (view >= index) marker = &markers[index];
+                else {
+                    slot = index - 1;
+                    marker = &markers[slot];
+                }
+                angle = ratan2(other->view.current.vx - position->current.vx,
+                               other->view.current.vz - position->current.vz);
+                limit = (camera->heading - angle) << 20 >> 20;
+                /* This call also passes the player's display parameter in the sixth slot. */
+                ((void (*)(GsOT *, int *, int, int, int, int))func_8006BE3C)(
+                    ot, &marker->state, different, marker->duration,
+                    limit, other->marker_parameter);
+            }
+            other->render_transform.coord.t[0] = 0;
+            other->render_transform.coord.t[1] = 0;
+            other->render_transform.coord.t[2] = 0;
+        }
+next_player:
+        index++;
+    } while (index < 2);
+    func_8005EB18(ot, (CombPlayer *)player);
+    return result;
 }
