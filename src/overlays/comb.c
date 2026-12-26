@@ -4328,6 +4328,21 @@ int func_80069CE0(unsigned long voice_bit)
     return 0;
 }
 
+// FUNCTION: COMB.BIN:0x80069D40
+int func_80069D40(int sample_index)
+{
+    int result = -1;
+    int voice;
+
+    for (voice = 0; voice < 0; voice++) {
+        result = voice;
+    }
+    if (result == -1 && sample_index >= 0) {
+        func_80016A24(0x20000, sample_index);
+    }
+    return result;
+}
+
 // FUNCTION: COMB.BIN:0x80069D84
 void func_80069D84(int sample, int mode)
 {
