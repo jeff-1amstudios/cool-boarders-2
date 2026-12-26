@@ -1557,4 +1557,8 @@ typedef struct BpRankingTextures {
     SpriteTexture entries[12];
 } BpRankingTextures;
 
+typedef struct BpMarkerTextures {
+    Sprite16Texture entries[2];
+} BpMarkerTextures;
+
 #endif

@@ -796,6 +796,7 @@ extern DisplayTextureSet3 D_8009712C;
 extern BpStatusIcons D_8009714C;
 extern BpStatusPages D_80097168;
 extern BpRankingTextures D_80097178;
+extern BpMarkerTextures D_800971FC;
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -10640,6 +10641,29 @@ DR_TPAGE *func_80088E80(unsigned long *ordering_table, SPRT *sprite, int start_x
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     } while (value != 0);
     return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+}
+
+// FUNCTION: BP.BIN:0x800891D0
+DR_TPAGE *func_800891D0(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int x, int y, int spacing)
+{
+    BpMarkerTextures textures;
+    int i;
+    int shade;
+
+    textures = D_800971FC;
+    i = 0;
+    shade = 0x80;
+    x = x - spacing / 2 - 8;
+    do {
+        /* This caller passes both coordinates in full registers. */
+        sprite = ((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int,
+                                Sprite16Texture *, unsigned char))func_80012AE8)(
+            ordering_table, sprite, x, y, &textures.entries[i], shade);
+        x += spacing;
+        i++;
+    } while (i < 2);
+    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
 
 // FUNCTION: BP.BIN:0x80089A58
