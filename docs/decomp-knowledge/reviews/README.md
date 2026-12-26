@@ -108,3 +108,5 @@ one accepted note for `BP.BIN:0x8005BCE0`, matched by an Astra 6.3 worker after
 initialized local-array scope and prologue scheduling; extended LAYOUT-001 with
 a table ending at an existing accepted boundary. Recorded qualifier uncertainty
 and the numeric branch-target correction; no pending notes in this scope.
+
+Reviewed 2026-12-26: [interrupted session 1798241179409680000](1798241179409680000.md), 27 notes across 24 integrated and four deferred attempts. Added LAYOUT-002 and extended REG-W001; preserved deferred hypotheses and infrastructure outcomes.

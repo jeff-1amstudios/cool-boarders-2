@@ -10,7 +10,7 @@ viable matching C, not proof of the original source or a universal compiler reci
 | [Types and pointer arithmetic](types-and-pointers.md) | CdlLOC, alignment, struct copy, lw/sw, stride, narrow field, widened local; TYPE-001, TYPE-002 |
 | [Registers and stack layout](registers-and-stack.md) | lifetime, buffer scopes, frame size, saved registers, allocation priority, selective scratch reuse, separate table/filename intermediates, cursor/integer reuse, indexed traversal, unused spill slot, argument register live before scheduling, loop hoisting, final call scope, weighted references, RTL/LLDB workflow; STACK-H001, STACK-001, REG-H001, REG-H002, REG-002, REG-003, REG-004, REG-W001 |
 | [Optimization and toolchain](optimization.md) | division, traps, maspsx, provisional flags, resumable heap breakpoint, OPT-001, OPT-002. Historical PsyQ matches with assembly macros: OPT-003 (InitGeom), OPT-004 (TransMatrix). |
-| [Layout and generated tables](layout-and-tables.md) | Splat, section order, switch table, rodata, missing reference source; LAYOUT-001 |
+| [Layout and generated tables](layout-and-tables.md) | Splat, section order, switch table, rodata, missing reference source, same-address alias linker binding; LAYOUT-001, LAYOUT-002 |
 
 ## Before an attempt
 

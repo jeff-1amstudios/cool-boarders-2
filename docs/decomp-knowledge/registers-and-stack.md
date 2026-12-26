@@ -180,6 +180,20 @@ or declaration order. Do not patch the allocator or retune the compiler to
 force a result. RTL/object diagnostics explain candidates; exact containing-file
 comparison remains the acceptance gate.
 
+Independent accepted examples in session `1798241179409680000` use the same
+old-gcc 0.17 gcc-2.7.2-psx `-O2 -G0 -mips1`, maspsx pin
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc` with
+`--aspsx-version 2.56 --expand-div -G0`, and GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+For `BP.BIN:0x8005F158`, scoping the counter initializer changed its RTL
+reference count from 7 to 8 over 11 instructions while the pointer stayed
+7/10, reversing their `.greg` allocation order. For
+`BP.BIN:0x80060E6C`, scoping a union's transform setup raised its references
+25 to 32 over 67 instructions; its priority crossed the angle's 26/44 and
+reversed s0/s1. Their saved full-file validation records are identical;
+intermediate RTL explains the changes without proving original C spelling.
+See the session's [review](reviews/1798241179409680000.md) and attempt notes.
+
 ## REG-003 — Verified: indexed traversal can change saved-register allocation
 
 Scope: `BP.BIN:0x8009479C`, accepted commit
