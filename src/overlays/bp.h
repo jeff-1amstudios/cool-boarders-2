@@ -1060,4 +1060,25 @@ typedef union BpPitchWork {
 
 int func_8005FE38(BpMotionPlayer *player, int active, int frozen);
 
+typedef struct BpCameraMotionState {
+    short mode;
+    unsigned char unknown_002[6];
+    short transition_timer;
+    unsigned char unknown_00a[2];
+    GsRVIEW2 view;
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short height;
+    short previous_height;
+    unsigned char unknown_088[0x108];
+    int progress;
+    unsigned char unknown_194[0x10];
+    int saved_height;
+} BpCameraMotionState;
+
+typedef union BpCameraWork {
+    int value;
+    BpCameraMotionState *pose;
+} BpCameraWork;
+
 #endif

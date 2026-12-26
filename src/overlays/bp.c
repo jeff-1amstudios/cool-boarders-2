@@ -75,7 +75,7 @@ extern unsigned char D_80097982[];
 extern void func_8005E81C(GsOT *ot, BpPlayer *player, int first, int second);
 extern void func_8005F8F8(BpPlayer *player);
 extern void func_8005F964(BpPlayer *player, int state);
-extern void func_80060E6C(BpPlayer *player, int different);
+extern int func_80060E6C(BpPlayer *player, int different);
 extern void func_8005D8C4(GsOT *ot, BpViewState *state, int *position, int mode, void *data);
 extern int func_8005D820(int mode, int player_mode);
 extern void func_80077190(GsOT *ot, void *scratch, int distance);
@@ -11545,4 +11545,144 @@ unsigned int func_8005F5BC(unsigned int time, int elapsed)
         }
     }
     return time;
+}
+
+// FUNCTION: BP.BIN:0x80060E6C
+int func_80060E6C(BpPlayer *player, int different)
+{
+    BpCameraMotionState *state = (BpCameraMotionState *)((BpMotionPlayer *)player)->motion;
+    int current = ((BpPlayerReset *)player)->value_0742;
+    int previous = ((BpPlayerReset *)player)->value_0740;
+    int mode = state->mode;
+    int result = 0;
+    BpCameraWork work;
+    int animation;
+    long speed;
+    int steering;
+    long angle;
+    int pitch;
+    int adjusted;
+
+    if (((BpPosePlayer *)player)->pose->amount >= 0) {
+        angle = 0;
+        func_80060C44((BpPosePlayer *)player);
+        goto set_view;
+    }
+
+    work.value = state->transition_timer;
+    if (work.value >= 0) {
+        work.value++;
+        if (work.value < 4) {
+            angle = 100;
+            if (mode == 0) {
+                state->height = work.value * angle / 4 + 250;
+                state->view.vpz = work.value * 128;
+                state->view.vrz = 0;
+            } else {
+                int remaining = 4 - work.value;
+
+                state->height = remaining * angle / 4 + 250;
+                state->view.vpz = remaining * 128;
+                state->view.vrz = 0;
+            }
+            state->previous_height = state->height;
+            mode = 1;
+        } else {
+            func_8005F964(player, mode);
+            work.value = -1;
+        }
+        state->transition_timer = work.value;
+    }
+
+    animation = ((BpSamplePlayer *)player)->playback.animation.word_4e0;
+    if (animation >= 44) animation -= 42;
+    result = -1;
+    switch (mode) {
+    case 2:
+        /* Keep the transform setup in its own scope for register allocation. */
+        do {
+            work.pose = (BpCameraMotionState *)((BpMotionPlayer *)player)->motion;
+            work.pose->coordinate.coord = D_80058E20;
+            RotMatrixX(1024, &work.pose->coordinate.coord);
+            work.pose->coordinate.coord.t[1] = -1000;
+            work.pose->coordinate.super = 0;
+            work.pose->coordinate.flg = 0;
+            work.pose->saved_height = ((BpMotionPlayer *)player)->height;
+        } while (0);
+        state->progress = 0;
+        break;
+    case 5:
+        state->progress = 0;
+        break;
+    case 1:
+        if (animation == 7) {
+            pitch = ((BpPlayerReset *)player)->value_0caa;
+            if (((BpMotionPlayer *)player)->reverse == 0) adjusted = pitch + 170;
+            else adjusted = pitch - 170;
+            ((BpPlayerReset *)player)->value_0caa = adjusted;
+        } else if (animation == 8) {
+            ((BpPlayerReset *)player)->value_0caa =
+                ((BpPlayerCoordinates *)player)->secondary_pitch +
+                ((BpPlayerReset *)player)->value_0caa -
+                ((((BpPlayerCoordinates *)player)->secondary_pitch +
+                  ((BpPlayerReset *)player)->value_0caa) >> 2);
+        } else {
+            ((BpPlayerReset *)player)->value_0caa =
+                ((BpPlayerCoordinates *)player)->secondary_pitch;
+        }
+        /* Use the signed 12-bit camera pitch only for the motion update. */
+        work.value = ((BpPlayerCoordinates *)player)->secondary_pitch;
+        ((BpPlayerReset *)player)->value_0caa =
+            (int)((unsigned int)((BpPlayerReset *)player)->value_0caa << 20) >> 20;
+        ((BpPlayerCoordinates *)player)->secondary_pitch =
+            ((BpPlayerReset *)player)->value_0caa;
+        state->progress = func_8005FE38((BpMotionPlayer *)player, state->progress, different);
+        ((BpPlayerCoordinates *)player)->secondary_pitch = work.value;
+        break;
+    case 0:
+        angle = ((BpPlayerInit *)player)->velocity.vx >> 6;
+        work.value = angle * angle;
+        angle = ((BpPlayerInit *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(work.value + angle * angle);
+        func_80060464((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, different);
+        state->progress = 0;
+        break;
+    case 6:
+        angle = ((BpPlayerInit *)player)->velocity.vx >> 6;
+        work.value = angle * angle;
+        angle = ((BpPlayerInit *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(work.value + angle * angle);
+        func_80060464((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, different);
+        state->progress = 0;
+        state->coordinate.coord.t[1] += 50;
+        break;
+    }
+
+    if (!different) {
+        if (state->mode == 1) {
+            if (((BpMotionPlayer *)player)->reverse != 0)
+                steering = ((BpPlayerReset *)player)->word_0024;
+            else
+                steering = -((BpPlayerReset *)player)->word_0024;
+            angle = steering * 360;
+            if (previous != 0) {
+                work.value = (current - previous) * (90 - angle / 4096) * 128;
+                angle += work.value;
+            }
+            state->view.rz = angle;
+            goto set_view;
+        }
+        angle = 0;
+        if (state->mode != 5) {
+            state->view.rz = 0;
+            goto set_view;
+        }
+    }
+    angle = state->view.rz;
+
+set_view:
+    state->view.super->flg = 0;
+    GsSetRefView2L(&state->view);
+    state->view.rz = angle;
+    return result;
 }
