@@ -1998,4 +1998,7 @@ int func_8006D510(CombCoursePlayer *player, int high_clearance);
 
 unsigned int func_8006E534(BpModelObject *object, SVECTOR *point, CombSurfaceState *surface);
 
+int func_8006F494(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode);
+
 #endif
