@@ -1955,4 +1955,7 @@ typedef struct CombPlayerInit {
 
 int func_8006BD38(GsOT *ot, CombPlayer *player, int shift, int limit);
 
+void func_8006BEF8(GsOT *ot, void *state, int checkpoint, CombHudEntry *entries,
+                   int count, int x, int y, int mode, int speed);
+
 #endif

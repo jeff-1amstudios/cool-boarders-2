@@ -807,6 +807,11 @@ extern void func_80096FA8(BpAnimationState *state, GsDOBJ3 *objects,
 extern void func_80065428(BpAnimationState *state, void *parent, int animation,
                           int offset, int extent);
 
+extern void func_80077764(GsOT *ot, int x, int y, unsigned int time);
+extern void func_80077EE4(GsOT *ot, int x, int y, unsigned int time);
+extern void func_80078054(GsOT *ot, int x, int y, int value, int mode);
+extern void func_80076380(GsOT *ot, int x, int y, int mode);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -13856,4 +13861,81 @@ int func_8006BD38(GsOT *ot, CombPlayer *player, int shift, int limit)
     }
     PopMatrix();
     return visible;
+}
+
+// FUNCTION: COMB.BIN:0x8006BEF8
+void func_8006BEF8(GsOT *ot, void *times, int checkpoint, CombHudEntry *entries,
+                   int count, int x, int y, int mode, int speed)
+{
+    int i;
+    int *cursor;
+    int row;
+    int column;
+    int total;
+    int left;
+    int end_x;
+    int limit = checkpoint;
+
+    if (limit > 3) limit = 3;
+    left = -0x98;
+    row = -0x54;
+    total = 0;
+    column = -0x76;
+    switch (mode) {
+    case -1:
+    case 1:
+    case 5:
+        break;
+    case 2:
+    case 3:
+    case 4:
+        func_80077764(ot, column + x, row + y, ((int *)times)[limit] - ((int *)times)[0]);
+        column = left + 0x1c;
+        row += 13;
+        for (i = 0, cursor = times; i < 3; i++, cursor++) {
+            if (i < limit - 1 || checkpoint > 3 || i < limit)
+                do {
+                    func_80077EE4(ot, column, row, cursor[1] - cursor[0]);
+                } while (0);
+            else
+                func_80095E90(ot->org + 3, D_800A5D28, D_800A4B50, column, row, 0);
+            row += 9;
+        }
+        switch (mode) {
+        case 2:
+            total = speed;
+            break;
+        case 3:
+            for (i = 0; i < count; i++)
+                total += *(int *)(entries[i].unknown + 0x14);
+            break;
+        case 4:
+            for (i = 0; i < count; i++)
+                total += *(int *)(entries[i].unknown + 0x14);
+            total = func_8005FC1C(D_800A5D5C->course, total, ((int *)times)[limit] - ((int *)times)[0], speed);
+            break;
+        }
+        end_x = left + x;
+        func_80078054(ot, end_x - 8, y - 0x1f, total, -1);
+        func_80076380(ot, end_x, y - 0x2c, mode);
+        break;
+    default:
+        func_80077764(ot, column + x, row + y, ((int *)times)[limit] - ((int *)times)[0]);
+        column = left + 0x1c;
+        row += 13;
+        for (i = 0, cursor = times; i < 3; i++, cursor++) {
+            if (i < limit - 1 || checkpoint > 3 || i < limit)
+                do {
+                    func_80077EE4(ot, column, row, cursor[1] - cursor[0]);
+                } while (0);
+            else
+                func_80095E90(ot->org + 3, D_800A5D28, D_800A4B50, column, row, 0);
+            row += 9;
+        }
+        for (i = 0; i < count; i++)
+            total += *(int *)(entries[i].unknown + 0x14);
+        func_80078054(ot, -0x98, -0x1f, total, 0);
+        func_80076380(ot, -0x98, -0x1f, mode);
+        break;
+    }
 }
