@@ -151,6 +151,19 @@ GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 Full diagnostics and comparison evidence:
 `reports/decomp/link-quantity-8008510C/knowledge.md` and sibling validation logs.
 
+
+Independent accepted example: `COMB.BIN:0x8005D910`, session
+`1798281244660572000`, reused a local after its third-argument lifetime as a
+later fifth stack argument. RTL changed that pseudo's conflicts with a2/a3
+and its preferred allocation from a2 to v1, recovering the target argument
+moves and constant loads. Reusing it for the marker index instead did not.
+See the [review](reviews/1798281244660572000.md) for the exact full-image
+acceptance commit and preserved trial limitations. Recipe: old-gcc 0.17
+GCC 2.7.2-psx `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
 ## REG-W001 — Workflow: use RTL to diagnose register-only mismatches
 
 Use RTL when instruction shape/size already align but register choices do not.
