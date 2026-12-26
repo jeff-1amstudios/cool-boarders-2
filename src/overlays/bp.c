@@ -702,6 +702,8 @@ extern GsCOORDINATE2 D_8009E9E8;
 
 extern BpRiderTuningEntry D_80097C9C[14];
 
+extern SVECTOR D_800961BC;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -12433,4 +12435,59 @@ apply_tuning:
     values->mode_group = group;
     values->word_40 = adjustment;
     return mode;
+}
+
+// FUNCTION: BP.BIN:0x80069A1C
+void func_80069A1C(GsOT *ot, BpPlayer *player, int shift)
+{
+    SVECTOR v0, v1, v2, v3;
+    long p, flag;
+    BpSurfaceState *surface = &((BpPlayerInit *)player)->surfaces[1];
+    int *position = &surface->x;
+    int selected = ((BpPlayerInit *)player)->surfaces[3].word_18;
+    POLY_FT4 *quad;
+    long depth;
+    int height;
+
+    memset_800449E8((unsigned char *)&v0, 0, sizeof(v0));
+    v0.vx = 96;
+    v0.vy = 0;
+    v0.vz = 96;
+    memset_800449E8((unsigned char *)&v1, 0, sizeof(v1));
+    v1.vx = 96;
+    v1.vy = 0;
+    v1.vz = -96;
+    memset_800449E8((unsigned char *)&v2, 0, sizeof(v2));
+    v2.vx = -96;
+    v2.vy = 0;
+    v2.vz = 96;
+    v3 = D_800961BC;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    quad = (POLY_FT4 *)D_80058ACC;
+    *quad = D_8009EA48;
+    if (surface->mode == 0) {
+        height = position[1];
+    } else if (selected == -1) {
+        height = ((BpPlayerInit *)player)->surfaces[3].height;
+    } else {
+        height = surface->height;
+    }
+    height -= position[1];
+    v0.vy = height;
+    v1.vy = height;
+    v2.vy = height;
+    v3.vy = height;
+    depth = RotTransPers4(&v0, &v1, &v2, &v3,
+                         (long *)&quad->x0, (long *)&quad->x1,
+                         (long *)&quad->x2, (long *)&quad->x3, &p, &flag);
+    if (flag >= 0) {
+        depth >>= shift;
+        quad->code |= 2;
+        ((GsOT_TAG *)quad)->p = ot->org[depth].p;
+        ot->org[depth].p = (unsigned long)quad;
+        quad++;
+    }
+    D_80058ACC = (PACKET *)quad;
+    PopMatrix();
 }
