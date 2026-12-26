@@ -18792,3 +18792,175 @@ done:
     current->word_18 = -1;
     return result;
 }
+
+// FUNCTION: BP.BIN:0x8006DC24
+int func_8006DC24(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode)
+{
+    SVECTOR intersection;
+    SVECTOR *edge[4];
+    int best = -1;
+    unsigned char *primitive;
+    SVECTOR *vertices;
+    unsigned int i;
+    unsigned short *indices;
+    int side;
+    int dx, dz, distance;
+    unsigned int count;
+    BpModelObject *object = (BpModelObject *)geometry;
+
+    primitive = (unsigned char *)object->primitives;
+    count = object->primitive_count;
+    vertices = object->vertices;
+
+    /* Each primitive has a four-byte header followed by a mode-specific payload. */
+    indices = (unsigned short *)(primitive + 4);
+    for (i = 0; i < count; i++) {
+        switch (primitive[3]) {
+        case 0x20:
+            edge[0] = vertices + indices[3];
+            edge[1] = vertices + indices[4];
+            edge[2] = vertices + indices[5];
+            primitive += 0x10;
+            indices += 8;
+            break;
+        case 0x24:
+            edge[0] = vertices + indices[7];
+            edge[1] = vertices + indices[8];
+            edge[2] = vertices + indices[9];
+            primitive += 0x18;
+            indices += 12;
+            break;
+        case 0x30:
+            edge[0] = vertices + indices[3];
+            edge[1] = vertices + indices[5];
+            edge[2] = vertices + indices[7];
+            primitive += 0x14;
+            indices += 10;
+            break;
+        case 0x34:
+            edge[0] = vertices + indices[7];
+            edge[1] = vertices + indices[9];
+            edge[2] = vertices + indices[11];
+            primitive += 0x1C;
+            indices += 14;
+            break;
+        case 0x28:
+            edge[0] = vertices + indices[3];
+            edge[1] = vertices + indices[4];
+            edge[2] = vertices + indices[5];
+            primitive += 0x14;
+            indices += 10;
+            break;
+        case 0x2C:
+            edge[0] = vertices + indices[9];
+            edge[1] = vertices + indices[10];
+            edge[2] = vertices + indices[11];
+            primitive += 0x20;
+            indices += 16;
+            break;
+        case 0x38:
+            edge[0] = vertices + indices[3];
+            edge[1] = vertices + indices[5];
+            edge[2] = vertices + indices[7];
+            primitive += 0x18;
+            indices += 12;
+            break;
+        case 0x3C:
+            edge[0] = vertices + indices[7];
+            edge[1] = vertices + indices[9];
+            edge[2] = vertices + indices[11];
+            primitive += 0x24;
+            indices += 18;
+            break;
+        case 0x21:
+            edge[0] = vertices + indices[2];
+            edge[1] = vertices + indices[3];
+            edge[2] = vertices + indices[4];
+            primitive += 0x10;
+            indices += 8;
+            break;
+        case 0x25:
+            edge[0] = vertices + indices[8];
+            edge[1] = vertices + indices[9];
+            edge[2] = vertices + indices[10];
+            primitive += 0x1C;
+            indices += 14;
+            break;
+        case 0x31:
+            edge[0] = vertices + indices[6];
+            edge[1] = vertices + indices[7];
+            edge[2] = vertices + indices[8];
+            primitive += 0x18;
+            indices += 12;
+            break;
+        case 0x35:
+            edge[0] = vertices + indices[12];
+            edge[1] = vertices + indices[13];
+            edge[2] = vertices + indices[14];
+            primitive += 0x24;
+            indices += 18;
+            break;
+        case 0x29:
+            edge[0] = vertices + indices[2];
+            edge[1] = vertices + indices[3];
+            edge[2] = vertices + indices[4];
+            primitive += 0x10;
+            indices += 8;
+            break;
+        case 0x2D:
+            edge[0] = vertices + indices[10];
+            edge[1] = vertices + indices[11];
+            edge[2] = vertices + indices[12];
+            primitive += 0x20;
+            indices += 16;
+            break;
+        case 0x39:
+            edge[0] = vertices + indices[8];
+            edge[1] = vertices + indices[9];
+            edge[2] = vertices + indices[10];
+            primitive += 0x1C;
+            indices += 14;
+            break;
+        case 0x3D:
+            edge[0] = vertices + indices[16];
+            edge[1] = vertices + indices[17];
+            edge[2] = vertices + indices[18];
+            primitive += 0x2C;
+            indices += 22;
+            break;
+        }
+        /* Close the triangle formed by the first three vertices, even for quads. */
+        edge[3] = edge[0];
+        if (mode == 1) {
+            for (side = 0; side < 3; side++) {
+                if (func_80070AE8(edge[side], edge[side + 1], start, end, &intersection) == -1) {
+                    dx = edge[side]->vx - edge[side + 1]->vx;
+                    dz = edge[side]->vz - edge[side + 1]->vz;
+                    distance = dx * dx + dz * dz;
+
+                    if (best < distance || best < 0) {
+                        *hit_start = *edge[side];
+                        *hit_end = *edge[side + 1];
+                        best = distance;
+                    }
+                }
+            }
+        } else {
+            for (side = 0; side < 3; side++) {
+                if (func_80070AE8(edge[side + 1], edge[side], start, end, &intersection) == -1) {
+                    dx = edge[side]->vx - edge[side + 1]->vx;
+                    dz = edge[side]->vz - edge[side + 1]->vz;
+                    distance = dx * dx + dz * dz;
+
+                    if (distance < best || best < 0) {
+                        *hit_start = *edge[side + 1];
+                        *hit_end = *edge[side];
+                        best = distance;
+                    }
+                }
+            }
+        }
+    }
+    return best;
+}
