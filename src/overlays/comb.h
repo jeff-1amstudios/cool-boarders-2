@@ -1953,4 +1953,6 @@ typedef struct CombPlayerInit {
     CombObjectState *spawn;
 } CombPlayerInit;
 
+int func_8006BD38(GsOT *ot, CombPlayer *player, int shift, int limit);
+
 #endif

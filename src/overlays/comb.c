@@ -13824,3 +13824,36 @@ void func_80065278(void *setup, void *parent, int player, int mode)
     }
     func_80065428(setup, parent, 1, offset, extent);
 }
+
+// FUNCTION: COMB.BIN:0x8006BD38
+int func_8006BD38(GsOT *ot, CombPlayer *player, int shift, int limit)
+{
+    SVECTOR vertex;
+    SVECTOR projected;
+    long p, flag;
+    long depth;
+    int visible;
+
+    memset_800449E8((unsigned char *)&projected, 0, sizeof(projected));
+    projected.vx = 0;
+    projected.vy = -((CombPlayerReset *)player)->word_4900;
+    projected.vz = 0;
+    vertex = projected;
+    visible = 0;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    depth = RotTransPers(&vertex, (long *)&projected, &p, &flag);
+    depth >>= shift;
+    if (flag >= 0) {
+        if (depth > limit) {
+            depth = limit;
+        }
+        p = projected.vx;
+        flag = projected.vy;
+        if (p > -180 && p < 180 && flag > -120 && flag < 150) {
+            visible = -1;
+        }
+    }
+    PopMatrix();
+    return visible;
+}
