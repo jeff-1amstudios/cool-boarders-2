@@ -725,6 +725,8 @@ extern unsigned short D_8009EAAC;
 extern BpImpactTable D_80096794;
 extern BpImpactTable D_800967B4;
 
+extern char D_80096910[2];
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -14331,4 +14333,127 @@ void func_800724E0(BpPlayer *player, int second_addr, int unused)
         func_8005E700(player, ((BpPlayerReset *)player)->distance);
         func_8005D1AC(5, 5, -1);
     } while (((BpPlayerDefaults *)player)->word_07ec != -2);
+}
+
+// FUNCTION: BP.BIN:0x80072BA0
+int func_80072BA0(GsOT *ot, int *options, int option_count, int start_x, int start_y,
+                  unsigned int buttons, unsigned int previous)
+{
+    short count = option_count;
+    short x = start_x;
+    short initial_y;
+    short width;
+    short height;
+    int result;
+    int i;
+    int line;
+    unsigned int pressed;
+
+    initial_y = start_y;
+    width = D_8009FA70[D_8009FC6C].sprite.w * 32;
+    height = D_8009FA70[D_8009FC6C].sprite.h;
+
+    if (options[D_8009EBC8] == 0) {
+        for (i = 0; i < count; i++) {
+            if (options[i] != 0) break;
+        }
+        D_8009EBC8 = i;
+    }
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x40) {
+        result = D_8009EBC8;
+        if (ot != 0) func_80016860(0x12, 0x80);
+    } else if (pressed & 0x8B0) {
+        result = -2;
+    } else {
+        result = -1;
+        if (pressed & 0x1000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_8009EBC8--;
+                if (D_8009EBC8 < 0) D_8009EBC8 = count - 1;
+            } while (options[D_8009EBC8] == 0);
+        }
+        if (((buttons ^ previous) & buttons) & 0x4000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_8009EBC8++;
+                if (D_8009EBC8 == count) D_8009EBC8 = 0;
+            } while (options[D_8009EBC8] == 0);
+        }
+    }
+
+    if (options[D_8009EBC8] == 0) {
+        for (i = 0; i < count; i++) {
+            if (options[i] != 0) break;
+        }
+        D_8009EBC8 = i;
+    }
+
+    if (ot != 0) {
+        func_80093A40(D_8009FC6C, 0, 128, 128, 128);
+        line = 0;
+        for (i = 0; i < count; i++) {
+            if (options[i] != 0) {
+                if (i == D_8009EBC8) {
+                    func_80093A40(D_8009FC6C, 0, 0, 255, 0);
+                    func_80093718(&ot->org[3], D_8009FC6C, (char *)options[i],
+                                  x, initial_y + line, 0);
+                    if (x < 0) {
+                        short left = -width / 2;
+                        short top = (initial_y + line) * height - (D_80058E18 >> 1);
+                        TILE highlight;
+                        DR_MODE mode;
+                        GsOT_TAG *tag;
+
+                        if (D_80097FB8) {
+                            D_80097FBA += 10;
+                            if (D_80097FBA > 255) {
+                                D_80097FBA = 255;
+                                D_80097FB8 = 0;
+                            }
+                        } else {
+                            D_80097FBA -= 10;
+                            if (D_80097FBA < 0) {
+                                D_80097FBA = 0;
+                                D_80097FB8 = -1;
+                            }
+                        }
+
+                        ((GsOT_TAG *)&highlight)->num = 3;
+                        highlight.code = 0x60;
+                        highlight.x0 = left;
+                        highlight.y0 = top;
+                        highlight.w = width;
+                        highlight.h = height;
+                        highlight.code |= 2;
+                        highlight.r0 = D_80097FBA;
+                        highlight.g0 = D_80097FBA;
+                        highlight.b0 = D_80097FBA;
+                        *(TILE *)D_80058ACC = highlight;
+                        ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+                        ot->org->p = (unsigned long)D_80058ACC;
+                        D_80058ACC += sizeof(TILE);
+
+                        SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+                        /* Keep the mode address local to each call. */
+                        do {
+                            tag = ot->org;
+                        } while (0);
+                        func_8009456C(tag, &mode);
+                    } else {
+                        func_80093718(&ot->org[3], D_8009FC6C, D_80096910,
+                                      x - 2, initial_y + line, 0);
+                    }
+                    func_80093A40(D_8009FC6C, 0, 128, 128, 128);
+                } else {
+                    func_80093718(&ot->org[3], D_8009FC6C, (char *)options[i],
+                                  x, initial_y + line, 0);
+                }
+                line++;
+            }
+        }
+    }
+    return result;
 }

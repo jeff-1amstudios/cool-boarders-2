@@ -507,6 +507,9 @@ segments:
   - - 97496
     - asm
     - body_17cd8
+  - - 98360
+    - c
+    - func_80072BA0
   - - 99828
     - c
     - func_8007315C
