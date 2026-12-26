@@ -1309,4 +1309,34 @@ typedef struct BpCourseEdge {
 
 void func_8006F408(BpCoordinateHeader *coordinates, BpCourseGeometryHeader *geometry);
 
+typedef struct BpBarrierList {
+    unsigned char unknown_00[0x14];
+    unsigned short count;
+    unsigned short unknown_16;
+    unsigned short *indices;
+} BpBarrierList;
+
+typedef struct BpBarrierState {
+    unsigned char unknown_00[0x2E];
+    short timer;
+    unsigned int last_index;
+} BpBarrierState;
+
+typedef struct BpBarrierPlayer {
+    BpBarrierList *barriers;
+    unsigned char unknown_0004[0xC8];
+    int height;
+    unsigned char unknown_00d0[0x664];
+    BpBarrierState barrier;
+    unsigned char unknown_0768[0x4E4];
+    short reverse;
+    unsigned char unknown_0c4e[0x3C62];
+    int state;
+    unsigned char unknown_48b4[4];
+    short flag;
+    unsigned char unknown_48ba[0x5C];
+    signed char secondary;
+    unsigned char volume;
+} BpBarrierPlayer;
+
 #endif

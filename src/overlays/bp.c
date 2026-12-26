@@ -709,7 +709,7 @@ extern void func_800759D8(GsOT *ot, int x, int y, unsigned int elapsed);
 extern void func_800746A0(GsOT *ot, int x, int y, int mode);
 
 extern int func_8006F14C(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *output, int speed);
-extern void func_8006F5A8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern int func_8006F5A8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_8006FB10(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern void func_8006BCA0(BpCoursePlayer *player, int slow);
 
@@ -13435,4 +13435,169 @@ void func_8006F408(BpCoordinateHeader *coordinates, BpCourseGeometryHeader *geom
     D_8009EAA4 = (BpCourseEdge *)((unsigned char *)geometry + geometry->edges_offset);
     D_8009EAA8 = geometry->vertex_count;
     D_8009EAAC = geometry->edge_count;
+}
+
+// FUNCTION: BP.BIN:0x8006F5A8
+int func_8006F5A8(BpCoursePlayer *course_player, VECTOR *start, VECTOR *end, int height)
+{
+    BpBarrierPlayer *player = (BpBarrierPlayer *)course_player;
+    VECTOR first, second, hit;
+    SVECTOR movement, edge;
+    unsigned short count;
+    short secondary;
+    unsigned short volume;
+    int flag, state;
+    unsigned short *indices;
+    int result;
+    BpBarrierState *barrier_state;
+    int contact, index, value, distance, limit;
+    BpCourseEdge *barrier;
+    BpCourseVertex *a, *b;
+    int surface;
+
+    flag = 0;
+    state = player->state;
+    indices = player->barriers->indices;
+    count = player->barriers->count;
+    result = 0;
+    secondary = player->secondary;
+    volume = player->volume;
+    movement.vx = end->vx - start->vx;
+    movement.vy = 0;
+    movement.vz = end->vz - start->vz;
+    barrier_state = &player->barrier;
+    if (player->reverse == 0) {
+        ratan2(-movement.vx, -movement.vz);
+    } else {
+        ratan2(movement.vx, movement.vz);
+    }
+    distance = func_80092D7C(movement.vx, movement.vz) * 0x1A5E0 / 0x29A04;
+    if (distance < D_8009EAB4 && secondary <= 0) {
+        D_8009EAB4 = distance;
+    }
+
+    for (index = 0; index < count; index++) {
+        barrier = &D_8009EAA4[indices[index]];
+        if (D_80097BA4 != -1) {
+            a = &D_8009EAA0[barrier->first];
+            b = &D_8009EAA0[barrier->second];
+        } else {
+            a = &D_8009EAA0[barrier->second];
+            b = &D_8009EAA0[barrier->first];
+        }
+        surface = barrier->value;
+
+        /* A single vertex is tested only once per pass. */
+        if (result == 0 && barrier->first == barrier->second) {
+            if (barrier_state->timer == 0 || barrier_state->last_index != indices[index]) {
+                contact = barrier->first;
+                for (value = 0; value < D_8009EAC4; value++) {
+                    if (contact == D_8009EAC8[value])
+                        break;
+                }
+                if (value < D_8009EAC4)
+                    continue;
+
+                first.vx = a->x;
+                first.vy = height;
+                first.vz = a->z;
+                value = func_8006FF34((BpPlayer *)player, start, end, &first, surface);
+                D_8009EAC8[D_8009EAC4++] = barrier->first;
+                if (value != 0) {
+                    barrier_state->timer = 300;
+                    barrier_state->last_index = indices[index];
+                    result = surface;
+                }
+            }
+            continue;
+        }
+
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result != 0)
+                break;
+            /* fall through */
+        case 18:
+        case 19:
+            first.vx = a->x;
+            first.vy = 0;
+            first.vz = a->z;
+            second.vx = b->x;
+            second.vy = 0;
+            second.vz = b->z;
+            contact = func_800707F4(&first, &second, start, end, &hit);
+            if (contact != -1 && (contact != -2 || surface != 17))
+                break;
+
+            limit = 0;
+            switch (surface) {
+            case 9:
+                limit = 0x100;
+                /* fall through */
+            case 10:
+                /* The sound path leaves the height limit unused. */
+                limit = limit ? limit : 0x200;
+                if (secondary == 0) {
+                    int sound_volume = volume & 0xFF;
+                    if (sound_volume != 0)
+                        func_80016860(11, sound_volume);
+                }
+                break;
+            case 11:
+                limit = limit ? limit : 0x200;
+                /* fall through */
+            case 12:
+                limit = limit ? limit : 0x400;
+                value = player->height - start->vy;
+                if (value > limit)
+                    break;
+                contact = 0;
+                /* fall through */
+            case 17:
+                if (contact == -1) {
+                    flag = -1;
+                    break;
+                }
+                /* fall through */
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                first.vy = 0;
+                edge.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge.vx = first.vx;
+                edge.vz = first.vz;
+                func_80070DE8((BpPlayer *)player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 6:
+            case 76:
+                first.vy = 0;
+                edge.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge.vx = first.vx;
+                edge.vz = first.vz;
+                func_80071744((BpPlayer *)player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 18:
+                state = -1;
+                break;
+            case 19:
+                state = 0;
+                break;
+            }
+            break;
+        }
+    }
+
+    if (result == 0) {
+        player->flag = flag;
+        player->state = state;
+        if (D_8009EAB0 != 0 && secondary <= 0) {
+            D_8009EAB0--;
+        }
+    }
+    return result;
 }
