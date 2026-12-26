@@ -865,6 +865,10 @@ extern BpAnimationHeader **D_8009E9CC;
 extern BpModelHeader *D_8009E9D4;
 extern BpModelHeader *D_8009FE6C;
 
+extern void func_80093718(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+extern char D_80096904[9];
+extern int D_80097FBC;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -21852,4 +21856,83 @@ void func_80077E68(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
     }
     D_80058ACC = work->packets;
     PopMatrix();
+}
+
+// FUNCTION: BP.BIN:0x80072840
+static inline void drawChoiceHighlight(GsOT *ot, short x, short y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_80097FB8) {
+        D_80097FBA += 10;
+        if (D_80097FBA > 255) {
+            D_80097FBA = 255;
+            D_80097FB8 = 0;
+        }
+    } else {
+        D_80097FBA -= 10;
+        if (D_80097FBA < 0) {
+            D_80097FBA = 0;
+            D_80097FB8 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_80097FBA;
+    tile.g0 = D_80097FBA;
+    tile.b0 = D_80097FBA;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_8009456C(ot->org, &mode);
+}
+
+int func_80072840(GsOT *ot, char *prompt, int column, int row,
+                  unsigned int buttons, unsigned int previous)
+{
+    int result;
+    char *choices = D_80096904;
+    int half_width;
+    unsigned int pressed;
+    short x, y, width, height;
+
+    func_80093A40(D_8009FC6C, 0, 84, 84, 112);
+    if (!*prompt) {
+        D_80097FBC = 0;
+    }
+    func_80093718(&ot->org[3], D_8009FC6C, prompt, column, row, 0);
+    half_width = strlen(choices) * D_8009FA70[D_8009FC6C].sprite.w / 2;
+    row++;
+    result = 1;
+    func_80093718(&ot->org[3], D_8009FC6C, choices, -1, row, 0);
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x840) {
+        result = D_80097FBC ? -1 : 0;
+    }
+    if (result == 1) {
+        if (pressed & 0x8000) {
+            D_80097FBC = -half_width;
+        }
+        if (pressed & 0x2000) {
+            D_80097FBC = 0;
+        }
+    }
+
+    x = D_80097FBC;
+    y = row * D_8009FA70[D_8009FC6C].sprite.h - (D_80058E18 >> 1);
+    width = half_width;
+    height = D_8009FA70[D_8009FC6C].sprite.h;
+    drawChoiceHighlight(ot, x, y, width, height);
+    return result;
 }
