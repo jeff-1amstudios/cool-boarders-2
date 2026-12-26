@@ -788,6 +788,8 @@ extern short D_8009F0C8;
 extern short D_80099C6A;
 extern u_long D_8009F0D0[];
 
+extern int D_8009D624;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -16826,4 +16828,96 @@ select_camera: {
 done:
     D_8009F6F4++;
     return index;
+}
+
+// FUNCTION: BP.BIN:0x80085824
+PACKET *func_80085824(GsOT_TAG *tag, PACKET *packets, short different,
+                      short score, short first_flag, short second_flag,
+                      short x, short y)
+{
+    int width, height;
+    int pulse_x, pulse_y;
+    int scale;
+    int base_width, base_height;
+    POLY_GT4 *quad;
+
+    if (different == 0) {
+        if (score >= 300) {
+            if (D_8009F70C != 0) {
+                D_8009F718++;
+                if ((int)D_8009F718 > 14) D_8009F718 = 14;
+                D_8009F70C += score - 300;
+                D_8009F70C += (D_8009F718 * 10 + 10) * 5;
+            } else {
+                D_8009F718 = 0;
+                D_8009F70C = score - 300;
+            }
+        }
+        if (first_flag != 0) D_8009F70C += 5;
+        if (second_flag != 0) {
+            D_8009F718 = 0;
+            D_8009F70C = 0;
+        }
+        if (D_8009F70C != 0) {
+            D_8009F70C = D_8009F70C - 5;
+            if ((int)D_8009F70C < 0) D_8009F70C = 0;
+            D_8009F710++;
+            if (D_8009F710 == 100) {
+                D_8009F710 = 0;
+                D_8009F714++;
+            }
+            if ((int)D_8009F71C > 5) {
+                func_80015B70(19, 127);
+                D_8009F71C = 0;
+            }
+            D_8009F71C++;
+        }
+    }
+    D_8009D624 = (D_8009D624 + 1) % 768;
+    pulse_x = D_8009D624 % 32;
+    scale = D_8009F710 * 3 + 80;
+    base_width = scale * 64 / 250;
+    base_height = scale * 24 / 250;
+    width = base_width * (__builtin_abs(pulse_x - 16) + 48) / 48;
+    pulse_y = D_8009D624 % 24;
+    height = base_height * (__builtin_abs(pulse_y - 12) + 48) / 48;
+
+    quad = (POLY_GT4 *)packets;
+    packets += sizeof(POLY_GT4);
+    ((PrimitiveTag *)quad)->length = 12;
+    quad->code = 0x3C;
+    quad->tpage = GetTPage(0, 0, 320, 144);
+    quad->u0 = 128;
+    quad->sdk_unnamed_2 = 144;
+    quad->u1 = 191;
+    quad->sdk_unnamed_3 = 144;
+    quad->u2 = 128;
+    quad->v2 = 167;
+    quad->u3 = 191;
+    quad->v3 = 167;
+    quad->clut = 0x753A;
+    pulse_x = (int)D_8009F714 % 6 + 1;
+    if ((pulse_x & 1) > 0) quad->r0 = 192; else quad->r0 = 0;
+    if ((pulse_x & 2) > 0) quad->g0 = 192; else quad->g0 = 0;
+    if ((pulse_x & 4) > 0) quad->b0 = 192; else quad->b0 = 0;
+    quad->r0 = quad->r1 = 192;
+    quad->g0 = quad->g1 = 192;
+    quad->b0 = quad->b1 = 192;
+    if ((pulse_x & 1) > 0) quad->r3 = 192; else quad->r3 = 0;
+    quad->r2 = quad->r3 = quad->r3;
+    if ((pulse_x & 2) > 0) quad->g3 = 192; else quad->g3 = 0;
+    quad->g2 = quad->g3 = quad->g3;
+    if ((pulse_x & 4) > 0) quad->b3 = 192; else quad->b3 = 0;
+    quad->b2 = quad->b3 = quad->b3;
+    quad->x0 = x - (short)(width / 2 + 160);
+    quad->y0 = y - (short)(height / 2 + 120);
+    quad->x1 = x - (short)(width / 2 + 160) + width;
+    quad->y1 = y - (short)(height / 2 + 120);
+    quad->x2 = x - (short)(width / 2 + 160);
+    quad->y2 = y - (short)(height / 2 + 120) + height;
+    quad->x3 = x - (short)(width / 2 + 160) + width;
+    quad->y3 = y - (short)(height / 2 + 120) + height;
+    ((PrimitiveTag *)quad)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)quad;
+    return packets;
 }
