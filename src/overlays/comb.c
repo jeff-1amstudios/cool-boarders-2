@@ -1639,6 +1639,133 @@ int func_8005FC1C(int course, int value, int difference, int penalty)
     return result;
 }
 
+// FUNCTION: COMB.BIN:0x8005FC84
+void func_8005FC84(CombPlayer *base, CombObjectState *spawn, int reset_motion, int reset_position)
+{
+    CombSpawnPlayerView *player = (CombSpawnPlayerView *)base;
+    VECTOR position;
+    VECTOR velocity;
+    int entry;
+    CombSceneEntry *render;
+    CombSceneEntry *table;
+    CombSpawnMotion *motion;
+    CombObjectParameters *parameters;
+    int heading;
+    int speed;
+    int i;
+    int kind;
+
+    entry = spawn->active;
+    player->spawn = spawn;
+    table = D_800A5AE8;
+    motion = player->motion;
+    parameters = &player->parameters;
+    player->entry = spawn->entry;
+    player->spawn_count = spawn->count;
+    player->reverse = spawn->reverse;
+    heading = (player->forward_order != 0) << 11;
+    player->spawn_flags = spawn->flag_5b;
+    render = &table[entry];
+    kind = spawn->parameters.kind;
+    player->parameters.value_44 = 0;
+    player->parameters.value_48 = 0;
+    player->value_72c = 0;
+    player->parameters.kind = kind;
+    player->mode = func_80065BA8(parameters, 0);
+    func_80064094((CombPlayerCameraView *)base);
+    func_800607B4((CombMotionState *)motion, 0, 0, 0, 0, 0);
+    motion->camera.unknown_06 = 0;
+    motion->camera.flag = -1;
+    motion->camera.unknown_02 = 0;
+    motion->camera.previous_state = 0;
+    motion->camera.draw_parameter = entry;
+    motion->value_1a8 = 0;
+    motion->value_1ac = 0;
+    motion->value_1b0 = 0;
+    func_8006009C(&((CombSpawnPlayerView *)base)->setup.state, (CombSetupSource *)spawn,
+                  &((CombSpawnPlayerView *)base)->reset_c60);
+    ((CombSpawnPlayerView *)base)->setup.flags.active = 1;
+    if (reset_position == -1) {
+        int largest = -1;
+        long x, z;
+        long base_x;
+        speed = 0;
+        for (i = 0; i < 3; i++) {
+            int value = render->linked_entries[i];
+            if (value < largest) value = largest;
+            largest = value;
+        }
+        i = spawn->index;
+        heading = (short)func_8007F134(i, entry, largest, &position, D_8009A4FC[0]);
+        x = position.vx;
+        base_x = ((CombSceneModelView *)render)->position[0];
+        z = position.vz;
+        position.vy = 0;
+        position.vx = x - base_x;
+        position.vz = z - ((CombSceneModelView *)render)->position[2];
+        speed = ((CombTuningParameters *)parameters)->speed;
+        velocity.vx = -(speed >> 6) * (rsin(heading) >> 6);
+        velocity.vy = 0;
+        velocity.vz = -(speed >> 6) * (rcos(heading) >> 6);
+        if (((CombSpawnPlayerView *)base)->surfaces[0].mode == 0)
+            velocity.vy = ((CombSpawnPlayerView *)base)->velocity.vy;
+        if (((CombSpawnPlayerView *)base)->forward_order != 0) heading = (heading + 0x800) << 20 >> 20;
+    } else {
+        speed = 0;
+        position.vx = 0;
+        position.vy = 0;
+        position.vz = 0;
+        velocity = position;
+    }
+    if (reset_motion == -1) {
+        CombSpawnPlayerView *cursor;
+        CombSurfaceState *alternate;
+        int j;
+        func_8007ABC8(((CombSpawnPlayerView *)base)->effects);
+        alternate = &((CombSpawnPlayerView *)base)->surfaces[3];
+        alternate->y = 0x800;
+        alternate->surface = -1;
+        alternate->kind = 0;
+        alternate->x = 0;
+        alternate->z = 0;
+        alternate->mode = 2;
+        alternate->height = 0;
+        alternate->word_18 = 0;
+        alternate->word_54 = 0;
+        alternate->word_50 = 0;
+        j = 0;
+        do {
+            cursor = (CombSpawnPlayerView *)((unsigned char *)base + j * 0x58);
+            cursor->surfaces[0].kind = 0;
+            cursor->surfaces[0].x = 0;
+            cursor->surfaces[0].y = 0x800;
+            cursor->surfaces[0].z = 0;
+            cursor->surfaces[0].surface = -1;
+            cursor->surfaces[0].mode = 2;
+            cursor->surfaces[0].height = 0;
+            cursor->surfaces[0].word_18 = 0;
+            cursor->surfaces[0].word_54 = 0;
+            cursor->surfaces[0].word_50 = 0;
+            j++;
+        } while (j < 3);
+        if (spawn->value_64 < 0) {
+            func_80069ACC((CombStartPlayer *)base, spawn->active, (short)position.vx,
+                          (short)position.vy, (short)position.vz);
+            ((CombStartPlayer *)base)->initial_surface = ((CombStartPlayer *)base)->surface;
+        } else {
+            int direction = 1;
+            short remainder = ((CombSpawnPlayerView *)base)->spawn->count;
+            remainder %= 2;
+            if (remainder != 0) direction = -1;
+            func_80064418((CombStartPlayer *)base, D_800A5D5C->course, direction);
+        }
+    }
+    func_80064984((CombPlayerReset *)base, ((CombSpawnPlayerView *)base)->forward_order);
+    ((CombSpawnPlayerView *)base)->heading = heading;
+    ((CombSpawnPlayerView *)base)->saved_speed = speed;
+    ((CombSpawnPlayerView *)base)->velocity = velocity;
+}
+
 // FUNCTION: COMB.BIN:0x8006009C
 void func_8006009C(CombSetupState *state, CombSetupSource *source, int *progress)
 {

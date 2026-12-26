@@ -1744,4 +1744,46 @@ typedef struct CombPlayerCollisionView {
 
 void func_8005F7EC(void);
 
+typedef struct CombSpawnMotion {
+    CombCamera camera;
+    int value_1a8, value_1ac, value_1b0;
+} CombSpawnMotion;
+
+typedef struct CombSpawnSetupFlags {
+    unsigned char unknown_000[0x4E0];
+    int active;
+} CombSpawnSetupFlags;
+
+typedef union CombSpawnSetup {
+    CombSetupState state;
+    CombSpawnSetupFlags flags;
+} CombSpawnSetup;
+
+typedef struct CombSpawnPlayerView {
+    unsigned char unknown_0000[0x28];
+    CombSurfaceState surfaces[4];
+    unsigned char unknown_0188[0x52];
+    short heading;
+    unsigned char unknown_01dc[8];
+    CombSpawnSetup setup;
+    CombSpawnMotion *motion;
+    CombObjectParameters parameters;
+    short value_72c, mode;
+    unsigned char unknown_0730[0x508];
+    CombObjectEntry *entry;
+    unsigned char unknown_0c3c[0x18];
+    short forward_order;
+    unsigned char unknown_0c56[0xA];
+    int reset_c60;
+    unsigned char unknown_0c64[0x3C84];
+    VECTOR velocity;
+    int saved_speed;
+    unsigned char unknown_48fc[0x18];
+    CombEffects *effects;
+    unsigned char unknown_4918[4];
+    short spawn_count;
+    unsigned char reverse, spawn_flags;
+    CombObjectState *spawn;
+} CombSpawnPlayerView;
+
 #endif
