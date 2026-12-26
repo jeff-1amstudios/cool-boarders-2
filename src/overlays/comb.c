@@ -798,6 +798,15 @@ extern GsDOBJ2 D_800A4AC0;
 extern GsCOORDINATE2 D_800A4AD0;
 extern unsigned long *D_800A5EB4;
 
+extern const int D_8009A3C4[12];
+extern const int D_8009A3F4[7];
+extern const unsigned char D_8009A494[101];
+extern void func_80096FA8(BpAnimationState *state, GsDOBJ3 *objects,
+                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                          int object_count, unsigned long *pmd);
+extern void func_80065428(BpAnimationState *state, void *parent, int animation,
+                          int offset, int extent);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -13742,4 +13751,61 @@ void func_80064AC0(CombPlayer *base, void *camera, int reverse,
     player->spawn = 0;
     player->word_0c58 = player->forward_order;
     func_80064984((CombPlayerReset *)player, reverse);
+}
+
+// FUNCTION: COMB.BIN:0x80065278
+void func_80065278(void *setup, void *parent, int player, int mode)
+{
+    unsigned long *pmd = 0;
+    const int *coordinate_indices;
+    int offset;
+    int extent;
+    int i;
+
+    switch (player) {
+    case 0:
+        pmd = (unsigned long *)D_800A4AB0;
+        break;
+    case 1:
+        pmd = (unsigned long *)D_800A4AB8;
+        break;
+    }
+
+    offset = 0;
+    if (mode == 0) {
+        coordinate_indices = D_8009A3C4;
+        offset = -120;
+        extent = 120;
+        for (i = 1; i < 101; i++)
+            ((BpAnimationState *)setup)->animations[i].header = D_800A4A98->entries[i - 1];
+    } else {
+        coordinate_indices = D_8009A3F4;
+        extent = 100;
+        for (i = 1; i < 101; i++)
+            ((BpAnimationState *)setup)->animations[i].header =
+                *(D_8009A494[i] - 1 + D_800A4A9C->entries);
+    }
+
+    {
+        BpAnimationState *state = setup;
+
+        state->word_4dc = -1;
+        state->word_4e0 = -1;
+        state->word_4e8 = 1;
+        state->pmd = pmd;
+        state->coordinate_indices = coordinate_indices;
+        state->word_4e4 = 0;
+        func_80096FA8(state, state->object_buffer, state->coordinates, state->parameters,
+                      32, state->pmd);
+    }
+
+    /* Save the header values before switching each slot to its frame list. */
+    for (i = 1; i < 101; i++) {
+        BpAnimationState *state = setup;
+
+        state->frame_counts[i] = state->animations[i].header->frame_count;
+        state->first_frame_starts[i] = state->animations[i].header->first_frame->start;
+        state->animations[i].frames = &state->animations[i].header->first_frame;
+    }
+    func_80065428(setup, parent, 1, offset, extent);
 }

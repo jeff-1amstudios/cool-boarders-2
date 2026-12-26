@@ -280,8 +280,8 @@ segments:
     - c
     - func_80064AC0
   - - 42768
-    - asm
-    - body_A710
+    - c
+    - func_80065278
   - - 43200
     - c
     - func_80065428
