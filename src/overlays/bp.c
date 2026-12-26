@@ -14600,3 +14600,54 @@ int func_80072BA0(GsOT *ot, int *options, int option_count, int start_x, int sta
     }
     return result;
 }
+
+// FUNCTION: BP.BIN:0x800746A0
+void func_800746A0(GsOT *ot, int x, int y, int selection)
+{
+    GsOT_TAG *tag = ot->org + 3;
+
+    if (selection == 0) {
+        func_800944E8(tag, D_8009EC28 + 9);
+        func_8009456C(tag, D_8009EC2C + 9);
+        func_800944E8(tag, D_8009EC28 + 5);
+        func_8009456C(tag, D_8009EC2C + 5);
+        func_800944E8(tag, D_8009EC28 + 6);
+        func_8009456C(tag, D_8009EC2C + 6);
+        func_800944E8(tag, D_8009EC28 + 7);
+        func_8009456C(tag, D_8009EC2C + 7);
+    }
+    switch (selection) {
+    case 5:
+        D_8009EC28[9].x0 = x;
+        D_8009EC28[9].y0 = y;
+        func_800944E8(tag, D_8009EC28 + 9);
+        func_8009456C(tag, D_8009EC2C + 9);
+        y += 16;
+        D_8009EC28[14].x0 = x;
+        D_8009EC28[14].y0 = y;
+        func_800944E8(tag, D_8009EC28 + 14);
+        func_8009456C(tag, D_8009EC2C + 14);
+        y += 16;
+        D_8009EC28[15].x0 = x;
+        D_8009EC28[15].y0 = y;
+        func_800944E8(tag, D_8009EC28 + 15);
+        func_8009456C(tag, D_8009EC2C + 15);
+        break;
+    case 2:
+        D_8009EC28[11].x0 = x;
+        D_8009EC28[11].y0 = y;
+        func_800944E8(tag, D_8009EC28 + 11);
+        func_8009456C(tag, D_8009EC2C + 11);
+        break;
+    default:
+        D_8009EC28[9].x0 = x;
+        D_8009EC28[9].y0 = y;
+        func_800944E8(tag, D_8009EC28 + 9);
+        func_8009456C(tag, D_8009EC2C + 9);
+        break;
+    case 0:
+    case 3:
+    case 4:
+        break;
+    }
+}
