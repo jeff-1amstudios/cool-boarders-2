@@ -17982,3 +17982,29 @@ PACKET *func_80092224(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
     }
     return packet;
 }
+
+// FUNCTION: BP.BIN:0x80093718
+void func_80093718(GsOT_TAG *tag, int font, char *text,
+                   int column, int row, int wrap)
+{
+    SPRT *sprite = &D_8009FA70[font].sprite;
+    DR_MODE *draw_mode = &D_8009FA70[font].draw_mode;
+    int advance_x = D_8009FA70[font].advance_x;
+    int advance_y = D_8009FA70[font].advance_y;
+    int x, y;
+
+    if (column < 0) {
+        x = -(strlen(text) >> 1) * sprite->w;
+    } else {
+        x = column * sprite->w - (D_80058E10 >> 1);
+    }
+    y = 0;
+    if (row >= 0) {
+        do {
+            y = row * sprite->h - (D_80058E18 >> 1);
+        } while (0);
+    }
+    func_80093514(tag, sprite, (unsigned char *)text,
+                  x, y, advance_x, advance_y, wrap);
+    func_8009456C(tag, draw_mode);
+}
