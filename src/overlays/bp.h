@@ -1642,4 +1642,86 @@ typedef struct BpTexturedTriangle {
 PACKET *func_80092224(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
                       PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
 
+typedef struct BpPmdFt3 {
+    POLY_FT3 packets[2];
+    unsigned char primitive_data[24];
+} BpPmdFt3;
+
+typedef struct BpPmdFt4 {
+    POLY_FT4 packets[2];
+    unsigned char primitive_data[32];
+} BpPmdFt4;
+
+typedef struct BpPmdGt3 {
+    POLY_GT3 packets[2];
+    unsigned char primitive_data[24];
+} BpPmdGt3;
+
+typedef struct BpPmdGt4 {
+    POLY_GT4 packets[2];
+    unsigned char primitive_data[32];
+} BpPmdGt4;
+
+typedef struct BpPmdF3 {
+    POLY_F3 packets[2];
+    unsigned char primitive_data[24];
+} BpPmdF3;
+
+typedef struct BpPmdF4 {
+    POLY_F4 packets[2];
+    unsigned char primitive_data[32];
+} BpPmdF4;
+
+typedef struct BpPmdG3 {
+    POLY_G3 packets[2];
+    unsigned char primitive_data[24];
+} BpPmdG3;
+
+typedef struct BpPmdG4 {
+    POLY_G4 packets[2];
+    unsigned char primitive_data[32];
+} BpPmdG4;
+
+typedef struct BpPmdSvFt3 {
+    POLY_FT3 packets[2];
+    unsigned char primitive_data[12];
+} BpPmdSvFt3;
+
+typedef struct BpPmdSvFt4 {
+    POLY_FT4 packets[2];
+    unsigned char primitive_data[16];
+} BpPmdSvFt4;
+
+typedef struct BpPmdSvGt3 {
+    POLY_GT3 packets[2];
+    unsigned char primitive_data[12];
+} BpPmdSvGt3;
+
+typedef struct BpPmdSvGt4 {
+    POLY_GT4 packets[2];
+    unsigned char primitive_data[16];
+} BpPmdSvGt4;
+
+typedef struct BpPmdSvF3 {
+    POLY_F3 packets[2];
+    unsigned char primitive_data[12];
+} BpPmdSvF3;
+
+typedef struct BpPmdSvF4 {
+    POLY_F4 packets[2];
+    unsigned char primitive_data[16];
+} BpPmdSvF4;
+
+typedef struct BpPmdSvG3 {
+    POLY_G3 packets[2];
+    unsigned char primitive_data[12];
+} BpPmdSvG3;
+
+typedef struct BpPmdSvG4 {
+    POLY_G4 packets[2];
+    unsigned char primitive_data[16];
+} BpPmdSvG4;
+
+void func_800940A8(GsDOBJ3 *object);
+
 #endif
