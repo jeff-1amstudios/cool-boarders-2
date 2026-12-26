@@ -1053,4 +1053,11 @@ typedef struct BpCheckpointView {
     short mode;
 } BpCheckpointView;
 
+typedef union BpPitchWork {
+    int value;
+    unsigned int bits;
+} BpPitchWork;
+
+int func_8005FE38(BpMotionPlayer *player, int active, int frozen);
+
 #endif
