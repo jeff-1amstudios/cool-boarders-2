@@ -720,7 +720,7 @@ extern void func_800746A0(GsOT *ot, int x, int y, int mode);
 extern int func_8006F14C(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *output, int speed);
 extern int func_8006F5A8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_8006FB10(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
-extern void func_8006BCA0(BpCoursePlayer *player, int slow);
+extern int func_8006BCA0(BpCoursePlayer *player, int slow);
 
 #include "sbc1.h"
 
@@ -812,6 +812,8 @@ extern u_long *RCpolyGT3(POLY_GT3 *packet, DIVPOLYGON3 *divp);
 extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                             int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
 extern u_long *RCpolyFT3(POLY_FT3 *packet, DIVPOLYGON3 *divp);
+
+extern short D_80097D84[2];
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -18478,4 +18480,315 @@ void *func_80095430(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: BP.BIN:0x8006BCA0
+int func_8006BCA0(BpCoursePlayer *player, int high_clearance)
+{
+    VECTOR acceleration;
+    VECTOR velocity;
+    VECTOR adjusted;
+    VECTOR scaled_step;
+    VECTOR origin;
+    VECTOR destination;
+    SVECTOR step;
+    SVECTOR actual_step;
+    SVECTOR proposed_step;
+    SVECTOR normal;
+    VECTOR probe_origin;
+    VECTOR probe_destination;
+    BpSurfaceState *previous;
+    BpSurfaceState *current;
+    BpSurfaceState *alternate;
+    int original_height;
+    int original_kind;
+    int original_mode;
+    int result;
+    int ground_height;
+    int scratch;
+    int sum;
+    short contact;
+    int clearance;
+    int gap;
+    long value;
+    long adjusted_speed;
+    long magnitude;
+
+    acceleration = player->acceleration;
+    velocity = player->velocity;
+    previous = &player->previous;
+    current = &player->surface;
+    alternate = &player->probe;
+    origin = *(VECTOR *)&player->previous.x;
+    result = 0;
+    contact = 0;
+    original_height = previous->height;
+    original_kind = current->kind;
+    player->acceleration.vx = 0;
+    player->acceleration.vy = 0;
+    player->acceleration.vz = 0;
+    original_mode = player->surface.mode;
+    if (player->previous.word_18 == 0) {
+        original_height = func_8006C9C0(&origin, player->previous.surface, previous, 0);
+    }
+
+    velocity.vx += acceleration.vx / 30;
+    velocity.vy += acceleration.vy / 30;
+    velocity.vz += acceleration.vz / 30;
+    step.vx = (velocity.vx >> 4) / 30;
+    step.vy = (velocity.vy >> 4) / 30;
+    step.vz = (velocity.vz >> 4) / 30;
+    actual_step = step;
+    proposed_step = step;
+    /* The fixed-point copy is stored even though later checks use the short step. */
+    scaled_step.vx = step.vx * 16;
+    scaled_step.vy = step.vy * 16;
+    scaled_step.vz = step.vz * 16;
+    destination.vx = origin.vx + proposed_step.vx;
+    destination.vy = origin.vy + proposed_step.vy;
+    destination.vz = origin.vz + proposed_step.vz;
+    ground_height = func_8006E328(&destination, player->previous.surface, current, 0);
+    value = -1;
+    if (player->surface.surface < 0) {
+        func_8006D8CC((BpPlayer *)player, &origin, &destination, player->previous.surface, 0);
+        *current = player->previous;
+        value = 0;
+    }
+    if (value != -1) {
+        goto done;
+    }
+
+    if (ground_height < destination.vy) {
+        contact = -1;
+        current->y += (ground_height - destination.vy) / 4;
+        func_8006E41C(current, &destination);
+        ground_height = func_8006E328(&destination, current->surface, current, 0);
+        if (current->surface < 0) {
+            ground_height = original_height;
+            if (destination.vy <= ground_height) {
+                ground_height = destination.vy;
+            }
+            destination = origin;
+            *current = *previous;
+        }
+        destination.vy = ground_height;
+        current->y = ground_height;
+        if (ground_height < origin.vy) {
+            long distance;
+            int angle;
+
+            value = proposed_step.vx * (destination.vx - origin.vx);
+            value += proposed_step.vy * (destination.vy - origin.vy);
+            value += proposed_step.vz * (destination.vz - origin.vz);
+            sum = proposed_step.vx * proposed_step.vx;
+            sum += proposed_step.vy * proposed_step.vy;
+            sum += proposed_step.vz * proposed_step.vz;
+            magnitude = SquareRoot0(sum);
+            scratch = destination.vx - origin.vx;
+            sum = scratch * scratch;
+            scratch = destination.vy - origin.vy;
+            sum += scratch * scratch;
+            scratch = destination.vz - origin.vz;
+            sum += scratch * scratch;
+            distance = SquareRoot0(sum);
+            magnitude *= distance;
+            angle = rcos(0x2AA);
+            magnitude = (magnitude >> 6) * (angle >> 6);
+            if (value < magnitude) {
+                contact = -2;
+                normal.vx = -previous->normal[2];
+                normal.vy = 0;
+                normal.vz = previous->normal[0];
+                func_80070DE8((BpPlayer *)player, &proposed_step, &normal, 2);
+                if (((BpPlayerDefaults *)player)->word_48b0 == -1) {
+                    ((BpPlayerDefaults *)player)->value_48b8 = -1;
+                }
+            }
+        }
+    }
+    if (contact != -2) {
+        value = func_8006ECA4((BpPlayer *)player, previous, current);
+    } else {
+        value = 0;
+    }
+    if (value != 0 || contact == -2) {
+        *current = *previous;
+        goto done;
+    }
+
+    if (alternate->word_18 == -1) {
+        ground_height = alternate->height;
+    }
+    /* Probe both surface entries, restoring the player's entry after each test. */
+    {
+        VECTOR *from = (VECTOR *)&previous->x;
+        VECTOR *to = (VECTOR *)&current->x;
+        int surface = previous->surface;
+        int probe_result = 0;
+
+        if (from->vx != to->vx || from->vz != to->vz) {
+            int index = 0;
+            short *offset_z = &D_80097D84[1];
+            short *offset_x = D_80097D84;
+            BpRenderEntry *saved_entry = player->location.entry;
+
+            player->location.entry = &D_8009FA28[surface];
+            do {
+                probe_origin = *from;
+                probe_origin.vx += *offset_x;
+                probe_origin.vz += *offset_z;
+                probe_destination = *to;
+                probe_destination.vx += *offset_x;
+                probe_destination.vz += *offset_z;
+                probe_result = func_8006F5A8(player, &probe_origin, &probe_destination, ground_height);
+                if (probe_result != 0) {
+                    break;
+                }
+                offset_z = (short *)((unsigned long)offset_z + 2 * sizeof(short));
+                offset_x = (short *)((unsigned long)offset_x + 2 * sizeof(short));
+                index++;
+            } while (index < 1);
+            player->location.entry = saved_entry;
+        }
+        scratch = probe_result;
+    }
+    if (scratch == 0) {
+        VECTOR *from = (VECTOR *)&previous->x;
+        VECTOR *to = (VECTOR *)&current->x;
+        int surface = current->surface;
+        int probe_result = 0;
+
+        if (from->vx != to->vx || from->vz != to->vz) {
+            int index = 0;
+            short *offset_z = &D_80097D84[1];
+            short *offset_x = D_80097D84;
+            BpRenderEntry *saved_entry = player->location.entry;
+
+            player->location.entry = &D_8009FA28[surface];
+            do {
+                probe_origin = *from;
+                probe_origin.vx += *offset_x;
+                probe_origin.vz += *offset_z;
+                probe_destination = *to;
+                probe_destination.vx += *offset_x;
+                probe_destination.vz += *offset_z;
+                probe_result = func_8006F5A8(player, &probe_origin, &probe_destination, ground_height);
+                if (probe_result != 0) {
+                    break;
+                }
+                offset_z = (short *)((unsigned long)offset_z + 2 * sizeof(short));
+                offset_x = (short *)((unsigned long)offset_x + 2 * sizeof(short));
+                index++;
+            } while (index < 1);
+            player->location.entry = saved_entry;
+        }
+        scratch = probe_result;
+    }
+    if (scratch != 0) {
+        *current = *previous;
+    }
+    if (scratch != 0) {
+        goto done;
+    }
+
+    clearance = 100;
+    if (alternate->word_18 == -1) {
+        gap = ground_height - destination.vy;
+        if (high_clearance > 0) {
+            clearance = 250;
+        }
+        if ((unsigned int)(original_mode - 1) < 2) {
+            if (gap <= 0) {
+                alternate->mode = 0;
+            }
+        } else if (gap <= clearance) {
+            alternate->mode = 0;
+            if (gap > 0) {
+                alternate->y = alternate->height - (gap >> 1);
+            }
+        } else {
+            alternate->mode = 2;
+        }
+        current->mode = alternate->mode;
+        destination.vy = alternate->y;
+        if (ground_height < destination.vy) {
+            destination.vy = ground_height;
+        }
+    } else {
+        gap = ground_height - destination.vy;
+        if (high_clearance > 0) {
+            clearance = 250;
+        }
+        if ((unsigned int)(original_mode - 1) < 2) {
+            if (gap <= 0) {
+                current->mode = 0;
+            }
+        } else if (gap <= clearance) {
+            current->mode = 0;
+            if (gap > 0) {
+                current->y = current->height - (gap >> 1);
+            }
+        } else {
+            current->mode = 2;
+        }
+        destination.vy = current->y;
+    }
+
+    actual_step.vx = destination.vx - origin.vx;
+    scratch = origin.vy;
+    actual_step.vy = destination.vy - scratch;
+    actual_step.vz = destination.vz - origin.vz;
+    adjusted.vx = actual_step.vx == step.vx ? velocity.vx : actual_step.vx * 480;
+    adjusted.vy = actual_step.vy == step.vy ? velocity.vy : actual_step.vy * 480;
+    adjusted.vz = actual_step.vz == step.vz ? velocity.vz : actual_step.vz * 480;
+
+    /* Preserve horizontal speed when the resolved displacement changes. */
+    scratch = velocity.vx >> 6;
+    sum = scratch * scratch;
+    scratch = velocity.vz >> 6;
+    sum += scratch * scratch;
+    value = SquareRoot12(sum);
+    scratch = adjusted.vx >> 6;
+    sum = scratch * scratch;
+    scratch = adjusted.vz >> 6;
+    sum += scratch * scratch;
+    adjusted_speed = SquareRoot12(sum);
+    magnitude = adjusted_speed;
+    if (adjusted_speed >> 6) {
+        value >>= 6;
+        magnitude = adjusted_speed >> 6;
+    }
+    if (magnitude != 0) {
+        adjusted.vx = adjusted.vx * value / magnitude;
+        adjusted.vy = adjusted.vy * value / magnitude;
+        adjusted.vz = adjusted.vz * value / magnitude;
+    } else {
+        adjusted_speed = 0;
+        adjusted.vx = 0;
+        adjusted.vz = 0;
+    }
+
+    result = -1;
+    player->velocity.vx = adjusted.vx;
+    player->velocity.vy = adjusted.vy;
+    player->velocity.vz = adjusted.vz;
+    player->speed = adjusted_speed;
+    current->y = destination.vy;
+    func_8006FB10(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    if (previous->surface != current->surface) {
+        player->surface.surface = current->surface;
+        player->location.entry = &D_8009FA28[current->surface];
+        player->location.related[0] = player->location.entry->related[0];
+        player->location.related[1] = player->location.entry->related[1];
+        player->location.related[2] = player->location.entry->related[2];
+        player->location.x = ((int *)player->location.entry->unknown_00)[0];
+        player->location.y = ((int *)player->location.entry->unknown_00)[1];
+        player->location.z = ((int *)player->location.entry->unknown_00)[2];
+        func_8006FB10(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    }
+
+done:
+    current->kind = original_kind;
+    current->word_18 = -1;
+    return result;
 }
