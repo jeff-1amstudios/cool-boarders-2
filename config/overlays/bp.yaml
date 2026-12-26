@@ -529,8 +529,8 @@ segments:
     - c
     - func_800734C0
   - - 101016
-    - asm
-    - body_18a98
+    - c
+    - func_80073600
   - - 102340
     - c
     - func_80073B2C

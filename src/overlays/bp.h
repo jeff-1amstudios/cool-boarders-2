@@ -1431,4 +1431,52 @@ typedef struct BpAnimationWait {
     int offset;
 } BpAnimationWait;
 
+typedef struct BpRespawnStart {
+    short course;
+    short start;
+    unsigned char mode;
+    unsigned char unknown_05;
+    short heading;
+    short x;
+    short z;
+} BpRespawnStart;
+
+typedef struct BpRespawnPlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0xAA];
+    short heading;
+    unsigned char unknown_01dc[8];
+    BpAnimationPlayback playback;
+    BpMotionState *motion;
+    unsigned char unknown_06dc[0x50];
+    short start_mode;
+    unsigned char unknown_072e[0x7E];
+    unsigned char fade;
+    unsigned char unknown_07ad[0x9B];
+    BpRunScore *records;
+    BpRunScore saved_score;
+    short record_count;
+    short record_index;
+    int record_pending;
+    unsigned char unknown_0888[0x3C4];
+    short reverse;
+    unsigned char unknown_0c4e[0x66];
+    int input_count;
+    unsigned char unknown_0cb8[0x160];
+    short input_history[7500];
+    unsigned char unknown_48b0[4];
+    int countdown;
+    unsigned char unknown_48b8[4];
+    VECTOR position;
+    int start;
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0x18];
+    void *effects;
+    unsigned char unknown_4910[6];
+    unsigned char status;
+} BpRespawnPlayer;
+
 #endif

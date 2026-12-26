@@ -727,6 +727,13 @@ extern BpImpactTable D_800967B4;
 
 extern char D_80096910[2];
 
+extern void func_80060464(BpMotionPlayer *player, int progress, int unchanged);
+extern void func_80060A88(BpMotionPlayer *player, int *position);
+extern void func_80060AD4(BpMotionPlayer *player, int *position);
+extern void func_80060B20(BpMotionPlayer *player, int *position);
+extern void func_800612DC(BpPlayer *player);
+extern void func_80061698(BpSpeedPlayer *player, int braking, int slow, int strong);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -5489,6 +5496,142 @@ void func_800734C0(BpPlayer *player, int timer, VECTOR *position)
         if (mode == 0 && sound_enabled != 0) {
             func_80068B24(28, sound_mode);
         }
+    }
+}
+
+// FUNCTION: BP.BIN:0x80073600
+void func_80073600(BpPlayer *base, int side)
+{
+    BpRespawnPlayer *player = (BpRespawnPlayer *)base;
+    int x;
+    int work;
+    short status;
+    int countdown;
+    int heading;
+    int start;
+    unsigned int changed;
+    BpMotionState *state;
+    short *braking;
+    int *position;
+    int *previous;
+    int index;
+    int selected;
+    int value;
+    int angle;
+    BpRespawnStart *entry;
+    BpSurfaceState *surface;
+
+    x = player->velocity.vx >> 6;
+    work = x * x;
+    x = player->velocity.vz >> 6;
+    status = (signed char)player->status;
+    changed = player->surfaces[0].kind ^ player->surfaces[1].kind;
+    state = player->motion;
+    player->speed = SquareRoot12(work + x * x);
+    func_800612DC((BpPlayer *)player);
+    /* The caller also passes two zero words on the stack. */
+    ((void (*)())func_80061698)((BpSpeedPlayer *)player,
+        player->surfaces[1].mode, -1,
+        changed & ((unsigned int)D_8009D632 << (side << 4)), 0, 0);
+    func_8006B29C((BpCoursePlayer *)player);
+    work = player->reverse + 7;
+    player->playback.animation.word_4e0 = work;
+    func_80064944(&player->playback, work, 2, 0);
+    braking = &player->surfaces[1].mode;
+    position = &player->surfaces[0].x;
+    previous = &player->surfaces[1].x;
+    switch (((BpViewState *)state)->unknown_02) {
+    case 1:
+        func_80060AD4((BpMotionPlayer *)player, (int *)&player->position.vx);
+        break;
+    case 5:
+        func_80060B20((BpMotionPlayer *)player, (int *)&player->position.vx);
+        break;
+    default:
+        func_80060A88((BpMotionPlayer *)player, (int *)&player->position.vx);
+        break;
+    }
+    ((BpCameraState *)state)->view.super->flg = 0;
+    countdown = player->countdown - 1;
+    player->countdown = countdown;
+    if (countdown < 30 && (int)((unsigned int)status << 16) <= 0 &&
+        (signed char)player->status <= 0) {
+        work = ((40 - countdown) * 256) / 40;
+        if (work < 256)
+            player->fade = work;
+        else
+            player->fade = 255;
+    }
+    if (player->countdown == 0) {
+        func_8006391C((BpPlayer *)player, player->reverse);
+        func_8005F964((BpPlayer *)player, 4);
+        for (work = 0; D_8009EBD0.entries[work * 6] >= 0; work++) {
+            if (player->start == D_8009EBD0.entries[work * 6])
+                break;
+        }
+        entry = (BpRespawnStart *)(work * sizeof(*entry) + (unsigned int)D_8009EBD0.entries);
+        selected = work;
+        if (entry->course >= 0) {
+            start = entry->start;
+            if (start < 0)
+                start = player->start;
+            func_8006889C((BpStartPlayer *)player, start, entry->x, 0, entry->z);
+            heading = ((BpRespawnStart *)D_8009EBD0.entries)[work].heading;
+            if (player->reverse != 0)
+                player->heading = heading + 0x800;
+            else
+                player->heading = heading;
+            player->start_mode = (signed char)((BpRespawnStart *)D_8009EBD0.entries)[work].mode;
+        } else {
+            start = player->start;
+            func_8006889C((BpStartPlayer *)player, start, 0, 0, 0);
+        }
+        player->playback.animation.word_4e4 = -1;
+        player->playback.animation.word_4e0 = player->reverse + 36;
+        angle = catan(0x800) * 3600 >> 12;
+        value = player->heading;
+        if (player->reverse != 0)
+            value += 0x800;
+        /* The callee stores a short, but this caller passes the full angle. */
+        ((void (*)())func_8005F7D8)(state, angle, value, position[0], position[1], position[2]);
+        for (work = 0; work < 4; work++)
+            func_80060464((BpMotionPlayer *)player, 0, 0);
+        *braking = 0;
+        if (player->record_pending != 0) {
+            player->record_pending = 0;
+            if (player->record_index < player->record_count && player->records != 0) {
+                player->records[player->record_index].score.origin_x =
+                    player->saved_score.score.origin_x;
+                player->records[player->record_index].score.origin_z =
+                    player->saved_score.score.origin_z;
+                player->record_index++;
+            }
+        }
+        func_80073B2C((BpPlayer *)player, side, selected);
+        func_80078DAC(player->effects);
+    } else {
+        if (player->surfaces[0].mode == 0)
+            work = 1;
+        else {
+            work = 1;
+            if (player->surfaces[0].mode >= 0)
+                work = player->surfaces[0].mode > 2;
+        }
+        func_800783FC(player->effects, position[0] - previous[0],
+            position[1] - previous[1], position[2] - previous[2], work);
+        index = player->input_count;
+        if (index < 7500) {
+            player->input_count = index + 1;
+            player->input_history[index] = player->surfaces[0].kind;
+        }
+        work = 2;
+        surface = (BpSurfaceState *)((unsigned char *)&player->surfaces[1] + 0x30);
+        do {
+            *(BpSurfaceState *)((unsigned char *)surface + 0x28) =
+                *(BpSurfaceState *)((unsigned char *)surface - 0x30);
+            work--;
+            surface--;
+        } while (work != 0);
     }
 }
 
