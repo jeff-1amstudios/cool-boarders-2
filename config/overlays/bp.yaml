@@ -448,8 +448,11 @@ segments:
     - c
     - func_8006ECA4
   - - 82824
+    - c
+    - func_8006EEF0
+  - - 83428
     - asm
-    - body_14388
+    - body_145e4
   - - 84204
     - c
     - func_8006F454
