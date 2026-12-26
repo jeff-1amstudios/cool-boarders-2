@@ -13601,3 +13601,134 @@ int func_8006F5A8(BpCoursePlayer *course_player, VECTOR *start, VECTOR *end, int
     }
     return result;
 }
+
+// FUNCTION: BP.BIN:0x8006FB10
+void func_8006FB10(BpCoursePlayer *course_player, VECTOR *previous, VECTOR *position)
+{
+    BpTriggerPlayer *player;
+    VECTOR first, second, intersection;
+    VECTOR *current;
+    unsigned short edge_count;
+    unsigned short player_index;
+    BpTriggerHistory *history;
+    BpCourseEdge *edge;
+    BpCourseVertex *start, *end;
+    unsigned short kind;
+    unsigned short *ids;
+    int i, j, result;
+    short score_index;
+
+    current = position;
+    player = (BpTriggerPlayer *)course_player;
+    player_index = player->player_index;
+    edge_count = player->course->edge_count;
+    ids = player->course->edges;
+    history = &player->history;
+    for (i = 0; i < edge_count; i++) {
+        edge = &D_8009EAA4[ids[i]];
+        if (D_80097BA4 != -1) {
+            start = &D_8009EAA0[edge->first];
+            end = &D_8009EAA0[edge->second];
+        } else {
+            start = &D_8009EAA0[edge->second];
+            end = &D_8009EAA0[edge->first];
+        }
+        kind = edge->value;
+        switch (kind) {
+        case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F:
+        case 0x21: case 0x22: case 0x23: case 0x24:
+        case 0x29: case 0x2A: case 0x2B:
+        case 0x34: case 0x35: case 0x36: case 0x37:
+            first.vx = start->x;
+            first.vy = 0;
+            first.vz = start->z;
+            second.vx = end->x;
+            second.vy = 0;
+            second.vz = end->z;
+            result = func_800707F4(&first, &second, previous, current, &intersection);
+            if (result == -1) {
+                switch (kind) {
+                case 0x37:
+                    break;
+                case 0x35:
+                    D_8009FE70 = -1;
+                    break;
+                case 0x36:
+                    D_8009FE70 = 0;
+                    break;
+                case 0x34:
+                    if (player->state == 3)
+                        player->state++;
+                    if (player->player_index >= 0)
+                        player->rider->unknown_66 = 0;
+                    break;
+                /* The outer switch skips 0x33, but the crossing table retains it. */
+                case 0x33:
+                    if ((short)player_index > 0)
+                        break;
+                    result = ids[i];
+                    for (j = 0; j < history->count; j++) {
+                        if (history->edges[j] == result)
+                            break;
+                    }
+                    if (j == history->count) {
+                        if (player->score_blocked == 0 &&
+                            player->score_count < player->score_capacity) {
+                            score_index = player->score_count;
+                            if (player->airborne != 0) {
+                                player->score_blocked = -1;
+                            } else {
+                                player->score_count = score_index + 1;
+                                func_800733BC(&player->scores[score_index]);
+                                player->scores[score_index].score.origin_x = previous->vx;
+                                player->scores[score_index].score.origin_z = previous->vz;
+                                player->scores[score_index].score.unknown_26 = 0;
+                            }
+                        }
+                        j = history->count;
+                        history->edges[j] = result;
+                        if (j < 11) {
+                            history->count = ++j;
+                        }
+                    }
+                    break;
+                case 0x29:
+                    player->mode = 2;
+                    break;
+                case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F:
+                    player->first_trigger = kind;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    player->second_trigger = kind;
+                    break;
+                }
+            } else if (result == -2) {
+                switch (kind) {
+                case 0x36:
+                    if ((short)player_index <= 0) {
+                        D_8009EABC--;
+                        if (D_8009EABC < 0)
+                            D_8009EABC = 0;
+                    }
+                    break;
+                case 0x29:
+                    player->mode = 0;
+                    break;
+                case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F:
+                    player->first_trigger = D_8009FC58;
+                    break;
+                case 0x21: case 0x24:
+                    player->second_trigger = D_8009FC68;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+
+    if (player->airborne == 0) {
+        player->tuning_result = func_80064B84(&player->tuning, player->mode);
+    }
+    if (D_8009EAB0 != 0 && (short)player_index <= 0)
+        D_8009EAB0--;
+}

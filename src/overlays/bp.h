@@ -1339,4 +1339,42 @@ typedef struct BpBarrierPlayer {
     unsigned char volume;
 } BpBarrierPlayer;
 
+typedef struct BpTriggerCourse {
+    unsigned char unknown_00[0x16];
+    unsigned short edge_count;
+    unsigned char unknown_18[4];
+    unsigned short *edges;
+} BpTriggerCourse;
+
+typedef struct BpTriggerHistory {
+    short edges[12];
+    short count;
+} BpTriggerHistory;
+
+typedef struct BpTriggerPlayer {
+    BpTriggerCourse *course;
+    unsigned char unknown_0004[0x3A];
+    short airborne;
+    unsigned char unknown_0040[0x69C];
+    BpRiderTuning tuning;
+    short mode;
+    short tuning_result;
+    short first_trigger;
+    short second_trigger;
+    unsigned char unknown_0734[0xEC];
+    BpTriggerHistory history;
+    unsigned char unknown_083a[0xE];
+    BpRunScore *scores;
+    unsigned char unknown_084c[0x34];
+    short score_capacity;
+    short score_count;
+    int score_blocked;
+    unsigned char unknown_0888[0x426];
+    short state;
+    unsigned char unknown_0cb0[0x3C66];
+    signed char player_index;
+    unsigned char unknown_4917;
+    BpRider *rider;
+} BpTriggerPlayer;
+
 #endif
