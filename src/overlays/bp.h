@@ -1203,4 +1203,29 @@ typedef union BpMotionSetup {
     BpViewState view;
 } BpMotionSetup;
 
+typedef struct BpRiderTuningValues {
+    int index;
+    int speed_steps[7];
+    int speed;
+    int word_24;
+    int word_28;
+    int word_2c;
+    int word_30;
+    int word_34;
+    int word_38;
+    int word_3c;
+    int word_40;
+    unsigned char unknown_44[8];
+    int mode_group;
+} BpRiderTuningValues;
+
+typedef struct BpRiderTuningEntry {
+    unsigned char speed[3];
+    unsigned char scale[3];
+    unsigned char angle[3];
+    signed char adjustment;
+} BpRiderTuningEntry;
+
+int func_80064B84(BpRiderTuning *tuning, int mode);
+
 #endif

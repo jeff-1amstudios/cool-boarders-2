@@ -191,7 +191,6 @@ extern BpStartOffsets D_80095C38;
 extern int func_8006889C(BpStartPlayer *player, int start, short x, short y, short z);
 extern int func_8006E328(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
-extern void func_80064B84(BpRiderTuning *tuning, int mode);
 extern BpRiderCourseValues D_80095CF8;
 extern BpRiderBaseValues D_80095D18;
 extern BpRiderCourseFlags D_80095F98;
@@ -700,6 +699,8 @@ extern void func_800166A4(void);
 
 extern GsDOBJ2 D_8009E9D8;
 extern GsCOORDINATE2 D_8009E9E8;
+
+extern BpRiderTuningEntry D_80097C9C[14];
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -12308,4 +12309,64 @@ void func_80063A58(void *player, void *motion_data, int reverse, int setup_value
     state->player.rider = 0;
     state->defaults.initial_reverse = initial_reverse;
     func_8006391C((BpPlayer *)state, reverse);
+}
+
+// FUNCTION: BP.BIN:0x80064B84
+int func_80064B84(BpRiderTuning *tuning, int mode)
+{
+    int index = tuning->index;
+    int word_24 = 0xC94E;
+    int word_28 = 0x7308;
+    int scale;
+    int speed;
+    int group;
+    int adjustment;
+    BpRiderTuningValues *values;
+
+    if (mode == 1) {
+        scale = D_80097C9C[index].scale[2];
+        ((BpRiderTuningValues *)tuning)->word_3c = (D_80097C9C[index].angle[2] * 4096) / 360;
+        speed = ((D_80097C9C[index].speed[2] * 40960) / 36 * 11) / 17;
+        group = 1;
+        goto apply_tuning;
+    }
+
+    if (mode < 2)
+        goto default_group;
+    if (mode >= 4)
+        goto default_group;
+    scale = D_80097C9C[index].scale[1];
+    ((BpRiderTuningValues *)tuning)->word_3c = (D_80097C9C[index].angle[1] * 4096) / 360;
+    speed = ((D_80097C9C[index].speed[1] * 40960) / 36 * 11) / 17;
+    group = 2;
+    goto apply_tuning;
+
+default_group:
+    scale = D_80097C9C[index].scale[0];
+    ((BpRiderTuningValues *)tuning)->word_3c = (D_80097C9C[index].angle[0] * 4096) / 360;
+    speed = ((D_80097C9C[index].speed[0] * 40960) / 36 * 11) / 17;
+    group = 0;
+
+apply_tuning:
+    values = (BpRiderTuningValues *)tuning;
+
+    values->word_24 = word_24;
+    values->word_28 = word_28;
+    values->word_30 = 0x10000;
+    values->word_38 = 4;
+    values->word_2c = (scale + 4) * 61440 / 324000;
+    speed = speed * 110 / 100;
+    values->speed = speed;
+    values->word_34 = scale * 102400 / 324000;
+    values->speed_steps[3] = speed / 2;
+    values->speed_steps[0] = speed / 12;
+    values->speed_steps[1] = speed / 6;
+    values->speed_steps[2] = speed / 3;
+    values->speed_steps[4] = speed * 2 / 3;
+    values->speed_steps[5] = speed * 5 / 6;
+    values->speed_steps[6] = speed * 11 / 12;
+    adjustment = D_80097C9C[index].adjustment;
+    values->mode_group = group;
+    values->word_40 = adjustment;
+    return mode;
 }
