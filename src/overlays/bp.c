@@ -7803,6 +7803,33 @@ void func_8007EB1C(short mode)
     LoadImage(&rect, D_8009EFA8);
 }
 
+// FUNCTION: BP.BIN:0x8007EBD8
+void func_8007EBD8(int value)
+{
+    RECT rect;
+    u_long *pixels;
+    short mode = value;
+
+    rect.x = 0x300;
+    rect.y = 0x1C7;
+    rect.w = 0x10;
+    rect.h = 1;
+    if (mode == 1) {
+        pixels = D_8009EFA8;
+    } else if (mode == 2) {
+        pixels = D_8009EFA8 + 16;
+        LoadImage(&rect, pixels);
+        rect.x = 0x310;
+        LoadImage(&rect, pixels - 16);
+        return;
+    } else {
+        pixels = D_8009EFA8 + 16;
+    }
+    LoadImage(&rect, pixels);
+    rect.x = 0x310;
+    LoadImage(&rect, D_8009EFA8 + 16);
+}
+
 // FUNCTION: BP.BIN:0x8007F2A8
 void func_8007F2A8(void)
 {
