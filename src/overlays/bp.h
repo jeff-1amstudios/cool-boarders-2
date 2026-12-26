@@ -1724,4 +1724,64 @@ typedef struct BpPmdSvG4 {
 
 void func_800940A8(GsDOBJ3 *object);
 
+typedef struct BpPlayerControl {
+    int action;
+    int action_time;
+    int previous_action_time;
+    short turn_timer;
+    short turn_direction;
+    int roll_input;
+    int spin_input;
+    int roll_count;
+    int spin_count;
+    int jump_time;
+    int move_duration;
+    short roll_timer;
+    short spin_timer;
+    short reverse_timer;
+    short cooldown;
+    short word_30;
+    short word_32;
+    short word_34;
+    short word_36;
+    short score_total;
+    short word_3a;
+    short word_3c;
+    short word_3e;
+    BpResetEntry entries[2][2];
+    int spin_total;
+    int roll_total;
+} BpPlayerControl;
+
+typedef struct BpControlFlags {
+    int word_00;
+    int popup_timer;
+    short value_08;
+    short value_0a;
+    short value_0c;
+    short value_0e;
+    int word_10;
+    short reverse;
+    short move_finished;
+    short value_18;
+    short value_1a;
+} BpControlFlags;
+
+typedef struct BpControlEffects {
+    int transition;
+    unsigned char unknown_04[0xC];
+    int word_10;
+    int word_14;
+    unsigned char unknown_18[0x28];
+    int word_40;
+    int word_44;
+    unsigned char unknown_48[4];
+    int timer;
+} BpControlEffects;
+
+typedef union BpScoreScratch {
+    BpScore *score;
+    int angle;
+} BpScoreScratch;
+
 #endif
