@@ -1811,4 +1811,31 @@ typedef struct BpUnlitGT3Primitive {
     u_short pad2;
 } BpUnlitGT3Primitive;
 
+typedef struct BpRingRenderState {
+    int column;
+    int row;
+    long flag;
+    long current;
+    long previous;
+    long first;
+    long center;
+    int vertex;
+    POLY_F3 *triangle;
+    POLY_F4 *quad;
+    POLY_FT4 *textured;
+    short v_start;
+    short v_end;
+    GsOT_TAG *tag;
+    PACKET *next;
+} BpRingRenderState;
+
+typedef struct BpRingScratch {
+    long screen[16];
+    short texture_x[16];
+    unsigned char unknown_60[0x20];
+    unsigned short texture_u[16];
+    unsigned char unknown_a0[0x20];
+    BpRingRenderState state;
+} BpRingScratch;
+
 #endif
