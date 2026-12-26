@@ -1545,4 +1545,16 @@ typedef struct BpCameraPlayer {
     int scale;
 } BpCameraPlayer;
 
+typedef struct BpStatusIcons {
+    Sprite16Texture entries[7];
+} BpStatusIcons;
+
+typedef struct BpStatusPages {
+    unsigned short entries[7];
+} BpStatusPages;
+
+typedef struct BpRankingTextures {
+    SpriteTexture entries[12];
+} BpRankingTextures;
+
 #endif

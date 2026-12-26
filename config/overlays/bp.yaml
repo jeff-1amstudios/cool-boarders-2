@@ -852,6 +852,9 @@ segments:
   - - 183100
     - asm
     - body_2CB3C
+  - - 187524
+    - c
+    - func_800887EC
   - - 188580
     - c
     - func_80088C0C
