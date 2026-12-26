@@ -266,3 +266,18 @@ Recipe: old-gcc 0.17 gcc-2.7.2-psx `-O2 -G0 -mips1`, maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+Independent accepted SCHED-007 example: `BP.BIN:0x8006268C`, session
+`1798313666705019000`, replaces a RECT array plus volatile writes with ten
+independent initialized DVECTOR objects. Detail-index calculations after the
+sixth pair and before the last four retain the target constants before the
+multiply high-half load, delay the asset read and preserve signed argument
+reloads. All 1588 bytes match in the exact containing-image gate; integration
+commit is in the [review](reviews/1798313666705019000.md). Eight-byte spacing
+between paired halfword stores did not prove eight-byte source records.
+Equivalent RECT layouts alone had left scheduling unchanged. Recipe: old-gcc
+0.17 gcc-2.7.2-psx `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+Original declarations and necessity of each placement remain uncertain.

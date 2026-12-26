@@ -124,3 +124,5 @@ Reviewed 2026-12-27: [deferred batch 1798284242575644000](1798284242575644000.md
 Reviewed 2026-12-27: [deferred batch 1798294462823937000](1798294462823937000.md), ten integrated and nine deferred notes. Extended REG-H001 and REG-G001; preserved scheduling and feedback blockers and the stale-prototype repair.
 
 Reviewed 2026-12-27: [deferred batch 1798306478838556000](1798306478838556000.md), four integrated and eight deferred notes. Extended REG-G001 with two exact-image examples; retained equal-length candidate tradeoffs and restored historical unrelated switch edits.
+
+Reviewed 2026-12-27: [deferred batch 1798313666705019000](1798313666705019000.md), three integrated and three deferred notes plus one interrupted object match. Extended SCHED-007 and preserved the pending candidate and unrelated catalog recovery evidence.
