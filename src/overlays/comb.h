@@ -1718,4 +1718,30 @@ typedef struct CombPlayerRankingView {
 
 void func_8005F544(void);
 
+typedef struct CombCollisionSurface {
+    unsigned char unknown_00[10];
+    short angle;
+} CombCollisionSurface;
+
+typedef struct CombPlayerCollisionView {
+    unsigned char unknown_0000[0x84];
+    VECTOR position;
+    unsigned char unknown_0094[0x48];
+    VECTOR previous_position;
+    unsigned char unknown_00ec[0xEE];
+    short heading;
+    unsigned char unknown_01dc[0xA5C];
+    CombCollisionSurface *surface;
+    unsigned char unknown_0c3c[0x18];
+    short forward_order;
+    unsigned char unknown_0c56[0x3C92];
+    VECTOR motion;
+    unsigned char unknown_48f8[8];
+    int collision_distance;
+    unsigned char unknown_4904[0x1C];
+    CombObjectState *object;
+} CombPlayerCollisionView;
+
+void func_8005F7EC(void);
+
 #endif
