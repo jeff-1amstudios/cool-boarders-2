@@ -118,3 +118,5 @@ Reviewed 2026-12-26: [continuation 1798271660323556000](1798271660323556000.md),
 Reviewed 2026-12-26: [continuation 1798273415288316000](1798273415288316000.md), nine integrated and four deferred notes. Added REG-G001; preserved failed FLAG scratch experiments and the saved-candidate scope repair.
 
 Reviewed 2026-12-27: [continuation 1798281244660572000](1798281244660572000.md), four integrated and one deferred note. Extended REG-002 with register-to-stack-argument reuse evidence; retained the deferred scheduler experiment and saved-branch scope repair.
+
+Reviewed 2026-12-27: [deferred batch 1798284242575644000](1798284242575644000.md), four integrated and twelve deferred notes. Extended SCHED-007; distinguished three exact-byte-but-feedback-deferred candidates and preserved allocator/compiler hypotheses.

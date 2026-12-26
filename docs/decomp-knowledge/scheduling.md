@@ -251,3 +251,18 @@ Recipe: old-gcc release 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
 maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
 `--aspsx-version 2.56 --expand-div -G0`; GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+Independent accepted SCHED-007 example: `COMB.BIN:0x8005BDCC`, session
+`1798284242575644000`. With two explicit short timeout stores, moving only
+the second store outside a single-pass scope delayed `li t2,5` until after
+the three required duration/player loads, retaining the 6568-byte text and
+0xC8 frame. The prior scope placed the constant before those loads; a
+higher-score variant omitted a required load and was rejected. No initialized
+array or volatile duration was needed. RTL identified the relevant LOOP_END
+note; original macro/source spelling remains unknown. The saved full COMB.BIN
+comparison is identical; its integration commit is in the session
+[review](reviews/1798284242575644000.md).
+Recipe: old-gcc 0.17 gcc-2.7.2-psx `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
