@@ -18365,3 +18365,117 @@ void *func_800949B4(void *command, BpAnimationState *state,
     }
     return (unsigned int *)command + length;
 }
+
+// FUNCTION: BP.BIN:0x80095430
+void *func_80095430(void *command, BpAnimationState *state,
+                    const int *coordinate_indices, unsigned long *pmd, int mode)
+{
+    GsDOBJ3 dummy_object;
+    MATRIX dummy_matrix;
+    GsCOORD2PARAM dummy_parameters;
+    unsigned int *data = command;
+    unsigned int header = *data++;
+    unsigned long id = header & 0xffff;
+    unsigned int operation = (header >> 16) & 15;
+    unsigned int flags = (header >> 20) & 15;
+    unsigned int length = header >> 24;
+    GsDOBJ3 *found = func_80094F9C(state, id);
+    GsDOBJ3 *object = found;
+    MATRIX *matrix;
+    GsCOORD2PARAM *parameters;
+    unsigned long parent_id;
+
+    if (found == 0) {
+        object = &dummy_object;
+        matrix = &dummy_matrix;
+        parameters = &dummy_parameters;
+    } else {
+        GsCOORDINATE2 *coordinate = found->coord2;
+        parameters = coordinate->param;
+        matrix = &coordinate->coord;
+        coordinate->flg = 0;
+    }
+
+    switch (operation) {
+    case 0:
+        object->attribute = (object->attribute & data[0]) | data[1];
+        break;
+    case 1:
+        if (flags & 1) {
+            if (flags & 2) {
+                parameters->rotate.vx -= (int)data[0] / 360;
+                parameters->rotate.vy -= (int)data[1] / 360;
+                parameters->rotate.vz -= (int)data[2] / 360;
+                data += 3;
+            }
+            if (flags & 4) {
+                parameters->scale.vx = (parameters->scale.vx * ((short *)data)[0]) >> 12;
+                parameters->scale.vy = (parameters->scale.vy * ((short *)data)[1]) >> 12;
+                parameters->scale.vz = (parameters->scale.vz * ((short *)data)[2]) >> 12;
+                data += 2;
+            }
+            if (flags & 8) {
+                parameters->trans.vx -= data[0];
+                parameters->trans.vy -= data[1];
+                parameters->trans.vz -= data[2];
+            }
+            RotMatrix(&parameters->rotate, matrix);
+            ScaleMatrix(matrix, &parameters->scale);
+            TransMatrix(matrix, &parameters->trans);
+        } else {
+            if (flags & 2) {
+                parameters->rotate.vx = (int)data[0] / 360;
+                parameters->rotate.vy = (int)data[1] / 360;
+                parameters->rotate.vz = (int)data[2] / 360;
+                data += 3;
+                RotMatrix(&parameters->rotate, matrix);
+            }
+            if (flags & 4) {
+                parameters->scale.vx = ((short *)data)[0];
+                parameters->scale.vy = ((short *)data)[1];
+                parameters->scale.vz = ((short *)data)[2];
+                data += 2;
+                if (!(flags & 2)) {
+                    RotMatrix(&parameters->rotate, matrix);
+                }
+                ScaleMatrix(matrix, &parameters->scale);
+            }
+            if (flags & 8) {
+                parameters->trans.vx = data[0];
+                parameters->trans.vy = data[1];
+                parameters->trans.vz = data[2];
+                TransMatrix(matrix, &parameters->trans);
+            }
+        }
+        break;
+    case 3:
+        if (mode != 2) {
+            parent_id = data[0];
+            if (parent_id == 0 || parent_id == 0xffff) {
+                object->coord2->super = 0;
+            } else {
+                found = func_80094F9C(state, parent_id);
+                object->coord2->super = found->coord2;
+            }
+        }
+        break;
+    case 2:
+        func_8009520C(state, coordinate_indices, id, *(unsigned short *)data);
+        break;
+    case 8:
+        switch (flags) {
+        case 0:
+            if (found == 0) {
+                func_800950A4(state, id);
+            }
+            break;
+        case 1:
+            if (found != 0) {
+                func_80095170(state, id);
+            }
+            break;
+        }
+        break;
+    }
+    return (unsigned int *)command + length;
+}
