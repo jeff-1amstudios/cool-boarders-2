@@ -120,3 +120,5 @@ Reviewed 2026-12-26: [continuation 1798273415288316000](1798273415288316000.md),
 Reviewed 2026-12-27: [continuation 1798281244660572000](1798281244660572000.md), four integrated and one deferred note. Extended REG-002 with register-to-stack-argument reuse evidence; retained the deferred scheduler experiment and saved-branch scope repair.
 
 Reviewed 2026-12-27: [deferred batch 1798284242575644000](1798284242575644000.md), four integrated and twelve deferred notes. Extended SCHED-007; distinguished three exact-byte-but-feedback-deferred candidates and preserved allocator/compiler hypotheses.
+
+Reviewed 2026-12-27: [deferred batch 1798294462823937000](1798294462823937000.md), ten integrated and nine deferred notes. Extended REG-H001 and REG-G001; preserved scheduling and feedback blockers and the stale-prototype repair.

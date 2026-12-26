@@ -71,6 +71,19 @@ or store. This supplies the extra eight-byte slot needed for the target's
 [controlled review](reviews/1797110330922166000.md) links the dumps and exact
 266240-byte EXE comparison under the recipe above.
 
+
+`BP.BIN:0x80064F38`, session `1798294462823937000`, supplies independent
+RTL-backed evidence for two such slots. Replacing two nonzero tests with
+unsigned comparisons against corresponding live zero locals preserves negative
+nonzero values and adds one residual comparison USE apiece. Each change grows
+the frame by eight bytes; together they recover 0x160. `.greg` shows eight
+unused slots at SP+0xF8..0x130, with no emitted accesses. The saved full BP.BIN
+comparison is identical; its integration commit is in the
+[review](reviews/1798294462823937000.md). Recipe: old-gcc 0.17 PSX GCC 2.7.2
+`-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
 ## REG-H002 — Resolved by REG-002: packet grouping and scratch reuse
 
 Historical `BP.BIN:0x8008510C` candidates scored 99.641% with a saved-register
@@ -339,3 +352,16 @@ All three have identical saved full BP.BIN comparisons in session
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 Original scratch convention and source spelling remain unknown.
+
+Independent REG-G001 acceptance: `BP.BIN:0x8008EDA4`, session
+`1798294462823937000`, combined a function-scope paired FLAG output with a
+conservative scratch operand carried through the delay nop and reused across
+both MAC0 stores; the pair is later scratch for RGB2. This recovers t4 for
+FLAG while retaining the earlier t0/t1/t2 reload pool. A single MAC0 reuse
+spilled the pair, and a standalone scratch enlarged the frame. Only the low
+word is consumed; operands constrain allocation, not hardware writes. Saved
+full BP.BIN bytes are identical, with integration commit in the session
+[review](reviews/1798294462823937000.md). Recipe: old-gcc 0.17 PSX GCC 2.7.2
+`-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
