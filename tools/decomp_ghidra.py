@@ -106,7 +106,7 @@ def declarations(root, active):
 
     headers = ''.join(header(header_path(source, name)) for name in re.findall(r'^\s*#\s*include\s+"(\w+\.h)"', shared, re.M))
     body = strip_comments(blocks[active['identity']])
-    match = re.search(r'^\s*([\w\s*]+\b' + re.escape(active['name']) + r'\s*\([^;{}]*\))\s*\{', body)
+    match = re.search(r'^\s*([\w\s*]+\b' + re.escape(active['name']) + r'\s*\([^;{}]*\))\s*\{', body, re.M)
     if not match:
         raise RuntimeError('Cannot extract selected C prototype for Ghidra')
     prototype = match[1].strip() + ';'

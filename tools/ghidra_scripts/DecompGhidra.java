@@ -150,7 +150,80 @@ public class DecompGhidra extends GhidraScript {
         // Named types retain their identity and are independently checked for layout conflicts.
         return type.getPathName() + ":" + type.getLength();
     }
-    private int stageDeclarations(CParser parser, DataTypeManager staging, JsonObject report) throws Exception {
+    private boolean opaque(DataType type) {
+        return type instanceof Composite composite && composite.getNumComponents() == 0 &&
+            (type.isNotYetDefined() || type.isZeroLength());
+    }
+    private boolean compatible(DataType first, DataType second) {
+        if (first instanceof Pointer a && second instanceof Pointer b)
+            return a.getLength() == b.getLength() &&
+                (a.getDataType() == null ? b.getDataType() == null :
+                 b.getDataType() != null && compatible(a.getDataType(), b.getDataType()));
+        if (first instanceof TypeDef a && second instanceof TypeDef b)
+            return first.getPathName().equals(second.getPathName()) && compatible(a.getDataType(), b.getDataType());
+        return first.isEquivalent(second) ||
+            (first instanceof Structure && second instanceof Structure && (opaque(first) || opaque(second))) ||
+            (first instanceof Union && second instanceof Union && (opaque(first) || opaque(second)));
+    }
+    // A forward declaration has no established layout to overwrite. Complete
+    // definitions still pass the graph-wide conflict audit before resolution.
+    private final DataTypeConflictHandler checkedTypes = new DataTypeConflictHandler() {
+        public ConflictResult resolveConflict(DataType added, DataType existing) {
+            // The manager's built-in undefined sentinel is not an authored
+            // layout; source headers may typedef unsigned char as undefined.
+            if (existing instanceof DefaultDataType) return ConflictResult.REPLACE_EXISTING;
+            if (added instanceof DefaultDataType) return ConflictResult.USE_EXISTING;
+            if (added instanceof FunctionDefinition && existing instanceof FunctionDefinition)
+                return ConflictResult.REPLACE_EXISTING;
+            if (!compatible(added, existing))
+                throw new IllegalStateException("Conflicting resolved type: " + existing.getPathName() +
+                    " (" + existing.getClass().getSimpleName() + " vs " + added.getClass().getSimpleName() + ")");
+            return opaque(existing) && !opaque(added)
+                ? ConflictResult.REPLACE_EXISTING : ConflictResult.USE_EXISTING;
+        }
+        public boolean shouldUpdate(DataType added, DataType existing) {
+            return compatible(added, existing) && opaque(existing) && !opaque(added);
+        }
+        public DataTypeConflictHandler getSubsequentHandler() { return this; }
+    };
+    private boolean generatedComposite(DataType type, String declarations) {
+        return type instanceof Composite && type.getName().matches("_(struct|union)_\\d+") &&
+            !java.util.regex.Pattern.compile("\\b" + type.getName() + "\\b").matcher(declarations).find();
+    }
+    private String anonymousSignature(DataType type, String declarations, Set<DataType> visiting) {
+        if (type == null) return "void";
+        if (!visiting.add(type)) throw new IllegalStateException("Recursive anonymous type requires an authored name");
+        try {
+            if (type instanceof Pointer pointer)
+                return "pointer[" + type.getLength() + ";" + anonymousSignature(pointer.getDataType(), declarations, visiting) + "]";
+            if (type instanceof Array array)
+                return "array[" + array.getNumElements() + ";" + array.getElementLength() + ";" +
+                    anonymousSignature(array.getDataType(), declarations, visiting) + "]";
+            if (type instanceof FunctionDefinition function) {
+                StringBuilder signature = new StringBuilder("function[")
+                    .append(function.getCallingConventionName()).append(';')
+                    .append(function.hasVarArgs()).append(';').append(function.hasNoReturn()).append(';')
+                    .append(anonymousSignature(function.getReturnType(), declarations, visiting));
+                for (var argument : function.getArguments())
+                    signature.append(';').append(anonymousSignature(argument.getDataType(), declarations, visiting));
+                return signature.append(']').toString();
+            }
+            if (generatedComposite(type, declarations)) {
+                Composite composite = (Composite) type;
+                StringBuilder signature = new StringBuilder(type instanceof Union ? "union[" : "struct[")
+                    .append(type.getLength()).append(';').append(composite.getAlignment()).append(';')
+                    .append(composite.getPackingType()).append(';').append(composite.getExplicitPackingValue()).append(';')
+                    .append(composite.getAlignmentType()).append(';').append(composite.getExplicitMinimumAlignment());
+                for (var field : composite.getDefinedComponents())
+                    signature.append(';').append(field.getOffset()).append(':').append(field.getLength()).append(':')
+                        .append(field.getFieldName()).append(':')
+                        .append(anonymousSignature(field.getDataType(), declarations, visiting));
+                return signature.append(']').toString();
+            }
+            return type.getPathName() + ":" + type.getLength();
+        } finally { visiting.remove(type); }
+    }
+    private int stageDeclarations(CParser parser, DataTypeManager staging, JsonObject report, String declarations) throws Exception {
         List<DataType> roots = new ArrayList<>();
         for (var table : List.of(parser.getTypes(), parser.getComposites(), parser.getEnums(),
                                   parser.getDeclarations(), parser.getFunctions())) {
@@ -159,6 +232,22 @@ public class DecompGhidra extends GhidraScript {
         Set<DataType> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         List<DataType> types = new ArrayList<>();
         for (DataType root : roots) collect(root, seen, types);
+
+        // CParser's _struct_N/_union_N counters depend on header order. They
+        // are not authored identities: qualify only unnamed parsed composites
+        // by their layout, leaving named owners subject to normal conflict checks.
+        Map<DataType, String> anonymousNames = new IdentityHashMap<>();
+        for (DataType type : types)
+            if (type.getDataTypeManager() == staging && generatedComposite(type, declarations))
+                anonymousNames.put(type, "CB2Anonymous_" + sha(anonymousSignature(type, declarations,
+                    Collections.newSetFromMap(new IdentityHashMap<>())).getBytes(StandardCharsets.UTF_8)));
+        JsonObject anonymous = new JsonObject();
+        for (var entry : anonymousNames.entrySet()) {
+            anonymous.addProperty(entry.getKey().getPathName(), entry.getValue());
+            entry.getKey().setCategoryPath(new CategoryPath("/CB2Matching/anonymous"));
+            entry.getKey().setName(entry.getValue());
+        }
+        report.add("anonymous_types", anonymous);
 
         // Explicit function typedefs keep their authored names and conflict semantics.
         Set<DataType> namedFunctions = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -192,21 +281,21 @@ public class DecompGhidra extends GhidraScript {
             entry.getKey().setCategoryPath(new CategoryPath("/CB2Matching/callbacks"));
             entry.getKey().setName(entry.getValue());
         }
-        // Check the complete graph before resolving it: REPLACE_HANDLER must not hide
+        // Check the complete graph before resolving it: resolution must not hide
         // conflicts either within this payload or against the saved analysis.
         Map<String, DataType> proposed = new HashMap<>();
         for (DataType candidate : types) {
             DataType other = proposed.putIfAbsent(candidate.getPathName(), candidate);
             DataType previous = currentProgram.getDataTypeManager().getDataType(candidate.getPathName());
             if (!(candidate instanceof FunctionDefinition) &&
-                    ((other != null && !other.isEquivalent(candidate)) ||
-                     (previous != null && !previous.isEquivalent(candidate))))
+                    ((other != null && !compatible(other, candidate)) ||
+                     (previous != null && !compatible(previous, candidate))))
                 throw new IllegalStateException("Conflicting existing type: " + candidate.getPathName());
         }
         int transaction = staging.startTransaction("Stage checked decomp types");
         boolean staged = false;
         try {
-            for (DataType root : roots) staging.addDataType(root, DataTypeConflictHandler.REPLACE_HANDLER);
+            for (DataType root : roots) staging.addDataType(root, checkedTypes);
             staged = true;
         } finally { staging.endTransaction(transaction, staged); }
         report.add("callback_signatures", signatures);
@@ -224,23 +313,29 @@ public class DecompGhidra extends GhidraScript {
             String declarations = request.get("declarations").getAsString();
             parser.parse(new ByteArrayInputStream(declarations.getBytes(StandardCharsets.UTF_8)));
             if (!parser.didParseSucceed()) throw new IllegalStateException(parser.getParseMessages());
-            report.addProperty("normalized_callback_types", stageDeclarations(parser, staging, report));
+            report.addProperty("normalized_callback_types", stageDeclarations(parser, staging, report, declarations));
             // Never silently replace a previously established type layout.
             var iterator = staging.getAllDataTypes();
             while (iterator.hasNext()) {
                 DataType candidate = iterator.next();
                 DataType previous = currentProgram.getDataTypeManager().getDataType(candidate.getPathName());
-                if (previous != null && !(candidate instanceof FunctionDefinition) && !previous.isEquivalent(candidate))
+                if (previous != null && !(candidate instanceof FunctionDefinition) && !compatible(previous, candidate))
                     throw new IllegalStateException("Conflicting existing type: " + candidate.getPathName());
             }
             // Retain authored layouts even when only used by local variables;
             // signature/global application alone imports dependencies only.
+            JsonArray completedForwards = new JsonArray();
             iterator = staging.getAllDataTypes();
             while (iterator.hasNext()) {
                 DataType candidate = iterator.next();
-                if (!(candidate instanceof FunctionDefinition) && !candidate.getName().startsWith("CB2GlobalType_"))
-                    currentProgram.getDataTypeManager().addDataType(candidate, DataTypeConflictHandler.DEFAULT_HANDLER);
+                if (!(candidate instanceof FunctionDefinition) && !candidate.getName().startsWith("CB2GlobalType_")) {
+                    DataType previous = currentProgram.getDataTypeManager().getDataType(candidate.getPathName());
+                    if (previous != null && opaque(previous) && !opaque(candidate))
+                        completedForwards.add(candidate.getPathName());
+                    currentProgram.getDataTypeManager().addDataType(candidate, checkedTypes);
+                }
             }
+            report.add("completed_forward_declarations", completedForwards);
             var parsed = parser.getFunctions().get(request.get("name").getAsString());
             if (!(parsed instanceof FunctionDefinition definition)) throw new IllegalStateException("Target prototype missing");
             if (function.hasCustomVariableStorage()) throw new IllegalStateException("Custom ABI requires separate review");

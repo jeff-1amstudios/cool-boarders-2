@@ -399,6 +399,24 @@ reports include the normalized callback count and signature mapping for diagnosi
 Older feedback records use the same normalization when replayed; workers do not
 need callback-parameter naming conventions.
 
+Parser-generated anonymous struct/union counters are also normalized before
+resolution. Only names absent from the authored declarations qualify; their
+field layouts, packing and nested anonymous types determine stable names under
+`/CB2Matching/anonymous`. Authored names keep their conflict checks. This avoids
+header-order collisions such as unrelated layouts both called `_struct_527`.
+An empty forward declaration may acquire its first complete definition, including
+through pointer/typedef wrappers. A later opaque declaration keeps the complete
+saved type. Two incompatible complete layouts still fail planning and roll back.
+Completion reports record anonymous-name mappings and completed forward declarations.
+
+Deferred selection orders candidates with a saved identical containing-file
+comparison first, then the rest of the eligible deferred inventory. It keeps the
+entire queue and applies the normal attempt limit. Saved validation affects
+priority only: each retry still recompiles its persistent candidate, performs
+fresh containing-file validation, and completes transactional feedback before
+integration. Prototype extraction accepts inline helpers before the selected
+definition in the same annotated block.
+
 Conflicting established layouts, custom function storage and globals overlapping instructions stop automatic feedback for review. The supervisor checks program bytes before and after updates. Failed/nonmatching worker attempts never update the saved project.
 
 If a saved update fails after the C commit was accepted, the batch stops with phase `syncing_ghidra`; another target cannot launch. Resolve the cause and run `tools/.venv/bin/python tools/decomp.py recover-ghidra` on the unchanged clean accepted `main` commit. To rebuild accepted analysis on a compatible saved project, use `replay-ghidra` from a clean checkout with no active attempt. Records replay in acceptance order. Originals, SDK archives, generated pseudocode and Ghidra databases are not committed.

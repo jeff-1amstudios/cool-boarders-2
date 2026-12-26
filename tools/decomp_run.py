@@ -1880,6 +1880,24 @@ class Runner:
                         if row["status"] == "needs_review" and key(row) in deferred]
             if not selected:
                 raise RuntimeError("No deferred functions remain eligible for C matching")
+            # Retry saved full-file matches first after integration/feedback
+            # repairs. This orders the entire eligible queue; it never accepts
+            # an old comparison in place of fresh supervisor validation.
+            def validated(identity):
+                row = deferred[identity]
+                context = row.get('context')
+                if not context:
+                    return False
+                path = self.w.ROOT / context / 'validation.json'
+                if not path.is_file():
+                    return False
+                result = self.w.read(path)
+                return (result.get('identical') is True and result.get('image') == row.get('image')
+                        and result.get('reference_sha256') == result.get('rebuilt_sha256')
+                        and bool(result.get('reference_sha256')))
+            ready = {identity for identity in selected if validated(identity)}
+            selected.sort(key=lambda identity: identity not in ready)
+            print(f"Deferred queue: {len(selected)} eligible; {len(ready)} saved full-file matches first", flush=True)
             return selected
         if requested is None:
             return None
