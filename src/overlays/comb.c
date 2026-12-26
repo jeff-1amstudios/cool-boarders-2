@@ -14633,3 +14633,239 @@ check_polygon:
     *(VECTOR *)&surface->x = world;
     return surface->height = height;
 }
+
+// FUNCTION: COMB.BIN:0x8006E534
+unsigned int func_8006E534(BpModelObject *object, SVECTOR *point, CombSurfaceState *surface)
+{
+    unsigned int *primitive = object->primitives;
+    SVECTOR *vertices = object->vertices;
+    unsigned int count = object->primitive_count;
+    VECTOR *result = (VECTOR *)surface->normal;
+    /* The triangle and its closing vertex occupy surface offsets 0x1C through 0x3B. */
+    SVECTOR *triangle = &surface->offset;
+    VECTOR normal, edge, delta;
+    unsigned int index;
+    int i, remaining;
+    int x, y, z, minimum, maximum;
+    int height, found;
+
+    PushMatrix();
+    for (index = 0; index < count; index++) {
+        /* Each primitive mode has its own vertex index layout and record length. */
+        switch (*primitive >> 24) {
+        case 0x20:
+            triangle[0] = vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = vertices[((unsigned short *)primitive)[6]];
+            triangle[2] = vertices[((unsigned short *)primitive)[7]];
+            primitive += 4;
+            break;
+        case 0x24:
+            triangle[0] = vertices[((unsigned short *)primitive)[9]];
+            triangle[1] = vertices[((unsigned short *)primitive)[10]];
+            triangle[2] = vertices[((unsigned short *)primitive)[11]];
+            primitive += 6;
+            break;
+        case 0x30:
+            triangle[0] = vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = vertices[((unsigned short *)primitive)[7]];
+            triangle[2] = vertices[((unsigned short *)primitive)[9]];
+            primitive += 5;
+            break;
+        case 0x34:
+            triangle[0] = vertices[((unsigned short *)primitive)[9]];
+            triangle[1] = vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = vertices[((unsigned short *)primitive)[13]];
+            primitive += 7;
+            break;
+        case 0x28:
+            triangle[0] = vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = vertices[((unsigned short *)primitive)[6]];
+            triangle[2] = vertices[((unsigned short *)primitive)[7]];
+            primitive += 5;
+            break;
+        case 0x2c:
+            triangle[0] = vertices[((unsigned short *)primitive)[11]];
+            triangle[1] = vertices[((unsigned short *)primitive)[12]];
+            triangle[2] = vertices[((unsigned short *)primitive)[13]];
+            primitive += 8;
+            break;
+        case 0x38:
+            triangle[0] = vertices[((unsigned short *)primitive)[5]];
+            triangle[1] = vertices[((unsigned short *)primitive)[7]];
+            triangle[2] = vertices[((unsigned short *)primitive)[9]];
+            primitive += 6;
+            break;
+        case 0x3c:
+            triangle[0] = vertices[((unsigned short *)primitive)[9]];
+            triangle[1] = vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = vertices[((unsigned short *)primitive)[13]];
+            primitive += 9;
+            break;
+        case 0x21:
+            triangle[0] = vertices[((unsigned short *)primitive)[4]];
+            triangle[1] = vertices[((unsigned short *)primitive)[5]];
+            triangle[2] = vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x25:
+            triangle[0] = vertices[((unsigned short *)primitive)[10]];
+            triangle[1] = vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x31:
+            triangle[0] = vertices[((unsigned short *)primitive)[8]];
+            triangle[1] = vertices[((unsigned short *)primitive)[9]];
+            triangle[2] = vertices[((unsigned short *)primitive)[10]];
+            primitive += 6;
+            break;
+        case 0x35:
+            triangle[0] = vertices[((unsigned short *)primitive)[14]];
+            triangle[1] = vertices[((unsigned short *)primitive)[15]];
+            triangle[2] = vertices[((unsigned short *)primitive)[16]];
+            primitive += 9;
+            break;
+        case 0x29:
+            triangle[0] = vertices[((unsigned short *)primitive)[4]];
+            triangle[1] = vertices[((unsigned short *)primitive)[5]];
+            triangle[2] = vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x2d:
+            triangle[0] = vertices[((unsigned short *)primitive)[12]];
+            triangle[1] = vertices[((unsigned short *)primitive)[13]];
+            triangle[2] = vertices[((unsigned short *)primitive)[14]];
+            primitive += 8;
+            break;
+        case 0x39:
+            triangle[0] = vertices[((unsigned short *)primitive)[10]];
+            triangle[1] = vertices[((unsigned short *)primitive)[11]];
+            triangle[2] = vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x3d:
+            triangle[0] = vertices[((unsigned short *)primitive)[18]];
+            triangle[1] = vertices[((unsigned short *)primitive)[19]];
+            triangle[2] = vertices[((unsigned short *)primitive)[20]];
+            primitive += 11;
+            break;
+        }
+
+        x = triangle[0].vx;
+        y = triangle[1].vx;
+        z = triangle[2].vx;
+        minimum = y;
+        if (x <= minimum)
+            minimum = x;
+        maximum = z;
+        if (minimum <= maximum)
+            maximum = minimum;
+        minimum = maximum;
+        maximum = x;
+        if (maximum < y)
+            maximum = y;
+        if (maximum < z)
+            maximum = z;
+        x = point->vx;
+        if (x < minimum || x > maximum)
+            continue;
+
+        x = triangle[0].vz;
+        y = triangle[1].vz;
+        z = triangle[2].vz;
+        minimum = y;
+        if (x <= minimum)
+            minimum = x;
+        maximum = z;
+        if (minimum <= maximum)
+            maximum = minimum;
+        minimum = maximum;
+        maximum = x;
+        if (maximum < y)
+            maximum = y;
+        if (maximum < z)
+            maximum = z;
+        i = point->vz;
+        if (i < minimum || i > maximum)
+            continue;
+
+        /* Check all three edges in XZ, rejecting a fully collinear triangle. */
+        triangle[3] = triangle[0];
+        edge.vy = 0;
+        delta.vy = 0;
+        i = 0;
+        remaining = 3;
+        for (; i < 3; i++) {
+            edge.vx = triangle[i + 1].vx - triangle[i].vx;
+            edge.vz = triangle[i + 1].vz - triangle[i].vz;
+            delta.vx = point->vx - triangle[i].vx;
+            delta.vz = point->vz - triangle[i].vz;
+            SBC_OUTER_PRODUCT(&edge, &delta, &normal);
+            if (normal.vy < 0)
+                break;
+            if (normal.vy == 0 && --remaining == 0)
+                break;
+        }
+        if (i >= 3)
+            break;
+    }
+
+    if (index < count) {
+        edge.vx = triangle[1].vx - triangle[0].vx;
+        edge.vy = triangle[1].vy - triangle[0].vy;
+        edge.vz = triangle[1].vz - triangle[0].vz;
+        delta.vx = triangle[2].vx - triangle[1].vx;
+        delta.vy = triangle[2].vy - triangle[1].vy;
+        delta.vz = triangle[2].vz - triangle[1].vz;
+        SBC_OUTER_PRODUCT(&edge, &delta, &normal);
+
+        x = normal.vx;
+        x = x < 0 ? -x : x;
+        y = normal.vy;
+        y = y < 0 ? -y : y;
+        z = normal.vz;
+        z = z < 0 ? -z : z;
+        maximum = x;
+        if (maximum < y)
+            maximum = y;
+        maximum = z > maximum ? z : maximum;
+
+        /* Reduce large components by a common shift before normalization. */
+        if (maximum > 0x3fff) {
+            maximum >>= 14;
+            for (x = 0; x < 16; x++) {
+                if (maximum == 0) {
+                    normal.vx >>= x;
+                    normal.vy >>= x;
+                    normal.vz >>= x;
+                    break;
+                }
+                maximum >>= 1;
+            }
+        }
+        VectorNormal(&normal, &normal);
+        x = normal.vx;
+        y = normal.vy;
+        z = normal.vz;
+        result->vx = x;
+        result->vy = y;
+        result->vz = z;
+        y = y ? y : 1;
+        height = (x * (triangle[0].vx - point->vx) + y * triangle[0].vy +
+                  z * (triangle[0].vz - point->vz)) / y;
+        found = index;
+    } else {
+        height = 0;
+        found = -1;
+        result->vx = 0;
+        result->vy = 0;
+        result->vz = 0;
+        result->pad = 0;
+    }
+    if (height > 0x7fff)
+        height = 0x7fff;
+    else if (height < -0x8000)
+        height = -0x8000;
+    PopMatrix();
+    return ((unsigned int)height << 16) | (found & 0xffff);
+}

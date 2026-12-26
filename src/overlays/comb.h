@@ -1996,4 +1996,6 @@ void func_8006CB0C(CombCoursePlayer *player);
 
 int func_8006D510(CombCoursePlayer *player, int high_clearance);
 
+unsigned int func_8006E534(BpModelObject *object, SVECTOR *point, CombSurfaceState *surface);
+
 #endif
