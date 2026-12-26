@@ -6343,6 +6343,30 @@ void func_800757BC(GsOT_TAG *tag, int value, int mode, int x, int y)
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
 }
 
+// FUNCTION: BP.BIN:0x80076158
+void func_80076158(GsOT *ot, int x, int y, unsigned int time)
+{
+    char text[9];
+    unsigned int minutes;
+    unsigned int seconds;
+    int remainder;
+
+    minutes = time / 60000;
+    seconds = time / 1000;
+    remainder = seconds - minutes * 60;
+    text[0] = minutes % 10 + '0';
+    text[8] = 0;
+    text[1] = '\'';
+    text[2] = remainder / 10 + '0';
+    text[3] = remainder - remainder / 10 * 10 + '0';
+    text[4] = '"';
+    remainder = time - seconds * 1000;
+    text[5] = remainder / 100 + '0';
+    text[6] = remainder / 10 - remainder / 100 * 10 + '0';
+    text[7] = remainder - remainder / 10 * 10 + '0';
+    func_80093684(ot->org + 3, D_8009FC60, text, x, y, 0);
+}
+
 // FUNCTION: BP.BIN:0x800762C8
 void func_800762C8(GsOT *ot, int x, int y, int value, int draw_mode)
 {
