@@ -1573,4 +1573,18 @@ typedef struct BpRelativeTableHeader {
 
 unsigned int func_8008EC18(BpRelativeTableHeader *table);
 
+typedef struct BpG3Primitive {
+    unsigned short count;
+    unsigned short header;
+    CVECTOR color;
+    unsigned short n0, v0;
+    unsigned short n1, v1;
+    unsigned short n2, v2;
+} BpG3Primitive;
+
+typedef struct BpG3Scratch {
+    DVECTOR screen[3];
+    CVECTOR colors[3];
+} BpG3Scratch;
+
 #endif

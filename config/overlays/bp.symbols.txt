@@ -850,3 +850,7 @@ D_800971FC = 0x800971FC; // size:0x8
 D_80097418 = 0x80097418; // size:0x28
 D_80097440 = 0x80097440; // size:0xA
 func_8008EC18 = 0x8008EC18; // type:func
+func_80091088 = 0x80091088; // type:func
+func_8008F8F0 = 0x8008F8F0; // type:func
+SetPolyG3 = 0x80028D98; // type:func
+Clip3GP = 0x80021C48; // type:func
