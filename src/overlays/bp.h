@@ -1424,4 +1424,11 @@ typedef struct BpImpactPlayer {
     BpRider *rider;
 } BpImpactPlayer;
 
+typedef struct BpAnimationWait {
+    int animations[2];
+    int selected;
+    int mode;
+    int offset;
+} BpAnimationWait;
+
 #endif

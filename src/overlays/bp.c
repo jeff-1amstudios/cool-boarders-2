@@ -14279,3 +14279,56 @@ heavy_sound:
     if (control < 1) D_8009EAB8 = 0;
     impact->contact = -1;
 }
+
+// FUNCTION: BP.BIN:0x800724E0
+void func_800724E0(BpPlayer *player, int second_addr, int unused)
+{
+    BpPlayer *second = (BpPlayer *)second_addr;
+    BpAnimationWait states[1];
+    int i;
+    int init;
+    BpAnimationWait *state;
+    unsigned int buttons;
+    unsigned int other;
+
+    ((BpPlayerReset *)player)->value_0ca8 = 0;
+    ((BpPlayerDefaults *)player)->value_4910 = 0;
+    if (second) {
+        ((BpPlayerReset *)second)->value_0ca8 = 0;
+        ((BpPlayerDefaults *)second)->value_4910 = 0;
+    }
+    init = 0;
+    do {
+        states[init].animations[0] = 94;
+        states[init].animations[1] = 95;
+        states[init].offset = 0;
+        states[init].selected = 0;
+        states[init].mode = 1;
+        init++;
+    } while (init < 1);
+    ((BpPlayerDefaults *)player)->word_07ec = 0;
+    D_8009FC90 = 0;
+    func_80068B10(20);
+    do {
+        func_8005B7E4();
+        buttons = func_80073EB8();
+        other = func_80073F6C(buttons);
+        ((BpTransitionPlayer *)player)->buttons = buttons;
+        if (second) ((BpTransitionPlayer *)second)->buttons = other;
+        func_8005BA14(D_8009FC44, D_8009FC90);
+        i = 0;
+        do {
+            state = &states[i];
+            if (((BpSamplePlayer *)D_8009FA4C[i])->playback.animation.word_4e0 == state->animations[0] + state->offset
+                && ((BpSamplePlayer *)D_8009FA4C[i])->playback.animation.word_4dc == -1) {
+                state->selected = 1;
+                state->mode = 2;
+            }
+            func_80071D78(D_8009FA4C[i], state->animations[state->selected] + states[0].offset, state->mode, 0);
+            i++;
+        } while (i < 1);
+        func_8005F024(2, -1);
+        func_8005E700(player, ((BpPlayerReset *)player)->distance);
+        func_8005D1AC(5, 5, -1);
+    } while (((BpPlayerDefaults *)player)->word_07ec != -2);
+}
