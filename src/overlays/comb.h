@@ -1786,4 +1786,38 @@ typedef struct CombSpawnPlayerView {
     CombObjectState *spawn;
 } CombSpawnPlayerView;
 
+typedef struct CombTextureSettingsView {
+    short character;
+    short variation;
+    short unknown_04;
+    short unknown_06;
+    short texture;
+    short second_character;
+    short second_variation;
+    short unknown_0e;
+    short unknown_10;
+    short second_texture;
+    short course;
+} CombTextureSettingsView;
+
+typedef struct CombResourceArchive {
+    unsigned char unknown_00[2];
+    unsigned char relocated;
+    unsigned char count;
+    void *entries[1];
+} CombResourceArchive;
+
+int func_80063714(FileLoadState *files, CombSettings *settings);
+
+typedef union CombAssetScratch {
+    void *image;
+    void **archive;
+} CombAssetScratch;
+
+typedef union CombTextureScratch {
+    int character;
+    RECT *rectangle;
+    unsigned long *model;
+} CombTextureScratch;
+
 #endif
