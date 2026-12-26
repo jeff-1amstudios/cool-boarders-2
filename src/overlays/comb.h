@@ -1566,4 +1566,6 @@ typedef struct CombStatusPages {
     unsigned short entries[7];
 } CombStatusPages;
 
+int func_8005AB6C(FileLoadState *state);
+
 #endif

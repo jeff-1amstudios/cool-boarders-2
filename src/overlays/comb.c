@@ -714,6 +714,21 @@ extern int D_800A5B64;
 extern int D_800A5B68;
 extern void func_80096DE8(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
+#include "ending.h"
+
+extern void func_8001BF08(void);
+extern void func_80012770(int width, int height);
+extern int func_8001EC78(void *data);
+extern void func_8001C67C(unsigned int *state, int mode);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern EndingSelectionView D_800570C8;
+extern short D_800570DC;
+extern short D_80047CF8[10];
+extern CardGameSettings *D_800A5B1C;
+extern int *D_800A5D14;
+extern CardGameRecord *D_800A5B00;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -11614,4 +11629,107 @@ int func_80091480(BpKidHeader *source, unsigned char *output)
         output += blockSize;
     }
     return -1;
+}
+
+// FUNCTION: COMB.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    short saved_record;
+    int result;
+    BpSelectionView *selection;
+    FileLoadState *assets;
+
+    D_800A5D5C = (CombSettings *)&D_800570C8;
+    D_800A5B1C = (CardGameSettings *)((unsigned char *)&D_800570C8 + 0x2c);
+    D_800A5D50 = (short *)((unsigned char *)&D_800570C8 + 0x46);
+    D_800A5D14 = (int *)((unsigned char *)&D_800570C8 + 0x50);
+    D_800A5B00 = (CardGameRecord *)((unsigned char *)&D_800570C8 + 0x59c) + D_800570DC;
+    SpuSetKey(0, 0x800000);
+    /* The two asset loads below use a zero base in the original code. */
+    assets = 0;
+    if (((BpSelectionView *)D_800A5D5C)->mode == 0) {
+        state->file_5c = 0;
+    }
+    func_80012770(320, 240);
+    D_800A5D4C = (CombPlaybackRecord *)state->unknown_04;
+    saved_record = ((BpSelectionView *)D_800A5D5C)->record;
+    switch (((BpSelectionView *)D_800A5D5C)->mode) {
+    case 0:
+    case 5:
+        ((BpSelectionView *)D_800A5D5C)->record = 14;
+        break;
+    case 1:
+        ((BpSelectionView *)D_800A5D5C)->record = D_80047CF8[D_800A5D5C->course];
+        break;
+    case 2:
+    case 3:
+    case 4:
+        selection = (BpSelectionView *)D_800A5D5C;
+        if (saved_record != 10) {
+            selection->record = D_80047CF8[saved_record];
+        } else {
+            selection->record = 0;
+        }
+        break;
+    case 7:
+        ((BpSelectionView *)D_800A5D5C)->record = 15;
+        break;
+    case 8:
+        ((BpSelectionView *)D_800A5D5C)->record = 20;
+        break;
+    default:
+        ((BpSelectionView *)D_800A5D5C)->record = 0;
+        break;
+    }
+    result = func_80063020(state, 0);
+    ((BpSelectionView *)D_800A5D5C)->record = saved_record;
+    if (result < 5) {
+        if (result > 1) goto process;
+    } else if (result == 5) {
+        return 3;
+    }
+    goto fallback;
+
+process:
+    switch (((BpSelectionView *)D_800A5D5C)->mode) {
+    case 0:
+        ((BpSelectionView *)D_800A5D5C)->mode = 1;
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        func_8001EC78(assets->file_13);
+        DrawSync(0);
+        func_8001EC78(assets->file_14);
+        DrawSync(0);
+        func_8005AEA4(state);
+        /* Both transitions through func_8001C67C leave v0 untouched on return. */
+        func_8001C67C((unsigned int *)state, 2);
+        return;
+    case 1:
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        ((BpSelectionView *)D_800A5D5C)->mode = 0;
+        ++*D_800A5D14;
+        if (result == 2) {
+            func_8005AEA4(state);
+            func_8001C67C((unsigned int *)state, 1);
+            state->file_5c = 0;
+            return;
+        }
+        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        return 6;
+    case 2: goto load_next;
+    case 3: goto load_next;
+    case 4: goto load_next;
+    case 5: goto load_next;
+    case 6: goto load_next;
+    case 7: goto load_next;
+    case 8: goto load_next;
+    }
+
+load_next:
+    func_8001C208((ModeAssetLoadState *)state, 0);
+    return 3;
+
+fallback:
+    func_8001BF08();
+    func_8001C130(state, 1);
+    return 3;
 }

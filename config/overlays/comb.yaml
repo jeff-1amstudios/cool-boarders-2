@@ -44,7 +44,7 @@ segments:
     type: rodata
     name: header
     linker_section_order: .text
-  - [0x4, asm, body]
+  - [0x4, c, func_8005AB6C]
   - [0x33c, c, func_8005AEA4]
   - [0x3c8, asm, body_3c8]
   - [0xa00, c, func_8005B568]
@@ -372,7 +372,12 @@ segments:
   - [0x3cfdc, c, func_80097B44]
   - [0x3d030, c, func_80097B98]
   - [0x3d0d4, c, func_80097C3C]
-  - [0x3d520, data, data]
+  # Two nine-entry switch tables with one alignment word between them.
+  - start: 0x3d520
+    type: .rodata
+    name: func_8005AB6C
+    linker_section_order: .data
+  - [0x3d56c, data, data_3D56C]
   # Seven-entry switch table owned by func_800608D4.
   - start: 0x3d624
     type: .rodata
