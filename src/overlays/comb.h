@@ -1707,4 +1707,15 @@ typedef struct CombResetView {
     unsigned long reset_c60;
 } CombResetView;
 
+typedef struct CombPlayerRankingView {
+    unsigned char unknown_0000[0x84];
+    long x;
+    long y;
+    long z;
+    unsigned char unknown_0090[4];
+    short entry;
+} CombPlayerRankingView;
+
+void func_8005F544(void);
+
 #endif

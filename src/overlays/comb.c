@@ -12975,3 +12975,90 @@ int func_8005F398(CombRacePlayer *player)
     }
     return result;
 }
+
+// FUNCTION: COMB.BIN:0x8005F544
+void func_8005F544(void)
+{
+    int entries[2];
+    int ranks[2];
+    int progress[2];
+    int i, j;
+    int course = D_800A5D5C->course;
+
+    i = 0;
+    do {
+        entries[i] = ((CombPlayerRankingView *)D_800A5B10[i])->entry;
+        ranks[i] = i + 1;
+        progress[i] = func_8007DBB8(course, ((CombPlayerRankingView *)D_800A5B10[i])->entry);
+        i++;
+    } while (i < 2);
+
+    i = 0;
+    do {
+        j = 0;
+        do {
+            if (i != j) {
+                int tmp;
+
+                if (progress[i] < progress[j]) {
+                    if (ranks[i] < ranks[j]) {
+                        tmp = ranks[i];
+                        ranks[i] = ranks[j];
+                        ranks[j] = tmp;
+                    }
+                } else {
+                    int entry = entries[i];
+                    int k = 0;
+
+                    if (entry == entries[j]) {
+                        CombSceneModelView *start = (CombSceneModelView *)D_800A5AE8 + entry;
+                        CombSceneModelView *end;
+                        long angle;
+                        long direction;
+
+                        /* Use the highest linked entry to find the course direction. */
+                        do {
+                            if (entry < start->linked_entries[k]) {
+                                entry = start->linked_entries[k];
+                            }
+                            k++;
+                        } while (k < 3);
+                        end = (CombSceneModelView *)D_800A5AE8 + entry;
+
+                        angle = ratan2(
+                            ((CombPlayerRankingView *)D_800A5B10[j])->x -
+                            ((CombPlayerRankingView *)D_800A5B10[i])->x,
+                            ((CombPlayerRankingView *)D_800A5B10[j])->z -
+                            ((CombPlayerRankingView *)D_800A5B10[i])->z);
+                        direction = ratan2(end->position[0] - start->position[0],
+                                           end->position[2] - start->position[2]);
+
+                        /* Reuse the entry index for the signed 12-bit bearing difference. */
+                        entry = (angle - direction) << 20 >> 20;
+                        if (entry < -0x400 || entry > 0x400) {
+                            if (ranks[i] > ranks[j]) {
+                                tmp = ranks[i];
+                                ranks[i] = ranks[j];
+                                ranks[j] = tmp;
+                            }
+                        } else {
+                            if (ranks[i] < ranks[j]) {
+                                tmp = ranks[i];
+                                ranks[i] = ranks[j];
+                                ranks[j] = tmp;
+                            }
+                        }
+                    }
+                }
+            }
+            j++;
+        } while (j < 2);
+        i++;
+    } while (i < 2);
+
+    i = 0;
+    do {
+        ((CombPlayerHudView *)D_800A5B10[i])->value_491c = ranks[i];
+        i++;
+    } while (i < 2);
+}
