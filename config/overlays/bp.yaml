@@ -451,8 +451,11 @@ segments:
     - c
     - func_8006EEF0
   - - 83428
+    - c
+    - func_8006F14C
+  - - 84128
     - asm
-    - body_145e4
+    - body_148a0
   - - 84204
     - c
     - func_8006F454
