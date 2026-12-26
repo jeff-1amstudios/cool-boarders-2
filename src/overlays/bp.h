@@ -1852,4 +1852,18 @@ typedef struct BpPointScratch {
     PACKET *packets;
 } BpPointScratch;
 
+struct TMD_P_TNF3 {
+    u_short count;
+    u_short header;
+    short uv0;
+    u_short clut;
+    short uv1;
+    u_short tpage;
+    short uv2;
+    u_short pad;
+    CVECTOR color;
+    u_short v0, v1, v2;
+    u_short pad2;
+};
+
 #endif
