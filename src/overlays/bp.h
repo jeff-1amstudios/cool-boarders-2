@@ -1587,4 +1587,43 @@ typedef struct BpG3Scratch {
     CVECTOR colors[3];
 } BpG3Scratch;
 
+typedef struct BpGT3Primitive {
+    unsigned short count;
+    unsigned short header;
+    short uv0;
+    unsigned short clut;
+    short uv1;
+    unsigned short tpage;
+    short uv2;
+    unsigned short pad;
+    unsigned short n0, v0;
+    unsigned short n1, v1;
+    unsigned short n2, v2;
+} BpGT3Primitive;
+
+typedef struct BpDivisionVertex {
+    SVECTOR v;
+    long uv;
+    CVECTOR rgb;
+    DVECTOR sxy;
+    long z;
+} BpDivisionVertex;
+
+/* Fields used by the triangle subdivision routines. */
+typedef struct BpGT3Division {
+    int level, width, height;
+    unsigned short clut, tpage;
+    CVECTOR color;
+    GsOT_TAG *tag;
+    BpDivisionVertex vertices[3];
+    unsigned char unknown_60[0x48];
+    BpDivisionVertex *corners[3];
+} BpGT3Division;
+
+typedef union BpGT3Scratch {
+    DVECTOR screen[3];
+    CVECTOR colors[3];
+    BpGT3Division division;
+} BpGT3Scratch;
+
 #endif
