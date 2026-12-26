@@ -864,3 +864,6 @@ D_8005AB58 = 0x8005AB58; // size:0x4
 GsTMDdivTF3L = 0x80024600; // type:func
 RCpolyFT3 = 0x80024CC0; // type:func
 func_80092224 = 0x80092224; // type:func
+
+func_8009520C = 0x8009520C; // type:func
+RotMatrix = 0x800206AC; // type:func
