@@ -686,6 +686,18 @@ extern void func_800751CC(void);
 extern void func_80074524(void);
 extern int rand(void);
 
+extern short D_80010CE4[];
+extern BpModelHeader *D_8009EA38;
+extern int D_80097B38;
+extern void func_80062D70();
+extern void func_80062DB8(int course);
+extern void func_8006F454(void);
+extern void func_80064B7C();
+extern void func_8007EB1C(short mode);
+extern void func_8007EC94(BpModelHeader *model, short course, short initialized, short reverse);
+extern void func_800850DC(void);
+extern void func_800166A4(void);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -11909,4 +11921,84 @@ cleanup:
     default: frame_limit = 1; break;
     }
     return frame_limit;
+}
+
+// FUNCTION: BP.BIN:0x800623D4
+void func_800623D4(short *settings, int mode, int phase, int special)
+{
+    int enabled = -(D_80010CE4[settings[0]] != 0);
+    int course = ((BpSelectionView *)settings)->course;
+    int flags = -1;
+    short music;
+    short effects;
+    int index;
+    int initial;
+    BpRunPlayer **players;
+    BpRunPlayer **player;
+
+    if (phase == 0)
+        music = -(D_8009FC88->cd_volume != 0);
+    else
+        music = -1;
+    effects = -(D_8009FC88->effect_volume != 0);
+
+    func_80062D70(course);
+    func_80062DB8(course);
+    func_80094868(&D_8009FC10[0], &D_8009FC10[1], &D_8009FC10[2]);
+
+    switch (mode) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+        players = (BpRunPlayer **)D_8009FA4C;
+        index = 0;
+        initial = 'U';
+        player = players;
+        do {
+            if (index == 0) {
+                func_80073204(players[0], settings, 0);
+                ((char *)&players[0]->record.signature)[0] = initial;
+                ((char *)&players[0]->record.signature)[1] = 'S';
+                ((char *)&players[0]->record.signature)[2] = 'E';
+                ((char *)&players[0]->record.signature)[3] = 'R';
+            } else {
+                func_80073204(*player, settings + 5, 0);
+                ((char *)&(*player)->record.signature)[0] = 'C';
+                ((char *)&(*player)->record.signature)[1] = 'P';
+                ((char *)&(*player)->record.signature)[2] = initial;
+                ((char *)&(*player)->record.signature)[3] = ' ';
+            }
+            index++;
+            player++;
+        } while (index < 1);
+        break;
+    case 6:
+        flags = 0;
+        break;
+    }
+
+    func_8006F454();
+    func_8005AF34(course, enabled, music, special, flags);
+    func_80064B7C(phase);
+    func_80069648(effects);
+    func_80072680();
+    func_8007315C(course);
+    func_80073E98();
+    D_8009FA50 = 0;
+    func_8007EB1C(0);
+
+    if (course < 5) {
+        if (course > 2 && D_8009EA38 != 0) {
+            func_8007EC94(D_8009EA38, course, (short)D_80097B38, (short)D_80097BA4);
+            D_80097B38 = 1;
+        }
+    }
+    func_8007DC9C((short)D_80097BA4);
+    func_800850DC();
+    func_800166A4();
+    func_80016804();
 }
