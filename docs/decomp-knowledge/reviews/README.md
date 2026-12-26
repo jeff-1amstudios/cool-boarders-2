@@ -112,3 +112,5 @@ and the numeric branch-target correction; no pending notes in this scope.
 Reviewed 2026-12-26: [interrupted session 1798241179409680000](1798241179409680000.md), 27 notes across 24 integrated and four deferred attempts. Added LAYOUT-002 and extended REG-W001; preserved deferred hypotheses and infrastructure outcomes.
 
 Reviewed 2026-12-26: [interrupted continuation 1798261433035470000](1798261433035470000.md), 29 notes (23 integrated, six deferred). Extended TYPE-002; retained GTE, compiler-warning and Ghidra extraction blockers without promoting unaccepted candidates.
+
+Reviewed 2026-12-26: [continuation 1798271660323556000](1798271660323556000.md), five integrated notes, all with exact saved full-image comparisons. Existing scheduling, scratch and table-ownership findings suffice; recorded the next saved-split scope repair.
