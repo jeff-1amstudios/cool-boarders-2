@@ -747,3 +747,10 @@ ApplyMatrixLV = 0x8001FC7C; // type:func
 PopMatrix = 0x8001FE7C; // type:func
 
 func_80061698 = 0x80061698; // type:func
+D_80047D58 = 0x80047D58;
+D_8009EA3C = 0x8009EA3C;
+func_8006268C = 0x8006268C; // type:func
+func_800744DC = 0x800744DC; // type:func
+func_80074AD8 = 0x80074AD8; // type:func
+func_800623D4 = 0x800623D4; // type:func
+func_80092C3C = 0x80092C3C; // type:func
