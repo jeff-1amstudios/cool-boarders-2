@@ -1838,4 +1838,18 @@ typedef struct BpRingScratch {
     BpRingRenderState state;
 } BpRingScratch;
 
+typedef struct BpPointScratch {
+    int index;
+    BpEffectScreen screen;
+    long depth;
+    volatile long flags;
+    DR_TPAGE draw_mode;
+    LINE_G2 *line;
+    DR_TPAGE *page;
+    GsOT_TAG *tag;
+    int depth_shift;
+    VECTOR delta;
+    PACKET *packets;
+} BpPointScratch;
+
 #endif
