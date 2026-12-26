@@ -21095,3 +21095,126 @@ void func_8007882C(GsOT *ot, void *effects, void *transform)
     D_80058ACC = (PACKET *)polygon;
     PopMatrix();
 }
+
+// FUNCTION: BP.BIN:0x80092EF0
+int func_80092EF0(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
+                  SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection)
+{
+    SVECTOR default_max, default_min;
+    SVECTOR *upper, *lower, *point;
+    int result = 0;
+
+    if ((side_start >= 0 && side_end <= 0) || (side_start <= 0 && side_end >= 0)) {
+        if (maximum)
+            upper = maximum;
+        else {
+            upper = &default_max;
+            upper->vx = 32767;
+            upper->vy = 32767;
+            upper->vz = 32767;
+        }
+        if (minimum)
+            lower = minimum;
+        else {
+            lower = &default_min;
+            lower->vx = -32768;
+            lower->vy = -32768;
+            lower->vz = -32768;
+        }
+
+        point = intersection;
+        if (side_start && side_end) {
+            int total, largest;
+            volatile SVECTOR *dest;
+            SVECTOR *out, *lo, *hi;
+            short x, y, z;
+
+            side_start = side_start < 0 ? -side_start : side_start;
+            side_end = side_end < 0 ? -side_end : side_end;
+            largest = side_start > side_end ? side_start : side_end;
+            while (largest > 65535 && side_start > 256 && side_end > 256) {
+                side_start /= 256;
+                side_end /= 256;
+                largest = side_start > side_end ? side_start : side_end;
+            }
+            total = side_start + side_end;
+            side_start = (side_start << 12) / total;
+            side_end = (side_end << 12) / total;
+            side_start = side_start < 1 ? 1 : side_start;
+            side_end = side_end < 1 ? 1 : side_end;
+
+            /* Weight each endpoint by the opposite distance. The tied
+             * halfwords keep the same scratch registers for GPF and GPL. */
+            __asm__ volatile ("mtc2 %0,$8"
+                              : : "r"(side_end),
+                                "r"(lower), "r"(upper), "r"(point));
+            __asm__ volatile ("mtc2 %3,$9\n\tmtc2 %4,$10\n\tmtc2 %5,$11"
+                              : "=r"(x), "=r"(y), "=r"(z)
+                              : "0"(start->vx), "1"(start->vy), "2"(start->vz),
+                                "r"(lower), "r"(upper), "r"(point)
+                              : "$2", "$3", "$7", "$11");
+
+            /* Carry the pointers across both GTE delay cycles and GPF.
+             * The bounds operands and conservative clobbers constrain
+             * register allocation. These instructions leave the pointers
+             * and the bounds unchanged. */
+            __asm__ volatile ("nop"
+                              : "=r"(lo), "=r"(hi), "=r"(out), "=r"(end)
+                              : "0"(lower), "1"(upper), "2"(point), "3"(end),
+                                "m"(*lower), "m"(*upper));
+            __asm__ volatile ("nop"
+                              : "=r"(lower), "=r"(upper), "=r"(point), "=r"(end)
+                              : "0"(lo), "1"(hi), "2"(out), "3"(end),
+                                "m"(*lo), "m"(*hi));
+            __asm__ volatile ("cop2 0x198003d"
+                              : "=r"(lo), "=r"(hi), "=r"(point), "=r"(end)
+                              : "0"(lower), "1"(upper), "2"(point), "3"(end),
+                                "m"(*lower), "m"(*upper));
+
+            __asm__ volatile ("mtc2 %0,$8"
+                              : : "r"(side_start),
+                                "r"(lo), "r"(hi), "r"(point));
+            __asm__ volatile ("mtc2 %4,$9\n\tmtc2 %5,$10\n\tmtc2 %6,$11\n\t"
+                              "nop\n\tnop\n\tcop2 0x1a8003e\n\t"
+                              "mfc2 %0,$9\n\tmfc2 %1,$10\n\tmfc2 %2,$11"
+                              : "=r"(x), "=r"(y), "=r"(z), "=r"(out)
+                              : "0"(end->vx), "1"(end->vy), "2"(end->vz),
+                                "r"(lo), "r"(hi), "3"(point)
+                              : "$2", "$3", "$4", "$6", "$7", "$11");
+
+            /* Store the entire intersection before checking its bounds. */
+            dest = out;
+            dest->vx = x;
+            dest->vy = y;
+            dest->vz = z;
+            point = out;
+            upper = hi;
+            lower = lo;
+
+            if (point->vx >= lower->vx && point->vx <= upper->vx &&
+                point->vy >= lower->vy && point->vy <= upper->vy &&
+                point->vz >= lower->vz && point->vz <= upper->vz) {
+                result = -1;
+            }
+        } else if (!side_end) {
+            if (end->vx >= lower->vx && end->vx <= upper->vx &&
+                end->vy >= lower->vy && end->vy <= upper->vy &&
+                end->vz >= lower->vz && end->vz <= upper->vz) {
+                point->vx = end->vx;
+                point->vy = end->vy;
+                point->vz = end->vz;
+                result = -1;
+            }
+        } else {
+            if (start->vx >= lower->vx && start->vx <= upper->vx &&
+                start->vy >= lower->vy && start->vy <= upper->vy &&
+                start->vz >= lower->vz && start->vz <= upper->vz) {
+                point->vx = start->vx;
+                point->vy = start->vy;
+                point->vz = start->vz;
+                result = -1;
+            }
+        }
+    }
+    return result;
+}
