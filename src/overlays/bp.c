@@ -386,7 +386,7 @@ extern void func_800944E8(GsOT_TAG *tag, SPRT *sprite);
 
 extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
 extern void func_8001EC68(int value);
-extern int func_80074FDC(int texture_x, int texture_y, int clut_x, int clut_y,
+extern int func_80074FDC(short texture_x, short texture_y, short clut_x, short clut_y,
                          unsigned short width, unsigned short height,
                          unsigned short display_width, unsigned short display_height, int mode);
 extern void func_80074D60(int index, int texture_x, int texture_y, int clut_x,
@@ -6018,6 +6018,43 @@ void func_80074EA0(POLY_GT4 *polygon, int texture_x, int texture_y,
     polygon->y2 = display_height;
     polygon->x3 = display_width;
     polygon->y3 = display_height;
+}
+
+// FUNCTION: BP.BIN:0x80074FDC
+int func_80074FDC(short texture_x, short texture_y, short clut_x, short clut_y,
+                  unsigned short width, unsigned short height,
+                  unsigned short display_width, unsigned short display_height, int blend)
+{
+    SbcFontInit *font = (SbcFontInit *)&D_8009FA70[D_8009FA68];
+    DR_MODE *mode = &font->mode;
+    int page_x;
+    int page_y;
+    int index;
+
+    if (D_8009FA68 < 8) {
+        SetSprt(&font->sprite);
+        font->sprite.r0 = 0x80;
+        font->sprite.g0 = 0x80;
+        font->sprite.b0 = 0x80;
+        font->sprite.clut = GetClut(clut_x, clut_y);
+        page_x = texture_x & 0xFFC0;
+        page_y = texture_y & 0xFF00;
+        font->sprite.u0 = (texture_x - page_x) * 4;
+        font->sprite.v0 = texture_y;
+        font->sprite.w = width;
+        font->sprite.h = height;
+        SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+        index = D_8009FA68++;
+        font->clut_x = clut_x;
+        font->clut_y = clut_y;
+        font->texture_x = texture_x;
+        font->texture_y = texture_y;
+        font->width = display_width;
+        font->height = display_height;
+    } else {
+        index = -1;
+    }
+    return index;
 }
 
 // FUNCTION: BP.BIN:0x8007516C
