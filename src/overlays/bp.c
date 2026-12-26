@@ -713,6 +713,10 @@ extern void func_8006F5A8(BpCoursePlayer *player, VECTOR *previous, VECTOR *posi
 extern void func_8006FB10(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern void func_8006BCA0(BpCoursePlayer *player, int slow);
 
+#include "sbc1.h"
+
+extern unsigned int func_8006CCC4(BpModelObject *object, SVECTOR *position, BpSurfaceState *surface);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -12848,4 +12852,104 @@ free_motion:
     }
     player->course_state = state;
     surface->kind = input;
+}
+
+// FUNCTION: BP.BIN:0x8006C9C0
+int func_8006C9C0(VECTOR *position, int surface_index, BpSurfaceState *surface, int alternate)
+{
+    VECTOR edge;
+    VECTOR to_position;
+    VECTOR cross;
+    VECTOR world;
+    SVECTOR local;
+    int *normal;
+    SVECTOR *vertices;
+    BpSceneModelView *entry;
+    GsDOBJ2 *mesh;
+    BpModelObject *geometry;
+    int edge_index;
+    int collinear;
+    int height;
+    int hit;
+
+    world = *position;
+    entry = (BpSceneModelView *)D_8009FA28 + surface_index;
+    normal = surface->normal;
+    vertices = &surface->offset;
+    if (alternate == 0) {
+        mesh = entry->objects[0].object;
+        geometry = (BpModelObject *)mesh->tmd;
+    } else {
+        mesh = entry->objects[3].object;
+        geometry = 0;
+        if (mesh != 0) {
+            geometry = (BpModelObject *)mesh->tmd;
+        }
+    }
+    local.vx = world.vx - entry->position[0];
+    local.vy = world.vy - entry->position[1];
+    local.vz = world.vz - entry->position[2];
+
+    edge_index = 0;
+    if (surface_index == surface->surface) {
+        VECTOR *edge_ptr;
+        VECTOR *offset_ptr;
+        VECTOR *cross_ptr;
+        SVECTOR *vertex;
+
+        /* Duplicate the first vertex to close the triangle. */
+        vertices[3] = vertices[0];
+        collinear = 3;
+        edge_ptr = &edge;
+        offset_ptr = &to_position;
+        cross_ptr = &cross;
+        vertex = vertices;
+        edge.vy = 0;
+        to_position.vy = 0;
+
+check_edge:
+        edge.vx = vertex[1].vx - vertex->vx;
+        edge.vz = vertex[1].vz - vertex->vz;
+        to_position.vx = local.vx - vertex->vx;
+        to_position.vz = local.vz - vertex->vz;
+        SBC_OUTER_PRODUCT(edge_ptr, offset_ptr, cross_ptr);
+        if (cross.vy < 0) {
+            goto check_polygon;
+        }
+        if (cross.vy == 0 && --collinear == 0) {
+            goto check_polygon;
+        }
+        edge_index++;
+        vertex++;
+        if (edge_index < 3) {
+            goto check_edge;
+        }
+    }
+
+check_polygon:
+    if (edge_index < 3) {
+        if (geometry != 0) {
+            hit = func_8006CCC4(geometry, &local, surface);
+            if ((short)hit < 0) {
+                surface_index = -1;
+            }
+        } else {
+            hit = 0xFFFF;
+            surface_index = -1;
+        }
+        height = (hit >> 16) + entry->position[1];
+        surface->word_54 = (short)hit;
+    } else {
+        int ny = normal[1];
+        int nx = normal[0];
+        int nz = normal[2];
+
+        ny = ny ? ny : 1;
+        height = (nx * (vertices->vx - local.vx) + ny * vertices->vy +
+                  nz * (vertices->vz - local.vz)) / ny;
+        height += entry->position[1];
+    }
+    surface->surface = surface_index;
+    *(VECTOR *)&surface->x = world;
+    return surface->height = height;
 }
