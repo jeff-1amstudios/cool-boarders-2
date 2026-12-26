@@ -771,7 +771,7 @@ extern char D_8009810C[31];
 extern short D_8009A298[];
 extern short D_8009A29A[];
 extern int func_80016860(int sample_index, unsigned char volume);
-extern void func_8005F398(CombRacePlayer *player);
+extern int func_8005F398(CombRacePlayer *player);
 extern void func_8005F544(void);
 extern void func_8005F7EC(void);
 extern short func_80073AFC(CombRacePlayer *first, CombRacePlayer *second);
@@ -12898,6 +12898,80 @@ mode_done:
     SpuSetKey(0, 0x7f80ff);
     if (D_8005AB5C == -1) {
         result = 0;
+    }
+    return result;
+}
+
+// FUNCTION: COMB.BIN:0x8005F398
+int func_8005F398(CombRacePlayer *player)
+{
+    int scores[4]; /* Two entry totals followed by the two scores used for ranking. */
+    int *score;
+    int *base;
+    int index;
+    int first_rank;
+    int result;
+    CombRacePlayer *other;
+    short lap;
+    int penalty;
+    int *times;
+    int count;
+    int lap_index;
+    int adjusted;
+    int *sum;
+    int i; /* Entry index, then the second player's rank. */
+    int course = D_800A5D5C->course;
+
+    if (D_8009FF98 < 5 && (base = scores, D_8009FF98 > 2)) {
+        score = base;
+        index = 0;
+        do {
+            other = (CombRacePlayer *)*(CombPlayer **)((char *)D_800A5B10 + index);
+            lap = other->lap;
+            penalty = ((CombPlayerResultView *)other)->penalty;
+            times = other->lap_times;
+
+            if (lap > 3) lap = 3;
+            i = 0;
+            count = other->entry_index;
+            lap_index = lap;
+            *score = 0;
+            if (i < count) {
+                sum = score;
+                do {
+                    *sum += other->entries[i].score;
+                    i++;
+                } while (i < count);
+            }
+            if (D_8009FF98 == 4) {
+                adjusted = func_8005FC1C(course, *score, times[lap_index] - times[0], penalty);
+            } else {
+                adjusted = *score;
+            }
+            score[2] = adjusted;
+            score++;
+            index += 4;
+        } while ((int)score < (int)base + 8);
+
+        first_rank = 2;
+        if (scores[2] == scores[3]) {
+            first_rank = 1;
+        } else if (scores[2] < scores[3]) {
+            i = 1;
+            goto select_rank;
+        } else {
+            first_rank = 1;
+            i = 2;
+            goto select_rank;
+        }
+        i = 1;
+    select_rank:
+        if ((CombPlayer *)player == D_800A5B10[0]) result = first_rank;
+        else result = i;
+        ((CombPlayerResultView *)player)->rank = result;
+        ((CombPlayerResultView *)player)->result->rank = result;
+    } else {
+        result = ((CombPlayerResultView *)player)->rank;
     }
     return result;
 }

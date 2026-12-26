@@ -133,8 +133,11 @@ segments:
     - c
     - func_8005F23C
   - - 18480
+    - c
+    - func_8005F398
+  - - 18908
     - asm
-    - body_4830
+    - body_49dc
   - - 20448
     - c
     - func_8005FB48
