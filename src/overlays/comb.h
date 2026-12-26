@@ -1701,4 +1701,10 @@ typedef struct CombRacePlayer {
     CombObjectState *object;
 } CombRacePlayer;
 
+typedef struct CombResetView {
+    CombRenderView render;
+    unsigned char unknown_c58[8];
+    unsigned long reset_c60;
+} CombResetView;
+
 #endif
