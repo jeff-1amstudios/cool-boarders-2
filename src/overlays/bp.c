@@ -734,6 +734,8 @@ extern void func_80060B20(BpMotionPlayer *player, int *position);
 extern void func_800612DC(BpPlayer *player);
 extern void func_80061698(BpSpeedPlayer *player, int braking, int slow, int strong);
 
+#include "bp_time_digits.h"
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -14687,4 +14689,49 @@ void func_800746A0(GsOT *ot, int x, int y, int selection)
     case 4:
         break;
     }
+}
+
+// FUNCTION: BP.BIN:0x800759D8
+void func_800759D8(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char digit_u;
+    unsigned char separator_u;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_8009EC38;
+    sprite = D_8009EC30;
+    width = size->vx;
+    digit_u = sprite->u0;
+    separator_u = digit_u + sprite->w * 10;
+    D_8009EC30->r0 = 0x60;
+    D_8009EC30->g0 = 0x80;
+    D_8009EC30->b0 = 0x60;
+    value = (time / 60000) % 10;
+    BpDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+    sprite->u0 = separator_u;
+    BpDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = (time / 1000) % 60;
+    BpDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+    sprite->u0 = separator_u;
+    BpDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = time % 1000;
+    BpDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+    func_8009456C(tag, D_8009EC34);
+    D_8009EC30->r0 = 0x80;
+    D_8009EC30->g0 = 0x80;
+    D_8009EC30->b0 = 0x80;
 }
