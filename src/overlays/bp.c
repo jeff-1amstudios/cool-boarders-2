@@ -5118,6 +5118,83 @@ void func_800718A4(BpPlayer *player, BpMotionPlayer *second, int mode)
     func_80073E98();
 }
 
+// FUNCTION: BP.BIN:0x80071D78
+void func_80071D78(void *player, int animation, int step, int mode)
+{
+    BpMotionState *state;
+    BpSurfaceState surface;
+    int x;
+    long saved_y;
+    int *position;
+    int *previous;
+
+    state = ((BpMotionPlayer *)player)->motion;
+    ((BpCoursePlayer *)player)->acceleration.vx = 0;
+    ((BpCoursePlayer *)player)->acceleration.vy = 0;
+    ((BpCoursePlayer *)player)->acceleration.vz = 0;
+    surface.x = 0;
+    surface.y = 0x800;
+    surface.z = 0;
+    surface.surface = -1;
+    surface.mode = 2;
+    surface.height = 0;
+    surface.word_18 = 0;
+    surface.word_54 = 0;
+    surface.word_50 = 0;
+    func_80093E9C(&((BpSamplePlayer *)player)->body_rotation);
+    func_8006E23C((BpSurfacePlayer *)player);
+    position = &((BpPlayerInit *)player)->surfaces[0].x;
+    previous = &((BpPlayerInit *)player)->surfaces[1].x;
+    if (mode == -1) {
+        x = (((BpCoursePlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+        mode = x * x;
+        x = (((BpCoursePlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        ((BpCoursePlayer *)player)->speed = SquareRoot12(mode + x * x);
+        func_800612DC((BpPlayer *)player);
+        func_8006B29C((BpCoursePlayer *)player);
+    } else {
+        mode = func_8006C9C0((VECTOR *)position, ((BpPlayerInit *)player)->surfaces[0].surface, &surface, 0);
+        surface.x = 0;
+        surface.y = 0x800;
+        surface.z = 0;
+        surface.surface = -1;
+        surface.mode = 2;
+        surface.height = 0;
+        surface.word_18 = 0;
+        surface.word_54 = 0;
+        surface.word_50 = 0;
+        x = func_8006C9C0((VECTOR *)position, ((BpPlayerInit *)player)->surfaces[0].surface, &surface, 1);
+        if (surface.surface >= 0 && x < mode && x >= ((BpPlayerInit *)player)->surfaces[0].y) {
+            mode = x;
+        }
+        position[1] = mode;
+    }
+    func_8005FBFC(state, position);
+    func_80064944(&((BpSamplePlayer *)player)->playback, animation, step, 0);
+    saved_y = ((BpSamplePlayer *)player)->secondary_coordinate.coord.t[1];
+    ((BpSamplePlayer *)player)->playback.animation.word_4e0 = animation;
+    ((BpSamplePlayer *)player)->body_coordinate.coord = D_80058E20;
+    ((BpSamplePlayer *)player)->secondary_coordinate.coord = D_80058E20;
+    RotMatrixY(((BpSamplePlayer *)player)->body_rotation.vy, &((BpSamplePlayer *)player)->body_coordinate.coord);
+    RotMatrixX(((BpSamplePlayer *)player)->secondary_pitch, &((BpSamplePlayer *)player)->secondary_coordinate.coord);
+    ((BpSamplePlayer *)player)->secondary_coordinate.coord.t[1] = saved_y;
+    ((BpSamplePlayer *)player)->body_coordinate.flg = 0;
+    ((BpSamplePlayer *)player)->secondary_coordinate.flg = 0;
+    if (((BpPlayerInit *)player)->surfaces[0].mode == 0) {
+        mode = 1;
+    } else {
+        mode = 1;
+        if (((BpPlayerInit *)player)->surfaces[0].mode >= 0) {
+            mode = ((BpPlayerInit *)player)->surfaces[0].mode > 2;
+        }
+    }
+    func_800783FC(((BpPlayerInit *)player)->effects, position[0] - previous[0],
+                  position[1] - previous[1], position[2] - previous[2], mode);
+    for (mode = 2; mode != 0; mode--) {
+        ((BpPlayerInit *)player)->surfaces[mode] = ((BpPlayerInit *)player)->surfaces[mode - 1];
+    }
+}
+
 // FUNCTION: BP.BIN:0x800720D8
 int func_800720D8(BpPlayer *player, BpPlayer *second)
 {

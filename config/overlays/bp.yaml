@@ -490,8 +490,8 @@ segments:
     - c
     - func_800718A4
   - - 94736
-    - asm
-    - body_17210
+    - c
+    - func_80071D78
   - - 95600
     - c
     - func_800720D8
