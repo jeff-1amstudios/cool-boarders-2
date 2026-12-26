@@ -15356,3 +15356,35 @@ void func_8007EC94(BpModelHeader *model, short course, short initialized, short 
         D_8009F0A8.attribute = 0;
     }
 }
+
+// FUNCTION: BP.BIN:0x8007EF5C
+void func_8007EF5C(GsOT *ot, int kind, int flags, int index,
+                  int *position, int shift, void *scratch)
+{
+    MATRIX local_screen;
+    MATRIX transform = D_80058E20;
+    VECTOR translation;
+    short slot = kind;
+
+    if ((short)flags != 0) {
+        D_8009F0CC[slot]++;
+        if (D_8009F0CC[slot] > D_8009F0B8[slot]) {
+            D_8009F0CC[slot] = D_8009F0B8[slot];
+        }
+    } else {
+        D_8009F0CC[slot] = 0;
+    }
+
+    /* The second rotation starts at D_8009F0C4, one SVECTOR after the first. */
+    RotMatrix(&D_8009F0BC + slot, &transform);
+    translation.vx = D_8009F040[slot] + D_8009F028[slot] * D_8009F0CC[slot] - position[0];
+    translation.vy = D_8009F048[slot] + D_8009F030[slot] * D_8009F0CC[slot] - position[1];
+    translation.vz = D_8009F050[slot] + D_8009F038[slot] * D_8009F0CC[slot] - position[2];
+    TransMatrix(&transform, &translation);
+
+    D_8009F058.coord = transform;
+    D_8009F058.flg = 0;
+    GsGetLs(&D_8009F058, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    GsSortObject4(&D_8009F0A8, ot, shift, scratch);
+}
