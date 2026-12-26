@@ -116,7 +116,7 @@ extern u_long D_8009F3D0[];
 extern void func_8007EF5C(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
-extern void func_8007C37C(int distance, short angle, int enabled, int mode, int value);
+extern int func_8007C37C(int distance, short angle, int enabled, int mode, int value);
 
 extern void func_8006A668(GsOT *ot, void *data, int different);
 extern void func_8006AE14(GsOT *ot, int mode, int first, int second, int value);
@@ -752,6 +752,14 @@ extern int D_8009EC84;
 extern int D_8009EC88;
 extern long D_8009EC8C;
 extern int D_8009EC90;
+
+extern int abs(int value);
+extern BpSoundTable D_80096A8C;
+extern BpSoundTable D_80096AA0;
+extern BpSoundTable D_80096AB4;
+extern BpSoundTable D_80096AC8;
+extern unsigned short D_800478D0;
+extern CardAudioSettings card_audio_settings;
 
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
@@ -15096,4 +15104,122 @@ void func_8007C22C(int unused, int mode)
     D_8009EC84 = 0;
     offset = mode;
     D_8009EC88 = offset;
+}
+
+// FUNCTION: BP.BIN:0x8007C37C
+int func_8007C37C(int distance, short angle, int enabled, int mode, int boosted)
+{
+    SpuVoiceAttr voice;
+    BpSoundTable clock_scale;
+    BpSoundTable clock_base;
+    BpSoundTable noise_scale;
+    BpSoundTable sample_scale;
+    short next_angle;
+    int sine;
+    int component;
+    int volume;
+    int settings_volume;
+    int result;
+    int absolute_angle;
+    int clock_product;
+
+    clock_scale = D_80096A8C;
+    clock_base = D_80096AA0;
+    noise_scale = D_80096AB4;
+    sample_scale = D_80096AC8;
+    if (distance > 224) {
+        distance = 224;
+    }
+    absolute_angle = abs((short)angle);
+    angle = absolute_angle;
+    settings_volume = (unsigned char)card_audio_settings.music_volume;
+    result = 0;
+    if (enabled) {
+        sine = (rsin((short)absolute_angle) >> 5) + 32;
+        if (mode == 1) {
+            if ((short)absolute_angle < 1024) {
+                next_angle = angle;
+            } else {
+                next_angle = 2048 - absolute_angle;
+            }
+            angle = next_angle;
+            if ((short)angle < 768) {
+                volume = (short)angle * 3 / 4;
+            } else if ((short)angle < 819) {
+                volume = ((short)angle - 819) * 5 / 3 + 614;
+            } else {
+                volume = (short)angle * 2 - 1024;
+            }
+            component = volume * distance >> 5;
+            sine = distance * 2;
+        } else {
+            component = distance * 6;
+            sine = sine * distance >> 4;
+        }
+        volume = component + sine;
+        if (boosted) {
+            volume = volume * 7 / 4;
+        }
+        result = volume;
+        D_8009EC84 = (D_8009EC84 + result) / 2;
+    } else {
+        D_8009EC84 -= D_8009EC84 / 4;
+        if (D_8009EC84 < 0) {
+            D_8009EC84 = 0;
+        }
+    }
+    voice.pitch = D_80096A64[mode];
+    voice.voice = 0x200000;
+    if (D_800478D0 == 0) {
+        volume = settings_volume * (D_8009EC84 * sample_scale.values[mode]) >> 12;
+    } else {
+        volume = 0;
+    }
+    if (volume > 0x3FFF) {
+        volume = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = volume;
+    if (mode == D_8009EC88) {
+        voice.mask = 0x13;
+        SpuSetVoiceAttr(&voice);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            voice.mask = 0x93;
+            voice.addr = sound_transfer_banks[0].transfer_start +
+                sound_transfer_banks[0].offsets[D_80096A78[mode]];
+            SpuSetKeyOnWithAttr(&voice);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_8009EC88 = mode;
+    }
+    if (enabled) {
+        sine = (rsin((short)angle) >> 5) + 16;
+        volume = distance * 4 + ((sine * distance) >> 4);
+        if (boosted) {
+            volume = volume * 7 / 4;
+        }
+        D_8009EC90 = (D_8009EC90 * 3 + volume) / 4;
+    } else {
+        D_8009EC90 -= D_8009EC90 / 4;
+    }
+    clock_product = distance * clock_scale.values[mode];
+    volume = clock_base.values[mode];
+    voice.mask = 3;
+    voice.voice = 0x400000;
+    volume += clock_product / 224;
+    D_8009EC8C = (D_8009EC8C + volume) / 2;
+    if (D_800478D0 == 0) {
+        volume = settings_volume * (D_8009EC90 * noise_scale.values[mode]) >> 13;
+    } else {
+        volume = 0;
+    }
+    if (volume > 0x3FFF) {
+        volume = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = volume;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseClock(D_8009EC8C);
+    return result;
 }

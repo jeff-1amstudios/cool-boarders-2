@@ -1496,4 +1496,10 @@ typedef struct BpEffects {
     short value_12;
 } BpEffects;
 
+typedef struct BpSoundTable {
+    int values[5];
+} BpSoundTable;
+
+int func_8007C37C(int distance, short angle, int enabled, int mode, int boosted);
+
 #endif
