@@ -389,3 +389,19 @@ Both have identical saved full BP.BIN comparisons in session
 [review](reviews/1798306478838556000.md). Original scratch convention and
 necessity of each individual constraint remain unknown. No new macro, CPU
 assembly or fixed-register binding was introduced.
+
+
+Further REG-G001 acceptance: `BP.BIN:0x80077E68`, session
+`1798316091989908000`, keeps a packed component's low half zero and uses
+`mask = (unsigned short)~component` in place of `mask = 0xFFFF` before the
+existing GTE operand constraints. Together with the preserved lifetimes and
+signed narrowing/shift, this emits the target register `and` rather than an
+immediate `andi`; `~component & 0xffff` added `nor`/`andi` instructions.
+The narrowed complement was the final discriminating change (278/278 selected
+instructions); saved BP.BIN bytes are identical and integration is
+`dcb9b3e2aa5e30e46e516c0159d7160f4b115382`. This is scoped evidence about
+constant propagation/allocation, not original source spelling. Recipe:
+old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
