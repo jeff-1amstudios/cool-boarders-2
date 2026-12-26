@@ -11686,3 +11686,85 @@ set_view:
     state->view.rz = angle;
     return result;
 }
+
+// FUNCTION: BP.BIN:0x80061698
+void func_80061698(BpSpeedPlayer *player, int braking, int slow, int strong)
+{
+    long speed;
+    int limit;
+    int decrement;
+    int mode;
+    int active;
+    int slope;
+    int percent;
+    long scaled_x;
+    int multiplier;
+    long scaled_z;
+    BpSpeedSettings *settings;
+
+    limit = player->speed_limit;
+    settings = player->settings;
+    slope = player->slope;
+    active = player->surface_active;
+    mode = player->surface_mode;
+    percent = settings->speed_percent;
+    decrement = 98;
+
+    if (slow != 0) {
+        limit >>= 1;
+    } else if (slope < 0) {
+        if (braking == 0)
+            limit = limit * percent / 100;
+    }
+
+    multiplier = player->velocity.vx >> 6;
+    speed = multiplier * multiplier;
+    multiplier = player->velocity.vz >> 6;
+    speed += multiplier * multiplier;
+    speed = SquareRoot12(speed);
+    if (active != 0) {
+        do {
+            switch (mode) {
+            case 3:
+            case 4:
+                limit = 0;
+                multiplier = 1;
+                if (strong != 0)
+                    multiplier = 4;
+                decrement = player->friction * multiplier / 100;
+                break;
+            case 0:
+            default:
+                if (speed < 0x3983)
+                    break;
+            case 1:
+            case 2:
+                limit = 0;
+                decrement = player->friction / 100;
+                break;
+            }
+        } while (0);
+    }
+    if (limit <= speed || braking != 0) {
+        if (speed - limit >= 0x5C1) {
+            player->acceleration.vx = 0;
+            player->acceleration.vz = 0;
+            if (slow != 0)
+                limit = speed - decrement * 8;
+            else
+                do {
+                    limit = speed - decrement;
+                } while (0);
+        } else if (braking != 0) {
+            limit = speed - 0x170;
+        }
+        speed >>= 6;
+        limit >>= 6;
+        if (speed > 0 && limit > 0) {
+            scaled_x = player->velocity.vx * limit / speed;
+            scaled_z = player->velocity.vz * limit / speed;
+            player->velocity.vx = scaled_x;
+            player->velocity.vz = scaled_z;
+        }
+    }
+}

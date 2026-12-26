@@ -1081,4 +1081,26 @@ typedef union BpCameraWork {
     BpCameraMotionState *pose;
 } BpCameraWork;
 
+typedef struct BpSpeedSettings {
+    unsigned char unknown_00[14];
+    short speed_percent;
+} BpSpeedSettings;
+
+typedef struct BpSpeedPlayer {
+    unsigned char unknown_0000[0x6FC];
+    int speed_limit;
+    unsigned char unknown_0700[0x34];
+    int surface_mode;
+    int surface_active;
+    unsigned char unknown_073c[0x4F4];
+    BpSpeedSettings *settings;
+    unsigned char unknown_0c34[0x20];
+    int slope;
+    unsigned char unknown_0c58[0x3C78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    int friction;
+} BpSpeedPlayer;
+
 #endif

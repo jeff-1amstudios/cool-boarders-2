@@ -745,3 +745,5 @@ func_8008EDA4 = 0x8008EDA4; // type:func
 PushMatrix = 0x8001FDDC; // type:func
 ApplyMatrixLV = 0x8001FC7C; // type:func
 PopMatrix = 0x8001FE7C; // type:func
+
+func_80061698 = 0x80061698; // type:func
