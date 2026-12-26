@@ -742,6 +742,8 @@ extern unsigned char D_8009EC76;
 
 extern CVECTOR D_8009FC8C;
 
+extern DVECTOR D_8009FD60[4][16];
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -14970,4 +14972,74 @@ void func_800759D8(GsOT *ot, int x, int y, unsigned int time)
     D_8009EC30->r0 = 0x80;
     D_8009EC30->g0 = 0x80;
     D_8009EC30->b0 = 0x80;
+}
+
+// FUNCTION: BP.BIN:0x800792E0
+POLY_FT4 *func_800792E0(unsigned long *tag, POLY_FT4 *packet, int frame)
+{
+    int column, row;
+    short x;
+    int y;
+    int u, v;
+    int offset;
+    int gravity;
+    int clut, length, code;
+    unsigned char color;
+    SPRT_8 *sprite;
+    DR_TPAGE *page;
+    unsigned char *next = (unsigned char *)packet;
+
+    if (frame == 0) {
+        for (row = 0; row < 4; row++) {
+            for (column = 0; column < 16; column++) {
+                D_8009FD60[row][column].vx = rand() % 48 - 24;
+                D_8009FD60[row][column].vy = rand() % 48 - 32;
+            }
+        }
+    }
+    clut = 0x733F;
+    row = 0;
+    length = 3;
+    code = 0x74;
+    color = 128;
+    gravity = frame * frame / 2;
+    do {
+        y = row * 8 - 47;
+        v = row * 8;
+        column = 0;
+        u = -128;
+        offset = row * 64;
+        x = -63;
+        do {
+            sprite = (SPRT_8 *)next;
+            next += sizeof(SPRT_8);
+            ((GsOT_TAG *)sprite)->num = length;
+            sprite->code = code;
+            sprite->x0 = x;
+            {
+                int dx = ((DVECTOR *)((unsigned char *)D_8009FD60 + offset))->vx * frame;
+                sprite->y0 = y;
+                sprite->x0 = x + dx;
+            }
+            sprite->y0 = y + (((DVECTOR *)((unsigned char *)D_8009FD60 + offset))->vy * frame + gravity);
+            sprite->u0 = u;
+            sprite->sdk_unnamed_2 = v;
+            sprite->clut = clut;
+            sprite->r0 = sprite->g0 = sprite->b0 = color;
+            ((GsOT_TAG *)sprite)->p = ((GsOT_TAG *)tag)->p;
+            ((GsOT_TAG *)tag)->p = (unsigned long)sprite;
+            u += 8;
+            offset += 4;
+            x += 8;
+            column++;
+        } while (column < 16);
+        row++;
+    } while (row < 4);
+    page = (DR_TPAGE *)next;
+    next += sizeof(DR_TPAGE);
+    ((unsigned char *)page)[3] = 1;
+    page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ? 0xE1000815 : 0xE1000215;
+    page->tag = (page->tag & 0xFF000000) | (*tag & 0xFFFFFF);
+    *tag = (*tag & 0xFF000000) | ((unsigned long)page & 0xFFFFFF);
+    return (POLY_FT4 *)next;
 }
