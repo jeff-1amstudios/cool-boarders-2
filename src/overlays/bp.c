@@ -779,6 +779,9 @@ extern short D_8009F0C4;
 extern short D_8009F0C6;
 extern short D_8009F0C8;
 
+extern short D_80099C6A;
+extern u_long D_8009F0D0[];
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -7846,6 +7849,35 @@ void func_8007EBD8(int value)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_8009EFA8 + 16);
+}
+
+// FUNCTION: BP.BIN:0x8007F1BC
+void func_8007F1BC(void)
+{
+    RECT rect;
+    short i;
+    int row;
+    int count;
+
+    D_80099C6A++;
+    if (D_80099C6A > 1) {
+        rect.x = 0x2E8;
+        rect.y = 0x178;
+        rect.w = 0x18;
+        rect.h = 8;
+        StoreImage(&rect, D_8009F0D0);
+        i = 0;
+        count = 15;
+        do {
+            row = count - i;
+            rect.y = row * 8 + 0xF8;
+            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
+            i++;
+        } while (i < count);
+        rect.y = 0x100;
+        LoadImage(&rect, D_8009F0D0);
+        D_80099C6A = 0;
+    }
 }
 
 // FUNCTION: BP.BIN:0x8007F2A8
