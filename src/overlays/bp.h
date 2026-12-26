@@ -1797,4 +1797,18 @@ typedef struct BpFlatTriangle {
     unsigned short v0, v1, v2;
 } BpFlatTriangle;
 
+/* Mode 0x35 layout of the opaque TMD_P_TNG3 primitive. */
+typedef struct BpUnlitGT3Primitive {
+    BpPrimitiveHeader header;
+    short uv0;
+    u_short clut;
+    short uv1;
+    u_short tpage;
+    short uv2;
+    u_short pad;
+    CVECTOR rgb0, rgb1, rgb2;
+    u_short v0, v1, v2;
+    u_short pad2;
+} BpUnlitGT3Primitive;
+
 #endif

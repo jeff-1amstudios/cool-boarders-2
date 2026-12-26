@@ -20738,3 +20738,228 @@ void func_8008EDA4(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
     }
     PopMatrix();
 }
+
+// FUNCTION: BP.BIN:0x800905C0
+PACKET *func_800905C0(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
+                      int count, int shift, GsOT *ot, u_long *workspace)
+{
+    POLY_GT3 *packet = (POLY_GT3 *)cursor;
+    BpGT3Scratch *scratch = (BpGT3Scratch *)workspace;
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    DVECTOR sxy0, sxy1, sxy2;
+    long dp, flags;
+    long otz, sz0, sz1, sz2, area;
+    SVECTOR *v0, *v1, *v2;
+    GsOT_TAG *bucket;
+    int result;
+    BpUnlitGT3Primitive *triangle, *current;
+    short first, second, third;
+    int i;
+    long n;
+
+    for (; count != 0; count--, primitive = (TMD_P_TNG3 *)((BpUnlitGT3Primitive *)primitive + 1)) {
+        triangle = (BpUnlitGT3Primitive *)primitive;
+        current = triangle;
+        v0 = &vertices[triangle->v0];
+        v1 = &vertices[triangle->v1];
+        v2 = &vertices[triangle->v2];
+        color.r = 128;
+        color.g = 128;
+        color.b = 128;
+        color.cd = 0x34;
+
+        /* RTPT projects the three vertices into the shared scratch buffer. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\t"
+            "lwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\t"
+            "lwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\t"
+            "lwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r" (v0), "r" (v1), "r" (v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\t"
+            "swc2 $13, 0(%1)\n\t"
+            "swc2 $14, 0(%2)"
+            : : "r" (&scratch->screen[0]), "r" (&scratch->screen[1]),
+                "r" (&scratch->screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r" (&dp) : "memory");
+        {
+            volatile long *dest = &flags;
+            long status;
+
+            /* Keep the FLAG address live through the transfer delay.
+             * Conservative clobbers preserve the original t4 scratch choice. */
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+            *dest = status;
+        }
+        /* AVSZ3 supplies the ordering depth. Save each vertex depth as well. */
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D" : : : "memory");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r" (&otz) : "memory");
+        __asm__ volatile (
+            "swc2 $17, 0(%0)\n\t"
+            "swc2 $18, 0(%1)\n\t"
+            "swc2 $19, 0(%2)"
+            : : "r" (&sz0), "r" (&sz1), "r" (&sz2) : "memory");
+
+        if (otz < D_8009FA2C) continue;
+        if (flags >= 0) {
+            result = func_8008F8F0(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
+        }
+        if (flags >= 0) {
+            if (result == -1) {
+                /* NCLIP rejects back-facing triangles. */
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\t"
+                    "mtc2 %2, $14\n\t"
+                    "mtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r" (*(long *)&scratch->screen[0]),
+                        "r" (*(long *)&scratch->screen[1]),
+                        "r" (*(long *)&scratch->screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+                if (area <= 0) continue;
+
+                otz >>= shift;
+                bucket = ot->org + otz;
+                if (D_8005AB58) {
+                    /* Division reuses the space holding the projected coordinates. */
+                    sxy0 = scratch->screen[0];
+                    sxy1 = scratch->screen[1];
+                    sxy2 = scratch->screen[2];
+                    scratch->division.level = D_8005AB58;
+                    scratch->division.width = D_80058E10;
+                    scratch->division.height = D_80058E18;
+                    scratch->division.clut = triangle->clut;
+                    scratch->division.tpage = triangle->tpage;
+                    scratch->division.color = color;
+                    scratch->division.tag = bucket;
+                    scratch->division.corners[0] = &scratch->division.vertices[0];
+                    scratch->division.corners[1] = &scratch->division.vertices[1];
+                    scratch->division.corners[2] = &scratch->division.vertices[2];
+                    scratch->division.vertices[0].v = *v0;
+                    scratch->division.vertices[0].uv = *(long *)&triangle->uv0;
+                    scratch->division.vertices[0].rgb = triangle->rgb0;
+                    scratch->division.vertices[0].sxy = sxy0;
+                    scratch->division.vertices[0].z = sz0;
+                    scratch->division.vertices[1].v = *v1;
+                    scratch->division.vertices[1].uv = *(long *)&triangle->uv1;
+                    scratch->division.vertices[1].rgb = triangle->rgb1;
+                    scratch->division.vertices[1].sxy = sxy1;
+                    scratch->division.vertices[1].z = sz1;
+                    scratch->division.vertices[2].v = *v2;
+                    scratch->division.vertices[2].uv = *(long *)&triangle->uv2;
+                    scratch->division.vertices[2].rgb = triangle->rgb2;
+                    scratch->division.vertices[2].sxy = sxy2;
+                    scratch->division.vertices[2].z = sz2;
+                    packet = (POLY_GT3 *)RCpolyGT3(packet, (DIVPOLYGON3 *)&scratch->division);
+                } else {
+                    SetPolyGT3(packet);
+                    *(CVECTOR *)&packet->r0 = triangle->rgb0;
+                    *(CVECTOR *)&packet->r1 = triangle->rgb1;
+                    *(CVECTOR *)&packet->r2 = triangle->rgb2;
+                    packet->tpage = triangle->tpage;
+                    packet->clut = triangle->clut;
+                    *(long *)&packet->x0 = *(long *)&scratch->screen[0];
+                    *(long *)&packet->x1 = *(long *)&scratch->screen[1];
+                    *(long *)&packet->x2 = *(long *)&scratch->screen[2];
+                    *(short *)&packet->u0 = triangle->uv0;
+                    *(short *)&packet->u1 = triangle->uv1;
+                    *(short *)&packet->u2 = triangle->uv2;
+                    packet->code = 0x34;
+                    ((GsOT_TAG *)packet)->p = bucket->p;
+                    bucket->p = (u_long)packet;
+                    packet++;
+                }
+                continue;
+            }
+            result = -1;
+        } else {
+            first = BpClipCode(scratch->screen[0].vx, scratch->screen[0].vy);
+            second = BpClipCode(scratch->screen[1].vx, scratch->screen[1].vy);
+            third = BpClipCode(scratch->screen[2].vx, scratch->screen[2].vy);
+            if (!first || !second || !third ||
+                ((first & 3) != (second & 3) && (first & 12) != (second & 12)) ||
+                ((second & 3) != (third & 3) && (second & 12) != (third & 12)) ||
+                ((third & 3) != (first & 3) && (third & 12) != (first & 12))) {
+                result = -1;
+            } else {
+                result = 0;
+            }
+        }
+        if (result != -1) continue;
+
+        /* Clip oversized or partially visible triangles and emit a fan. */
+        n = Clip3GTP(v0, v1, v2, &current->uv0, &current->uv1, &current->uv2,
+                     &current->rgb0, &current->rgb1, &current->rgb2, clipped);
+        if (n < 3) continue;
+        __asm__ volatile (
+            "mtc2 %0, $12\n\t"
+            "mtc2 %2, $14\n\t"
+            "mtc2 %1, $13\n\t"
+            "nop\n\tnop\n\tcop2 0x1400006"
+            : : "r" (*(long *)&clipped[0]->sxy),
+                "r" (*(long *)&clipped[1]->sxy),
+                "r" (*(long *)&clipped[2]->sxy));
+        __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+        if (area <= 0) continue;
+
+        otz >>= shift;
+        bucket = ot->org + otz;
+        if (D_8005AB58) {
+            for (i = 1; i < n - 1; i++) {
+                scratch->division.level = D_8005AB58;
+                scratch->division.width = D_80058E10;
+                scratch->division.height = D_80058E18;
+                scratch->division.clut = triangle->clut;
+                scratch->division.tpage = triangle->tpage;
+                scratch->division.color = color;
+                scratch->division.tag = bucket;
+                scratch->division.corners[0] = &scratch->division.vertices[0];
+                scratch->division.corners[1] = &scratch->division.vertices[1];
+                scratch->division.corners[2] = &scratch->division.vertices[2];
+                scratch->division.vertices[0].v = clipped[i]->v;
+                scratch->division.vertices[0].uv = *(long *)&clipped[i]->txuv;
+                scratch->division.vertices[0].rgb = clipped[i]->rgb;
+                scratch->division.vertices[0].sxy = clipped[i]->sxy;
+                scratch->division.vertices[0].z = clipped[i]->sxyz.vz;
+                scratch->division.vertices[1].v = clipped[i + 1]->v;
+                scratch->division.vertices[1].uv = *(long *)&clipped[i + 1]->txuv;
+                scratch->division.vertices[1].rgb = clipped[i + 1]->rgb;
+                scratch->division.vertices[1].sxy = clipped[i + 1]->sxy;
+                scratch->division.vertices[1].z = clipped[i + 1]->sxyz.vz;
+                scratch->division.vertices[2].v = clipped[0]->v;
+                scratch->division.vertices[2].uv = *(long *)&clipped[0]->txuv;
+                scratch->division.vertices[2].rgb = clipped[0]->rgb;
+                scratch->division.vertices[2].sxy = clipped[0]->sxy;
+                scratch->division.vertices[2].z = clipped[0]->sxyz.vz;
+                packet = (POLY_GT3 *)RCpolyGT3(packet, (DIVPOLYGON3 *)&scratch->division);
+            }
+        } else {
+            for (i = 1; i < n - 1; i++) {
+                SetPolyGT3(packet);
+                packet->tpage = triangle->tpage;
+                packet->clut = triangle->clut;
+                *(CVECTOR *)&packet->r0 = clipped[i]->rgb;
+                *(long *)&packet->x0 = *(long *)&clipped[i]->sxy;
+                *(short *)&packet->u0 = clipped[i]->txuv;
+                *(CVECTOR *)&packet->r1 = clipped[i + 1]->rgb;
+                *(long *)&packet->x1 = *(long *)&clipped[i + 1]->sxy;
+                *(short *)&packet->u1 = clipped[i + 1]->txuv;
+                *(CVECTOR *)&packet->r2 = clipped[0]->rgb;
+                *(long *)&packet->x2 = *(long *)&clipped[0]->sxy;
+                *(short *)&packet->u2 = clipped[0]->txuv;
+                packet->code = 0x34;
+                /* The clipped path links the tag at the advanced cursor. */
+                packet++;
+                ((GsOT_TAG *)packet)->p = bucket->p;
+                bucket->p = (u_long)packet;
+            }
+        }
+    }
+    return (PACKET *)packet;
+}
