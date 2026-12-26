@@ -812,6 +812,10 @@ extern void func_80077EE4(GsOT *ot, int x, int y, unsigned int time);
 extern void func_80078054(GsOT *ot, int x, int y, int value, int mode);
 extern void func_80076380(GsOT *ot, int x, int y, int mode);
 
+extern void func_80070E10(CombCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern void func_80071348(CombCoursePlayer *player, VECTOR *previous, VECTOR *position);
+extern void func_8006D510(CombCoursePlayer *player, int slow);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -13938,4 +13942,273 @@ void func_8006BEF8(GsOT *ot, void *times, int checkpoint, CombHudEntry *entries,
         func_80076380(ot, -0x98, -0x1f, mode);
         break;
     }
+}
+
+// FUNCTION: COMB.BIN:0x8006CB0C
+void func_8006CB0C(CombCoursePlayer *player)
+{
+    CombSurfaceState *previous;
+    int speed;
+    long heading;
+    long velocity_heading;
+    unsigned int input;
+    unsigned int previous_input;
+    VECTOR *start;
+    VECTOR *end;
+    int state;
+    CombSurfaceState *surface;
+    CombSurfaceState *probe;
+    int offset;
+    int index;
+    unsigned int pressed;
+    int reduced_score;
+    int blocked;
+    int found_segment;
+    int magnitude;
+
+    state = player->course_state;
+    reduced_score = player->motion.reduced_score;
+    blocked = player->value_0740;
+    speed = player->speed;
+    velocity_heading = ratan2(player->velocity.vx, player->velocity.vz);
+    input = player->surface.kind;
+    start = 0;
+    previous_input = player->previous_surface.kind;
+    end = 0;
+    func_80072164();
+
+    previous = &player->previous_surface;
+    surface = &player->surface;
+    probe = &player->alternate_surface;
+    player->contact = 0;
+
+    if (state == 0) {
+        if (previous->word_50 != -2 || previous->mode != 0 || reduced_score != 0 || blocked != 0) {
+            goto update_course;
+        }
+
+        /* Search only lists whose endpoints bracket the previous surface. */
+        index = previous->surface;
+        for (offset = 0; offset < D_800A4B6C; offset++) {
+            if (index >= D_800A4B70[offset]->index &&
+                index <= D_800A4B70[offset][D_800A4B78[offset] - 1].index) {
+                found_segment = func_8006D400((CombPlayer *)player, D_800A4B70[offset],
+                                              (VECTOR *)&previous->x, offset, index);
+                if (found_segment >= 0) {
+                    player->course_list = offset;
+                    player->course_point = found_segment;
+                    break;
+                }
+            }
+        }
+        if (offset >= D_800A4B6C) {
+            goto update_course;
+        }
+
+        start = &D_800A4B70[player->course_list][player->course_point].position;
+        end = &D_800A4B70[player->course_list][player->course_point + 1].position;
+        heading = ratan2(end->vx - start->vx, end->vz - start->vz);
+
+        /* Wrap the heading difference to a signed 12-bit angle. */
+        index = (int)((unsigned int)(heading - velocity_heading) << 20) >> 20;
+        offset = 1;
+        if (index > 0) {
+            offset = -1;
+        }
+        index = index < 0 ? -index : index;
+        if (index > 0x155) {
+            goto update_course;
+        }
+        index = (int)((unsigned int)(heading - player->rotation.vy) << 20) >> 20;
+        index = index < 0 ? -index : index;
+        magnitude = index > 0x400 ? 0x800 - index : index;
+        if (magnitude >= 0x155) {
+            state = func_80070760(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+        } else if (player->course_button == 0) {
+            pressed = (input ^ previous_input) & input;
+            if ((pressed & D_8009FF72) || (pressed & D_8009FF6E)) {
+                state = func_80070760(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+                if (state == 3) {
+                    if (pressed & D_8009FF72) {
+                        state = 1;
+                        player->course_button = 1;
+                    } else {
+                        state = 2;
+                        player->course_button = 2;
+                    }
+                }
+            }
+        }
+        if (state == 0) {
+            goto free_motion;
+        }
+        player->course_timer = 0;
+        player->steering = offset;
+    } else {
+        start = &D_800A4B70[player->course_list][player->course_point].position;
+        end = &D_800A4B70[player->course_list][player->course_point + 1].position;
+        heading = ratan2(end->vx - start->vx, end->vz - start->vz);
+    }
+
+update_course:
+    if (state != 0) {
+        surface->word_50 = 0;
+        probe->y = 0x800;
+        probe->surface = -1;
+        probe->mode = 2;
+        probe->kind = 0;
+        probe->x = 0;
+        probe->z = 0;
+        probe->height = 0;
+        probe->word_18 = 0;
+        probe->word_54 = 0;
+        probe->word_50 = 0;
+
+        if (state == 3) {
+            /* Directional input changes the step applied to the course offset. */
+            offset = player->steering;
+            index = offset / 32;
+            if (offset != 0) {
+                if (offset < 0) {
+                    index -= 2;
+                } else {
+                    index += 2;
+                }
+            }
+            if (input & D_8009FF5C) {
+                index--;
+                if (offset >= 0) {
+                    goto step_negative;
+                }
+                offset += index;
+                goto save_offset;
+            } else if (input & D_8009FF5E) {
+                index++;
+                if (offset <= 0) {
+                    goto step_positive;
+                }
+                offset += index;
+                goto save_offset;
+            } else if (index == 0) {
+                if (previous_input & D_8009FF5C) {
+step_negative:
+                    index = -1;
+                } else if (previous_input & D_8009FF5E) {
+step_positive:
+                    index = 1;
+                }
+            }
+            offset += index;
+save_offset:
+            player->steering = offset;
+        }
+
+        player->course_heading = heading;
+        index = func_800709BC(start, end, (VECTOR *)&surface->x, (VECTOR *)&surface->x, speed);
+        player->speed = speed;
+        player->velocity.vx = (speed >> 6) * (rsin(index) >> 6);
+        player->velocity.vz = (speed >> 6) * (rcos(index) >> 6);
+
+        func_8006FB98((VECTOR *)&surface->x, surface->surface, surface, 0);
+        if (surface->surface >= 0) {
+            index = func_8006FB98((VECTOR *)&surface->x, surface->surface, probe, 1);
+            if (probe->surface >= 0) {
+                if (surface->mode == 0) {
+                    goto set_height;
+                }
+                offset = player->acceleration.vy;
+                player->velocity.vy += offset / 30;
+                surface->y += (player->velocity.vy >> 4) / 30;
+                if (surface->y >= index) {
+                    surface->mode = 0;
+                }
+                if (surface->mode == 0) {
+set_height:
+                    surface->y = index;
+                    player->velocity.vy = 0;
+                }
+                surface->word_50 = -2;
+                probe->word_18 = -1;
+            } else {
+                int max_step = 100;
+                offset = surface->height - surface->y;
+                if ((unsigned int)(surface->mode - 1) < 2) {
+                    if (offset <= 0) {
+                        surface->mode = 0;
+                    }
+                    goto reset_height_velocity;
+                }
+                if (offset <= max_step) {
+                    surface->mode = 0;
+                    if (offset > 0) {
+                        surface->y = surface->height - (offset >> 1);
+                    }
+                } else {
+                    surface->mode = 2;
+                }
+reset_height_velocity:
+                surface->word_50 = 0;
+                player->velocity.vy = 0;
+            }
+            probe->y = surface->y;
+            probe->mode = surface->mode;
+            func_80070E10(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x, surface->height);
+            func_80071348(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+        } else {
+            probe->word_18 = 0;
+            *surface = *previous;
+        }
+
+        /* Advance at the endpoint or align the rider across the segment. */
+        if (surface->x == end->vx && surface->z == end->vz) {
+            if (surface->mode == 0 && player->course_point < D_800A4B78[player->course_list] - 2) {
+                player->course_point++;
+            } else {
+                state = 0;
+            }
+        } else if (surface->mode == 0) {
+            if (state == 3) {
+                state = 0;
+            }
+            index = (int)((unsigned int)(heading - player->rotation.vy) << 20) >> 20;
+            if (index < 0) {
+                index = -index;
+                player->side = 0;
+            } else {
+                player->side = -1;
+            }
+            magnitude = index > 0x400 ? 0x800 - index : index;
+            if (magnitude >= 0x155) {
+                offset = -0x400;
+                if (player->side == 0) {
+                    offset = 0x400;
+                }
+                state = 3;
+                player->rotation.vy = (int)((unsigned int)(heading + offset) << 20) >> 20;
+            }
+        }
+        player->acceleration.vx = 0;
+        player->acceleration.vy = 0;
+        player->acceleration.vz = 0;
+    } else {
+free_motion:
+        func_8006D510(player, player->slow);
+    }
+
+    player->previous_contact = player->contact;
+    player->surface.surface = surface->surface;
+    player->location.entry = &D_800A5AE8[surface->surface];
+    player->location.related[0] = player->location.entry->linked_entries[0];
+    player->location.related[1] = player->location.entry->linked_entries[1];
+    player->location.related[2] = player->location.entry->linked_entries[2];
+    player->location.x = ((int *)player->location.entry->unknown_00)[0];
+    player->location.y = ((int *)player->location.entry->unknown_00)[1];
+    player->location.z = ((int *)player->location.entry->unknown_00)[2];
+    if (surface->word_50 == 0) {
+        state = 0;
+        player->course_heading = 0;
+        player->steering = 0;
+    }
+    player->course_state = state;
+    surface->kind = input;
 }

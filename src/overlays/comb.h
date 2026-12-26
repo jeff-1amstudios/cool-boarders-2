@@ -1958,4 +1958,40 @@ int func_8006BD38(GsOT *ot, CombPlayer *player, int shift, int limit);
 void func_8006BEF8(GsOT *ot, void *state, int checkpoint, CombHudEntry *entries,
                    int count, int x, int y, int mode, int speed);
 
+typedef struct CombCoursePlayer {
+    CombStartLocation location;
+    unsigned char unknown_001c[0xC];
+    CombSurfaceState surface;
+    CombSurfaceState previous_surface;
+    unsigned char unknown_d8[0x58];
+    CombSurfaceState alternate_surface;
+    unsigned char unknown_0188[0x50];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x554];
+    BpHudMotion motion;
+    short value_0740;
+    unsigned char unknown_742[0x2C];
+    short previous_contact;
+    short contact;
+    unsigned char unknown_772[0x4EA];
+    int slow;
+    unsigned char unknown_c60[0x3C78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48fc[0xA];
+    short course_state;
+    short unknown_4908;
+    short course_heading;
+    short steering;
+    short side;
+    short course_timer;
+    signed char course_list;
+    signed char course_point;
+    unsigned char unknown_4914[6];
+    short course_button;
+} CombCoursePlayer;
+
+void func_8006CB0C(CombCoursePlayer *player);
+
 #endif
