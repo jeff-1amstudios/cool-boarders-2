@@ -122,3 +122,5 @@ Reviewed 2026-12-27: [continuation 1798281244660572000](1798281244660572000.md),
 Reviewed 2026-12-27: [deferred batch 1798284242575644000](1798284242575644000.md), four integrated and twelve deferred notes. Extended SCHED-007; distinguished three exact-byte-but-feedback-deferred candidates and preserved allocator/compiler hypotheses.
 
 Reviewed 2026-12-27: [deferred batch 1798294462823937000](1798294462823937000.md), ten integrated and nine deferred notes. Extended REG-H001 and REG-G001; preserved scheduling and feedback blockers and the stale-prototype repair.
+
+Reviewed 2026-12-27: [deferred batch 1798306478838556000](1798306478838556000.md), four integrated and eight deferred notes. Extended REG-G001 with two exact-image examples; retained equal-length candidate tradeoffs and restored historical unrelated switch edits.

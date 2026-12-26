@@ -365,3 +365,27 @@ full BP.BIN bytes are identical, with integration commit in the session
 `-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+Further exact-image REG-G001 examples under the same old-gcc 0.17 PSX
+GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`:
+
+- `BP.BIN:0x8007882C`: reload adds a GTE store address copy absent from the
+  first scheduler. A distinct typed input pointer assigned inside a single-pass
+  packet-setup scope, with two tied address outputs, moves that copy after four
+  UV stores. Scoping only stores delays the address calculation too; tying the
+  input back to its own output changes the chosen register. Compare pre-reload
+  calculation and post-reload copy independently.
+- `BP.BIN:0x80092EF0`: signed-short tied vector operands plus alternating aliases
+  of both bounds and the output pointer through the GTE delay nops preserve
+  bounds priority, t4/t5/t6 vector scratches and sh/sh/sh/lh ordering. Reassign
+  original pointers only after the three C stores. A single output alias or
+  volatile X read respectively displaced a base or added sign-extension work.
+
+Both have identical saved full BP.BIN comparisons in session
+`1798306478838556000`; integration commits and failure limits are in its
+[review](reviews/1798306478838556000.md). Original scratch convention and
+necessity of each individual constraint remain unknown. No new macro, CPU
+assembly or fixed-register binding was introduced.
