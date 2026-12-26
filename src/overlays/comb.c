@@ -737,7 +737,7 @@ extern void func_8005FC84(CombPlayer *, CombObjectState *, int, int);
 extern int D_8009FFAC;
 extern CombObjectState D_8009FFC4[4];
 extern unsigned char D_800A001F;
-extern void *D_8009FFC0;
+extern BpViewState *D_8009FFC0;
 extern CombCourseRecord D_80099ED8[][10];
 extern CombCourseRecord *D_800A4A34;
 extern int D_800A4A38;
@@ -763,6 +763,25 @@ extern void func_8007A648(GsOT *ot, CombEffects *effects, GsCOORDINATE2 *transfo
 extern int func_8006BD38(GsOT *ot, CombPlayer *player, int depth, int offset);
 
 extern void func_800915B0(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
+
+extern volatile short D_800980D8;
+extern short D_800980DA;
+extern char D_80098104[7];
+extern char D_8009810C[31];
+extern short D_8009A298[];
+extern short D_8009A29A[];
+extern int func_80016860(int sample_index, unsigned char volume);
+extern void func_8005F398(CombRacePlayer *player);
+extern void func_8005F544(void);
+extern void func_8005F7EC(void);
+extern short func_80073AFC(CombRacePlayer *first, CombRacePlayer *second);
+extern void func_80073F68(CombRacePlayer *first, CombRacePlayer *second, int mode);
+extern int func_80074750(GsOT *ot, char **items, int count, int x, int y,
+                         unsigned int buttons, unsigned int previous);
+extern void func_800751B0(CombRacePlayer *player, int mode);
+extern void func_8007E048(int mode, int value);
+extern void func_8007E174(int value);
+extern void func_80095F24(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap);
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -12182,5 +12201,684 @@ next_player:
         index++;
     } while (index < 2);
     func_8005EB18(ot, (CombPlayer *)player);
+    return result;
+}
+
+// FUNCTION: COMB.BIN:0x8005BDCC
+int func_8005BDCC(int mode, int duration)
+{
+    int limit;
+    unsigned int previous_input2;
+    unsigned short checkpoint;
+    short result;
+    unsigned int input1;
+    unsigned int input_scratch;
+    unsigned int previous_input1;
+    unsigned int pressed;
+    BpViewState *view;
+    int phase;
+    CombCourseRecord *event;
+    int index;
+    CombRacePlayer *current;
+    GsOT *current_ot;
+    unsigned char shade;
+    BpNearbyPlayer *nearby;
+    int boost;
+    int value;
+    int condition;
+    short lap_count;
+    short lap;
+    int scratch;
+    int elapsed;
+    /* Shared by the history loop, saved control flags and remaining time. */
+    int work;
+    short section_id;
+    short timeout[2];
+    int replay_cursor[2];
+    unsigned int input2;
+    CombRacePlayer *player;
+    CombRacePlayer *opponent;
+    /* Reuse the table address for the timer base to avoid hoisting D_800A5B10. */
+    void *table;
+    int pause_enabled;
+    int previous_state;
+    int state;
+    int menu_choice;
+    int menu_player;
+    int previous_remaining;
+    int warning_delay;
+    unsigned short volume;
+    int fade_step;
+    int fade_start;
+
+    menu_choice = -1;
+    input2 = 0;
+    menu_player = -1;
+    previous_remaining = 0;
+    warning_delay = 0x96;
+    do {
+        timeout[0] = 150;
+        volume = 0;
+    } while (0);
+    timeout[1] = 150;
+    fade_step = 5;
+    fade_start = duration - 255 / fade_step;
+    phase = duration;
+    input1 = 0;
+    replay_cursor[0] = 0;
+    replay_cursor[1] = 0;
+    table = D_800A5B10;
+    player = *(CombRacePlayer **)table;
+    opponent = (CombRacePlayer *)D_800A5B10[1];
+    if (fade_start == duration) {
+        fade_start = duration - 1;
+    }
+    D_8009FFA8 = mode;
+
+    func_80015C8C(0x5ce, 0x100000, 0x21, 0);
+    func_8007E048(4, 0);
+    table = D_800A5AE0;
+    D_8009A398 = player->lap_times[0] + *(int *)table;
+    D_800A4A20[0] = (PACKET *)func_8001F1A0(72000);
+    if (D_800A4A20[0] != (PACKET *)0x0) {
+        D_800A4A20[1] = (PACKET *)func_8001F1A0(72000);
+    }
+    work = func_8001BCB4(-1, 2);
+    if (work != 2) {
+        D_8009FFAC = 3;
+    }
+    if (duration == 0) {
+        D_8009FFA8 = 2;
+    }
+    if (D_8009FFA8 == 2) {
+        state = 0;
+        func_800733B4((CombPlayer *)player, (CombPlayer *)opponent, 4);
+        index = 0;
+        do {
+            current = (CombRacePlayer *)D_800A5B10[index];
+            checkpoint = current->lap + 1;
+            current->lap = checkpoint;
+            current->lap_times[(short)checkpoint] = 0;
+            for (work = 0; work < 3; ++work) {
+                ((CombPlaybackPlayerView *)current)->surfaces[work].kind = 0;
+            }
+            ++index;
+        } while (index < 2);
+    } else {
+        state = 3;
+        if (D_8009FFA8 != 8) {
+            func_80060940((CombPlayerCameraView *)player, 5);
+        }
+        func_800733B4((CombPlayer *)player, (CombPlayer *)opponent, 3);
+        index = 0;
+        do {
+            current = (CombRacePlayer *)D_800A5B10[index];
+            for (work = 0; work < 3; ++work) {
+                ((CombPlaybackPlayerView *)current)->surfaces[work].kind = 0;
+            }
+            ++index;
+        } while (index < 2);
+        fade_step = 0xff / (phase - fade_start);
+    }
+    D_8009FFC0->unknown_02 = D_8009FFC0->state;
+    pause_enabled = -(unsigned int)(state != 3);
+    previous_state = state;
+    if (-1 < *(short *)D_800A5D5C->unknown_16) {
+        func_80017074((int)*(short *)D_800A5D5C->unknown_16, 2);
+    }
+
+    while (D_8009FFAC == 0) {
+        {
+            GsOT *ot;
+            int buffer;
+            limit = 0;
+            buffer = GsGetActiveBuff();
+            GsSetWorkBase(D_800A4A20[buffer]);
+            ot = &D_800A49E4[0][buffer];
+            do {
+                D_800A5D0C[limit] = &ot[limit * 2];
+                ClearOTagR((u_long *)ot[limit * 2].org, 0x800);
+                limit++;
+            } while (limit < 1);
+        }
+        previous_input1 = input1;
+        input1 = func_80075A68();
+        input_scratch = func_80075AFC(input1);
+        previous_input2 = input2;
+        input2 = input_scratch;
+
+        /* Modes 6 through 8 play back the recorded input stream. */
+        if (D_8009FFA8 < 9) {
+            if (D_8009FFA8 <= 5)
+                goto use_controller;
+            index = 0;
+            do {
+                current = (CombRacePlayer *)D_800A5B10[index];
+                work = current->frame;
+                ++index;
+                current->input = current->input_history[work];
+            } while (index < 2);
+        } else {
+use_controller:
+            index = 0;
+            do {
+                if (index == 0) {
+                    ((CombRacePlayer *)D_800A5B10[0])->input = input1;
+                } else if (index == 1) {
+                    ((CombRacePlayer *)D_800A5B10[1])->input = input2;
+                } else {
+                    ((CombRacePlayer *)D_800A5B10[index])->input = 0;
+                }
+                ++index;
+            } while (index < 2);
+        }
+        current_ot = D_800A5D0C[0];
+        if (D_800A5D90 != 0) {
+            D_800A4A40.r0 = D_800A5D90;
+            D_800A4A40.g0 = D_800A5D90;
+            D_800A4A40.b0 = D_800A5D90;
+            *(TILE *)D_80058ACC = D_800A4A40;
+            ((GsOT_TAG *)D_80058ACC)->p = current_ot->org[3].p;
+            current_ot->org[3].p = (unsigned long)D_80058ACC;
+            D_80058ACC += sizeof(TILE);
+            func_80096D78(current_ot->org + 3, &D_800A4A60);
+        }
+        current_ot = D_800A5D0C[0];
+        shade = player->shade;
+        if (shade != 0) {
+            D_800A4A40.r0 = shade;
+            D_800A4A40.g0 = shade;
+            D_800A4A40.b0 = shade;
+            *(TILE *)D_80058ACC = D_800A4A40;
+            ((GsOT_TAG *)D_80058ACC)->p = current_ot->org[3].p;
+            current_ot->org[3].p = (unsigned long)D_80058ACC;
+            D_80058ACC += sizeof(TILE);
+            func_80096D78(current_ot->org + 3, &D_800A4A60);
+        }
+        if (D_8009FFA8 == 2) {
+            if ((input1 & 0x20) != 0) {
+                if ((D_800A5D50[1] != 0) && (((input1 ^ previous_input1) & input1 & 1) != 0)) {
+                    D_800A5D24 = -(unsigned int)(D_800A5D24 == 0);
+                }
+                if ((*D_800A5D50 != 0) && (((input1 ^ previous_input1) & input1 & 2) != 0)) {
+                    D_800A4A30 = -(unsigned short)(D_800A4A30 != -1);
+                }
+            }
+        } else {
+            index = 0;
+            if (D_800A5D90 == 0) {
+                if (D_8009FFA8 == 8) {
+                    index = -(unsigned int)(((input1 ^ previous_input1) & input1 & 0x8f0) != 0);
+                } else if ((((input1 ^ previous_input1) & input1 & 0x800) != 0) ||
+                                (((input2 ^ previous_input2) & input2 & 0x800) != 0)) {
+                    index = -1;
+                }
+            }
+            if (index == -1) {
+                fade_start = player->frame;
+                phase = fade_start + 255 / fade_step;
+                if (player->finish_frame < phase) {
+                    fade_step = 255 / (player->finish_frame - fade_start);
+                }
+            }
+            if (fade_start <= player->frame) {
+                if (player->frame == fade_start) {
+                    func_8001742C(4);
+                }
+                limit = D_800A5D90 + fade_step;
+                limit = limit > 255 ? 255 : limit;
+                D_800A5D90 = limit;
+                if (limit == 255) {
+                    D_8009FFAC = 3;
+                }
+            }
+        }
+        if ((((D_800A5EAC != 0) || (D_800A5EB0 != 0)) && (state == 0)) &&
+              ((player->view->state != 3 && (opponent->view->state != 3)))) {
+            previous_state = 0;
+            state = 2;
+            menu_choice = -1;
+            if ((D_800A5EAC == 0) || (D_800A5EB0 == 0)) {
+                condition = D_800A5EB0 != 0;
+            } else {
+                condition = D_8005AB5C != 2;
+            }
+            menu_player = -(unsigned int)condition;
+            func_800606F0();
+        }
+        switch (state) {
+        case 0:
+        case 3:
+            if ((pause_enabled != 0) && (D_8009FFC0->state != 3)) {
+                if (opponent->view->state != 3 &&
+                        ((pressed = (input1 ^ previous_input1) & input1 & 0x800) != 0 ||
+                          ((input2 ^ previous_input2) & input2 & 0x800) != 0)) {
+                    previous_state = state;
+                    state = 2;
+                    menu_choice = -1;
+                    if (pressed != 0) {
+                        if (((input2 ^ previous_input2) & input2 & 0x800) != 0) {
+                            menu_player = -(D_8005AB5C == 1);
+                        } else {
+                            menu_player = -1;
+                        }
+                    } else {
+                        menu_player = 0;
+                    }
+                }
+                if (state - 1U < 2) {
+                    func_80016860(0x16, 0x80);
+                    func_800606F0();
+                }
+            }
+            func_8005F7EC();
+            if (D_8009FF9C != 0) {
+                index = func_8007DBB8(D_800A5D5C->course, player->section);
+                work = func_8007DBB8(D_800A5D5C->course, opponent->section);
+                limit = index - work;
+                if (limit < 0) {
+                    D_8009FF9C = -1;
+                    limit = -limit;
+                } else {
+                    D_8009FF9C = -2;
+                }
+                if (limit < 3) {
+                    D_8009FF9C = 1;
+                    D_8009FFA0 = 0;
+                } else if (limit < 5) {
+                    D_8009FFA0 = 0x1199;
+                } else {
+                    D_8009FFA0 = 0x1266;
+                }
+            } else {
+                D_8009FFA0 = 0;
+            }
+
+            /* Temporarily disable the shared controls during the second update. */
+            for (index = 0; index < 2; ++index) {
+                current = (CombRacePlayer *)D_800A5B10[index];
+                view = current->view;
+                if (index != 0) {
+                    work = D_800A5D3C;
+                    D_800A5D3C = 0;
+                }
+                input_scratch = current->flags;
+                switch (view->state) {
+                case 3:
+                    current->flags = 0;
+                    func_800751B0(current, 0);
+                    view->unknown_06 = -1;
+                    break;
+                case 4:
+                    if (current->secondary_view <= 0) {
+                        current->flags = 0;
+                        func_800756DC((CombPlayerHistoryView *)current, 0, -1);
+                        break;
+                    }
+                default:
+                    if (view->unknown_06 != 0) {
+                        func_80060940((CombPlayerCameraView *)current, view->unknown_02);
+                        view->unknown_06 = 0;
+                    }
+                    view->unknown_02 = view->state;
+                    if (current->finish_frame == 0) {
+                        limit = -(D_8009FF98 == 2);
+                        switch (D_8009FF9C) {
+                        case -1:
+                            boost = index == 0 ? D_8009FFA0 : 0;
+                            break;
+                        case -2:
+                            boost = index != 0 ? D_8009FFA0 : 0;
+                            break;
+                        default:
+                            boost = 0;
+                            break;
+                        }
+                        func_80065F5C((CombPlaybackPlayerView *)current, limit, boost);
+                    } else {
+                        replay_cursor[index] = func_8006963C((CombPlaybackPlayerView *)current,
+                                                            replay_cursor[index]);
+                    }
+                    if (current->field_48c0 != 0) {
+                        func_80075070((CombCameraTransitionPlayer *)current, 60, &current->position);
+                    }
+                }
+                if (index != 0) {
+                    D_800A5D3C = work;
+                }
+                current->flags = input_scratch;
+                current->heading = (short)(((int)current->heading << 20) >> 20);
+                current->secondary_pitch = (short)(((int)current->secondary_pitch << 20) >> 20);
+            }
+            if (D_8009FFB0 >= 0)
+                ++D_8009FFB0;
+            break;
+        case 1:
+            if (((input1 ^ previous_input1) & input1 & 0x800) != 0 ||
+                    ((input2 ^ previous_input2) & input2 & 0x800) != 0) {
+                state = previous_state;
+                func_80060728();
+                menu_player = -1;
+            }
+            pressed = (input1 ^ previous_input1) & input1 & 0x100;
+            if (pressed != 0 || ((input2 ^ previous_input2) & input2 & 0x100) != 0) {
+                state = 2;
+                menu_player = -(pressed != 0);
+            }
+            break;
+        case 2:
+            func_8009624C(D_800A5D34, 0, 0x80, 0x80, 0x80);
+            func_80095F24(D_800A5D0C[0]->org + 3, D_800A5D34, D_80098104, -1, 0xd, 0);
+            if (menu_player == -1) {
+                scratch = (unsigned short)D_800980D8;
+                menu_choice = func_80074750(D_800A5D0C[0], D_800A5EE0, 6, (short)scratch,
+                                            D_800980DA, input1, previous_input1);
+            } else if (menu_player == 0) {
+                scratch = (unsigned short)D_800980D8;
+                menu_choice = func_80074750(0, D_800A5EE0, 6, (short)scratch,
+                                            D_800980DA, input2, previous_input2);
+            }
+            if ((((D_800A5EAC != 0) || (D_800A5EB0 != 0)) && (menu_choice != 3)) &&
+                  (menu_choice != 5)) {
+                menu_choice = -1;
+            }
+            switch (menu_choice) {
+            case 3:
+                if (((input1 ^ previous_input1) & input1 & 0x40) != 0) {
+                    D_8009FFAC = 6;
+                } else {
+                    D_8009FFAC = 7;
+                }
+                break;
+            case 5:
+                D_8009FFAC = 3;
+                break;
+            case 4:
+                D_8009FFAC = 2;
+                break;
+            case -2:
+            case 0:
+            case 1:
+            case 2:
+            default:
+                func_80074230();
+                menu_choice = -1;
+                menu_player = -1;
+                state = previous_state;
+                func_80060728();
+                break;
+            case -1:
+                break;
+            }
+            break;
+        }
+
+        func_8005FB48(D_8009FFA8, -1);
+        index = 0;
+        func_8005EDC4((CombPlayerHeadingView *)player, player->distance);
+        func_8005F544();
+
+        /* Each nearby-player list omits its owner. */
+        do {
+            current = (CombRacePlayer *)D_800A5B10[index];
+            work = 0;
+            do {
+                limit = 30;
+                if (index != work) {
+                    input_scratch = index < work ? work - 1 : work;
+                    nearby = (BpNearbyPlayer *)((unsigned char *)current + (0x7fc + (short)input_scratch * 8));
+                    value = current->section;
+                    if (value == ((CombRacePlayer *)D_800A5B10[work])->section) {
+                        limit = 3;
+                        nearby->player = work;
+                    } else if (value == ((CombRacePlayer *)D_800A5B10[work])->section + 1) {
+                        limit = 7;
+                        nearby->player = work;
+                    }
+                    nearby->range = limit;
+                    if (limit < 30) {
+                        if (nearby->time < 0)
+                            nearby->time = 0;
+                    } else {
+                        nearby->time = -1;
+                    }
+                }
+                ++work;
+            } while (work < 2);
+            ++index;
+        } while (index < 2);
+        switch (D_8009FFA8) {
+        case 2:
+            limit = (((player->field_48f8 * 36) / 10) * 17) / 11;
+            if (limit < player->field_06fc >> 1) {
+                if ((state == previous_state) && (player->object->value_64 < 1)) {
+                    --warning_delay;
+                }
+            } else {
+                warning_delay = 0x96;
+            }
+            if (warning_delay == 0) {
+                func_80069D40(0x11);
+                warning_delay = 0x96;
+            }
+            if (D_8009FFB0 >= 0) {
+                D_8009A398 = func_800600E8(D_8009A398, D_8009FFB0 * 0x21);
+                if (player->finish_frame > 0 && opponent->finish_frame > 0)
+                    D_8009FFAC = 5;
+            }
+            func_8005F398(player);
+            func_8005F398(opponent);
+            limit = 2;
+            for (index = 0; index < limit; ++index) {
+                current = (CombRacePlayer *)D_800A5B10[index];
+                lap_count = current->lap;
+                if (lap_count > 0) {
+                    /* Keep the clock read and checkpoint copy in the same scheduling block. */
+                    do {
+                        elapsed = D_8009A398;
+                        lap = lap_count;
+                    } while (0);
+                    if (lap_count > 3)
+                        lap = 3;
+                    work = elapsed - current->lap_times[lap];
+                    if (work >= 0) {
+                        current->remaining = work;
+                        if (work / 1000 == 10 && previous_remaining / 1000 != 10)
+                            func_80069D40(0x12);
+                        timeout[index] = 30;
+                    } else {
+                        if (state == previous_state) {
+                            view = current->view;
+                            if ((unsigned int)((unsigned short)view->state - 3) > 1U) {
+                                if (timeout[index] > 0) {
+                                    current->motion.vx /= 2;
+                                    current->motion.vz /= 2;
+                                } else if (index == 0) {
+                                    if (player->finish_frame == 0) {
+                                        D_8009FFAC = 6;
+                                    }
+                                } else if (opponent->finish_frame == 0) {
+                                    if (D_8009FFAC == 6)
+                                        D_8009FFAC = 4;
+                                    else
+                                        D_8009FFAC = 7;
+                                }
+                            }
+                            --timeout[index];
+                        }
+                        current->remaining = 0;
+                    }
+                    if (index == limit - 1)
+                        previous_remaining = work;
+                }
+            }
+            index = 0;
+            do {
+                event = (CombCourseRecord *)(index * sizeof(*event) + (unsigned int)D_800A4A34);
+                if (event->active) {
+                    section_id = player->section;
+                    if (section_id == event->value && player->previous_section != section_id) {
+                        previous_input1 = (unsigned short)event->unknown_02;
+                        event->active = 0;
+                        if ((short)previous_input1 == 5 || (short)previous_input1 == 14)
+                            player->field_07d4 = 0;
+                        func_80069D40((short)previous_input1);
+                    }
+                }
+                ++index;
+            } while (index < 10);
+            scratch = D_800A5D5C->course;
+            index = player->surface;
+            if (scratch == 2 || scratch == 9) {
+                if (index >= D_8009A298[scratch * 2] && index <= D_8009A29A[scratch * 2]) {
+                    ++volume;
+                } else {
+                    volume -= 5;
+                }
+            }
+            if (0x80 < (short)volume) {
+                volume = 0x80;
+            }
+            if ((int)((unsigned int)volume << 0x10) < 0) {
+                volume = 0;
+            }
+            if (state == previous_state) {
+                func_80015D84(0x100000, (int)(short)volume);
+            } else {
+                func_80015D84(0x100000, 0);
+            }
+            break;
+        case 6:
+        case 7:
+        case 9:
+            if (duration <= player->frame) {
+                D_8009FFAC = 3;
+                goto mode_done;
+            }
+            break;
+        case 8:
+            if (duration <= player->frame) {
+                D_8009FFAC = 3;
+            }
+            func_8009624C(D_800A5D34, 0, 0x40, 0x40, 0x80);
+            func_8009624C(D_800A5D34, 0, 0x80, 0x80, 0x80);
+            if ((player->frame & 0x30) != 0) {
+                func_8009624C(D_800A5D34, 0, 0x40, 0x40, 0x80);
+                func_80076814(D_800A5D0C[0]);
+                func_80095F24(D_800A5D0C[0]->org + 3, D_800A5D34, D_8009810C, -1, 0xe, 0);
+                func_8009624C(D_800A5D34, 0, 0x80, 0x80, 0x80);
+            }
+        default:
+mode_done:
+            break;
+        }
+        func_8005D774(state, previous_state, -1);
+        if (D_8009FF98 > 0) {
+            if (D_8009FF98 >= 3) {
+                if (D_8009FF98 == 3) {
+                    index = 0;
+                    do {
+                        current = (CombRacePlayer *)D_800A5B10[index];
+                        if (current->entry_index == current->entry_count - 1 && current->finish_frame == 0)
+                            current->finish_frame = current->frame;
+                        ++index;
+                    } while (index < 2);
+                }
+            } else if (player->finish_frame != 0 || opponent->finish_frame != 0) {
+                D_8009FFAC = 5;
+            }
+        }
+        if (D_8005AB5C == -1) {
+            D_8009FFAC = 3;
+            func_8001E414();
+        }
+    }
+
+    if (D_8009FFA8 == 6) {
+        D_8009FFAC = 8;
+    }
+    func_8001742C(4);
+    SpuSetKey(0, 0x1880ff);
+    switch (D_8009FFAC) {
+    case 5:
+        func_80060328((CombPlayerResultView *)player, (CombPlayerResultView *)opponent, 0);
+        result = func_80073AFC(player, opponent);
+        break;
+    case 4:
+    case 6:
+    case 7:
+        func_8007E174(0);
+        switch (D_8009FFAC) {
+        case 4:
+            work = -1;
+            break;
+        case 6:
+            work = 1;
+            break;
+        case 7:
+            work = 2;
+            break;
+        }
+        func_80060328((CombPlayerResultView *)player, (CombPlayerResultView *)opponent, work);
+        if (D_8009FF94 < 0)
+            index = 0;
+        else if (D_8009FF94 == 0)
+            index = -2;
+        else
+            index = -1;
+        func_80073F68(player, opponent, index);
+        {
+            GsOT *ot;
+            int buffer;
+            buffer = GsGetActiveBuff();
+            GsSetWorkBase(D_800A4A20[buffer]);
+            ot = &D_800A49E4[0][buffer];
+            for (limit = 0; limit < 1; ++limit) {
+                D_800A5D0C[limit] = &ot[limit * 2];
+                ClearOTagR((u_long *)ot[limit * 2].org, 0x800);
+            }
+        }
+        result = -2;
+        break;
+    case 8:
+        result = -1;
+        break;
+    case 1:
+        result = 2;
+        break;
+    case 2:
+        result = 1;
+        break;
+    default:
+        result = 0;
+        break;
+    }
+    if (D_8009FFA8 == 2) {
+        func_80074F6C(&player->entries[player->entry_index]);
+    }
+    DrawSync(0);
+    func_8001F378(D_800A4A20[0]);
+    func_8001F378(D_800A4A20[1]);
+    func_8001728C();
+    SpuSetKey(0, 0x7f0000);
+    if (D_8009FFAC == 5) {
+        index = 0;
+        do {
+            ((CombRacePlayer *)D_800A5B10[index])->result_frame = ((CombRacePlayer *)D_800A5B10[index])->frame;
+            ++index;
+        } while (index < 2);
+    }
+    if (result == -1) {
+        /* This caller passes the player in a0 even though the callee ignores it. */
+        result = ((int (*)())func_800605A8)(player);
+    } else if (result == -2) {
+        result = func_80060660((CombPlayerCheckpointView *)player);
+    }
+    func_8001728C();
+    func_80015F98();
+    SpuSetKey(0, 0x7f80ff);
+    if (D_8005AB5C == -1) {
+        result = 0;
+    }
     return result;
 }

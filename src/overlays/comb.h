@@ -1642,4 +1642,63 @@ typedef struct CombRenderPlayer {
 
 int func_8005D910(GsOT *ot, int view, int first, int second, int mode);
 
+/* Detailed overlapping view used by the race loop; total extent remains 0x4924. */
+typedef struct CombRacePlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int input;
+    VECTOR position;
+    short surface;
+    unsigned char unknown_003e[0x56];
+    short section;
+    unsigned char unknown_0096[0x56];
+    short previous_section;
+    unsigned char unknown_00ee[0xEC];
+    short heading;
+    unsigned char unknown_01dc[0x4];
+    int distance;
+    unsigned char unknown_01e4[0x10];
+    void *buffer_1f4;
+    void *buffer_1f8;
+    void *buffer_1fc;
+    unsigned char unknown_0200[0x4D8];
+    BpViewState *view;
+    unsigned char unknown_06dc[0x20];
+    int field_06fc;
+    unsigned char unknown_0700[0xAC];
+    unsigned char shade;
+    unsigned char unknown_07ad[0x27];
+    int field_07d4;
+    unsigned char unknown_07d8[0x30];
+    int remaining;
+    unsigned char unknown_080c[0x44];
+    CombResultEntry *entries;
+    unsigned char unknown_0854[0x34];
+    short entry_count;
+    short entry_index;
+    unsigned char unknown_088c[0x424];
+    short secondary_pitch;
+    unsigned char unknown_0cb2[0x4];
+    short lap;
+    unsigned char unknown_0cb8[0x4];
+    int frame;
+    unsigned char unknown_0cc0[0x12];
+    short finish_frame;
+    short result_frame;
+    unsigned char unknown_0cd6[0x13A];
+    int lap_times[4];
+    unsigned short input_history[7500];
+    unsigned char unknown_48b8[8];
+    short field_48c0;
+    unsigned char unknown_48c2[0x26];
+    VECTOR motion;
+    int field_48f8;
+    unsigned char unknown_48fc[0x18];
+    void *effects;
+    unsigned short flags;
+    unsigned char unknown_491a[0x4];
+    signed char secondary_view;
+    unsigned char unknown_491f[0x1];
+    CombObjectState *object;
+} CombRacePlayer;
+
 #endif
