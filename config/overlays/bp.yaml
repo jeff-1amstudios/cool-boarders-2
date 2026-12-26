@@ -664,8 +664,8 @@ segments:
     - c
     - func_800783FC
   - - 122052
-    - asm
-    - body_1dcc4
+    - c
+    - func_8007882C
   - - 123460
     - c
     - func_80078DAC
