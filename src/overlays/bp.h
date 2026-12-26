@@ -1252,4 +1252,40 @@ typedef struct BpInputResults {
 
 void func_80069298(BpInputPlayer *player, unsigned int side);
 
+typedef struct BpCoursePlayer {
+    BpStartLocation location;
+    unsigned char unknown_001c[0xC];
+    BpSurfaceState surface;
+    BpSurfaceState previous;
+    unsigned char unknown_00d8[0x58];
+    BpSurfaceState probe;
+    unsigned char unknown_0188[0x50];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x554];
+    BpHudMotion motion;
+    short value_0740;
+    unsigned char unknown_0742[0x2C];
+    short previous_contacts;
+    short contacts;
+    unsigned char unknown_0772[0x4E2];
+    int slow;
+    unsigned char unknown_0c58[0x3C78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0xA];
+    short course_state;
+    short unknown_4900;
+    short course_heading;
+    short course_offset;
+    short turn_side;
+    short course_timer;
+    signed char course_list;
+    signed char course_segment;
+    unsigned char unknown_490c[6];
+    short course_input;
+} BpCoursePlayer;
+
+void func_8006B29C(BpCoursePlayer *player);
+
 #endif
