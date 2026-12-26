@@ -740,6 +740,8 @@ extern unsigned char D_8009EC74;
 extern unsigned char D_8009EC75;
 extern unsigned char D_8009EC76;
 
+extern CVECTOR D_8009FC8C;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -6602,6 +6604,35 @@ void func_80077D9C(int count)
 void func_800782C0(void)
 {
     func_8001F378(D_8009FC40);
+}
+
+// FUNCTION: BP.BIN:0x800782E8
+void *func_800782E8(int count, CVECTOR *color)
+{
+    BpEffects *effects;
+    int i;
+
+    effects = func_8001F1A0(count * sizeof(BpEffectEntry) + sizeof(BpEffects));
+    effects->entries = (BpEffectEntry *)(effects + 1);
+    effects->count = count;
+    effects->value_08 = 0;
+    effects->value_10 = 0;
+    effects->value_0e = 0;
+    effects->value_12 = 1;
+    if (color == 0) {
+        D_8009FC8C.b = 0x7F;
+        D_8009FC8C.g = 0x7F;
+        D_8009FC8C.r = 0x7F;
+    } else {
+        D_8009FC8C = *color;
+    }
+    for (i = 0; i < effects->count; i++) {
+        effects->entries[i].position.vx = effects->entries[i].position.vy =
+            effects->entries[i].position.vz = 0;
+        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
+        effects->entries[i].value_10 = 0;
+    }
+    return effects;
 }
 
 // FUNCTION: BP.BIN:0x80078E34

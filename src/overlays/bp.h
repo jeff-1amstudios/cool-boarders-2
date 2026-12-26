@@ -1479,4 +1479,21 @@ typedef struct BpRespawnPlayer {
     unsigned char status;
 } BpRespawnPlayer;
 
+typedef struct BpEffectEntry {
+    SVECTOR position;
+    int value_08;
+    int value_0c;
+    int value_10;
+} BpEffectEntry;
+
+typedef struct BpEffects {
+    BpEffectEntry *entries;
+    int count;
+    int value_08;
+    short unknown_0c;
+    short value_0e;
+    short value_10;
+    short value_12;
+} BpEffects;
+
 #endif
