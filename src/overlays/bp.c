@@ -717,6 +717,11 @@ extern void func_8006BCA0(BpCoursePlayer *player, int slow);
 
 extern unsigned int func_8006CCC4(BpModelObject *object, SVECTOR *position, BpSurfaceState *surface);
 
+extern BpCourseVertex *D_8009EAA0;
+extern BpCourseEdge *D_8009EAA4;
+extern unsigned short D_8009EAA8;
+extern unsigned short D_8009EAAC;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -13420,4 +13425,14 @@ int func_8006F14C(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         }
     }
     return heading;
+}
+
+// FUNCTION: BP.BIN:0x8006F408
+void func_8006F408(BpCoordinateHeader *coordinates, BpCourseGeometryHeader *geometry)
+{
+    D_8009FA28 = (BpRenderEntry *)(coordinates + 1);
+    D_8009EAA0 = (BpCourseVertex *)((unsigned char *)geometry + geometry->vertices_offset);
+    D_8009EAA4 = (BpCourseEdge *)((unsigned char *)geometry + geometry->edges_offset);
+    D_8009EAA8 = geometry->vertex_count;
+    D_8009EAAC = geometry->edge_count;
 }

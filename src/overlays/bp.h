@@ -1288,4 +1288,25 @@ typedef struct BpCoursePlayer {
 
 void func_8006B29C(BpCoursePlayer *player);
 
+typedef struct BpCourseGeometryHeader {
+    unsigned int unknown_00;
+    short vertex_count;
+    short edge_count;
+    int vertices_offset;
+    int edges_offset;
+} BpCourseGeometryHeader;
+
+typedef struct BpCourseVertex {
+    int x;
+    int z;
+} BpCourseVertex;
+
+typedef struct BpCourseEdge {
+    unsigned short first;
+    unsigned short second;
+    unsigned short value;
+} BpCourseEdge;
+
+void func_8006F408(BpCoordinateHeader *coordinates, BpCourseGeometryHeader *geometry);
+
 #endif
