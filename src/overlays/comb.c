@@ -13451,3 +13451,18 @@ int func_80063714(FileLoadState *files, CombSettings *settings)
 
     return func_80063D2C();
 }
+
+// FUNCTION: COMB.BIN:0x80063D2C
+int func_80063D2C(void)
+{
+    unsigned int object_count;
+    unsigned short coordinate_count;
+
+    object_count = D_800A4AA4->object_count;
+    coordinate_count = D_800A4AA8->count;
+    D_800A5B04 = func_8001F1A0(object_count * sizeof(GsDOBJ2));
+    if (D_800A5B04 == 0)
+        return 0;
+    D_800A5D18 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
+    return -(D_800A5D18 != 0);
+}
