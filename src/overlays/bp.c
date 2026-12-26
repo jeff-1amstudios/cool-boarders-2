@@ -704,6 +704,10 @@ extern BpRiderTuningEntry D_80097C9C[14];
 
 extern SVECTOR D_800961BC;
 
+extern int func_8005F0F0(int index, int value, int elapsed, int penalty);
+extern void func_800759D8(GsOT *ot, int x, int y, unsigned int elapsed);
+extern void func_800746A0(GsOT *ot, int x, int y, int mode);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -12490,4 +12494,84 @@ void func_80069A1C(GsOT *ot, BpPlayer *player, int shift)
     }
     D_80058ACC = (PACKET *)quad;
     PopMatrix();
+}
+
+// FUNCTION: BP.BIN:0x8006A95C
+void func_8006A95C(GsOT *ot, int *times, int split_count, int entry_address,
+                   int entry_count, int x_offset, int y_offset, int mode, int penalty)
+{
+    BpRunScore *entries = (BpRunScore *)entry_address;
+    int count = split_count;
+    int x, y, label_x;
+    int score;
+    int i;
+
+    if (count > 3) {
+        count = 3;
+    }
+    y = -84;
+    score = 0;
+    label_x = -152;
+    do {
+        x = label_x + 34;
+    } while (0);
+    switch (mode) {
+    case -1:
+    case 1:
+    case 5:
+        goto records;
+    case 2:
+    case 3:
+    case 4:
+        switch (mode) {
+        case 2:
+            score = penalty;
+            break;
+        case 3:
+            for (i = 0; i < entry_count; i++) {
+                score += (entries++)->score.total;
+            }
+            break;
+        case 4:
+            for (i = 0; i < entry_count; i++) {
+                score += (entries++)->score.total;
+            }
+            score = func_8005F0F0(D_8009FC94[10], score, times[count] - times[0], penalty);
+            break;
+        }
+        {
+            int score_x = label_x + x_offset;
+            func_800762C8(ot, score_x - 8, y_offset - 31, score, -1);
+            func_800746A0(ot, score_x, y_offset - 44, mode);
+        }
+        break;
+    default:
+        func_800759D8(ot, x + x_offset, y + y_offset, times[count] - times[0]);
+        x = label_x + 28;
+        y += 13;
+        i = 0;
+        do {
+            if (i < count - 1 || split_count > 3 || i < count) {
+                func_80076158(ot, x, y, times[i + 1] - times[i]);
+            } else {
+                func_80093684(&ot->org[3], D_8009FC60, D_8009EA70, x, y, 0);
+            }
+            y += 9;
+            i++;
+        } while (i < 3);
+        func_800746A0(ot, label_x, y, mode);
+        break;
+    }
+
+records:
+    count--;
+    if (mode != -1) {
+        if (count < 0) {
+            count = 0;
+        }
+        /* This call also passes the record's word at 0x30, unused by the callee. */
+        ((void (*)(GsOT *, int, int, unsigned int, unsigned int, unsigned int))func_800766E4)(
+            ot, 76, -83, D_8009FA40->words[3], D_8009FA40->words[count], D_8009FA40->words[12]);
+        func_800748B0(ot, split_count);
+    }
 }
