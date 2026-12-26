@@ -761,6 +761,24 @@ extern BpSoundTable D_80096AC8;
 extern unsigned short D_800478D0;
 extern CardAudioSettings card_audio_settings;
 
+extern long D_8009F028[2];
+extern long D_8009F030[2];
+extern long D_8009F038[2];
+extern long D_8009F040[2];
+extern long D_8009F048[2];
+extern long D_8009F050[2];
+extern short D_8009F0B8[2];
+extern short D_8009F0CC[2];
+extern GsCOORDINATE2 D_8009F058;
+extern GsDOBJ2 D_8009F0A8;
+
+extern SVECTOR D_8009F0BC;
+/* Halfword alias of D_8009F0BC.vy, retained for matching store scheduling. */
+extern short D_8009F0BE;
+extern short D_8009F0C4;
+extern short D_8009F0C6;
+extern short D_8009F0C8;
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -15270,4 +15288,71 @@ int func_8007C37C(int distance, short angle, int enabled, int mode, int boosted)
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseClock(D_8009EC8C);
     return result;
+}
+
+// FUNCTION: BP.BIN:0x8007EC94
+void func_8007EC94(BpModelHeader *model, short course, short initialized, short reverse)
+{
+    switch (course) {
+    case 3:
+        D_8009F028[0] = -199;
+        D_8009F030[0] = 0;
+        D_8009F038[0] = -231;
+        D_8009F040[0] = 0x31413;
+        D_8009F048[0] = 0x303B5;
+        D_8009F050[0] = -0x3A152;
+        D_8009F0B8[0] = 150;
+        D_8009F0BC.vx = 0;
+        D_8009F0BE = 454;
+        D_8009F0BC.vz = 0;
+        D_8009F028[1] = -19;
+        D_8009F030[1] = 14;
+        D_8009F038[1] = -56;
+        D_8009F040[1] = 0x381A8;
+        D_8009F048[1] = 0x48A31;
+        D_8009F050[1] = -0x60434;
+        D_8009F0B8[1] = 360;
+        D_8009F0C4 = 139;
+        D_8009F0C6 = 212;
+        D_8009F0C8 = -160;
+        D_8009F0CC[0] = 0;
+        D_8009F0CC[1] = 0;
+        if (reverse) {
+            D_8009F028[0] = 199;
+            D_8009F028[1] = 19;
+            D_8009F040[0] = -0x31413;
+            D_8009F040[1] = -0x381A8;
+            D_8009F0BC.vy = -454;
+            D_8009F0C6 = -212;
+        }
+        break;
+    case 4:
+        D_8009F028[0] = 121;
+        D_8009F030[0] = 47;
+        D_8009F038[0] = -135;
+        D_8009F040[0] = -0x449D7;
+        D_8009F048[0] = 0x309E4;
+        D_8009F050[0] = -0x1E0AA;
+        D_8009F0B8[0] = 120;
+        D_8009F0BC.vx = 0;
+        D_8009F0BE = 0;
+        D_8009F0BC.vz = 0;
+        D_8009F0CC[0] = 0;
+        if (reverse) {
+            D_8009F028[0] = -121;
+            D_8009F040[0] = 0x449D7;
+            D_8009F0BE = 0;
+        }
+        break;
+    }
+    if (!initialized) {
+        if (reverse) {
+            func_8007E29C(model);
+        }
+        model++;
+        GsInitCoordinate2(0, &D_8009F058);
+        GsLinkObject4((u_long)model, &D_8009F0A8, 0);
+        D_8009F0A8.coord2 = &D_8009F058;
+        D_8009F0A8.attribute = 0;
+    }
 }
