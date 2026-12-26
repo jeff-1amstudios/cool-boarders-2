@@ -436,8 +436,11 @@ segments:
     - c
     - func_8006D400
   - - 76200
+    - c
+    - func_8006D510
+  - - 79560
     - asm
-    - body_129A8
+    - body_136C8
   - - 83412
     - c
     - func_8006F13C
