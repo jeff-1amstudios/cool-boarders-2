@@ -334,8 +334,8 @@ segments:
     - c
     - func_80069028
   - - 59184
-    - asm
-    - body_e730
+    - c
+    - func_80069298
   - - 59768
     - c
     - func_800694E0
