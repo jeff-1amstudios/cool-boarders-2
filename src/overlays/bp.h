@@ -1565,4 +1565,12 @@ typedef struct BpMenuParticle {
     int x, y, size;
 } BpMenuParticle;
 
+typedef struct BpRelativeTableHeader {
+    unsigned short unknown_00;
+    unsigned char relocation;
+    unsigned char count;
+} BpRelativeTableHeader;
+
+unsigned int func_8008EC18(BpRelativeTableHeader *table);
+
 #endif
