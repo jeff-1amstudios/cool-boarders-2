@@ -729,6 +729,34 @@ extern CardGameSettings *D_800A5B1C;
 extern int *D_800A5D14;
 extern CardGameRecord *D_800A5B00;
 
+extern unsigned int func_8005B968(unsigned int value, int mode);
+extern void func_8005BA08(int value);
+extern void func_8005BBD8(int mode);
+extern void func_80064AC0(CombPlayer *, void *, int, int, int, int);
+extern void func_8005FC84(CombPlayer *, CombObjectState *, int, int);
+extern int D_8009FFAC;
+extern CombObjectState D_8009FFC4[4];
+extern unsigned char D_800A001F;
+extern void *D_8009FFC0;
+extern CombCourseRecord D_80099ED8[][10];
+extern CombCourseRecord *D_800A4A34;
+extern int D_800A4A38;
+extern unsigned char D_800A5D90;
+extern unsigned char D_800A5D58;
+extern char *D_800A5EE0[6];
+extern char D_800980EC[9];
+extern char D_800980F8[7];
+extern int D_800A4A78;
+extern short D_8009FF78;
+extern short D_8009FF7A;
+extern short D_8009FF7C;
+extern short D_8009FF80;
+extern short D_8009FF82;
+extern short D_8009FF84;
+extern int D_800A4A8C;
+extern int D_8009FFA0;
+extern int D_8009FF9C;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -11732,4 +11760,143 @@ fallback:
     func_8001BF08();
     func_8001C130(state, 1);
     return 3;
+}
+
+// FUNCTION: COMB.BIN:0x8005AF30
+void func_8005AF30(int course, int character_flag, int motion_flag, int alternate, int active)
+{
+    int i;
+    int index;
+    int direction;
+    int choice;
+    int second;
+    int value;
+    BpInputEntry *settings;
+    CombCourseRecord *entry;
+    int offset;
+    GsOT *table0, *table1, *tables;
+
+    D_8009FFAC = 0;
+    func_8005B968(0, 0);
+    D_8009FFB0 = 0;
+    func_8005BA08(2);
+    i = 0;
+    tables = D_800A49E4[0];
+    table1 = tables + 1;
+    offset = 0;
+    table0 = tables;
+    D_80099ED4 = 0;
+    do {
+        func_8006406C(table0, *(GsOT_TAG **)((char *)D_800A4A0C + offset), 11);
+        table0 += 2;
+        i++;
+        func_8006406C(table1, *(GsOT_TAG **)((char *)D_800A4A10 + offset), 11);
+        table1 += 2;
+        offset += 8;
+    } while (i < 1);
+    func_8005BBD8(0);
+    for (i = 0; i < 4; i++) {
+        index = 0;
+        if (i != 0) index = i != 2;
+        settings = (BpInputEntry *)D_800A5D5C + index;
+        choice = settings->value;
+        second = settings->mode;
+        value = -1;
+        if ((unsigned int)i >= 2) choice = ~choice;
+        func_8006457C(&D_8009FFC4[i], i, choice, second, value,
+                     (int)((char *)D_8009FFC4 + 0x80 + i * 0x1288),
+                     (int)((char *)D_8009FFC4 + 0x380 + i * 0x1288),
+                     (int)((char *)D_8009FFC4 + 0xd80 + i * 0x1288));
+        if (i == 0) D_800A001F = 0x80;
+    }
+    D_8009FFC0 = D_8009FFB8[0];
+    for (i = 0; i < 2; i++) {
+        index = D_8005AB5C == 2;
+        if (i != 0) {
+            index++;
+            index &= 1;
+        }
+        direction = 1;
+        if (!index) direction = -1;
+        choice = character_flag;
+        if (i == 1) choice = -(D_80010CE4[D_800A5D5C->second_character] != 0);
+        func_80064AC0(D_800A5B10[i], D_8009FFB8[i], choice, 6, direction, active);
+        func_8005FC84(D_800A5B10[i], &D_8009FFC4[i], 0, 0);
+    }
+    D_800A4A34 = D_80099ED8[course];
+    i = 0;
+    entry = D_800A4A34;
+    do {
+        i++;
+        entry->active = ~entry->value >> 31;
+        entry++;
+    } while (i < 10);
+    D_800A4A38 = -1;
+    D_800A5D90 = 0;
+    ((unsigned char *)&D_800A4A40.tag)[3] = 3;
+    D_800A4A40.code = 0x60;
+    D_800A4A40.r0 = 0;
+    D_800A4A40.g0 = 0;
+    D_800A4A40.b0 = 0;
+    D_800A4A40.code |= 2;
+    D_800A4A40.x0 = -D_80058E10 / 2;
+    D_800A4A40.y0 = -D_80058E18 / 2;
+    D_800A4A40.w = D_80058E10;
+    D_800A4A40.h = D_80058E18;
+    SetDrawMode(&D_800A4A60, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    D_800A5D58 = 0;
+    ((unsigned char *)&D_800A4A50.tag)[3] = 3;
+    D_800A4A50.code = 0x60;
+    D_800A4A50.r0 = 0;
+    D_800A4A50.g0 = 0;
+    D_800A4A50.b0 = 0;
+    D_800A4A50.code |= 2;
+    D_800A4A50.x0 = -D_80058E10 / 2;
+    D_800A4A50.y0 = -D_80058E18 / 2;
+    D_800A4A50.w = D_80058E10;
+    D_800A4A50.h = D_80058E18;
+    SetDrawMode(&D_800A4A6C, 0, 0, GetTPage(0, 2, 0, 0), 0);
+    {
+        char **menu = &D_800A5EE0[5];
+        for (i = 5; i >= 0; i--) *menu-- = 0;
+    }
+    D_800A5EE0[2] = D_800980EC;
+    D_800A5EE0[3] = D_800980F8;
+    D_800A4A30 = motion_flag;
+    D_800A4A78 = alternate;
+    i = 6;
+    switch (course) {
+    case 2: D_800A5D64 = i; break;
+    case 8: D_800A5D64 = 10; break;
+    default: D_800A5D64 = 12; break;
+    }
+    i = 0;
+    D_8009FF78 = 0x1000;
+    D_8009FF7A = 0x1000;
+    D_8009FF7C = 0x1000;
+    D_8009FF80 = 0x1000 >> D_80099ED0;
+    D_8009FF82 = D_8009FF80;
+    D_8009FF84 = D_8009FF80;
+    do {
+        if (((CombPlayerObjectView *)D_800A5B10[i])->object->index == 5)
+            (&D_8009FF88)[i] = 0xc00;
+        else
+            (&D_8009FF88)[i] = 0x1000;
+        i++;
+    } while (i < 2);
+    {
+        int *state;
+        i = 4;
+        state = &D_800A4A8C;
+        do { *state-- = 0; i--; } while (i >= 0);
+    }
+    D_8009FFA4 = 0;
+    switch (D_800A5D5C->option) {
+    case 0: D_8009FF98 = 2; break;
+    case 1: D_8009FF98 = 1; break;
+    case 2: D_8009FF98 = 3; break;
+    default: D_8009FF98 = 4; break;
+    }
+    D_8009FFA0 = 0;
+    D_8009FF9C = ((CombOptionView *)D_800A5D5C)->flag != 0;
 }

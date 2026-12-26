@@ -1568,4 +1568,17 @@ typedef struct CombStatusPages {
 
 int func_8005AB6C(FileLoadState *state);
 
+typedef struct CombPlayerObjectView {
+    unsigned char unknown_0000[0x4920];
+    CombObjectState *object;
+} CombPlayerObjectView;
+
+typedef struct CombOptionView {
+    CombSettings settings;
+    short flag;
+} CombOptionView;
+
+void func_8005AF30(int course, int character_flag, int motion_flag,
+                   int alternate, int active);
+
 #endif
