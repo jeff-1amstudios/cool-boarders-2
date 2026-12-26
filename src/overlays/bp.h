@@ -1502,4 +1502,11 @@ typedef struct BpSoundTable {
 
 int func_8007C37C(int distance, short angle, int enabled, int mode, int boosted);
 
+typedef struct BpRelativeVectorHeader {
+    unsigned int unknown_00;
+    short count;
+    short unknown_06;
+    unsigned int offset;
+} BpRelativeVectorHeader;
+
 #endif

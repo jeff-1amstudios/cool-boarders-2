@@ -7719,6 +7719,27 @@ void func_8007E954(BpCoordinateHeader *coordinates)
     }
 }
 
+// FUNCTION: BP.BIN:0x8007E998
+void func_8007E998(void *data)
+{
+    BpRelativeVectorHeader *header = data;
+    short i = 0;
+    unsigned int offset = header->offset >> 2;
+    short count = header->count;
+    int *cursor;
+    int limit;
+
+    if (count > 0) {
+        limit = count;
+        cursor = (int *)((offset << 2) + (unsigned int)header);
+        do {
+            i++;
+            *cursor = -*cursor;
+            cursor += 2;
+        } while ((short)i < limit);
+    }
+}
+
 // FUNCTION: BP.BIN:0x8007E9EC
 void func_8007E9EC(void)
 {
