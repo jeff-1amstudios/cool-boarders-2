@@ -114,3 +114,5 @@ Reviewed 2026-12-26: [interrupted session 1798241179409680000](17982411794096800
 Reviewed 2026-12-26: [interrupted continuation 1798261433035470000](1798261433035470000.md), 29 notes (23 integrated, six deferred). Extended TYPE-002; retained GTE, compiler-warning and Ghidra extraction blockers without promoting unaccepted candidates.
 
 Reviewed 2026-12-26: [continuation 1798271660323556000](1798271660323556000.md), five integrated notes, all with exact saved full-image comparisons. Existing scheduling, scratch and table-ownership findings suffice; recorded the next saved-split scope repair.
+
+Reviewed 2026-12-26: [continuation 1798273415288316000](1798273415288316000.md), nine integrated and four deferred notes. Added REG-G001; preserved failed FLAG scratch experiments and the saved-candidate scope repair.

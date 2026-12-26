@@ -298,3 +298,31 @@ Recipe: decompals/old-gcc 0.17 `gcc-2.7.2-psx`, cc1 `-O2 -G0 -mips1`;
 maspsx pin `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
 `--aspsx-version 2.56 --expand-div -G0`; GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## REG-G001 — Verified: tied volatile FLAG destination and scoped register pressure
+
+For `BP.BIN:0x80091088`, passing the address of a volatile long through
+`cfc2` and its delay nop as tied input/output operands kept the following C
+store at offset zero of the prepared address and preserved the later reloads.
+An early-clobber general output with conservative caller-saved clobbers
+$3 through $11 selected the required t4 status register. These are allocator
+constraints, not claims that CFC2 writes those other CPU registers.
+No CPU store was embedded in assembly, no new macro was introduced, and no
+fixed register binding was used.
+
+Under higher pressure, `BP.BIN:0x80091714` used the low word (`%L0`) of a
+long-long output to request even-pair alignment, consuming only the defined
+low 32 bits. Clobbers $3 through $10 retained the required reload schedule;
+adding $11 with a single-word output disturbed it. `BP.BIN:0x80092224`
+also tied only the third projected pointer across its GTE store to avoid
+hoisting the other screen pointer. Nearby deferred FLAG cases show these
+constraints cannot be copied indiscriminately. Inspect actual address,
+store/reload ordering, live operands and clobbers for each function.
+
+All three have identical saved full BP.BIN comparisons in session
+`1798273415288316000`; integration commits and limitations are in its
+[review](reviews/1798273415288316000.md). Recipe: old-gcc 0.17 gcc-2.7.2-psx
+`-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+Original scratch convention and source spelling remain unknown.
