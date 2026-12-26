@@ -1377,4 +1377,51 @@ typedef struct BpTriggerPlayer {
     BpRider *rider;
 } BpTriggerPlayer;
 
+typedef struct BpImpactTable {
+    short values[5][3];
+} BpImpactTable;
+
+typedef struct BpImpactMotion {
+    int kind;
+    int active;
+    int word_08;
+    short turn;
+    short target_turn;
+    int rotation;
+    int rotation_step;
+    int word_18;
+    int word_1c;
+    int word_20;
+    int pitch;
+    short word_28;
+    short word_2a;
+    short timer;
+    unsigned char unknown_2e[12];
+    short locked;
+    short contact;
+} BpImpactMotion;
+
+typedef struct BpImpactPlayer {
+    unsigned char unknown_0000[0x1DA];
+    short heading;
+    unsigned char unknown_01dc[0x4FC];
+    BpViewState *view;
+    unsigned char unknown_06dc[0x58];
+    BpImpactMotion impact;
+    unsigned char unknown_0774[0x4D8];
+    short reverse;
+    unsigned char unknown_0c4e[0x80];
+    short collision_count;
+    unsigned char unknown_0cd0[0x3C10];
+    VECTOR velocity;
+    int speed;
+    int saved_speed;
+    unsigned char unknown_48f8[0x18];
+    short active;
+    unsigned char unknown_4912[4];
+    signed char control;
+    unsigned char volume;
+    BpRider *rider;
+} BpImpactPlayer;
+
 #endif
