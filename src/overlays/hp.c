@@ -8793,6 +8793,18 @@ void func_8008F614(GsOT_TAG *tag, int font, char *text, int x, int y, int mode)
     func_800904FC(tag, draw_mode);
 }
 
+// FUNCTION: HP.BIN:0x8008F9A0
+void func_8008F9A0(int font, unsigned char red, unsigned char green, unsigned char blue)
+{
+    HpHudFontInit *base = D_8009B898;
+    HpHudFontInit *entry;
+
+    entry = &base[font];
+    entry->sprite.r0 = red;
+    entry->sprite.g0 = green;
+    entry->sprite.b0 = blue;
+}
+
 // FUNCTION: HP.BIN:0x8008F9D0
 void func_8008F9D0(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
