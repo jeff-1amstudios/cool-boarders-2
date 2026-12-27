@@ -1415,4 +1415,42 @@ typedef struct HpReplayPlayer {
     HpReplayState replay;
 } HpReplayPlayer;
 
+typedef struct HpRecoveryPlayer {
+    unsigned char unknown_0000[0x28];
+    HpPoseState poses[3];
+    unsigned char unknown_0130[0xa8];
+    SVECTOR rotation;
+    int render_index;
+    BpAnimationPlayback playback;
+    HpImpactCamera *camera;
+    unsigned char unknown_06dc[0x50];
+    short direction;
+    unsigned char unknown_072e[0x7e];
+    unsigned char fade;
+    unsigned char unknown_07ad[0x147];
+    BpRunScore *records;
+    BpRunScore saved_score;
+    short record_count;
+    short record_index;
+    int recording;
+    unsigned char unknown_0934[0x3c4];
+    short reverse;
+    unsigned char unknown_0cfa[0x66];
+    int history_count;
+    unsigned char unknown_0d64[0xa1c];
+    short input_history[7500];
+    unsigned char unknown_5218[4];
+    int timer;
+    unsigned char unknown_5220[4];
+    VECTOR impact_position;
+    int saved_pose;
+    unsigned char unknown_5238[0x10];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_525c[0x18];
+    HpEffects *effects;
+    unsigned char unknown_5278[6];
+    signed char view;
+} HpRecoveryPlayer;
+
 #endif

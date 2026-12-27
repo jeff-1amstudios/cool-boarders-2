@@ -888,6 +888,8 @@ extern HpCollisionTable D_800928EC;
 
 extern char D_80092A50[2];
 
+extern void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_brake);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -14936,5 +14938,130 @@ void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *
     if (saved != 0 && saved->signature != 0 &&
         saved->course == D_8009BABC[10] && saved->character == D_80093994) {
         *state = *saved;
+    }
+}
+
+// FUNCTION: HP.BIN:0x80074B20
+void func_80074B20(HpRunPlayer *base, int side)
+{
+    HpRecoveryPlayer *player = (HpRecoveryPlayer *)base;
+    int countdown;
+    int work;
+    unsigned int changed;
+    short old_view;
+    HpImpactCamera *camera;
+    BpRespawnStart *entry;
+    int *position;
+    short *adjust;
+    int component;
+    int destination;
+    int heading;
+    int pitch;
+    int history_count;
+    int selected;
+    int yaw;
+
+    component = player->velocity.vx >> 6;
+    work = component * component;
+    component = player->velocity.vz >> 6;
+    old_view = player->view;
+    changed = (unsigned int)player->poses[0].position.vx ^ (unsigned int)player->poses[1].position.vx;
+    camera = player->camera;
+    player->speed = SquareRoot12(work + component * component);
+    func_80061504((HpForceOwner *)player);
+    /* This call site passes two unused zero stack arguments. */
+    ((void (*)())func_800618C0)(
+        (HpSpeedOwner *)player, player->poses[1].mode, -1,
+        changed & ((unsigned int)D_80099456 << (side << 4)), 0, 0);
+    func_8006C3B4((HpForceOwner *)player);
+    work = player->reverse + 7;
+    player->playback.animation.word_4e0 = work;
+    func_80064AC8(&player->playback, work, 2, 0);
+    adjust = &player->poses[1].mode;
+    position = ((HpMotionPlayer *)player)->position;
+    switch (camera->previous_mode) {
+    case 1:
+        func_80060CE8((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
+        break;
+    case 5:
+        func_80060D34((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
+        break;
+    default:
+        func_80060C9C((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
+        break;
+    }
+    ((HpViewState *)camera)->view.super->flg = 0;
+    countdown = --player->timer;
+    if (countdown < 30 && old_view <= 0 && player->view <= 0) {
+        work = ((40 - countdown) * 256) / 40;
+        if (work < 256) {
+            player->fade = work;
+        } else {
+            player->fade = 255;
+        }
+    }
+    if (player->timer == 0) {
+        func_80063B0C(player, player->reverse);
+        func_8005FC04((HpCleanupResource *)player, 4);
+        do {
+            for (work = 0; D_8009AA18.entries[work * 6] >= 0; work++) {
+                if (player->saved_pose == D_8009AA18.entries[work * 6]) {
+                    break;
+                }
+            }
+            entry = (BpRespawnStart *)(work * sizeof(*entry) + (unsigned int)D_8009AA18.entries);
+            selected = work;
+            if (entry->course >= 0) {
+                destination = entry->start;
+                if (destination < 0) {
+                    destination = player->saved_pose;
+                }
+                func_80068BEC(player, destination, entry->x, 0, entry->z);
+                heading = ((BpRespawnStart *)D_8009AA18.entries)[work].heading;
+                if (player->reverse != 0) {
+                    player->rotation.vy = heading + 0x800;
+                } else {
+                    player->rotation.vy = heading;
+                }
+                player->direction = (signed char)((BpRespawnStart *)D_8009AA18.entries)[work].mode;
+                break;
+            }
+            destination = player->saved_pose;
+            func_80068BEC(player, destination, 0, 0, 0);
+        } while (0);
+        player->playback.animation.word_4e4 = -1;
+        player->playback.animation.word_4e0 = player->reverse + 0x24;
+        pitch = catan(0x800) * 3600 >> 12;
+        yaw = player->rotation.vy;
+        if (player->reverse != 0) {
+            yaw += 0x800;
+        }
+        /* The caller passes the full angle, which the callee stores as a short. */
+        ((void (*)())func_8005FA78)(camera, pitch, yaw, position[0], position[1], position[2]);
+        for (work = 0; work < 4; work++) {
+            func_80060704((HpControlPlayer *)player, 0, 0);
+        }
+        *adjust = 0;
+        if (player->recording != 0) {
+            player->recording = 0;
+            if (player->record_index < player->record_count && player->records != 0) {
+                player->records[player->record_index].score.origin_x =
+                    player->saved_score.score.origin_x;
+                player->records[player->record_index].score.origin_z =
+                    player->saved_score.score.origin_z;
+                player->record_index++;
+            }
+        }
+        func_80074FF0((HpFramePlayer *)player, side, selected);
+        func_8007A394(player->effects);
+    } else {
+        history_count = player->history_count;
+        if (history_count < 7500) {
+            player->history_count = history_count + 1;
+            player->input_history[history_count] = player->poses[0].position.vx;
+        }
+        for (work = 2; work != 0; work--) {
+            player->poses[work] = player->poses[work - 1];
+        }
     }
 }
