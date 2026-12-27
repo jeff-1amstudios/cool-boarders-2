@@ -947,3 +947,4 @@ Clip3FTP = 0x80022A18; // type:func
 RCpolyFT3 = 0x80024CC0; // type:func
 SetPolyFT3 = 0x80028D84; // type:func
 SetPolyFT4 = 0x80028DD4; // type:func
+GsTMDdivTF3L = 0x80024600; // type:func
