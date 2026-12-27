@@ -444,6 +444,12 @@ segments:
   - - 74320
     - asm
     - body_12250
+  - - 77684
+    - c
+    - func_8006DADC
+  - - 78456
+    - asm
+    - body_13278
   - - 81536
     - c
     - func_8006E9E8
