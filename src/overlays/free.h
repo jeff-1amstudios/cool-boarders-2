@@ -1661,4 +1661,50 @@ typedef struct FreeBoundaryPlayer {
 
 int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height);
 
+typedef struct FreeTriggerSounds {
+    short id[3];
+} FreeTriggerSounds;
+
+/* The trigger list follows the boundary list in the same course entry. */
+typedef struct FreeTriggerGeometry {
+    unsigned char unknown_00[0x14];
+    unsigned short edge_count;
+    unsigned short count;
+    unsigned short *edges;
+    unsigned short *entries;
+} FreeTriggerGeometry;
+
+typedef struct FreeTriggerHistory {
+    short entries[12];
+    short count;
+    short collected[5];
+    short collected_count;
+} FreeTriggerHistory;
+
+/* View of the player fields used when crossing a trigger edge. */
+typedef struct FreeTriggerPlayer {
+    FreeTriggerGeometry *geometry;
+    unsigned char unknown_0004[0x24];
+    FreeSurfaceMotionState motion;
+    unsigned char unknown_0080[0x65c];
+    FreeObjectParameters parameters;
+    short surface, surface_result;
+    short contact_a, contact_b;
+    FreeTelemetryControls controls;
+    unsigned char unknown_075c[0x7c];
+    int timer_a, timer_b;
+    unsigned char unknown_07e0[0x48];
+    FreeTriggerHistory history;
+    unsigned char unknown_084e[2];
+    FreeScoreEntry *entries;
+    unsigned char unknown_0854[0x34];
+    short capacity, used;
+    int blocked;
+    unsigned char unknown_0890[0x426];
+    short checkpoint;
+    unsigned char unknown_0cb8[0x3c66];
+    signed char secondary_view;
+    unsigned char spawn_flags;
+} FreeTriggerPlayer;
+
 #endif

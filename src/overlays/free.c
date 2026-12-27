@@ -781,6 +781,8 @@ extern short D_800985BA;
 extern int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
                          VECTOR *position, unsigned int surface);
 
+extern FreeTriggerSounds D_80096FC8;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -13693,4 +13695,205 @@ int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height)
         if (D_800A2A48 != 0 && kind <= 0) D_800A2A48--;
     }
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x80071AD0
+void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
+{
+    FreeTriggerPlayer *player = (FreeTriggerPlayer *)rail;
+    FreeTriggerSounds sounds;
+    VECTOR a, b, result;
+    unsigned short count;
+    FreeTelemetryControls *controls;
+    short secondary_view;
+    unsigned short *entries;
+    FreeTriggerHistory *history;
+    int edge_index;
+    const int one = 1;
+    short volume;
+    int hit;
+    unsigned short kind;
+    FreeBoundaryEdge *edge;
+    FreeBoundaryPoint *first, *second;
+    int index, slot;
+
+    secondary_view = player->secondary_view;
+    entries = player->geometry->entries;
+    count = player->geometry->count;
+    volume = player->spawn_flags;
+    sounds = D_80096FC8;
+    history = &player->history;
+    controls = &player->controls;
+
+    for (edge_index = 0; edge_index < count; edge_index++) {
+        edge = D_800A2A3C + entries[edge_index];
+        if (D_800983E0 != -1) {
+            first = D_800A2A38 + edge->first;
+            second = D_800A2A38 + edge->second;
+        } else {
+            first = D_800A2A38 + edge->second;
+            second = D_800A2A38 + edge->first;
+        }
+
+        kind = edge->surface;
+        switch (kind) {
+        case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+        case 0x21: case 0x22: case 0x23: case 0x24:
+        case 0x29: case 0x2a: case 0x2b:
+        case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36: case 0x37:
+            a.vx = first->x;
+            a.vy = 0;
+            a.vz = first->z;
+            b.vx = second->x;
+            b.vy = 0;
+            b.vz = second->z;
+
+            hit = func_80072AAC(&a, &b, previous, position, &result);
+            if (hit == -1) {
+                switch (kind) {
+                case 0x31:
+                    if (player->checkpoint == one) player->checkpoint++;
+                    break;
+                case 0x32:
+                    if (player->checkpoint == 2) player->checkpoint++;
+                    break;
+                case 0x34:
+                    if (player->checkpoint == 3) player->checkpoint++;
+                    break;
+                case 0x33:
+                    /* Only the first crossing of each edge can start a score entry. */
+                    if (secondary_view > 0) break;
+                    hit = entries[edge_index];
+                    for (index = 0; index < history->count; index++) {
+                        if (history->entries[index] == hit) break;
+                    }
+                    if (index != history->count) break;
+
+                    if (player->blocked == 0 && player->used < player->capacity) {
+                        if (player->motion.mode != 0 && controls->disabled == 0) {
+                            player->blocked = -1;
+                        } else {
+                            slot = player->used++;
+                            func_80075720(&player->entries[slot]);
+                            ((BpRunScore *)player->entries)[slot].score.origin_x = previous->vx;
+                            ((BpRunScore *)player->entries)[slot].score.origin_z = previous->vz;
+                            ((BpRunScore *)player->entries)[slot].score.unknown_26 = 0;
+                            player->timer_a = 0;
+                            player->timer_b = 0;
+                            if (secondary_view == 0 && volume != 0 && controls->disabled == 0)
+                                func_8006A9FC(10);
+                        }
+                    }
+
+                    index = history->count;
+                    history->entries[index] = hit;
+                    if (index < 11) history->count = ++index;
+                    break;
+                case 0x29:
+                    player->surface = 2;
+                    break;
+                case 0x2a:
+                    player->surface = one;
+                    break;
+                case 0x2b:
+                    player->surface = 3;
+                    break;
+                case 0x37:
+                    if (secondary_view > 0) break;
+                    switch (D_800A3C14[10]) {
+                    case 2:
+                        /* Count distinct edges and signal completion on the fifth. */
+                        if (history->collected_count < 5) {
+                            hit = entries[edge_index];
+                            for (index = 0; index < history->collected_count; index++) {
+                                if (history->collected[index] == hit) break;
+                            }
+                            if (index == history->collected_count) {
+                                history->collected[index] = hit;
+                                history->collected_count++;
+                            }
+                            if (secondary_view == 0 && volume != 0) {
+                                if (history->collected_count == 5) {
+                                    D_80047D14 = one;
+                                    D_800A39D4->values[2] = -1;
+                                    D_800A39D4->values[3] = -1;
+                                    func_8006A9FC(0x1a);
+                                }
+                                index = 0x20;
+                                break;
+                            }
+                        }
+                        index = 0x20;
+                        break;
+                    case 8:
+                        index = sounds.id[rand() % 3];
+                        break;
+                    case 6:
+                        index = 0x20;
+                        break;
+                    default:
+                        index = 0x20;
+                        break;
+                    }
+                    if (index >= 0) {
+                        func_80016860(index, player->spawn_flags);
+                        continue;
+                    }
+                    break;
+                case 0x35:
+                    if (secondary_view > 0) break;
+                    D_800A2A50 = -1;
+                    D_800A2A4C = 0x1000;
+                    continue;
+                case 0x36:
+                    if (secondary_view == 0 && volume != 0) {
+                        if (D_800A2A58[D_800A2A54].value < D_800A2A4C &&
+                            D_800A2A50 != 0 && D_800A2A58[D_800A2A54].active != 0)
+                            func_8006A9FC(D_800A2A58[D_800A2A54].unknown_02);
+                        D_800A2A58[D_800A2A54].active = 0;
+                        D_800A2A54++;
+                        if (D_800A2A54 > 1) {
+                            D_800A2A54 = one;
+                            continue;
+                        }
+                    }
+                    break;
+                case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+                    player->contact_a = kind;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    player->contact_b = kind;
+                    break;
+                }
+            } else if (hit == -2) {
+                switch (kind) {
+                case 0x29: case 0x2a: case 0x2b:
+                    player->surface = 0;
+                    break;
+                case 0x36:
+                    if (secondary_view <= 0) {
+                        D_800A2A54--;
+                        if (D_800A2A54 < 0) {
+                            D_800A2A54 = 0;
+                            continue;
+                        }
+                    }
+                    break;
+                case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+                    player->contact_a = D_800A3BD8;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    player->contact_b = D_800A3BE8;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+
+    if (player->motion.mode == 0) {
+        player->surface_result = func_80066A3C(&player->parameters.kind, player->surface);
+    }
+    if (D_800A2A48 != 0 && secondary_view <= 0)
+        D_800A2A48--;
 }
