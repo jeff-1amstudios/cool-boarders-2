@@ -823,6 +823,9 @@ extern unsigned int func_8006E534(BpModelObject *object, SVECTOR *position, Comb
 
 extern CombTriggerSounds D_80098EF8;
 
+extern CombCollisionTable D_80099078;
+extern CombCollisionTable D_80099098;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -15475,4 +15478,301 @@ void func_80071348(CombCoursePlayer *player, VECTOR *previous, VECTOR *position)
     if (D_800A4B90 != 0 && secondary_view <= 0) {
         D_800A4B90--;
     }
+}
+
+// FUNCTION: COMB.BIN:0x800728EC
+void func_800728EC(CombPlayer *base, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    CombImpactPlayerView *player = (CombImpactPlayerView *)base;
+    CombCollisionResponse *response = &player->response;
+    CombCollisionTable loss;
+    CombCollisionTable thresholds;
+    short camera_mode = player->camera->camera_mode;
+    unsigned int volume = player->volume;
+    int secondary = player->secondary_view;
+    unsigned int object_index = player->object->index;
+    int backwards;
+    int reflected;
+    int component;
+    int effective_angle;
+    int incoming;
+    int edge_angle;
+    int magnitude;
+    int group;
+    int speed;
+    int heading_mode;
+    int band;
+    int impact_speed;
+    unsigned int reaction;
+    int speed_scale;
+    int sample;
+    int angle;
+    int degrees;
+    int scratch;
+
+    loss = D_80099078;
+    thresholds = D_80099098;
+    if (player->forward == 0) {
+        scratch = ratan2(-movement->vx, -movement->vz);
+    } else {
+        scratch = ratan2(movement->vx, movement->vz);
+    }
+
+    /* The single-pass scopes keep the angle and magnitude calculations together. */
+    do {
+        scratch = (scratch - player->heading) << 20 >> 20;
+        backwards = -((unsigned int)(scratch + 0x400) > 0x800);
+        scratch = movement->vx;
+        magnitude = scratch * scratch;
+        scratch = movement->vz;
+        magnitude += scratch * scratch;
+        magnitude = SquareRoot0(magnitude);
+        magnitude *= 480;
+    } while (0);
+
+    edge_angle = ratan2(edge->vx, edge->vz);
+    incoming = ratan2(movement->vx, movement->vz);
+    scratch = player->velocity.vx >> 6;
+    speed = scratch * scratch;
+    scratch = player->velocity.vz >> 6;
+    speed = SquareRoot12(speed + scratch * scratch);
+
+    /* Reflect the incoming direction about the edge, wrapping the difference to 12 bits. */
+    do {
+        incoming -= edge_angle;
+        incoming <<= 20;
+        scratch = incoming >> 20;
+        edge_angle -= scratch;
+    } while (0);
+    reflected = edge_angle;
+    angle = __builtin_abs(scratch);
+    if (angle > 0x400) {
+        scratch = 0x800 - angle;
+    } else {
+        scratch = angle;
+    }
+
+    switch (surface) {
+    case 5: case 7: case 29: case 34: case 35:
+        group = 1;
+        if (D_800A5D5C->course == 5) {
+            sample = 30;
+            break;
+        }
+        goto normal_impact;
+    case 3: case 9: case 10: case 27: case 30:
+        group = 1;
+normal_impact:
+        sample = 11;
+        break;
+    case 4:
+        group = 2;
+        sample = 30;
+        break;
+    case 11: case 12: case 28: case 31: case 33:
+    case 57: case 58: case 59:
+        group = 3;
+        sample = 30;
+        break;
+    case 70:
+        group = 4;
+        sample = 12;
+        break;
+    case 1: case 2:
+    default:
+        group = 0;
+        sample = 10;
+        break;
+    }
+
+    if (sample >= 0 && D_800A4B90 == 0) {
+        if (secondary == 0 && camera_mode != 3) {
+            func_80016860(sample, player->volume);
+            D_800A4B90 = 15;
+        }
+        sample = -1;
+    }
+
+    impact_speed = (magnitude * 36 / 10) * 17 / 0xB000;
+    degrees = scratch * 90 / 1024;
+    effective_angle = D_800A5D10;
+    if (effective_angle == 0) {
+        effective_angle = degrees;
+    }
+    {
+        int score = (impact_speed - 40) * 75 + (effective_angle - 15) * 100;
+
+        for (band = 0; band < 3; band++) {
+            if (score < thresholds.values[group][band]) {
+                break;
+            }
+        }
+    }
+    switch (band) {
+    case 0:
+        reaction = 0;
+        break;
+    case 1:
+        reaction = 1;
+        break;
+    case 2:
+        reaction = 3;
+        sample = 8;
+        break;
+    default:
+        reaction = 4;
+        if (surface == 70) {
+            reaction = 3;
+            sample = 8;
+        } else {
+            sample = 7;
+        }
+        break;
+    }
+    if (impact_speed > 40 && degrees > 75 && surface != 70) {
+        sample = 9;
+        reaction = 5;
+    }
+    if (effective_angle < 16 || impact_speed < 40) {
+        reaction = 0;
+    }
+
+    band = impact_speed / 40;
+    if (band > 2) {
+        band = 2;
+    }
+    scratch = degrees / 5;
+    speed_scale = 9000 - scratch * loss.values[group][band];
+    if (speed_scale < 100) {
+        speed_scale = 100;
+    }
+
+    if (band != 2) {
+        if (degrees < 60) {
+            if (band == 0) {
+                heading_mode = 1;
+            } else {
+                heading_mode = 2;
+            }
+        } else {
+            heading_mode = 3;
+        }
+    } else {
+        if (degrees < 45) {
+            heading_mode = 2;
+        } else {
+            heading_mode = 3;
+        }
+    }
+
+    if (heading_mode == 1) {
+        scratch = player->heading;
+    } else if (heading_mode != 0 && heading_mode < 4) {
+        scratch = reflected;
+        if (heading_mode == 3) {
+            response->reverse_timer = 90;
+            scratch -= 0x800;
+        }
+        if (player->forward == 0) {
+            scratch -= 0x800;
+        }
+        if (backwards) {
+            scratch -= 0x800;
+        }
+    }
+    if (response->heading_lock == 0) {
+        player->heading = scratch << 20 >> 20;
+    }
+
+    scratch = -1;
+    switch (reaction) {
+    case 1:
+        response->target_turn = angle > 0x400 ? -30 : 30;
+        response->turn = response->target_turn;
+        scratch = 35;
+        break;
+    case 2:
+        response->target_turn = angle > 0x400 ? -15 : 15;
+        response->turn = response->target_turn;
+        scratch = 35;
+        break;
+    case 3:
+        if (player->response.active == 0) {
+            player->response.active = 1;
+            player->response.kind = angle <= 0x400 ? 2 : 1;
+            player->impact_speed = player->speed;
+            if (player->flags != 0 && player->camera->camera_mode != 3) {
+                player->collision_count++;
+            }
+        }
+        if (player->volume != 0) {
+            func_80016860(7, player->volume);
+        }
+        scratch = 35;
+        break;
+    case 4:
+        if (player->response.active == 0) {
+            player->response.active = 2;
+            player->response.kind = 3;
+            player->impact_speed = player->speed;
+            if (player->flags != 0 && player->camera->camera_mode != 3) {
+                player->collision_count++;
+            }
+        }
+        if (player->volume != 0) {
+            func_80016860(8, player->volume);
+        }
+        break;
+    case 5:
+        if (player->response.active == 0) {
+            player->response.active = 2;
+            player->response.kind = 4;
+            player->impact_speed = player->speed;
+            if (player->flags != 0 && player->camera->camera_mode != 3) {
+                player->collision_count++;
+            }
+        }
+        if (player->volume != 0) {
+            func_80016860(8, player->volume);
+        }
+        break;
+    case 0:
+    default:
+        break;
+    }
+    if (secondary == 0 && volume != 0 && camera_mode != 3 && scratch >= 0) {
+        func_80069D84(scratch, object_index);
+    }
+
+    response->angular = 0;
+    response->lateral = 0;
+    if (response->heading_lock == 0) {
+        response->vertical = 0;
+    }
+
+    speed = speed * speed_scale / 10000;
+    if (speed < 0x3984) {
+        speed = 0x3983;
+    }
+    component = speed >> 6;
+    player->velocity.vx = component * (rsin(reflected) >> 6);
+    component *= rcos(reflected) >> 6;
+    scratch = player->velocity.vx >> 6;
+    do {
+        magnitude = scratch * scratch;
+        scratch = component >> 6;
+        player->velocity.vz = component;
+        magnitude += scratch * scratch;
+        magnitude = SquareRoot12(magnitude);
+        player->speed = magnitude;
+    } while (0);
+
+    if (sample >= 0 && D_800A4B90 == 0 && secondary == 0 && camera_mode != 3) {
+        func_80016860(sample, player->volume);
+        D_800A4B90 = 15;
+    }
+    if (secondary <= 0) {
+        D_800A4B98 = 0;
+    }
+    response->last_surface = -1;
 }

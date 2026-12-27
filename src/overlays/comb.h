@@ -2080,4 +2080,50 @@ typedef struct CombTriggerPlayer {
     unsigned char volume;
 } CombTriggerPlayer;
 
+typedef struct CombCollisionTable {
+    short values[5][3];
+} CombCollisionTable;
+
+typedef struct CombCollisionResponse {
+    int kind;
+    int active;
+    int unknown_08;
+    short turn;
+    short target_turn;
+    int lateral;
+    int angular;
+    int unknown_18[2];
+    int vertical;
+    int unknown_24[2];
+    short reverse_timer;
+    unsigned char unknown_2e[12];
+    short heading_lock;
+    short last_surface;
+} CombCollisionResponse;
+
+typedef struct CombImpactPlayerView {
+    unsigned char unknown_0000[0x1DA];
+    short heading;
+    unsigned char unknown_01dc[0x4FC];
+    CombCameraModeView *camera;
+    unsigned char unknown_06dc[0x58];
+    CombCollisionResponse response;
+    unsigned char unknown_0774[0x4E0];
+    short forward;
+    unsigned char unknown_0c56[0x80];
+    short collision_count;
+    unsigned char unknown_0cd8[0x3C10];
+    VECTOR velocity;
+    int speed;
+    int impact_speed;
+    unsigned char unknown_4900[0x18];
+    short flags;
+    unsigned char unknown_491a[4];
+    signed char secondary_view;
+    unsigned char volume;
+    CombObjectState *object;
+} CombImpactPlayerView;
+
+void func_800728EC(CombPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+
 #endif
