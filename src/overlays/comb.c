@@ -17756,3 +17756,129 @@ finish_animation:
         rider->surfaces[i - 1];
     }
 }
+
+// FUNCTION: COMB.BIN:0x800751B0
+void func_800751B0(CombRacePlayer *racer, int side)
+{
+    CombRecoveryPlayer *player = (CombRecoveryPlayer *)racer;
+    int x = player->velocity.vx >> 6;
+    int value;
+    int z = player->velocity.vz >> 6;
+    short secondary = player->secondary_view;
+    unsigned int changed = player->surfaces[0].kind ^ player->surfaces[1].kind;
+    CombMotionState *motion = player->motion;
+    short *braking;
+    int *position;
+    int *previous_position;
+    int countdown;
+    int history;
+    int selected;
+    short *entry;
+    int active;
+    int angle;
+    int start;
+    int heading;
+
+    value = x * x;
+    player->speed = SquareRoot12(value + z * z);
+    func_800622D8((CombSurfaceMotionPlayer *)player);
+    func_80062694((CombSpeedPlayer *)player, player->surfaces[1].mode, -1,
+                 changed & ((unsigned int)D_8009FF62 << (side << 4)), 0, 0);
+    func_8006CB0C((CombCoursePlayer *)player);
+    value = player->direction + 7;
+    player->playback.animation.word_4e0 = value;
+    func_80065968(&player->playback, value, 2, 0);
+
+    braking = &player->surfaces[1].mode;
+    position = &player->surfaces[0].x;
+    previous_position = &player->surfaces[1].x;
+    switch (((BpViewState *)motion)->unknown_02) {
+    case 1:
+        func_80061AB0((CombMotionPlayer *)player, (int *)&player->saved_position);
+        break;
+    case 5:
+        func_80061AFC((CombMotionPlayer *)player, (int *)&player->saved_position);
+        break;
+    default:
+        func_80061A64((CombMotionPlayer *)player, (int *)&player->saved_position);
+        break;
+    }
+    ((CombCameraModeView *)motion)->view.super->flg = 0;
+    countdown = player->countdown - 1;
+    player->countdown = countdown;
+    if (countdown < 30 && (secondary << 16) <= 0 && player->secondary_view <= 0) {
+        value = ((40 - countdown) * 256) / 40;
+        if (value < 256) player->opacity = value;
+        else player->opacity = 255;
+    }
+
+    if (player->countdown == 0) {
+        func_80064984((CombPlayerReset *)player, player->direction);
+        func_80060940((CombPlayerCameraView *)player, 4);
+
+        /* Each course start occupies six halfwords, with a negative surface as sentinel. */
+        for (value = 0; D_800A4CB0.entries[value * 6] >= 0; value++) {
+            if (player->saved_surface == D_800A4CB0.entries[value * 6]) {
+                break;
+            }
+        }
+        entry = (short *)(value * 12 + (int)D_800A4CB0.entries);
+        selected = value;
+        if (entry[0] >= 0) {
+            start = entry[1];
+            if (start < 0) start = player->saved_surface;
+            func_80069ACC((CombStartPlayer *)player, start, entry[4], 0, entry[5]);
+            heading = *(short *)(value * 12 + (int)D_800A4CB0.entries + 6);
+            if (player->direction != 0) {
+                player->rotation.vy = heading + 0x800;
+            } else {
+                player->rotation.vy = heading;
+            }
+            player->start_mode = *(signed char *)(value * 12 + (int)D_800A4CB0.entries + 4);
+        } else {
+            start = player->saved_surface;
+            func_80069ACC((CombStartPlayer *)player, start, 0, 0, 0);
+        }
+
+        player->playback.animation.word_4e4 = -1;
+        player->playback.animation.word_4e0 = player->direction + 0x24;
+        angle = catan(0x800) * 3600 >> 12;
+        active = player->rotation.vy;
+        if (player->direction != 0) active += 0x800;
+        /* This call passes the full angle word. The callee stores its low half. */
+        ((void (*)(CombMotionState *, int, int, int, int, int))func_800607B4)(
+            motion, angle, active, position[0], position[1], position[2]);
+        for (value = 0; value < 4; value++) {
+            func_80061440((CombCameraPlayerView *)player, 0, 0);
+        }
+
+        *braking = 0;
+        if (player->pending_entry != 0) {
+            player->pending_entry = 0;
+            if (player->entry_index < player->entry_count && player->entries != 0) {
+                player->entries[player->entry_index].score.origin_x = player->score.origin_x;
+                player->entries[player->entry_index].score.origin_z = player->score.origin_z;
+                player->entry_index++;
+            }
+        }
+        func_800756DC((CombPlayerHistoryView *)player, side, selected);
+        func_8007ABC8(player->effects);
+    } else {
+        if (player->surfaces[0].mode == 0) {
+            value = 1;
+        } else {
+            value = 1;
+            if (player->surfaces[0].mode >= 0) value = player->surfaces[0].mode > 2;
+        }
+        func_8007A218(player->effects, position[0] - previous_position[0],
+                     position[1] - previous_position[1], position[2] - previous_position[2], value);
+        history = player->history_count;
+        if (history < 7500) {
+            player->history_count = history + 1;
+            player->input_history[history] = player->surfaces[0].kind;
+        }
+        for (value = 2; value != 0; value--) {
+            player->surfaces[value] = player->surfaces[value - 1];
+        }
+    }
+}
