@@ -12652,6 +12652,24 @@ void func_800942C8(int font, int translucent, unsigned char red,
     sprite->code = code;
 }
 
+// FUNCTION: FREE.BIN:0x8009431C
+void func_8009431C(int *input, int *output)
+{
+    if (D_800A39B0.vx != D_800A3C50.vx ||
+        D_800A39B0.vy != D_800A3C50.vy ||
+        D_800A39B0.vz != D_800A3C50.vz) {
+        D_800A3D70 = D_80058E20;
+        D_800A39B0.vx = -D_800A3C50.vx;
+        D_800A39B0.vy = -D_800A3C50.vy;
+        D_800A39B0.vz = -D_800A3C50.vz;
+        RotMatrix(&D_800A39B0, &D_800A3D70);
+        D_800A39B0 = D_800A3C50;
+    }
+    PushMatrix();
+    ApplyMatrixLV(&D_800A3D70, (VECTOR *)input, (VECTOR *)output);
+    PopMatrix();
+}
+
 // FUNCTION: FREE.BIN:0x8009448C
 void func_8009448C(SVECTOR *input, SVECTOR *output)
 {
