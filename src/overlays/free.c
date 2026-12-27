@@ -115,8 +115,8 @@ extern int func_8006BBA8(GsOT *ot, void *state, int changing, FreeObject *object
                          int value, int previous, int active, int mode);
 extern void func_8006CB5C(GsOT *ot, void *state, int value, void *entries,
                           int count, int sixth, int seventh, int eighth, int flags);
-extern void func_8006BF8C(GsOT *ot, void *entry, void *state, int value,
-                          int changing, int extra);
+extern void func_8006BF8C(GsOT *ot, FreeTelemetry *entry, void *state_data,
+                          int direction, int changing, int extra);
 extern short D_800A28E0;
 
 extern void func_8006C7DC(GsOT *ot, void *state, int changing);
@@ -748,6 +748,8 @@ extern int D_800982D8[7];
 extern void func_80095024(BpAnimationState *state, GsDOBJ3 *objects,
                           GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
                           int object_count, unsigned long *pmd);
+
+extern PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int value, int *state, int changing);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -4479,6 +4481,26 @@ void func_8006B938(GsOT *ot, FreeObject *player, unsigned int shift)
     }
     D_80058ACC = (PACKET *)quad;
     PopMatrix();
+}
+
+// FUNCTION: FREE.BIN:0x8006BF8C
+void func_8006BF8C(GsOT *ot, FreeTelemetry *entry, void *state,
+                   int direction, int changing, int extra)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int value = entry->total;
+
+    if (direction < 0) {
+        value = -value;
+    } else if (direction == 0) {
+        value = 0;
+    }
+    if (*(int *)state >= 0) {
+        D_80058ACC = func_8007BC48(tag, D_80058ACC, value, state, changing);
+    }
+    if (D_800A3BDC != 0) {
+        func_8006C02C(ot, entry);
+    }
 }
 
 // FUNCTION: FREE.BIN:0x8006C02C
