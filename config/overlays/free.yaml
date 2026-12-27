@@ -391,8 +391,11 @@ segments:
     - c
     - func_8006C7DC
   - - 72880
+    - c
+    - func_8006C818
+  - - 72968
     - asm
-    - body_11cb0
+    - body_11d08
   - - 73108
     - c
     - func_8006C8FC
