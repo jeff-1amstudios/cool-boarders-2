@@ -2304,4 +2304,18 @@ typedef struct BpUnlitGT3Primitive {
     u_short pad2;
 } BpUnlitGT3Primitive;
 
+struct TMD_P_G3 {
+    unsigned short count;
+    unsigned short header;
+    CVECTOR color;
+    unsigned short n0, v0;
+    unsigned short n1, v1;
+    unsigned short n2, v2;
+};
+
+typedef struct BpG3Scratch {
+    DVECTOR screen[3];
+    CVECTOR colors[3];
+} BpG3Scratch;
+
 #endif
