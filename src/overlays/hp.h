@@ -1244,4 +1244,32 @@ typedef struct HpInitializationResource {
     HpStartRecord *record;
 } HpInitializationResource;
 
+#include "bp.h"
+
+/* HP reuses the scoring prefix; origin_x holds distance and origin_z heading. */
+typedef struct HpScore {
+    BpScore score;
+    short direction;
+    short unknown_32;
+} HpScore;
+
+typedef struct HpScorePlayer {
+    unsigned char unknown_0000[0x6dc];
+    BpScoreLimit limit;
+    unsigned char unknown_0700[0x34];
+    BpScoreMotion motion;
+    unsigned char unknown_075c[0x198];
+    unsigned char *records;
+    unsigned char unknown_08f8[0x36];
+    short record_index;
+    unsigned char unknown_0930[4];
+    BpScoreMove moves[13];
+    unsigned char unknown_0cdc[0xa];
+    BpScoreSelection selections[2];
+    unsigned char unknown_0cee[0xa];
+    short reverse;
+    short unknown_0cfa;
+    int direction;
+} HpScorePlayer;
+
 #endif

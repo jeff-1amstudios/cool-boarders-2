@@ -841,6 +841,14 @@ extern unsigned char D_80093A93[];
 extern unsigned char D_80093A94[];
 extern signed char D_80093A95[];
 
+extern int D_8009399C[13];
+extern unsigned short D_800939D0[16];
+extern unsigned short D_800939F0[8];
+extern void func_80069C30(HpScoreInput *score, HpClearRecord *record, HpScoreInput *entry);
+extern void func_80069E90(BpScore *score, HpClearRecord *record, int mode);
+extern void func_80069338(BpScore *score);
+extern int func_800693C8(BpScore *score);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -13038,4 +13046,93 @@ normal:
     values[16] = D_80093A95[index * 10];
     values[19] = kind;
     return mode;
+}
+
+// FUNCTION: HP.BIN:0x80068F20
+void func_80068F20(HpScorePlayer *player, HpScore *output)
+{
+    BpScoreLimit *limit = &player->limit;
+    BpScoreMotion *motion = &player->motion;
+    int value, angle, slot, result;
+    HpScorePlayer *move_player;
+
+    value = output->score.origin_z;
+    angle = value < 0 ? -value : value;
+    value = angle;
+    angle = value > 0x400 ? 0x800 - value : value;
+    value = angle >> 7;
+    /* Index 8 reads the first halfword of the following table. */
+    output->score.heading_bonus = *(unsigned short *)((unsigned long)D_800939F0 + value * 2);
+    slot = 0;
+    do {
+        angle = player->selections[slot].override;
+        if (angle != 0) {
+            value = angle;
+            goto check_selection;
+        }
+        goto fallback_selection;
+    found_move:
+        output->score.move_index[slot] = result;
+        goto score_move;
+    fallback_selection:
+        value = player->selections[slot].fallback;
+    check_selection:
+        output->score.move_index[slot] = -1;
+        if (value >= 0) {
+            result = 0;
+            move_player = player;
+            do {
+                if (value == move_player->moves[0].id) goto found_move;
+                result++;
+                move_player = (HpScorePlayer *)((unsigned char *)move_player + sizeof(BpScoreMove));
+            } while (result < 13);
+    score_move:
+            /* A missed move reads the first word of the height table. */
+            value = *(int *)((unsigned long)D_8009399C + result * 4);
+            if (slot != 0) output->score.move_bonus[slot] = value + value / 2;
+            else output->score.move_bonus[0] = value;
+        }
+        slot++;
+    } while (slot < 2);
+    if (output->score.move_bonus[0] != 0) output->score.duration_bonus = motion->move_duration + 20;
+    else output->score.duration_bonus = 0;
+    output->score.distance_bonus = (unsigned int)output->score.origin_x >> 8;
+    value = output->score.height * 100 / limit->maximum;
+    if (value < 50) value = value / 10;
+    else {
+        if (value >= 99) value = 100;
+        value = (value - 50) / 5 + 5;
+    }
+    output->score.height_bonus = D_800939D0[value];
+    value = motion->first_rotation;
+    output->score.rotations[0] = value;
+    if (value != 0) value = value < 0 ? value + 1 : value - 1;
+    slot = value < 0 ? -value : value;
+    if (slot < 5) output->score.rotation_bonus[0] = slot * 100;
+    else if (slot < 8) output->score.rotation_bonus[0] = (slot - 4) * 50 + 400;
+    else output->score.rotation_bonus[0] = (slot - 7) * 30 + 550;
+    if (output->direction == 0) {
+        result = -(player->direction == 0) & 30;
+        slot = (value >> 31) & 30;
+    } else {
+        result = -(player->direction != 0) & 30;
+        slot = -(value > 0) & 30;
+    }
+    output->score.reverse_bonus = result;
+    output->score.unknown_07 = slot;
+    value = motion->second_rotation;
+    output->score.rotations[1] = value;
+    output->score.rotation_bonus[1] = (value >= 0 ? value * 25 : -value * 25) * 16;
+    if (motion->first_rotation != 0 && motion->second_rotation != 0) {
+        short bonus = 50;
+        if (output->score.combined_flag != 0) bonus = 100;
+        output->score.combined_bonus = bonus;
+    }
+    if (output->score.reverse == 0 && output->score.rotation_bonus[0] == 0 && player->reverse != 0)
+        output->score.unknown_08[0] = 40;
+    value = player->record_index - 1;
+    func_80069C30((HpScoreInput *)output, &D_8009A86C, (HpScoreInput *)(player->records + value * 0x34));
+    func_80069E90(&output->score, &D_8009A86C, -(motion->reduced_score == 0));
+    if (motion->reduced_score != 0) func_80069338(&output->score);
+    func_800693C8(&output->score);
 }
