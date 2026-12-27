@@ -550,8 +550,8 @@ segments:
     - c
     - func_80075824
   - - 110076
-    - asm
-    - body_1adfc
+    - c
+    - func_80075964
   - - 111400
     - c
     - func_80075E90

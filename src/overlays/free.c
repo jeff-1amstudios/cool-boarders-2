@@ -790,6 +790,8 @@ extern void func_80066DF0(FreeResultPlayer *player, int mode, int value);
 
 extern char D_800972C4[2];
 
+extern void func_800667FC(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -14466,4 +14468,132 @@ int func_80074F04(GsOT *ot, char **items, unsigned short count, short x,
     }
 
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x80075964
+void func_80075964(FreeSpawnPlayerView *racer, int side)
+{
+    FreeRecoveryPlayer *player = (FreeRecoveryPlayer *)racer;
+    int x = player->velocity.vx >> 6;
+    int value;
+    int z = player->velocity.vz >> 6;
+    short secondary = player->secondary_view;
+    unsigned int changed = player->surfaces[0].kind ^ player->surfaces[1].kind;
+    FreeSurfaceState *motion = player->motion;
+    short *braking;
+    int *position;
+    int *previous_position;
+    int countdown;
+    int history;
+    int selected;
+    short *entry;
+    int active;
+    int angle;
+    int start;
+    int heading;
+
+    value = x * x;
+    player->speed = SquareRoot12(value + z * z);
+    func_80061BF0((FreeSurfaceMotionPlayer *)player);
+    /* The caller supplies two extra zero arguments after the braking mask. */
+    ((void (*)(FreeSpeedPlayer *, int, int, int, int, int))func_80061FAC)(
+        (FreeSpeedPlayer *)player, player->surfaces[1].mode, -1,
+        changed & ((unsigned int)D_8009DE26 << (side << 4)), 0, 0);
+    func_8006D294((FreeSurfaceMotionPlayer *)player);
+    value = player->direction + 7;
+    player->playback.animation.word_4e0 = value;
+    func_800667FC(&player->playback, value, 2, 0);
+
+    braking = &player->surfaces[1].mode;
+    position = &player->surfaces[0].x;
+    previous_position = &player->surfaces[1].x;
+    switch (motion->value_02) {
+    case 1:
+        func_800613B4((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
+        break;
+    case 5:
+        func_80061400((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
+        break;
+    default:
+        func_80061368((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
+        break;
+    }
+    ((FreeCameraModeView *)motion)->view.super->flg = 0;
+    countdown = player->countdown - 1;
+    player->countdown = countdown;
+    if (countdown < 30 && (secondary << 16) <= 0 && player->secondary_view <= 0) {
+        value = ((40 - countdown) * 256) / 40;
+        if (value < 256) player->opacity = value;
+        else player->opacity = 255;
+    }
+
+    if (player->countdown == 0) {
+        func_80064484(player, player->direction);
+        func_80060244((FreeObject *)player, 4);
+
+        /* Each course start occupies six halfwords, with a negative surface as sentinel. */
+        for (value = 0; D_800A2B68.entries[value * 6] >= 0; value++) {
+            if (player->saved_surface == D_800A2B68.entries[value * 6]) {
+                break;
+            }
+        }
+        entry = (short *)(value * 12 + (int)D_800A2B68.entries);
+        selected = value;
+        if (entry[0] >= 0) {
+            start = entry[1];
+            if (start < 0) start = player->saved_surface;
+            func_8006A788((FreeSpawnPlayerView *)player, start, entry[4], 0, entry[5]);
+            heading = *(short *)(value * 12 + (int)D_800A2B68.entries + 6);
+            if (player->direction != 0) {
+                player->rotation.vy = heading + 0x800;
+            } else {
+                player->rotation.vy = heading;
+            }
+            player->start_mode = *(signed char *)(value * 12 + (int)D_800A2B68.entries + 4);
+        } else {
+            start = player->saved_surface;
+            func_8006A788((FreeSpawnPlayerView *)player, start, 0, 0, 0);
+        }
+
+        player->playback.animation.word_4e4 = -1;
+        player->playback.animation.word_4e0 = player->direction + 0x24;
+        angle = catan(0x800) * 3600 >> 12;
+        active = player->rotation.vy;
+        if (player->direction != 0) active += 0x800;
+        /* This call passes the full angle word. The callee stores its low half. */
+        ((void (*)(FreeSurfaceState *, int, int, int, int, int))func_800600B8)(
+            motion, angle, active, position[0], position[1], position[2]);
+        for (value = 0; value < 4; value++) {
+            func_80060D44((FreeObject *)player, 0, 0);
+        }
+
+        *braking = 0;
+        if (player->pending_entry != 0) {
+            player->pending_entry = 0;
+            if (player->entry_index < player->entry_count && player->entries != 0) {
+                player->entries[player->entry_index].score.origin_x = player->score.origin_x;
+                player->entries[player->entry_index].score.origin_z = player->score.origin_z;
+                player->entry_index++;
+            }
+        }
+        func_80075E90((FreeFramePlayer *)player, side, selected);
+        func_8007B250(player->effects);
+    } else {
+        if (player->surfaces[0].mode == 0) {
+            value = 1;
+        } else {
+            value = 1;
+            if (player->surfaces[0].mode >= 0) value = player->surfaces[0].mode > 2;
+        }
+        func_8007A8A0(player->effects, position[0] - previous_position[0],
+                     position[1] - previous_position[1], position[2] - previous_position[2], value);
+        history = player->history_count;
+        if (history < 7500) {
+            player->history_count = history + 1;
+            player->input_history[history] = player->surfaces[0].kind;
+        }
+        for (value = 2; value != 0; value--) {
+            player->surfaces[value] = player->surfaces[value - 1];
+        }
+    }
 }

@@ -1795,4 +1795,44 @@ typedef struct FreeResultAnimation {
 int func_80074F04(GsOT *ot, char **items, unsigned short count, short x,
                   short y, unsigned int buttons, unsigned int previous);
 
+/* Recovery view of the player, including the saved course start and input history. */
+typedef struct FreeRecoveryPlayer {
+    unsigned char unknown_0000[0x28];
+    FreeSurfaceMotionState surfaces[3];
+    unsigned char unknown_0130[0xA8];
+    SVECTOR rotation;
+    int distance;
+    BpAnimationPlayback playback;
+    FreeSurfaceState *motion;
+    unsigned char unknown_06dc[0x50];
+    short start_mode;
+    unsigned char unknown_072e[0x7E];
+    unsigned char opacity;
+    unsigned char unknown_07ad[0xA3];
+    BpRunScore *entries;
+    BpScore score;
+    unsigned char unknown_0884[4];
+    short entry_count;
+    short entry_index;
+    int pending_entry;
+    unsigned char unknown_0890[0x3C4];
+    short direction;
+    unsigned char unknown_0c56[0x66];
+    int history_count;
+    unsigned char unknown_0cc0[0x160];
+    unsigned short input_history[7500];
+    unsigned char unknown_48b8[4];
+    int countdown;
+    unsigned char unknown_48c0[4];
+    VECTOR saved_position;
+    int saved_surface;
+    unsigned char unknown_48d8[0x10];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48fc[0x18];
+    FreeEffects *effects;
+    unsigned char unknown_4918[6];
+    signed char secondary_view;
+} FreeRecoveryPlayer;
+
 #endif
