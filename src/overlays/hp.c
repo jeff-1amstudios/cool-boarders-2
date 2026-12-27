@@ -873,7 +873,7 @@ extern int func_8006CCA8(BpPlayer *player, BpCoursePoint *points, VECTOR *positi
 extern int func_80070268(VECTOR *first, VECTOR *second, VECTOR *position, VECTOR *destination, int speed);
 extern unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position);
-extern void func_8006CDB8(HpCoursePlayer *player, int damping);
+extern int func_8006CDB8(HpCoursePlayer *player, int damping);
 
 #include "sbc1.h"
 
@@ -905,6 +905,11 @@ extern int D_8009AAD8;
 
 extern int func_80071E98(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                          SVECTOR *edge_end, SVECTOR *intersection);
+
+extern int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+extern int func_8006FDC0(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
+extern short D_80093BE4;
+extern short D_80093BE6;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -15829,4 +15834,248 @@ int func_8006ED40(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
         }
     }
     return best;
+}
+
+// FUNCTION: HP.BIN:0x8006CDB8
+int func_8006CDB8(HpCoursePlayer *player, int damping)
+{
+    VECTOR force, velocity, adjusted, scaled;
+    VECTOR old_position, position;
+    SVECTOR step, actual, direction, normal;
+    VECTOR first, second;
+    int height, result, length, sweep, sum;
+    short collision;
+    BpSurfaceState *current, *previous, *alternate;
+    int previous_height, saved_kind, old_mode, success;
+
+    previous = &player->previous;
+    current = &player->current;
+    alternate = &player->alternate;
+    force = player->force;
+    velocity = player->velocity;
+    old_position = *(VECTOR *)&player->previous.x;
+    success = 0;
+    collision = 0;
+    previous_height = previous->height;
+    player->force.vx = 0;
+    player->force.vy = 0;
+    player->force.vz = 0;
+    saved_kind = current->kind;
+    old_mode = current->mode;
+    if (previous->word_18 == 0)
+        previous_height = func_8006DADC(&old_position, previous->surface, previous, 0);
+    velocity.vx += force.vx / 30;
+    velocity.vy += force.vy / 30;
+    velocity.vz += force.vz / 30;
+    step.vx = (velocity.vx >> 4) / 30;
+    step.vy = (velocity.vy >> 4) / 30;
+    step.vz = (velocity.vz >> 4) / 30;
+    actual = step;
+    direction = step;
+    scaled.vx = step.vx << 4;
+    scaled.vy = step.vy << 4;
+    scaled.vz = step.vz << 4;
+    position.vx = old_position.vx + direction.vx;
+    position.vy = old_position.vy + direction.vy;
+    position.vz = old_position.vz + direction.vz;
+    height = func_8006F444(&position, previous->surface, current, 0);
+    result = -1;
+    if (current->surface < 0) {
+        func_8006E9E8((BpPlayer *)player, &old_position, &position, previous->surface, 0);
+        *current = *previous;
+        result = 0;
+    }
+    if (result != -1) goto done;
+    if (height < position.vy) {
+        collision = -1;
+        current->y += (height - position.vy) / 2;
+        func_8006F538((HpPoseState *)current, &position);
+        height = func_8006F444(&position, current->surface, current, 0);
+        if (current->surface < 0) {
+            height = previous_height;
+            if (position.vy <= height) height = position.vy;
+            position = old_position;
+            *current = *previous;
+        }
+        position.vy = height;
+        current->y = height;
+        if (height < old_position.vy) {
+            result = direction.vx * (position.vx - old_position.vx);
+            result += direction.vy * (position.vy - old_position.vy);
+            result += direction.vz * (position.vz - old_position.vz);
+            sum = direction.vx * direction.vx;
+            sum += direction.vy * direction.vy;
+            sum += direction.vz * direction.vz;
+            length = SquareRoot0(sum);
+            {
+                sweep = position.vx - old_position.vx;
+                sum = sweep * sweep;
+                sweep = position.vy - old_position.vy;
+                sum += sweep * sweep;
+                sweep = position.vz - old_position.vz;
+                sum += sweep * sweep;
+                length *= SquareRoot0(sum);
+            }
+            length = (length >> 6) * (rcos(0x2aa) >> 6);
+            if (result < length) {
+                collision = -2;
+                normal.vx = -previous->normal[2];
+                normal.vy = 0;
+                normal.vz = previous->normal[0];
+                func_80072198((BpPlayer *)player, &direction, &normal, 2);
+                if (((HpInitializationResource *)player)->impact == -1)
+                    ((HpInitializationResource *)player)->value_5220 = -1;
+            }
+        }
+    }
+    if (collision != -2) result = func_8006FDC0((BpPlayer *)player, previous, current);
+    else result = 0;
+    if (result != 0 || collision == -2) {
+        *current = *previous;
+        goto done;
+    }
+    if (alternate->word_18 == -1) height = alternate->height;
+    {
+        VECTOR *from = (VECTOR *)&previous->x;
+        VECTOR *to = (VECTOR *)&current->x;
+        int hit = 0;
+        int index = previous->surface;
+        if (previous->x != current->x || previous->z != current->z) {
+            int i = 0;
+            short *z = &D_80093BE6;
+            short *x = z - 1;
+            HpRenderEntry *saved_entry = player->entry;
+            player->entry = &D_8009B858[index];
+            do {
+                first = *from;
+                first.vx += *x;
+                first.vz += *z;
+                second = *to;
+                second.vx += *x;
+                second.vz += *z;
+                hit = func_800706BC(player, &first, &second, height);
+                if (hit) break;
+                z += 2;
+                i++;
+                x += 2;
+            } while (i < 1);
+            player->entry = saved_entry;
+        }
+        sweep = hit;
+    }
+    if (sweep == 0) {
+        VECTOR *from = (VECTOR *)&previous->x;
+        VECTOR *to = (VECTOR *)&current->x;
+        int hit = 0;
+        int index = current->surface;
+        if (previous->x != current->x || previous->z != current->z) {
+            int i = 0;
+            short *z = &D_80093BE6;
+            short *x = z - 1;
+            HpRenderEntry *saved_entry = player->entry;
+            player->entry = &D_8009B858[index];
+            do {
+                first = *from;
+                first.vx += *x;
+                first.vz += *z;
+                second = *to;
+                second.vx += *x;
+                second.vz += *z;
+                hit = func_800706BC(player, &first, &second, height);
+                if (hit) break;
+                z += 2;
+                i++;
+                x += 2;
+            } while (i < 1);
+            player->entry = saved_entry;
+        }
+        sweep = hit;
+    }
+    if (sweep != 0) {
+        *current = *previous;
+        if (sweep != 0) goto done;
+    }
+    if (alternate->word_18 == -1) {
+        int limit = 100;
+        int gap = height - position.vy;
+        if (damping > 0) limit = 250;
+        if ((unsigned int)(old_mode - 1) < 2) {
+            if (gap <= 0) alternate->mode = 0;
+        } else if (gap <= limit) {
+            alternate->mode = 0;
+            if (gap > 0) alternate->y = alternate->height - (gap >> 1);
+        } else alternate->mode = 2;
+        current->mode = alternate->mode;
+        position.vy = alternate->y;
+        if (height < position.vy) position.vy = height;
+    } else {
+        int limit = 100;
+        sum = height - position.vy;
+        if (damping > 0) limit = 250;
+        if ((unsigned int)(old_mode - 1) < 2) {
+            if (sum <= 0) current->mode = 0;
+        } else if (sum <= limit) {
+            current->mode = 0;
+            if (sum > 0) {
+                sum >>= 1;
+                current->y = current->height - sum;
+            }
+        } else current->mode = 2;
+        position.vy = current->y;
+    }
+    actual.vx = position.vx - old_position.vx;
+    sweep = old_position.vy;
+    actual.vy = position.vy - sweep;
+    actual.vz = position.vz - old_position.vz;
+    adjusted.vx = actual.vx == step.vx ? velocity.vx : actual.vx * 480;
+    adjusted.vy = actual.vy == step.vy ? velocity.vy : actual.vy * 480;
+    adjusted.vz = actual.vz == step.vz ? velocity.vz : actual.vz * 480;
+    {
+        sweep = velocity.vx >> 6;
+        sum = sweep * sweep;
+        sweep = velocity.vz >> 6;
+        sum += sweep * sweep;
+        result = SquareRoot12(sum);
+        sweep = adjusted.vx >> 6;
+        sum = sweep * sweep;
+        sweep = adjusted.vz >> 6;
+        sum += sweep * sweep;
+        sweep = SquareRoot12(sum);
+    }
+    length = sweep;
+    if (sweep >> 6) {
+        result >>= 6;
+        length = sweep >> 6;
+    }
+    if (length != 0) {
+        adjusted.vx = adjusted.vx * result / length;
+        adjusted.vy = adjusted.vy * result / length;
+        adjusted.vz = adjusted.vz * result / length;
+    } else {
+        sweep = 0;
+        adjusted.vx = 0;
+        adjusted.vz = 0;
+    }
+    success = -1;
+    player->velocity.vx = adjusted.vx;
+    player->velocity.vy = adjusted.vy;
+    player->velocity.vz = adjusted.vz;
+    player->speed = sweep;
+    current->y = position.vy;
+    func_80070BF4(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    if (previous->surface != current->surface) {
+        player->current.surface = current->surface;
+        player->entry = &D_8009B858[current->surface];
+        player->related[0] = player->entry->related[0];
+        player->related[1] = player->entry->related[1];
+        player->related[2] = player->entry->related[2];
+        player->render_x = ((int *)player->entry->unknown_00)[0];
+        player->render_y = ((int *)player->entry->unknown_00)[1];
+        player->render_z = ((int *)player->entry->unknown_00)[2];
+        func_80070BF4(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    }
+done:
+    current->kind = saved_kind;
+    current->word_18 = -1;
+    return success;
 }

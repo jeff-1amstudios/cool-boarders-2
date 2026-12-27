@@ -849,3 +849,7 @@ SpuSetKeyOnWithAttr = 0x8003F5F0; // type:func
 SpuSetVoiceAttr = 0x8003FC6C; // type:func
 SpuSetNoiseVoice = 0x8003F178; // type:func
 SpuSetNoiseClock = 0x8003F3A4; // type:func
+func_800706BC = 0x800706BC; // type:func
+func_80070BF4 = 0x80070BF4; // type:func
+D_80093BE4 = 0x80093BE4; // size:0x2
+D_80093BE6 = 0x80093BE6; // size:0x2
