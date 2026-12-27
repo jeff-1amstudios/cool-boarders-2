@@ -107,6 +107,8 @@ extern unsigned long *func_80062134(EndingMovieState *state);
 
 extern int D_80058B08;
 
+extern EndingImageColumns D_80062EE4;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2059,4 +2061,37 @@ u_long MDEC_status(void)
 int timeout(const char *operation)
 {
     UNIMPL();
+}
+
+// FUNCTION: ENDING.BIN:0x8005B644
+void func_8005B644(void)
+{
+    EndingImageColumns columns;
+    u_long pixels[1536];
+    RECT rect;
+    short i;
+    unsigned short count;
+    short selection;
+
+    columns = D_80062EE4;
+    i = 0;
+    count = ending_save_view.selection[0];
+    selection = ending_selection_view.selection;
+    rect.x = columns.x[selection];
+    rect.w = 48;
+    rect.h = 32;
+    if ((short)count > 0) {
+        do {
+            rect.y = 160;
+            StoreImage(&rect, pixels);
+            rect.y = 192;
+            MoveImage(&rect, columns.x[selection], 160);
+            rect.y = 224;
+            MoveImage(&rect, columns.x[selection], 192);
+            rect.y = 224;
+            LoadImage(&rect, pixels);
+            i++;
+        } while (i < (short)count);
+    }
+    DrawSync(0);
 }

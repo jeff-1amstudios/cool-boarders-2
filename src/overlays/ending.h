@@ -113,4 +113,8 @@ typedef struct EndingMovieFrameHeader {
     unsigned short height;
 } EndingMovieFrameHeader;
 
+typedef struct EndingImageColumns {
+    short x[4];
+} EndingImageColumns;
+
 #endif

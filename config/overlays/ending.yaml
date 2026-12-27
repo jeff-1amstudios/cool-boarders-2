@@ -1,4 +1,3 @@
-# Initial retained-assembly split; code/data boundary is provisional.
 name: ENDING.BIN
 sha1: 4aa99bebf0caa4fe34cadefebc134f8f5064fb96
 options:
@@ -18,12 +17,17 @@ options:
   ld_script_path: build/overlays/ending/overlay.ld
   ld_dependencies: false
   find_file_boundaries: false
-  gp_value: 0x80050274
+  gp_value: 2147811956
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.rodata, .text, .data, .bss]
-  symbol_addrs_path: [config/overlays/ending.symbols.txt]
+  section_order:
+  - .rodata
+  - .text
+  - .data
+  - .bss
+  symbol_addrs_path:
+  - config/overlays/ending.symbols.txt
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/ending/undefined_funcs.txt
   undefined_syms_auto_path: build/overlays/ending/undefined_syms.txt
@@ -37,70 +41,202 @@ segments:
 - name: ending
   type: code
   dir: overlays/ending
-  start: 0x0
-  vram: 0x8005ab68
+  start: 0
+  vram: 2147855208
   subsegments:
-  - [0x0, rodata, header]
-  - [0x4, c, func_8005AB6C]
-  - [0x374, c, func_8005AEDC]
-  - [0x5F0, c, func_8005B158]
-  - [0x830, c, func_8005B398]
-  - [0x934, c, func_8005B49C]
-  - [0x9E8, asm, body]
-  - [0x1C54, c, func_8005C7BC]
-  - [0x2140, asm, body_after_8005C7BC]
-  - [0x2828, c, func_8005D390]
-  - [0x295C, c, func_8005D4C4]
-  - [0x2AD4, c, func_8005D63C]
-  - [0x2D6C, c, func_8005D8D4]
-  - [0x3008, c, func_8005DB70]
-  - [0x3240, c, func_8005DDA8]
-  - [0x3ED0, c, func_8005EA38]
-  - [0x458C, c, func_8005F0F4]
-  - [0x46CC, c, func_8005F234]
-  - [0x4C78, c, func_8005F7E0]
-  - [0x4D2C, c, func_8005F894]
-  - [0x4F14, c, func_8005FA7C]
-  - [0x5188, c, func_8005FCF0]
-  - [0x55CC, c, func_80060134]
-  - [0x57F8, asm, body_after_80060134]
-  - [0x63DC, c, func_80060F44]
-  - [0x6404, c, func_80060F6C]
-  - [0x645C, c, func_80060FC4]
-  - [0x654C, c, func_800610B4]
-  - [0x65EC, c, func_80061154]
-  - [0x6634, c, func_8006119C]
-  - [0x669C, c, func_80061204]
-  - [0x6744, c, func_800612AC]
-  - [0x67E8, asm, body_after_800612AC]
-  - [0x6DF0, c, func_80061958]
-  - [0x6E70, c, func_800619D8]
-  - [0x71E8, c, func_80061D50]
-  - [0x728C, c, func_80061DF4]
-  - [0x7348, c, func_80061EB0]
-  - [0x73C8, c, func_80061F30]
-  - [0x753C, c, func_800620A4]
-  - [0x75CC, c, func_80062134]
-  - [0x76F4, c, func_8006225C]
-  - [0x776C, asm, DecDCTReset]
-  - [0x77A4, asm, DecDCTGetEnv]
-  - [0x7830, asm, DecDCTPutEnv]
-  - [0x78CC, asm, DecDCTBufSize]
-  - [0x78D8, asm, DecDCTin]
-  - [0x7954, asm, DecDCTout]
-  - [0x7974, asm, DecDCTinSync]
-  - [0x79B0, asm, DecDCToutSync]
-  - [0x79EC, asm, DecDCTinCallback]
-  - [0x7A10, asm, DecDCToutCallback]
-  - [0x7A34, asm, MDEC_reset]
-  - [0x7B30, asm, MDEC_in]
-  - [0x7BC4, asm, MDEC_out]
-  - [0x7C54, asm, MDEC_in_sync]
-  - [0x7CEC, asm, MDEC_out_sync]
-  - [0x7D84, asm, MDEC_status]
-  - [0x7D9C, asm, timeout]
-  - [0x7ED0, asm, DecDCTvlcSize2]
-  - [0x7F00, asm, DecDCTvlc2]
-  - [0x8260, asm, DecDCTvlcBuild]
-  - [0x8348, data, data]
-- [0x1a68c]
+  - - 0
+    - rodata
+    - header
+  - - 4
+    - c
+    - func_8005AB6C
+  - - 884
+    - c
+    - func_8005AEDC
+  - - 1520
+    - c
+    - func_8005B158
+  - - 2096
+    - c
+    - func_8005B398
+  - - 2356
+    - c
+    - func_8005B49C
+  - - 2536
+    - asm
+    - body
+  - - 2780
+    - c
+    - func_8005B644
+  - - 3096
+    - asm
+    - body_8005B780
+  - - 7252
+    - c
+    - func_8005C7BC
+  - - 8512
+    - asm
+    - body_after_8005C7BC
+  - - 10280
+    - c
+    - func_8005D390
+  - - 10588
+    - c
+    - func_8005D4C4
+  - - 10964
+    - c
+    - func_8005D63C
+  - - 11628
+    - c
+    - func_8005D8D4
+  - - 12296
+    - c
+    - func_8005DB70
+  - - 12864
+    - c
+    - func_8005DDA8
+  - - 16080
+    - c
+    - func_8005EA38
+  - - 17804
+    - c
+    - func_8005F0F4
+  - - 18124
+    - c
+    - func_8005F234
+  - - 19576
+    - c
+    - func_8005F7E0
+  - - 19756
+    - c
+    - func_8005F894
+  - - 20244
+    - c
+    - func_8005FA7C
+  - - 20872
+    - c
+    - func_8005FCF0
+  - - 21964
+    - c
+    - func_80060134
+  - - 22520
+    - asm
+    - body_after_80060134
+  - - 25564
+    - c
+    - func_80060F44
+  - - 25604
+    - c
+    - func_80060F6C
+  - - 25692
+    - c
+    - func_80060FC4
+  - - 25932
+    - c
+    - func_800610B4
+  - - 26092
+    - c
+    - func_80061154
+  - - 26164
+    - c
+    - func_8006119C
+  - - 26268
+    - c
+    - func_80061204
+  - - 26436
+    - c
+    - func_800612AC
+  - - 26600
+    - asm
+    - body_after_800612AC
+  - - 28144
+    - c
+    - func_80061958
+  - - 28272
+    - c
+    - func_800619D8
+  - - 29160
+    - c
+    - func_80061D50
+  - - 29324
+    - c
+    - func_80061DF4
+  - - 29512
+    - c
+    - func_80061EB0
+  - - 29640
+    - c
+    - func_80061F30
+  - - 30012
+    - c
+    - func_800620A4
+  - - 30156
+    - c
+    - func_80062134
+  - - 30452
+    - c
+    - func_8006225C
+  - - 30572
+    - asm
+    - DecDCTReset
+  - - 30628
+    - asm
+    - DecDCTGetEnv
+  - - 30768
+    - asm
+    - DecDCTPutEnv
+  - - 30924
+    - asm
+    - DecDCTBufSize
+  - - 30936
+    - asm
+    - DecDCTin
+  - - 31060
+    - asm
+    - DecDCTout
+  - - 31092
+    - asm
+    - DecDCTinSync
+  - - 31152
+    - asm
+    - DecDCToutSync
+  - - 31212
+    - asm
+    - DecDCTinCallback
+  - - 31248
+    - asm
+    - DecDCToutCallback
+  - - 31284
+    - asm
+    - MDEC_reset
+  - - 31536
+    - asm
+    - MDEC_in
+  - - 31684
+    - asm
+    - MDEC_out
+  - - 31828
+    - asm
+    - MDEC_in_sync
+  - - 31980
+    - asm
+    - MDEC_out_sync
+  - - 32132
+    - asm
+    - MDEC_status
+  - - 32156
+    - asm
+    - timeout
+  - - 32464
+    - asm
+    - DecDCTvlcSize2
+  - - 32512
+    - asm
+    - DecDCTvlc2
+  - - 33376
+    - asm
+    - DecDCTvlcBuild
+  - - 33608
+    - data
+    - data
+- - 108172
