@@ -890,6 +890,8 @@ extern char D_80092A50[2];
 
 extern void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_brake);
 
+#include "hp_time_digits.h"
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -15064,4 +15066,49 @@ void func_80074B20(HpRunPlayer *base, int side)
             player->poses[work] = player->poses[work - 1];
         }
     }
+}
+
+// FUNCTION: HP.BIN:0x80076F30
+void func_80076F30(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char digit_u;
+    unsigned char separator_u;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_8009AA80;
+    sprite = D_8009AA78;
+    width = size->vx;
+    digit_u = sprite->u0;
+    separator_u = digit_u + sprite->w * 10;
+    D_8009AA78->r0 = 0x60;
+    D_8009AA78->g0 = 0x80;
+    D_8009AA78->b0 = 0x60;
+    value = (time / 60000) % 10;
+    HpDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+    sprite->u0 = separator_u;
+    HpDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = (time / 1000) % 60;
+    HpDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+    sprite->u0 = separator_u;
+    HpDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = time % 1000;
+    HpDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+    func_800904FC(tag, D_8009AA7C);
+    D_8009AA78->r0 = 0x80;
+    D_8009AA78->g0 = 0x80;
+    D_8009AA78->b0 = 0x80;
 }
