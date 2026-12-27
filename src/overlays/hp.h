@@ -979,4 +979,12 @@ typedef struct HpRatingTimings {
     HpRatingTiming entries[7];
 } HpRatingTimings;
 
+typedef struct HpBannerTextures {
+    SpriteTexture entries[6];
+} HpBannerTextures;
+
+typedef struct HpBounceTimes {
+    short entries[4];
+} HpBounceTimes;
+
 #endif
