@@ -138,6 +138,7 @@ extern int D_80091994;
 extern void func_8006F538(HpPoseState *pose, VECTOR *position);
 
 extern long SquareRoot12(long value);
+extern int abs(int value);
 
 extern int func_8006FBA0(HpPoseState *pose, int angle);
 
@@ -12276,4 +12277,54 @@ finish:
     GsSetRefView2L(&state->view);
     state->view.rz = angle;
     return result;
+}
+
+// FUNCTION: HP.BIN:0x80061B30
+int func_80061B30(HpRideResource *owner, int turn_limit, int damping)
+{
+    int x = owner->velocity.vx;
+    int z = owner->velocity.vz;
+    short heading = owner->angle;
+    int signed_heading;
+    int speed, angle, delta;
+    int absolute_delta, folded_delta;
+
+    delta = x >> 6;
+    speed = delta * delta;
+    delta = z >> 6;
+    speed += delta * delta;
+    speed = SquareRoot12(speed);
+    angle = ratan2(-x, -z);
+    signed_heading = (unsigned short)heading << 16;
+    signed_heading >>= 16;
+    delta = ((angle - signed_heading) << 20) >> 20;
+    absolute_delta = abs(delta);
+    folded_delta = absolute_delta;
+    if (folded_delta > 0x400) {
+        folded_delta = 0x800 - absolute_delta;
+    }
+    speed = (speed * (0x400 - folded_delta / damping)) >> 10;
+
+    if (turn_limit < folded_delta) {
+        int step = turn_limit;
+        if (delta < 0) {
+            step = -step;
+        }
+        delta = step;
+        if (absolute_delta >= 0x400) {
+            angle += delta;
+        } else {
+            angle -= delta;
+        }
+    } else if (absolute_delta < 0x400) {
+        angle = heading;
+    } else {
+        angle = ((heading - 0x800) << 20) >> 20;
+    }
+
+    x = -(speed * rsin(angle));
+    z = -(speed * rcos(angle));
+    owner->velocity.vx = x >> 12;
+    owner->velocity.vz = z >> 12;
+    return -(absolute_delta < 0x400);
 }

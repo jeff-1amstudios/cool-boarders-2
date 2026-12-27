@@ -767,3 +767,5 @@ func_80060704 = 0x80060704; // type:func
 func_80080AB0 = 0x80080AB0; // type:func
 SquareRoot12 = 0x8001FBDC; // type:func
 GsSetRefView2L = 0x800308B4; // type:func
+
+func_80061B30 = 0x80061B30; // type:func
