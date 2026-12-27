@@ -698,6 +698,32 @@ extern void *func_80090F40(void *command, BpAnimationState *state,
 extern void *func_800919BC(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
+extern unsigned int func_8005B844(unsigned int value, int mode);
+extern void func_8005B8E4(int value);
+extern void func_8006311C(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void func_8005BAB4(int mode);
+extern void func_80063B74(BpPlayer *player, BpStartMotion *motion, int reverse, int mode,
+                          int flags, int active);
+extern void func_8005F1B8(BpPlayer *player, BpRider *rider, int first, int second);
+extern int D_8009B568;
+extern GsOT_TAG *D_8009C82C;
+extern GsOT_TAG *D_8009C830;
+extern BpRider D_8009B57C[1];
+extern unsigned char D_8009B5D7;
+extern BpStartMotion *D_8009B574[1];
+extern BpStartMotion *D_8009B578;
+extern BpMenuEntry D_800939E4[16][10];
+extern BpMenuEntry *D_8009C854;
+extern int D_8009C858;
+extern unsigned char D_8009DBF0;
+extern unsigned char D_8009DBB8;
+extern char *D_800A1DA8[6];
+extern char D_80091E6C[9];
+extern char D_80091E78[5];
+extern char D_80091E80[8];
+extern SVECTOR D_8009B558;
+extern int D_8009C89C[5];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -10804,4 +10830,132 @@ void *func_800919BC(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: TM.BIN:0x8005AF44
+void func_8005AF44(int selection, int reverse, int mode, int state, int active)
+{
+    int i;
+    int offset;
+    int player_reverse;
+    int *clear_values;
+    GsOT *table;
+    GsOT *tables;
+    GsOT *other_table;
+    BpMenuEntry *entry;
+    char **text;
+    int option = 180;
+
+    D_8009B568 = 0;
+    func_8005B844(0, 0);
+    D_8009B56C = -1;
+    func_8005B8E4(2);
+    i = 0;
+    tables = D_8009C804;
+    other_table = tables + 1;
+    offset = 0;
+    table = tables;
+    D_800939E0 = 0;
+    do {
+        func_8006311C(table, *(GsOT_TAG **)((char *)&D_8009C82C + offset), 11);
+        table += 2;
+        i++;
+        func_8006311C(other_table, *(GsOT_TAG **)((char *)&D_8009C830 + offset), 11);
+        other_table += 2;
+        offset += 8;
+    } while (i < 1);
+    func_8005BAB4(0);
+    i = 0;
+    do {
+        int selection_index = 0;
+        int character;
+        int tuning;
+        BpInputEntry *settings;
+        if (i != 0) selection_index = i != 2;
+        settings = (BpInputEntry *)D_8009DBBC + selection_index;
+        character = settings->value;
+        tuning = settings->mode;
+        if (i != 0) character = ~character;
+        func_8006362C(&D_8009B57C[i], i, character, tuning, option,
+                     (char *)&D_8009B57C[i] + 0x80,
+                     (char *)&D_8009B57C[i] + 0x380,
+                     (char *)&D_8009B57C[i] + 0xD80);
+        if (i == 0) D_8009B5D7 = 0x80;
+        i++;
+    } while (i < 1);
+    i = 0;
+    player_reverse = reverse;
+    D_8009B578 = D_8009B574[0];
+    for (i = 0; i < 1; i++) {
+        func_80063B74((&D_8009D978)[i], D_8009B574[i], player_reverse, 6, 0, active);
+        func_8005F1B8((&D_8009D978)[i], &D_8009B57C[i], 0, 0);
+    }
+    D_8009C854 = D_800939E4[selection];
+    i = 0;
+    entry = D_8009C854;
+    do {
+        entry->enabled = ~entry->value >> 31;
+        i++;
+        entry++;
+    } while (i < 10);
+    D_8009C858 = -1;
+    D_8009DBF0 = 0;
+    ((unsigned char *)&D_8009C860)[3] = 3;
+    D_8009C860.code = 0x60;
+    D_8009C860.r0 = 0;
+    D_8009C860.g0 = 0;
+    D_8009C860.b0 = 0;
+    D_8009C860.code = 0x62;
+    D_8009C860.x0 = -D_80058E10 / 2;
+    D_8009C860.y0 = -D_80058E18 / 2;
+    D_8009C860.w = D_80058E10;
+    D_8009C860.h = D_80058E18;
+    SetDrawMode(&D_8009C880, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    D_8009DBB8 = 0;
+    ((unsigned char *)&D_8009C870)[3] = 3;
+    D_8009C870.code = 0x60;
+    D_8009C870.r0 = 0;
+    D_8009C870.g0 = 0;
+    D_8009C870.b0 = 0;
+    D_8009C870.code = 0x62;
+    D_8009C870.x0 = -D_80058E10 / 2;
+    D_8009C870.y0 = -D_80058E18 / 2;
+    D_8009C870.w = D_80058E10;
+    D_8009C870.h = D_80058E18;
+    SetDrawMode(&D_8009C88C, 0, 0, GetTPage(0, 2, 0, 0), 0);
+    i = 5;
+    text = &D_800A1DA8[5];
+    do {
+        *text = 0;
+        i--;
+        text--;
+    } while (i >= 0);
+    i = 0;
+    D_800A1DA8[2] = D_80091E6C;
+    D_800A1DA8[5] = D_80091E78;
+    D_800A1DA8[3] = D_80091E80;
+    D_8009C850 = mode;
+    D_8009C898 = state;
+    D_8009DBC4 = 8;
+    D_8009B550.vx = 4096;
+    D_8009B550.vy = 4096;
+    D_8009B550.vz = 4096;
+    D_8009B558.vx = 4096 >> D_800939DC;
+    D_8009B558.vy = D_8009B558.vx;
+    D_8009B558.vz = D_8009B558.vx;
+    do {
+        BpPlayerInit *player = (BpPlayerInit *)(&D_8009D978)[i];
+        if (player->rider->character == 5)
+            (&D_8009B560)[i] = 3072;
+        else
+            (&D_8009B560)[i] = 4096;
+        i++;
+    } while (i < 1);
+    i = 4;
+    clear_values = &D_8009C89C[4];
+    do {
+        *clear_values = 0;
+        i--;
+        clear_values--;
+    } while (i >= 0);
 }
