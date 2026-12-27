@@ -1841,6 +1841,21 @@ void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, i
     data->velocity = velocity;
 }
 
+// FUNCTION: HP.BIN:0x8005F618
+void func_8005F618(void *destination, void *record, void *extra)
+{
+    HpSetupState *state = destination;
+    HpRider *source = record;
+    int *progress = extra;
+
+    state->values = source->values;
+    state->word_0c = source->word_7c;
+    state->value = source->value;
+    state->link = source->link;
+    state->link->value = state->value;
+    state->link->progress = progress;
+}
+
 // FUNCTION: HP.BIN:0x8005F960
 int func_8005F960(HpRideResource *data)
 {
