@@ -863,6 +863,9 @@ extern unsigned char D_8009A889;
 extern unsigned char D_8009A88A;
 extern unsigned char D_8009A88B;
 
+extern char D_800922B4[2];
+extern char *strcat(char *destination, char *source);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -13222,4 +13225,97 @@ int func_8006A41C(void)
     fifth -= (D_8009A888 + D_8009A889 + D_8009A88A + D_8009A88B) * 3;
     fifth = fifth < 0 ? 0 : fifth;
     return first + second + third + fourth + fifth;
+}
+
+// FUNCTION: HP.BIN:0x8006B2BC
+void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int paused, int duration)
+{
+    char text[2][256];
+    int widths[2];
+    TILE tile;
+    DR_MODE draw_mode;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    int height;
+    unsigned char saved_r;
+    unsigned char saved_g;
+    unsigned char saved_b;
+    short intensity;
+    int lines;
+    int i;
+    int x, y;
+
+    tag = &ot->org[3];
+    sprite = &D_8009B898[D_8009BA94].sprite;
+    height = D_8009B898[D_8009BA94].height;
+    saved_r = sprite->r0;
+    saved_g = sprite->g0;
+    saved_b = sprite->b0;
+    if (*(int *)position >= 0) {
+        if (*(int *)position < duration / 2) {
+            intensity = *(int *)position * 10;
+        } else {
+            intensity = (duration - *(int *)position) * 10;
+        }
+        if (intensity > 128) {
+            intensity = 128;
+        }
+        if (intensity < 0) {
+            intensity = 0;
+        }
+
+        func_8008F9D0(D_8009BA94, -1, 128, 128, 128);
+        for (i = 0; i < 2; i++) {
+            widths[i] = func_8006B6B4((HpTrickNameState *)record, text[i], i);
+        }
+        if (widths[0] + widths[1] >= 34) {
+            lines = 2;
+        } else {
+            lines = 1;
+            if (widths[1] != 0) {
+                if (widths[0] != 0) {
+                    strcat(text[0], D_800922B4);
+                    widths[0]++;
+                }
+                widths[0] += widths[1];
+                strcat(text[0], text[1]);
+            }
+        }
+
+        for (i = 0; i < lines; i++) {
+            widths[i] *= 8;
+            x = -widths[i] / 2;
+            y = 72;
+            if (i != 0) y += height;
+            sprite->r0 = intensity;
+            sprite->g0 = intensity;
+            sprite->b0 = intensity;
+            func_8008F614(&ot->org[3], D_8009BA94, text[i], x, y, 0);
+
+            SetTile(&tile);
+            tile.code |= 2;
+            SetDrawMode(&draw_mode, 0, 0, GetTPage(0, 2, 0, 0), 0);
+            tile.x0 = x;
+            tile.y0 = y;
+            tile.w = widths[i];
+            tile.r0 = intensity;
+            tile.g0 = intensity;
+            tile.b0 = intensity;
+            tile.h = height;
+
+            *(TILE *)D_80058ACC = tile;
+            ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+            tag->p = (unsigned long)D_80058ACC;
+            D_80058ACC += sizeof(TILE);
+            func_800904FC(tag, &draw_mode);
+        }
+        func_8008F9D0(D_8009BA94, 0, saved_r, saved_g, saved_b);
+        if (paused == 0) {
+            if (*(int *)position < duration) {
+                (*(int *)position)++;
+            } else {
+                *(int *)position = -1;
+            }
+        }
+    }
 }
