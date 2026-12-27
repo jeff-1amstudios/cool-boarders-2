@@ -762,3 +762,8 @@ func_8008AD34 = 0x8008AD34; // type:func
 func_8006B2BC = 0x8006B2BC; // type:func
 D_8009BAC0 = 0x8009BAC0; // size:0x4
 D_8009BAC8 = 0x8009BAC8; // size:0x4
+
+func_80060704 = 0x80060704; // type:func
+func_80080AB0 = 0x80080AB0; // type:func
+SquareRoot12 = 0x8001FBDC; // type:func
+GsSetRefView2L = 0x800308B4; // type:func

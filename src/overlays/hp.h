@@ -1110,4 +1110,49 @@ typedef struct HpPathOwner {
     HpSlopeExtended *state;
 } HpPathOwner;
 
+/* View-controller layout of the shared player and motion allocations. */
+typedef struct HpViewState {
+    short mode;
+    unsigned char unknown_002[6];
+    short timer;
+    unsigned short projection;
+    GsRVIEW2 view;
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short height;
+    short saved_height_086;
+    unsigned char unknown_088[0x108];
+    int active;
+    unsigned char unknown_194[0x10];
+    int saved_pose;
+} HpViewState;
+
+typedef struct HpViewOwner {
+    unsigned char unknown_000[0x24];
+    int turn;
+    unsigned char unknown_028[0x14];
+    short pose;
+    unsigned char unknown_03e[0x686];
+    int action;
+    unsigned char unknown_6c8[0x10];
+    HpViewState *state;
+    unsigned char unknown_6dc[0x64];
+    short input_previous;
+    short input_current;
+    unsigned char unknown_744[0x5b4];
+    short reverse;
+    unsigned char unknown_cfa[0x5a];
+    short pitch;
+    short target_pitch;
+    unsigned char unknown_d58[0x44f0];
+    VECTOR velocity;
+    unsigned char unknown_5258[0x28];
+    HpStartRecord *record;
+} HpViewOwner;
+
+typedef union HpViewWork {
+    int value;
+    HpViewState *state;
+} HpViewWork;
+
 #endif

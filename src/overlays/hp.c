@@ -50,7 +50,7 @@ extern unsigned char D_80093772;
 extern void func_8005E808();
 extern void func_8005FB98(HpCleanupResource *resource);
 extern void func_8005FC04(HpCleanupResource *resource, int state);
-extern void func_80061080(HpCleanupResource *resource, int different);
+extern int func_80061080(HpCleanupResource *resource, int different);
 extern void func_8005D8B0(GsOT *ot, short *state, void *position, int mode, int value);
 extern int func_8005D80C(int mode, int value);
 extern void func_80078778(GsOT *ot, void *scratch, int distance);
@@ -788,6 +788,10 @@ extern void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *record
 
 extern long D_8009BAC0;
 extern long D_8009BAC8;
+
+extern void func_80060E58(HpRampOwner *player);
+extern int func_80080AB0(HpViewOwner *player);
+extern int func_800600D8(HpSlopeOwner *player, int active, int frozen);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -12143,4 +12147,133 @@ void func_80060704(HpControlPlayer *control, int unused, int frozen)
     state->motion.value = heading;
     state->motion.negative_height = height;
     ((HpSlopeExtended *)state)->saved_height = pose;
+}
+
+// FUNCTION: HP.BIN:0x80061080
+int func_80061080(HpCleanupResource *resource, int frozen)
+{
+    HpViewState *state = ((HpViewOwner *)resource)->state;
+    int current = ((HpViewOwner *)resource)->input_current;
+    int previous = ((HpViewOwner *)resource)->input_previous;
+    int mode = state->mode;
+    int result = 0;
+    HpViewWork work;
+    long angle;
+    int action;
+    long speed;
+    int turn;
+
+    if (((HpViewOwner *)resource)->record->pose >= 0) {
+        angle = 0;
+        func_80060E58((HpRampOwner *)resource);
+        goto finish;
+    }
+    work.value = state->timer;
+    if (work.value >= 0) {
+        work.value++;
+        if (work.value < 4) {
+            angle = 100;
+            if (mode == 0) {
+                state->height = 250 + work.value * angle / 4;
+                state->view.vpz = work.value * 128;
+            } else {
+                int remaining = 4 - work.value;
+                state->height = 250 + remaining * angle / 4;
+                state->view.vpz = remaining * 128;
+            }
+            /* Keep the zero store ahead of the height reload. */
+            do {
+                state->view.vrz = 0;
+            } while (0);
+            state->saved_height_086 = state->height;
+            mode = 1;
+        } else {
+            func_8005FC04(resource, mode);
+            work.value = -1;
+        }
+        state->timer = work.value;
+    }
+    action = ((HpViewOwner *)resource)->action;
+    if (action >= 44) action -= 42;
+    result = -1;
+    switch (mode) {
+    case 5:
+        result = func_80080AB0((HpViewOwner *)resource);
+        state->active = 0;
+        break;
+    case 2:
+        /* Scope the transform separately to preserve register allocation. */
+        do {
+            work.state = ((HpViewOwner *)resource)->state;
+            work.state->coordinate.coord = D_80058E20;
+            RotMatrixX(1024, &work.state->coordinate.coord);
+            work.state->coordinate.coord.t[1] = -1000;
+            work.state->coordinate.super = 0;
+            work.state->coordinate.flg = 0;
+            work.state->saved_pose = ((HpViewOwner *)resource)->pose;
+        } while (0);
+        state->active = 0;
+        break;
+    case 1:
+        if (action == 7) {
+            int pitch = ((HpViewOwner *)resource)->target_pitch;
+            if (((HpViewOwner *)resource)->reverse != 0) ((HpViewOwner *)resource)->target_pitch = pitch - 170;
+            else ((HpViewOwner *)resource)->target_pitch = pitch + 170;
+        } else if (action == 8) {
+            ((HpViewOwner *)resource)->target_pitch = ((HpViewOwner *)resource)->pitch + ((HpViewOwner *)resource)->target_pitch -
+                ((((HpViewOwner *)resource)->pitch + ((HpViewOwner *)resource)->target_pitch) >> 2);
+        } else {
+            ((HpViewOwner *)resource)->target_pitch = ((HpViewOwner *)resource)->pitch;
+        }
+        work.value = ((HpViewOwner *)resource)->pitch;
+        ((HpViewOwner *)resource)->target_pitch = (int)((unsigned int)((HpViewOwner *)resource)->target_pitch << 20) >> 20;
+        ((HpViewOwner *)resource)->pitch = ((HpViewOwner *)resource)->target_pitch;
+        state->active = func_800600D8((HpSlopeOwner *)resource, state->active, frozen);
+        ((HpViewOwner *)resource)->pitch = work.value;
+        break;
+    case 0:
+        angle = ((HpViewOwner *)resource)->velocity.vx >> 6;
+        work.value = angle * angle;
+        angle = ((HpViewOwner *)resource)->velocity.vz >> 6;
+        speed = SquareRoot12(work.value + angle * angle);
+        func_80060704((HpControlPlayer *)resource, ((speed * 36 / 10) * 17) / 11, frozen);
+        state->active = 0;
+        break;
+    case 6:
+        angle = ((HpViewOwner *)resource)->velocity.vx >> 6;
+        work.value = angle * angle;
+        angle = ((HpViewOwner *)resource)->velocity.vz >> 6;
+        speed = SquareRoot12(work.value + angle * angle);
+        func_80060704((HpControlPlayer *)resource, ((speed * 36 / 10) * 17) / 11, frozen);
+        state->active = 0;
+        state->coordinate.coord.t[1] += 50;
+        break;
+    case 3:
+    case 4:
+        break;
+    }
+    if (frozen == 0) {
+        if (state->mode == 1) {
+            if (((HpViewOwner *)resource)->reverse) turn = ((HpViewOwner *)resource)->turn;
+            else turn = -((HpViewOwner *)resource)->turn;
+            angle = turn * 360;
+            if (previous != 0) {
+                work.value = (current - previous) * (90 - angle / 4096) * 128;
+                angle += work.value;
+            }
+            state->view.rz = angle;
+            goto finish;
+        }
+        angle = 0;
+        if (state->mode != 5) {
+            state->view.rz = 0;
+            goto finish;
+        }
+    }
+    angle = state->view.rz;
+finish:
+    state->view.super->flg = 0;
+    GsSetRefView2L(&state->view);
+    state->view.rz = angle;
+    return result;
 }
