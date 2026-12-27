@@ -892,6 +892,8 @@ extern void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int s
 
 #include "hp_time_digits.h"
 
+extern DVECTOR D_8009BB08[4][16];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -15566,4 +15568,60 @@ void func_80078778(GsOT *ot, void *buffer, int distance)
         GsSetProjection(projection);
     }
     PopMatrix();
+}
+
+// FUNCTION: HP.BIN:0x8007A8C8
+PACKET *func_8007A8C8(GsOT_TAG *tag, PACKET *packet, int frame)
+{
+    int row, column;
+    int gravity;
+    int u, x;
+    int v;
+    int y;
+    int offset;
+    unsigned short clut;
+
+    if (frame == 0) {
+        for (row = 0; row < 4; row++) {
+            for (column = 0; column < 16; column++) {
+                D_8009BB08[row][column].vx = rand() % 48 - 24;
+                D_8009BB08[row][column].vy = rand() % 48 - 32;
+            }
+        }
+    }
+    clut = 0x733f;
+    gravity = frame * frame / 2;
+    row = 0;
+    do {
+        y = row * 8 - 47;
+        for (v = row * 8, column = 0, u = -128, offset = row << 6, x = -63; column < 16; column++, x += 8) {
+            SPRT_8 *sprite = (SPRT_8 *)packet;
+            packet = (PACKET *)(sprite + 1);
+            ((PrimitiveTag *)sprite)->length = 3;
+            sprite->code = 0x74;
+            sprite->x0 = x;
+            sprite->x0 = x + *(short *)((unsigned char *)D_8009BB08 + offset) * frame;
+            sprite->y0 = y;
+            sprite->y0 = y + (*(short *)((unsigned char *)D_8009BB08 + offset + 2) * frame + gravity);
+            sprite->u0 = u;
+            u += 8;
+            sprite->sdk_unnamed_2 = v;
+            sprite->clut = clut;
+            sprite->r0 = sprite->g0 = sprite->b0 = 128;
+            offset += 4;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned int)sprite;
+        }
+        row++;
+    } while (row < 4);
+    {
+        DR_TPAGE *page = (DR_TPAGE *)packet;
+        packet += sizeof(DR_TPAGE);
+        ((PrimitiveTag *)page)->length = 1;
+        page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+                       0xE1000815 : 0xE1000215;
+        ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
+        ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    }
+    return packet;
 }
