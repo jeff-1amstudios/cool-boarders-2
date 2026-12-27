@@ -9406,3 +9406,10 @@ int func_80074958(HpCleanupResource *resource)
     *D_8009BAAC = *(HpResourceSnapshot *)(resource->unknown_0000 + 0xd68);
     return sizeof(HpResourceSnapshot);
 }
+
+// FUNCTION: HP.BIN:0x8007499C
+int func_8007499C(HpCleanupResource *resource)
+{
+    *(HpResourceSnapshot *)(resource->unknown_0000 + 0xd68) = *D_8009BAAC;
+    return sizeof(HpResourceSnapshot);
+}
