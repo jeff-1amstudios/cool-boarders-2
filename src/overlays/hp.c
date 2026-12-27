@@ -105,7 +105,7 @@ extern int func_8006A720(GsOT *ot, HpCleanupResource *resource, unsigned int fla
 
 extern int D_80093834[];
 
-extern short func_80064D50(void *motion, int mode);
+extern int func_80064D50();
 extern void func_80063218(void *resource);
 extern void func_8005FA78(void *data, short mode, int value, int x, int y, int z);
 extern void func_8005F618(void *destination, void *record, void *extra);
@@ -829,6 +829,17 @@ extern HpModelHeader *D_8009A7FC;
 extern GsDOBJ2 D_8009A800;
 extern GsCOORDINATE2 D_8009A810;
 extern HpModelHeader *D_8009BC18;
+
+extern unsigned char D_80093A8C[];
+extern unsigned char D_80093A8D[];
+extern unsigned char D_80093A8E[];
+extern unsigned char D_80093A8F[];
+extern unsigned char D_80093A90[];
+extern unsigned char D_80093A91[];
+extern unsigned char D_80093A92[];
+extern unsigned char D_80093A93[];
+extern unsigned char D_80093A94[];
+extern signed char D_80093A95[];
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -12976,4 +12987,55 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
     r->record = 0;
     r->initial_reverse = initial_reverse;
     func_80063B0C(r, reverse);
+}
+
+// FUNCTION: HP.BIN:0x80064D50
+int func_80064D50(int *values, int mode)
+{
+    int index = values[0];
+    register int acceleration = 0xc94e;
+    register int friction = 0x7308;
+    int speed;
+    int handling;
+    int kind;
+    int handling_factor;
+
+    if (mode == 1) {
+        handling = D_80093A91[index * 10];
+        values[15] = D_80093A94[index * 10] * 4096 / 360;
+        speed = (D_80093A8E[index * 10] * 40960 / 36) * 11 / 17;
+        kind = 1;
+    } else if (mode < 2) {
+        goto normal;
+    } else if (mode < 4) {
+        handling = D_80093A90[index * 10];
+        values[15] = D_80093A93[index * 10] * 4096 / 360;
+        speed = (D_80093A8D[index * 10] * 40960 / 36) * 11 / 17;
+        kind = 2;
+    } else {
+normal:
+        handling = D_80093A8F[index * 10];
+        values[15] = D_80093A92[index * 10] * 4096 / 360;
+        speed = (D_80093A8C[index * 10] * 40960 / 36) * 11 / 17;
+        kind = 0;
+    }
+    handling_factor = (handling + 4) * 0xf000 / 324000;
+    speed = speed * 110 / 100;
+    values[9] = acceleration;
+    values[10] = friction;
+    values[12] = 0x10000;
+    values[14] = 4;
+    values[11] = handling_factor;
+    values[8] = speed;
+    values[13] = handling * 0x19000 / 324000;
+    values[4] = speed / 2;
+    values[1] = speed / 12;
+    values[2] = speed / 6;
+    values[3] = speed / 3;
+    values[5] = speed * 2 / 3;
+    values[6] = speed * 5 / 6;
+    values[7] = speed * 11 / 12;
+    values[16] = D_80093A95[index * 10];
+    values[19] = kind;
+    return mode;
 }
