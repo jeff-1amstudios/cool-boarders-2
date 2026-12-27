@@ -5881,6 +5881,44 @@ void func_80075B48(GsOT *ot, int x, int y, int mode)
     }
 }
 
+// FUNCTION: HP.BIN:0x80075DE0
+void func_80075DE0(GsOT *ot, int mode)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int index;
+    SPRT *sprite;
+    int x, y;
+
+    func_80090478(tag, D_8009AA70 + 3);
+    func_800904FC(tag, D_8009AA74 + 3);
+    func_80090478(tag, D_8009AA70 + 4);
+    func_800904FC(tag, D_8009AA74 + 4);
+    switch (mode) {
+    case 0:
+    case 1:
+        index = 5;
+        break;
+    case 2:
+        index = 6;
+        break;
+    case 3:
+    default:
+        index = 7;
+        break;
+    }
+    sprite = D_8009AA70 + index;
+    x = sprite->x0;
+    y = sprite->y0;
+    sprite->x0 = 0x34;
+    sprite->y0 = -0x4A;
+    func_80090478(tag, sprite);
+    func_800904FC(tag, D_8009AA74 + index);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    func_80090478(tag, D_8009AA70 + 8);
+    func_800904FC(tag, D_8009AA74 + 8);
+}
+
 // FUNCTION: HP.BIN:0x80075F38
 void func_80075F38(GsOT *ot, int x, int y)
 {
