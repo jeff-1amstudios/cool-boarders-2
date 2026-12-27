@@ -20702,3 +20702,63 @@ PACKET *func_8008DECC(GsOT_TAG *tag, PACKET *packet, int x, int y,
     tag->p = (unsigned long)tile;
     return packet;
 }
+
+// FUNCTION: COMB.BIN:0x8008E988
+PACKET *func_8008E988(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                      int scale, CVECTOR *color, int value)
+{
+    short offset;
+    int width, height;
+    POLY_FT4 *polygon;
+    PACKET *current;
+    int digit;
+
+    if (value < 10) {
+        offset = 8;
+    } else if (value < 100) {
+        offset = 12;
+    } else {
+        offset = 16;
+        if (value > 999) {
+            value = 999;
+        }
+    }
+    offset += x;
+    width = (scale * 8) >> 12;
+    height = (scale * 16) >> 12;
+
+    do {
+        digit = value % 10;
+        value /= 10;
+        polygon = (POLY_FT4 *)packet;
+        current = packet;
+        packet += sizeof(POLY_FT4);
+
+        ((PrimitiveTag *)polygon)->length = 9;
+        polygon->code = 0x2C;
+        polygon->x0 = polygon->x2 = offset - width / 2;
+        polygon->x1 = polygon->x3 = polygon->x0 + width;
+        polygon->y0 = polygon->y1 = y - height / 2;
+        polygon->y2 = polygon->y3 = polygon->y0 + height;
+
+        polygon->u0 = polygon->u2 = digit * 8 + 80;
+        polygon->u1 = polygon->u3 = polygon->u0 + 8 - (scale > 4096 ? 1 : 0);
+        polygon->v0 = polygon->v1 = 60;
+        polygon->v2 = polygon->v3 = polygon->v0 + 16 - (scale > 4096 ? 1 : 0);
+        polygon->clut = 0x7376;
+        polygon->tpage = 0x16;
+
+        if (color == 0) {
+            polygon->r0 = polygon->g0 = polygon->b0 = 128;
+        } else {
+            polygon->r0 = color->r;
+            polygon->g0 = color->g;
+            polygon->b0 = color->b;
+        }
+
+        offset -= 8;
+        ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+        ((PrimitiveTag *)tag)->address = (unsigned long)current;
+    } while (value > 0);
+    return packet;
+}
