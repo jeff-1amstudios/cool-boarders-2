@@ -698,6 +698,12 @@ extern short D_8009AAC4;
 extern POLY_FT4 *func_8007CE28(unsigned long *ordering_table, POLY_FT4 *packet,
                               int y, SpriteTexture *texture, int offset);
 
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern int D_80095A80;
+extern int D_80095A84;
+extern short D_80095A88;
+extern int D_8009AAE0;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -6889,6 +6895,16 @@ int func_8007D664(int value, int divisor)
 void func_8007D940(int value)
 {
     SpuSetKey(0, 0x600000);
+}
+
+// FUNCTION: HP.BIN:0x8007DEA0
+void func_8007DEA0(int sample, int fadeInDuration, short volume)
+{
+    D_80095A80 = fadeInDuration;
+    D_80095A84 = -1;
+    D_80095A88 = volume;
+    D_8009AAE0 = 0;
+    func_80015C8C(0x5CE, 0x100000, sample, 0);
 }
 
 // FUNCTION: HP.BIN:0x8007E900

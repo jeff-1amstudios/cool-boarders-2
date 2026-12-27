@@ -747,6 +747,12 @@ segments:
   - - 142844
     - asm
     - body_22dfc
+  - - 144184
+    - c
+    - func_8007DEA0
+  - - 144268
+    - asm
+    - body_2338c
   - - 146840
     - c
     - func_8007E900
