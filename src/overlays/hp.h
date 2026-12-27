@@ -989,4 +989,55 @@ typedef struct HpBounceTimes {
 
 #define HP_PATH_CONTROLS(row) ((BpPathControls *)&D_8009AAE8[row])
 
+typedef struct HpRunPlayer {
+    unsigned char unknown_0000[0x28];
+    HpPoseState poses[3];
+    unsigned char unknown_0130[0xa8];
+    SVECTOR rotation;
+    int render_index;
+    unsigned char unknown_01e4[0x4f4];
+    HpImpactCamera *camera;
+    HpRuntimeMotion motion;
+    unsigned char unknown_0730[0x7c];
+    unsigned char shade;
+    unsigned char unknown_07ad[0x27];
+    int value_07d4;
+    unsigned char unknown_07d8[0x28];
+    int remaining;
+    unsigned char unknown_0804[0xf0];
+    BpRunScore *scores;
+    unsigned char unknown_08f8[0x36];
+    short score_index;
+    unsigned char unknown_0930[0x424];
+    short pitch;
+    unsigned char unknown_0d56[4];
+    short run;
+    unsigned char unknown_0d5c[4];
+    int frame;
+    unsigned char unknown_0d64[4];
+    int playback;
+    unsigned char unknown_0d6c[0xa];
+    short last_frame;
+    short finish_frame;
+    unsigned char unknown_0d7a[0x9f6];
+    int times[4];
+    short input_history[7500];
+    unsigned char unknown_5218[8];
+    short value_5220;
+    unsigned char unknown_5222[0x26];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_525c[0x1c];
+    short active;
+    unsigned char unknown_527a[4];
+    signed char view;
+    unsigned char sound;
+    HpStartRecord *record;
+} HpRunPlayer;
+
+typedef struct HpRunDelays {
+    short primary;
+    short secondary;
+} HpRunDelays;
+
 #endif

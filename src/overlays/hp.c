@@ -624,7 +624,7 @@ extern int D_80099488;
 extern int D_8009948C;
 extern HpRider D_8009949C[1];
 extern unsigned char D_800994F7;
-extern void *D_80099498;
+extern HpImpactCamera *D_80099498;
 extern BpMenuEntry D_80093370[160];
 extern BpMenuEntry *D_8009A774;
 extern int D_8009A778;
@@ -741,6 +741,38 @@ extern void func_8007854C(unsigned char red, unsigned char green, unsigned char 
 extern CVECTOR D_80091894;
 extern CVECTOR D_80093774[];
 extern DVECTOR D_800937F0[16];
+
+extern volatile short D_8009185C;
+extern short D_8009185E;
+extern short D_80093730[];
+extern short D_80093732[];
+extern int D_8005AB5C;
+extern char D_80091898[7];
+extern char D_800918A0[31];
+extern int func_80016860(int sample_index, unsigned char volume);
+extern void func_8005D170(int from, int to, int mode);
+extern void func_8005E6EC(HpCleanupResource *resource, int index);
+extern void func_8005EACC(void);
+extern void func_8005F0CC(int mode, unsigned int flags);
+extern unsigned int func_8005F664(unsigned int time, int elapsed);
+extern int func_8005F768(HpResultState *state);
+extern int func_8005F960(HpRideResource *data);
+extern void func_8005F9B4(void);
+extern void func_8005F9EC(void);
+extern void func_80065104(HpRunPlayer *player, int mode, int flags);
+extern int func_80068E60(int sample_index);
+extern void func_80072D20(HpTransitionPlayer *player, HpTransitionPlayer *second, int mode);
+extern int func_80073500(HpRunPlayer *player, HpRunPlayer *second);
+extern void func_80073A24(HpFinishPlayer *player, HpFinishPlayer *second);
+extern int func_800740E4(GsOT *ot, char **entries, unsigned short count, short x, short y,
+                         unsigned int buttons, unsigned int previous);
+extern void func_800748F4(BpRunScore *run);
+extern void func_800749E0(HpImpactPlayer *player, int impact, VECTOR *position);
+extern void func_80074B20(HpRunPlayer *player, int index);
+extern void func_80074FF0(HpFramePlayer *player, int mode, int index);
+extern void func_80075FE0(GsOT *ot);
+extern void func_8007D814(int mode, int flags);
+extern void func_8007D940(int value);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -11152,4 +11184,563 @@ int func_8005B474(void)
                       D_800937F0[course_index].vy);
     }
     return -1;
+}
+
+// FUNCTION: HP.BIN:0x8005BCB0
+int func_8005BCB0(int mode, int end_frame)
+{
+    int limit;
+    unsigned int previous_buttons2;
+    unsigned short run;
+    short result;
+    unsigned int buttons;
+    /* The OT index, input sample, saved active flag and nearby slot do not overlap. */
+    unsigned int work;
+    unsigned int previous_buttons;
+    unsigned int pressed;
+    HpImpactCamera *camera;
+    int phase;
+    BpMenuEntry *event;
+    int index;
+    HpRunPlayer *player;
+    HpCleanupResource **players;
+    GsOT *draw_ot;
+    unsigned char shade;
+    BpNearbyPlayer *nearby;
+    int value;
+    short run_count;
+    short current_run;
+    int scratch;
+    /* Reused for the history loop, saved flags and remaining run time. */
+    int frame_or_time;
+    short section;
+    unsigned int buttons2;
+    HpRunPlayer *primary;
+    int can_pause;
+    int resume_state;
+    int state;
+    int menu_result;
+    int pause_controller;
+    int previous_remaining;
+    int idle_frames;
+    unsigned short volume;
+    int fade_step;
+    int fade_start;
+
+    buttons = 0;
+    menu_result = -1;
+    buttons2 = 0;
+    pause_controller = -1;
+    previous_remaining = 0;
+    idle_frames = 150;
+    {
+        HpRunDelays delays = { 150, 150 };
+
+        fade_step = 5;
+        volume = 0;
+        fade_start = end_frame - 255 / fade_step;
+        phase = end_frame;
+        primary = (HpRunPlayer *)D_8009B878;
+        if (fade_start == end_frame)
+            fade_start = end_frame - 1;
+
+        D_80099484 = mode;
+        func_80015C8C(0x5ce, 0x100000, 0x21, 0);
+        func_8007D814(4, 0);
+        D_80093830 = primary->times[0] + *D_8009B850;
+        D_8009A760[0] = func_8001F1A0(120000);
+        if (D_8009A760[0])
+            D_8009A760[1] = func_8001F1A0(120000);
+        func_8001BCB4(-1, 2);
+        if (end_frame == 0)
+            D_80099484 = 2;
+
+        /* The first word in each saved pose holds the controller bits. */
+        if (D_80099484 == 2) {
+            state = 0;
+            func_80072D20((HpTransitionPlayer *)primary, 0, 4);
+            index = 0;
+            do {
+                player = (HpRunPlayer *)(&D_8009B878)[index];
+                run = player->run + 1;
+                player->run = run;
+                player->times[(short)run] = 0;
+                for (frame_or_time = 0; frame_or_time < 3; frame_or_time++)
+                    player->poses[frame_or_time].position.vx = 0;
+                index++;
+            } while (index < 1);
+        } else {
+            state = 3;
+            if (D_80099484 != 8)
+                func_8005FC04((HpCleanupResource *)primary, 5);
+            func_80072D20((HpTransitionPlayer *)primary, 0, 3);
+            index = 0;
+            do {
+                player = (HpRunPlayer *)(&D_8009B878)[index];
+                for (frame_or_time = 0; frame_or_time < 3; frame_or_time++)
+                    player->poses[frame_or_time].position.vx = 0;
+                index++;
+            } while (index < 1);
+            fade_step = 255 / (phase - fade_start);
+        }
+        D_80099498->previous_mode = D_80099498->mode;
+        can_pause = -(unsigned int)(state != 3);
+        resume_state = state;
+        if (D_8009BABC[11] >= 0)
+            func_80017074(D_8009BABC[11], 2);
+
+        while (!D_80099488) {
+            {
+                GsOT *ot;
+                int buffer;
+
+                work = 0;
+                buffer = GsGetActiveBuff();
+                GsSetWorkBase(D_8009A760[buffer]);
+                ot = &D_8009A724[buffer];
+                do {
+                    (&D_8009BA6C)[work] = &ot[work * 2];
+                    ClearOTagR((u_long *)ot[work * 2].org, 0x800);
+                    work++;
+                } while ((int)work < 1);
+            }
+
+            previous_buttons = buttons;
+            buttons = func_80075360();
+            work = func_80075414(buttons);
+            previous_buttons2 = buttons2;
+            buttons2 = work;
+
+            /* Modes 6 through 8 replay the recorded inputs. */
+            if (D_80099484 < 9) {
+                index = 0;
+                if (D_80099484 <= 5)
+                    goto use_controller;
+                do {
+                    player = (HpRunPlayer *)(&D_8009B878)[index];
+                    frame_or_time = player->frame;
+                    index++;
+                    player->poses[0].position.vx = (unsigned short)player->input_history[frame_or_time];
+                } while (index < 1);
+            } else {
+                index = 0;
+            use_controller:
+                players = &D_8009B878;
+                do {
+                    player = (HpRunPlayer *)*players;
+                    if (index == 0 || !player->playback) {
+                        player->poses[0].position.vx = buttons;
+                    } else {
+                        frame_or_time = player->frame;
+                        player->poses[0].position.vx = (unsigned short)player->input_history[frame_or_time];
+                    }
+                    players++;
+                    index++;
+                } while (index < 1);
+            }
+
+            draw_ot = D_8009BA6C;
+            if (D_8009BAF0 != 0) {
+                D_8009A780.r0 = D_8009BAF0;
+                D_8009A780.g0 = D_8009BAF0;
+                D_8009A780.b0 = D_8009BAF0;
+                *(TILE *)D_80058ACC = D_8009A780;
+                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_800904FC(&draw_ot->org[3], &D_8009A7A0);
+            }
+            draw_ot = D_8009BA6C;
+            shade = primary->shade;
+            if (shade != 0) {
+                D_8009A780.r0 = shade;
+                D_8009A780.g0 = shade;
+                D_8009A780.b0 = shade;
+                *(TILE *)D_80058ACC = D_8009A780;
+                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_800904FC(&draw_ot->org[3], &D_8009A7A0);
+            }
+            if (D_80099484 == 2) {
+                if (buttons & 0x20) {
+                    if (D_8009BAB0[1] && ((buttons ^ previous_buttons) & buttons & 1)) {
+                        D_8009BA84 = -(unsigned int)(D_8009BA84 == 0);
+                    }
+                    if (D_8009BAB0[0] && ((buttons ^ previous_buttons) & buttons & 2)) {
+                        D_8009A770 = -(unsigned short)(D_8009A770 != -1);
+                    }
+                }
+            } else {
+                index = 0;
+                if (D_8009BAF0 == 0) {
+                    if (D_80099484 == 8) {
+                        index = -(((buttons ^ previous_buttons) & buttons & 0x8f0) != 0);
+                    } else if ((((buttons ^ previous_buttons) & buttons & 0x800) != 0) ||
+                               (((buttons2 ^ previous_buttons2) & buttons2 & 0x800) != 0)) {
+                        index = -1;
+                    }
+                }
+                if (index == -1) {
+                    fade_start = primary->frame;
+                    phase = fade_start + 255 / fade_step;
+                    if (primary->last_frame < phase) {
+                        fade_step = 0xff / (primary->last_frame - fade_start);
+                    }
+                }
+                if (fade_start <= primary->frame) {
+                    if (primary->frame == fade_start) {
+                        func_8001742C(4);
+                    }
+                    limit = D_8009BAF0 + fade_step;
+                    limit = limit > 255 ? 255 : limit;
+                    D_8009BAF0 = (unsigned char)limit;
+                    if (limit == 255) {
+                        D_80099488 = 3;
+                    }
+                }
+            }
+            if (D_8009BC10 && state == 0 && D_80099498->mode != 3) {
+                state = 2;
+                resume_state = 0;
+                menu_result = -1;
+                pause_controller = -1;
+                func_8005F9B4();
+            }
+            switch (state) {
+            case 0:
+            case 3:
+                if (can_pause && D_80099498->mode != 3) {
+                    if (((buttons ^ previous_buttons) & buttons & 0x800) != 0) {
+                        resume_state = state;
+                        state = 2;
+                        menu_result = -1;
+                        pause_controller = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x800) != 0);
+                    }
+                    if (state - 1U < 2) {
+                        func_80016860(0x16, 0x80);
+                        func_8005F9B4();
+                    }
+                }
+
+                for (index = 0; index < 1; index++) {
+                    player = (HpRunPlayer *)(&D_8009B878)[index];
+                    camera = player->camera;
+                    if (index != 0) {
+                        frame_or_time = D_8009BA9C;
+                        D_8009BA9C = 0;
+                    }
+                    work = (unsigned short)player->active;
+                    switch (camera->mode) {
+                    case 3:
+                        player->active = 0;
+                        func_80074B20(player, 0);
+                        ((BpViewState *)camera)->unknown_06 = -1;
+                        break;
+                    case 4:
+                        if (player->view > 0)
+                            goto normal_motion;
+                        player->active = 0;
+                        func_80074FF0((HpFramePlayer *)player, 0, -1);
+                        break;
+                    default:
+                    normal_motion:
+                        if (((BpViewState *)camera)->unknown_06 != 0) {
+                            func_8005FC04((HpCleanupResource *)player, camera->previous_mode);
+                            ((BpViewState *)camera)->unknown_06 = 0;
+                        }
+                        camera->previous_mode = camera->mode;
+                        func_80065104(player, 0, 0);
+                        if (player->value_5220 != 0)
+                            func_800749E0((HpImpactPlayer *)player, 60, (VECTOR *)&player->poses[0].position.vy);
+                        break;
+                    }
+                    if (index != 0)
+                        D_8009BA9C = frame_or_time;
+                    player->active = work;
+                    player->rotation.vy = (int)((unsigned int)player->rotation.vy << 20) >> 20;
+                    player->pitch = (int)((unsigned int)player->pitch << 20) >> 20;
+                }
+                if (D_8009948C >= 0)
+                    D_8009948C++;
+                break;
+            case 1:
+                if (((buttons ^ previous_buttons) & buttons & 0x800) ||
+                    ((buttons2 ^ previous_buttons2) & buttons2 & 0x800)) {
+                    state = resume_state;
+                    func_8005F9EC();
+                    pause_controller = -1;
+                }
+                pressed = (buttons ^ previous_buttons) & buttons & 0x100;
+                if (pressed || ((buttons2 ^ previous_buttons2) & buttons2 & 0x100)) {
+                    state = 2;
+                    pause_controller = -(unsigned int)(pressed != 0);
+                }
+                break;
+            case 2:
+                func_8008F9D0(D_8009BA94, 0, 0x80, 0x80, 0x80);
+                func_8008F6A8(D_8009BA6C->org + 3, D_8009BA94, D_80091898, -1, 13, 0);
+                /* X is loaded as an unsigned halfword before the signed argument conversion. */
+                if (pause_controller == -1) {
+                    scratch = (unsigned short)D_8009185C;
+                    menu_result = func_800740E4(D_8009BA6C, D_8009BC48, 6, (short)scratch,
+                                               D_8009185E, buttons, previous_buttons);
+                } else if (pause_controller == 0) {
+                    scratch = (unsigned short)D_8009185C;
+                    menu_result = func_800740E4(0, D_8009BC48, 6, (short)scratch,
+                                               D_8009185E, buttons2, previous_buttons2);
+                }
+                switch (menu_result) {
+                case 3:
+                    D_80099488 = 1;
+                    break;
+                case 5:
+                    D_80099488 = 3;
+                    break;
+                case 4:
+                    D_80099488 = 2;
+                    break;
+                case -2:
+                case 0:
+                case 1:
+                case 2:
+                default:
+                    func_80073BC4();
+                    menu_result = -1;
+                    pause_controller = -1;
+                    state = resume_state;
+                    func_8005F9EC();
+                    break;
+                case -1:
+                    break;
+                }
+                break;
+            }
+
+            func_8005F0CC(D_80099484, 0);
+            index = 0;
+            func_8005E6EC((HpCleanupResource *)primary, primary->render_index);
+            func_8005EACC();
+
+            /* The nearby player list skips the current player. */
+            do {
+                player = (HpRunPlayer *)(&D_8009B878)[index];
+                frame_or_time = 0;
+                do {
+                    limit = 30;
+                    if (index != frame_or_time) {
+                        work = index < frame_or_time ? frame_or_time - 1 : frame_or_time;
+                        nearby = (BpNearbyPlayer *)((unsigned char *)player +
+                                                    (0x7fc + (short)work * sizeof(*nearby)));
+                        value = player->poses[1].index;
+                        if (value == ((HpRunPlayer *)(&D_8009B878)[frame_or_time])->poses[1].index) {
+                            limit = 3;
+                            nearby->player = frame_or_time;
+                        } else if (value == ((HpRunPlayer *)(&D_8009B878)[frame_or_time])->poses[1].index + 1) {
+                            limit = 7;
+                            nearby->player = frame_or_time;
+                        }
+                        nearby->range = limit;
+                        if (limit < 30) {
+                            if (nearby->time < 0)
+                                nearby->time = 0;
+                        } else {
+                            nearby->time = -1;
+                        }
+                    }
+                    frame_or_time++;
+                } while (frame_or_time < 1);
+                index++;
+            } while (index < 1);
+
+            switch (D_80099484) {
+            case 2:
+                limit = ((primary->speed * 36 / 10) * 17) / 11;
+                if (limit < (primary->motion.speed >> 1)) {
+                    if (state == resume_state && primary->record->pose <= 0)
+                        idle_frames--;
+                } else {
+                    idle_frames = 150;
+                }
+                if (idle_frames == 0) {
+                    func_80068E60(-1);
+                    idle_frames = 150;
+                }
+                if (D_8009948C >= 0)
+                    D_80093830 = func_8005F664(D_80093830, D_8009948C * 33);
+
+                /* Only the primary countdown advances in this single-player loop. */
+                limit = 1;
+                for (index = 0; index < limit; index++) {
+                    player = (HpRunPlayer *)(&D_8009B878)[index];
+                    run_count = player->run;
+                    if (run_count > 0) {
+                        current_run = run_count;
+                        scratch = D_80093830;
+                        if (run_count > 3)
+                            current_run = 3;
+                        frame_or_time = scratch - player->times[current_run];
+                        if (frame_or_time >= 0) {
+                            player->remaining = frame_or_time;
+                            if (frame_or_time / 1000 == 10 && previous_remaining / 1000 != 10)
+                                func_80068E60(0x38);
+                            (&delays.primary)[index] = 30;
+                        } else {
+                            if (state == resume_state) {
+                                camera = player->camera;
+                                if ((unsigned int)((unsigned short)camera->mode - 3) > 1) {
+                                    if ((&delays.primary)[index] > 0) {
+                                        player->velocity.vx /= 2;
+                                        player->velocity.vz /= 2;
+                                    } else {
+                                        D_80099488 = 4;
+                                    }
+                                }
+                                (&delays.primary)[index]--;
+                            }
+                            player->remaining = 0;
+                        }
+                        if (index == limit - 1)
+                            previous_remaining = frame_or_time;
+                    }
+                }
+
+                /* Trigger each course sound once, on crossing into its section. */
+                index = 0;
+                do {
+                    event = (BpMenuEntry *)(index * sizeof(*event) + (unsigned int)D_8009A774);
+                    if (event->enabled) {
+                        section = primary->poses[1].index;
+                        if (section == event->value && primary->poses[2].index != section) {
+                            /* The prior input is dead here. Reuse its slot for the sound ID. */
+                            previous_buttons = (unsigned short)event->unknown;
+                            event->enabled = 0;
+                            if ((short)previous_buttons == -1)
+                                primary->value_07d4 = 0;
+                            func_80068E60((short)previous_buttons);
+                        }
+                    }
+                    index++;
+                } while (index < 10);
+
+                scratch = D_8009BABC[10];
+                index = primary->poses[0].index;
+                if (scratch == 2 || scratch == 9) {
+                    if (index >= D_80093730[scratch * 2] && index <= D_80093732[scratch * 2])
+                        volume++;
+                    else
+                        volume -= 5;
+                }
+                if ((short)volume > 128) {
+                    volume = 0x80;
+                }
+                if ((short)volume < 0) {
+                    volume = 0;
+                }
+                if (state == resume_state) {
+                    func_80015D84(0x100000, (short)volume);
+                } else {
+                    func_80015D84(0x100000, 0);
+                }
+                break;
+            case 6:
+            case 7:
+            case 9:
+                if (end_frame <= primary->frame) {
+                    D_80099488 = 3;
+                }
+                break;
+            case 8:
+                if (end_frame <= primary->frame) {
+                    D_80099488 = 3;
+                }
+                func_8008F9D0(D_8009BA94, 0, 0x40, 0x40, 0x80);
+                func_8008F9D0(D_8009BA94, 0, 0x80, 0x80, 0x80);
+                if ((primary->frame & 0x30) != 0) {
+                    func_8008F9D0(D_8009BA94, 0, 0x40, 0x40, 0x80);
+                    func_80075FE0(D_8009BA6C);
+                    func_8008F6A8(D_8009BA6C->org + 3, D_8009BA94, D_800918A0, -1, 14, 0);
+                    func_8008F9D0(D_8009BA94, 0, 0x80, 0x80, 0x80);
+                }
+            }
+            func_8005D170(state, resume_state, -1);
+            index = -1;
+            if (*(short *)((unsigned char *)primary->record + 0x66) == 0)
+                D_80099488 = 5;
+            if (D_8005AB5C == index) {
+                D_80099488 = 3;
+                func_8001E414();
+            }
+        }
+
+        if (D_80099484 == 6)
+            D_80099488 = 8;
+        func_8001742C(4);
+        SpuSetKey(0, 0x1880ff);
+        switch (D_80099488) {
+        case 5:
+            primary->last_frame = primary->frame;
+            result = func_80073500(primary, 0);
+            break;
+        case 4:
+        case 6:
+        case 7:
+            func_8007D940(0);
+            /* This caller also clears a2. The two-player routine ignores it. */
+            ((void (*)())func_80073A24)((HpFinishPlayer *)primary, (HpFinishPlayer *)0, 0);
+            do {
+                GsOT *ot;
+                int buffer;
+
+                previous_buttons = 0;
+                buffer = GsGetActiveBuff();
+                GsSetWorkBase(D_8009A760[buffer]);
+                ot = &D_8009A724[buffer];
+                do {
+                    (&D_8009BA6C)[previous_buttons] = &ot[previous_buttons * 2];
+                    ClearOTagR((u_long *)ot[previous_buttons * 2].org, 0x800);
+                    previous_buttons++;
+                } while ((int)previous_buttons < 1);
+            } while (0);
+            result = -2;
+            break;
+        case 8:
+            result = -1;
+            break;
+        case 1:
+            result = 2;
+            break;
+        case 2:
+            result = 1;
+            break;
+        default:
+            result = 0;
+            break;
+        }
+
+        if (D_80099484 == 2)
+            func_800748F4(&primary->scores[primary->score_index]);
+        DrawSync(0);
+        func_8001F378(D_8009A760[0]);
+        func_8001F378(D_8009A760[1]);
+        func_8001728C();
+        SpuSetKey(0, 0x7f0000);
+        if (D_80099488 == 5) {
+            index = 0;
+            do {
+                HpRunPlayer *finished = (HpRunPlayer *)(&D_8009B878)[index];
+                index++;
+                finished->finish_frame = finished->frame;
+            } while (index < 1);
+        }
+        if (result == -1) {
+            result = func_8005F768((HpResultState *)primary);
+        } else if (result == -2) {
+            result = func_8005F960((HpRideResource *)primary);
+        }
+        func_8001728C();
+        func_80015F98();
+        SpuSetKey(0, 0x7f80ff);
+        return result;
+    }
 }
