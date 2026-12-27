@@ -821,6 +821,8 @@ extern short D_8009A6D6;
 
 extern unsigned int func_8006E534(BpModelObject *object, SVECTOR *position, CombSurfaceState *surface);
 
+extern CombTriggerSounds D_80098EF8;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -15261,4 +15263,216 @@ int func_80070E10(CombCoursePlayer *player, VECTOR *start, VECTOR *end, int heig
         }
     }
     return result;
+}
+
+// FUNCTION: COMB.BIN:0x80071348
+void func_80071348(CombCoursePlayer *player, VECTOR *previous, VECTOR *position)
+{
+    CombTriggerPlayer *view = (CombTriggerPlayer *)player;
+    CombTriggerSounds sounds;
+    VECTOR first, second, hit;
+    unsigned short count;
+    CombTriggerFlags *flags;
+    short secondary_view;
+    short volume;
+    unsigned short *edges;
+    CombTriggerList *list;
+    CombCollisionEdge *edge;
+    CombCollisionPoint *a, *b;
+    unsigned short kind;
+    int result, i, j;
+    short entry_count;
+
+    secondary_view = view->secondary_view;
+    edges = view->surface->edges;
+    count = view->surface->edge_count;
+    volume = view->volume;
+    sounds = D_80098EF8;
+    list = &view->triggers;
+    flags = &view->flags;
+
+    for (i = 0; i < count; i++) {
+        edge = &D_800A4B84[edges[i]];
+        if (*(int *)D_8009A4FC != -1) {
+            a = &D_800A4B80[edge->first];
+            b = &D_800A4B80[edge->second];
+        } else {
+            a = &D_800A4B80[edge->second];
+            b = &D_800A4B80[edge->first];
+        }
+
+        kind = edge->kind;
+        switch (kind) {
+        case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+        case 0x21: case 0x22: case 0x23: case 0x24:
+        case 0x29: case 0x2a: case 0x2b:
+        case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36: case 0x37:
+            first.vx = a->x;
+            first.vy = 0;
+            first.vz = a->z;
+            second.vx = b->x;
+            second.vy = 0;
+            second.vz = b->z;
+            result = func_800722F8(&first, &second, previous, position, &hit);
+
+            if (result == -1) {
+                switch (kind) {
+                case 0x31:
+                    if (view->checkpoint == 1) {
+                        view->checkpoint++;
+                    }
+                    break;
+                case 0x32:
+                    if (view->checkpoint == 2) {
+                        view->checkpoint++;
+                    }
+                    break;
+                case 0x34:
+                    if (view->checkpoint == 3) {
+                        view->checkpoint++;
+                    }
+                    break;
+                case 0x33:
+                    /* Skip edges already in the score history. */
+                    if (secondary_view > 0) {
+                        break;
+                    }
+                    result = edges[i];
+                    for (j = 0; j < list->count; j++) {
+                        if (list->entries[j] == result) {
+                            break;
+                        }
+                    }
+                    if (j != list->count) {
+                        break;
+                    }
+
+                    if (view->blocked == 0 && view->entry_count < view->capacity) {
+                        if (view->state != 0 && flags->flag == 0) {
+                            view->blocked = -1;
+                        } else {
+                            entry_count = view->entry_count++;
+                            func_80074F6C((CombResultEntry *)&view->entries[entry_count]);
+                            view->entries[entry_count].score.origin_x = previous->vx;
+                            view->entries[entry_count].score.origin_z = previous->vz;
+                            view->entries[entry_count].score.unknown_26 = 0;
+                            view->reset_7d8 = 0;
+                            view->reset_7dc = 0;
+                            if (secondary_view == 0 && volume != 0 && flags->flag == 0) {
+                                func_80069D40(11);
+                            }
+                        }
+                    }
+
+                    j = list->count;
+                    list->entries[j] = result;
+                    if (j < 11) {
+                        list->count = ++j;
+                    }
+                    break;
+                case 0x29:
+                    view->mode = 2;
+                    break;
+                case 0x2a:
+                    view->mode = 1;
+                    break;
+                case 0x2b:
+                    view->mode = 3;
+                    break;
+                case 0x37:
+                    if (secondary_view > 0) {
+                        break;
+                    }
+                    switch (D_800A5D5C->course) {
+                    case 2:
+                        /* Track five distinct edges on this course. */
+                        if (list->special_count < 5) {
+                            result = edges[i];
+                            for (j = 0; j < list->special_count; j++) {
+                                if (list->special_entries[j] == result) {
+                                    break;
+                                }
+                            }
+                            if (j == list->special_count) {
+                                list->special_entries[j] = result;
+                                list->special_count++;
+                            }
+                            if (secondary_view == 0 && volume != 0 && list->special_count == 5) {
+                                func_80069D40(21);
+                            }
+                        }
+                        j = 32;
+                        break;
+                    case 8:
+                        j = sounds.samples[rand() % 3];
+                        break;
+                    case 6:
+                    default:
+                        j = 32;
+                        break;
+                    }
+                    if (j >= 0) {
+                        func_80016860(j, view->volume);
+                    }
+                    break;
+                case 0x35:
+                    if (secondary_view > 0) {
+                        break;
+                    }
+                    D_800A4B98 = -1;
+                    D_800A4B94 = 0x1000;
+                    break;
+                case 0x36:
+                    if (secondary_view != 0 || volume == 0) {
+                        break;
+                    }
+                    if (D_800A4BA0[D_800A4B9C].value < D_800A4B94 &&
+                        D_800A4B98 != 0 && D_800A4BA0[D_800A4B9C].active != 0) {
+                        func_80069D40(D_800A4BA0[D_800A4B9C].unknown_02);
+                    }
+                    D_800A4BA0[D_800A4B9C].active = 0;
+                    D_800A4B9C++;
+                    if (D_800A4B9C > 1) {
+                        D_800A4B9C = 1;
+                    }
+                    break;
+                case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+                    view->surface_kind = kind;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    view->other_kind = kind;
+                    break;
+                }
+            } else if (result == -2) {
+                switch (kind) {
+                case 0x29: case 0x2a: case 0x2b:
+                    view->mode = 0;
+                    break;
+                case 0x36:
+                    if (secondary_view > 0) {
+                        break;
+                    }
+                    D_800A4B9C--;
+                    if (D_800A4B9C < 0) {
+                        D_800A4B9C = 0;
+                    }
+                    break;
+                case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+                    view->surface_kind = D_800A5D20;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    view->other_kind = D_800A5D30;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+
+    if (view->state == 0) {
+        view->result = func_80065BA8(&view->parameters, view->mode);
+    }
+    if (D_800A4B90 != 0 && secondary_view <= 0) {
+        D_800A4B90--;
+    }
 }

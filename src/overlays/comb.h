@@ -2040,4 +2040,44 @@ typedef struct CombCollisionEdge {
 
 int func_80070E10(CombCoursePlayer *player, VECTOR *start, VECTOR *end, int height);
 
+typedef struct CombTriggerSounds {
+    short samples[3];
+} CombTriggerSounds;
+
+typedef struct CombTriggerFlags {
+    int unknown_00;
+    int flag;
+} CombTriggerFlags;
+
+typedef struct CombTriggerList {
+    short entries[12];
+    short count;
+    short special_entries[5];
+    short special_count;
+} CombTriggerList;
+
+typedef struct CombTriggerPlayer {
+    BpTriggerCourse *surface;
+    unsigned char unknown_04[0x3A];
+    short state;
+    unsigned char unknown_40[0x69C];
+    CombObjectParameters parameters;
+    short mode, result, surface_kind, other_kind;
+    CombTriggerFlags flags;
+    unsigned char unknown_73c[0x9C];
+    int reset_7d8, reset_7dc;
+    unsigned char unknown_7e0[0x48];
+    CombTriggerList triggers;
+    unsigned char unknown_84e[2];
+    BpRunScore *entries;
+    unsigned char unknown_854[0x34];
+    short capacity, entry_count;
+    int blocked;
+    unsigned char unknown_890[0x426];
+    short checkpoint;
+    unsigned char unknown_cb8[0x3C66];
+    signed char secondary_view;
+    unsigned char volume;
+} CombTriggerPlayer;
+
 #endif
