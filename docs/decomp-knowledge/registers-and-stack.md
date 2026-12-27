@@ -433,3 +433,21 @@ cause or the original source. Recipe: old-gcc 0.17 PSX GCC 2.7.2
 `-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+
+Further REG-W001 evidence: `FREE.BIN:0x8005FBF0`, accepted
+`6bad90218bcb4a17b839d989f756ed70094bff9c` in session
+`1798352381984198000`, keeps indexed checkpoint loads and replaces
+`base = total + 2500; base += delta / 20;` with
+`subtotal = total + 2500; base = subtotal + delta / 20;`.
+Retained `rtl/indexed.i.lreg` gives pseudo 88 a 12-instruction lifetime;
+`bonus.i.lreg` confines subtotal 88 to block 4, two references across six
+instructions. `bonus.i.greg` records player 72 conflicting with hard register
+4 (a0). Player moves to t0, entry cursor to a0 and maximum to a3, restoring
+moves at 0x8005FBF4 and 0x8005FCE8. Saved full FREE.BIN bytes are identical.
+Inspect local allocation and hard-register interference together when a later
+subtotal changes an earlier loop; original source locals remain unknown.
+Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

@@ -134,3 +134,5 @@ Reviewed 2026-12-27: [session 1798325711502442000](1798325711502442000.md), five
 Reviewed 2026-12-27: [session 1798328205915793000](1798328205915793000.md), 109 notes (106 integrated, three deferred). Extended REG-H001 and REG-002; all 93 prioritized saved file matches integrated after feedback repair.
 
 Reviewed 2026-12-27: [session 1798349516171079000](1798349516171079000.md), nine notes (six integrated, three deferred); existing topic corroboration only. Preserved donor-preparation repair and stale-boundary reconstruction dependency.
+
+Reviewed 2026-12-27: [session 1798352381984198000](1798352381984198000.md), 32 notes (26 integrated, six deferred). Extended REG-W001 with retained subtotal/interference evidence; recorded updated linker and caller blockers.
