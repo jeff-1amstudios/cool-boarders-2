@@ -786,6 +786,8 @@ extern FreeTriggerSounds D_80096FC8;
 extern FreeResponseTable D_80097148;
 extern FreeResponseTable D_80097168;
 
+extern void func_80066DF0(FreeResultPlayer *player, int mode, int value);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -14196,4 +14198,146 @@ normal_impact:
         D_800A2A50 = 0;
     }
     response->state = -1;
+}
+
+// FUNCTION: FREE.BIN:0x8007439C
+int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
+{
+    FreeResultAnimation animations[2];
+
+    int countdown = 30;
+    int sample = -1;
+    int volume = 128;
+    short *airborne;
+    unsigned int previous;
+    int wait = 0;
+    int sound = 13;
+    int extent = -1;
+
+    int i;
+    unsigned int held, other;
+    int frames;
+    int value;
+
+    airborne = &first->airborne;
+    switch (D_800A3C14[10]) {
+    case 10:
+    case 11:
+        if (first->turning != 0) extent = -1;
+        break;
+    default:
+        extent = -1;
+        break;
+    }
+    for (i = 0; i < 2; i++) {
+        FreeResultPlayer *player;
+        value = ((FreeResultPlayer *)D_800A39C8[i])->spawn->index;
+        player = (FreeResultPlayer *)D_800A39C8[i];
+        player->flag = 0;
+        player->reset_7cc = 0;
+        switch (value) {
+        case 1:
+            animations[i].ids[0] = 90;
+            animations[i].ids[1] = 91;
+            animations[i].unused = 0;
+            player->timer = 1;
+            if (i == 0) {
+                sample = 27;
+                if (rand() & 1) sample = 26;
+            }
+            break;
+        case 2:
+            animations[i].ids[0] = 94;
+            animations[i].ids[1] = 95;
+            animations[i].unused = 0;
+            player->timer = 10;
+            if (i == 0) {
+                sample = -3;
+                if (rand() & 1) sample = -2;
+            }
+            break;
+        default:
+            animations[i].ids[0] = 94;
+            animations[i].ids[1] = 95;
+            animations[i].unused = 0;
+            player->timer = 10;
+            if (i == 0) {
+                sample = -3;
+                if (rand() & 1) sample = -2;
+                sound = 14;
+            }
+            break;
+        }
+        animations[i].index = 0;
+        animations[i].mode = 1;
+        if (extent == -1) {
+            player->velocity.vx /= 2;
+            player->velocity.vz /= 2;
+        }
+    }
+    first->timer = 0;
+    func_80015C8C(1486, 0x100000, sound, volume);
+    func_8006A9FC(19);
+    frames = 0;
+    first->duration = 0;
+    first->state = 0;
+    D_800A3C48 = 0;
+    held = 0;
+    for (;;) {
+        func_8005B98C();
+        previous = held;
+        held = func_8007621C();
+        other = func_800762D0(held);
+        func_8005BAE4(D_800A3BC4, D_800A3C48);
+        if (countdown != 0) {
+            if (wait != 0) {
+                wait--;
+                held = 0;
+                other = 0;
+            } else {
+                if (*airborne == 0) {
+                    countdown--;
+                    held = D_8009DE20 | D_8009DE28;
+                } else held = D_8009DE28;
+                other = held;
+            }
+            first->buttons = held;
+            if (second != 0) second->buttons = other;
+            func_80066DF0(first, 0, 0);
+            if (second != 0) func_80066DF0(second, 0, 0);
+            do {
+                if (countdown == 0) func_8006AA40(sample, D_800A3C14[0]);
+            } while (0);
+        } else {
+            for (i = 0; i < 2; i++) {
+                FreeResultAnimation *anim = &animations[i];
+                FreeResultPlayer *player = (FreeResultPlayer *)D_800A39C8[i];
+                if (player->animation == anim->ids[0] && player->animation_frame == -1) {
+                    anim->index = 1;
+                    anim->mode = 2;
+                }
+                func_8007403C((FreeTransitionPlayer *)D_800A39C8[i],
+                              anim->ids[anim->index], anim->mode, 0);
+            }
+        }
+        func_8005F548(2, -1);
+        func_8005EA50((FreePlayerHeadingView *)first, first->render_value);
+        func_8005D4BC(5, 5, -1);
+        if (((held ^ previous) & held & D_8009DE3A) != 0)
+            frames = frames < 180 ? 180 : frames;
+        if (D_800A3C48 == 255) break;
+        if (frames >= 180) {
+            value = D_800A3C48 + 5;
+            if (value > 255) value = 255;
+            D_800A3C48 = value;
+        }
+        if (D_800A3C48 != 0 && volume != 0) {
+            func_80015D84(0x100000, volume);
+            volume -= 3;
+            if (volume < 0) volume = 0;
+        }
+        frames++;
+    }
+    SpuSetKey(0, 0x100000);
+    return 6;
 }

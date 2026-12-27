@@ -1757,4 +1757,39 @@ typedef union FreeResponseWork {
     long value;
 } FreeResponseWork;
 
+/* Result-sequence fields in the larger player allocation. */
+typedef struct FreeResultPlayer {
+    unsigned char unknown_0000[0x1A];
+    short state;
+    unsigned char unknown_001c[0xC];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x12];
+    short airborne;
+    unsigned char unknown_0040[0x1A0];
+    int render_value;
+    unsigned char unknown_01e4[0x4DC];
+    int animation_frame;
+    int animation;
+    unsigned char unknown_06c8[0x70];
+    int turning;
+    unsigned char unknown_073c[0x18];
+    int duration;
+    unsigned char unknown_0758[0x74];
+    int reset_7cc;
+    int timer;
+    unsigned char unknown_07d4[0x4114];
+    VECTOR velocity;
+    unsigned char unknown_48f8[0x20];
+    short flag;
+    unsigned char unknown_491a[6];
+    FreeSpawn *spawn;
+} FreeResultPlayer;
+
+typedef struct FreeResultAnimation {
+    int ids[2];
+    int index;
+    int mode;
+    int unused;
+} FreeResultAnimation;
+
 #endif
