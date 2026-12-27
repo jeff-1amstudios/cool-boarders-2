@@ -109,6 +109,22 @@ extern int D_80058B08;
 
 extern EndingImageColumns D_80062EE4;
 
+extern void func_80060134(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
+extern void func_80017044(int track);
+extern void func_80017074(int track, int mode);
+extern void func_8001728C(void);
+extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern void func_80015D84(unsigned long voices, int volume);
+extern void func_80015E18(unsigned long voices, int sample);
+extern void func_8005D390(GsOT *ot, EndingModelPart *parts);
+extern int func_8005D63C(GsOT *ot, EndingAnimatedModel *model, short advance);
+extern void func_8005AEDC(GsOT *ot, short white);
+extern PACKET *func_8005F894(GsOT *ot, PACKET *cursor, short intensity, short blend);
+extern PACKET *func_8005D8D4(GsOT *ot, PACKET *cursor);
+extern PACKET *func_8005DB70(GsOT *ot, PACKET *cursor, short x, short y);
+extern EndingPositions D_80062EEC;
+extern EndingPositions D_80062F1C;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2123,5 +2139,372 @@ void func_8005B644(void)
             i++;
         } while (i < (short)count);
     }
+    DrawSync(0);
+}
+
+// FUNCTION: ENDING.BIN:0x8005B780
+void func_8005B780(void *work, void *model_data, void *objects)
+{
+    GsOT *ot = work;
+    EndingModelPart *model = model_data;
+    EndingAnimatedModel *actors = objects;
+    short advance[4];
+    GsRVIEW2 view;
+    VECTOR camera;
+    EndingPositions initial;
+    EndingPositions positions;
+    DR_AREA crop[2];
+    DR_AREA full[2];
+    RECT rect;
+    unsigned char cd_result[8];
+    short i, frame, volume, buffer;
+    short skipped;
+    int scroll;
+    int y;
+    int *selection;
+    GsRVIEW2 *view_ptr;
+
+    /* All five calls pass actors in a2. The callee only uses ot and model. */
+    void (*draw_scene)() = func_8005D390;
+
+    skipped = 0;
+    scroll = 0;
+    initial = D_80062EEC;
+    positions = D_80062F1C;
+
+    /* Use a cropped draw area for the scrolling results on both buffers. */
+    rect.x = 0;
+    rect.y = 328;
+    rect.w = 320;
+    rect.h = 136;
+    SetDrawArea(&crop[0], &rect);
+    rect.x = 0;
+    rect.y = 72;
+    rect.w = 320;
+    rect.h = 136;
+    SetDrawArea(&crop[1], &rect);
+    rect.x = 0;
+    rect.y = 256;
+    rect.w = 320;
+    rect.h = 240;
+    SetDrawArea(&full[0], &rect);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 320;
+    rect.h = 240;
+    SetDrawArea(&full[1], &rect);
+
+    func_80060134(42, 89, 176, 0, 0);
+    i = 0;
+    do {
+        actors[i].translation.vx = initial.entries[i].vx;
+        actors[i].translation.vy = initial.entries[i].vy;
+        actors[i].translation.vz = initial.entries[i].vz;
+        actors[i].rotation.vx = 0;
+        actors[i].rotation.vy = 2048;
+        actors[i].rotation.vz = 0;
+        advance[i] = 0;
+        i++;
+    } while (i < 3);
+
+    selection = &D_80057120;
+    view_ptr = &view;
+    view_ptr->vpx = 0;
+    view_ptr->vpy = 0;
+    view_ptr->vpz = 0;
+    view_ptr->vrx = model[1].translation.vy + positions.entries[*selection].vx;
+    view_ptr->vry = model[1].translation.vy + positions.entries[*selection].vy - 400;
+    view_ptr->vrz = model[1].translation.vy + positions.entries[*selection].vz;
+    view_ptr->rz = 0;
+    view_ptr->super = 0;
+    GsSetRefView2(view_ptr);
+
+    /* Fade in and move the camera toward the actors. */
+    frame = 0;
+    volume = 0;
+    func_80017044(19);
+    CdSync(0, cd_result);
+    camera.vx = positions.entries[*selection].vx - 7168;
+    camera.vy = positions.entries[*selection].vy - 896;
+    camera.vz = positions.entries[*selection].vz - 3072;
+    func_80015C8C(1486, 0x100000, 0, 0);
+    while (1) {
+        if (skipped) {
+            break;
+        }
+        view.vpx = camera.vx;
+        view.vpy = camera.vy;
+        view.vpz = camera.vz;
+        GsSetRefView2L(&view);
+        buffer = GsGetActiveBuff();
+        draw_scene(ot, model, actors);
+        i = 0;
+        do {
+            D_800640E0[i].r = 160;
+            D_800640E0[i].g = 160;
+            D_800640E0[i].b = 160;
+            i++;
+        } while (i < 3);
+        func_8005F7E0(D_800640E0, 2);
+        i = 0;
+        do {
+            func_8005D63C(&ot[buffer], &actors[i], advance[i]);
+            i++;
+        } while (i < 3);
+        if (frame < 64) {
+            D_80058ACC = func_8005F894(&ot[buffer], D_80058ACC, (short)(255 - frame * 4), 1);
+        } else if (frame == 64) {
+            D_80058ACC = func_8005F894(&ot[buffer], D_80058ACC, 0, 1);
+        }
+        func_8005AEDC(ot, 1);
+
+        if (frame == 55) {
+            func_80017074(19, 1);
+        }
+        if (frame < 64) {
+            volume = frame * 16 / 30;
+            func_80015D84(0x100000, volume);
+        } else if (frame < 264) {
+            camera.vx += 28;
+            camera.vz += 2;
+        } else {
+            break;
+        }
+        frame++;
+        if (D_800751F0 & 0x800) {
+            skipped = 1;
+        }
+    }
+
+    /* Pause each animation as it reaches phase 2. */
+    if (!skipped) {
+        camera.vx = positions.entries[D_80057120].vx + 320;
+        camera.vy = positions.entries[D_80057120].vy + 640;
+        camera.vz = positions.entries[D_80057120].vz - 1280;
+    }
+    frame = 0;
+    advance[0] = 1;
+    advance[1] = 1;
+    advance[2] = 1;
+    while (1) {
+        if (skipped) {
+            break;
+        }
+        view.vpx = camera.vx;
+        view.vpy = camera.vy;
+        view.vpz = camera.vz;
+        GsSetRefView2L(&view);
+        buffer = GsGetActiveBuff();
+        draw_scene(ot, model, actors);
+        i = 0;
+        do {
+            D_800640E0[i].r = 160;
+            D_800640E0[i].g = 160;
+            D_800640E0[i].b = 160;
+            i++;
+        } while (i < 3);
+        func_8005F7E0(D_800640E0, 2);
+        i = 0;
+        do {
+            if ((short)func_8005D63C(&ot[buffer], &actors[i], advance[i]) == 2) {
+                advance[i] = 0;
+            }
+            i++;
+        } while (i < 3);
+        func_8005AEDC(ot, 1);
+
+        frame++;
+        if (frame == 50) {
+            func_80015E18(0x10000, D_80057120 + 4);
+        }
+        if (frame < 61) {
+            volume -= 2;
+            if (volume < 0) {
+                volume = 0;
+            }
+            func_80015D84(0x100000, volume);
+        } else {
+            break;
+        }
+        if (D_800751F0 & 0x800) {
+            skipped = 1;
+        }
+    }
+
+    /* Move the actors to their final positions and render the transition. */
+    if (!skipped) {
+        camera.vx = positions.entries[D_80057120].vx - 2048;
+        camera.vy = positions.entries[D_80057120].vy - 192;
+        camera.vz = positions.entries[D_80057120].vz - 1920;
+        view.vpx = camera.vx;
+        view.vpy = camera.vy;
+        view.vpz = camera.vz;
+        GsSetRefView2L(&view);
+        draw_scene(ot, model, actors);
+        i = 0;
+        do {
+            actors[i].translation.vx = positions.entries[i].vx;
+            actors[i].translation.vy = positions.entries[i].vy;
+            actors[i].translation.vz = positions.entries[i].vz;
+            advance[i] = 1;
+            D_800640E0[i].r = 160;
+            D_800640E0[i].g = 160;
+            D_800640E0[i].b = 160;
+            i++;
+        } while (i < 3);
+        func_8005F7E0(D_800640E0, 2);
+        i = 0;
+        do {
+            func_8005D63C(&ot[buffer], &actors[i], advance[i]);
+            i++;
+        } while (i < 3);
+        func_8005AEDC(ot, 1);
+    }
+
+    frame = 0;
+    advance[0] = 0;
+    advance[1] = 0;
+    advance[2] = 0;
+    while (1) {
+        if (skipped) {
+            break;
+        }
+        view.vpx = camera.vx;
+        view.vpy = camera.vy;
+        view.vpz = camera.vz;
+        GsSetRefView2L(&view);
+        buffer = GsGetActiveBuff();
+        draw_scene(ot, model, actors);
+        i = 0;
+        do {
+            D_800640E0[i].r = 160;
+            D_800640E0[i].g = 160;
+            D_800640E0[i].b = 160;
+            i++;
+        } while (i < 3);
+        func_8005F7E0(D_800640E0, 2);
+        i = 0;
+        do {
+            func_8005D63C(&ot[buffer], &actors[i], advance[i]);
+            i++;
+        } while (i < 3);
+        func_8005AEDC(ot, 1);
+
+        if (frame < 5) {
+            camera.vx += 200;
+            camera.vz += 200;
+        } else if (frame < 10) {
+            camera.vx = camera.vx - 200;
+            camera.vy = camera.vy + 200;
+            camera.vz = camera.vz + 200;
+        } else if (frame < 15) {
+            camera.vy += 100;
+            camera.vz += 800 - (short)(frame % 10) * 100;
+        }
+        frame++;
+        if (frame == 5) {
+            camera.vx = positions.entries[D_80057120].vx + 2048;
+            camera.vy = positions.entries[D_80057120].vy - 1536;
+            camera.vz = positions.entries[D_80057120].vz - 1920;
+        } else if (frame == 10) {
+            camera.vx = positions.entries[D_80057120].vx;
+            camera.vy = positions.entries[D_80057120].vy - 768;
+            camera.vz = positions.entries[D_80057120].vz - 5120;
+        } else if (frame == 15) {
+            func_80015E18(0x10000, ending_selection_view.selection);
+        } else if (frame == 25) {
+            advance[0] = 1;
+            advance[1] = 1;
+            advance[2] = 1;
+        } else if (frame > 40) {
+            break;
+        }
+        if (D_800751F0 & 0x800) {
+            skipped = 1;
+        }
+    }
+
+    /* Scroll the results and fade out. */
+    frame = 0;
+    if (!skipped) {
+        func_80015C8C(1486, 0x100000, 1, 64);
+        func_80015E18(0x10000, ending_selection_view.selection + 7);
+    }
+    do {
+        if (skipped) {
+            goto cleanup;
+        }
+        view.vpx = camera.vx;
+        view.vpy = camera.vy;
+        view.vpz = camera.vz;
+        GsSetRefView2L(&view);
+        buffer = GsGetActiveBuff();
+        if (frame > 860) {
+            D_80058ACC = func_8005F894(&ot[buffer], D_80058ACC, (short)((frame - 860) * 5), 2);
+        }
+
+        D_80058ACC = func_8005D8D4(&ot[buffer], D_80058ACC);
+        ((PrimitiveTag *)&full[buffer])->address = ot[buffer].org[3].p;
+        ot[buffer].org[3].p = (unsigned int)&full[buffer];
+
+        y = scroll / 100 + 208;
+        D_80058ACC = func_8005DB70(&ot[buffer], D_80058ACC, 0, (short)y);
+        ((PrimitiveTag *)&crop[buffer])->address = ot[buffer].org[3].p;
+        ot[buffer].org[3].p = (unsigned int)&crop[buffer];
+        if (y >= -456) {
+            scroll -= 83;
+        }
+
+        draw_scene(ot, model, actors);
+        i = 0;
+        do {
+            D_800640E0[i].r = 160;
+            D_800640E0[i].g = 160;
+            D_800640E0[i].b = 160;
+            i++;
+        } while (i < 3);
+        func_8005F7E0(D_800640E0, 2);
+        i = 0;
+        do {
+            func_8005D63C(&ot[buffer], &actors[i], advance[i]);
+            i++;
+        } while (i < 3);
+        func_8005AEDC(ot, 1);
+
+        if (frame < 40) {
+            int dx = frame - 30;
+            camera.vx += dx;
+            {
+                int dz = frame - 50;
+                camera.vz += dz;
+            }
+        } else if (frame < 400) {
+            camera.vx = camera.vx + 20;
+            camera.vy = camera.vy - 5;
+            camera.vz = camera.vz - 10;
+        } else {
+            if (frame > 920) {
+                goto cleanup;
+            }
+            func_80015D84(0x100000, (short)(64 - (frame - 400) / 2));
+            camera.vz -= 4;
+            view.vry -= 4;
+            view.vry -= (frame - 400) / 10;
+        }
+        frame++;
+        if (D_800751F0 & 0x800) {
+            skipped = 1;
+        }
+        if (D_800751E8 & 0x100) {
+            if (D_800751E8 & 0x800) {
+                break;
+            }
+        }
+    } while (1);
+    DrawSync(0);
+
+cleanup:
+    func_8001728C();
+    func_80015D84(0x100000, 0);
     DrawSync(0);
 }

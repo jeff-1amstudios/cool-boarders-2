@@ -117,4 +117,8 @@ typedef struct EndingImageColumns {
     short x[4];
 } EndingImageColumns;
 
+typedef struct EndingPositions {
+    VECTOR entries[3];
+} EndingPositions;
+
 #endif
