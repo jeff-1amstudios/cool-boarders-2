@@ -1356,4 +1356,39 @@ typedef struct HpTriggerHistory {
     short collected_count;
 } HpTriggerHistory;
 
+typedef struct HpCollisionTable {
+    short rows[5][3];
+} HpCollisionTable;
+
+typedef struct HpCollisionResponse {
+    int mode, braking, word_08;
+    short turn, target_turn;
+    int x, y, word_18, word_1c, z, word_24;
+    short word_28, word_2a, timer, word_2e;
+    unsigned char unknown_30[10];
+    short locked, pending;
+} HpCollisionResponse;
+
+typedef struct HpCollisionOwner {
+    unsigned char unknown_0000[0x1da];
+    short angle;
+    unsigned char unknown_01dc[0x4fc];
+    HpImpactCamera *camera;
+    unsigned char unknown_06dc[0x58];
+    HpCollisionResponse response;
+    unsigned char unknown_0774[0x584];
+    short reverse;
+    unsigned char unknown_0cfa[0x80];
+    short collisions;
+    unsigned char unknown_0d7c[0x44cc];
+    VECTOR velocity;
+    int speed, saved_speed;
+    unsigned char unknown_5260[0x18];
+    short active;
+    unsigned char unknown_527a[4];
+    signed char view;
+    unsigned char volume;
+    HpStartRecord *record;
+} HpCollisionOwner;
+
 #endif

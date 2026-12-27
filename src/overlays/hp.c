@@ -883,6 +883,9 @@ extern int func_80071BA4(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *e
 
 extern HpTriggerSounds D_8009274C;
 
+extern HpCollisionTable D_800928CC;
+extern HpCollisionTable D_800928EC;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -14348,4 +14351,269 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
     if (D_8009A8F8 != 0 && view <= 0) {
         D_8009A8F8--;
     }
+}
+
+// FUNCTION: HP.BIN:0x80072198
+void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    HpCollisionOwner *owner = (HpCollisionOwner *)player;
+    HpCollisionResponse *response = &owner->response;
+    HpCollisionTable loss;
+    HpCollisionTable thresholds;
+    short mode = owner->camera->mode;
+    unsigned int volume = owner->volume;
+    int secondary_view = owner->view;
+    unsigned int kind = owner->record->kind;
+    int backward;
+    int reflected;
+    int component;
+    int effective_degrees;
+    int move_angle;
+    int edge_angle;
+    int length;
+    int category;
+    int speed;
+    int direction;
+    int band;
+    int scaled_speed;
+    unsigned int effect;
+    int retention;
+    int sample;
+    int absolute_delta;
+    int degrees;
+    int work;
+
+    /* These halfword-aligned aggregates reproduce the original table copies. */
+    loss = D_800928CC;
+    thresholds = D_800928EC;
+    if (owner->reverse == 0) {
+        work = ratan2(-movement->vx, -movement->vz);
+    } else {
+        work = ratan2(movement->vx, movement->vz);
+    }
+
+    /* Single-pass scopes preserve the compiler's scratch register lifetimes. */
+    do {
+        work = (int)((unsigned int)(work - owner->angle) << 20) >> 20;
+        backward = -((unsigned int)(work + 0x400) > 0x800);
+        work = movement->vx;
+        length = work * work;
+        work = movement->vz;
+        length += work * work;
+        length = SquareRoot0(length);
+        length *= 480;
+    } while (0);
+
+    edge_angle = ratan2(edge->vx, edge->vz);
+    move_angle = ratan2(movement->vx, movement->vz);
+    work = owner->velocity.vx >> 6;
+    speed = work * work;
+    work = owner->velocity.vz >> 6;
+    speed = SquareRoot12(speed + work * work);
+
+    /* Reflect the movement about the edge using a signed 12-bit angle. */
+    do {
+        move_angle -= edge_angle;
+        move_angle = (unsigned int)move_angle << 20;
+        work = move_angle >> 20;
+        edge_angle -= work;
+    } while (0);
+    reflected = edge_angle;
+    absolute_delta = __builtin_abs(work);
+    if (absolute_delta > 0x400) {
+        work = 0x800 - absolute_delta;
+    } else {
+        work = absolute_delta;
+    }
+
+    switch (surface) {
+    case 5: case 7: case 29: case 34: case 35:
+        category = 1;
+        if (D_8009BABC[10] == 5) {
+            sample = 30;
+            break;
+        }
+        goto normal_impact;
+    case 3: case 9: case 10: case 27: case 30:
+        category = 1;
+    normal_impact:
+        sample = 11;
+        break;
+    case 4:
+        category = 2;
+        sample = 30;
+        break;
+    case 11: case 12: case 28: case 31: case 33:
+    case 57: case 58: case 59:
+        category = 3;
+        sample = 30;
+        break;
+    case 70:
+        category = 4;
+        sample = 12;
+        break;
+    case 1: case 2:
+    default:
+        category = 0;
+        sample = 10;
+        break;
+    }
+
+    if (sample >= 0 && D_8009A8F8 == 0) {
+        if (secondary_view == 0 && mode != 3) {
+            func_80016860(sample, owner->volume);
+            D_8009A8F8 = 15;
+        }
+        sample = -1;
+    }
+
+    scaled_speed = ((length * 36 / 10) * 17) / 0xb000;
+    degrees = work * 90 / 1024;
+    effective_degrees = D_8009BA70;
+    if (effective_degrees == 0) effective_degrees = degrees;
+    {
+        int score = (scaled_speed - 40) * 75 + (effective_degrees - 15) * 100;
+
+        for (band = 0; band < 3; band++) {
+            if (score < thresholds.rows[category][band]) break;
+        }
+    }
+    switch (band) {
+    case 0:
+        effect = 0;
+        break;
+    case 1:
+        effect = 1;
+        break;
+    case 2:
+        effect = 3;
+        sample = 8;
+        break;
+    default:
+        effect = 4;
+        if (surface == 70) {
+            effect = 3;
+            sample = 8;
+        } else {
+            sample = 7;
+        }
+        break;
+    }
+    if (scaled_speed > 40 && degrees > 75 && surface != 70) {
+        sample = 9;
+        effect = 5;
+    }
+    if (effective_degrees < 16 || scaled_speed < 40) effect = 0;
+
+    band = scaled_speed / 40;
+    if (band > 2) band = 2;
+    work = degrees / 5;
+    retention = 9000 - work * loss.rows[category][band];
+    if (retention < 100) retention = 100;
+
+    if (band != 2) {
+        if (degrees < 60) {
+            if (band == 0) direction = 1;
+            else direction = 2;
+        } else direction = 3;
+    } else {
+        direction = 3;
+        if (degrees < 45) direction = 2;
+    }
+
+    if (direction == 1) {
+        work = owner->angle;
+    } else if (direction != 0 && direction < 4) {
+        work = reflected;
+        if (direction == 3) {
+            response->timer = 90;
+            work -= 0x800;
+        }
+        if (owner->reverse == 0) work -= 0x800;
+        if (backward != 0) work -= 0x800;
+    }
+    if (response->locked == 0) owner->angle = (int)((unsigned int)work << 20) >> 20;
+
+    /* HP uses negative voice IDs for these impacts. */
+    work = -1;
+    switch (effect) {
+    case 0:
+        break;
+    case 1:
+        if (absolute_delta > 0x400) response->target_turn = -30;
+        else response->target_turn = 30;
+        response->turn = response->target_turn;
+        work = -10;
+        break;
+    case 2:
+        if (absolute_delta > 0x400) response->target_turn = -15;
+        else response->target_turn = 15;
+        response->turn = response->target_turn;
+        work = -10;
+        break;
+    case 3:
+        if (owner->response.braking == 0) {
+            owner->response.braking = 1;
+            if (absolute_delta < 0x401) owner->response.mode = 2;
+            else owner->response.mode = 1;
+            owner->saved_speed = owner->speed;
+            if (owner->active != 0 && owner->camera->mode != 3) {
+                owner->collisions++;
+            }
+        }
+        if (owner->volume) func_80016860(7, owner->volume);
+        work = -10;
+        break;
+    case 4:
+        if (owner->response.braking == 0) {
+            owner->response.braking = 2;
+            owner->response.mode = 3;
+            owner->saved_speed = owner->speed;
+            if (owner->active != 0 && owner->camera->mode != 3) {
+                owner->collisions++;
+            }
+        }
+        goto impact_sound;
+    case 5:
+        if (owner->response.braking == 0) {
+            owner->response.braking = 2;
+            owner->response.mode = 4;
+            owner->saved_speed = owner->speed;
+            if (owner->active != 0 && owner->camera->mode != 3) {
+                owner->collisions++;
+            }
+        }
+    impact_sound:
+        if (owner->volume) func_80016860(8, owner->volume);
+        break;
+    }
+    if (secondary_view == 0 && volume != 0 && mode != 3 && work >= 0) {
+        func_80068EA4(work, kind);
+    }
+
+    response->y = 0;
+    response->x = 0;
+    if (response->locked == 0) response->z = 0;
+
+    speed = speed * retention / 10000;
+    if (speed < 0x3984) speed = 0x3983;
+    component = speed >> 6;
+    owner->velocity.vx = component * (rsin(reflected) >> 6);
+    component *= rcos(reflected) >> 6;
+    work = owner->velocity.vx >> 6;
+    do {
+        length = work * work;
+        work = component >> 6;
+        owner->velocity.vz = component;
+        length += work * work;
+        length = SquareRoot12(length);
+        owner->speed = length;
+    } while (0);
+
+    if (sample >= 0 && D_8009A8F8 == 0 && secondary_view == 0 && mode != 3) {
+        func_80016860(sample, owner->volume);
+        D_8009A8F8 = 15;
+    }
+    if (secondary_view < 1) D_8009A900 = 0;
+    response->pending = -1;
 }
