@@ -151,7 +151,7 @@ extern short D_80010CE4[];
 extern short *D_8009BAB0;
 extern int D_8009BA38[12];
 extern int D_8009B87C;
-extern void *D_8009A860;
+extern HpModelHeader *D_8009A860;
 extern int D_80093928;
 extern void func_80062F60(int mode);
 extern void func_80062FA8(int mode);
@@ -814,6 +814,18 @@ extern void func_8005B6F0(void);
 extern void func_80062F28(void);
 extern void func_80076724(void);
 extern void func_800759CC(void);
+
+extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern void func_80064764(int flip_first, int flip_second);
+extern int func_80062EB0(void);
+extern BpAnimationHeader **D_8009A7F4;
+extern HpModelResources *D_8009A7E0;
+extern HpGeometryHeader *D_8009A7EC;
+extern HpModelHeader *D_8009A7FC;
+extern GsDOBJ2 D_8009A800;
+extern GsCOORDINATE2 D_8009A810;
+extern HpModelHeader *D_8009BC18;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -12482,4 +12494,158 @@ finished:
     default: duration = 1; break;
     }
     return duration;
+}
+
+// FUNCTION: HP.BIN:0x800628DC
+int func_800628DC(FileLoadState *state, short *settings)
+{
+    SelectionSettings *riders = (SelectionSettings *)settings;
+    int i, count;
+
+    /* The two five-halfword rider records precede the course. */
+    int course = ((HpSelectionView *)settings)->course;
+    int first = riders[0].values[0];
+    int first_texture = riders[0].values[4] + 4;
+    int second = riders[1].values[0];
+    int second_texture = riders[1].values[4] + 4;
+
+    DVECTOR image_position = { 0x240, 0 };
+    DVECTOR image_clut = { 0x300, 0x1ed };
+    DVECTOR first_position = { 0x200, 0 };
+    DVECTOR second_position = { 0x200, 0x40 };
+    DVECTOR first_clut = { 0x300, 0x1ef };
+    DVECTOR second_clut = { 0x300, 0x1f6 };
+    int first_icon = (short)(riders[0].values[1] / 3) + 1;
+    int second_icon = (short)(riders[1].values[1] / 3) + 1;
+    DVECTOR first_icon_position = { 0x200, 0x80 };
+    DVECTOR second_icon_position = { 0x220, 0x80 };
+    DVECTOR first_icon_clut = { 0x300, 0x1f0 };
+    DVECTOR second_icon_clut = { 0x300, 0x1f7 };
+    RECT rect;
+    int flip_first = -(D_80010CE4[first] != 0);
+    int flip_second = -(D_80010CE4[riders[1].values[0]] != 0);
+    void *textures;
+
+    textures = ((AssetLoadState *)state)->assets[6];
+    do {
+        func_8001EFE4(textures, image_clut.vx, image_clut.vy,
+                      image_position.vx, image_position.vy);
+    } while (0);
+    DrawSync(0);
+    func_8001F378(((AssetLoadState *)state)->assets[6]);
+
+    textures = ((AssetLoadState *)state)->assets[5];
+    ((AssetLoadState *)state)->assets[6] = 0;
+    func_8008ABA8(textures);
+    if (first != 5) {
+        func_8001ED74(((void **)textures)[first_texture],
+                      first_clut.vx, first_clut.vy,
+                      first_position.vx, first_position.vy);
+        DrawSync(0);
+        if (first_icon < 4) {
+            func_8001ED74(((void **)textures)[first_icon],
+                          first_icon_clut.vx, first_icon_clut.vy,
+                          first_icon_position.vx, first_icon_position.vy);
+            DrawSync(0);
+        }
+    }
+    if (second != 5) {
+        func_8001ED74(((void **)textures)[second_texture],
+                      second_clut.vx, second_clut.vy,
+                      second_position.vx, second_position.vy);
+        DrawSync(0);
+        if (second_icon < 4) {
+            func_8001ED74(((void **)textures)[second_icon],
+                          second_icon_clut.vx, second_icon_clut.vy,
+                          second_icon_position.vx, second_icon_position.vy);
+            DrawSync(0);
+        }
+    }
+    func_8001F378(((AssetLoadState *)state)->assets[5]);
+    ((AssetLoadState *)state)->assets[5] = 0;
+
+    /* Texture 23 uses the palette and pixels kept in high RAM. */
+    do {
+        first = riders[0].values[4];
+    } while (0);
+    if ((short)first == 23) {
+        rect.w = 256;
+        rect.h = 1;
+        rect.x = first_clut.vx;
+        rect.y = first_clut.vy;
+        LoadImage(&rect, (u_long *)0x801F1E00);
+        rect.w = 64;
+        rect.h = 64;
+        rect.x = first_position.vx;
+        rect.y = first_position.vy;
+        LoadImage(&rect, (u_long *)0x801F2000);
+    }
+    func_80064764(flip_first, flip_second);
+
+    D_8009A7F0 = (unsigned long *)((AssetLoadState *)state)->assets[2];
+    func_8008ABA8((HpRelativeTableHeader *)D_8009A7F0);
+    D_8009A7F4 = (BpAnimationHeader **)((AssetLoadState *)state)->assets[3];
+    if (D_8009A7F4) {
+        func_8008ABA8((HpRelativeTableHeader *)D_8009A7F4);
+    }
+    D_8009A7DC = (BpAnimationHeader **)((AssetLoadState *)state)->assets[4];
+    if (D_8009A7DC) {
+        func_8008ABA8((HpRelativeTableHeader *)D_8009A7DC);
+    }
+
+    /* The relocation header occupies slot zero of each animation table. */
+    D_8009A7D8 = D_8009A7F4;
+    if (D_8009A7D8) {
+        count = ((HpRelativeTableHeader *)D_8009A7D8)->count;
+        for (i = 1; i <= count; i++) {
+            func_800912C8(&D_8009A7D8[i]->flags);
+        }
+    }
+    if (D_8009A7DC) {
+        count = ((HpRelativeTableHeader *)D_8009A7DC)->count;
+        for (i = 1; i <= count; i++) {
+            func_800912C8(&D_8009A7DC[i]->flags);
+        }
+    }
+
+    D_8009A7E0 = (HpModelResources *)((AssetLoadState *)state)->assets[1];
+    func_8008ABA8((HpRelativeTableHeader *)D_8009A7E0);
+    D_8009A7E4 = D_8009A7E0->model;
+    D_8009A7E8 = D_8009A7E0->coordinates;
+    D_8009A7EC = D_8009A7E0->data;
+    func_80070524((unsigned char *)D_8009A7E8, D_8009A7EC);
+
+    /* More model pointers follow the HpModelResources prefix. */
+    D_8009A7FC = ((void **)D_8009A7E0)[6];
+    GsMapModelingData((u_long *)&D_8009A7FC->unknown_04);
+    GsLinkObject4((unsigned long)(D_8009A7FC + 1), &D_8009A800, 0);
+    D_8009A800.coord2 = &D_8009A810;
+    D_8009A800.attribute = 0;
+    D_8009BC18 = ((void **)D_8009A7E0)[5];
+    GsMapModelingData((u_long *)&D_8009BC18->unknown_04);
+
+    do {
+        switch (course) {
+        case 3: case 4:
+            D_8009A860 = ((void **)D_8009A7E0)[4];
+            D_8009BA8C = 0;
+            break;
+        case 9:
+            D_8009BA8C = ((void **)D_8009A7E0)[4];
+            D_8009A860 = 0;
+            break;
+        case 13:
+            D_8009BA8C = ((void **)D_8009A7E0)[27];
+            D_8009A860 = 0;
+            break;
+        default:
+            D_8009A860 = 0;
+            D_8009BA8C = 0;
+            break;
+        }
+    } while (0);
+    if (D_8009A860) {
+        GsMapModelingData((u_long *)&D_8009A860->unknown_04);
+    }
+    return func_80062EB0();
 }
