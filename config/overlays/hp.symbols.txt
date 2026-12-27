@@ -900,3 +900,6 @@ Clip3FTP = 0x80022A18; // type:func
 RCpolyFT3 = 0x80024CC0; // type:func
 SetPolyFT3 = 0x80028D84; // type:func
 SetPolyFT4 = 0x80028DD4; // type:func
+Clip3GTP = 0x80023770; // type:func
+RCpolyGT3 = 0x800250C0; // type:func
+SetPolyGT3 = 0x80028DAC; // type:func
