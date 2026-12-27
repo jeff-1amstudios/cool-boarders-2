@@ -91,7 +91,7 @@ extern void func_80081184(void *texture);
 
 extern int D_80099ED4;
 extern void func_80080D78(GsOT *ot, int effect, int update, int mode,
-                          VECTOR *position, int shift, void *scratch);
+                          VECTOR *position, int shift, u_long *scratch);
 
 extern int func_8007E198(int value, short angle, int active, int mode, int extra);
 
@@ -19090,4 +19090,40 @@ int func_8007E198(int speed, short angle, int active, int mode, int extra)
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseClock(D_800A4D6C);
     return result;
+}
+
+// FUNCTION: COMB.BIN:0x80080D78
+void func_80080D78(GsOT *ot, int effect, int update, int mode,
+                   VECTOR *position, int shift, u_long *scratch)
+{
+    short index = effect;
+    MATRIX screen;
+    MATRIX matrix = D_80058E20;
+    VECTOR translation;
+    short limit;
+    short current;
+
+    if ((short)update != 0) {
+        current = ++D_800A51AC[index];
+        limit = D_800A5198[index];
+        if (current > limit) {
+            D_800A51AC[index] = limit;
+        }
+    } else {
+        D_800A51AC[index] = 0;
+    }
+    /* The second rotation's components are D_800A51A4, D_800A51A6 and D_800A51A8. */
+    RotMatrix(&D_800A519C + index, &matrix);
+    translation.vx = D_800A5120[index] +
+        D_800A5108[index] * D_800A51AC[index] - position->vx;
+    translation.vy = D_800A5128[index] +
+        D_800A5110[index] * D_800A51AC[index] - position->vy;
+    translation.vz = D_800A5130[index] +
+        D_800A5118[index] * D_800A51AC[index] - position->vz;
+    TransMatrix(&matrix, &translation);
+    D_800A5138.coord = matrix;
+    D_800A5138.flg = 0;
+    GsGetLs(&D_800A5138, &screen);
+    GsSetLsMatrix(&screen);
+    GsSortObject4(&D_800A5188, ot, shift, scratch);
 }
