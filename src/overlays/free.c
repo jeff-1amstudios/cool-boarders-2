@@ -755,6 +755,9 @@ extern char D_80096B78[2];
 
 extern PACKET *func_8007D3A4(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused);
 
+extern PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
+                             int *counter, int paused, int value);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4607,6 +4610,12 @@ void func_8006C818(GsOT *ot, int value, void *state, int changing, int variant)
 {
     D_800A3D60 = variant - 1;
     D_80058ACC = func_8007D3A4(&ot->org[3], D_80058ACC, value, state, changing);
+}
+
+// FUNCTION: FREE.BIN:0x8006C870
+void func_8006C870(GsOT *ot, int flags, void *counter, int paused, int value)
+{
+    D_80058ACC = func_8007DE08(&ot->org[3], D_80058ACC, flags, counter, paused, value);
 }
 
 // FUNCTION: FREE.BIN:0x8006C8FC
