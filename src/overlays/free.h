@@ -1494,4 +1494,17 @@ typedef struct FreePlayerInit {
     FreeSpawn *spawn;
 } FreePlayerInit;
 
+/* FREE uses this prefix of the resident selection and save data. */
+typedef struct FreeSelectionState {
+    SelectionSettings active;
+    SelectionSettings saved;
+    short record_index;
+    short variant;
+    int mode;
+    unsigned char unknown_1c[0x10];
+    CardGameSettings game;
+    CardAudioSettings audio;
+    volatile int selected_record;
+} FreeSelectionState;
+
 #endif

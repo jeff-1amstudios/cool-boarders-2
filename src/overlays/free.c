@@ -643,6 +643,23 @@ extern void func_80094E64(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 extern GsDOBJ2 D_800A2978;
 extern GsCOORDINATE2 D_800A2988;
 
+#include "ending.h"
+
+extern void func_8001BF08(void);
+extern void func_80012770(int width, int height);
+extern int func_800628C4(FileLoadState *state, int mode);
+extern int func_8001EC78(void *data);
+extern void func_8001C67C(unsigned int *state, int mode);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern void func_8001827C(void);
+extern EndingSelectionView ending_selection_view;
+extern short D_80047CF8[10];
+extern int D_80047D14;
+extern CardGameSettings *D_800A39D4;
+extern CardAudioSettings *D_800A3C08;
+extern volatile int *D_800A3BCC;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -10553,4 +10570,137 @@ int func_80074BA4(GsOT *ot, char *prompt, int column, int row,
 
     free_draw_choice_highlight(ot, x, y, width, height);
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    int original_mode = state->unknown_20[3];
+    int mode = 0;
+    short variant;
+    /* The two asset reads in mode 0 use a zero base in the original. */
+    FileLoadState *assets = 0;
+    int result;
+
+    func_8001BF08();
+    D_800A3C14 = (short *)&ending_selection_view;
+    D_800A39D4 = &((FreeSelectionState *)&ending_selection_view)->game;
+    D_800A3C08 = &((FreeSelectionState *)&ending_selection_view)->audio;
+    D_800A3BCC = &((FreeSelectionState *)&ending_selection_view)->selected_record;
+    D_80047D14 = 0;
+    D_800A39B8 = (int *)(((CardGameRecord *)(&ending_selection_view + 1)) +
+                         ((FreeSelectionState *)&ending_selection_view)->record_index);
+    SpuSetKey(0, 0x800000);
+    if (((FreeSelectionState *)D_800A3C14)->mode == 0)
+        state->file_5c = 0;
+    func_80012770(320, 240);
+    D_800A3C04 = (FreePlaybackRecord *)state->unknown_04;
+    if (original_mode == 1)
+        mode = 1;
+    else if (original_mode < 0)
+        mode = original_mode;
+    variant = ((FreeSelectionState *)D_800A3C14)->variant;
+    switch (((FreeSelectionState *)D_800A3C14)->mode) {
+    case 0:
+    case 5:
+        ((FreeSelectionState *)D_800A3C14)->variant = 14;
+        break;
+    case 1:
+        ((FreeSelectionState *)D_800A3C14)->variant =
+            D_80047CF8[((FreeSelectionState *)D_800A3C14)->record_index];
+        break;
+    case 2:
+    case 3:
+    case 4: {
+        FreeSelectionState *selection = (FreeSelectionState *)D_800A3C14;
+        if (variant != 10)
+            selection->variant = D_80047CF8[variant];
+        else
+            selection->variant = 0;
+        break;
+    }
+    case 7:
+        ((FreeSelectionState *)D_800A3C14)->variant = 15;
+        break;
+    case 8:
+        ((FreeSelectionState *)D_800A3C14)->variant = 20;
+        break;
+    default:
+        ((FreeSelectionState *)D_800A3C14)->variant = 0;
+        break;
+    }
+    if (original_mode < 0) {
+        ((FreeSelectionState *)D_800A3C14)->variant =
+            D_80047CF8[((FreeSelectionState *)D_800A3C14)->record_index];
+    }
+
+    result = func_800628C4(state, mode);
+    ((FreeSelectionState *)D_800A3C14)->variant = variant;
+    if (mode == 1 || mode < 0) {
+        ((FreeSelectionState *)D_800A3C14)->active.values[0] = 0;
+        ((FreeSelectionState *)D_800A3C14)->active.values[1] = 0;
+        ((FreeSelectionState *)D_800A3C14)->active.values[4] = 0;
+        ((FreeSelectionState *)D_800A3C14)->record_index = 0;
+    }
+
+    if (result < 5) {
+        if (result >= 2)
+            goto select_mode;
+        goto reset;
+    } else {
+        if (result == 5)
+            goto finish;
+        goto reset;
+    }
+
+select_mode:
+    switch (((FreeSelectionState *)D_800A3C14)->mode) {
+    case 0:
+        ((FreeSelectionState *)D_800A3C14)->mode = 1;
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        func_8001EC78(assets->file_13);
+        DrawSync(0);
+        func_8001EC78(assets->file_14);
+        DrawSync(0);
+        func_8005AF4C(state);
+        /* Neither transition through func_8001C67C sets a return value here. */
+        func_8001C67C((unsigned int *)state, 2);
+        return;
+    case 1:
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        ((FreeSelectionState *)D_800A3C14)->mode = 0;
+        *D_800A3BCC += 1;
+        if (result == 2) {
+            func_8005AF4C(state);
+            func_8001C67C((unsigned int *)state, 1);
+            state->file_5c = 0;
+            return;
+        }
+        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        return 6;
+    /* Distinct arms preserve the nine-entry dispatch table. */
+    case 2:
+        func_8001C208((ModeAssetLoadState *)state, 0);
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        func_8001C208((ModeAssetLoadState *)state, 0);
+        break;
+    default:
+        func_8001C208((ModeAssetLoadState *)state, 0);
+        break;
+    }
+    goto finish;
+
+reset:
+    func_8001BF08();
+    func_8001C130(state, 1);
+
+finish:
+    func_8001827C();
+    return 3;
 }
