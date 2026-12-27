@@ -1988,4 +1988,30 @@ typedef struct FreeRankingTextures {
     SpriteTexture entries[12];
 } FreeRankingTextures;
 
+typedef struct FreeRecordEntry {
+    unsigned int value;
+    unsigned int name;
+    unsigned char character;
+    unsigned char option;
+    unsigned short unknown_0a;
+} FreeRecordEntry;
+
+typedef struct FreeGameRecord {
+    unsigned int splits[3];
+    FreeRecordEntry tables[3][3];
+    unsigned int best;
+    char descriptions[2][34];
+} FreeGameRecord;
+
+typedef struct FreeRecordResults {
+    FreeRecordEntry *tables[3];
+    int unused;
+    unsigned int values[3];
+    int ranks[3];
+    int improved[4];
+    char *descriptions[2];
+    int before[3];
+    int after[3];
+} FreeRecordResults;
+
 #endif

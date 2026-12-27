@@ -893,6 +893,21 @@ extern FreeStatusIcons D_80097988;
 extern FreeStatusPages D_800979A4;
 extern FreeRankingTextures D_800979B4;
 
+extern unsigned short card_extra_setting_6;
+extern short D_800570F0;
+extern CardGameSettings card_game_settings;
+extern unsigned int D_800A39C0;
+extern char D_80097A40[18];
+extern char D_80097A54[17];
+extern void func_80015E18(unsigned long voices, int sample);
+extern int func_8008A2E0(unsigned short bits);
+extern int func_80087580(int event, int selection, int value, int mode);
+extern unsigned int func_8008DEEC(int mode, int value);
+extern void func_8008A318(SelectionRecord *data, unsigned int *name, int category,
+                         int course, unsigned int *results);
+extern int func_8008AF58(int kind, SelectionRecord *model, unsigned int value, int course,
+                        unsigned int *results);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -18644,4 +18659,152 @@ PACKET *func_80089074(unsigned long *ordering_table, PACKET *packet,
                                        textures.entries[((unsigned char *)record)[9]].tpage);
     }
     return packet;
+}
+
+// FUNCTION: FREE.BIN:0x80089B44
+int func_80089B44(int event, int first, int second, int time,
+                  int total, int score, int *splits, unsigned int best,
+                  char *text_a, char *text_b)
+{
+    FreeRecordResults results;
+    SelectionRecord *entry_data;
+    SelectionRecord *model;
+    FreeGameRecord *record;
+    int category;
+    int unlock;
+    unsigned int unlock_value;
+    int i, j;
+    int copying;
+    int result;
+
+    unlock = -1;
+    unlock_value = 0;
+    ((unsigned char *)&D_800A39C0)[0] =
+    ((unsigned char *)&D_800A39C0)[1] =
+    ((unsigned char *)&D_800A39C0)[2] =
+    ((unsigned char *)&D_800A39C0)[3] = 0x20;
+    record = (FreeGameRecord *)&card_game_records[event];
+    model = 0;
+    results.values[0] = time;
+    results.values[1] = total;
+    results.values[2] = score;
+    if (*(short *)&card_extra_setting_6 == 0 && D_800570F0 == 0) {
+        results.tables[0] = record->tables[0];
+        results.tables[1] = record->tables[1];
+        results.tables[2] = record->tables[2];
+        results.descriptions[0] = text_a;
+        results.descriptions[1] = text_b;
+        results.before[0] = func_8008A2E0(card_game_settings.values[10]);
+        results.before[1] = func_8008A2E0(card_game_settings.values[11]);
+        results.before[2] = func_8008A2E0(card_game_settings.values[12]);
+        results.ranks[0] = func_8001DA98(&results.tables[0]->value, time);
+        results.ranks[1] = func_8001DAD4(&results.tables[1]->value, total);
+        results.ranks[2] = func_8001DAD4(&results.tables[2]->value, score);
+        if (results.ranks[0] < 0) {
+            if (results.ranks[1] < 0) {
+                category = -1;
+                if (results.ranks[2] >= 0) category = 2;
+            } else category = 1;
+        } else category = 0;
+        if (results.ranks[0] == 0)
+            card_game_settings.values[10] |= 1 << event;
+        if (results.ranks[1] == 0)
+            card_game_settings.values[11] |= 1 << event;
+        if (results.ranks[2] == 0)
+            card_game_settings.values[12] |= 1 << event;
+        for (i = 0; i < 3; i++) {
+            if ((unsigned int)splits[i] < record->splits[i]) {
+                record->splits[i] = splits[i];
+                results.improved[i] = 1;
+                D_80047D14 = 1;
+            } else {
+                results.improved[i] = 0;
+            }
+        }
+        if (record->best < best) {
+            D_80047D14 = 1;
+            record->best = best;
+            for (i = 0; i < 2; i++) {
+                copying = 1;
+                for (j = 0; j < 34; j++) {
+                    if (copying) {
+                        record->descriptions[i][j] = results.descriptions[i][j];
+                        if (record->descriptions[i][j] == 0) {
+                            copying = 0;
+                        }
+                    } else {
+                        record->descriptions[i][j] = 0;
+                    }
+                }
+            }
+            results.improved[3] = 1;
+        } else {
+            results.improved[3] = 0;
+        }
+    } else {
+        results.ranks[0] = results.ranks[1] = results.ranks[2] = -1;
+        category = -1;
+        results.improved[0] = results.improved[1] = results.improved[2] = 0;
+        results.improved[3] = 0;
+    }
+    if (category >= 0) {
+        D_80047D14 = 1;
+        for (i = 0; i < 3; i++) {
+            if (results.ranks[i] >= 0) {
+                for (j = 2; j > results.ranks[i]; j--) {
+                    results.tables[i][j] = results.tables[i][j - 1];
+                }
+                results.tables[i][results.ranks[i]].value = results.values[i];
+                results.tables[i][results.ranks[i]].name = 0x40404040;
+                results.tables[i][results.ranks[i]].character = first;
+                results.tables[i][results.ranks[i]].option = second;
+            }
+        }
+        func_8001E968(D_80097A40, &entry_data, 0);
+        func_8001E968(D_80097A54, &model, 0);
+        func_80017074(18, 2);
+        func_80015E18(0x20000, 23);
+        func_8008A318(entry_data, &results.tables[category][results.ranks[category]].name,
+                      category, event, results.values);
+        D_800A39C0 = results.tables[category][results.ranks[category]].name;
+        func_8001F378(entry_data);
+        for (i = category + 1; i < 3; i++) {
+            if (results.ranks[i] >= 0) {
+                results.tables[i][results.ranks[i]].name = results.tables[category][results.ranks[category]].name;
+            }
+        }
+        func_80087580(1, event, category, (int)results.values);
+        results.after[0] = func_8008A2E0(card_game_settings.values[10]);
+        results.after[1] = func_8008A2E0(card_game_settings.values[11]);
+        results.after[2] = func_8008A2E0(card_game_settings.values[12]);
+        if ((card_game_settings.values[7] & 1) == 0 && results.before[1] == 4 && results.after[1] == 5) {
+            card_game_settings.values[7] |= 1;
+            unlock_value = func_8008DEEC(0, (int)model);
+            unlock = 0;
+            D_80047D14 = 1;
+        }
+        if ((card_game_settings.values[7] & 2) == 0 && results.before[2] == 4 && results.after[2] == 5) {
+            card_game_settings.values[7] |= 2;
+            unlock_value = func_8008DEEC(1, (int)model);
+            unlock = 1;
+            D_80047D14 = 1;
+        }
+        if ((card_game_settings.values[7] & 4) == 0 && results.before[0] == 4 && results.after[0] == 5) {
+            card_game_settings.values[7] |= 4;
+            unlock_value = func_8008DEEC(2, (int)model);
+            unlock = 2;
+            D_80047D14 = 1;
+        }
+        if ((card_game_settings.values[6] & 64) == 0 && results.after[0] == 10 && results.after[1] == 10 && results.after[2] == 10) {
+            card_game_settings.values[6] |= 64;
+            D_80047D14 = 1;
+        }
+    } else {
+        func_80017074(18, 2);
+        func_80087580(0, event, 0, (int)results.values);
+    }
+    result = func_8008AF58(unlock, model, unlock_value, event, results.values);
+    if (model) func_8001F378(model);
+    func_8001728C();
+    return result;
 }
