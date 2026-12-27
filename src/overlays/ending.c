@@ -125,6 +125,9 @@ extern PACKET *func_8005DB70(GsOT *ot, PACKET *cursor, short x, short y);
 extern EndingPositions D_80062EEC;
 extern EndingPositions D_80062F1C;
 
+extern void func_8006119C(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
+                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int count);
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2507,4 +2510,76 @@ cleanup:
     func_8001728C();
     func_80015D84(0x100000, 0);
     DrawSync(0);
+}
+
+// FUNCTION: ENDING.BIN:0x8005CCA8
+void func_8005CCA8(void *work, void *file_data)
+{
+    EndingAnimatedModel *actor = work;
+    unsigned long *file = file_data;
+    unsigned long *cursor;
+    EndingAnimationFrame *frame;
+    EndingCoordinateTable *table;
+    GsCOORDINATE2 *coordinates;
+    short i;
+
+    D_800640E0[0].vx = 0;
+    D_800640E0[0].vy = 1;
+    D_800640E0[0].vz = 1;
+    D_800640E0[1].vx = 1;
+    D_800640E0[1].vy = 1;
+    D_800640E0[1].vz = 1;
+    D_800640E0[2].vx = -1;
+    D_800640E0[2].vy = 1;
+    D_800640E0[2].vz = 1;
+
+    cursor = file + file[1];
+    cursor++;
+    actor->model = cursor;
+    GsMapModelingData(cursor);
+
+    cursor = file + file[2];
+    cursor++;
+    actor->durations[0] = *cursor++;
+    frame = (EndingAnimationFrame *)cursor;
+    actor->animation_cursor = frame;
+    actor->animations[0] = frame;
+    actor->starts[0] = frame->start;
+
+    cursor = file + file[3];
+    cursor++;
+    actor->durations[1] = *cursor++;
+    frame = (EndingAnimationFrame *)cursor;
+    actor->animations[1] = frame;
+    actor->starts[1] = frame->start;
+
+    cursor = file + file[4];
+    cursor++;
+    actor->durations[2] = *cursor++;
+    frame = (EndingAnimationFrame *)cursor;
+    actor->animations[2] = frame;
+    actor->starts[2] = frame->start;
+
+    cursor = file + file[5];
+    cursor++;
+    actor->durations[3] = *cursor++;
+    frame = (EndingAnimationFrame *)cursor;
+    actor->animations[3] = frame;
+    actor->starts[3] = frame->start;
+
+    GsInitCoordinate2(&D_80075198, &actor->coordinate);
+    table = (EndingCoordinateTable *)actor->object_table;
+    coordinates = (GsCOORDINATE2 *)actor->unknown_260;
+    func_8006119C(table, (EndingCoordinateEntry *)actor->objects, coordinates,
+                  (GsCOORD2PARAM *)(coordinates + 32), 32);
+    func_800612AC(0, actor->animations[0], table, D_800630EC, actor->model, 0);
+
+    for (i = 0; i < 32; i++) {
+        if (actor->objects[i].id != -1 && actor->objects[i].coord2->super == 0) {
+            break;
+        }
+    }
+    actor->objects[i].coord2->super = &actor->coordinate;
+    actor->frame = actor->starts[0];
+    actor->phase = 0;
 }

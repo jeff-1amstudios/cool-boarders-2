@@ -75,8 +75,11 @@ segments:
     - c
     - func_8005C7BC
   - - 8512
+    - c
+    - func_8005CCA8
+  - - 9060
     - asm
-    - body_after_8005C7BC
+    - body_after_8005CCA8
   - - 10280
     - c
     - func_8005D390
