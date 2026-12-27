@@ -1583,4 +1583,43 @@ typedef union FreeTextureScratch {
     unsigned long *model;
 } FreeTextureScratch;
 
+typedef struct FreeRailPlayer {
+    FreeRenderEntry *entry;
+    int x, y, z;
+    int unknown_10;
+    short related[3];
+    unsigned char unknown_1a[0xe];
+    FreeSurfaceMotionState surface;
+    FreeSurfaceMotionState previous;
+    unsigned char unknown_d8[0x58];
+    FreeSurfaceMotionState alternate;
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[0x55c];
+    int turning;
+    unsigned char unknown_73c[4];
+    short lateral;
+    unsigned char unknown_742[0x2c];
+    short previous_contact;
+    short contact;
+    unsigned char unknown_772[0x4ea];
+    int movement;
+    unsigned char unknown_c60[0x3c78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48fc[0xa];
+    short rail_state;
+    short unknown_4908;
+    short rail_heading;
+    short rail_balance;
+    short rail_side;
+    short rail_timer;
+    signed char rail_list, rail_point;
+    unsigned char unknown_4914[6];
+    short rail_button;
+} FreeRailPlayer;
+
+void func_8006D294(FreeSurfaceMotionPlayer *motion);
+
 #endif

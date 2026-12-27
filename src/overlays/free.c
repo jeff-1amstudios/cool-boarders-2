@@ -770,6 +770,11 @@ extern void func_80076C9C(GsOT *ot, int mode);
 extern void func_80078BE8(GsOT *ot, int x, int y, int value, int frame);
 extern char D_80096C70[6];
 
+extern int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
+extern void func_80071598(FreeRailPlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern void func_80071AD0(FreeRailPlayer *player, VECTOR *previous, VECTOR *position);
+extern void func_8006DC98(FreeRailPlayer *player, int movement);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -12698,4 +12703,246 @@ void func_8006CF2C(GsOT *ot, void *state, int different, int value, int directio
             --*counter;
         }
     }
+}
+
+// FUNCTION: FREE.BIN:0x8006D294
+void func_8006D294(FreeSurfaceMotionPlayer *motion)
+{
+    FreeRailPlayer *player = (FreeRailPlayer *)motion;
+    FreeSurfaceMotionState *previous;
+    int speed;
+    int angle;
+    int state = player->rail_state;
+    int turning = player->turning;
+    int lateral = player->lateral;
+    int velocity_heading;
+    unsigned int buttons;
+    unsigned int previous_buttons;
+    VECTOR *start;
+    VECTOR *end;
+    FreeSurfaceMotionState *surface;
+    FreeSurfaceMotionState *alternate;
+    VECTOR *position;
+    int result;
+    int magnitude;
+    int difference;
+    int direction;
+    unsigned int pressed;
+
+    speed = player->speed;
+    velocity_heading = ratan2(player->velocity.vx, player->velocity.vz);
+    buttons = player->surface.kind;
+    previous_buttons = player->previous.kind;
+    func_80072918();
+    start = 0;
+    end = 0;
+    previous = &player->previous;
+    surface = &player->surface;
+    alternate = &player->alternate;
+    player->contact = 0;
+
+    if (state == 0) {
+        if (previous->word_50 != -2 || previous->mode != 0 || turning != 0 || lateral != 0)
+            goto update;
+        difference = previous->surface;
+        direction = 0;
+        if (direction < D_800A2A24) {
+            do {
+                if (D_800A2A28[direction]->index <= difference &&
+                    difference <= D_800A2A28[direction][D_800A2A30[direction] - 1].index) {
+                    result = func_8006DB88((FreeObject *)player, D_800A2A28[direction],
+                                           (VECTOR *)&previous->x, direction, difference);
+                    if (result >= 0) {
+                        player->rail_list = direction;
+                        player->rail_point = result;
+                        break;
+                    }
+                }
+                direction++;
+            } while (direction < D_800A2A24);
+        }
+        if (direction >= D_800A2A24)
+            goto update;
+
+        start = &D_800A2A28[player->rail_list][player->rail_point].position;
+        end = &D_800A2A28[player->rail_list][player->rail_point + 1].position;
+        angle = ratan2(end->vx - start->vx, end->vz - start->vz);
+        difference = (angle - velocity_heading) << 20 >> 20;
+        direction = 1;
+        if (difference > 0) direction = -1;
+        difference = difference < 0 ? -difference : difference;
+        if (difference > 0x155)
+            goto update;
+
+        difference = (angle - player->heading) << 20 >> 20;
+        difference = difference < 0 ? -difference : difference;
+        magnitude = difference > 0x400 ? 0x800 - difference : difference;
+        if (magnitude >= 0x155) {
+            state = func_80070EE8(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+        } else if (player->rail_button == 0) {
+            pressed = (buttons ^ previous_buttons) & buttons;
+            if ((pressed & D_8009DE36) || (pressed & D_8009DE32)) {
+                state = func_80070EE8(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+                if (state == 3) {
+                    state = 1;
+                    if (pressed & D_8009DE36) {
+                        player->rail_button = 1;
+                    } else {
+                        state = 2;
+                        player->rail_button = 2;
+                    }
+                }
+            }
+        }
+        if (state == 0)
+            goto normal;
+        player->rail_timer = 0;
+        player->rail_balance = direction;
+    } else {
+        start = &D_800A2A28[player->rail_list][player->rail_point].position;
+        end = &D_800A2A28[player->rail_list][player->rail_point + 1].position;
+        angle = ratan2(end->vx - start->vx, end->vz - start->vz);
+    }
+
+update:
+    if (state != 0) {
+        surface->word_50 = 0;
+        alternate->y = 0x800;
+        alternate->surface = -1;
+        alternate->mode = 2;
+        alternate->kind = 0;
+        alternate->x = 0;
+        alternate->z = 0;
+        alternate->height = 0;
+        alternate->word_18 = 0;
+        alternate->word_54 = 0;
+        alternate->word_50 = 0;
+
+        if (state == 3) {
+            direction = player->rail_balance;
+            difference = direction / 32;
+            if (direction != 0) {
+                if (direction < 0) difference -= 2;
+                else difference += 2;
+            }
+            if (buttons & D_8009DE20) {
+                difference--;
+                if (direction >= 0) goto balance_left;
+                direction += difference;
+                goto balance_done;
+            }
+            if (buttons & D_8009DE22) {
+                difference++;
+                if (direction <= 0) goto balance_right;
+                direction += difference;
+                goto balance_done;
+            }
+            if (difference == 0) {
+                if (previous_buttons & D_8009DE20) {
+balance_left:
+                    difference = -1;
+                } else if (previous_buttons & D_8009DE22) {
+balance_right:
+                    difference = 1;
+                }
+            }
+            direction += difference;
+balance_done:
+            player->rail_balance = direction;
+        }
+
+        position = (VECTOR *)&surface->x;
+        player->rail_heading = angle;
+        difference = func_80071144(start, end, position, position, speed);
+        player->speed = speed;
+        player->velocity.vx = (speed >> 6) * (rsin(difference) >> 6);
+        player->velocity.vz = (speed >> 6) * (rcos(difference) >> 6);
+
+        func_80070320(position, surface->surface, surface, 0);
+        if (surface->surface >= 0) {
+            difference = func_80070320(position, surface->surface, alternate, 1);
+            if (alternate->surface >= 0) {
+                if (surface->mode != 0) {
+                    direction = player->acceleration.vy;
+                    player->velocity.vy += direction / 30;
+                    surface->y += (player->velocity.vy >> 4) / 30;
+                    if (surface->y >= difference) surface->mode = 0;
+                }
+                if (surface->mode == 0) {
+                    surface->y = difference;
+                    player->velocity.vy = 0;
+                }
+                surface->word_50 = -2;
+                alternate->word_18 = -1;
+            } else {
+                int limit = 100;
+
+                direction = surface->height - surface->y;
+                if ((unsigned int)(surface->mode - 1) < 2) {
+                    if (direction <= 0) surface->mode = 0;
+                } else if (direction <= limit) {
+                    surface->mode = 0;
+                    if (direction > 0) surface->y = surface->height - (direction >> 1);
+                } else {
+                    surface->mode = 2;
+                }
+                surface->word_50 = 0;
+                player->velocity.vy = 0;
+            }
+            alternate->y = surface->y;
+            alternate->mode = surface->mode;
+            func_80071598(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x, surface->height);
+            func_80071AD0(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+        } else {
+            alternate->word_18 = 0;
+            *surface = *previous;
+        }
+
+        if (surface->x == end->vx && surface->z == end->vz) {
+            if (surface->mode == 0 && player->rail_point < D_800A2A30[player->rail_list] - 2) {
+                player->rail_point++;
+            } else {
+                state = 0;
+            }
+        } else if (surface->mode == 0) {
+            if (state == 3) state = 0;
+            difference = (angle - player->heading) << 20 >> 20;
+            if (difference < 0) {
+                difference = -difference;
+                player->rail_side = 0;
+            } else {
+                player->rail_side = -1;
+            }
+            magnitude = difference > 0x400 ? 0x800 - difference : difference;
+            if (magnitude >= 0x155) {
+                direction = -0x400;
+                if (player->rail_side == 0) direction = 0x400;
+                state = 3;
+                player->heading = (angle + direction) << 20 >> 20;
+            }
+        }
+        player->acceleration.vx = 0;
+        player->acceleration.vy = 0;
+        player->acceleration.vz = 0;
+    } else {
+normal:
+        func_8006DC98(player, player->movement);
+    }
+
+    player->previous_contact = player->contact;
+    player->surface.surface = surface->surface;
+    player->entry = D_800A39A0 + surface->surface;
+    player->related[0] = player->entry->related[0];
+    player->related[1] = player->entry->related[1];
+    player->related[2] = player->entry->related[2];
+    player->x = ((int *)player->entry)[0];
+    player->y = ((int *)player->entry)[1];
+    player->z = ((int *)player->entry)[2];
+    if (surface->word_50 == 0) {
+        state = 0;
+        player->rail_heading = 0;
+        player->rail_balance = 0;
+    }
+    player->rail_state = state;
+    surface->kind = buttons;
 }
