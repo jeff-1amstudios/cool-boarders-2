@@ -22304,3 +22304,217 @@ unsigned int func_80091424(CombResourceArchive *table)
     }
     return count;
 }
+
+// FUNCTION: COMB.BIN:0x800968B4
+void func_800968B4(GsDOBJ3 *object)
+{
+    unsigned long *groups = object->base;
+    unsigned char *pmd = (unsigned char *)object->pmd;
+    int remaining = *groups++;
+    unsigned long *group;
+
+    while (--remaining != -1) {
+        int header;
+        int flags;
+        int type;
+
+        group = (unsigned long *)(pmd + *groups++);
+        header = *group++;
+        flags = ((unsigned int)header >> 16) & 0x10;
+        type = ((unsigned int)header >> 16) & 0xF;
+        switch (type) {
+        case 0: {
+            /* Reuse the selector as the FT3 command and the flag as the loop index. */
+            type = 0x25;
+            if (flags)
+                type = 0x24;
+            for (flags = 0; flags < (header & 0xFFFF); flags++) {
+                ((CombPmdFormat0 *)group)->packets[0].code = type;
+                ((CombPmdFormat0 *)group)->packets[1].code = type;
+                group += sizeof(CombPmdFormat0) / sizeof(*group);
+            }
+            break;
+        }
+        case 1: {
+            int i;
+            int command = 0x2D;
+            if (flags)
+                command = 0x2C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat1 *)group)->packets[0].code = command;
+                ((CombPmdFormat1 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat1) / sizeof(*group);
+            }
+            break;
+        }
+        case 2: {
+            int i;
+            int command = 0x35;
+            if (flags)
+                command = 0x34;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat2 *)group)->packets[0].code = command;
+                ((CombPmdFormat2 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat2) / sizeof(*group);
+            }
+            break;
+        }
+        case 3: {
+            int i;
+            int command = 0x3D;
+            if (flags)
+                command = 0x3C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat3 *)group)->packets[0].code = command;
+                ((CombPmdFormat3 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat3) / sizeof(*group);
+            }
+            break;
+        }
+        case 4: {
+            int i;
+            int command = 0x21;
+            if (flags)
+                command = 0x20;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat4 *)group)->packets[0].code = command;
+                ((CombPmdFormat4 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat4) / sizeof(*group);
+            }
+            break;
+        }
+        case 5: {
+            int i;
+            int command = 0x29;
+            if (flags)
+                command = 0x28;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat5 *)group)->packets[0].code = command;
+                ((CombPmdFormat5 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat5) / sizeof(*group);
+            }
+            break;
+        }
+        case 6: {
+            int i;
+            int command = 0x31;
+            if (flags)
+                command = 0x30;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat6 *)group)->packets[0].code = command;
+                ((CombPmdFormat6 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat6) / sizeof(*group);
+            }
+            break;
+        }
+        case 7: {
+            int i;
+            int command = 0x39;
+            if (flags)
+                command = 0x38;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat7 *)group)->packets[0].code = command;
+                ((CombPmdFormat7 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat7) / sizeof(*group);
+            }
+            break;
+        }
+        case 8: {
+            int i;
+            int command = 0x25;
+            if (flags)
+                command = 0x24;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat8 *)group)->packets[0].code = command;
+                ((CombPmdFormat8 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat8) / sizeof(*group);
+            }
+            break;
+        }
+        case 9: {
+            int i;
+            int command = 0x2D;
+            if (flags)
+                command = 0x2C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat9 *)group)->packets[0].code = command;
+                ((CombPmdFormat9 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat9) / sizeof(*group);
+            }
+            break;
+        }
+        case 10: {
+            int i;
+            int command = 0x35;
+            if (flags)
+                command = 0x34;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat10 *)group)->packets[0].code = command;
+                ((CombPmdFormat10 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat10) / sizeof(*group);
+            }
+            break;
+        }
+        case 11: {
+            int i;
+            int command = 0x3D;
+            if (flags)
+                command = 0x3C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat11 *)group)->packets[0].code = command;
+                ((CombPmdFormat11 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat11) / sizeof(*group);
+            }
+            break;
+        }
+        case 12: {
+            int i;
+            int command = 0x21;
+            if (flags)
+                command = 0x20;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat12 *)group)->packets[0].code = command;
+                ((CombPmdFormat12 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat12) / sizeof(*group);
+            }
+            break;
+        }
+        case 13: {
+            int i;
+            int command = 0x29;
+            if (flags)
+                command = 0x28;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat13 *)group)->packets[0].code = command;
+                ((CombPmdFormat13 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat13) / sizeof(*group);
+            }
+            break;
+        }
+        case 14: {
+            int i;
+            int command = 0x31;
+            if (flags)
+                command = 0x30;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat14 *)group)->packets[0].code = command;
+                ((CombPmdFormat14 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat14) / sizeof(*group);
+            }
+            break;
+        }
+        case 15: {
+            int i;
+            int command = 0x39;
+            if (flags)
+                command = 0x38;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((CombPmdFormat15 *)group)->packets[0].code = command;
+                ((CombPmdFormat15 *)group)->packets[1].code = command;
+                group += sizeof(CombPmdFormat15) / sizeof(*group);
+            }
+            break;
+        }
+        }
+    }
+}

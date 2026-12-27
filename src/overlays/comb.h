@@ -2403,4 +2403,86 @@ typedef struct CombMenuPairPositions {
     int entries[2][2];
 } CombMenuPairPositions;
 
+typedef struct CombPmdFormat0 {
+    POLY_FT3 packets[2];
+    unsigned char geometry[0x18];
+} CombPmdFormat0;
+
+typedef struct CombPmdFormat1 {
+    POLY_FT4 packets[2];
+    unsigned char geometry[0x20];
+} CombPmdFormat1;
+
+typedef struct CombPmdFormat2 {
+    POLY_GT3 packets[2];
+    unsigned char geometry[0x18];
+} CombPmdFormat2;
+
+typedef struct CombPmdFormat3 {
+    POLY_GT4 packets[2];
+    unsigned char geometry[0x20];
+} CombPmdFormat3;
+
+typedef struct CombPmdFormat4 {
+    POLY_F3 packets[2];
+    unsigned char geometry[0x18];
+} CombPmdFormat4;
+
+typedef struct CombPmdFormat5 {
+    POLY_F4 packets[2];
+    unsigned char geometry[0x20];
+} CombPmdFormat5;
+
+typedef struct CombPmdFormat6 {
+    POLY_G3 packets[2];
+    unsigned char geometry[0x18];
+} CombPmdFormat6;
+
+typedef struct CombPmdFormat7 {
+    POLY_G4 packets[2];
+    unsigned char geometry[0x20];
+} CombPmdFormat7;
+
+typedef struct CombPmdFormat8 {
+    POLY_FT3 packets[2];
+    unsigned char geometry[0xC];
+} CombPmdFormat8;
+
+typedef struct CombPmdFormat9 {
+    POLY_FT4 packets[2];
+    unsigned char geometry[0x10];
+} CombPmdFormat9;
+
+typedef struct CombPmdFormat10 {
+    POLY_GT3 packets[2];
+    unsigned char geometry[0xC];
+} CombPmdFormat10;
+
+typedef struct CombPmdFormat11 {
+    POLY_GT4 packets[2];
+    unsigned char geometry[0x10];
+} CombPmdFormat11;
+
+typedef struct CombPmdFormat12 {
+    POLY_F3 packets[2];
+    unsigned char geometry[0xC];
+} CombPmdFormat12;
+
+typedef struct CombPmdFormat13 {
+    POLY_F4 packets[2];
+    unsigned char geometry[0x10];
+} CombPmdFormat13;
+
+typedef struct CombPmdFormat14 {
+    POLY_G3 packets[2];
+    unsigned char geometry[0xC];
+} CombPmdFormat14;
+
+typedef struct CombPmdFormat15 {
+    POLY_G4 packets[2];
+    unsigned char geometry[0x10];
+} CombPmdFormat15;
+
+void func_800968B4(GsDOBJ3 *object);
+
 #endif

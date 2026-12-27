@@ -948,3 +948,5 @@ RCpolyFT3 = 0x80024CC0; // type:func
 SetPolyFT3 = 0x80028D84; // type:func
 SetPolyFT4 = 0x80028DD4; // type:func
 GsTMDdivTF3L = 0x80024600; // type:func
+
+jtbl_80099E44 = 0x80099E44; // size:0x40
