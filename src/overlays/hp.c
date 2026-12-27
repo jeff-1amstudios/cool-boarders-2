@@ -345,8 +345,8 @@ extern void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, in
 
 extern int func_8006DADC(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
 
-extern unsigned char *D_8009A8E8;
-extern unsigned char *D_8009A8EC;
+extern HpBoundaryPoint *D_8009A8E8;
+extern HpBoundarySegment *D_8009A8EC;
 extern unsigned short D_8009A8F0;
 extern unsigned short D_8009A8F4;
 
@@ -880,6 +880,8 @@ extern void func_8006CDB8(HpCoursePlayer *player, int damping);
 extern unsigned int func_8006DDE0(BpModelObject *object, SVECTOR *position, BpSurfaceState *surface);
 
 extern int func_80071BA4(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
+
+extern HpTriggerSounds D_8009274C;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -14142,4 +14144,208 @@ unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *start, VECTOR *end, i
         }
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x80070BF4
+void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
+{
+    HpTriggerSounds sounds;
+    VECTOR start, end, hit;
+    unsigned short count;
+    BpScoreMotion *motion;
+    short view;
+    short volume;
+    unsigned short *indices;
+    HpTriggerHistory *history;
+    HpBoundarySegment *edge;
+    HpBoundaryPoint *a, *b;
+    unsigned short kind;
+    int crossing; /* Reused for the crossed segment index during each history search. */
+    int i;
+    int j; /* Search index, then the sample to play. */
+    int score_index;
+    HpInitializationResource *resource = (HpInitializationResource *)player;
+    HpTriggerList *list = (HpTriggerList *)player->entry;
+
+    view = resource->view;
+    indices = list->indices;
+    count = list->count;
+    volume = resource->sound;
+    sounds = D_8009274C;
+    motion = (BpScoreMotion *)resource->unknown_0734;
+    history = (HpTriggerHistory *)resource->indices;
+
+    for (i = 0; i < count; i++) {
+        edge = &D_8009A8EC[indices[i]];
+        if (D_80093994 != -1) {
+            a = &D_8009A8E8[edge->first];
+            b = &D_8009A8E8[edge->second];
+        } else {
+            a = &D_8009A8E8[edge->second];
+            b = &D_8009A8E8[edge->first];
+        }
+
+        kind = edge->surface;
+        switch (kind) {
+        case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+        case 0x21: case 0x22: case 0x23: case 0x24:
+        case 0x29: case 0x2a: case 0x2b:
+        case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36: case 0x37:
+            start.vx = a->x;
+            start.vy = 0;
+            start.vz = a->z;
+            end.vx = b->x;
+            end.vy = 0;
+            end.vz = b->z;
+            crossing = func_80071BA4(&start, &end, previous, position, &hit);
+            if (crossing == -1) {
+                switch (kind) {
+                case 0x34:
+                    if (resource->run == 3) {
+                        resource->run++;
+                    }
+                    if (resource->view >= 0) {
+                        ((HpRider *)resource->record)->unknown_66 = 0;
+                    }
+                    break;
+                case 0x33:
+                    if (view > 0) {
+                        break;
+                    }
+                    crossing = indices[i];
+                    for (j = 0; j < history->count; j++) {
+                        if (history->entries[j] == crossing) {
+                            break;
+                        }
+                    }
+                    if (j != history->count) {
+                        break;
+                    }
+                    if (resource->value_0930 == 0 && resource->score_index < resource->score_limit) {
+                        if (resource->surfaces[0].mode != 0 && motion->reduced_score == 0) {
+                            resource->value_0930 = -1;
+                        } else {
+                            score_index = resource->score_index++;
+                            func_800748F4(&resource->scores[score_index]);
+                            resource->scores[score_index].score.origin_x = previous->vx;
+                            resource->scores[score_index].score.origin_z = previous->vz;
+                            resource->scores[score_index].score.unknown_26 = 0;
+                            resource->value_07d8 = 0;
+                            *(int *)resource->unknown_07dc = 0;
+                            if (view == 0 && volume != 0 && motion->reduced_score == 0) {
+                                func_80068E60(-1);
+                            }
+                        }
+                    }
+                    j = history->count;
+                    history->entries[j] = crossing;
+                    if (j < 0x61) {
+                        history->count = ++j;
+                    }
+                    break;
+                case 0x29:
+                    resource->motion.value_50 = 2;
+                    break;
+                case 0x2a:
+                    resource->motion.value_50 = 1;
+                    break;
+                case 0x2b:
+                    resource->motion.value_50 = 3;
+                    break;
+                case 0x37:
+                    if (view > 0) {
+                        break;
+                    }
+                    switch (D_8009BABC[10]) {
+                    case 2:
+                        if (history->collected_count < 5) {
+                            crossing = indices[i];
+                            for (j = 0; j < history->collected_count; j++) {
+                                if (history->collected[j] == crossing) {
+                                    break;
+                                }
+                            }
+                            if (j == history->collected_count) {
+                                history->collected[j] = crossing;
+                                history->collected_count++;
+                            }
+                            if (view == 0 && volume != 0 && history->collected_count == 5) {
+                                func_80068E60(0x2f);
+                            }
+                        }
+                        j = 0x20;
+                        break;
+                    case 6:
+                        j = 0x20;
+                        break;
+                    case 8:
+                        j = sounds.values[rand() % 3];
+                        break;
+                    default:
+                        j = 0x20;
+                        break;
+                    }
+                    if (j >= 0) {
+                        func_80016860(j, resource->sound);
+                    }
+                    break;
+                case 0x35:
+                    if (view > 0) {
+                        break;
+                    }
+                    D_8009A900 = -1;
+                    D_8009A8FC = 0x1000;
+                    break;
+                case 0x36:
+                    if (view != 0 || volume == 0) {
+                        break;
+                    }
+                    if (D_8009A908[D_8009A904].value < D_8009A8FC && D_8009A900 != 0 &&
+                        D_8009A908[D_8009A904].active != 0) {
+                        func_80068E60(D_8009A908[D_8009A904].unknown_02);
+                    }
+                    D_8009A908[D_8009A904].active = 0;
+                    if (++D_8009A904 >= 2) {
+                        D_8009A904 = 1;
+                    }
+                    break;
+                case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+                    resource->value_0730 = kind;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    resource->value_0732 = kind;
+                    break;
+                }
+            } else if (crossing == -2) {
+                switch (kind) {
+                case 0x29: case 0x2a: case 0x2b:
+                    resource->motion.value_50 = 0;
+                    break;
+                case 0x36:
+                    if (view > 0) {
+                        break;
+                    }
+                    D_8009A904--;
+                    if (D_8009A904 < 0) {
+                        D_8009A904 = 0;
+                    }
+                    break;
+                case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
+                    resource->value_0730 = D_8009BA80;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    resource->value_0732 = D_8009BA90;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+
+    if (resource->surfaces[0].mode == 0) {
+        resource->motion.angle = func_80064D50(&resource->motion.value, resource->motion.value_50);
+    }
+    if (D_8009A8F8 != 0 && view <= 0) {
+        D_8009A8F8--;
+    }
 }

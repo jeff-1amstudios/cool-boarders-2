@@ -1337,4 +1337,23 @@ typedef struct HpBoundaryList {
     unsigned short *segments;
 } HpBoundaryList;
 
+typedef struct HpTriggerSounds {
+    short values[3];
+} HpTriggerSounds;
+
+typedef struct HpTriggerList {
+    unsigned char unknown_00[0x16];
+    unsigned short count;
+    unsigned short *segments;
+    unsigned short *indices;
+} HpTriggerList;
+
+/* The two index lists beginning at HpInitializationResource.indices. */
+typedef struct HpTriggerHistory {
+    short entries[98];
+    short count;
+    short collected[5];
+    short collected_count;
+} HpTriggerHistory;
+
 #endif
