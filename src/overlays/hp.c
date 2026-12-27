@@ -189,6 +189,9 @@ extern int D_8009BC68;
 
 extern int D_8009BC60;
 
+extern BpStartOffsets D_80091B08;
+extern BpStartOffsets D_80091BC8;
+
 extern void func_800643D8(void *first, void *second, int player, int special);
 extern HpRiderCourseValues D_80091C88;
 extern HpRiderBaseValues D_80091CA8;
@@ -3016,6 +3019,32 @@ void func_80063218(void *player)
     GsInitCoordinate2(0, &((HpMotionTransform *)camera)->coordinate);
     func_8005FC04(player, 0);
     GsSetRefView2(&camera->view);
+}
+
+// FUNCTION: HP.BIN:0x8006359C
+void func_8006359C(void *player, int course, int side)
+{
+    BpStartOffsets x_offsets;
+    BpStartOffsets z_offsets;
+    int column;
+    int x;
+    short z;
+
+    x_offsets = D_80091B08;
+    z_offsets = D_80091BC8;
+
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_80093994 == -1)
+        x = -x;
+
+    func_80068BEC(player, 1, x, 0, z);
+    ((BpStartPlayer *)player)->initial_surface = ((BpStartPlayer *)player)->surface;
 }
 
 // FUNCTION: HP.BIN:0x80063700
