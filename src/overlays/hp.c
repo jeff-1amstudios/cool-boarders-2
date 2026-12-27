@@ -107,7 +107,7 @@ extern int D_80093834[];
 
 extern short func_80064D50(void *motion, int mode);
 extern void func_80063218(void *resource);
-extern void func_8005FA78(void *state, int a, int b, int c, int d, int e);
+extern void func_8005FA78(void *data, short mode, int value, int x, int y, int z);
 extern void func_8005F618(void *destination, void *record, void *extra);
 extern int func_8007E900(short side, short first, short second, VECTOR *position, short reverse);
 extern void func_8007A394(HpEffects *effects);
@@ -785,6 +785,9 @@ extern void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int d
 extern void func_8006C04C(GsOT *ot, int *counter, int different, int value, int direction);
 extern void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
                           int record_count, int x, int y, int mode, int penalty);
+
+extern long D_8009BAC0;
+extern long D_8009BAC8;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -1899,6 +1902,44 @@ void func_8005F9EC(void)
     if (selected >= 0) {
         func_800173C0(selected, 2);
     }
+}
+
+// FUNCTION: HP.BIN:0x8005FA78
+void func_8005FA78(void *data, short mode, int value, int x, int y, int z)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        HP_MOTION(data)->history_a[i] = 0;
+        HP_MOTION(data)->history_b[i] = 0;
+    }
+    HP_MOTION(data)->angle_buffer = HP_MOTION(data)->angles;
+    for (i = 3; i >= 0; i--) {
+        HP_MOTION(data)->angles[i] = 0;
+    }
+    HP_MOTION(data)->mode = mode;
+    HP_MOTION(data)->value = value;
+    HP_MOTION(data)->samples[0].x = x;
+    HP_MOTION(data)->samples[0].y = y;
+    HP_MOTION(data)->samples[0].z = z;
+    HP_MOTION(data)->samples[0].rotation.vx = 0;
+    HP_MOTION(data)->samples[0].rotation.vy = 0;
+    HP_MOTION(data)->samples[0].rotation.vz = 0;
+    HP_MOTION(data)->samples[0].active = 1;
+    HP_MOTION(data)->negative_height = -HP_MOTION(data)->height;
+    for (i = 1; i < 4; i++) {
+        HP_MOTION(data)->samples[i] = HP_MOTION(data)->samples[0];
+    }
+    HP_MOTION(data)->selected = -1;
+    HP_MOTION(data)->timer = -10;
+    HP_MOTION(data)->word_124 = 0;
+    HP_MOTION(data)->word_128 = 0;
+    HP_MOTION(data)->word_190 = 0;
+    HP_MOTION(data)->word_194 = 0;
+    HP_MOTION(data)->word_198 = 0;
+    HP_MOTION(data)->word_19c = 0;
+    HP_MOTION(data)->word_1a0 = 0;
+    ReadGeomOffset(&D_8009BAC0, &D_8009BAC8);
 }
 
 // FUNCTION: HP.BIN:0x8005FB98

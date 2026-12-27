@@ -1096,4 +1096,6 @@ typedef struct HpCheckpointView {
     short order;
 } HpCheckpointView;
 
+#define HP_MOTION(data) ((HpMotionState *)(data))
+
 #endif

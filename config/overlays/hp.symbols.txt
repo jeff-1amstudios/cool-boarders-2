@@ -760,3 +760,5 @@ ClearOTagR = 0x80029CF0; // type:func
 func_8005E580 = 0x8005E580; // type:func
 func_8008AD34 = 0x8008AD34; // type:func
 func_8006B2BC = 0x8006B2BC; // type:func
+D_8009BAC0 = 0x8009BAC0; // size:0x4
+D_8009BAC8 = 0x8009BAC8; // size:0x4
