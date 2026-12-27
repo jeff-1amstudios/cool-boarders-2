@@ -806,6 +806,16 @@ extern PACKET *func_8007C984(GsOT_TAG *tag, PACKET *packet, int x, int y, int sc
 extern PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int score, int frame);
 extern PACKET *func_8007CF70(GsOT_TAG *tag, PACKET *packet, int score, int frame);
 
+extern int D_8009741C[];
+extern int D_80097430[];
+extern unsigned long *volatile D_80058F8C;
+extern volatile unsigned long D_80058F84;
+extern int D_800A2C18;
+extern int D_800A2C1C;
+extern int D_800A2C20;
+extern int D_800A2C24;
+extern int D_800A2C28;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -15556,4 +15566,48 @@ PACKET *func_8007CF70(GsOT_TAG *tag, PACKET *packet, int value, int frame)
         x -= 12;
     } while (value > 0);
     return packet;
+}
+
+// FUNCTION: FREE.BIN:0x8007E6D0
+void func_8007E6D0(int unused, int mode)
+{
+    SpuVoiceAttr voice;
+    int pitch;
+    int value;
+
+    if (mode != 2) {
+        pitch = D_8009741C[mode];
+        value = 0xFF9F;
+        voice.mask = value;
+        voice.voice = 0x200000;
+        voice.a_mode = 1;
+        voice.s_mode = 1;
+        voice.r_mode = 3;
+        voice.sl = 15;
+        value = D_80097430[mode];
+        do {
+            voice.volume.left = 0;
+            voice.volume.right = 0;
+            voice.volmode.left = 0;
+            voice.volmode.right = 0;
+            voice.ar = 0;
+            voice.dr = 0;
+            voice.sr = 0;
+            voice.rr = 0;
+            do { voice.pitch = pitch; } while (0);
+        } while (0);
+        voice.addr = D_80058F84 + D_80058F8C[value];
+        SpuSetKeyOnWithAttr(&voice);
+    }
+    voice.mask = 0xFF0F;
+    voice.voice = 0x400000;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseVoice(1, 0x400000);
+    D_800A2C24 = 50;
+    SpuSetNoiseClock(50);
+    D_800A2C28 = 0;
+    SpuSetKey(1, 0x400000);
+    D_800A2C18 = 1486;
+    D_800A2C1C = 0;
+    D_800A2C20 = mode;
 }
