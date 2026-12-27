@@ -758,6 +758,8 @@ extern PACKET *func_8007D3A4(GsOT_TAG *tag, PACKET *packet, int value, int *stat
 extern PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
                              int *counter, int paused, int value);
 
+extern PACKET *func_8008CC2C(GsOT_TAG *tag, PACKET *packet, int *state, int paused);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -4616,6 +4618,12 @@ void func_8006C818(GsOT *ot, int value, void *state, int changing, int variant)
 void func_8006C870(GsOT *ot, int flags, void *counter, int paused, int value)
 {
     D_80058ACC = func_8007DE08(&ot->org[3], D_80058ACC, flags, counter, paused, value);
+}
+
+// FUNCTION: FREE.BIN:0x8006C8C0
+void func_8006C8C0(GsOT *ot, void *state, int changing)
+{
+    D_80058ACC = func_8008CC2C(ot->org, D_80058ACC, state, changing);
 }
 
 // FUNCTION: FREE.BIN:0x8006C8FC
