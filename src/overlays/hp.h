@@ -961,4 +961,8 @@ typedef struct HpResourceSnapshot {
     unsigned int words[0x44b0 / sizeof(unsigned int)];
 } HpResourceSnapshot;
 
+typedef struct HpPointsSuffix {
+    char text[4];
+} HpPointsSuffix;
+
 #endif

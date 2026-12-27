@@ -671,6 +671,8 @@ extern int D_80093E1C;
 
 extern HpResourceSnapshot *D_8009BAAC;
 
+extern char D_80092A6C[4];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9617,4 +9619,21 @@ void func_80076D14(GsOT_TAG *tag, int value, int mode, int x, int y)
     polygon++;
     D_80058ACC = (PACKET *)polygon;
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
+}
+
+// FUNCTION: HP.BIN:0x80077C3C
+void func_80077C3C(GsOT *ot, int x, int y, unsigned int first_time,
+                   unsigned int second_time, int score)
+{
+    char suffix[4];
+    GsOT_TAG *tag = ot->org + 3;
+
+    *(HpPointsSuffix *)suffix = *(HpPointsSuffix *)D_80092A6C;
+    func_800776B0(ot, x, y, first_time);
+    y += 9;
+    func_800776B0(ot, x, y, second_time);
+    y += 9;
+    func_80076B28(tag, score, x, y, 5, -1);
+    x += 40;
+    func_8008F614(ot->org + 3, D_8009BA88, suffix, x, y, 0);
 }
