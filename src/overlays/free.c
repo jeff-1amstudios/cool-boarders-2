@@ -796,6 +796,16 @@ extern void func_800667FC(BpAnimationPlayback *playback, int animation, int mode
 
 extern int abs(int value);
 
+extern FreeScoreTextures D_80097318;
+extern FreeScoreTimings D_80097360;
+extern int D_8009A3FC;
+extern int D_8009A400;
+extern POLY_FT4 *func_8007C5AC(unsigned long *ordering_table, POLY_FT4 *packet,
+                              int x, int y, SpriteTexture *texture, int scale, int angle);
+extern PACKET *func_8007C984(GsOT_TAG *tag, PACKET *packet, int x, int y, int score, int extra);
+extern PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int score, int frame);
+extern PACKET *func_8007CF70(GsOT_TAG *tag, PACKET *packet, int score, int frame);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -15319,4 +15329,125 @@ void func_80077DEC(GsOT *ot, int x, int y, unsigned int time)
     D_800A2BC8->r0 = 0x80;
     D_800A2BC8->g0 = 0x80;
     D_800A2BC8->b0 = 0x80;
+}
+
+// FUNCTION: FREE.BIN:0x8007BC48
+PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int score, int *state, int paused)
+{
+    FreeScoreTextures textures = D_80097318;
+    FreeScoreTimings times = D_80097360;
+    int frame = *state;
+    int t;
+
+    if (frame < 0) return packet;
+    if (frame == 0) {
+        D_8009A400 = score;
+        if (score < 0) D_8009A3FC = 6;
+        else if (score == 0) D_8009A3FC = 0;
+        else if (score < 600) D_8009A3FC = 1;
+        else if (score < 700) D_8009A3FC = 2;
+        else if (score < 800) D_8009A3FC = 3;
+        else if (score < 900) D_8009A3FC = 4;
+        else D_8009A3FC = 5;
+    }
+    if (frame < times.entries[D_8009A3FC].enter) {
+        switch (D_8009A3FC) {
+        case 0:
+            if (frame < 5) {
+                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+                    &textures.entries[D_8009A3FC], frame << 11, 0);
+            } else {
+                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+                    &textures.entries[D_8009A3FC], ((8-frame)*8192)/3+4096, 0);
+            }
+            break;
+        case 1:
+        case 2:
+            t = times.entries[D_8009A3FC].enter - frame;
+            packet = func_8007C984(tag, packet, t*t, -32, D_8009A400, -104);
+            t = times.entries[D_8009A3FC].enter - frame - 4;
+            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -t*t-24,
+                &textures.entries[D_8009A3FC], (frame<<12)/times.entries[D_8009A3FC].enter, 0);
+            break;
+        case 3:
+        case 4:
+            packet = func_8007CBD8(tag, packet, D_8009A400, frame);
+            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+                &textures.entries[D_8009A3FC], (frame<<12)/times.entries[D_8009A3FC].enter,
+                (times.entries[D_8009A3FC].enter-frame)*386);
+            break;
+        case 5:
+            packet = func_8007CF70(tag, packet, D_8009A400, frame);
+            t = times.entries[D_8009A3FC].enter-frame-2;
+            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -t*t-36,
+                &textures.entries[D_8009A3FC], (times.entries[D_8009A3FC].enter-frame)*368+4096, 0);
+            break;
+        case 6:
+            t = times.entries[D_8009A3FC].enter-frame;
+            packet = func_8007C984(tag, packet, t*t, -32, -D_8009A400, -104);
+            {
+                int end = times.entries[D_8009A3FC].enter-1;
+                t = frame*frame-end*end;
+            }
+            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, t-40,
+                &textures.entries[D_8009A3FC], 4096, 0);
+            break;
+        }
+    } else {
+        frame -= times.entries[D_8009A3FC].enter;
+        switch (D_8009A3FC) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            if (frame < times.entries[D_8009A3FC].hold) {
+                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+                    &textures.entries[D_8009A3FC], 4096, 0);
+                packet = func_8007C984(tag, packet, 0, -32, D_8009A400, -104);
+            } else {
+                frame -= times.entries[D_8009A3FC].hold;
+                if (frame < times.entries[D_8009A3FC].exit) {
+                    t = frame*frame;
+                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, t, -40,
+                        &textures.entries[D_8009A3FC], 4096, 0);
+                    packet = func_8007C984(tag, packet, -t, -32, D_8009A400, -104);
+                } else *state = -1;
+            }
+            break;
+        case 0:
+            if (frame < times.entries[0].hold) {
+                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40, &textures.entries[0], 4096, 0);
+            } else {
+                frame -= times.entries[0].hold;
+                if (frame < times.entries[0].exit) {
+                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, frame*frame, -40, &textures.entries[0], 4096, 0);
+                } else *state = -1;
+            }
+            break;
+        case 6:
+            if (frame < times.entries[6].hold) {
+                if (frame < 8) {
+                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, (frame-3)*(frame-3)-56,
+                        &textures.entries[6], 4096, 0);
+                } else {
+                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40, &textures.entries[6], 4096, 0);
+                }
+                packet = func_8007C984(tag, packet, 0, -32, -D_8009A400, -104);
+            } else {
+                frame -= times.entries[6].hold;
+                if (frame < times.entries[6].exit) {
+                    packet = func_8007C984(tag, packet, -frame*frame, -32, -D_8009A400, -104);
+                }
+                if (frame < 30) {
+                    t = frame*frame;
+                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, t-40,
+                        &textures.entries[D_8009A3FC], 4096, 0);
+                } else *state = -1;
+            }
+            break;
+        }
+    }
+    if (*state >= 0 && paused == 0) ++*state;
+    return packet;
 }

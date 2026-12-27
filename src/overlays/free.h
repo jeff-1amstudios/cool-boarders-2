@@ -1876,4 +1876,18 @@ typedef struct BpPointScratch {
     PACKET *packets;
 } BpPointScratch;
 
+typedef struct FreeScoreTextures {
+    SpriteTexture entries[7];
+} FreeScoreTextures;
+
+typedef struct FreeScoreTiming {
+    short enter, hold, exit;
+} FreeScoreTiming;
+
+typedef struct FreeScoreTimings {
+    FreeScoreTiming entries[7];
+} FreeScoreTimings;
+
+PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int score, int *state, int paused);
+
 #endif
