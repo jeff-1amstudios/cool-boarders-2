@@ -643,6 +643,9 @@ extern int func_80089368(int character, int board, unsigned int score, unsigned 
 
 extern void func_80074958(HpCleanupResource *resource);
 
+extern PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
+extern void func_8006B0A8(GsOT *ot, HpScoreRecord *entry);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9016,4 +9019,23 @@ int func_8006AC24(GsOT *ot, int *timer, int paused, HpSurfacePlayer *player,
     }
     GsSetProjection(camera->projection);
     return angle;
+}
+
+// FUNCTION: HP.BIN:0x8006B008
+void func_8006B008(GsOT *ot, HpScoreRecord *entry, int *state, int direction, int shift, int extra)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    int value = entry->score;
+
+    if (direction < 0) {
+        value = -value;
+    } else if (direction == 0) {
+        value = 0;
+    }
+    if (*state >= 0) {
+        D_80058ACC = func_8007AD8C(tag, D_80058ACC, value, state, shift);
+    }
+    if (D_8009BA84 != 0) {
+        func_8006B0A8(ot, entry);
+    }
 }
