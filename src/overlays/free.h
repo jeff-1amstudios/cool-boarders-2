@@ -1707,4 +1707,54 @@ typedef struct FreeTriggerPlayer {
     unsigned char spawn_flags;
 } FreeTriggerPlayer;
 
+/* Halfword-aligned response tables copied into stack scratch. */
+typedef struct FreeResponseTable {
+    short values[5][3];
+} FreeResponseTable;
+
+typedef struct FreeResponseControls {
+    int kind;
+    int active;
+    unsigned char unknown_08[4];
+    short turn;
+    short turn_target;
+    int lateral;
+    int turning;
+    unsigned char unknown_18[8];
+    int longitudinal;
+    unsigned char unknown_24[8];
+    short timer;
+    unsigned char unknown_2e[12];
+    short locked;
+    short state;
+} FreeResponseControls;
+
+typedef struct FreeResponsePlayer {
+    unsigned char unknown_000[0x1da];
+    short heading;
+    unsigned char unknown_1dc[0x4fc];
+    FreeSurfaceState *surface;
+    unsigned char unknown_6dc[0x58];
+    FreeResponseControls response;
+    unsigned char unknown_774[0x4e0];
+    short forward_order;
+    unsigned char unknown_c56[0x80];
+    short penalty;
+    unsigned char unknown_cd8[0x3c10];
+    VECTOR velocity;
+    int speed;
+    int saved_speed;
+    unsigned char unknown_4900[0x18];
+    short scoring;
+    unsigned char unknown_491a[4];
+    signed char kind;
+    unsigned char flags;
+    FreeSpawn *spawn;
+} FreeResponsePlayer;
+
+typedef union FreeResponseWork {
+    SVECTOR *vector;
+    long value;
+} FreeResponseWork;
+
 #endif
