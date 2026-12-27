@@ -1553,4 +1553,34 @@ typedef struct FreeSpeedPlayer {
 
 void func_80061FAC(FreeSpeedPlayer *player, int force, int half_speed, int strong_braking);
 
+typedef struct FreeTextureSettingsView {
+    short character;
+    short variation;
+    short unknown_04;
+    short unknown_06;
+    short texture;
+    short second_character;
+    short second_variation;
+    short unknown_0e;
+    short unknown_10;
+    short second_texture;
+    short course;
+} FreeTextureSettingsView;
+
+typedef struct FreeResourceArchive {
+    FreeRelativeTableHeader header;
+    void *entries[1]; /* Variable-length table of relocated pointers. */
+} FreeResourceArchive;
+
+typedef union FreeAssetScratch {
+    void *image;
+    void **archive;
+} FreeAssetScratch;
+
+typedef union FreeTextureScratch {
+    int character;
+    RECT *rectangle;
+    unsigned long *model;
+} FreeTextureScratch;
+
 #endif

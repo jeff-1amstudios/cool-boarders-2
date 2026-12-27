@@ -731,6 +731,17 @@ extern void func_80080140(short reverse);
 extern void func_800818F8(short mode);
 extern void func_800166A4(void);
 
+extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern void func_8006642C(int flip_first, int flip_second);
+extern int func_8006372C(void);
+extern FreeRelativeTableHeader *D_800A2948;
+extern FreeRelativeTableHeader *D_800A294C;
+extern FreeGeometryHeader *D_800A295C;
+extern FreeRelativeTableHeader *D_800A2964;
+extern unsigned long *D_800A2974;
+extern unsigned long *D_800A3D6C;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -11736,4 +11747,159 @@ void func_80062D7C(short *settings, int mode, int active, int special)
     } while (0);
     func_800166A4();
     func_80016804();
+}
+
+// FUNCTION: FREE.BIN:0x80063114
+int func_80063114(FileLoadState *files, short *settings)
+{
+    FreeTextureSettingsView *choices = (FreeTextureSettingsView *)settings;
+    int course;
+    int i;
+    int count;
+
+    /* The single-pass scopes preserve register lifetimes during texture setup. */
+    do {
+        course = choices->course;
+    } while (0);
+
+    {
+        FreeTextureScratch first = {choices->character};
+        int first_texture_index = choices->texture + 4;
+        DVECTOR second_image = {0x260, 0};
+        DVECTOR second_clut = {0x300, 0x1F4};
+        FreeTextureScratch second = {choices->second_character};
+        int second_texture_index = choices->second_texture + 4;
+        DVECTOR first_image = {0x240, 0};
+        DVECTOR first_clut = {0x300, 0x1ED};
+        DVECTOR first_texture = {0x200, 0};
+        DVECTOR second_texture = {0x200, 0x40};
+        DVECTOR first_texture_clut = {0x300, 0x1EF};
+        DVECTOR second_texture_clut = {0x300, 0x1F6};
+        int variation = (short)(choices->variation / 3);
+        int variation2 = (short)(choices->second_variation / 3);
+        DVECTOR first_variation = {0x200, 0x80};
+        DVECTOR second_variation = {0x220, 0x80};
+        DVECTOR first_variation_clut = {0x300, 0x1F0};
+        int first_variation_index = variation + 1;
+        DVECTOR second_variation_clut = {0x300, 0x1F7};
+        RECT rect;
+        int first_flag = -(D_80010CE4[first.character] != 0);
+        int second_flag = -(D_80010CE4[choices->second_character] != 0);
+        int second_variation_index = variation2 + 1;
+        FreeAssetScratch asset;
+
+        asset.image = (void *)files->unknown_20[1];
+        do {
+            func_8001EFE4(asset.image, first_clut.vx, first_clut.vy, first_image.vx, first_image.vy);
+            DrawSync(0);
+            asset.image = (void *)files->unknown_20[2];
+            func_8001EFE4(asset.image, second_clut.vx, second_clut.vy, second_image.vx, second_image.vy);
+            DrawSync(0);
+            func_8001F378((void *)files->unknown_20[1]);
+            func_8001F378((void *)files->unknown_20[2]);
+            asset.archive = (void **)files->unknown_20[0];
+            files->unknown_20[1] = 0;
+            files->unknown_20[2] = 0;
+            func_8008F4A0((FreeRelativeTableHeader *)asset.archive);
+        } while (0);
+
+        if (first.character != 5) {
+            func_8001ED74(asset.archive[first_texture_index], first_texture_clut.vx,
+                         first_texture_clut.vy, first_texture.vx, first_texture.vy);
+            DrawSync(0);
+            if (first_variation_index < 4) {
+                func_8001ED74(asset.archive[first_variation_index], first_variation_clut.vx,
+                             first_variation_clut.vy, first_variation.vx, first_variation.vy);
+                DrawSync(0);
+            }
+        }
+
+        if (second.character != 5) {
+            func_8001ED74(asset.archive[second_texture_index], second_texture_clut.vx,
+                         second_texture_clut.vy, second_texture.vx, second_texture.vy);
+            DrawSync(0);
+            if (second_variation_index < 4) {
+                func_8001ED74(asset.archive[second_variation_index], second_variation_clut.vx,
+                             second_variation_clut.vy, second_variation.vx, second_variation.vy);
+                DrawSync(0);
+            }
+        }
+
+        func_8001F378((void *)files->unknown_20[0]);
+        files->unknown_20[0] = 0;
+        if (choices->texture == 0x17) {
+            rect.w = 0x100;
+            rect.h = 1;
+            rect.x = first_texture_clut.vx;
+            rect.y = first_texture_clut.vy;
+            LoadImage(&rect, (unsigned long *)0x801F1E00);
+            rect.w = 0x40;
+            rect.h = 0x40;
+            rect.x = first_texture.vx;
+            rect.y = first_texture.vy;
+            LoadImage(&rect, (unsigned long *)0x801F2000);
+        }
+        func_8006642C(first_flag, second_flag);
+    }
+
+    D_800A2960 = (FreeSnapshot *)files->file_14;
+    D_800A2968 = (FreeSnapshot *)files->mode;
+    D_800A2964 = (FreeRelativeTableHeader *)files->file_17;
+    func_8008F4A0(D_800A2964);
+    D_800A294C = (FreeRelativeTableHeader *)files->file_18;
+    func_8008F4A0(D_800A294C);
+
+    /* Archive word zero is the header. The relocated pointers start at word one. */
+    D_800A2948 = D_800A2964;
+    if (D_800A2948 != 0) {
+        count = D_800A2948->count;
+        for (i = 1; i <= count; i++)
+            func_80095BC0(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A2948));
+    }
+    if (D_800A294C != 0) {
+        count = D_800A294C->count;
+        for (i = 1; i <= count; i++)
+            func_80095BC0(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A294C));
+    }
+
+    D_800A2950 = (BpModelResources *)files->file_13;
+    func_8008F4A0((FreeRelativeTableHeader *)D_800A2950);
+    D_800A2954 = (FreeAllocationCounts *)D_800A2950->model;
+    D_800A2958 = (FreeAllocationEntries *)D_800A2950->coordinates;
+    D_800A295C = D_800A2950->data;
+    func_80071400((unsigned char *)D_800A2958, D_800A295C);
+
+    /* Later archive entries follow the common BpModelResources prefix. */
+    D_800A2974 = ((FreeResourceArchive *)D_800A2950)->entries[5];
+    GsMapModelingData(D_800A2974 + 1);
+    GsLinkObject4((unsigned long)(D_800A2974 + 3), &D_800A2978, 0);
+    D_800A2978.coord2 = &D_800A2988;
+    D_800A2978.attribute = 0;
+    D_800A3D6C = ((FreeResourceArchive *)D_800A2950)->entries[4];
+    GsMapModelingData(D_800A3D6C + 1);
+
+    switch (course) {
+    case 3:
+    case 4:
+        D_800A29D8 = ((FreeResourceArchive *)D_800A2950)->entries[3];
+        D_800A3BE4 = 0;
+        break;
+    case 9:
+        D_800A3BE4 = ((FreeResourceArchive *)D_800A2950)->entries[3];
+        D_800A29D8 = 0;
+        break;
+    case 13:
+        D_800A3BE4 = ((FreeResourceArchive *)D_800A2950)->entries[26];
+        D_800A29D8 = 0;
+        break;
+    default:
+        D_800A29D8 = 0;
+        D_800A3BE4 = 0;
+        break;
+    }
+
+    if (D_800A29D8 != 0)
+        GsMapModelingData((unsigned long *)D_800A29D8 + 1);
+
+    return func_8006372C();
 }
