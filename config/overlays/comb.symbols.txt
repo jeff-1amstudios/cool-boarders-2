@@ -844,3 +844,5 @@ func_80070514 = 0x80070514; // type:func
 D_8009A6D4 = 0x8009A6D4; // size:0x2
 D_8009A6D6 = 0x8009A6D6; // size:0x2
 func_8006E534 = 0x8006E534; // type:func
+
+func_800722F8 = 0x800722F8; // type:func

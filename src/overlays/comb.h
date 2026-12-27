@@ -2001,4 +2001,43 @@ unsigned int func_8006E534(BpModelObject *object, SVECTOR *point, CombSurfaceSta
 int func_8006F494(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                   SVECTOR *hit_start, SVECTOR *hit_end, int mode);
 
+typedef struct CombCollisionScene {
+    unsigned char unknown_00[0x14];
+    unsigned short edge_count;
+    unsigned short unknown_16;
+    unsigned short *edges;
+} CombCollisionScene;
+
+typedef struct CombCollisionMotion {
+    unsigned char unknown_00[0x2E];
+    short timer;
+    int previous_edge;
+} CombCollisionMotion;
+
+typedef struct CombCollisionPlayer {
+    CombCollisionScene *scene;
+    unsigned char unknown_0004[0xC8];
+    int height;
+    unsigned char unknown_00d0[0x664];
+    CombCollisionMotion motion;
+    unsigned char unknown_0768[0x4EC];
+    short direction;
+    unsigned char unknown_0c56[0x3C62];
+    int crossing;
+    unsigned char unknown_48bc[4];
+    short collision;
+    unsigned char unknown_48c2[0x5C];
+    signed char secondary_view;
+} CombCollisionPlayer;
+
+typedef struct CombCollisionPoint {
+    int x, z;
+} CombCollisionPoint;
+
+typedef struct CombCollisionEdge {
+    unsigned short first, second, kind;
+} CombCollisionEdge;
+
+int func_80070E10(CombCoursePlayer *player, VECTOR *start, VECTOR *end, int height);
+
 #endif

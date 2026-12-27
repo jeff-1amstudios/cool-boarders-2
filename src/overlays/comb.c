@@ -376,8 +376,8 @@ extern void func_800728EC(CombPlayer *player, SVECTOR *movement, SVECTOR *edge, 
 
 extern int func_8006E230(VECTOR *position, int entry, CombSurfaceState *surface, int mode);
 
-extern unsigned char *D_800A4B80;
-extern unsigned char *D_800A4B84;
+extern CombCollisionPoint *D_800A4B80;
+extern CombCollisionEdge *D_800A4B84;
 extern unsigned short D_800A4B88;
 extern unsigned short D_800A4B8C;
 
@@ -812,7 +812,6 @@ extern void func_80077EE4(GsOT *ot, int x, int y, unsigned int time);
 extern void func_80078054(GsOT *ot, int x, int y, int value, int mode);
 extern void func_80076380(GsOT *ot, int x, int y, int mode);
 
-extern void func_80070E10(CombCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_80071348(CombCoursePlayer *player, VECTOR *previous, VECTOR *position);
 
 extern short D_8009A6D4;
@@ -15101,4 +15100,165 @@ void func_8006FC8C(CombSurfaceState *surface, VECTOR *position)
     position->vx = surface->x + dx;
     position->vy = surface->y + dy;
     position->vz = surface->z + dz;
+}
+
+// FUNCTION: COMB.BIN:0x80070E10
+int func_80070E10(CombCoursePlayer *player, VECTOR *start, VECTOR *end, int height)
+{
+    VECTOR first, second, hit;
+    SVECTOR movement, edge_vector;
+    CombCollisionPlayer *view = (CombCollisionPlayer *)player;
+    unsigned short count, secondary_view;
+    int collision = 0;
+    int crossing;
+    unsigned short *edges;
+    CombCollisionMotion *motion;
+    CombCollisionEdge *edge;
+    CombCollisionPoint *a, *b;
+    unsigned int result, surface;
+    int status;
+    int i, j;
+    int distance, edge_value, limit;
+
+    crossing = view->crossing;
+    edges = view->scene->edges;
+    count = view->scene->edge_count;
+    result = 0;
+    secondary_view = view->secondary_view;
+    movement.vx = end->vx - start->vx;
+    movement.vy = 0;
+    movement.vz = end->vz - start->vz;
+    motion = &view->motion;
+
+    if (view->direction == 0) {
+        ratan2(-movement.vx, -movement.vz);
+    } else {
+        ratan2(movement.vx, movement.vz);
+    }
+    distance = func_80095588(movement.vx, movement.vz) * 0x1A5E0 / 0x29A04;
+    if (distance < D_800A4B94 && (short)secondary_view <= 0) {
+        D_800A4B94 = distance;
+    }
+
+    for (i = 0; i < count; i++) {
+        j = edges[i];
+        edge = &D_800A4B84[j];
+        edge_value = *(int *)D_8009A4FC;
+        if (edge_value != -1) {
+            a = &D_800A4B80[edge->first];
+            b = &D_800A4B80[edge->second];
+        } else {
+            a = &D_800A4B80[edge->second];
+            b = &D_800A4B80[edge->first];
+        }
+        surface = edge->kind;
+
+        /* A repeated endpoint represents a single collision point. */
+        if (result == 0 && (edge_value = edge->first) == edge->second) {
+            status = edge_value;
+            if (motion->timer == 0 || motion->previous_edge != edges[i]) {
+                for (j = 0; j < D_800A4BA4; j++) {
+                    if (status == D_800A4BA8[j]) {
+                        break;
+                    }
+                }
+                if (j < D_800A4BA4) {
+                    continue;
+                }
+
+                first.vx = a->x;
+                first.vy = height;
+                first.vz = a->z;
+                status = func_80071A38((CombPlayer *)view, start, end, &first, surface);
+                D_800A4BA8[D_800A4BA4++] = edge->first;
+                if (status != 0) {
+                    motion->timer = 300;
+                    motion->previous_edge = edges[i];
+                    result = surface;
+                }
+            }
+            continue;
+        }
+
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result != 0) {
+                break;
+            }
+            /* fall through */
+        case 18: case 19:
+            first.vx = a->x;
+            first.vy = 0;
+            first.vz = a->z;
+            second.vx = b->x;
+            second.vy = 0;
+            second.vz = b->z;
+            status = func_800722F8(&first, &second, start, end, &hit);
+            if (status != -1 && (status != -2 || surface != 17)) {
+                break;
+            }
+
+            limit = 0;
+            switch (surface) {
+            /* Keep the first height limit set by these fall-through cases. */
+            case 9:
+                limit = 0x100;
+            case 10:
+                limit = limit ? limit : 0x200;
+            case 11:
+                limit = limit ? limit : 0x200;
+            case 12:
+                limit = limit ? limit : 0x400;
+                j = view->height - start->vy;
+                if (j > limit) {
+                    break;
+                }
+                status = 0;
+                /* fall through */
+            case 17:
+                if (status == -1) {
+                    collision = -1;
+                    break;
+                }
+                /* fall through */
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                first.vx = second.vx - first.vx;
+                first.vy = 0;
+                first.vz = second.vz - first.vz;
+                edge_vector.vx = first.vx;
+                edge_vector.vy = 0;
+                edge_vector.vz = first.vz;
+                func_800728EC((CombPlayer *)view, &movement, &edge_vector, surface);
+                result = surface;
+                break;
+            case 6: case 76:
+                first.vx = second.vx - first.vx;
+                first.vy = 0;
+                first.vz = second.vz - first.vz;
+                edge_vector.vx = first.vx;
+                edge_vector.vy = 0;
+                edge_vector.vz = first.vz;
+                func_80073254((CombPlayer *)view, &movement, &edge_vector, surface);
+                result = surface;
+                break;
+            case 18:
+                crossing = -1;
+                break;
+            case 19:
+                crossing = 0;
+                break;
+            }
+            break;
+        }
+    }
+
+    if (result == 0) {
+        view->collision = collision;
+        view->crossing = crossing;
+        if (D_800A4B90 != 0 && (short)secondary_view <= 0) {
+            D_800A4B90--;
+        }
+    }
+    return result;
 }
