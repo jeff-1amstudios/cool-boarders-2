@@ -901,8 +901,8 @@ segments:
     - c
     - func_8008DEEC
   - - 210344
-    - asm
-    - body_335a8
+    - c
+    - func_8008E110
   - - 211048
     - c
     - func_8008E3D0

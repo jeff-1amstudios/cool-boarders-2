@@ -2230,4 +2230,8 @@ typedef struct FreeMenuParticle {
     int x, y, size;
 } FreeMenuParticle;
 
+typedef struct FreeResultBarLimits {
+    unsigned short entries[3][3];
+} FreeResultBarLimits;
+
 #endif
