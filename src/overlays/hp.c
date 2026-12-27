@@ -165,7 +165,7 @@ extern void func_80073BC4(void);
 extern void func_800746A0(int mode);
 extern void func_80075340(void);
 extern void func_80080104(short mode);
-extern void func_8008027C(void *resource, int mode, int state, int index);
+extern void func_8008027C(HpModelHeader *model, short course, short initialized, short reverse);
 extern void func_8007F284(short reverse);
 extern void func_80080A3C(int mode);
 
@@ -8252,6 +8252,73 @@ void func_800801C0(short mode)
     LoadImage(&rect, pixels);
     rect.x = 0x310;
     LoadImage(&rect, D_8009ADF0 + 16);
+}
+
+// FUNCTION: HP.BIN:0x8008027C
+void func_8008027C(HpModelHeader *model, short course, short initialized, short reverse)
+{
+    switch (course) {
+    case 3:
+        D_8009AE70[0] = -199;
+        D_8009AE78[0] = 0;
+        D_8009AE80[0] = -231;
+        D_8009AE88[0] = 0x31413;
+        D_8009AE90[0] = 0x303B5;
+        D_8009AE98[0] = -0x3A152;
+        D_8009AF00[0] = 150;
+        D_8009AF04[0].vx = 0;
+        D_8009AF04[0].vy = 454;
+        D_8009AF04[0].vz = 0;
+        D_8009AE70[1] = -19;
+        D_8009AE78[1] = 14;
+        D_8009AE80[1] = -56;
+        D_8009AE88[1] = 0x381A8;
+        D_8009AE90[1] = 0x48A31;
+        D_8009AE98[1] = -0x60434;
+        D_8009AF00[1] = 360;
+        D_8009AF04[1].vx = 139;
+        D_8009AF04[1].vy = 212;
+        D_8009AF04[1].vz = -160;
+        D_8009AF14[0] = 0;
+        D_8009AF14[1] = 0;
+        if (reverse) {
+            D_8009AE70[0] = 199;
+            D_8009AE70[1] = 19;
+            D_8009AE88[0] = -0x31413;
+            D_8009AE88[1] = -0x381A8;
+            D_8009AF04[0].vy = -454;
+            D_8009AF04[1].vy = -212;
+        }
+        break;
+    case 4:
+        D_8009AE70[0] = 121;
+        D_8009AE78[0] = 47;
+        D_8009AE80[0] = -135;
+        D_8009AE88[0] = -0x449D7;
+        D_8009AE90[0] = 0x309E4;
+        D_8009AE98[0] = -0x1E0AA;
+        D_8009AF00[0] = 120;
+        D_8009AF04[0].vx = 0;
+        D_8009AF04[0].vy = 0;
+        D_8009AF04[0].vz = 0;
+        D_8009AF14[0] = 0;
+        if (reverse) {
+            D_8009AE70[0] = -121;
+            D_8009AE88[0] = 0x449D7;
+            D_8009AF04[0].vy = 0;
+        }
+        break;
+    }
+    if (!initialized) {
+        if (reverse) {
+            func_8007F884(model);
+        }
+        model++;
+        GsInitCoordinate2(0, &D_8009AEA0);
+        GsLinkObject4((u_long)model, &D_8009AEF0, 0);
+        D_8009AEF0.coord2 = &D_8009AEA0;
+        D_8009AEF0.attribute = 0;
+    }
 }
 
 // FUNCTION: HP.BIN:0x80080544
