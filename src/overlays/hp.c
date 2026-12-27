@@ -14617,3 +14617,160 @@ void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
     if (secondary_view < 1) D_8009A900 = 0;
     response->pending = -1;
 }
+
+// FUNCTION: HP.BIN:0x80073500
+int func_80073500(HpRunPlayer *player, HpRunPlayer *second)
+{
+    HpFinishAnimation work[1];
+    int frame;
+    int value;
+    int sample;
+    unsigned int buttons;
+    unsigned int other_buttons;
+    short *airborne = &((HpInputPlayer *)player)->airborne;
+    int cooldown = 0;
+    int result;
+    unsigned int previous;
+    int volume = 128;
+    unsigned int display_mode = -1;
+    GsOT **ot, **final_ot;
+    HpCleanupResource **players, **final_players;
+    int sound;
+    HpCleanupResource **entry;
+    HpFinishAnimation *row;
+
+    player->active = 0;
+    ((HpInitializationResource *)player)->value_07cc = 0;
+    ((HpInitializationResource *)player)->value_07d0 = 0;
+    player->velocity.vx /= 2;
+    player->velocity.vz /= 2;
+    func_80068E60(42);
+    frame = 30;
+    ((HpResetState *)player)->value_0754 = 0;
+    ((HpResetState *)player)->value_001a = 0;
+    player->sound = 0;
+    do {
+        func_8005B7B4();
+        buttons = func_80075360();
+        other_buttons = func_80075414(buttons);
+        if (cooldown != 0) {
+            cooldown--;
+            buttons = 0;
+            other_buttons = 0;
+        } else {
+            if (*airborne == 0) {
+                buttons = D_80099450 | D_80099458;
+                frame--;
+            } else {
+                buttons = D_80099458;
+            }
+            other_buttons = buttons;
+        }
+        ((HpInputPlayer *)player)->buttons = buttons;
+        if (second != 0) ((HpInputPlayer *)second)->buttons = other_buttons;
+        func_80065104(player, 0, 0);
+        if (second != 0) func_80065104(second, 0, 0);
+        func_8005F0CC(2, 0);
+        func_8005E6EC((HpCleanupResource *)player, player->render_index);
+        func_8005D170(5, 5, -1);
+    } while (frame != 0);
+    func_8007D940(0);
+    player->remaining = -1;
+    result = -1;
+    frame = 120;
+    ot = &D_8009BA6C;
+    players = &D_8009B878;
+    D_8009BAB8 = 0;
+    do {
+        func_8005B7B4();
+        buttons = func_80075360();
+        func_80075414(buttons);
+        value = func_8006A1C4(*ot, display_mode);
+        if (result < 0) result = value;
+        func_8005B9E4(*ot, D_8009BAB8);
+        for (value = 0; value < 1; value++) {
+            func_800731F4((HpTransitionPlayer *)players[value], 36, 2, 0);
+        }
+        func_8005F0CC(2, 0);
+        func_8005D170(5, 5, -1);
+        value = D_8009BAB8 + 5;
+        if (value >= 96) {
+            value = 96;
+            display_mode = 0;
+            frame--;
+        }
+        D_8009BAB8 = value;
+    } while (frame > 0);
+    if (result >= 251) {
+        sound = 13;
+        if (rand() & 1) sample = 47;
+        else sample = 48;
+        work[0].animations[0] = 90;
+        work[0].animations[1] = 91;
+    } else if (result >= 151) {
+        sound = 13;
+        sample = -1;
+        work[0].animations[0] = 92;
+        work[0].animations[1] = 93;
+    } else {
+        sound = 14;
+        if (rand() & 1) sample = 57;
+        else sample = 58;
+        work[0].animations[0] = 94;
+        work[0].animations[1] = 95;
+    }
+    work[0].offset = 0;
+    work[0].selected = 0;
+    work[0].mode = 1;
+    func_80015C8C(1486, 0x100000, sound, volume);
+    func_80068EA4(sample, *D_8009BABC);
+    final_players = &D_8009B878;
+    frame = -1;
+    final_ot = &D_8009BA6C;
+    D_8009BAF0 = 0;
+    do {
+        previous = buttons;
+        entry = final_players;
+        func_8005B7B4();
+        buttons = func_80075360();
+        func_80075414(buttons);
+        func_8005B90C(*final_ot, D_8009BAF0);
+        func_8006A1C4(*final_ot, display_mode);
+        func_8005B9E4(*final_ot, D_8009BAB8);
+        for (value = 0; value < 1; value++) {
+            row = &work[value];
+            if (((HpFinishPlayer *)entry[value])->animation == row->animations[0] &&
+                ((HpFinishPlayer *)entry[value])->animation_state == -1) {
+                frame = 240;
+                row->selected = 1;
+                row->mode = 2;
+            }
+            func_800731F4((HpTransitionPlayer *)entry[value],
+                          row->animations[row->selected], row->mode, 0);
+        }
+        func_8005F0CC(2, 0);
+        func_8005D170(5, 5, -1);
+        if (((buttons ^ previous) & buttons & D_8009946A) != 0) {
+            frame = frame > 0 ? 0 : frame;
+        }
+        if (frame == 0) {
+            value = D_8009BAB8 - 5;
+            if (D_8009BAB8 != 0) {
+                if (value > 0) D_8009BAB8 = value;
+                else D_8009BAB8 = 0;
+            } else {
+                value = D_8009BAF0 + 5;
+                if (value < 256) D_8009BAF0 = value;
+                else D_8009BAF0 = 255;
+            }
+        }
+        if (D_8009BAF0 != 0 && volume != 0) {
+            func_80015D84(0x100000, volume);
+            volume -= 3;
+            if (volume < 0) volume = 0;
+        }
+        if (frame > 0) frame--;
+    } while (D_8009BAF0 != 255);
+    SpuSetKey(0, 0x100000);
+    return 6;
+}
