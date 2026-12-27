@@ -658,6 +658,9 @@ extern void func_80076D14(GsOT_TAG *tag, int value, int mode, int first, int sec
 extern void func_80075A04(GsOT *ot, int first, int second);
 extern void func_80075AD8(GsOT *ot, int offset);
 
+extern int func_8008EE80(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
+                         SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4938,6 +4941,38 @@ void func_80071A10(void)
         i--;
         entry--;
     } while (i >= 0);
+}
+
+// FUNCTION: HP.BIN:0x80071A40
+int func_80071A40(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+                  SVECTOR *edge_end, SVECTOR *intersection)
+{
+    SVECTOR maximum, minimum;
+    int dz, negative_dx, offset;
+    int side_start, side_end;
+
+    maximum.vx = edge_end->vx;
+    maximum.vy = 0;
+    maximum.vz = edge_end->vz;
+    minimum.vx = edge_end->vx;
+    minimum.vy = 0;
+    minimum.vz = edge_end->vz;
+
+    if (maximum.vx < edge_start->vx)
+        maximum.vx = edge_start->vx;
+    if (minimum.vx > edge_start->vx)
+        minimum.vx = edge_start->vx;
+    if (maximum.vz < edge_start->vz)
+        maximum.vz = edge_start->vz;
+    if (minimum.vz > edge_start->vz)
+        minimum.vz = edge_start->vz;
+
+    dz = edge_end->vz - edge_start->vz;
+    negative_dx = edge_start->vx - edge_end->vx;
+    offset = -(dz * edge_start->vx + negative_dx * edge_start->vz);
+    side_start = dz * start->vx + negative_dx * start->vz + offset;
+    side_end = dz * end->vx + negative_dx * end->vz + offset;
+    return func_8008EE80(start, end, side_start, side_end, &maximum, &minimum, intersection);
 }
 
 // FUNCTION: HP.BIN:0x80071BA4
