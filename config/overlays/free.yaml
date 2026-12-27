@@ -442,8 +442,8 @@ segments:
     - c
     - func_8006F8C4
   - - 86196
-    - asm
-    - body_150b4
+    - c
+    - func_8006FC1C
   - - 87756
     - c
     - func_80070234
@@ -1105,9 +1105,10 @@ segments:
     type: .rodata
     name: func_8006ECBC
     linker_section_order: .data
-  - - 246152
-    - data
-    - data_3C188
+  - start: 246152
+    type: .rodata
+    name: func_8006FC1C
+    linker_section_order: .data
   - start: 246272
     type: .rodata
     name: func_80071598

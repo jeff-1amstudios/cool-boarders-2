@@ -824,6 +824,9 @@ extern unsigned short D_800478D0;
 extern CardAudioSettings card_audio_settings;
 extern SoundTransferBank sound_transfer_banks[];
 
+extern int func_80072DA0(SVECTOR *first, SVECTOR *second, SVECTOR *start,
+                         SVECTOR *end, SVECTOR *intersection);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -15704,4 +15707,180 @@ int func_8007E820(int value, short angle, int active, int mode, int extra)
     SpuSetVoiceAttr(&attr);
     SpuSetNoiseClock(D_800A2C24);
     return amplitude;
+}
+
+// FUNCTION: FREE.BIN:0x8006FC1C
+int func_8006FC1C(FreeCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode)
+{
+    /* Collision geometry uses the same model and packet layout as func_8006ECBC. */
+    BpModelObject *model = (BpModelObject *)geometry;
+    SVECTOR intersection;
+    SVECTOR *vertices[4];
+    unsigned char *primitive;
+    unsigned short *indices;
+    /* Halfword position of the third vertex index in the longest packet (0x3D). */
+    unsigned int index_pos = 20;
+    SVECTOR *base;
+    unsigned int count;
+    unsigned int primitive_index;
+    int best = -1;
+    int i;
+    int distance;
+    int dx, dz;
+
+    primitive = (unsigned char *)model->primitives;
+    count = model->primitive_count;
+    base = model->vertices;
+    indices = (unsigned short *)primitive;
+    for (primitive_index = 0; primitive_index < count; primitive_index++) {
+        /* Even for quads, only the first three vertices form the collision triangle. */
+        switch (primitive[3]) {
+        case 0x20:
+            vertices[0] = &base[indices[index_pos - 15]];
+            vertices[1] = &base[indices[index_pos - 14]];
+            vertices[2] = &base[indices[index_pos - 13]];
+            primitive += 16;
+            index_pos += 8;
+            break;
+        case 0x24:
+            vertices[0] = &base[indices[index_pos - 11]];
+            vertices[1] = &base[indices[index_pos - 10]];
+            vertices[2] = &base[indices[index_pos - 9]];
+            primitive += 24;
+            index_pos += 12;
+            break;
+        case 0x30:
+            vertices[0] = &base[indices[index_pos - 15]];
+            vertices[1] = &base[indices[index_pos - 13]];
+            vertices[2] = &base[indices[index_pos - 11]];
+            primitive += 20;
+            index_pos += 10;
+            break;
+        case 0x34:
+            vertices[0] = &base[indices[index_pos - 11]];
+            vertices[1] = &base[indices[index_pos - 9]];
+            vertices[2] = &base[indices[index_pos - 7]];
+            primitive += 28;
+            index_pos += 14;
+            break;
+        case 0x28:
+            vertices[0] = &base[indices[index_pos - 15]];
+            vertices[1] = &base[indices[index_pos - 14]];
+            vertices[2] = &base[indices[index_pos - 13]];
+            primitive += 20;
+            index_pos += 10;
+            break;
+        case 0x2C:
+            vertices[0] = &base[indices[index_pos - 9]];
+            vertices[1] = &base[indices[index_pos - 8]];
+            vertices[2] = &base[indices[index_pos - 7]];
+            primitive += 32;
+            index_pos += 16;
+            break;
+        case 0x38:
+            vertices[0] = &base[indices[index_pos - 15]];
+            vertices[1] = &base[indices[index_pos - 13]];
+            vertices[2] = &base[indices[index_pos - 11]];
+            primitive += 24;
+            index_pos += 12;
+            break;
+        case 0x3C:
+            vertices[0] = &base[indices[index_pos - 11]];
+            vertices[1] = &base[indices[index_pos - 9]];
+            vertices[2] = &base[indices[index_pos - 7]];
+            primitive += 36;
+            index_pos += 18;
+            break;
+        case 0x21:
+            vertices[0] = &base[indices[index_pos - 16]];
+            vertices[1] = &base[indices[index_pos - 15]];
+            vertices[2] = &base[indices[index_pos - 14]];
+            primitive += 16;
+            index_pos += 8;
+            break;
+        case 0x25:
+            vertices[0] = &base[indices[index_pos - 10]];
+            vertices[1] = &base[indices[index_pos - 9]];
+            vertices[2] = &base[indices[index_pos - 8]];
+            primitive += 28;
+            index_pos += 14;
+            break;
+        case 0x31:
+            vertices[0] = &base[indices[index_pos - 12]];
+            vertices[1] = &base[indices[index_pos - 11]];
+            vertices[2] = &base[indices[index_pos - 10]];
+            primitive += 24;
+            index_pos += 12;
+            break;
+        case 0x35:
+            vertices[0] = &base[indices[index_pos - 6]];
+            vertices[1] = &base[indices[index_pos - 5]];
+            vertices[2] = &base[indices[index_pos - 4]];
+            primitive += 36;
+            index_pos += 18;
+            break;
+        case 0x29:
+            vertices[0] = &base[indices[index_pos - 16]];
+            vertices[1] = &base[indices[index_pos - 15]];
+            vertices[2] = &base[indices[index_pos - 14]];
+            primitive += 16;
+            index_pos += 8;
+            break;
+        case 0x2D:
+            vertices[0] = &base[indices[index_pos - 8]];
+            vertices[1] = &base[indices[index_pos - 7]];
+            vertices[2] = &base[indices[index_pos - 6]];
+            primitive += 32;
+            index_pos += 16;
+            break;
+        case 0x39:
+            vertices[0] = &base[indices[index_pos - 10]];
+            vertices[1] = &base[indices[index_pos - 9]];
+            vertices[2] = &base[indices[index_pos - 8]];
+            primitive += 28;
+            index_pos += 14;
+            break;
+        case 0x3D:
+            vertices[0] = &base[indices[index_pos - 2]];
+            vertices[1] = &base[indices[index_pos - 1]];
+            vertices[2] = &base[indices[index_pos]];
+            primitive += 44;
+            index_pos += 22;
+            break;
+        }
+
+        /* Close the triangle and test each edge in the requested direction. */
+        vertices[3] = vertices[0];
+        if (mode == 1) {
+            for (i = 0; i < 3; i++) {
+                if (func_80072DA0(vertices[i], vertices[i + 1], start, end,
+                                  &intersection) == -1) {
+                    dx = vertices[i]->vx - vertices[i + 1]->vx;
+                    dz = vertices[i]->vz - vertices[i + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (best < distance || best < 0) {
+                        *hit_start = *vertices[i];
+                        *hit_end = *vertices[i + 1];
+                        best = distance;
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < 3; i++) {
+                if (func_80072DA0(vertices[i + 1], vertices[i], start, end,
+                                  &intersection) == -1) {
+                    dx = vertices[i]->vx - vertices[i + 1]->vx;
+                    dz = vertices[i]->vz - vertices[i + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (distance < best || best < 0) {
+                        *hit_start = *vertices[i + 1];
+                        *hit_end = *vertices[i];
+                        best = distance;
+                    }
+                }
+            }
+        }
+    }
+    return best;
 }
