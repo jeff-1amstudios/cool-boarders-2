@@ -1523,4 +1523,34 @@ typedef struct FreePlayerNameView {
     unsigned char name[4];
 } FreePlayerNameView;
 
+/* Speed limiting fields within the full player allocation. */
+typedef struct FreeSpeedTuning {
+    unsigned char unknown_00[0xE];
+    short speed_percent;
+} FreeSpeedTuning;
+
+typedef struct FreeSpeedPlayer {
+    unsigned char unknown_000[0x6FC];
+    int speed_limit;
+    unsigned char unknown_700[0x34];
+    int braking_mode;
+    int braking;
+    unsigned char unknown_73c[0x4FC];
+    FreeSpeedTuning *tuning;
+    unsigned char unknown_c3c[0x20];
+    int state;
+    unsigned char unknown_c60[0x3C78];
+    int acceleration_x;
+    int acceleration_y;
+    int acceleration_z;
+    unsigned char unknown_48e4[4];
+    int velocity_x;
+    unsigned char unknown_48ec[4];
+    int velocity_z;
+    unsigned char unknown_48f4[8];
+    int braking_strength;
+} FreeSpeedPlayer;
+
+void func_80061FAC(FreeSpeedPlayer *player, int force, int half_speed, int strong_braking);
+
 #endif

@@ -11384,3 +11384,72 @@ void func_80060244(FreeObject *object, int state)
         break;
     }
 }
+
+// FUNCTION: FREE.BIN:0x80061FAC
+void func_80061FAC(FreeSpeedPlayer *player, int force, int half_speed, int strong_braking)
+{
+    int limit = player->speed_limit;
+    FreeSpeedTuning *tuning = player->tuning;
+    int percent = tuning->speed_percent;
+    int x = player->state;
+    int braking = player->braking;
+    int mode = player->braking_mode;
+    int decrement = 98;
+    int speed, scaled_x, scaled_z, multiplier;
+
+    if (half_speed != 0)
+        limit >>= 1;
+    else if (x < 0 && force == 0)
+        limit = limit * percent / 100;
+
+    x = player->velocity_x >> 6;
+    speed = x * x;
+    x = player->velocity_z >> 6;
+    speed = SquareRoot12(speed + x * x);
+    if (braking != 0) {
+        do {
+            switch (mode) {
+            case 3:
+            case 4:
+                limit = 0;
+                multiplier = 1;
+                if (strong_braking != 0)
+                    multiplier = 4;
+                decrement = player->braking_strength * multiplier / 100;
+                break;
+            case 0:
+            default:
+                if (speed < 0x3983)
+                    break;
+            case 1:
+            case 2:
+                limit = 0;
+                decrement = player->braking_strength / 100;
+                break;
+            }
+        } while (0);
+    }
+    if (limit <= speed || force != 0) {
+        if (speed - limit >= 0x5C1) {
+            player->acceleration_x = 0;
+            player->acceleration_z = 0;
+            if (half_speed != 0)
+                limit = speed - decrement * 8;
+            else {
+                do {
+                    limit = speed - decrement;
+                } while (0);
+            }
+        } else if (force != 0) {
+            limit = speed - 0x170;
+        }
+        speed >>= 6;
+        limit >>= 6;
+        if (speed > 0 && limit > 0) {
+            scaled_x = player->velocity_x * limit / speed;
+            scaled_z = player->velocity_z * limit / speed;
+            player->velocity_x = scaled_x;
+            player->velocity_z = scaled_z;
+        }
+    }
+}
