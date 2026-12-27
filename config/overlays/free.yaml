@@ -154,8 +154,8 @@ segments:
     - c
     - func_8005FAE8
   - - 20616
-    - asm
-    - body_5088
+    - c
+    - func_8005FBF0
   - - 21012
     - c
     - func_8005FD7C

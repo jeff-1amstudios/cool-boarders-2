@@ -718,3 +718,7 @@ D_800A39CC = 0x800A39CC;
 GetTPage = 0x80028A3C; // type:func
 SetDrawMode = 0x8002A6F4; // type:func
 func_8008F62C = 0x8008F62C; // type:func
+func_8005FBF0 = 0x8005FBF0; // type:func
+func_8001DA98 = 0x8001DA98; // type:func
+func_8001DAD4 = 0x8001DAD4; // type:func
+card_game_records = 0x80057664; // size:0x780

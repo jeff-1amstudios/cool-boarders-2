@@ -691,6 +691,11 @@ extern int func_8005E8E4(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 extern void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
 extern void func_8005E66C(GsOT *ot, int shift, int mode, int value);
 
+extern CardGameRecord card_game_records[10];
+extern int func_8001DA98(unsigned int *records, unsigned int value);
+extern int func_8001DAD4(unsigned int *records, unsigned int value);
+extern int func_8006A9FC(int cue);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -11143,4 +11148,50 @@ void func_8005AFD8(int mode, int reverse, int value, int state, int active)
     do {
         *clear_word-- = 0;
     } while (--i >= 0);
+}
+
+// FUNCTION: FREE.BIN:0x8005FBF0
+void func_8005FBF0(FreeResultPlayerView *player)
+{
+    unsigned int total = 0;
+    unsigned int maximum = 0;
+    int index = 0;
+    unsigned int time = player->checkpoint_times[3];
+    CardGameRecord *record = &card_game_records[D_800A3C14[10]];
+    FreeScoreEntry *entries = player->entries;
+    int subtotal;
+    int base;
+    unsigned int adjusted;
+    int score;
+    int differences[4];
+    int time_rank, total_rank, score_rank;
+    int cue;
+
+    do {
+        unsigned int value = entries[index].score;
+        total += value;
+        if (maximum < value) maximum = value;
+        index++;
+    } while (index < 6);
+
+    subtotal = total + 2500;
+    base = subtotal + (int)(D_80098280[D_800A3C14[10]] - time) / 20;
+    if (player->penalty != 0) {
+        adjusted = base - player->penalty * 10;
+    } else {
+        adjusted = base + 500;
+    }
+    if ((int)adjusted < 0) adjusted = 0;
+    score = adjusted;
+
+    for (index = 0; index < 3; index++) {
+        differences[index] = player->checkpoint_times[index + 1] - player->checkpoint_times[index];
+    }
+
+    time_rank = func_8001DA98(record->words + 3, time);
+    total_rank = func_8001DAD4(record->words + 12, total);
+    score_rank = func_8001DAD4(record->words + 21, score);
+    cue = 22;
+    if (time_rank < 0 && total_rank < 0 && score_rank < 0) cue = 21;
+    func_8006A9FC(cue);
 }

@@ -1515,4 +1515,6 @@ typedef struct FreeMenuEntry {
 
 void func_8005AFD8(int mode, int reverse, int value, int state, int active);
 
+void func_8005FBF0(FreeResultPlayerView *player);
+
 #endif
