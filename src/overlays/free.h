@@ -1517,4 +1517,10 @@ void func_8005AFD8(int mode, int reverse, int value, int state, int active);
 
 void func_8005FBF0(FreeResultPlayerView *player);
 
+/* Four-byte player name sharing the valid word of FreePlaybackRecord. */
+typedef struct FreePlayerNameView {
+    unsigned char unknown_0000[0xCC4];
+    unsigned char name[4];
+} FreePlayerNameView;
+
 #endif

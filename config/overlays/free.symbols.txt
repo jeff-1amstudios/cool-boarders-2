@@ -722,3 +722,5 @@ func_8005FBF0 = 0x8005FBF0; // type:func
 func_8001DA98 = 0x8001DA98; // type:func
 func_8001DAD4 = 0x8001DAD4; // type:func
 card_game_records = 0x80057664; // size:0x780
+func_80060070 = 0x80060070; // type:func
+func_80075784 = 0x80075784; // type:func

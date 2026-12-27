@@ -696,6 +696,8 @@ extern int func_8001DA98(unsigned int *records, unsigned int value);
 extern int func_8001DAD4(unsigned int *records, unsigned int value);
 extern int func_8006A9FC(int cue);
 
+extern int func_80075784(FreePlaybackResetView *player);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -11194,4 +11196,17 @@ void func_8005FBF0(FreeResultPlayerView *player)
     cue = 22;
     if (time_rank < 0 && total_rank < 0 && score_rank < 0) cue = 21;
     func_8006A9FC(cue);
+}
+
+// FUNCTION: FREE.BIN:0x80060070
+void func_80060070(const unsigned char *name)
+{
+    int i = 0;
+    FreePlaybackResetView *player = (FreePlaybackResetView *)D_800A39C8[0];
+
+    do {
+        ((FreePlayerNameView *)player)->name[i] = name[i];
+        i++;
+    } while (i < 4);
+    func_80075784(player);
 }
