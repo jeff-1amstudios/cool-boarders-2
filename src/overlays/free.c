@@ -773,7 +773,10 @@ extern char D_80096C70[6];
 extern int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
 extern void func_80071598(FreeRailPlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_80071AD0(FreeRailPlayer *player, VECTOR *previous, VECTOR *position);
-extern void func_8006DC98(FreeRailPlayer *player, int movement);
+extern int func_8006DC98(FreeRailPlayer *player, int high_clearance);
+extern int func_80070C9C(FreeObject *player, FreeSurfaceMotionState *previous, FreeSurfaceMotionState *next);
+extern short D_800985B8;
+extern short D_800985BA;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -12945,4 +12948,319 @@ normal:
     }
     player->rail_state = state;
     surface->kind = buttons;
+}
+
+// FUNCTION: FREE.BIN:0x8006DC98
+int func_8006DC98(FreeRailPlayer *player, int high_clearance)
+{
+    VECTOR acceleration;
+    VECTOR velocity;
+    VECTOR adjusted;
+    VECTOR scaled;
+    VECTOR old_position;
+    VECTOR new_position;
+    SVECTOR step;
+    SVECTOR actual;
+    SVECTOR original;
+    SVECTOR normal;
+    VECTOR from;
+    VECTOR to;
+    FreeSurfaceMotionState *previous;
+    FreeSurfaceMotionState *current;
+    FreeSurfaceMotionState *alternate;
+    int previous_height;
+    int saved_kind;
+    int saved_mode;
+    int result;
+    int height;
+    int scratch;
+    int sum;
+    short contact;
+    int threshold;
+    int delta;
+    long value;
+    long speed;
+    long magnitude;
+
+    acceleration = player->acceleration;
+    velocity = player->velocity;
+    previous = &player->previous;
+    current = &player->surface;
+    alternate = &player->alternate;
+    old_position = *(VECTOR *)&player->previous.x;
+    result = 0;
+    contact = 0;
+    previous_height = previous->height;
+    saved_kind = current->kind;
+    player->acceleration.vx = 0;
+    player->acceleration.vy = 0;
+    player->acceleration.vz = 0;
+    saved_mode = player->surface.mode;
+    if (player->previous.word_18 == 0) {
+        previous_height = func_8006E9B8(&old_position, player->previous.surface, previous, 0);
+    }
+
+    velocity.vx += acceleration.vx / 30;
+    velocity.vy += acceleration.vy / 30;
+    velocity.vz += acceleration.vz / 30;
+    step.vx = (velocity.vx >> 4) / 30;
+    step.vy = (velocity.vy >> 4) / 30;
+    step.vz = (velocity.vz >> 4) / 30;
+    actual = step;
+    original = step;
+    /* Keep the fixed-point copy alongside the two short displacements. */
+    scaled.vx = step.vx * 16;
+    scaled.vy = step.vy * 16;
+    scaled.vz = step.vz * 16;
+    new_position.vx = old_position.vx + original.vx;
+    new_position.vy = old_position.vy + original.vy;
+    new_position.vz = old_position.vz + original.vz;
+    height = func_80070320(&new_position, player->previous.surface, current, 0);
+    value = -1;
+    if (player->surface.surface < 0) {
+        func_8006F8C4((FreeObject *)player, &old_position, &new_position, player->previous.surface, 0);
+        *current = player->previous;
+        value = 0;
+    }
+    if (value != -1) {
+        goto done;
+    }
+
+    if (height < new_position.vy) {
+        contact = -1;
+        current->y += (height - new_position.vy) / 4;
+        func_80070414(current, &new_position);
+        height = func_80070320(&new_position, current->surface, current, 0);
+        if (current->surface < 0) {
+            height = previous_height;
+            if (new_position.vy <= height) {
+                height = new_position.vy;
+            }
+            new_position = old_position;
+            *current = *previous;
+        }
+        new_position.vy = height;
+        current->y = height;
+        if (height < old_position.vy) {
+            long distance;
+            int angle;
+
+            value = original.vx * (new_position.vx - old_position.vx);
+            value += original.vy * (new_position.vy - old_position.vy);
+            value += original.vz * (new_position.vz - old_position.vz);
+            sum = original.vx * original.vx;
+            sum += original.vy * original.vy;
+            sum += original.vz * original.vz;
+            magnitude = SquareRoot0(sum);
+            scratch = new_position.vx - old_position.vx;
+            sum = scratch * scratch;
+            scratch = new_position.vy - old_position.vy;
+            sum += scratch * scratch;
+            scratch = new_position.vz - old_position.vz;
+            sum += scratch * scratch;
+            distance = SquareRoot0(sum);
+            magnitude *= distance;
+            angle = rcos(0x2AA);
+            magnitude = (magnitude >> 6) * (angle >> 6);
+            if (value < magnitude) {
+                contact = -2;
+                normal.vx = -previous->normal[2];
+                normal.vy = 0;
+                normal.vz = previous->normal[0];
+                func_800730A0((FreeObject *)player, &original, &normal, 2);
+                if (((FreePlayerInit *)player)->word_48b8 == -1) {
+                    ((FreePlayerInit *)player)->value_48c0 = -1;
+                }
+            }
+        }
+    }
+    if (contact != -2) {
+        value = func_80070C9C((FreeObject *)player, previous, current);
+    } else {
+        value = 0;
+    }
+    if (value != 0 || contact == -2) {
+        *current = *previous;
+        goto done;
+    }
+
+    if (alternate->word_18 == -1) {
+        height = alternate->height;
+    }
+
+    /* Test the previous entry, then the current one. Both probes use the
+       return value that the course update ignores in its void declaration. */
+    {
+        VECTOR *source = (VECTOR *)&previous->x;
+        VECTOR *destination = (VECTOR *)&current->x;
+        int entry_index = previous->surface;
+        int hit = 0;
+
+        if (source->vx != destination->vx || source->vz != destination->vz) {
+            int i = 0;
+            short *z = &D_800985BA;
+            short *x = (short *)((unsigned long)z - sizeof(short));
+            FreeRenderEntry *saved = player->entry;
+
+            player->entry = &D_800A39A0[entry_index];
+            do {
+                from = *source;
+                from.vx += *x;
+                from.vz += *z;
+                to = *destination;
+                to.vx += *x;
+                to.vz += *z;
+                hit = ((int (*)(FreeRailPlayer *, VECTOR *, VECTOR *, int))func_80071598)(
+                    player, &from, &to, height);
+                if (hit != 0) {
+                    break;
+                }
+                z = (short *)((unsigned long)z + 2 * sizeof(short));
+                x = (short *)((unsigned long)x + 2 * sizeof(short));
+                i++;
+            } while (i < 1);
+            player->entry = saved;
+        }
+        scratch = hit;
+    }
+    if (scratch == 0) {
+        VECTOR *source = (VECTOR *)&previous->x;
+        VECTOR *destination = (VECTOR *)&current->x;
+        int entry_index = current->surface;
+        int hit = 0;
+
+        if (source->vx != destination->vx || source->vz != destination->vz) {
+            int i = 0;
+            short *z = &D_800985BA;
+            short *x = (short *)((unsigned long)z - sizeof(short));
+            FreeRenderEntry *saved = player->entry;
+
+            player->entry = &D_800A39A0[entry_index];
+            do {
+                from = *source;
+                from.vx += *x;
+                from.vz += *z;
+                to = *destination;
+                to.vx += *x;
+                to.vz += *z;
+                hit = ((int (*)(FreeRailPlayer *, VECTOR *, VECTOR *, int))func_80071598)(
+                    player, &from, &to, height);
+                if (hit != 0) {
+                    break;
+                }
+                z = (short *)((unsigned long)z + 2 * sizeof(short));
+                x = (short *)((unsigned long)x + 2 * sizeof(short));
+                i++;
+            } while (i < 1);
+            player->entry = saved;
+        }
+        scratch = hit;
+    }
+    if (scratch != 0) {
+        *current = *previous;
+    }
+    if (scratch != 0) {
+        goto done;
+    }
+
+    threshold = 100;
+    if (alternate->word_18 == -1) {
+        delta = height - new_position.vy;
+        if (high_clearance > 0) {
+            threshold = 250;
+        }
+        if ((unsigned int)(saved_mode - 1) < 2) {
+            if (delta <= 0) {
+                alternate->mode = 0;
+            }
+        } else if (delta <= threshold) {
+            alternate->mode = 0;
+            if (delta > 0) {
+                alternate->y = alternate->height - (delta >> 1);
+            }
+        } else {
+            alternate->mode = 2;
+        }
+        current->mode = alternate->mode;
+        new_position.vy = alternate->y;
+        if (height < new_position.vy) {
+            new_position.vy = height;
+        }
+    } else {
+        delta = height - new_position.vy;
+        if (high_clearance > 0) {
+            threshold = 250;
+        }
+        if ((unsigned int)(saved_mode - 1) < 2) {
+            if (delta <= 0) {
+                current->mode = 0;
+            }
+        } else if (delta <= threshold) {
+            current->mode = 0;
+            if (delta > 0) {
+                current->y = current->height - (delta >> 1);
+            }
+        } else {
+            current->mode = 2;
+        }
+        new_position.vy = current->y;
+    }
+
+    actual.vx = new_position.vx - old_position.vx;
+    scratch = old_position.vy;
+    actual.vy = new_position.vy - scratch;
+    actual.vz = new_position.vz - old_position.vz;
+    adjusted.vx = actual.vx == step.vx ? velocity.vx : actual.vx * 480;
+    adjusted.vy = actual.vy == step.vy ? velocity.vy : actual.vy * 480;
+    adjusted.vz = actual.vz == step.vz ? velocity.vz : actual.vz * 480;
+
+    /* Rescale the resolved velocity to preserve the original horizontal speed. */
+    scratch = velocity.vx >> 6;
+    sum = scratch * scratch;
+    scratch = velocity.vz >> 6;
+    sum += scratch * scratch;
+    value = SquareRoot12(sum);
+    scratch = adjusted.vx >> 6;
+    sum = scratch * scratch;
+    scratch = adjusted.vz >> 6;
+    sum += scratch * scratch;
+    speed = SquareRoot12(sum);
+    magnitude = speed;
+    if (speed >> 6) {
+        value >>= 6;
+        magnitude = speed >> 6;
+    }
+    if (magnitude != 0) {
+        adjusted.vx = adjusted.vx * value / magnitude;
+        adjusted.vy = adjusted.vy * value / magnitude;
+        adjusted.vz = adjusted.vz * value / magnitude;
+    } else {
+        speed = 0;
+        adjusted.vx = 0;
+        adjusted.vz = 0;
+    }
+
+    result = -1;
+    player->velocity.vx = adjusted.vx;
+    player->velocity.vy = adjusted.vy;
+    player->velocity.vz = adjusted.vz;
+    player->speed = speed;
+    current->y = new_position.vy;
+    func_80071AD0(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    if (previous->surface != current->surface) {
+        player->surface.surface = current->surface;
+        player->entry = &D_800A39A0[current->surface];
+        player->related[0] = player->entry->related[0];
+        player->related[1] = player->entry->related[1];
+        player->related[2] = player->entry->related[2];
+        player->x = ((int *)player->entry->unknown_00)[0];
+        player->y = ((int *)player->entry->unknown_00)[1];
+        player->z = ((int *)player->entry->unknown_00)[2];
+        func_80071AD0(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    }
+
+done:
+    current->kind = saved_kind;
+    current->word_18 = -1;
+    return result;
 }
