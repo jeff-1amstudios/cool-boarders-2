@@ -719,6 +719,14 @@ unsigned int func_8005B84C(unsigned int value, int mode)
     return D_80093830;
 }
 
+// FUNCTION: HP.BIN:0x8005B8A4
+void func_8005B8A4(void)
+{
+    if (D_8009948C < 0) {
+        D_8009948C = 0;
+    }
+}
+
 // FUNCTION: HP.BIN:0x8005B8EC
 void func_8005B8EC(int value)
 {
