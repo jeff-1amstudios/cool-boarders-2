@@ -1098,4 +1098,16 @@ typedef struct HpCheckpointView {
 
 #define HP_MOTION(data) ((HpMotionState *)(data))
 
+typedef struct HpPathOwner {
+    unsigned char unknown_000[0x2c];
+    int position[3];
+    unsigned char unknown_038[4];
+    short pose;
+    short moving;
+    unsigned char unknown_040[0x34];
+    int reference_height;
+    unsigned char unknown_078[0x660];
+    HpSlopeExtended *state;
+} HpPathOwner;
+
 #endif

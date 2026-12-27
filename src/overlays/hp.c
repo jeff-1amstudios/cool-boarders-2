@@ -12058,3 +12058,89 @@ unsigned int func_8005F664(unsigned int time, int elapsed)
     }
     return time;
 }
+
+// FUNCTION: HP.BIN:0x80060704
+void func_80060704(HpControlPlayer *control, int unused, int frozen)
+{
+    HpPathOwner *player = (HpPathOwner *)control;
+    int *position = player->position;
+    HpSlopeState *state = &player->state->state;
+    int height_difference = player->reference_height - player->position[1];
+    short pose = player->pose;
+    short pitch = state->motion.mode;
+    int heading = state->motion.value;
+    int height = state->motion.negative_height;
+    short moving = player->moving;
+    VECTOR offset;
+    int selected, previous, sample, difference;
+    long angle;
+    HpMotionSample *current, *other;
+    MATRIX *matrix;
+
+    if (frozen == 0) {
+        selected = state->motion.selected;
+        previous = selected - 3;
+        if (previous < 0) {
+            previous = selected + 1;
+        }
+        current = &state->motion.samples[selected];
+        other = &state->motion.samples[previous];
+
+        difference = current->x - other->x;
+        angle = difference * difference;
+        difference = current->z - other->z;
+        angle += difference * difference;
+        angle = SquareRoot0(angle);
+        difference = current->y - other->y;
+        if (moving != 0) {
+            difference += height_difference * 2;
+        }
+        angle = ratan2(difference, angle);
+        sample = (angle * 3600) >> 12;
+        if (sample > 0) {
+            sample = sample > 800 ? 800 : sample;
+        } else {
+            sample = sample < -800 ? -800 : sample;
+        }
+        pitch = func_8005FEE8(&state->motion, sample, pitch);
+
+        selected = state->motion.selected + 1;
+        current = state->motion.samples;
+        if (selected < 4) {
+            current += selected;
+        }
+        offset.vx = current->x - position[0];
+        offset.vy = current->y - position[1];
+        offset.vz = current->z - position[2];
+        sample = ratan2(offset.vx, offset.vz);
+        difference = sample - heading;
+        difference = (int)((unsigned int)difference << 20) >> 20;
+        if (difference < -91 || difference > 91) {
+            if (difference > 0) {
+                heading += 91;
+            } else {
+                heading -= 91;
+            }
+        } else {
+            heading = sample;
+        }
+        heading = (int)((unsigned int)heading << 20) >> 20;
+        height = -state->motion.height;
+    }
+
+    state->transform.matrix = D_80058E20;
+    sample = (pitch * 4096) / 3600;
+    matrix = &state->transform.matrix;
+    RotMatrixX(sample, matrix);
+    RotMatrixY(heading, matrix);
+    state->transform.matrix.t[1] = height;
+    state->transform.value_7c = 0;
+    state->transform.value_34 = 0;
+    state->transform.rotation.vx = sample;
+    state->transform.rotation.vy = heading;
+    state->transform.rotation.vz = 0;
+    state->motion.mode = pitch;
+    state->motion.value = heading;
+    state->motion.negative_height = height;
+    ((HpSlopeExtended *)state)->saved_height = pose;
+}
