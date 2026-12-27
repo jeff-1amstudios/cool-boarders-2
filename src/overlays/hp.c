@@ -5780,6 +5780,22 @@ void func_800759CC(void)
     func_8001F378(D_8009AA74);
 }
 
+// FUNCTION: HP.BIN:0x80075A04
+void func_80075A04(GsOT *ot, int first, int second)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    SPRT *sprites = D_8009AA70;
+    int x = sprites[1].x0;
+    int y = sprites[1].y0;
+
+    sprites[1].x0 = x + first;
+    sprites[1].y0 = y + second;
+    func_80090478(tag, &sprites[1]);
+    func_800904FC(tag, &D_8009AA74[1]);
+    sprites[1].x0 = x;
+    sprites[1].y0 = y;
+}
+
 // FUNCTION: HP.BIN:0x80075A8C
 void func_80075A8C(GsOT_TAG *tag, int x, int y)
 {
