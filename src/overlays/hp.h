@@ -920,4 +920,16 @@ typedef struct HpResultState {
     int history0, history1, history2, history3;
 } HpResultState;
 
+typedef struct HpSamplePlayer {
+    BpStartPlayer start;
+    unsigned char unknown_00d8[0xb0];
+    GsCOORDINATE2 body_coordinate;
+    SVECTOR rotation;
+    int render_index;
+    BpAnimationPlayback playback;
+    unsigned char unknown_06d8[0x62c];
+    GsCOORDINATE2 slope_coordinate;
+    SVECTOR slope_rotation;
+} HpSamplePlayer;
+
 #endif

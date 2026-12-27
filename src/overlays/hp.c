@@ -8850,3 +8850,16 @@ void func_80060A04(HpSlopeOwner *player, int angle, int threshold)
     state->state.motion.negative_height = height;
     state->saved_height = *pose;
 }
+
+// FUNCTION: HP.BIN:0x800688C8
+void func_800688C8(HpSamplePlayer *player, BpPlayerSample *sample)
+{
+    sample->dx = player->start.surface.x - player->start.initial_surface.x;
+    sample->dy = player->start.surface.y - player->start.initial_surface.y;
+    sample->dz = player->start.surface.z - player->start.initial_surface.z;
+    sample->pitch = player->rotation.vx;
+    sample->heading = player->rotation.vy;
+    sample->secondary_pitch = player->slope_rotation.vx;
+    sample->animation = player->playback.animation.word_4e0;
+    sample->mode = player->start.surface.mode;
+}
