@@ -7938,6 +7938,157 @@ void func_80079BB8(int count)
     }
 }
 
+// FUNCTION: COMB.BIN:0x80079C84
+void func_80079C84(GsOT *ot, int x, int y, int z, int one, void *scratch, int different)
+{
+    BpPointScratch *work;
+    BpRandomPoint *point;
+    MATRIX matrix;
+    volatile MATRIX *source;
+    unsigned long matrix_address;
+    long gte_value;
+    unsigned long gte_input;
+    long component;
+    volatile void *base;
+    PACKET *cursor;
+    unsigned long length;
+    unsigned long shift;
+
+    PushMatrix();
+    matrix = D_80058EE0;
+    do {
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        matrix_address = (unsigned long)&matrix;
+    } while (0);
+    /* Rejoin the address halves to keep a common base for the three GTE loads.
+     * The tied operands and clobbers reserve the transfer scratch registers. */
+    source = (volatile MATRIX *)((matrix_address & 0xFFFF0000UL) |
+                                (unsigned short)matrix_address);
+    base = source;
+    gte_value = source->t[0];
+    component = source->t[1];
+    __asm__ volatile ("ctc2 %1, $5"
+                      : "=r"(base) : "r"(gte_value), "0"(base), "r"(&matrix)
+                      : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+    gte_input = ((volatile MATRIX *)base)->t[2];
+    __asm__ volatile ("ctc2 %0, $6\n\tctc2 %1, $7"
+                      : : "r"(component), "r"(gte_input)
+                      : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
+                        "memory");
+
+    work = scratch;
+    do {
+        length = ot->length;
+        cursor = D_80058ACC;
+    } while (0);
+    shift = 12;
+    work->delta.vx = x;
+    work->delta.vy = y;
+    work->delta.vz = z;
+    do {
+        work->depth_shift = shift - length;
+        work->packets = cursor;
+        ((PrimitiveTag *)&work->draw_mode)->length = 1;
+    } while (0);
+    work->draw_mode.code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+        0xE1000820 : 0xE1000220;
+
+    point = D_800A5D08;
+    for (work->index = 0; work->index < D_800A5AF0; work->index++, point++) {
+        DR_TPAGE *page;
+
+        point->position.vx -= work->delta.vx * 8;
+        point->position.vy -= work->delta.vy * 8;
+        if (!different)
+            point->position.vy += 200;
+        point->position.vz -= work->delta.vz * 8;
+
+        /* Convert the point from four fractional bits and pack X and Y for RTPS. */
+        do {
+            unsigned long address = (unsigned long)&point->position;
+
+            base = (SVECTOR *)((address & 0xFFFF0000UL) | (unsigned short)address);
+
+            gte_value = 0xFFFF0000;
+            component = ((const SVECTOR *)base)->vy;
+            gte_input = ((const SVECTOR *)base)->vx;
+            component = (unsigned long)component << 12;
+            component &= gte_value;
+
+            /* Packed Y has a zero low half. Its complement supplies the X mask. */
+            gte_input = (signed short)gte_input;
+            gte_value = (unsigned short)~component;
+            gte_input = (long)gte_input >> 4;
+            gte_input &= gte_value;
+            gte_input |= component;
+
+            component = ((const SVECTOR *)base)->vz;
+            __asm__ volatile ("mtc2 %2, $0"
+                              : "=r"(component), "=r"(base)
+                              : "r"(gte_input), "0"(component), "1"(base));
+            component >>= 4;
+            __asm__ volatile ("mtc2 %0, $1"
+                              : : "r"(component), "r"(base), "r"(gte_value) : "memory");
+        } while (0);
+        work->line = (LINE_G2 *)work->packets;
+        __asm__ volatile ("cop2 0x180001" : : : "memory"); /* RTPS */
+        ((PrimitiveTag *)work->line)->length = 4;
+        work->line->code = 0x52;
+        work->line->r0 = work->line->g0 = work->line->b0 = 0;
+
+        /* Carry the destination through the transfer and its delay slot. */
+        do {
+            __asm__ volatile ("cfc2 %1, $31\n\tnop"
+                              : "=r"(base), "=r"(gte_value) : "0"(&work->flags)
+                              : "memory");
+            *(volatile long *)base = gte_value;
+        } while (0);
+        if (work->flags >= 0) {
+            BpEffectScreen *screen = &work->screen;
+            /* The transfer uses a separate copy of the screen address. */
+            __asm__ volatile ("swc2 $14, 0(%0)"
+                              : "=r"(base), "=r"(screen) : "0"(&work->screen), "1"(&work->screen)
+                              : "memory");
+            if (point->previous_screen.packed != 0x7FFF7FFF &&
+                abs(point->previous_screen.position.vx - work->screen.position.vx) < 128 &&
+                abs(point->previous_screen.position.vy - work->screen.position.vy) < 128) {
+                /* Commit SZ3 / 4 before advancing the packet cursor. */
+                do {
+                    __asm__ volatile ("mfc2 %1, $19\n\tnop"
+                                      : "=r"(base), "=r"(gte_value) : "0"(&work->depth)
+                                      : "memory");
+                    gte_value >>= 2;
+                    *(volatile long *)base = gte_value;
+                } while (0);
+                work->packets += sizeof(LINE_G2);
+                *(unsigned int *)&work->line->x0 = point->previous_screen.packed;
+                *(unsigned int *)&work->line->x1 = work->screen.packed;
+                work->line->r1 = work->line->g1 = work->line->b1 = ~(work->depth >> 2);
+                page = (DR_TPAGE *)work->packets;
+                work->packets += sizeof(DR_TPAGE);
+                work->page = page;
+                *work->page = work->draw_mode;
+                work->tag = &ot->org[work->depth >> work->depth_shift];
+                ((PrimitiveTag *)work->line)->address = work->tag->p;
+                work->tag->p = (unsigned long)work->line;
+                ((PrimitiveTag *)work->page)->address = work->tag->p;
+                work->tag->p = (unsigned long)work->page;
+            }
+            if (!different)
+                point->previous_screen = work->screen;
+        } else {
+            point->previous_screen.packed = 0x7FFF7FFF;
+        }
+        if (different) {
+            point->position.vx += work->delta.vx * 8;
+            point->position.vy += work->delta.vy * 8;
+            point->position.vz += work->delta.vz * 8;
+        }
+    }
+    D_80058ACC = work->packets;
+    PopMatrix();
+}
+
 // FUNCTION: COMB.BIN:0x8007A0DC
 void func_8007A0DC(void)
 {
