@@ -142,3 +142,5 @@ Reviewed 2026-12-28: [session 1798362069306685000](1798362069306685000.md), 39 n
 Reviewed 2026-12-28: [session 1798375900409500000](1798375900409500000.md), 16 notes (ten integrated, six deferred). Extended SCHED-003 with qualified pointer-load RTL; resolved isolated model conflict and retained caller blockers.
 
 Reviewed 2026-12-28: [session 1798383161489197000](1798383161489197000.md), 36 notes (32 integrated, four deferred). Extended SCHED-007 with named scalar-pair initialization; recorded resolved caller interfaces and remaining compiler dependencies.
+
+Reviewed 2026-12-28: [session 1798396262224178000](1798396262224178000.md), seven notes (three integrated, four deferred). No new topic rule; recorded resolved HP caller declaration and bounded historical replay repair.
