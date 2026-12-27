@@ -866,6 +866,9 @@ extern unsigned char D_8009A88B;
 extern char D_800922B4[2];
 extern char *strcat(char *destination, char *source);
 
+extern POLY_FT4 *func_8007CF4C(unsigned long *ordering_table, POLY_FT4 *packet,
+                              unsigned int flags, int *state, int paused, int value);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -4455,6 +4458,14 @@ void func_8006B98C(GsOT *ot, int value, int *state, int shift, int extra)
 {
     D_8009BC08 = extra - 1;
     D_80058ACC = func_8007C4E8(&ot->org[3], D_80058ACC, value, state, shift);
+}
+
+// FUNCTION: HP.BIN:0x8006B9E4
+void func_8006B9E4(GsOT *ot, int flags, void *state, int paused, int value)
+{
+    D_80058ACC = (PACKET *)func_8007CF4C((unsigned long *)&ot->org[3],
+                                        (POLY_FT4 *)D_80058ACC, flags,
+                                        state, paused, value);
 }
 
 // FUNCTION: HP.BIN:0x8006BA34
