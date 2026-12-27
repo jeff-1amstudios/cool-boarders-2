@@ -144,3 +144,5 @@ Reviewed 2026-12-28: [session 1798375900409500000](1798375900409500000.md), 16 n
 Reviewed 2026-12-28: [session 1798383161489197000](1798383161489197000.md), 36 notes (32 integrated, four deferred). Extended SCHED-007 with named scalar-pair initialization; recorded resolved caller interfaces and remaining compiler dependencies.
 
 Reviewed 2026-12-28: [session 1798396262224178000](1798396262224178000.md), seven notes (three integrated, four deferred). No new topic rule; recorded resolved HP caller declaration and bounded historical replay repair.
+
+Reviewed 2026-12-28: [session 1798398606568181000](1798398606568181000.md), six notes (two integrated, four deferred). No new topic rule; preserved bounded local-list replay repair and current-main split dependency.
