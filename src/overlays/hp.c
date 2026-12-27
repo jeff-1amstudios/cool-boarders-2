@@ -718,6 +718,24 @@ extern int D_8009AAEC[8];
 extern int D_8009AB0C[8];
 extern void func_8009056C(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
+#include "ending.h"
+
+extern void func_8001BF08(void);
+extern void func_80012770(int width, int height);
+extern int func_800621D8(FileLoadState *state, int mode);
+extern int func_8001EC78(void *data);
+extern void func_8005AEB8(FileLoadState *state);
+extern int func_8001C67C(unsigned int *state, int mode);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern void func_8001827C(void);
+extern EndingSelectionView ending_selection_view;
+extern short D_800570DC;
+extern short D_80047CF8[10];
+extern CardGameSettings *D_8009B880;
+extern int *D_8009BA74;
+extern CardGameRecord *D_8009B870;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -10943,4 +10961,107 @@ void func_8008FF70(void)
     D_80099466 = 4;
     D_80099468 = 1;
     D_8009946A = 0x800;
+}
+
+// FUNCTION: HP.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    short saved_record;
+    int result;
+    HpSelectionView *selection;
+    CardAudioSettings *audio;
+    FileLoadState *assets;
+
+    func_8001BF08();
+    D_8009BABC = &ending_selection_view.selection;
+    D_8009B880 = (CardGameSettings *)((char *)&ending_selection_view + 0x2c);
+    audio = (CardAudioSettings *)((char *)&ending_selection_view + 0x46);
+    D_8009BAB0 = &audio->cd_volume;
+    D_8009BA74 = (int *)((char *)&ending_selection_view + 0x50);
+    D_80047D14 = 0;
+    D_8009B870 = (CardGameRecord *)((char *)&ending_selection_view + 0x59c) + D_800570DC;
+    SpuSetKey(0, 0x800000);
+    assets = 0;
+    if (((HpSelectionView *)D_8009BABC)->mode == 0) {
+        state->file_5c = 0;
+    }
+    func_80012770(320, 240);
+    D_8009BAAC = (HpResourceSnapshot *)state->unknown_04;
+    saved_record = ((HpSelectionView *)D_8009BABC)->record;
+    switch (((HpSelectionView *)D_8009BABC)->mode) {
+    case 0:
+    case 5:
+        ((HpSelectionView *)D_8009BABC)->record = 14;
+        break;
+    case 1:
+        ((HpSelectionView *)D_8009BABC)->record = D_80047CF8[((HpSelectionView *)D_8009BABC)->course];
+        break;
+    case 2:
+    case 3:
+    case 4:
+        selection = (HpSelectionView *)D_8009BABC;
+        if (saved_record != 10) {
+            selection->record = D_80047CF8[saved_record];
+        } else {
+            selection->record = 0;
+        }
+        break;
+    case 7:
+        ((HpSelectionView *)D_8009BABC)->record = 15;
+        break;
+    case 8:
+        ((HpSelectionView *)D_8009BABC)->record = 20;
+        break;
+    default:
+        ((HpSelectionView *)D_8009BABC)->record = 0;
+        break;
+    }
+    result = func_800621D8(state, 0);
+    ((HpSelectionView *)D_8009BABC)->record = saved_record;
+    if (result < 5) {
+        if (result > 1) goto process;
+    } else if (result == 5) {
+        goto finish;
+    }
+    goto fallback;
+process:
+    switch (((HpSelectionView *)D_8009BABC)->mode) {
+    case 0:
+        ((HpSelectionView *)D_8009BABC)->mode = 1;
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        func_8001EC78(assets->file_13);
+        DrawSync(0);
+        func_8001EC78(assets->file_14);
+        DrawSync(0);
+        func_8005AEB8(state);
+        return func_8001C67C((unsigned int *)state, 2);
+    case 1:
+        func_80015C8C(0xdc9, 0x800000, 12, 192);
+        ((HpSelectionView *)D_8009BABC)->mode = 0;
+        ++*D_8009BA74;
+        if (result == 2) {
+            func_8005AEB8(state);
+            result = func_8001C67C((unsigned int *)state, 1);
+            state->file_5c = 0;
+            return result;
+        }
+        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        return 6;
+    case 2: goto load_next;
+    case 3: goto load_next;
+    case 4: goto load_next;
+    case 5: goto load_next;
+    case 6: goto load_next;
+    case 7: goto load_next;
+    case 8: goto load_next;
+    }
+load_next:
+    func_8001C208((ModeAssetLoadState *)state, 0);
+    goto finish;
+fallback:
+    func_8001BF08();
+    func_8001C130(state, 1);
+finish:
+    func_8001827C();
+    return 3;
 }
