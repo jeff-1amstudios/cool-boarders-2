@@ -52,7 +52,7 @@ segments:
   - [0xc4c, c, func_8005B7B4]
   - [0xce4, c, func_8005B84C]
   - [0xd3c, c, func_8005B8A4]
-  - [0xd60, asm, body_d60]
+  - [0xd60, c, func_8005B8C8]
   - [0xd84, c, func_8005B8EC]
   - [0xda4, c, func_8005B90C]
   - [0xe7c, c, func_8005B9E4]

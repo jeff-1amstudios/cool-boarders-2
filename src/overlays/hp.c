@@ -727,6 +727,14 @@ void func_8005B8A4(void)
     }
 }
 
+// FUNCTION: HP.BIN:0x8005B8C8
+void func_8005B8C8(void)
+{
+    if (D_8009948C >= 0) {
+        D_8009948C++;
+    }
+}
+
 // FUNCTION: HP.BIN:0x8005B8EC
 void func_8005B8EC(int value)
 {
