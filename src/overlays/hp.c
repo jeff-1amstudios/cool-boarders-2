@@ -705,6 +705,13 @@ extern short D_80095A88;
 extern int D_8009AAE0;
 extern void func_80015D84(unsigned long voices, int volume);
 
+extern unsigned short D_80095A8C[5][6];
+extern unsigned short D_80099458;
+extern unsigned short D_8009945A;
+extern unsigned short D_8009945C;
+extern unsigned short D_8009945E;
+extern unsigned short D_80099460;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -10405,4 +10412,30 @@ POLY_FT4 *func_8007CE28(unsigned long *tag, POLY_FT4 *polygon, int y,
     ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
     return polygon + 1;
+}
+
+// FUNCTION: HP.BIN:0x8007E12C
+void func_8007E12C(unsigned int preset)
+{
+    if (preset >= 5) {
+        preset = 0;
+    }
+
+    D_8009944C = 0x1000;
+    D_8009944E = 0x4000;
+    D_80099450 = 0x8000;
+    D_80099452 = 0x2000;
+    D_8009945C = 0x200;
+    D_8009945E = 0x400;
+    D_80099460 = 0x100;
+    D_80099466 = 4;
+    D_80099468 = 1;
+    D_8009946A = 0x800;
+
+    D_8009945A = D_80095A8C[preset][0];
+    D_80099456 = D_80095A8C[preset][1];
+    D_80099454 = D_80095A8C[preset][2];
+    D_80099458 = D_80095A8C[preset][3];
+    D_80099462 = D_80095A8C[preset][4];
+    D_80099464 = D_80095A8C[preset][5];
 }
