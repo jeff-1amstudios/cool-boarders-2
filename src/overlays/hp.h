@@ -890,4 +890,19 @@ typedef struct HpHudFontAdvance {
 
 int func_800912C8(unsigned int *entry);
 
+typedef struct HpCollisionPlayer {
+    unsigned char unknown_0000[0x84];
+    VECTOR position;
+    unsigned char unknown_0094[0x48];
+    VECTOR previous;
+    unsigned char unknown_00ec[0xee];
+    short angle;
+    unsigned char unknown_01dc[0xb00];
+    short *parameters;
+    unsigned char unknown_0ce0[0x18];
+    short reverse;
+    unsigned char unknown_0cfa[0x454e];
+    VECTOR velocity;
+} HpCollisionPlayer;
+
 #endif
