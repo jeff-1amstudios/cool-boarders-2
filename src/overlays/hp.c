@@ -646,6 +646,12 @@ extern void func_80074958(HpCleanupResource *resource);
 extern PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 extern void func_8006B0A8(GsOT *ot, HpScoreRecord *entry);
 
+extern HpTrickLabels D_8009225C;
+extern char D_80092294[7];
+extern char D_8009229C[7];
+extern char D_800922A4[5];
+extern char D_800922AC[6];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9038,4 +9044,43 @@ void func_8006B008(GsOT *ot, HpScoreRecord *entry, int *state, int direction, in
     if (D_8009BA84 != 0) {
         func_8006B0A8(ot, entry);
     }
+}
+
+// FUNCTION: HP.BIN:0x8006B0A8
+void func_8006B0A8(GsOT *ot, HpScoreRecord *entry)
+{
+    HpTrickScore *trick = (HpTrickScore *)entry;
+    HpTrickLabels labels = D_8009225C;
+    char lines[14][32];
+    int values[14];
+    int i;
+    int x;
+    int y;
+
+    values[0] = trick->score;
+    values[1] = trick->speed;
+    values[2] = trick->fakie_start;
+    values[3] = trick->backside;
+    values[4] = trick->trick1;
+    values[5] = trick->trick2;
+    values[6] = trick->hold;
+    values[7] = trick->landing;
+    values[8] = trick->spin;
+    values[9] = trick->flip;
+    values[10] = trick->rotation_3d;
+    values[11] = trick->length;
+    values[12] = trick->alley_oop;
+    values[13] = trick->fakie_end;
+
+    x = -152;
+    y = -16;
+    for (i = 0; i < 14; i++) {
+        sprintf(lines[i], D_80092294, labels.names[i], values[i]);
+    }
+    for (i = 0; i < 14; i++) {
+        func_8008F614(&ot->org[3], D_8009BA88, lines[i], x, y, 0);
+        y += 8;
+    }
+    sprintf(lines[0], D_8009229C, trick->lip == 0 ? D_800922A4 : D_800922AC);
+    func_8008F614(&ot->org[3], D_8009BA88, lines[0], x, y, 0);
 }

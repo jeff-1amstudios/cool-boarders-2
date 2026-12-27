@@ -932,4 +932,29 @@ typedef struct HpSamplePlayer {
     SVECTOR slope_rotation;
 } HpSamplePlayer;
 
+typedef struct HpTrickLabels {
+    char *names[14];
+} HpTrickLabels;
+
+typedef struct HpTrickScore {
+    unsigned char speed;
+    unsigned char fakie_start;
+    unsigned char backside;
+    unsigned char hold;
+    unsigned char trick1;
+    unsigned char trick2;
+    unsigned char landing;
+    unsigned char alley_oop;
+    unsigned char fakie_end;
+    unsigned char unknown_09;
+    short spin;
+    short flip;
+    short rotation_3d;
+    unsigned short length;
+    unsigned char unknown_12[2];
+    int score;
+    unsigned char unknown_18[0x18];
+    short lip;
+} HpTrickScore;
+
 #endif
