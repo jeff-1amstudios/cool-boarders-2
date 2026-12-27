@@ -6454,6 +6454,90 @@ void func_800733B4(CombPlayer *player, CombPlayer *second, int mode)
     func_80075A48();
 }
 
+// FUNCTION: COMB.BIN:0x8007379C
+void func_8007379C(CombPlayer *player, int animation, int update, int mode)
+{
+    CombSurfaceState query;
+    CombMotionState *motion = ((CombPlayerSlopeView *)player)->motion;
+    VECTOR *position;
+    int *surface_position;
+    int alternate_height;
+    int z;
+    long value;
+
+    ((CombCoursePlayer *)player)->acceleration.vx = 0;
+    ((CombCoursePlayer *)player)->acceleration.vy = 0;
+    ((CombCoursePlayer *)player)->acceleration.vz = 0;
+    query.x = 0;
+    query.y = 0x800;
+    query.z = 0;
+    query.surface = -1;
+    query.mode = 2;
+    query.height = 0;
+    query.word_18 = 0;
+    query.word_54 = 0;
+    query.word_50 = 0;
+    func_800966A8(&((CombSamplePlayer *)player)->body_rotation);
+    func_8006FAAC((CombSurfacePlayer *)player);
+    position = (VECTOR *)&((CombSamplePlayer *)player)->surfaces[0].x;
+    surface_position = &((CombSamplePlayer *)player)->surfaces[1].x;
+    if (mode == -1) {
+        alternate_height = (((CombCoursePlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+        z = (((CombCoursePlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        value = alternate_height * alternate_height;
+        alternate_height = z;
+        ((CombCoursePlayer *)player)->speed =
+            SquareRoot12(value + alternate_height * alternate_height);
+        func_800622D8((CombSurfaceMotionPlayer *)player);
+        func_8006CB0C((CombCoursePlayer *)player);
+    } else {
+        value = func_8006E230(position, ((CombSamplePlayer *)player)->surfaces[0].surface,
+                               &query, 0);
+        query.x = 0;
+        query.y = 0x800;
+        query.z = 0;
+        query.surface = -1;
+        query.mode = 2;
+        query.height = 0;
+        query.word_18 = 0;
+        query.word_54 = 0;
+        query.word_50 = 0;
+        alternate_height = func_8006E230(position,
+                                         ((CombSamplePlayer *)player)->surfaces[0].surface,
+                                         &query, 1);
+        if (query.surface >= 0 && alternate_height < value && position->vy <= alternate_height)
+            value = alternate_height;
+        position->vy = value;
+    }
+    func_80060BD8(motion, (int *)position);
+    func_80065968(&((CombSamplePlayer *)player)->playback, animation, update, 0);
+    value = ((CombSamplePlayer *)player)->secondary_coordinate.coord.t[1];
+    ((CombSamplePlayer *)player)->playback.animation.word_4e0 = animation;
+    ((CombSamplePlayer *)player)->body_coordinate.coord = D_80058E20;
+    ((CombSamplePlayer *)player)->secondary_coordinate.coord = D_80058E20;
+    RotMatrixY(((CombSamplePlayer *)player)->body_rotation.vy,
+               &((CombSamplePlayer *)player)->body_coordinate.coord);
+    RotMatrixX(((CombSamplePlayer *)player)->secondary_pitch,
+               &((CombSamplePlayer *)player)->secondary_coordinate.coord);
+    ((CombSamplePlayer *)player)->secondary_coordinate.coord.t[1] = value;
+    ((CombSamplePlayer *)player)->body_coordinate.flg = 0;
+    ((CombSamplePlayer *)player)->secondary_coordinate.flg = 0;
+    if (((CombSamplePlayer *)player)->surfaces[0].mode == 0) {
+        value = 1;
+    } else {
+        value = 1;
+        if (((CombSamplePlayer *)player)->surfaces[0].mode >= 0)
+            value = ((CombSamplePlayer *)player)->surfaces[0].mode > 2;
+    }
+    func_8007A218(((CombSpawnPlayerView *)player)->effects,
+                  position->vx - surface_position[0],
+                  position->vy - surface_position[1],
+                  position->vz - surface_position[2], value);
+    for (value = 2; value != 0; value--)
+        ((CombSamplePlayer *)player)->surfaces[value] =
+            ((CombSamplePlayer *)player)->surfaces[value - 1];
+}
+
 // FUNCTION: COMB.BIN:0x80074230
 void func_80074230(void)
 {
