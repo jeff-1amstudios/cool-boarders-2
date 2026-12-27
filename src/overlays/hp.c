@@ -673,6 +673,9 @@ extern HpResourceSnapshot *D_8009BAAC;
 
 extern char D_80092A6C[4];
 
+extern int func_80078248(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+                         int x, int y, int advance_x, int advance_y, int wrap);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9642,4 +9645,29 @@ void func_80077C3C(GsOT *ot, int x, int y, unsigned int first_time,
     func_80076B28(tag, score, x, y, 5, -1);
     x += 40;
     func_8008F614(ot->org + 3, D_8009BA88, suffix, x, y, 0);
+}
+
+// FUNCTION: HP.BIN:0x800780F0
+void func_800780F0(GsOT *ot, char *text, int column, int row, int wrap)
+{
+    GsOT_TAG *tag = &ot->org[3];
+    int font = D_8009BA94;
+    SPRT *sprite = &((HpHudFontInit *)D_8009B898)[font].sprite;
+    DR_MODE *draw_mode = &((HpHudFontInit *)D_8009B898)[font].mode;
+    int advance_x = D_8009B898[font].width;
+    int advance_y = D_8009B898[font].height;
+    int x;
+    int y;
+
+    if (column < 0)
+        x = -strlen(text) * sprite->w;
+    else
+        x = column * sprite->w - (D_80058E10 >> 1);
+
+    y = 0;
+    if (row >= 0)
+        y = row * sprite->h - (D_80058E18 >> 1);
+
+    func_80078248(tag, sprite, (unsigned char *)text, x, y, advance_x, advance_y, wrap);
+    func_800904FC(tag, draw_mode);
 }
