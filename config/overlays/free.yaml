@@ -895,8 +895,8 @@ segments:
     - c
     - func_8008CEF8
   - - 206220
-    - asm
-    - body_3258c
+    - c
+    - func_8008D0F4
   - - 209796
     - c
     - func_8008DEEC

@@ -2226,4 +2226,8 @@ typedef struct FreeResultMenuChoices {
     int entries[4][2];
 } FreeResultMenuChoices;
 
+typedef struct FreeMenuParticle {
+    int x, y, size;
+} FreeMenuParticle;
+
 #endif

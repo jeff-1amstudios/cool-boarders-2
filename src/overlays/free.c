@@ -932,6 +932,9 @@ extern void func_80060070(const unsigned char *name);
 extern SPRT *func_8008B62C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                           int selection, int *values, int show_second);
 
+extern DisplayTextureSet4 D_80097C54;
+extern SpriteTexture D_80097C7C;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -10156,6 +10159,278 @@ draw_texture:
         goto draw_texture;
     }
     return packet;
+}
+
+// FUNCTION: FREE.BIN:0x8008D0F4
+int func_8008D0F4(int mode)
+{
+    RenderBuffer buffers[2];
+    unsigned long tables[2][3];
+    FreeMenuParticle positions[160];
+    FreeMenuParticle speeds[160];
+    CVECTOR particles[160];
+    int current_buffer;
+    int i;
+    int dx;
+    int state = 0;
+    int next_state;
+    int frame;
+    int selection = 0;
+    int highlight = 0;
+    int result = -1;
+    int y = 0;
+    int logo_y;
+    int scale = 0;
+    int shake = 0;
+    int shadow = 0;
+    int age = 0;
+    unsigned int input;
+    unsigned int previous_input;
+    unsigned int pressed;
+    DisplayTextureSet4 logos = D_80097C54;
+    SpriteTexture border = D_80097C7C;
+    int offsets[2];
+    int offset;
+    RenderBuffer *current;
+
+    offsets[0] = -32;
+    offsets[1] = 0;
+    offset = *(mode ? &offsets[1] : &offsets[0]);
+    func_80012868(buffers, 0x8000);
+    *(unsigned long **)buffers[0].unknown_70 = tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = tables[1];
+
+    for (i = 0; i < 160; i++) {
+        int x = rand() % logos.entries[mode].w + 112;
+        int top;
+        int r;
+
+        positions[i].x = (x - logos.entries[mode].w / 2) * 256;
+        r = rand();
+        top = logos.entries[mode].h / 2 - 120;
+        positions[i].y = (offset - top + r % logos.entries[mode].h) * 256;
+        positions[i].size = 0x300;
+        speeds[i].x = rand() % 0x1400 - 0xA00;
+        speeds[i].y = rand() % 0x1000 - 0xC00;
+        speeds[i].size = rand() % 16 + 4;
+        particles[i].r = rand() % 0x60 - 0x80;
+        particles[i].g = rand() % 0x60 + 0x20;
+        particles[i].b = rand() % 0x60 + 0x20;
+        particles[i].cd = 1;
+    }
+
+    frame = 0;
+    input = -1;
+    current_buffer = (D_8005AB3C + 1) % 2;
+    while (result < 0) {
+        next_state = state;
+        previous_input = input;
+        input = func_8007621C();
+        input |= func_800762D0(input);
+        pressed = input ^ (previous_input & input);
+        switch (state) {
+        case 0: {
+            int elapsed = frame - 15;
+            if (elapsed >= 0) {
+                shadow = 1;
+                if (elapsed == 0) {
+                    func_80015B70(0x17, 0x80);
+                    shake = 10;
+                }
+                if (elapsed < 0x1E) {
+                    scale = 4096 - ((frame - 30) * (frame - 30) - 225) * 48;
+                }
+                if (frame > 0x2C) {
+                    func_80015B70(0x18, 0x80);
+                    next_state = 1;
+                    shake = 0xE;
+                    func_80017074(0x12, 2);
+                }
+            } else {
+                scale = -1;
+                age = -1;
+            }
+            y = 0;
+            highlight = -1;
+            break;
+        }
+        case 1:
+            if ((pressed & 0x40) != 0) {
+                func_80015B70(0x12, 0x80);
+                result = selection;
+            } else if ((pressed & 0x1000) != 0 && selection > 0) {
+                func_80015B70(0x11, 0x80);
+                selection--;
+            } else if ((pressed & 0x4000) != 0 && selection < 2) {
+                func_80015B70(0x11, 0x80);
+                selection++;
+            }
+            y = 0;
+            scale = 0x1000;
+            highlight = selection;
+            break;
+        }
+        if (shake > 0) {
+            if ((frame & 1) == 0) {
+                y -= shake;
+            } else {
+                y += shake;
+            }
+            shake--;
+        }
+        logo_y = state == 0 ? 0 : y;
+        current = &buffers[current_buffer];
+        *(PACKET **)current->unknown_78 = current->allocation;
+        ClearOTag(*(unsigned long **)current->unknown_70, 3);
+
+        if (age >= 0) {
+            int fall = age * age / 12;
+
+            for (i = 0; i < 160; i++) {
+                if (particles[i].cd) {
+                    FreeMenuParticle *p = &positions[i];
+                    int radius, dy, size;
+                    int angle = p->x + p->y + p->size;
+                    int sine = rsin(angle);
+                    int cosine = rcos(angle);
+                    POLY_F3 *triangle = *(POLY_F3 **)current->unknown_78;
+
+                    *(POLY_F3 **)current->unknown_78 = triangle + 1;
+                    ((PrimitiveTag *)triangle)->length = 4;
+                    triangle->code = 0x20;
+                    dx = -sine;
+                    size = p->size;
+                    radius = -3 * size;
+                    triangle->x0 = (p->x >> 8) + (dx * radius >> 21);
+                    dy = cosine;
+                    size = p->size;
+                    radius = -3 * size;
+                    triangle->y0 = (p->y >> 8) + (dy * radius >> 21) + fall;
+                    dy = cosine - sine;
+                    radius = 2 * p->size;
+                    triangle->x1 = (p->x >> 8) + (dy * radius >> 21);
+                    dy = sine + cosine;
+                    radius = 2 * p->size;
+                    triangle->y1 = (p->y >> 8) + (dy * radius >> 21) + fall;
+                    cosine *= 2;
+                    sine *= 2;
+                    triangle->x2 = (p->x >> 8) + ((-cosine - sine) * p->size >> 21);
+                    triangle->y2 = (p->y >> 8) + ((cosine - sine) * p->size >> 21) + fall;
+                    triangle->r0 = particles[i].r;
+                    triangle->g0 = particles[i].g;
+                    triangle->b0 = particles[i].b;
+                    ((PrimitiveTag *)triangle)->address = (*(PrimitiveTag **)current->unknown_70)[2].address;
+                    (*(PrimitiveTag **)current->unknown_70)[2].address = (unsigned long)triangle;
+                    p->x += speeds[i].x;
+                    if ((unsigned int)p->x > 0x14000 ||
+                        (((p->y += speeds[i].y) >> 8) + fall > 240)) {
+                        particles[i].cd = 0;
+                    } else {
+                        p->size += speeds[i].size;
+                    }
+                }
+            }
+        }
+        if (scale > 0) {
+            int draw_y;
+            *(POLY_FT4 **)current->unknown_78 = func_8007C5AC(
+                *(unsigned long **)current->unknown_70 + 2, *(POLY_FT4 **)current->unknown_78,
+                112, offset + (draw_y = logo_y + 120), &logos.entries[mode], scale, 0);
+        }
+        if (shadow) {
+            SPRT *sprite = *(SPRT **)current->unknown_78;
+            DR_TPAGE *page;
+            int top;
+
+            *(SPRT **)current->unknown_78 = sprite + 1;
+            ((PrimitiveTag *)sprite)->length = 4;
+            sprite->code = 0x64;
+            sprite->w = logos.entries[mode].w;
+            sprite->h = logos.entries[mode].h;
+            sprite->x0 = 112 - logos.entries[mode].w / 2;
+            top = logos.entries[mode].h / 2 - 120;
+            sprite->y0 = offset - top + y;
+            sprite->u0 = logos.entries[mode].u;
+            sprite->v0 = logos.entries[mode].v;
+            sprite->clut = logos.entries[mode].clut;
+            sprite->r0 = sprite->g0 = sprite->b0 = 0;
+            ((PrimitiveTag *)sprite)->address = (*(PrimitiveTag **)current->unknown_70)[1].address;
+            (*(PrimitiveTag **)current->unknown_70)[1].address = (unsigned long)sprite;
+
+            page = (*(DR_TPAGE **)current->unknown_78)++;
+            ((PrimitiveTag *)page)->length = 1;
+            page->code[0] = 0xE1000000 | ((GetGraphType() == 1 || GetGraphType() == 2) ?
+                (logos.entries[mode].tpage & 0x27FF) : (logos.entries[mode].tpage & 0x9FF));
+            ((PrimitiveTag *)page)->address = (*(PrimitiveTag **)current->unknown_70)[1].address;
+            (*(PrimitiveTag **)current->unknown_70)[1].address = (unsigned long)page;
+        }
+        if (mode) {
+            *(SPRT **)current->unknown_78 =
+                ((FreeRecordDrawSprite)func_80012950)(
+                *(unsigned long **)current->unknown_70 + 2, *(SPRT **)current->unknown_78,
+                60, y + 48, &border, 128);
+            *(DR_TPAGE **)current->unknown_78 = func_80012B6C(
+                *(unsigned long **)current->unknown_70 + 2, *(DR_TPAGE **)current->unknown_78,
+                border.tpage);
+        }
+        {
+            SPRT *sprite = *(SPRT **)current->unknown_78;
+            unsigned long *ot = *(unsigned long **)current->unknown_70 + 2;
+            int phase = D_80047DC0;
+            DisplayTextureSet3 panels;
+            SpriteTexture *start = panels.entries;
+            SpriteTexture *texture;
+            int row_y;
+
+            panels = D_80097C34;
+            row_y = 48;
+            texture = start;
+
+draw_panel:
+            {
+                sprite = ((FreeRecordDrawSprite)func_80012950)(
+                    ot, sprite, 240, row_y + y, texture, 128);
+                sprite = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)sprite, texture->tpage);
+                if ((int)texture == highlight * 10 + (int)start) {
+                    int pulse;
+                    int y_offset;
+                    sprite = (SPRT *)func_80089A58(ot, (SPRT_16 *)sprite,
+                        (dx = texture->w / 2 + 240),
+                        row_y + texture->h / 2 + (y_offset = y - 8),
+                        texture->w - (pulse = (phase % 16) / 2 - 22));
+                }
+                {
+                    int next_y = row_y + 16;
+                    int height = texture->h;
+                    ++texture;
+                    row_y = next_y + height;
+                }
+            }
+            if ((int)texture < (int)(start + 3)) {
+                goto draw_panel;
+            }
+            *(SPRT **)current->unknown_78 = sprite;
+        }
+        *(PACKET **)current->unknown_78 = func_8001DE20(
+            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
+            *(PACKET **)current->unknown_78, 0, 0, 0, y);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(unsigned long **)current->unknown_70);
+        current_buffer = (current_buffer + 1) % 2;
+        D_80047DC0++;
+        state = next_state;
+        frame++;
+        age++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = current_buffer;
+    func_8001728C();
+    return result;
 }
 
 // FUNCTION: FREE.BIN:0x8008DEEC
