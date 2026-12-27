@@ -2345,4 +2345,84 @@ struct TMD_P_TF3 {
     unsigned short v0, v1, v2;
 };
 
+typedef struct FreePrimitive0 {
+    POLY_FT3 packets[2];
+    unsigned char unknown[24];
+} FreePrimitive0;
+
+typedef struct FreePrimitive1 {
+    POLY_FT4 packets[2];
+    unsigned char unknown[32];
+} FreePrimitive1;
+
+typedef struct FreePrimitive2 {
+    POLY_GT3 packets[2];
+    unsigned char unknown[24];
+} FreePrimitive2;
+
+typedef struct FreePrimitive3 {
+    POLY_GT4 packets[2];
+    unsigned char unknown[32];
+} FreePrimitive3;
+
+typedef struct FreePrimitive4 {
+    POLY_F3 packets[2];
+    unsigned char unknown[24];
+} FreePrimitive4;
+
+typedef struct FreePrimitive5 {
+    POLY_F4 packets[2];
+    unsigned char unknown[32];
+} FreePrimitive5;
+
+typedef struct FreePrimitive6 {
+    POLY_G3 packets[2];
+    unsigned char unknown[24];
+} FreePrimitive6;
+
+typedef struct FreePrimitive7 {
+    POLY_G4 packets[2];
+    unsigned char unknown[32];
+} FreePrimitive7;
+
+typedef struct FreePrimitive8 {
+    POLY_FT3 packets[2];
+    unsigned char unknown[12];
+} FreePrimitive8;
+
+typedef struct FreePrimitive9 {
+    POLY_FT4 packets[2];
+    unsigned char unknown[16];
+} FreePrimitive9;
+
+typedef struct FreePrimitive10 {
+    POLY_GT3 packets[2];
+    unsigned char unknown[12];
+} FreePrimitive10;
+
+typedef struct FreePrimitive11 {
+    POLY_GT4 packets[2];
+    unsigned char unknown[16];
+} FreePrimitive11;
+
+typedef struct FreePrimitive12 {
+    POLY_F3 packets[2];
+    unsigned char unknown[12];
+} FreePrimitive12;
+
+typedef struct FreePrimitive13 {
+    POLY_F4 packets[2];
+    unsigned char unknown[16];
+} FreePrimitive13;
+
+typedef struct FreePrimitive14 {
+    POLY_G3 packets[2];
+    unsigned char unknown[12];
+} FreePrimitive14;
+
+typedef struct FreePrimitive15 {
+    POLY_G4 packets[2];
+    unsigned char unknown[16];
+} FreePrimitive15;
+
 #endif

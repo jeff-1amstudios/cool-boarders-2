@@ -22641,3 +22641,217 @@ void *func_8008E99C(u_long *ordering_table, void *cursor, short x, short y,
     }
     return cursor;
 }
+
+// FUNCTION: FREE.BIN:0x80094930
+void func_80094930(GsDOBJ3 *object)
+{
+    unsigned long *groups = object->base;
+    unsigned char *pmd = (unsigned char *)object->pmd;
+    int remaining = *groups++;
+    unsigned long *group;
+
+    while (--remaining != -1) {
+        int header;
+        int flags;
+        int type;
+
+        group = (unsigned long *)(pmd + *groups++);
+        header = *group++;
+        flags = ((unsigned int)header >> 16) & 0x10;
+        type = ((unsigned int)header >> 16) & 0xF;
+        switch (type) {
+        case 0: {
+            /* In the FT3 case the selector and flag double as command and index. */
+            type = 0x25;
+            if (flags)
+                type = 0x24;
+            for (flags = 0; flags < (header & 0xFFFF); flags++) {
+                ((FreePrimitive0 *)group)->packets[0].code = type;
+                ((FreePrimitive0 *)group)->packets[1].code = type;
+                group += sizeof(FreePrimitive0) / sizeof(*group);
+            }
+            break;
+        }
+        case 1: {
+            int i;
+            int command = 0x2D;
+            if (flags)
+                command = 0x2C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive1 *)group)->packets[0].code = command;
+                ((FreePrimitive1 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive1) / sizeof(*group);
+            }
+            break;
+        }
+        case 2: {
+            int i;
+            int command = 0x35;
+            if (flags)
+                command = 0x34;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive2 *)group)->packets[0].code = command;
+                ((FreePrimitive2 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive2) / sizeof(*group);
+            }
+            break;
+        }
+        case 3: {
+            int i;
+            int command = 0x3D;
+            if (flags)
+                command = 0x3C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive3 *)group)->packets[0].code = command;
+                ((FreePrimitive3 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive3) / sizeof(*group);
+            }
+            break;
+        }
+        case 4: {
+            int i;
+            int command = 0x21;
+            if (flags)
+                command = 0x20;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive4 *)group)->packets[0].code = command;
+                ((FreePrimitive4 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive4) / sizeof(*group);
+            }
+            break;
+        }
+        case 5: {
+            int i;
+            int command = 0x29;
+            if (flags)
+                command = 0x28;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive5 *)group)->packets[0].code = command;
+                ((FreePrimitive5 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive5) / sizeof(*group);
+            }
+            break;
+        }
+        case 6: {
+            int i;
+            int command = 0x31;
+            if (flags)
+                command = 0x30;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive6 *)group)->packets[0].code = command;
+                ((FreePrimitive6 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive6) / sizeof(*group);
+            }
+            break;
+        }
+        case 7: {
+            int i;
+            int command = 0x39;
+            if (flags)
+                command = 0x38;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive7 *)group)->packets[0].code = command;
+                ((FreePrimitive7 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive7) / sizeof(*group);
+            }
+            break;
+        }
+        case 8: {
+            int i;
+            int command = 0x25;
+            if (flags)
+                command = 0x24;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive8 *)group)->packets[0].code = command;
+                ((FreePrimitive8 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive8) / sizeof(*group);
+            }
+            break;
+        }
+        case 9: {
+            int i;
+            int command = 0x2D;
+            if (flags)
+                command = 0x2C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive9 *)group)->packets[0].code = command;
+                ((FreePrimitive9 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive9) / sizeof(*group);
+            }
+            break;
+        }
+        case 10: {
+            int i;
+            int command = 0x35;
+            if (flags)
+                command = 0x34;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive10 *)group)->packets[0].code = command;
+                ((FreePrimitive10 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive10) / sizeof(*group);
+            }
+            break;
+        }
+        case 11: {
+            int i;
+            int command = 0x3D;
+            if (flags)
+                command = 0x3C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive11 *)group)->packets[0].code = command;
+                ((FreePrimitive11 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive11) / sizeof(*group);
+            }
+            break;
+        }
+        case 12: {
+            int i;
+            int command = 0x21;
+            if (flags)
+                command = 0x20;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive12 *)group)->packets[0].code = command;
+                ((FreePrimitive12 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive12) / sizeof(*group);
+            }
+            break;
+        }
+        case 13: {
+            int i;
+            int command = 0x29;
+            if (flags)
+                command = 0x28;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive13 *)group)->packets[0].code = command;
+                ((FreePrimitive13 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive13) / sizeof(*group);
+            }
+            break;
+        }
+        case 14: {
+            int i;
+            int command = 0x31;
+            if (flags)
+                command = 0x30;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive14 *)group)->packets[0].code = command;
+                ((FreePrimitive14 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive14) / sizeof(*group);
+            }
+            break;
+        }
+        case 15: {
+            int i;
+            int command = 0x39;
+            if (flags)
+                command = 0x38;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((FreePrimitive15 *)group)->packets[0].code = command;
+                ((FreePrimitive15 *)group)->packets[1].code = command;
+                group += sizeof(FreePrimitive15) / sizeof(*group);
+            }
+            break;
+        }
+        }
+    }
+}
