@@ -853,6 +853,8 @@ extern void func_8006002C(void);
 extern void func_80076E9C(GsOT *ot);
 extern void func_8007E7FC(int value);
 
+extern unsigned int func_8006ECBC(BpModelObject *model, SVECTOR *point, FreeSurfaceMotionState *surface);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -13949,6 +13951,156 @@ done:
     current->kind = saved_kind;
     current->word_18 = -1;
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x8006E9B8
+int func_8006E9B8(VECTOR *position, int surface_index, FreeSurfaceMotionState *surface, int alternate)
+{
+    VECTOR edge;
+    VECTOR to_position;
+    VECTOR cross;
+    VECTOR world;
+    SVECTOR local;
+    int *normal;
+    SVECTOR *vertices;
+    FreeSceneModelView *entry;
+    GsDOBJ2 *mesh;
+    BpModelObject *geometry;
+    int edge_index;
+    int collinear;
+    int height;
+    int hit;
+
+    world = *position;
+    entry = (FreeSceneModelView *)D_800A39A0 + surface_index;
+    normal = surface->normal;
+    vertices = &surface->offset;
+    if (alternate == 0) {
+        mesh = entry->objects[0].object;
+        geometry = (BpModelObject *)mesh->tmd;
+    } else {
+        mesh = entry->objects[3].object;
+        geometry = 0;
+        if (mesh != 0) {
+            geometry = (BpModelObject *)mesh->tmd;
+        }
+    }
+    local.vx = world.vx - entry->position[0];
+    local.vy = world.vy - entry->position[1];
+    local.vz = world.vz - entry->position[2];
+
+    edge_index = 0;
+    if (surface_index == surface->surface) {
+        VECTOR *edge_ptr;
+        VECTOR *offset_ptr;
+        VECTOR *cross_ptr;
+        SVECTOR *vertex;
+
+        /* Duplicate the first vertex to close the triangle. */
+        vertices[3] = vertices[0];
+        collinear = 3;
+        edge_ptr = &edge;
+        offset_ptr = &to_position;
+        cross_ptr = &cross;
+        vertex = vertices;
+        edge.vy = 0;
+        to_position.vy = 0;
+
+check_edge:
+        edge.vx = vertex[1].vx - vertex->vx;
+        edge.vz = vertex[1].vz - vertex->vz;
+        to_position.vx = local.vx - vertex->vx;
+        to_position.vz = local.vz - vertex->vz;
+
+        /* The cached triangle is tested in XZ using the GTE outer product.
+         * Keep the query state live through OP and reserve the diagonal
+         * temporaries as scratch again at the last MAC store. The extra
+         * operands and clobbers constrain GCC's register allocation. */
+        {
+            long diagonal_x = edge_ptr->vx;
+            long diagonal_y = edge_ptr->vy;
+            long diagonal_z;
+            long scratch;
+
+            __asm__ volatile ("ctc2 %0, $0" : : "r"(diagonal_x) : "memory");
+            __asm__ volatile ("ctc2 %1, $2\n\tctc2 %0, $4"
+                              : "=r"(diagonal_z)
+                              : "r"(diagonal_y), "0"(edge_ptr->vz)
+                              : "$2", "memory");
+
+            do {
+                __asm__ volatile ("lwc2 $11, 8(%0)"
+                                  : : "r"(offset_ptr), "r"(vertex), "r"(edge_index),
+                                      "r"(geometry), "r"(vertices), "r"(normal),
+                                      "r"(collinear), "r"(cross_ptr) : "memory");
+                __asm__ volatile ("lwc2 $9, 0(%0)"
+                                  : : "r"(offset_ptr), "r"(vertex), "r"(edge_index),
+                                      "r"(geometry), "r"(vertices), "r"(normal),
+                                      "r"(collinear), "r"(cross_ptr) : "memory");
+                __asm__ volatile ("lwc2 $10, 4(%0)"
+                                  : : "r"(offset_ptr), "r"(vertex), "r"(edge_index),
+                                      "r"(geometry), "r"(vertices), "r"(normal),
+                                      "r"(collinear), "r"(cross_ptr) : "memory");
+                __asm__ volatile ("nop"
+                                  : : "r"(edge_index), "r"(geometry), "r"(vertices),
+                                      "r"(normal), "r"(collinear), "r"(offset_ptr));
+                __asm__ volatile ("nop"
+                                  : : "r"(edge_index), "r"(geometry), "r"(vertices),
+                                      "r"(normal), "r"(collinear), "r"(offset_ptr));
+                __asm__ volatile ("cop2 0x170000C"
+                                  : : "r"(edge_index), "r"(geometry), "r"(vertices),
+                                      "r"(normal));
+            } while (0);
+
+            __asm__ volatile ("swc2 $25, 0(%0)"
+                              : : "r"(cross_ptr), "r"(diagonal_x) : "memory");
+            __asm__ volatile ("swc2 $26, 4(%0)"
+                              : : "r"(cross_ptr), "r"(diagonal_y), "r"(diagonal_z) : "memory");
+            __asm__ volatile ("swc2 $27, 8(%4)"
+                              : "=&r"(diagonal_x), "=&r"(diagonal_y), "=&r"(diagonal_z),
+                                "=&r"(scratch)
+                              : "r"(cross_ptr), "r"(vertices), "r"(normal)
+                              : "$2", "memory");
+        }
+        if (cross.vy < 0) {
+            goto check_polygon;
+        }
+        if (cross.vy == 0 && --collinear == 0) {
+            goto check_polygon;
+        }
+        edge_index++;
+        vertex++;
+        if (edge_index < 3) {
+            goto check_edge;
+        }
+    }
+
+check_polygon:
+    if (edge_index < 3) {
+        if (geometry != 0) {
+            hit = func_8006ECBC(geometry, &local, surface);
+            if ((short)hit < 0) {
+                surface_index = -1;
+            }
+        } else {
+            hit = 0xFFFF;
+            surface_index = -1;
+        }
+        height = (hit >> 16) + entry->position[1];
+        surface->word_54 = (short)hit;
+    } else {
+        int ny = normal[1];
+        int nx = normal[0];
+        int nz = normal[2];
+
+        ny = ny ? ny : 1;
+        height = (nx * (vertices->vx - local.vx) + ny * vertices->vy +
+                  nz * (vertices->vz - local.vz)) / ny;
+        height += entry->position[1];
+    }
+    surface->surface = surface_index;
+    *(VECTOR *)&surface->x = world;
+    return surface->height = height;
 }
 
 // FUNCTION: FREE.BIN:0x8006ECBC

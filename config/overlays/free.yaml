@@ -433,8 +433,8 @@ segments:
     - c
     - func_8006DC98
   - - 81488
-    - asm
-    - body_13e50
+    - c
+    - func_8006E9B8
   - - 82260
     - c
     - func_8006ECBC
