@@ -6285,6 +6285,12 @@ void func_80077D2C(GsOT *ot, int x, int y, int value, int frame)
     func_800904FC(tag, D_8009AA7C + 8);
 }
 
+// FUNCTION: HP.BIN:0x800780E8
+void func_800780E8(void)
+{
+    return;
+}
+
 // FUNCTION: HP.BIN:0x8007935C
 void func_8007935C(void)
 {

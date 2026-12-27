@@ -640,8 +640,11 @@ segments:
     - c
     - func_80077D2C
   - - 120192
+    - c
+    - func_800780E8
+  - - 120200
     - asm
-    - body_1d580
+    - body_1d588
   - - 124916
     - c
     - func_8007935C
