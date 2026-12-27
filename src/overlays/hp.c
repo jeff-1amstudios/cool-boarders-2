@@ -794,6 +794,27 @@ extern void func_80060E58(HpRampOwner *player);
 extern int func_80080AB0(HpViewOwner *player);
 extern int func_800600D8(HpSlopeOwner *player, int active, int frozen);
 
+extern int D_80047D58[];
+extern int D_8009A864;
+extern int func_800628DC(FileLoadState *state, short *settings);
+extern int func_8005B474(void);
+extern int func_80075984(void);
+extern int func_800766C4(void);
+extern void func_80080094(void);
+extern void func_8006493C(void);
+extern void func_8007541C(void);
+extern void func_80076030(void);
+extern void func_80063270(HpModelHeader *model, HpRenderEntry *entries, int count);
+extern void func_800625FC(short *settings, int kind, int mode, int fourth);
+extern void func_8008EBCC(int near_limit, int distance);
+extern void func_80079384(int count);
+extern int func_8005BCB0(int mode, int end_frame);
+extern void func_800798A8(void);
+extern void func_8005B6F0(void);
+extern void func_80062F28(void);
+extern void func_80076724(void);
+extern void func_800759CC(void);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -12327,4 +12348,138 @@ int func_80061B30(HpRideResource *owner, int turn_limit, int damping)
     owner->velocity.vx = x >> 12;
     owner->velocity.vz = z >> 12;
     return -(absolute_delta < 0x400);
+}
+
+// FUNCTION: HP.BIN:0x800621D8
+int func_800621D8(FileLoadState *state, int mode)
+{
+    int duration;
+    short success;
+    short special;
+    int first, second;
+    short *volume;
+    short *settings;
+    int initial_mode;
+    short saved_record;
+    HpCleanupResource **cursor;
+    HpCleanupResource **resources;
+    short course;
+    int index;
+
+    SetDispMask(1);
+    duration = 0x1b8;
+    if (mode < 0) {
+        D_8009A864 = D_80047D58[-mode];
+    }
+    settings = D_8009BABC;
+    volume = D_8009BAB0;
+    first = settings[0x12];
+    second = settings[0x13];
+    volume[0] = 0;
+    volume[1] = 0;
+    first = first != 0;
+    second = -(second != 0);
+    D_80093998 = first;
+    D_80093994 = second;
+
+    success = func_800628DC(state, settings);
+    success &= func_8005B474();
+    success &= func_80075984();
+    success &= func_800766C4();
+    func_80080094();
+    func_8006493C();
+    func_8007541C();
+    func_80076030();
+
+    if (success != 0) {
+        func_80063270(D_8009A7E4, D_8009B858, D_8009A7E8->coordinate_count);
+        if (mode == 0) {
+            mode = 4;
+        } else if (mode > 0) {
+            if (mode == 2) mode = 9;
+            else mode = 7;
+        } else {
+            mode = 8;
+        }
+    } else {
+        mode = 0;
+    }
+    initial_mode = mode;
+
+    if ((unsigned int)mode < 2) goto finished;
+    if ((unsigned int)(mode - 10) < 2) goto finished;
+    resources = &D_8009B878;
+    for (;;) {
+        if ((unsigned int)(mode - 12) < 2) goto finished;
+        course = ((HpSelectionView *)D_8009BABC)->course;
+        special = -(course == 1);
+        if (course == 6) special = -1;
+        if (course == 15) special = -1;
+        func_800625FC(D_8009BABC, mode, 0, special);
+        func_8008EBCC(D_8009BC60, 400);
+        func_80079384(300);
+        if (mode < 6) {
+            if (mode >= 2) mode = func_8005BCB0(2, 0);
+        }
+        if (mode >= 6 && (mode < 9 || (special = -1, mode == 9))) {
+            func_800625FC(D_8009BABC, mode, -1, special);
+            saved_record = ((HpSelectionView *)D_8009BABC)->record;
+            switch (mode) {
+            case 6:
+            case 7:
+                duration = ((HpRunPlayer *)D_8009B878)->finish_frame;
+                ((HpSelectionView *)D_8009BABC)->record = 16;
+                break;
+            case 8:
+                duration = 1800;
+                index = rand();
+                func_8005FC04(D_8009B878, -((index & 1) == 0) & 5);
+                break;
+            case 9:
+                duration = ((HpRunPlayer *)D_8009B878)->finish_frame;
+                break;
+            }
+
+            index = 0;
+            cursor = resources;
+            do {
+                ((HpRunPlayer *)cursor[index])->frame = 0;
+                index++;
+            } while (index < 1);
+            ((HpRunPlayer *)D_8009B878)->view = -1;
+            mode = func_8005BCB0(mode, duration);
+            switch (initial_mode) {
+            case 7:
+                mode = 1;
+                break;
+            case 8:
+            case 9:
+                mode = -(((HpRunPlayer *)D_8009B878)->frame < duration) & 13;
+                break;
+            }
+            ((HpSelectionView *)D_8009BABC)->record = saved_record;
+        }
+
+        func_800798A8();
+        if ((unsigned int)mode < 2) goto finished;
+        if ((unsigned int)(mode - 10) < 2) break;
+    }
+
+finished:
+    VSync(0);
+    SpuSetKey(0, 0x7f80ff);
+    func_8005B6F0();
+    func_80062F28();
+    func_80076724();
+    func_800759CC();
+
+    switch (mode) {
+    case 1: duration = 2; break;
+    case 10: duration = 3; break;
+    case 11: duration = 4; break;
+    case 12: duration = 5; break;
+    case 13: duration = 0; break;
+    default: duration = 1; break;
+    }
+    return duration;
 }

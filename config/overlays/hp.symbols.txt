@@ -769,3 +769,12 @@ SquareRoot12 = 0x8001FBDC; // type:func
 GsSetRefView2L = 0x800308B4; // type:func
 
 func_80061B30 = 0x80061B30; // type:func
+D_80047D58 = 0x80047D58; // size:0x4
+D_8009A864 = 0x8009A864; // size:0x4
+SetDispMask = 0x8002974C; // type:func
+func_800628DC = 0x800628DC; // type:func
+func_80075984 = 0x80075984; // type:func
+func_80063270 = 0x80063270; // type:func
+func_8008EBCC = 0x8008EBCC; // type:func
+func_800798A8 = 0x800798A8; // type:func
+func_800759CC = 0x800759CC; // type:func
