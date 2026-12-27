@@ -63,7 +63,7 @@ extern unsigned char D_800981BE[];
 extern void func_8005EB6C();
 extern void func_800601D8(FreeObject *object);
 extern void func_80060244(FreeObject *object, int state);
-extern void func_8006174C(FreeObject *object, int changing);
+extern int func_8006174C(FreeObject *object, int changing);
 extern void func_8005DC14(GsOT *ot, short *state, VECTOR *position, int mode, int value);
 extern int func_8005DB70(int mode, int value);
 extern void func_80079634(GsOT *ot, void *scratch, int value);
@@ -18806,5 +18806,151 @@ int func_80089B44(int event, int first, int second, int time,
     result = func_8008AF58(unlock, model, unlock_value, event, results.values);
     if (model) func_8001F378(model);
     func_8001728C();
+    return result;
+}
+
+// FUNCTION: FREE.BIN:0x8006174C
+int func_8006174C(FreeObject *object, int changing)
+{
+    FreeCameraControlState *state = ((FreeCameraPlayerView *)object)->camera;
+    int blend_new = ((FreeCameraPlayerView *)object)->blend_new;
+    int blend_old = ((FreeCameraPlayerView *)object)->blend_old;
+    int mode = state->mode;
+    int result = 0;
+    int work;
+    int transition;
+    int trick;
+    int other;
+    int turn;
+    int distance;
+    short angle;
+    int current_angle;
+    int saved_x;
+    int saved_z;
+    FreeCameraControlState *reset;
+
+    if (((FreeCameraPlayerView *)object)->pose->amount >= 0) {
+        work = 0;
+        func_80061524((FreePosePlayer *)object);
+        goto finish;
+    }
+    transition = state->transition;
+    if (transition >= 0) {
+        transition++;
+        if (transition < 4) {
+            work = 100;
+            if (mode == 0) {
+                state->height = (transition * work) / 4 + 250;
+                state->view.vpz = transition << 7;
+                state->view.vrz = 0;
+            } else {
+                distance = 4 - transition;
+                state->height = (distance * work) / 4 + 250;
+                state->view.vpz = distance << 7;
+                state->view.vrz = 0;
+            }
+            mode = 1;
+            state->height_copy = state->height;
+        } else {
+            func_80060244(object, mode);
+            transition = -1;
+        }
+        state->transition = transition;
+    }
+    trick = ((FreeCameraPlayerView *)object)->trick;
+    if (trick >= 44) trick -= 42;
+    result = -1;
+    switch (mode) {
+    case 5:
+        result = func_8008196C((FreeScriptCameraPlayer *)object);
+        state->active = 0;
+        break;
+    case 2:
+        reset = ((FreeCameraPlayerView *)object)->camera;
+        reset->coordinate.coord = D_80058E20;
+        RotMatrixX(1024, &reset->coordinate.coord);
+        reset->coordinate.coord.t[1] = -1000;
+        reset->coordinate.super = 0;
+        reset->coordinate.flg = 0;
+        reset->saved_height = ((FreeCameraPlayerView *)object)->height;
+        state->active = 0;
+        break;
+    case 1:
+        if (trick == 7) {
+            int reverse = ((FreeCameraPlayerView *)object)->reverse;
+            int current = ((FreeCameraPlayerView *)object)->current_angle;
+            if (reverse != 0) angle = current - 170;
+            else angle = current + 170;
+            goto set_current;
+        } else if (trick == 8) {
+            FreeCameraPlayerView *player = (FreeCameraPlayerView *)object;
+
+            player->current_angle = (unsigned short)player->angle + (unsigned short)player->current_angle -
+                ((player->angle + player->current_angle) >> 2);
+        } else {
+            angle = ((FreeCameraPlayerView *)object)->angle;
+set_current:
+            ((FreeCameraPlayerView *)object)->current_angle = angle;
+        }
+        {
+            FreeCameraPlayerView *player = (FreeCameraPlayerView *)object;
+
+            transition = player->angle;
+            current_angle = player->current_angle;
+            saved_x = (unsigned short)player->rotation.vx;
+            saved_z = (unsigned short)player->rotation.vz;
+            player->rotation.vx = 0;
+            player->rotation.vz = 0;
+            current_angle = (current_angle << 20) >> 20;
+            player->current_angle = current_angle;
+            player->angle = current_angle;
+            func_80094724(&player->rotation);
+            ((FreeCameraPlayerView *)object)->rotation.vx = saved_x;
+            ((FreeCameraPlayerView *)object)->rotation.vz = saved_z;
+            state->active = func_80060718(object, state->active, changing);
+            ((FreeCameraPlayerView *)object)->angle = transition;
+        }
+        break;
+    case 0:
+        work = ((FreeCameraPlayerView *)object)->velocity_x >> 6;
+        transition = work * work;
+        work = ((FreeCameraPlayerView *)object)->velocity_z >> 6;
+        other = SquareRoot12(transition + work * work);
+        func_80060D44(object, (((other * 36) / 10) * 17) / 11, changing);
+        state->active = 0;
+        break;
+    case 6:
+        work = ((FreeCameraPlayerView *)object)->velocity_x >> 6;
+        transition = work * work;
+        work = ((FreeCameraPlayerView *)object)->velocity_z >> 6;
+        other = SquareRoot12(transition + work * work);
+        func_80060D44(object, (((other * 36) / 10) * 17) / 11, changing);
+        state->active = 0;
+        state->coordinate.coord.t[1] += 50;
+        break;
+    }
+    if (changing == 0) {
+        if (state->mode == 1) {
+            if (((FreeCameraPlayerView *)object)->reverse != 0) turn = ((FreeCameraPlayerView *)object)->turn;
+            else turn = -((FreeCameraPlayerView *)object)->turn;
+            work = turn * 360;
+            if (blend_old != 0) {
+                transition = (blend_new - blend_old) * (90 - work / 4096) * 128;
+                work += transition;
+            }
+            state->view.rz = work;
+            goto finish;
+        }
+        work = 0;
+        if (state->mode != 5) {
+            state->view.rz = 0;
+            goto finish;
+        }
+    }
+    work = state->view.rz;
+finish:
+    state->view.super->flg = 0;
+    GsSetRefView2L(&state->view);
+    state->view.rz = work;
     return result;
 }

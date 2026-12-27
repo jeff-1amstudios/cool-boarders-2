@@ -2014,4 +2014,49 @@ typedef struct FreeRecordResults {
     int after[3];
 } FreeRecordResults;
 
+typedef struct FreeCameraControlState {
+    short mode;
+    unsigned char unknown_002[6];
+    short transition;
+    unsigned char unknown_00a[2];
+    GsRVIEW2 view;
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short height;
+    short height_copy;
+    unsigned char unknown_088[0x108];
+    int active;
+    unsigned char unknown_194[0x10];
+    int saved_height;
+} FreeCameraControlState;
+
+typedef struct FreeCameraPlayerView {
+    unsigned char unknown_000[0x24];
+    int turn;
+    unsigned char unknown_028[0x14];
+    short height;
+    unsigned char unknown_03e[0x19A];
+    SVECTOR rotation;
+    unsigned char unknown_1e0[0x4E4];
+    int trick;
+    unsigned char unknown_6c8[0x10];
+    FreeCameraControlState *camera;
+    unsigned char unknown_6dc[0x64];
+    short blend_old;
+    short blend_new;
+    unsigned char unknown_744[0x510];
+    short reverse;
+    unsigned char unknown_c56[0x5A];
+    short angle;
+    short current_angle;
+    unsigned char unknown_cb4[0x3C34];
+    int velocity_x;
+    unsigned char unknown_48ec[4];
+    int velocity_z;
+    unsigned char unknown_48f4[0x2C];
+    FreePoseInput *pose;
+} FreeCameraPlayerView;
+
+int func_8006174C(FreeObject *object, int changing);
+
 #endif

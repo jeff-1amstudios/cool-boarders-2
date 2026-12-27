@@ -878,3 +878,7 @@ func_8008AF58 = 0x8008AF58;
 card_extra_setting_6 = 0x800570EE; // type:u16 size:0x2
 D_800570F0 = 0x800570F0; // size:0x2
 card_game_settings = 0x800570F4; // size:0x1A
+
+func_8008196C = 0x8008196C; // type:func
+
+GsSetRefView2L = 0x800308B4; // type:func
