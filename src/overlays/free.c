@@ -11210,3 +11210,35 @@ void func_80060070(const unsigned char *name)
     } while (i < 4);
     func_80075784(player);
 }
+
+// FUNCTION: FREE.BIN:0x800601D8
+void func_800601D8(FreeObject *object)
+{
+    FreeSpawnPlayerView *player = (FreeSpawnPlayerView *)object;
+    FreeSurfaceState *surface = player->surface;
+    int state = surface->unknown_00;
+    int heading;
+
+    switch (state) {
+    case 0:
+        state = 1;
+        break;
+    case 2:
+        state = 6;
+        break;
+    case 1:
+    case 5:
+    case 6:
+        state = 0;
+        break;
+    case 3:
+    case 4:
+        break;
+    }
+    surface->unknown_00 = state;
+    heading = player->heading;
+    if (player->forward_order != 0)
+        heading += 0x800;
+    ((FreeSurfaceResetView *)surface)->value = heading;
+    surface->value_08 = 0;
+}
