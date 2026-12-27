@@ -990,6 +990,8 @@ extern u_long *RCpolyFT3(POLY_FT3 *packet, DIVPOLYGON3 *divp);
 extern u_long *RCpolyGT3(POLY_GT3 *packet, DIVPOLYGON3 *divp);
 #include "free_clip.h"
 #include "bp_tnf3.h"
+extern PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
+                            int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -11865,6 +11867,259 @@ PACKET *func_80091910(TMD_P_G3 *primitive, SVECTOR *vertices, SVECTOR *normals,
         count--;
     }
     return cursor;
+}
+
+// FUNCTION: FREE.BIN:0x80091F9C
+PACKET *func_80091F9C(TMD_P_TG3 *primitive, SVECTOR *vertices, SVECTOR *normals,
+                      PACKET *packet, int count, int shift, GsOT *ot, u_long *workspace)
+{
+    BpGT3Scratch *scratch = (BpGT3Scratch *)workspace;
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    long p, flag, depth, area;
+    SVECTOR *v0, *v1, *v2, *n0, *n1, *n2;
+    BpGT3Division *div = &scratch->division;
+    DVECTOR *screen = scratch->screen;
+    GsOT_TAG *tag;
+    POLY_GT3 *tri;
+    POLY_GT4 *quad;
+    int visible;
+    short code0, code1, code2;
+    int i;
+    long points;
+
+    while (count != 0) {
+        TMD_P_TG3 *face = primitive;
+
+        unsigned short v0Index = primitive->v0;
+        unsigned short v1Index = primitive->v1;
+        unsigned short v2Index = primitive->v2;
+        unsigned short n0Index = primitive->n0;
+        unsigned short n1Index = primitive->n1;
+        unsigned short n2Index = primitive->n2;
+
+        color.r = 128;
+        color.g = 128;
+        color.b = 128;
+        color.cd = 0x34;
+
+        v0 = &vertices[v0Index];
+        v1 = &vertices[v1Index];
+        v2 = &vertices[v2Index];
+        n0 = &normals[n0Index];
+        n1 = &normals[n1Index];
+        n2 = &normals[n2Index];
+
+        /* Transform and project all three vertices. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r"(v0), "r"(v1), "r"(v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\tswc2 $13, 0(%1)\n\tswc2 $14, 0(%2)"
+            : : "r"(&screen[0]), "r"(&screen[1]),
+                "r"(&screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(&p) : "memory");
+        {
+            volatile long *dest = &flag;
+            long long status;
+
+            /* Keep the destination live through the FLAG transfer delay.
+             * Request a register pair for alignment. Only its low word
+             * receives FLAG and only that word is stored. */
+            __asm__ volatile ("cfc2 %L0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "memory");
+            *dest = (long)status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
+
+        if (depth >= D_800A39A4) {
+            if (flag >= 0) {
+                visible = func_80090178(&screen[0], &screen[1], &screen[2]);
+            }
+            if (flag >= 0 && visible == -1) {
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r"(*(long *)&screen[0]), "r"(*(long *)&screen[1]),
+                        "r"(*(long *)&screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                if (area > 0) {
+                    if (D_8005AB58) {
+                        div->level = D_8005AB58;
+                        div->width = D_80058E10;
+                        div->height = D_80058E18;
+                        packet = GsTMDdivTG3L(primitive, (VERT *)vertices,
+                                              (VERT *)normals, packet, 1, shift, ot,
+                                              (DIVPOLYGON3 *)div);
+                    } else {
+                        tri = (POLY_GT3 *)packet;
+                        SetPolyGT3(tri);
+                        __asm__ volatile (
+                            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                            : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                        __asm__ volatile (
+                            "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                            : : "r"(&color) : "memory");
+                        __asm__ volatile (
+                            "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                            : : "r"(&tri->r0), "r"(&tri->r1),
+                                "r"(&tri->r2) : "memory");
+
+                        tri->tpage = primitive->tpage;
+                        tri->clut = primitive->clut;
+                        *(u_long *)&tri->x0 = *(u_long *)&screen[0];
+                        *(u_long *)&tri->x1 = *(u_long *)&screen[1];
+                        *(u_long *)&tri->x2 = *(u_long *)&screen[2];
+                        *(short *)&tri->u0 = primitive->uv0;
+                        *(short *)&tri->u1 = primitive->uv1;
+                        *(short *)&tri->u2 = primitive->uv2;
+                        tri->code = 0x34;
+                        depth >>= shift;
+                        ((GsOT_TAG *)tri)->p = ot->org[depth].p;
+                        ot->org[depth].p = (u_long)tri;
+                        packet += sizeof(POLY_GT3);
+                    }
+                }
+            } else {
+                if (flag >= 0) {
+                    visible = -1;
+                } else {
+                    code0 = BpClipCode(screen[0].vx, screen[0].vy);
+                    code1 = BpClipCode(screen[1].vx, screen[1].vy);
+                    code2 = BpClipCode(screen[2].vx, screen[2].vy);
+                    if (!code0 || !code1 || !code2 ||
+                        ((code0 & 3) != (code1 & 3) && (code0 & 12) != (code1 & 12)) ||
+                        ((code1 & 3) != (code2 & 3) && (code1 & 12) != (code2 & 12)) ||
+                        ((code2 & 3) != (code0 & 3) && (code2 & 12) != (code0 & 12))) {
+                        visible = -1;
+                    } else {
+                        visible = 0;
+                    }
+                }
+
+                if (visible == -1) {
+                    __asm__ volatile (
+                        "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                        "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                        "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                        : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                    __asm__ volatile (
+                        "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                        : : "r"(&color) : "memory");
+                    /* Reuse the projected coordinates for the three lit colors. */
+                    __asm__ volatile (
+                        "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                        : : "r"((CVECTOR *)&screen[0]), "r"((CVECTOR *)&screen[1]),
+                            "r"((CVECTOR *)&screen[2]) : "memory");
+                    points = Clip3GTP(v0, v1, v2, &face->uv0, &face->uv1,
+                                      &face->uv2, (CVECTOR *)&screen[0], (CVECTOR *)&screen[1],
+                                      (CVECTOR *)&screen[2], clipped);
+                    if (points >= 3) {
+                        __asm__ volatile (
+                            "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                            "nop\n\tnop\n\tcop2 0x1400006"
+                            : : "r"(*(long *)&clipped[0]->sxy), "r"(*(long *)&clipped[1]->sxy),
+                                "r"(*(long *)&clipped[2]->sxy));
+                        __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                        if (area > 0) {
+                            depth >>= shift;
+                            tag = &ot->org[depth];
+                            if (D_8005AB58) {
+                                for (i = 1; i < points - 1; i++) {
+                                    div->level = D_8005AB58;
+                                    div->width = D_80058E10;
+                                    div->height = D_80058E18;
+                                    div->clut = primitive->clut;
+                                    div->tpage = primitive->tpage;
+                                    div->color = color;
+                                    div->corners[0] = &div->vertices[0];
+                                    div->corners[1] = &div->vertices[1];
+                                    div->corners[2] = &div->vertices[2];
+                                    div->tag = tag;
+
+                                    div->vertices[0].v = clipped[i]->v;
+                                    div->vertices[0].uv = *(long *)&clipped[i]->txuv;
+                                    div->vertices[0].rgb = clipped[i]->rgb;
+                                    div->vertices[0].sxy = clipped[i]->sxy;
+                                    div->vertices[0].z = clipped[i]->sxyz.vz;
+
+                                    div->vertices[1].v = clipped[i + 1]->v;
+                                    div->vertices[1].uv = *(long *)&clipped[i + 1]->txuv;
+                                    div->vertices[1].rgb = clipped[i + 1]->rgb;
+                                    div->vertices[1].sxy = clipped[i + 1]->sxy;
+                                    div->vertices[1].z = clipped[i + 1]->sxyz.vz;
+
+                                    div->vertices[2].v = clipped[0]->v;
+                                    div->vertices[2].uv = *(long *)&clipped[0]->txuv;
+                                    div->vertices[2].rgb = clipped[0]->rgb;
+                                    div->vertices[2].sxy = clipped[0]->sxy;
+                                    div->vertices[2].z = clipped[0]->sxyz.vz;
+
+                                    packet = (PACKET *)RCpolyGT3((POLY_GT3 *)packet,
+                                                                  (DIVPOLYGON3 *)div);
+                                }
+                            } else {
+                                /* Emit two fan triangles as a quad where possible. */
+                                for (i = 1; i < points - 1; i++) {
+                                    if (i < points - 2) {
+                                        quad = (POLY_GT4 *)packet;
+                                        SetPolyGT4(quad);
+                                        quad->tpage = primitive->tpage;
+                                        quad->clut = primitive->clut;
+                                        *(u_long *)&quad->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(u_long *)&quad->r0 = *(u_long *)&clipped[i]->rgb;
+                                        *(short *)&quad->u0 = clipped[i]->txuv;
+                                        *(u_long *)&quad->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(u_long *)&quad->r1 = *(u_long *)&clipped[i + 1]->rgb;
+                                        *(short *)&quad->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&quad->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(u_long *)&quad->r2 = *(u_long *)&clipped[0]->rgb;
+                                        *(short *)&quad->u2 = clipped[0]->txuv;
+                                        *(u_long *)&quad->x3 = *(u_long *)&clipped[i + 2]->sxy;
+                                        *(u_long *)&quad->r3 = *(u_long *)&clipped[i + 2]->rgb;
+                                        *(short *)&quad->u3 = clipped[i + 2]->txuv;
+                                        quad->code = 0x3C;
+                                        ((GsOT_TAG *)quad)->p = tag->p;
+                                        tag->p = (u_long)quad;
+                                        packet += sizeof(POLY_GT4);
+                                        i++;
+                                    } else {
+                                        tri = (POLY_GT3 *)packet;
+                                        SetPolyGT3(tri);
+                                        tri->tpage = primitive->tpage;
+                                        tri->clut = primitive->clut;
+                                        *(u_long *)&tri->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(u_long *)&tri->r0 = *(u_long *)&clipped[i]->rgb;
+                                        *(short *)&tri->u0 = clipped[i]->txuv;
+                                        *(u_long *)&tri->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(u_long *)&tri->r1 = *(u_long *)&clipped[i + 1]->rgb;
+                                        *(short *)&tri->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&tri->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(u_long *)&tri->r2 = *(u_long *)&clipped[0]->rgb;
+                                        *(short *)&tri->u2 = clipped[0]->txuv;
+                                        tri->code = 0x34;
+                                        ((GsOT_TAG *)tri)->p = tag->p;
+                                        tag->p = (u_long)tri;
+                                        packet += sizeof(POLY_GT3);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        count--;
+        primitive++;
+    }
+    return packet;
 }
 
 // FUNCTION: FREE.BIN:0x800934C4

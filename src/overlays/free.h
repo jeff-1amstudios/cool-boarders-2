@@ -2318,4 +2318,18 @@ typedef struct BpG3Scratch {
     CVECTOR colors[3];
 } BpG3Scratch;
 
+struct TMD_P_TG3 {
+    unsigned short count;
+    unsigned short header;
+    short uv0;
+    unsigned short clut;
+    short uv1;
+    unsigned short tpage;
+    short uv2;
+    unsigned short pad;
+    unsigned short n0, v0;
+    unsigned short n1, v1;
+    unsigned short n2, v2;
+};
+
 #endif
