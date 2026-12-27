@@ -1976,4 +1976,16 @@ typedef struct FreeRecordSelection {
     int row;
 } FreeRecordSelection;
 
+typedef struct FreeStatusIcons {
+    Sprite16Texture entries[7];
+} FreeStatusIcons;
+
+typedef struct FreeStatusPages {
+    unsigned short entries[7];
+} FreeStatusPages;
+
+typedef struct FreeRankingTextures {
+    SpriteTexture entries[12];
+} FreeRankingTextures;
+
 #endif

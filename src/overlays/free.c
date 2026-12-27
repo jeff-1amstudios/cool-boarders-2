@@ -888,6 +888,11 @@ extern CVECTOR D_80097958;
 extern SpriteTexture D_8009795C;
 extern unsigned int D_800576B8[];
 
+extern DisplayTextureSet3 D_80097968;
+extern FreeStatusIcons D_80097988;
+extern FreeStatusPages D_800979A4;
+extern FreeRankingTextures D_800979B4;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -18583,5 +18588,60 @@ unsigned char *func_80088C14(u_long *ot, unsigned char *packet, int selection, i
         }
         row++;
     } while (row < 3);
+    return packet;
+}
+
+// FUNCTION: FREE.BIN:0x80089074
+PACKET *func_80089074(unsigned long *ordering_table, PACKET *packet,
+                     int x, int y, int index, void *record, int selected)
+{
+    DisplayTextureSet3 labels = D_80097968;
+    FreeStatusIcons icons = D_80097988;
+    FreeStatusPages pages = D_800979A4;
+    FreeRankingTextures textures = D_800979B4;
+    int i;
+    unsigned char primitive_length;
+    unsigned char primitive_code;
+    unsigned short primitive_clut;
+    unsigned char shade;
+    unsigned char glyph;
+    SPRT_16 *sprite;
+
+    packet = (PACKET *)((FreeRecordDrawSprite)func_80012950)(
+        ordering_table, (SPRT *)packet, x, y, &labels.entries[index], 128);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, labels.entries[index].tpage);
+    i = 0;
+    primitive_length = 3;
+    primitive_code = 0x7c;
+    primitive_clut = 0x73f1;
+    shade = 128;
+    do {
+        glyph = (((unsigned char *)record) + i)[4] - '0';
+        sprite = (SPRT_16 *)packet;
+        packet += sizeof(SPRT_16);
+        ((PrimitiveTag *)sprite)->length = primitive_length;
+        sprite->code = primitive_code;
+        sprite->x0 = (short)(x + 96) + i * 16;
+        sprite->y0 = y;
+        sprite->clut = primitive_clut;
+        sprite->r0 = sprite->g0 = sprite->b0 = shade;
+        sprite->u0 = (glyph % 16) * 16;
+        sprite->v0 = (glyph / 16) * 16;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        ++i;
+    } while (i < 4);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 23);
+    packet = (PACKET *)func_80012AE8(ordering_table, (SPRT_16 *)packet, x + 162, y,
+                                     &icons.entries[((unsigned char *)record)[8]], 128);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+                                   pages.entries[((unsigned char *)record)[8]]);
+    if (((unsigned char *)record)[8] < 5) {
+        packet = (PACKET *)((FreeRecordDrawSprite)func_80012950)(
+            ordering_table, (SPRT *)packet, x + 182, y - 3,
+            &textures.entries[((unsigned char *)record)[9]], 128);
+        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+                                       textures.entries[((unsigned char *)record)[9]].tpage);
+    }
     return packet;
 }
