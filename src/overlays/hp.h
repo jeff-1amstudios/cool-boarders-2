@@ -987,4 +987,6 @@ typedef struct HpBounceTimes {
     short entries[4];
 } HpBounceTimes;
 
+#define HP_PATH_CONTROLS(row) ((BpPathControls *)&D_8009AAE8[row])
+
 #endif

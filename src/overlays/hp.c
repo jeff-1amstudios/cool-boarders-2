@@ -459,6 +459,9 @@ extern int func_8007D5D0(int value, int scale);
 extern int func_8007D664(int value, int scale);
 
 extern BpPathRow *D_8009AAE8;
+extern BpTurnChances D_80092C20;
+extern short D_8009AB2C[8];
+extern short D_8009AB3C[8];
 extern int func_8007EA4C(int x1, int z1, int x2, int z2);
 
 extern BpScrollingQuad D_8009AB58[4];
@@ -10452,4 +10455,111 @@ void func_8007E23C(BpPathRow *rows)
         D_8009AB0C[i] = 0;
     }
     D_8009AAE8 = rows;
+}
+
+// FUNCTION: HP.BIN:0x8007E294
+int func_8007E294(int side, short row, int x, int z, int unused_5, short heading,
+                  int speed, int max_speed, short disabled, int unused_10,
+                  int direction, short reverse)
+{
+    short angles[2];
+    short movement;
+    short error;
+    BpTurnChances chances = D_80092C20;
+    int buttons = 0;
+    int turn;
+    int dx, dz, distance;
+    short next;
+
+    /* Both paths use the stored coordinates unchanged, even on a reversed course. */
+    if (reverse) {
+        movement = func_8007EA4C(D_8009AAEC[side], D_8009AB0C[side], x, z);
+    } else {
+        movement = func_8007EA4C(D_8009AAEC[side], D_8009AB0C[side], x, z);
+    }
+    D_8009AAEC[side] = x;
+    D_8009AB0C[side] = z;
+    if (disabled)
+        return 0;
+
+    if (D_8009AB2C[side] == direction) {
+        if (D_8009AB3C[side]) {
+            if (direction < 0)
+                return 0x2000;
+            if (direction > 0)
+                return 0x8000;
+        }
+    } else {
+        D_8009AB2C[side] = direction;
+        if (rand() % 100 < chances.percent[side])
+            D_8009AB3C[side] = 1;
+        else
+            D_8009AB3C[side] = 0;
+    }
+
+    if (HP_PATH_CONTROLS(row)->offset_x[side] || HP_PATH_CONTROLS(row)->offset_z[side]) {
+        if (reverse)
+            dx = x - (-D_8009AAE8[row].x[side] - HP_PATH_CONTROLS(row)->offset_x[side]);
+        else
+            dx = x - (D_8009AAE8[row].x[side] + HP_PATH_CONTROLS(row)->offset_x[side]);
+        dz = z - (D_8009AAE8[row].z[side] + HP_PATH_CONTROLS(row)->offset_z[side]);
+        dx *= dx;
+        dz *= dz;
+        distance = dx + dz;
+        if (distance < 12000000) {
+            buttons |= 0x40;
+            if (distance < 800000)
+                return 0;
+            return buttons;
+        }
+    }
+
+    if (HP_PATH_CONTROLS(row)->flags[side] & 1)
+        buttons |= 0x1000;
+    else if (HP_PATH_CONTROLS(row)->flags[side] & 2)
+        buttons |= 0x4000;
+    if (__builtin_abs(heading - movement) > 0x300)
+        buttons |= 0x80;
+
+    if (reverse) {
+        angles[0] = func_8007EA4C(x, z, -D_8009AAE8[row].x[side], D_8009AAE8[row].z[side]);
+        next = HP_PATH_CONTROLS(row)->next[side];
+        angles[1] = func_8007EA4C(x, z, -D_8009AAE8[next].x[side], D_8009AAE8[next].z[side]);
+    } else {
+        angles[0] = func_8007EA4C(x, z, D_8009AAE8[row].x[side], D_8009AAE8[row].z[side]);
+        next = HP_PATH_CONTROLS(row)->next[side];
+        angles[1] = func_8007EA4C(x, z, D_8009AAE8[next].x[side], D_8009AAE8[next].z[side]);
+    }
+    error = __builtin_abs(angles[0] - heading);
+    if (error > 0x600)
+        error = __builtin_abs(angles[1] - heading);
+    else
+        error = (error + __builtin_abs(angles[1] - heading)) / 2;
+
+    if (angles[1] > 0) {
+        if (heading > 0)
+            turn = heading < angles[1] ? 0x2000 : 0x8000;
+        else
+            turn = error > 0x800 ? 0x8000 : 0x2000;
+    } else {
+        if (heading < 0)
+            turn = heading < angles[1] ? 0x2000 : 0x8000;
+        else
+            turn = error > 0x800 ? 0x2000 : 0x8000;
+    }
+    if (error > 0x30) {
+        if (error > 0xC0)
+            buttons &= 0xBFFF;
+        if (error > 0x300)
+            buttons |= 0x80;
+        buttons |= turn;
+    }
+    if (HP_PATH_CONTROLS(row)->speed_percent[side] != 100 &&
+        max_speed / 100 * HP_PATH_CONTROLS(row)->speed_percent[side] < speed)
+        buttons |= 0x80;
+    if (buttons & 0x80) {
+        if (!(buttons & 0xA000))
+            buttons &= 0xFF7F;
+    }
+    return buttons;
 }
