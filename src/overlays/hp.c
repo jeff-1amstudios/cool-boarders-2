@@ -13187,3 +13187,39 @@ int func_8006A1C4(GsOT *unused, unsigned int flags)
                               60, 50, flags >> 31);
     return total;
 }
+
+// FUNCTION: HP.BIN:0x8006A41C
+static __inline__ int hp_score_first(int value)
+{
+    value /= 20;
+    return value > 100 ? 100 : value;
+}
+
+int func_8006A41C(void)
+{
+    int first, second, third, fourth, fifth;
+    int raw;
+
+    first = hp_score_first(D_8009A87C.values[0]);
+    raw = D_8009A87E;
+    raw = raw > 7000 ? 7000 : raw;
+    raw += D_8009A880;
+    fourth = raw / 95;
+    fourth = fourth > 100 ? 100 : fourth;
+    {
+        short *score = &D_8009A87E;
+        *score = *score > 7000 ? 7000 : *score;
+    }
+    raw = D_8009A882;
+    second = raw / 8;
+    second = second > 100 ? 100 : second;
+    third = D_8009A868 * 10;
+    third = third > 100 ? 100 : third;
+    third -= D_8009A884;
+    third = third < 0 ? 0 : third;
+    fifth = (first + fourth + second + third) / 4;
+    fifth = fifth > 100 ? 100 : fifth;
+    fifth -= (D_8009A888 + D_8009A889 + D_8009A88A + D_8009A88B) * 3;
+    fifth = fifth < 0 ? 0 : fifth;
+    return first + second + third + fourth + fifth;
+}
