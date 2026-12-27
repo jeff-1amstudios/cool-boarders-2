@@ -767,6 +767,7 @@ extern void func_80076A04(GsOT *ot, int x, int y, int mode);
 extern void func_80078AF8(GsOT *ot, int x, int y, unsigned int first_time,
                           unsigned int second_time, int score);
 extern void func_80076C9C(GsOT *ot, int mode);
+extern void func_80078BE8(GsOT *ot, int x, int y, int value, int frame);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -12645,4 +12646,18 @@ void func_8006CB5C(GsOT *incoming_ot, void *incoming_times, int count, FreeScore
         func_80078AF8(ot, 76, -83, D_800A39B8[3], D_800A39B8[checkpoint], D_800A39B8[12]);
         func_80076C9C(ot, count);
     }
+}
+
+// FUNCTION: FREE.BIN:0x8006CE9C
+void func_8006CE9C(GsOT *ot, void *state_data, int frozen, int value)
+{
+    int *state = state_data;
+    int frame = *state;
+
+    if (frozen == 0) {
+        ++frame;
+    }
+    frame %= 48;
+    func_80078BE8(ot, -152, 88, value, frame / 6);
+    *state = frame;
 }
