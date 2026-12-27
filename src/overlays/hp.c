@@ -871,13 +871,15 @@ extern POLY_FT4 *func_8007CF4C(unsigned long *ordering_table, POLY_FT4 *packet,
 
 extern int func_8006CCA8(BpPlayer *player, BpCoursePoint *points, VECTOR *position, int list, int index);
 extern int func_80070268(VECTOR *first, VECTOR *second, VECTOR *position, VECTOR *destination, int speed);
-extern void func_800706BC(HpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern void func_8006CDB8(HpCoursePlayer *player, int damping);
 
 #include "sbc1.h"
 
 extern unsigned int func_8006DDE0(BpModelObject *object, SVECTOR *position, BpSurfaceState *surface);
+
+extern int func_80071BA4(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -13969,4 +13971,175 @@ unsigned int func_8006DDE0(BpModelObject *model, SVECTOR *point, BpSurfaceState 
         height = -32768;
     PopMatrix();
     return ((unsigned int)height << 16) | (selected & 0xffff);
+}
+
+// FUNCTION: HP.BIN:0x800706BC
+unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *start, VECTOR *end, int height)
+{
+    VECTOR first;
+    VECTOR second;
+    VECTOR intersection;
+    SVECTOR movement;
+    SVECTOR edge;
+    unsigned short count;
+    short alternate;
+    int blocked;
+    int impact;
+    unsigned short *segments;
+    int result;
+    HpBoundarySegment *segment;
+    HpBoundaryPoint *point_a;
+    HpBoundaryPoint *point_b;
+    HpBoundaryContact *contact;
+    int surface;
+    int i;
+    int hit; /* Point index during the history search, then the collision result. */
+    int limit;
+    int distance;
+    int *seen;
+    int index;
+    HpBoundaryList *list;
+
+    blocked = 0;
+    impact = ((HpInitializationResource *)player)->impact;
+    list = (HpBoundaryList *)player->entry;
+    segments = list->segments;
+    count = list->count;
+    result = 0;
+    alternate = ((HpInitializationResource *)player)->view;
+    movement.vx = end->vx - start->vx;
+    movement.vy = 0;
+    movement.vz = end->vz - start->vz;
+    contact = (HpBoundaryContact *)((HpInitializationResource *)player)->unknown_0734;
+
+    if (((HpInitializationResource *)player)->reverse == 0) {
+        ratan2(-movement.vx, -movement.vz);
+    } else {
+        ratan2(movement.vx, movement.vz);
+    }
+    distance = func_8008ED0C(movement.vx, movement.vz) * 0x1a5e0 / 0x29a04;
+    if (distance < D_8009A8FC && alternate <= 0) {
+        D_8009A8FC = distance;
+    }
+
+    for (i = 0; i < count; i++) {
+        unsigned short *cursor = &segments[i];
+
+        segment = &((HpBoundarySegment *)D_8009A8EC)[*cursor];
+        if (D_80093994 != -1) {
+            point_a = &((HpBoundaryPoint *)D_8009A8E8)[segment->first];
+            point_b = &((HpBoundaryPoint *)D_8009A8E8)[segment->second];
+        } else {
+            point_a = &((HpBoundaryPoint *)D_8009A8E8)[segment->second];
+            point_b = &((HpBoundaryPoint *)D_8009A8E8)[segment->first];
+        }
+        surface = segment->surface;
+
+        /* A segment with coincident endpoints represents a single point. */
+        if (result == 0 && segment->first == segment->second) {
+            if (contact->timer == 0 || contact->segment != *cursor) {
+                hit = segment->first;
+                for (index = 0; index < D_8009A90C; index++) {
+                    if (hit == D_8009A910[index]) {
+                        break;
+                    }
+                }
+                if (index < D_8009A90C) {
+                    continue;
+                }
+
+                first.vx = point_a->x;
+                first.vy = height;
+                first.vz = point_a->z;
+                hit = func_800712E4((BpPlayer *)player, start, end, &first, surface);
+                seen = D_8009A910 + D_8009A90C;
+                D_8009A90C++;
+                *seen = segment->first;
+                if (hit != 0) {
+                    contact->timer = 300;
+                    contact->segment = *cursor;
+                    result = surface;
+                }
+            }
+            continue;
+        }
+
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result != 0) break;
+            /* fall through */
+        case 18: case 19:
+            first.vx = point_a->x;
+            first.vy = 0;
+            first.vz = point_a->z;
+            second.vx = point_b->x;
+            second.vy = 0;
+            second.vz = point_b->z;
+            hit = func_80071BA4(&first, &second, start, end, &intersection);
+            if (hit != -1 && (hit != -2 || surface != 17)) break;
+
+            limit = 0;
+            switch (surface) {
+            case 9:
+                limit = 0x100;
+                /* fall through */
+            case 10:
+                limit = limit ? limit : 0x200;
+                /* fall through */
+            case 11:
+                limit = limit ? limit : 0x200;
+                /* fall through */
+            case 12:
+                limit = limit ? limit : 0x400;
+                /* Reuse the search index for the height difference. */
+                index = player->previous.height - start->vy;
+                if (index > limit) break;
+                hit = 0;
+                /* fall through */
+            case 17:
+                if (hit == -1) {
+                    blocked = -1;
+                    break;
+                }
+                /* fall through */
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                first.vy = 0;
+                edge.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge.vx = first.vx;
+                edge.vz = first.vz;
+                func_80072198((BpPlayer *)player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 6: case 76:
+                first.vy = 0;
+                edge.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge.vx = first.vx;
+                edge.vz = first.vz;
+                func_80072B00((BpPlayer *)player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 18:
+                impact = -1;
+                break;
+            case 19:
+                impact = 0;
+                break;
+            }
+        }
+    }
+
+    if (result == 0) {
+        int remaining = D_8009A8F8;
+        ((HpInitializationResource *)player)->value_5220 = blocked;
+        ((HpInitializationResource *)player)->impact = impact;
+        if (remaining != 0 && alternate <= 0) {
+            D_8009A8F8 = remaining - 1;
+        }
+    }
+    return result;
 }

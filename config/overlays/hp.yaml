@@ -490,8 +490,11 @@ segments:
     - c
     - func_80070570
   - - 88916
+    - c
+    - func_800706BC
+  - - 90252
     - asm
-    - body_15b54
+    - body_1608c
   - - 92028
     - c
     - func_800712E4
@@ -1096,6 +1099,13 @@ segments:
   - - 227596
     - data
     - data_3790c
+  - start: 227716
+    type: .rodata
+    name: func_800706BC
+    linker_section_order: .data
+  - - 228324
+    - data
+    - data_37be4
   - start: 229100
     type: .rodata
     name: func_80075B48

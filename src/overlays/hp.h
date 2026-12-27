@@ -1316,4 +1316,25 @@ typedef struct HpTriangleWork {
     VECTOR normal;
 } HpTriangleWork;
 
+typedef struct HpBoundaryPoint {
+    int x, z;
+} HpBoundaryPoint;
+
+typedef struct HpBoundarySegment {
+    unsigned short first, second, surface;
+} HpBoundarySegment;
+
+typedef struct HpBoundaryContact {
+    unsigned char unknown_00[0x2e];
+    short timer;
+    unsigned int segment;
+} HpBoundaryContact;
+
+typedef struct HpBoundaryList {
+    unsigned char unknown_00[0x14];
+    unsigned short count;
+    unsigned short unknown_16;
+    unsigned short *segments;
+} HpBoundaryList;
+
 #endif
