@@ -965,4 +965,18 @@ typedef struct HpPointsSuffix {
     char text[4];
 } HpPointsSuffix;
 
+typedef struct HpRatingTextures {
+    SpriteTexture entries[7];
+} HpRatingTextures;
+
+typedef struct HpRatingTiming {
+    short enter;
+    short hold;
+    short exit;
+} HpRatingTiming;
+
+typedef struct HpRatingTimings {
+    HpRatingTiming entries[7];
+} HpRatingTimings;
+
 #endif

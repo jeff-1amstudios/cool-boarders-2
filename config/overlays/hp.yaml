@@ -697,8 +697,8 @@ segments:
     - c
     - func_8007AB74
   - - 131620
-    - asm
-    - body_20224
+    - c
+    - func_8007AD8C
   - - 134024
     - c
     - func_8007B6F0
@@ -993,4 +993,11 @@ segments:
   - - 229124
     - data
     - data_37f04
+  - start: 229296
+    type: .rodata
+    name: func_8007AD8C
+    linker_section_order: .data
+  - - 229324
+    - data
+    - data_37fcc
 - - 266504
