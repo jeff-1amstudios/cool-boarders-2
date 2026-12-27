@@ -736,6 +736,12 @@ extern CardGameSettings *D_8009B880;
 extern int *D_8009BA74;
 extern CardGameRecord *D_8009B870;
 
+extern void func_8007854C(unsigned char red, unsigned char green, unsigned char blue,
+                          int heading, int pitch);
+extern CVECTOR D_80091894;
+extern CVECTOR D_80093774[];
+extern DVECTOR D_800937F0[16];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -11064,4 +11070,86 @@ fallback:
 finish:
     func_8001827C();
     return 3;
+}
+
+// FUNCTION: HP.BIN:0x8005B474
+int func_8005B474(void)
+{
+    int character = D_8009BABC[0];
+    int course = D_8009BABC[10];
+    CVECTOR color;
+    int i;
+    int allocation_offset;
+    int allocation_size;
+    int tag_offset;
+    int value;
+    int special;
+    HpCleanupResource **player;
+
+    color = D_80091894;
+    i = 0;
+    player = &D_8009B878;
+    allocation_offset = 0;
+    do {
+        void *companion;
+        int side;
+
+        *player = func_8001F1A0(sizeof(HpRideResource));
+        companion = func_8001F1A0(0x1B8);
+        *(void **)((unsigned char *)&D_80099494 + allocation_offset) = companion;
+        if (*player == 0) return 0;
+        if (companion == 0) return 0;
+
+        (*player)->allocation = func_800798D0(1, D_8009BABC[10] == 6 ? &color : 0);
+        func_8007A394((*player)->allocation);
+        ((BpAnimationState *)((*player)->unknown_0000 + 0x1E4))->object_buffer =
+            (GsDOBJ3 *)(D_8009949C->unknown_0080 + i * sizeof(HpRider));
+        ((BpAnimationState *)((*player)->unknown_0000 + 0x1E4))->coordinates =
+            (GsCOORDINATE2 *)(D_8009949C->unknown_0080 + 0x300 + i * sizeof(HpRider));
+        ((BpAnimationState *)((*player)->unknown_0000 + 0x1E4))->parameters =
+            (GsCOORD2PARAM *)(D_8009949C->unknown_0080 + 0xD00 + i * sizeof(HpRider));
+
+        side = i != 0;
+        if (i == 0) {
+            special = character == 6;
+        } else {
+            value = D_8009BABC[5];
+            special = value == 6;
+        }
+        func_800643D8((*player)->unknown_0000 + 0x1E4,
+                      &((HpRotationOwner *)*player)->slope_coordinate, side, -special);
+        player++;
+        allocation_offset += sizeof(void *);
+        i++;
+    } while (i < 1);
+
+    i = 0;
+    allocation_size = 0x20C0;
+    tag_offset = 0;
+    do {
+        GsOT_TAG *tags;
+
+        tags = func_8001F1A0(allocation_size);
+        *(GsOT_TAG **)((unsigned char *)&D_8009A74C + tag_offset) = tags;
+        if (tags == 0) return 0;
+        tags = func_8001F1A0(allocation_size);
+        *(GsOT_TAG **)((unsigned char *)&D_8009A750 + tag_offset) = tags;
+        if (tags == 0) return 0;
+        i++;
+        tag_offset += 2 * sizeof(GsOT_TAG *);
+    } while (i < 1);
+
+    D_8009A76C = func_8001F1A0(20 * sizeof(*D_8009A76C));
+    if (D_8009A76C == 0) return 0;
+
+    {
+        int course_index = (short)course;
+        int color_index = course_index * 2;
+
+        D_8009A77C = course;
+        func_8007854C(D_80093774[color_index].r, D_80093774[color_index].g,
+                      D_80093774[color_index].b, value = D_800937F0[course_index].vx,
+                      D_800937F0[course_index].vy);
+    }
+    return -1;
 }
