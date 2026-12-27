@@ -2344,4 +2344,51 @@ int func_8007E198(int speed, short angle, int active, int mode, int extra);
 void func_80080D78(GsOT *ot, int effect, int update, int mode,
                    VECTOR *position, int shift, u_long *scratch);
 
+typedef struct CombCameraCue {
+    short first;
+    short last;
+    unsigned char mode;
+    signed char target_mode;
+    unsigned char unknown_06[2];
+    int x;
+    int y;
+    int z;
+    int target_x;
+    int target_y;
+    int target_z;
+    short point;
+    short unknown_22;
+} CombCameraCue;
+
+typedef struct CombCourseCamera {
+    CombCameraModeView base;
+    unsigned char unknown_088[0x98];
+    int point;
+    unsigned char unknown_124[0x80];
+    int saved_point;
+    int world_x;
+    int world_y;
+    int world_z;
+} CombCourseCamera;
+
+typedef struct CombCourseCameraPlayer {
+    unsigned char unknown_0000[0x84];
+    VECTOR position;
+    short point;
+    unsigned char unknown_0096[0x36];
+    int surface_y;
+    unsigned char unknown_00d0[0xC];
+    VECTOR previous;
+    unsigned char unknown_00ec[0xEC];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[0x4F8];
+    CombCourseCamera *camera;
+    unsigned char unknown_06dc[0x174];
+    CombResultEntry *entries;
+    unsigned char unknown_0854[0x400];
+    short reverse;
+    unsigned char unknown_0c56[0x3CA2];
+    int scale;
+} CombCourseCameraPlayer;
+
 #endif

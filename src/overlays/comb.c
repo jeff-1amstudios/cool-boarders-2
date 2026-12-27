@@ -640,10 +640,16 @@ extern short D_800A4DD4[8];
 extern CombCourseList D_8009FEC0[16];
 extern short D_8009FF40;
 extern int D_800A57C8;
-extern void *D_800A57CC;
+extern CombCameraCue *D_800A57CC;
 extern int D_800A57D0;
 extern int D_800A57D4;
 extern short D_800A57D8;
+extern int D_800A57B0;
+extern int D_800A57B4;
+extern int D_800A57B8;
+extern short D_800A57BC;
+extern short D_800A57C0;
+extern short D_800A57C4;
 
 extern int D_80047DA0[];
 
@@ -19126,4 +19132,1410 @@ void func_80080D78(GsOT *ot, int effect, int update, int mode,
     GsGetLs(&D_800A5138, &screen);
     GsSetLsMatrix(&screen);
     GsSortObject4(&D_800A5188, ot, shift, scratch);
+}
+
+// FUNCTION: COMB.BIN:0x800812E4
+int func_800812E4(CombCourseCameraPlayer *player)
+{
+    int i;
+    CombCourseCamera *camera;
+    VECTOR *pos;
+    VECTOR *prev;
+    short yaw;
+    short point;
+    int surface;
+    int reverse;
+    int scale;
+    int score;
+    GsRVIEW2 *view;
+    CombCameraCue *cue;
+    short variant;
+
+    camera = player->camera;
+    pos = &player->position;
+    prev = &player->previous;
+    yaw = player->rotation.vy;
+    point = player->point;
+    surface = player->surface_y;
+    reverse = player->reverse;
+    scale = player->scale;
+    score = player->entries->score;
+    view = &camera->base.view;
+
+    for (i = 0; i < D_800A57C8; i++) {
+        if (point >= D_800A57CC[i].first && point <= D_800A57CC[i].last)
+            break;
+    }
+
+    if (i < D_800A57C8) {
+        cue = &D_800A57CC[i];
+        if (cue->point == -1) {
+            camera->point = point;
+            camera->saved_point = point;
+        } else {
+            camera->point = cue->point;
+            camera->saved_point = cue->point;
+        }
+
+        switch (cue->mode) {
+        case 0:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 1:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - 150;
+            view->vpz = cue->z;
+            D_800A57D0 = 0;
+            break;
+        case 2:
+            view->vpx = D_800A57D8 * cue->x;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z;
+            D_800A57D0 = 0;
+            break;
+        case 3:
+            view->vpx = D_800A57D8 * cue->x;
+            view->vpy = cue->y - 150;
+            view->vpz = cue->z - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 4:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z;
+            D_800A57D0 = 0;
+            break;
+        case 5:
+            view->vpx = D_800A57D8 * cue->x;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 6:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - 150;
+            view->vpz = cue->z - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 7:
+            view->vpx = D_800A57D8 * cue->x;
+            view->vpy = cue->y - 150;
+            view->vpz = cue->z;
+            D_800A57D0 = 0;
+            break;
+        case 8:
+            if (point < 9) {
+                view->vpx = (pos->vx - D_800A57D8 * cue->target_x) * cue->x;
+                view->vpy = (pos->vy - cue->target_y) * cue->y;
+                view->vpz = (pos->vz - cue->target_z) * cue->z;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+                D_800A57D0 = 0;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy - D_800A57D0 * 40;
+                view->vpz = D_800A57B8 - pos->vz;
+                if (D_800A57D0 < 60)
+                    D_800A57D0++;
+            }
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            D_800A57C0 = 0;
+            break;
+        case 9:
+            view->vpx = (D_800A57D8 * cue->target_x - pos->vx) / cue->x;
+            view->vpy = (cue->target_y - pos->vy) / cue->y;
+            view->vpz = (cue->target_z - pos->vz) / cue->z;
+            view->vrx = 0;
+            view->vry = 0;
+            view->vrz = 0;
+            D_800A57D0 = 0;
+            break;
+        case 10:
+            view->vpx = D_800A57D0 * (D_800A57D8 * cue->x);
+            view->vpy = D_800A57D0 * cue->y - 550;
+            view->vpz = D_800A57D0 * cue->z;
+            D_800A57D0++;
+            break;
+        case 18:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy - D_800A57D0 * 10;
+            view->vpz = cue->z - pos->vz;
+            D_800A57D0++;
+            break;
+        case 25:
+            view->vpx = D_800A57D8 * cue->x - pos->vx + rcos(D_800A57D4 * 18) * 4000 / 4096;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz - rsin(D_800A57D4 * 32) * 4000 / 4096;
+            D_800A57D0 = 0;
+            break;
+        case 26:
+            view->vpx = D_800A57D8 * cue->x * rcos(D_800A57D4 * 36) / 4096;
+            view->vpy = cue->y;
+            view->vpz = cue->z * rsin(D_800A57D4 * 12) / 4096;
+            D_800A57D0 = 0;
+            break;
+        case 27:
+            view->vpx = D_800A57D8 * cue->x + rcos(D_800A57D4) * 3000 / 4096;
+            view->vpy = cue->y;
+            view->vpz = cue->z - rsin(D_800A57D4) * 3000 / 4096;
+            D_800A57D0 = 0;
+            break;
+        case 30:
+            view->vpx = D_800A57D8 * cue->x - pos->vx + D_800A57D8 * cue->target_x * D_800A57D0;
+            view->vpy = cue->y - pos->vy + cue->target_y * D_800A57D0;
+            view->vpz = cue->z - pos->vz + cue->target_z * D_800A57D0;
+            if (D_800A57D0 < 121)
+                D_800A57D0++;
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            break;
+        case 41:
+            if (point == 1) {
+                D_800A57C4 = score % 4;
+                D_800A57D0 = 0;
+            }
+            if (prev->vx <= -3000 && pos->vx > -3000) {
+                D_800A57D0 = 0;
+                D_800A57C0 = 1;
+                D_800A57C4 = D_800A57D4 % 5;
+            }
+            if (prev->vx >= 3000 && pos->vx < 3000) {
+                D_800A57D0 = 0;
+                D_800A57C0 = -1;
+                D_800A57C4 = D_800A57D4 % 5;
+            }
+            if (D_800A57C4 == 0) {
+                view->vpx = D_800A57C0 * cue->x - pos->vx;
+                D_800A57B0 = view->vpx + pos->vx;
+                if (surface - pos->vy <= 1000) {
+                    if (D_800A57D0 <= 0) {
+                        view->vpy = surface - pos->vy + cue->y;
+                        view->vpz = cue->z;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                        D_800A57BC = point;
+                        D_800A57D0 = 0;
+                        camera->point = point;
+                        camera->saved_point = point;
+                    } else {
+                        view->vpy = D_800A57B4 - pos->vy + (pos->vy - surface) / 2;
+                        view->vpz = D_800A57B8 - pos->vz;
+                        camera->point = D_800A57BC + 1;
+                        camera->saved_point = D_800A57BC + 1;
+                        if (point - D_800A57BC > 5) {
+                            D_800A57D0 = 0;
+                            camera->point = point;
+                            camera->saved_point = point;
+                        }
+                    }
+                } else {
+                    view->vpy = D_800A57B4 - pos->vy + (pos->vy - surface) / 2;
+                    view->vpz = D_800A57B8 - pos->vz;
+                    camera->point = D_800A57BC + 1;
+                    camera->saved_point = D_800A57BC + 1;
+                    D_800A57D0++;
+                }
+            } else if (D_800A57C4 == 2) {
+                view->vpx = D_800A57C0 * 6000 - pos->vx;
+                D_800A57B0 = view->vpx + pos->vx;
+                if (surface - pos->vy <= 1000) {
+                    if (D_800A57D0 <= 0) {
+                        view->vpy = surface - pos->vy - 3000;
+                        view->vpz = cue->z;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                        D_800A57BC = point;
+                        D_800A57D0 = 0;
+                        camera->point = point;
+                        camera->saved_point = point;
+                    } else {
+                        view->vpy = D_800A57B4 - pos->vy + (pos->vy - surface) / 3;
+                        view->vpz = D_800A57B8 - pos->vz;
+                        camera->point = D_800A57BC + 1;
+                        camera->saved_point = D_800A57BC + 1;
+                        if (point - D_800A57BC > 5) {
+                            D_800A57D0 = 0;
+                            camera->point = point;
+                            camera->saved_point = point;
+                        }
+                    }
+                } else {
+                    view->vpy = D_800A57B4 - pos->vy + (pos->vy - surface) / 3;
+                    view->vpz = D_800A57B8 - pos->vz;
+                    camera->point = D_800A57BC + 1;
+                    camera->saved_point = D_800A57BC + 1;
+                    D_800A57D0++;
+                }
+            } else if (D_800A57C4 == 1) {
+                view->vpx = D_800A57C0 * 3000 - pos->vx;
+                D_800A57B0 = view->vpx + pos->vx;
+                if (surface - pos->vy <= 1000) {
+                    if (D_800A57D0 <= 0) {
+                        view->vpy = surface - pos->vy + cue->y;
+                        view->vpz = cue->z;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                        D_800A57BC = point;
+                        D_800A57D0 = 0;
+                        camera->point = point;
+                        camera->saved_point = point;
+                    } else {
+                        view->vpy = D_800A57B4 - pos->vy + (pos->vy - surface) / 3;
+                        view->vpz = D_800A57B8 - pos->vz;
+                        camera->point = D_800A57BC + 1;
+                        camera->saved_point = D_800A57BC + 1;
+                        if (point - D_800A57BC > 5) {
+                            D_800A57D0 = 0;
+                            camera->point = point;
+                            camera->saved_point = point;
+                        }
+                    }
+                } else {
+                    view->vpy = D_800A57B4 - pos->vy + (pos->vy - surface) / 3;
+                    view->vpz = D_800A57B8 - pos->vz;
+                    camera->point = D_800A57BC + 1;
+                    camera->saved_point = D_800A57BC + 1;
+                    D_800A57D0++;
+                }
+            } else if (D_800A57C4 == 3) {
+                if (surface - pos->vy <= 1000) {
+                    if (D_800A57D0 <= 0) {
+                        view->vpx = -pos->vx;
+                        view->vpy = surface - pos->vy - 3000;
+                        view->vpz = -2000;
+                        D_800A57B0 = view->vpx + pos->vx;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                        D_800A57BC = point;
+                        D_800A57D0 = 0;
+                        camera->point = point;
+                        camera->saved_point = point;
+                    } else {
+                        view->vpx = D_800A57B0 - (D_800A57B0 - pos->vx) / 80 * D_800A57D0 - pos->vx;
+                        view->vpy = D_800A57B4 + (pos->vy - surface) / 2 - (D_800A57B4 + (pos->vy - surface) / 2 - pos->vy) / 100 * D_800A57D0 - pos->vy - D_800A57D0 * 20;
+                        view->vpz = D_800A57B8 - pos->vz;
+                        camera->point = D_800A57BC + 1;
+                        camera->saved_point = D_800A57BC + 1;
+                        if (point - D_800A57BC > 5) {
+                            D_800A57D0 = 0;
+                            camera->point = point + 1;
+                            camera->saved_point = point + 1;
+                        }
+                    }
+                } else {
+                    view->vpx = D_800A57B0 - (D_800A57B0 - pos->vx) / 80 * D_800A57D0 - pos->vx;
+                    view->vpy = D_800A57B4 + (pos->vy - surface) / 2 - (D_800A57B4 + (pos->vy - surface) / 2 - pos->vy) / 100 * D_800A57D0 - pos->vy - D_800A57D0 * 25;
+                    view->vpz = D_800A57B8 - pos->vz;
+                    camera->point = D_800A57BC + 1;
+                    camera->saved_point = D_800A57BC + 1;
+                    if (D_800A57D0 < 70)
+                        D_800A57D0++;
+                }
+            } else {
+                if (surface - pos->vy <= 1000) {
+                    if (D_800A57D0 <= 0) {
+                        view->vpx = -pos->vx;
+                        view->vpy = 1000;
+                        view->vpz = -6000;
+                        D_800A57BC = point;
+                        D_800A57D0 = 0;
+                        camera->point = point + 3;
+                        camera->saved_point = point + 3;
+                    } else {
+                        view->vpx = D_800A57B0 - pos->vx;
+                        view->vpy = D_800A57B4 - pos->vy;
+                        view->vpz = D_800A57B8 - pos->vz;
+                        camera->point = D_800A57BC;
+                        camera->saved_point = D_800A57BC;
+                        if (point - D_800A57BC > 4) {
+                            D_800A57D0 = 0;
+                            camera->point = D_800A57BC;
+                            camera->saved_point = D_800A57BC;
+                        }
+                    }
+                } else {
+                    if (prev->vy > pos->vy) {
+                        int offset = D_800A57D0 * 100;
+                        view->vpx = D_800A57C0 * offset - pos->vx;
+                        view->vpy = D_800A57D0 * 40 + 1000;
+                        view->vpz = D_800A57D0 * 200 - 6000;
+                        if (D_800A57D0 < 41)
+                            D_800A57D0++;
+                        D_800A57B0 = view->vpx + pos->vx;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                        D_800A57BC = point;
+                    } else {
+                        view->vpx = D_800A57B0 - pos->vx;
+                        view->vpy = D_800A57B4 - pos->vy;
+                        view->vpz = D_800A57B8 - pos->vz;
+                        camera->point = D_800A57BC;
+                        camera->saved_point = D_800A57BC;
+                    }
+                }
+            }
+            if (point < 5) {
+                D_800A57D0 = 0;
+                view->vpx = -1086 - pos->vx;
+                view->vpy = 540 - pos->vy;
+                view->vpz = -4639 - pos->vz;
+                camera->point = 2;
+                camera->saved_point = 2;
+            }
+            break;
+        case 49:
+            if (point < 7) {
+                if (score % 2 == 0) {
+                    view->vpx = -6719 - pos->vx;
+                    view->vpy = -5782 - pos->vy;
+                    view->vpz = -11911 - pos->vz;
+                } else {
+                    view->vpx = 1822 - pos->vx;
+                    view->vpy = 2928 - pos->vy;
+                    view->vpz = -11011 - pos->vz;
+                }
+                camera->point = 3;
+                camera->saved_point = 3;
+                D_800A57C0++;
+            } else {
+                if (surface - pos->vy >= 1500 || D_800A57C0 == 0) {
+                    if (surface - pos->vy >= 1500) {
+                        switch (D_800A57C4) {
+                        case 0: {
+                            int x = -8398 - pos->vx;
+                            int y;
+
+                            view->vpx = x + D_800A57D0 * 90;
+                            y = 18068 - pos->vy;
+                            view->vpy = y - D_800A57D0 * 49;
+                            view->vpz = -31966 - pos->vz;
+                            if (D_800A57D0 < 70)
+                                D_800A57D0++;
+                            break;
+                        }
+                        case 1: {
+                            int x = -1212 - pos->vx;
+                            int z;
+
+                            view->vpx = x - D_800A57D0 * 87;
+                            view->vpy = 15748 - pos->vy;
+                            z = -34081 - pos->vz;
+                            view->vpz = z + D_800A57D0 * 29;
+                            if (D_800A57D0 < 70)
+                                D_800A57D0++;
+                            break;
+                        }
+                        }
+                        D_800A57C0 = 0;
+                        D_800A57B0 = view->vpx + pos->vx;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                    } else {
+                        view->vpx = D_800A57B0 - pos->vx;
+                        view->vpy = D_800A57B4 - pos->vy;
+                        view->vpz = D_800A57B8 - pos->vz;
+                    }
+                    camera->point = point;
+                    camera->saved_point = point;
+                } else {
+                    variant = D_8009FF40 / 2;
+                    variant %= 2;
+                    switch (variant) {
+                    case 0:
+                        D_800A57C4 = 0;
+                        view->vpx = -8398 - pos->vx;
+                        view->vpy = 18068 - pos->vy;
+                        view->vpz = -31272 - pos->vz;
+                        camera->point = 10;
+                        camera->saved_point = 10;
+                        break;
+                    case 1:
+                        D_800A57C4 = 1;
+                        view->vpx = -1212 - pos->vx;
+                        view->vpy = 15748 - pos->vy;
+                        view->vpz = -34081 - pos->vz;
+                        camera->point = 9;
+                        camera->saved_point = 9;
+                        break;
+                    }
+                }
+            }
+            break;
+        case 50:
+            variant = D_8009FF40 % 7;
+            switch (variant) {
+            case 0:
+                if (point < 4) {
+                    view->vpx = -1022 - pos->vx;
+                    view->vpy = -2012 - pos->vy;
+                    view->vpz = -3725 - pos->vz;
+                    camera->point = 1;
+                    camera->saved_point = 1;
+                } else {
+                    view->vpx = -912 - pos->vx;
+                    view->vpy = 7139 - pos->vy;
+                    view->vpz = -24509 - pos->vz;
+                    camera->point = 7;
+                    camera->saved_point = 7;
+                }
+                break;
+            case 1:
+                if (point < 5) {
+                    view->vpx = -1554 - pos->vx;
+                    view->vpx -= view->vpx / 50 * 25;
+                    view->vpy = -399 - pos->vy;
+                    view->vpy -= view->vpy / 50 * 25;
+                    view->vpz = -10371 - pos->vz;
+                    view->vpz -= view->vpz / 50 * 25;
+                    camera->point = point;
+                    camera->saved_point = point;
+                } else {
+                    view->vpx = 654 - pos->vx;
+                    view->vpy = 9649 - pos->vy;
+                    view->vpz = -25615 - pos->vz;
+                    camera->point = 7;
+                    camera->saved_point = 7;
+                }
+                break;
+            case 2:
+                if (point < 6) {
+                    view->vpx = 1301 - pos->vx;
+                    view->vpy = 2041 - pos->vy;
+                    view->vpz = -13478 - pos->vz;
+                    camera->point = 3;
+                    camera->saved_point = 3;
+                } else {
+                    view->vpx = -702 - pos->vx;
+                    view->vpx -= view->vpx / 50 * 20;
+                    view->vpy = 9467 - pos->vy;
+                    view->vpy -= view->vpy / 50 * 20;
+                    view->vpz = -24960 - pos->vz;
+                    view->vpz -= view->vpz / 50 * 20;
+                    camera->point = point;
+                    camera->saved_point = point;
+                }
+                break;
+            case 3:
+                if (point < 4) {
+                    view->vpx = 1779 - pos->vx;
+                    view->vpy = 69 - pos->vy;
+                    view->vpz = -7458 - pos->vz;
+                    camera->point = 2;
+                    camera->saved_point = 2;
+                } else {
+                    view->vpx = 1734 - pos->vx;
+                    view->vpx -= view->vpx / 50 * 35;
+                    view->vpy = 7216 - pos->vy;
+                    view->vpy -= view->vpy / 50 * 35;
+                    view->vpz = -30119 - pos->vz;
+                    view->vpz -= view->vpz / 50 * 35;
+                    camera->point = point;
+                    camera->saved_point = point;
+                }
+                break;
+            case 4:
+                if (pos->vy < 6011) {
+                    view->vpx = 170 - pos->vx;
+                    view->vpy = 1500;
+                    view->vpz = -25011 - pos->vz;
+                    camera->point = 7;
+                    camera->saved_point = 7;
+                } else {
+                    view->vpx = 170 - pos->vx;
+                    view->vpy = 7510 - pos->vy;
+                    view->vpz = -25011 - pos->vz;
+                    camera->point = 7;
+                    camera->saved_point = 7;
+                }
+                break;
+            case 5:
+                if (point == 1) {
+                    D_800A57D0 = 4;
+                    view->vpx = -(-pos->vx / 60 * 56) - pos->vx;
+                    view->vpy = 7000 - pos->vy;
+                    view->vpy -= view->vpy / 60 * 56;
+                    view->vpz = -48000 - pos->vz;
+                    view->vpz -= view->vpz / 60 * 56;
+                    camera->point = 2;
+                    camera->saved_point = 2;
+                } else {
+                    if (point < 4) {
+                        if (D_800A57D0 < 60) {
+                            view->vpx = -(-pos->vx / 60 * (60 - D_800A57D0)) - pos->vx;
+                            view->vpy = 7000 - pos->vy;
+                            view->vpy -= view->vpy / 60 * (60 - D_800A57D0);
+                            view->vpz = -48000 - pos->vz;
+                            view->vpz -= view->vpz / 60 * (60 - D_800A57D0);
+                            camera->point = D_800A57D0 / 5;
+                            camera->saved_point = D_800A57D0 / 5;
+                            D_800A57D0++;
+                        } else {
+                            view->vpx = -pos->vx;
+                            view->vpy = 7000 - pos->vy;
+                            view->vpz = -48000 - pos->vz;
+                            camera->point = 11;
+                            camera->saved_point = 11;
+                        }
+                    } else {
+                        view->vpx = -(-pos->vx / 70 * (D_800A57D0 - 60)) - pos->vx;
+                        view->vpy = 7000 - pos->vy;
+                        view->vpy -= view->vpy / 70 * (D_800A57D0 - 60);
+                        view->vpz = -48000 - pos->vz;
+                        view->vpz -= view->vpz / 70 * (D_800A57D0 - 60);
+                        camera->point = point;
+                        camera->saved_point = point;
+                        if (D_800A57D0 < 125)
+                            D_800A57D0++;
+                    }
+                }
+                break;
+            case 6:
+                if (point < 6) {
+                    if (point < 3) {
+                        view->vpx = -pos->vx;
+                        view->vpy = -5563 - pos->vy;
+                        view->vpz = -1822 - pos->vz;
+                        camera->point = 0;
+                        camera->saved_point = 0;
+                    } else {
+                        view->vpx = -(-pos->vx / 80 * D_800A57D0) - pos->vx;
+                        view->vpy = -5563 - pos->vy;
+                        view->vpy -= view->vpy / 80 * D_800A57D0;
+                        view->vpz = -1822 - pos->vz;
+                        view->vpz -= view->vpz / 80 * D_800A57D0;
+                        D_800A57B0 = view->vpx + pos->vx;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                        camera->point = point;
+                        camera->saved_point = point;
+                        if (D_800A57D0 < 75)
+                            D_800A57D0++;
+                    }
+                } else {
+                    view->vpx = D_800A57B0 - (D_800A57B0 - 2026) / 40 * (D_800A57D0 - 75) - pos->vx;
+                    view->vpy = D_800A57B4 - (D_800A57B4 - 10070) / 40 * (D_800A57D0 - 75) - pos->vy;
+                    view->vpz = D_800A57B8 - (D_800A57B8 - (-30529)) / 40 * (D_800A57D0 - 75) - pos->vz;
+                    if (D_800A57D0 < 115)
+                        D_800A57D0++;
+                }
+                break;
+            }
+            break;
+        case 51:
+            variant = D_8009FF40 % 7;
+            switch (variant) {
+            case 1:
+                view->vpx = -2000 - pos->vx;
+                view->vpy = 0;
+                if (point >= 9) {
+                    int z = -65050 - pos->vz;
+                    view->vpz = z - z / 100 * (D_800A57D0 / 2 + 80);
+                    if (D_800A57D0 < 31)
+                        D_800A57D0++;
+                } else {
+                    view->vpz = -65050 - pos->vz;
+                    view->vpz -= view->vpz / 100 * 80;
+                }
+                camera->point = point;
+                camera->saved_point = point;
+                break;
+            case 0:
+                if (point < 6) {
+                    view->vpx = -931 - pos->vx;
+                    view->vpy = 4071 - pos->vy;
+                    view->vpz = -12023 - pos->vz;
+                    camera->point = 3;
+                    camera->saved_point = 3;
+                } else {
+                    view->vpx = 1407 - pos->vx;
+                    view->vpy = 20895 - pos->vy;
+                    view->vpz = -40584 - pos->vz;
+                    camera->point = 11;
+                    camera->saved_point = 11;
+                }
+                break;
+            case 2:
+                if (point < 9) {
+                    view->vpx = 2732 - pos->vx;
+                    view->vpx -= view->vpx / 50 * 35;
+                    view->vpy = 3433 - pos->vy;
+                    view->vpy -= view->vpy / 50 * 35;
+                    view->vpz = -15918 - pos->vz;
+                    view->vpz -= view->vpz / 50 * 35;
+                    camera->point = point;
+                    camera->saved_point = point;
+                } else {
+                    view->vpx = -2415 - pos->vx;
+                    view->vpy = 23185 - pos->vy;
+                    view->vpz = -41941 - pos->vz;
+                    camera->point = 11;
+                    camera->saved_point = 11;
+                }
+                break;
+            case 3:
+                if (pos->vy >= 22010) {
+                    view->vpx = -pos->vx;
+                    view->vpy = 23510 - pos->vy;
+                    view->vpz = -39500 - pos->vz;
+                } else {
+                    view->vpx = -pos->vx;
+                    view->vpy = 1500;
+                    view->vpz = -39500 - pos->vz;
+                }
+                camera->point = 11;
+                camera->saved_point = 11;
+                break;
+            case 4:
+                if (point < 10) {
+                    view->vpx = 2135 - pos->vx;
+                    view->vpx -= view->vpx / 50 * 30;
+                    view->vpy = 13375 - pos->vy;
+                    view->vpy -= view->vpy / 50 * 30;
+                    view->vpz = -39457 - pos->vz;
+                    view->vpz -= view->vpz / 50 * 30;
+                } else {
+                    int y;
+
+                    view->vpx = 2135 - pos->vx;
+                    view->vpx -= view->vpx / 50 * 30;
+                    y = 13375 - pos->vy;
+                    view->vpy = y - y / 50 * 30 + D_800A57D0 * 80;
+                    view->vpz = -39457 - pos->vz;
+                    view->vpz -= view->vpz / 50 * (D_800A57D0 + 30);
+                    if (D_800A57D0 < 41)
+                        D_800A57D0++;
+                }
+                camera->point = point;
+                camera->saved_point = point;
+                break;
+            case 5:
+                if (point < 10) {
+                    if (point < 5) {
+                        view->vpx = -pos->vx;
+                        view->vpy = -5499 - pos->vy;
+                        view->vpz = -1174 - pos->vz;
+                        camera->point = 0;
+                        camera->saved_point = 0;
+                    } else {
+                        view->vpx = -(-pos->vx / 80 * D_800A57D0) - pos->vx;
+                        view->vpy = -5499 - pos->vy;
+                        view->vpy -= view->vpy / 80 * D_800A57D0;
+                        view->vpz = -1174 - pos->vz;
+                        view->vpz -= view->vpz / 80 * D_800A57D0;
+                        D_800A57B0 = view->vpx + pos->vx;
+                        D_800A57B4 = view->vpy + pos->vy;
+                        D_800A57B8 = view->vpz + pos->vz;
+                        camera->point = point;
+                        camera->saved_point = point;
+                        if (D_800A57D0 < 75)
+                            D_800A57D0++;
+                    }
+                } else {
+                    view->vpx = D_800A57B0 - (D_800A57B0 - (-2000)) / 30 * (D_800A57D0 - 75) - pos->vx;
+                    view->vpy = D_800A57B4 - (D_800A57B4 - 23379) / 30 * (D_800A57D0 - 75) - pos->vy;
+                    view->vpz = D_800A57B8 - (D_800A57B8 - (-44527)) / 30 * (D_800A57D0 - 75) - pos->vz;
+                    if (D_800A57D0 < 105)
+                        D_800A57D0++;
+                }
+                break;
+            case 6:
+                if (point < 9) {
+                    view->vpx = -3420 - pos->vx;
+                    view->vpy = 3338 - pos->vy;
+                    view->vpz = -16114 - pos->vz;
+                    camera->point = 4;
+                    camera->saved_point = 4;
+                } else {
+                    view->vpx = -630 - pos->vx;
+                    view->vpx -= view->vpx / 50 * 10;
+                    view->vpy = 23613 - pos->vy;
+                    view->vpy -= view->vpy / 50 * 10;
+                    view->vpz = -39998 - pos->vz;
+                    view->vpz -= view->vpz / 50 * 10;
+                    camera->point = 11;
+                    camera->saved_point = 11;
+                }
+                break;
+            }
+            break;
+        case 167:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz;
+            view->vrx = D_800A57D8 * cue->target_x;
+            view->vry = cue->target_y - pos->vy;
+            view->vrz = cue->target_z;
+            if (D_800A57D0 < 101)
+                D_800A57D0++;
+            break;
+        case 168:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / 50 * 20 - pos->vx;
+            view->vpy = cue->y;
+            view->vpz = cue->z - (cue->z - pos->vz) / 50 * 20 - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 169:
+            if (point < 170) {
+                view->vpx = D_800A57D8 * cue->x * rcos(D_800A57D4 * 36) / 4096;
+                view->vpy = cue->y;
+                view->vpz = cue->z * rsin(D_800A57D4 * 12) / 4096;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+                camera->point = point;
+                camera->saved_point = point;
+                D_800A57D0 = 0;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy - D_800A57D0 * 30;
+                view->vpz = D_800A57B8 - pos->vz;
+                if (D_800A57D0 < 51)
+                    D_800A57D0++;
+                camera->point = 170;
+                camera->saved_point = 170;
+            }
+            break;
+        case 171:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz;
+            view->vrx = 0;
+            view->vry = 0;
+            view->vrz = 4000 - rsin(D_800A57D4 * 48) * 4000 / 4096;
+            D_800A57D0 = 0;
+            break;
+        case 172:
+            if (point < 10) {
+                view->vpx = D_800A57D8 * cue->x;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 173:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / 50 * 30 - pos->vx;
+            view->vpy = cue->y - (cue->y - pos->vy) / 50 * 30 - pos->vy - 1000;
+            view->vpz = cue->z - (cue->z - pos->vz) / 50 * 30 - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 174:
+            if (point < 37) {
+                view->vpx = D_800A57D8 * cue->x;
+                view->vpy = cue->y - 150;
+                view->vpz = cue->z - pos->vz;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 175:
+            if (point < 78) {
+                view->vpx = D_800A57D0 * (D_800A57D8 * cue->x) + 300;
+                view->vpy = D_800A57D0 * cue->y - 750;
+                view->vpz = D_800A57D0 * cue->z - 300;
+                if (D_800A57D0 < 151)
+                    D_800A57D0++;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz;
+            }
+            break;
+        case 176:
+            if (point < 14) {
+                view->vpx = D_800A57D8 * cue->x;
+                view->vpy = cue->y - 150;
+                view->vpz = cue->z - pos->vz;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+                camera->point = point;
+                camera->saved_point = point;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz;
+                camera->point = 13;
+                camera->saved_point = 13;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 177:
+            if (point < 19) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - 150;
+                view->vpz = cue->z;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+                camera->point = point;
+                camera->saved_point = point;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz;
+                camera->point = 19;
+                camera->saved_point = 19;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 180:
+            if (surface - pos->vy > 800) {
+                view->vpx = cue->target_x * rsin(cue->target_z) / 4096;
+                view->vpz = cue->target_x * rcos(cue->target_z) / 4096;
+                view->vpy = cue->target_y - 150;
+            } else {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+            }
+            view->vrx = 5 * scale / 4096 * rcos(D_800A57D4 * 48) / 4096;
+            view->vry = 5 * scale / 4096 * rsin(D_800A57D4 * 36) / 4096 - 150;
+            view->vrz = 5 * scale / 4096 * rsin(D_800A57D4 * 32) / 4096;
+            D_800A57D0 = 0;
+            break;
+        case 181:
+            if (pos->vy <= cue->y) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = 0;
+                view->vpz = cue->z - pos->vz;
+            } else {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+            }
+            view->vrx = 0;
+            view->vry = D_800A57D0 * 120 - 7350;
+            view->vrz = (720 - D_800A57D0 * 12) * scale / 4096 * rcos(D_800A57D4 * 30) / 4096;
+            if (D_800A57D0 < 60)
+                D_800A57D0++;
+            break;
+        case 182:
+            if (point < cue->point) {
+                view->vpx = D_800A57D8 * cue->x;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+                D_800A57B0 = view->vpx + pos->vx;
+                D_800A57B4 = view->vpy + pos->vy;
+                D_800A57B8 = view->vpz + pos->vz;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 183:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz;
+            view->vrx = D_800A57D8 * cue->target_x * D_800A57D0;
+            view->vry = cue->target_y * D_800A57D0 - 150;
+            view->vrz = cue->target_z * D_800A57D0;
+            if (point < 20 && D_800A57D0 < 150)
+                D_800A57D0++;
+            if (point == 146 && D_800A57D0 < 50)
+                D_800A57D0++;
+            if (point > 170 && D_800A57D0 < 150)
+                D_800A57D0++;
+            break;
+        case 185:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / 100 * 70 - pos->vx;
+            view->vpy = cue->y - (cue->y - pos->vy) / 100 * 70 - pos->vy;
+            view->vpz = cue->z - (cue->z - pos->vz) / 100 * 70 - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 186:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / 100 * D_800A57D0 - pos->vx;
+            view->vpy = cue->y - (cue->y - pos->vy) / 100 * D_800A57D0 - pos->vy;
+            view->vpz = cue->z - (cue->z - pos->vz) / 100 * D_800A57D0 - pos->vz;
+            if (D_800A57D0 < 80)
+                D_800A57D0++;
+            break;
+        case 187:
+            if (pos->vz <= -76000) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+                camera->point = 58;
+                camera->saved_point = 58;
+            } else {
+                view->vpx = D_800A57D8 * cue->target_x - pos->vx;
+                view->vpy = cue->target_y - pos->vy;
+                view->vpz = cue->target_z - pos->vz;
+                camera->point = 54;
+                camera->saved_point = 54;
+            }
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            D_800A57D0 = 0;
+            break;
+        case 188:
+            if (pos->vy <= cue->y) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = 1000;
+                view->vpz = cue->z - pos->vz;
+            } else {
+                int offset;
+
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                offset = pos->vy - 1000;
+                view->vpy = cue->y - offset;
+                view->vpz = cue->z - pos->vz;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 189:
+            view->vpx = D_800A57D8 * 3000;
+            view->vpy = 0;
+            view->vpz = 0;
+            switch (point) {
+            case 35:
+                if (pos->vx > D_800A57D8 * 15000) {
+                    view->vpx = D_800A57D8 * 13253 - pos->vx;
+                    view->vpy = 62651 - pos->vy;
+                    view->vpz = -161907 - pos->vz;
+                    camera->point = 36;
+                    camera->saved_point = 36;
+                } else {
+                    view->vry = -450;
+                }
+                break;
+            case 36:
+                if (pos->vx > D_800A57D8 * 18650) {
+                    view->vry = -450;
+                    view->vpx = D_800A57D8 * 13253 - pos->vx;
+                    view->vpy = 62651 - pos->vy;
+                    view->vpz = -161907 - pos->vz;
+                    camera->point = 36;
+                    camera->saved_point = 36;
+                } else {
+                    view->vry = -450;
+                }
+                break;
+            case 37:
+                if (pos->vx <= D_800A57D8 * 20690) {
+                    view->vry = -450;
+                } else {
+                    view->vpx = D_800A57D8 * 13253 - pos->vx;
+                    view->vpy = 62651 - pos->vy;
+                    view->vpz = -161907 - pos->vz;
+                    camera->point = 36;
+                    camera->saved_point = 36;
+                }
+                break;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 190:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / 70 * (70 - D_800A57D0) - pos->vx;
+            view->vpy = cue->y - (cue->y - pos->vy) / 70 * (70 - D_800A57D0) - pos->vy;
+            view->vpz = cue->z - (cue->z - pos->vz) / 70 * (70 - D_800A57D0) - pos->vz;
+            view->vrx = D_800A57D8 * cue->target_x;
+            view->vry = cue->target_y + D_800A57D0 * 20 - 150;
+            view->vrz = cue->target_z;
+            if (D_800A57D0 < 70)
+                D_800A57D0++;
+            break;
+        case 191:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz;
+            view->vrx = D_800A57D8 * cue->target_x;
+            view->vry = D_800A57D0 * cue->target_y - 150;
+            view->vrz = cue->target_z;
+            if (D_800A57D0 < 80)
+                D_800A57D0++;
+            break;
+        case 192:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / 50 * 30 - pos->vx;
+            view->vpy = cue->y - (cue->y - pos->vy) / 50 * 30 - pos->vy;
+            view->vpz = cue->z - (cue->z - pos->vz) / 50 * 30 - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 193:
+            if (point < 154) {
+                if (reverse == 0) {
+                    view->vpx = D_800A57D8 * 3000 + cue->x * rsin(yaw * rcos(D_800A57D4 * 12) / 4096) / 4096;
+                    view->vpz = cue->x * rcos(yaw * rcos(D_800A57D4 * 12) / 4096) / 4096 + 100;
+                    view->vpy = cue->y - 150;
+                } else {
+                    view->vpx = D_800A57D8 * 3000 + cue->x * rsin(yaw * rcos(D_800A57D4 * 12) / 4096 + 2047) / 4096;
+                    view->vpz = cue->x * rcos(yaw * rcos(D_800A57D4 * 12) / 4096 + 2047) / 4096 + 100;
+                    view->vpy = cue->y - 150;
+                }
+                view->vrx = cue->target_x * scale / 4096 * rcos(D_800A57D4 * 48) / 4096;
+                view->vry = cue->target_x * scale / 4096 * rsin(D_800A57D4 * 36) / 4096 - 150;
+                view->vrz = cue->target_z * scale / 4096 * rsin(D_800A57D4 * 32) / 4096;
+                D_800A57B0 = pos->vx + view->vpx;
+                D_800A57B4 = pos->vy + view->vpy;
+                D_800A57B8 = pos->vz + view->vpz;
+                D_800A57D0 = 0;
+            } else {
+                view->vpx = D_800A57B0 - (D_800A57B0 + D_800A57D8 * 234724) / 50 * D_800A57D0 - pos->vx;
+                view->vpy = D_800A57B4 - (D_800A57B4 - 267511) / 50 * D_800A57D0 - pos->vy;
+                view->vpz = D_800A57B8 - (D_800A57B8 - (-226176)) / 50 * D_800A57D0 - pos->vz;
+                if (D_800A57D0 < 50)
+                    D_800A57D0++;
+                view->vrx = cue->target_x * scale / 4096 * rcos(D_800A57D4 * 48) / 4096;
+                view->vry = (cue->target_x - D_800A57D0 / 2) * scale / 4096 * rsin(D_800A57D4 * 36) / 4096 - 150;
+                view->vrz = cue->target_z * scale / 4096 * rsin(D_800A57D4 * 32) / 4096;
+                camera->point = point;
+                camera->saved_point = point;
+            }
+            break;
+        case 194:
+            if (pos->vy <= cue->y) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = 0;
+                view->vpz = cue->z - pos->vz;
+            } else {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+            }
+            D_800A57D0 = 0;
+            break;
+        case 195:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / cue->target_x * D_800A57D0 - pos->vx;
+            view->vpy = cue->y - (cue->y - pos->vy) / cue->target_x * D_800A57D0 - pos->vy;
+            view->vpz = cue->z - (cue->z - pos->vz) / cue->target_x * D_800A57D0 - pos->vz;
+            if (D_800A57D0 < cue->target_y) {
+                D_800A57D0++;
+            } else {
+                view->vrx = 0;
+            }
+            view->vry = -150;
+            view->vrz = 0;
+            break;
+        case 196:
+            if (D_800A57D0 < 90 || D_800A57D0 > 135)
+                D_800A57D0 = 90;
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - D_800A57D8 * cue->target_x) / 45 * (D_800A57D0 % 45) - pos->vx;
+            view->vpy = cue->y - (cue->y - cue->target_y) / 45 * (D_800A57D0 % 45) - pos->vy;
+            view->vpz = cue->z - (cue->z - cue->target_z) / 45 * (D_800A57D0 % 45) - pos->vz;
+            if (D_800A57D0 < 134)
+                D_800A57D0++;
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            break;
+        case 197:
+            if (D_800A57D0 < 45 || D_800A57D0 > 90)
+                D_800A57D0 = 45;
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - D_800A57D8 * cue->target_x) / 45 * (D_800A57D0 % 45) - pos->vx;
+            view->vpy = cue->y - (cue->y - cue->target_y) / 45 * (D_800A57D0 % 45) - pos->vy;
+            view->vpz = cue->z - (cue->z - cue->target_z) / 45 * (D_800A57D0 % 45) - pos->vz;
+            if (D_800A57D0 < 89)
+                D_800A57D0++;
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            break;
+        case 198:
+            if (D_800A57D0 < 0 || D_800A57D0 > 45)
+                D_800A57D0 = 0;
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - D_800A57D8 * cue->target_x) / 45 * (D_800A57D0 % 45) - pos->vx;
+            view->vpy = cue->y - (cue->y - cue->target_y) / 45 * (D_800A57D0 % 45) - pos->vy;
+            view->vpz = cue->z - (cue->z - cue->target_z) / 45 * (D_800A57D0 % 45) - pos->vz;
+            if (D_800A57D0 < 44)
+                D_800A57D0++;
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            break;
+        case 199:
+            if (pos->vy <= cue->y) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = 2000;
+                view->vpz = cue->z - pos->vz;
+                D_800A57D0 = 0;
+            } else {
+                view->vpx = D_800A57D8 * cue->x - pos->vx + D_800A57D8 * cue->target_x * D_800A57D0;
+                view->vpy = cue->y - pos->vy + cue->target_y * D_800A57D0 + 2000;
+                view->vpz = cue->z - pos->vz + cue->target_z * D_800A57D0;
+                if (D_800A57D0 < 80)
+                    D_800A57D0++;
+            }
+            view->rz = rsin(D_800A57D4 * 30) * 30 / 4096 * 4096;
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            break;
+        case 201:
+            if (point < 81) {
+                view->vpx = D_800A57D8 * cue->x;
+                view->vpy = cue->y;
+                view->vpz = cue->z - pos->vz;
+                D_800A57D0 = 0;
+            } else {
+                view->vpx = D_800A57D8 * cue->x;
+                view->vpy = cue->y - D_800A57D0 * 100;
+                view->vpz = cue->z - pos->vz - D_800A57D0 * 80;
+                if (D_800A57D0 < 120)
+                    D_800A57D0++;
+            }
+            break;
+        case 202:
+            view->vpx = cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz;
+            view->rz = rcos(D_800A57D0 * 48) * 30 / 4096 * 4096;
+            D_800A57D0 = 1;
+            break;
+        case 203:
+            if (pos->vy < cue->y) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->target_y;
+                view->vpz = cue->z;
+                D_800A57B8 = pos->vz;
+            } else {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - pos->vy + cue->target_y;
+                view->vpz = D_800A57B8 - pos->vz + cue->z;
+            }
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            D_800A57D0 = 0;
+            break;
+        case 204:
+            if (pos->vx < -400) {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+            } else {
+                view->vpx = D_800A57D8 * cue->target_x - pos->vx;
+                view->vpy = cue->target_y - pos->vy;
+                view->vpz = cue->target_z - pos->vz;
+            }
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            D_800A57D0 = 0;
+            break;
+        case 205:
+            view->vpx = (cue->x - D_800A57D0 * 10) * D_800A57D8 - (D_800A57D8 * 3000 - D_800A57D0 * 6) * rcos(D_800A57D0 * 30) / 4096;
+            view->vpy = cue->y;
+            view->vpz = cue->z + 300;
+            if (D_800A57D0 < 400)
+                D_800A57D0++;
+            break;
+        case 206:
+            if (pos->vy <= cue->y) {
+                view->vpy = -150;
+            } else {
+                view->vpy = cue->y - pos->vy - 150;
+            }
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpz = cue->z - pos->vz;
+            D_800A57D0 = 0;
+            break;
+        case 207:
+            if (pos->vy - surface < -400) {
+                view->vpx = D_800A57D8 * cue->target_x;
+                view->vpy = cue->target_y;
+                view->vpz = cue->target_z;
+                camera->point = point;
+                camera->saved_point = point;
+            } else {
+                view->vpx = D_800A57D8 * cue->x - pos->vx;
+                view->vpy = cue->y - pos->vy;
+                view->vpz = cue->z - pos->vz;
+                camera->point = cue->point;
+                camera->saved_point = cue->point;
+            }
+            view->vrx = 0;
+            view->vry = -150;
+            view->vrz = 0;
+            D_800A57D0 = 0;
+            break;
+        case 208:
+            view->vpx = D_800A57D8 * cue->x;
+            view->vpy = cue->y - pos->vy + D_800A57D0 * 60;
+            view->vpz = cue->z - pos->vz - D_800A57D0 * 100;
+            if (D_800A57D0 < 100)
+                D_800A57D0++;
+            break;
+        case 209:
+            view->vpx = D_800A57D8 * cue->x - (D_800A57D8 * cue->x - pos->vx) / 100 * D_800A57D0 - pos->vx;
+            view->vpy = cue->y - (cue->y - pos->vy) / 100 * D_800A57D0 - pos->vy;
+            view->vpz = cue->z - (cue->z - pos->vz) / 100 * D_800A57D0 - pos->vz;
+            if (D_800A57D0 < 80)
+                D_800A57D0++;
+            break;
+        case 210:
+            view->vpx = (D_800A57D8 * 300 + rsin(D_800A57D0 * 40) * 2000 / 4096 * rsin(cue->z * D_800A57D0 + D_800A57D4)) / 4096;
+            view->vpz = (300 + rcos(D_800A57D0 * 40) * 2000 / 4096 * rcos(cue->z * D_800A57D0 + D_800A57D4)) / 4096 + 4000;
+            view->vpy = cue->y - 150;
+            D_800A57D0++;
+            break;
+        case 211:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy + D_800A57D0 * 40;
+            view->vpz = cue->z - pos->vz;
+            if (D_800A57D0 < 151)
+                D_800A57D0++;
+            break;
+        case 213:
+            if (point < 23) {
+                view->vpx = D_800A57D8 * cue->x;
+                view->vpy = cue->y * D_800A57D0 - 300;
+                view->vpz = cue->z - pos->vz;
+                D_800A57B0 = pos->vx + view->vpx;
+                D_800A57B4 = pos->vy + view->vpy;
+                D_800A57B8 = pos->vz + view->vpz;
+                if (D_800A57D0 < 100)
+                    D_800A57D0++;
+                camera->point = point;
+                camera->saved_point = point;
+            } else {
+                int offset = (D_800A57D0 - 100) * 40;
+                view->vpx = D_800A57B0 - pos->vx - D_800A57D8 * offset;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz - (D_800A57D0 - 100) * 60;
+                if (D_800A57D0 < 200)
+                    D_800A57D0++;
+                camera->point = 23;
+                camera->saved_point = 23;
+            }
+            break;
+        case 214: {
+            int offset = rcos(D_800A57D4 * 20) * 3000;
+            view->vpx = D_800A57D8 * cue->x - D_800A57D8 * offset / 4096;
+            view->vpy = cue->y;
+            view->vpz = cue->z;
+            D_800A57D0++;
+            break;
+        }
+        case 215:
+            view->vpx = D_800A57D8 * cue->x - pos->vx + rcos(D_800A57D4 * 8) * 1500 / 4096;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz - rcos(D_800A57D4 * 12) * 1500 / 4096;
+            D_800A57D0 = 0;
+            break;
+        case 216:
+            view->vpx = D_800A57D8 * cue->x - pos->vx + rsin(D_800A57D4 * 28) * 6000 / 4096;
+            view->vpy = cue->y - pos->vy;
+            view->vpz = cue->z - pos->vz - rcos(D_800A57D4 * 18) * 2500 / 4096;
+            D_800A57D0 = 0;
+            break;
+        case 217:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy + D_800A57D0;
+            view->vpz = cue->z * D_800A57D0;
+            if (D_800A57D0 < 201 && point != 20)
+                D_800A57D0++;
+            break;
+        case 218:
+            view->vpx = D_800A57D0 * (D_800A57D8 * cue->x) + 300;
+            view->vpy = D_800A57D0 * cue->y - 750;
+            view->vpz = D_800A57D0 * cue->z - 300;
+            if (D_800A57D0 < 151)
+                D_800A57D0++;
+            break;
+        case 219:
+            if (D_800A57D0 < 121) {
+                view->vpx = D_800A57D0 * D_800A57D0 * D_800A57D8 * cue->x;
+                view->vpy = D_800A57D0 * D_800A57D0 * cue->y - 150;
+                view->vpz = D_800A57D0 * D_800A57D0 * cue->z - 300;
+                D_800A57D0++;
+                D_800A57B0 = pos->vx + view->vpx;
+                D_800A57B4 = pos->vy + view->vpy;
+                D_800A57B8 = pos->vz + view->vpz;
+            } else {
+                view->vpx = D_800A57B0 - pos->vx;
+                view->vpy = D_800A57B4 - pos->vy;
+                view->vpz = D_800A57B8 - pos->vz;
+            }
+            break;
+        case 220:
+            view->vpx = D_800A57D8 * cue->x - pos->vx - D_800A57D0 * 50;
+            view->vpy = cue->y - pos->vy + D_800A57D0 * 100;
+            view->vpz = cue->z - (cue->z - pos->vz) / 50 * D_800A57D0 - pos->vz;
+            D_800A57D0++;
+            break;
+        case 221:
+            view->vpx = D_800A57D8 * cue->x - pos->vx;
+            view->vpy = cue->y - pos->vy + D_800A57D0 * 100;
+            view->vpz = cue->z - (cue->z - pos->vz) / 50 * D_800A57D0 - pos->vz;
+            if (D_800A57D0 < 101)
+                D_800A57D0++;
+            break;
+        case 222:
+            view->vpx = D_800A57D8 * -3000 + D_800A57D0 * 5;
+            view->vpy = cue->y - (cue->y - pos->vy) / 200 * D_800A57D0 - pos->vy - 200;
+            view->vpz = cue->z - (cue->z - pos->vz) / 60 * D_800A57D0 - pos->vz;
+            D_800A57D0++;
+            break;
+        }
+
+        switch (cue->target_mode) {
+        case 0:
+            view->vrx = D_800A57D8 * cue->target_x - pos->vx;
+            view->vry = cue->target_y - pos->vy;
+            view->vrz = cue->target_z - pos->vz;
+            break;
+        case 7:
+            view->vrx = D_800A57D8 * cue->target_x;
+            view->vry = cue->target_y - 150;
+            view->vrz = cue->target_z;
+            break;
+        case 12:
+            view->vrx = cue->target_x * scale / 4096 * rcos(D_800A57D4 * 48) / 4096;
+            view->vry = cue->target_y * scale / 4096 * rsin(D_800A57D4 * 36) / 4096 - 150;
+            view->vrz = cue->target_z * scale / 4096 * rsin(D_800A57D4 * 32) / 4096;
+            break;
+        case 13: {
+            int offset;
+
+            view->vrx = cue->target_x * scale / 4096 * rcos(D_800A57D4 * 48) / 4096;
+            offset = cue->target_x * scale / 4096 * rsin(D_800A57D4 * 36) / 4096 - 150;
+            view->vry = cue->target_y + offset;
+            view->vrz = cue->target_z * scale / 4096 * rsin(D_800A57D4 * 32) / 4096;
+            break;
+        }
+        case 14:
+            view->vrx = cue->target_x * scale / 4096 * rcos(D_800A57D4 * 48) / 4096;
+            view->vry = cue->target_y * scale / 4096 * rsin(D_800A57D4 * 36) / 4096 - 150;
+            view->vrz = cue->target_z + cue->target_x * scale / 4096 * rsin(D_800A57D4 * 32) / 4096;
+            break;
+        case 15:
+            view->vrx = cue->target_x * scale / 4096 * rcos(D_800A57D4 * 48) / 4096;
+            view->vry = cue->target_y * scale / 4096 * rsin(D_800A57D4 * 36) / 4096 - 450;
+            view->vrz = cue->target_z * scale / 4096 * rsin(D_800A57D4 * 32) / 4096;
+            break;
+        }
+
+        camera->world_x = pos->vx + view->vpx;
+        camera->world_y = pos->vy + view->vpy;
+        camera->world_z = pos->vz + view->vpz;
+        camera->base.view.super = 0;
+        i++;
+    }
+    D_800A57D4++;
+    return i;
 }
