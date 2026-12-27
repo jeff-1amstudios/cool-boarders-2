@@ -1890,4 +1890,8 @@ typedef struct FreeScoreTimings {
 
 PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int score, int *state, int paused);
 
+typedef struct FreeSoundTable {
+    int values[5];
+} FreeSoundTable;
+
 #endif

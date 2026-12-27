@@ -754,8 +754,8 @@ segments:
     - c
     - func_8007E7FC
   - - 146616
-    - asm
-    - body_23cb8
+    - c
+    - func_8007E820
   - - 147956
     - c
     - func_8007ED5C

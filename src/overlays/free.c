@@ -102,7 +102,7 @@ extern void *D_800A3BE4;
 extern void func_80081400(GsOT *ot, int kind, int active, int index,
                           int *position, int shift, u_long *scratch);
 
-extern void func_8007E820(int value, short angle, int active, int mode, int extra);
+extern int func_8007E820(int value, short angle, int active, int mode, int extra);
 
 extern int func_8006B8D0(GsOT *ot, int mode, int value, int changing, int extra);
 extern void func_8006C870(GsOT *ot, int kind, void *state, int changing, int value);
@@ -806,8 +806,8 @@ extern PACKET *func_8007C984(GsOT_TAG *tag, PACKET *packet, int x, int y, int sc
 extern PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int score, int frame);
 extern PACKET *func_8007CF70(GsOT_TAG *tag, PACKET *packet, int score, int frame);
 
-extern int D_8009741C[];
-extern int D_80097430[];
+extern int D_8009741C[5];
+extern int D_80097430[5];
 extern unsigned long *volatile D_80058F8C;
 extern volatile unsigned long D_80058F84;
 extern int D_800A2C18;
@@ -815,6 +815,14 @@ extern int D_800A2C1C;
 extern int D_800A2C20;
 extern int D_800A2C24;
 extern int D_800A2C28;
+
+extern FreeSoundTable D_80097444;
+extern FreeSoundTable D_80097458;
+extern FreeSoundTable D_8009746C;
+extern FreeSoundTable D_80097480;
+extern unsigned short D_800478D0;
+extern CardAudioSettings card_audio_settings;
+extern SoundTransferBank sound_transfer_banks[];
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -15610,4 +15618,90 @@ void func_8007E6D0(int unused, int mode)
     D_800A2C18 = 1486;
     D_800A2C1C = 0;
     D_800A2C20 = mode;
+}
+
+// FUNCTION: FREE.BIN:0x8007E820
+int func_8007E820(int value, short angle, int active, int mode, int extra)
+{
+    SpuVoiceAttr attr;
+    FreeSoundTable clock_scale = D_80097444;
+    FreeSoundTable clock_base = D_80097458;
+    FreeSoundTable noise_scale = D_8009746C;
+    FreeSoundTable sample_scale = D_80097480;
+    int amplitude;
+    int absolute;
+    short working;
+    int base, volume, scaled;
+    unsigned int level;
+
+    if (value > 224) value = 224;
+    absolute = __builtin_abs(angle);
+    working = absolute;
+    level = (unsigned char)card_audio_settings.music_volume;
+    amplitude = 0;
+    if (active) {
+        base = (rsin((short)absolute) >> 5) + 32;
+        if (mode == 1) {
+            if ((short)absolute < 1024) angle = working;
+            else angle = 2048 - absolute;
+            working = angle;
+            if (working < 768) volume = working * 3 / 4;
+            else if (working < 819) volume = (working - 819) * 5 / 3 + 614;
+            else volume = working * 2 - 1024;
+            scaled = volume * value >> 5;
+            base = value << 1;
+        } else {
+            scaled = value * 6;
+            base = base * value >> 4;
+        }
+        volume = scaled + base;
+        if (extra) volume = volume * 7 / 4;
+        amplitude = volume;
+        D_800A2C1C = (D_800A2C1C + amplitude) / 2;
+    } else {
+        D_800A2C1C -= D_800A2C1C / 4;
+        if (D_800A2C1C < 0) D_800A2C1C = 0;
+    }
+    attr.pitch = D_8009741C[mode];
+    attr.voice = 0x200000;
+    if (D_800478D0 == 0) {
+        volume = (int)(level * (D_800A2C1C * sample_scale.values[mode])) >> 12;
+    } else volume = 0;
+    if (volume > 0x3fff) volume = 0x3fff;
+    attr.volume.right = attr.volume.left = volume;
+    if (mode == D_800A2C20) {
+        attr.mask = 0x13;
+        SpuSetVoiceAttr(&attr);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            attr.mask = 0x93;
+            attr.addr = sound_transfer_banks[0].transfer_start +
+                sound_transfer_banks[0].offsets[D_80097430[mode]];
+            SpuSetKeyOnWithAttr(&attr);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_800A2C20 = mode;
+    }
+    if (active) {
+        base = (rsin(working) >> 5) + 16;
+        volume = value * 4 + (base * value >> 4);
+        if (extra) volume = volume * 7 / 4;
+        D_800A2C28 = (D_800A2C28 * 3 + volume) / 4;
+    } else {
+        D_800A2C28 -= D_800A2C28 / 4;
+    }
+    volume = clock_base.values[mode] + value * clock_scale.values[mode] / 224;
+    attr.mask = 3;
+    attr.voice = 0x400000;
+    D_800A2C24 = (D_800A2C24 + volume) / 2;
+    if (D_800478D0 == 0) {
+        volume = (int)(level * (D_800A2C28 * noise_scale.values[mode])) >> 13;
+    } else volume = 0;
+    if (volume > 0x3fff) volume = 0x3fff;
+    attr.volume.right = attr.volume.left = volume;
+    SpuSetVoiceAttr(&attr);
+    SpuSetNoiseClock(D_800A2C24);
+    return amplitude;
 }
