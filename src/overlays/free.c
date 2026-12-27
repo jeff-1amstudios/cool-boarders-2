@@ -698,6 +698,24 @@ extern int func_8006A9FC(int cue);
 
 extern int func_80075784(FreePlaybackResetView *player);
 
+extern int D_80047D58[];
+extern int D_800A29DC;
+extern int func_80063114(FileLoadState *state, short *settings);
+extern int func_80076840(void);
+extern int func_80077580(void);
+extern void func_80080F50(void);
+extern void func_80066604(void);
+extern void func_800762D8(void);
+extern void func_80076EEC(void);
+extern void func_80062D7C(short *state, int mode, int active, int special);
+extern void func_800934C4(int near_limit, int distance);
+extern void func_8005B8C4(void);
+extern int func_8005BE88(int mode, int limit);
+extern void func_8007A764(void);
+extern void func_80063850(void);
+extern void func_800775E0(void);
+extern void func_80076888(void);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -11452,4 +11470,146 @@ void func_80061FAC(FreeSpeedPlayer *player, int force, int half_speed, int stron
             player->velocity_z = scaled_z;
         }
     }
+}
+
+// FUNCTION: FREE.BIN:0x800628C4
+int func_800628C4(FileLoadState *state, int mode)
+{
+    short success;
+    short special;
+    short record_index;
+    short saved_variant;
+    short *settings;
+    int index;
+    int offset;
+    /* The animation index is reused for the frame limit and exit code. */
+    int value;
+    FreeObject **players;
+    FreeObject **player_base;
+    CardGameSettings *game;
+    CardAudioSettings *audio;
+    int initial_mode;
+
+    SetDispMask(1);
+    if (mode < 0) {
+        D_800A29DC = D_80047D58[-mode];
+    }
+    settings = D_800A3C14;
+    D_800983E4 = settings[18] != 0;
+    D_800983E0 = -(settings[19] != 0);
+    if (mode == 1) {
+        D_800983E0 = -(D_800A3C04->mode != 0);
+    }
+
+    game = D_800A39D4;
+    audio = D_800A3C08;
+    audio->cd_volume = game->values[3];
+    audio->effect_volume = game->values[2];
+
+    success = func_80063114(state, settings);
+    success &= func_8005B644();
+    success &= func_80076840();
+    success &= func_80077580();
+    func_80080F50();
+    func_80066604();
+    func_800762D8();
+    func_80076EEC();
+
+    for (value = 0; value < 2; value++) {
+        offset = value * sizeof(SelectionSettings);
+        func_8006514C((FreeAnimationPlayerView *)D_800A39C8[value], value,
+                      -(*(short *)((unsigned char *)D_800A3C14 + offset) == 6));
+    }
+
+    if (success) {
+        func_80063BB8(D_800A2954, D_800A39A0, D_800A2958->count);
+        if (mode == 0) mode = 4;
+        else if (mode > 0) {
+            if (mode == 2) mode = 9;
+            else mode = 7;
+        } else mode = 8;
+    } else {
+        mode = 0;
+    }
+
+    initial_mode = mode;
+    if ((unsigned int)mode < 2) goto done;
+    if ((unsigned int)(mode - 10) < 2) goto done;
+    player_base = D_800A39C8;
+    for (;;) {
+        if ((unsigned int)(mode - 12) < 2) goto done;
+
+        record_index = ((FreeSelectionState *)D_800A3C14)->record_index;
+        special = -(record_index == 1);
+        if (record_index == 6) special = -1;
+        if (record_index == 15) special = -1;
+        func_80062D7C(D_800A3C14, mode, 0, special);
+        func_800934C4(D_800A3DB0, 400);
+        func_8007A240(300);
+
+        if (mode < 6) {
+            if (mode >= 2) mode = func_8005BE88(2, 0);
+        }
+        if (mode >= 6 && (mode < 9 || (special = -1, mode == 9))) {
+            func_80062D7C(D_800A3C14, mode, -1, special);
+            saved_variant = ((FreeSelectionState *)D_800A3C14)->variant;
+            switch (mode) {
+            case 6:
+            case 7:
+                value = ((FreePlayerInit *)D_800A39C8[0])->record.value_10;
+                ((FreeSelectionState *)D_800A3C14)->variant = 16;
+                break;
+            case 8:
+                value = 1800;
+                index = rand();
+                func_80060244(D_800A39C8[0], -((index & 1) == 0) & 5);
+                break;
+            case 9:
+                value = ((FreePlayerInit *)D_800A39C8[0])->record.value_10;
+                break;
+            }
+
+            index = 0;
+            players = player_base;
+            do {
+                ((FreeFramePlayer *)players[index])->frame_count = 0;
+                index++;
+            } while (index < 2);
+            ((FreeFramePlayer *)D_800A39C8[0])->secondary_view = -1;
+
+            mode = func_8005BE88(mode, value);
+            switch (initial_mode) {
+            case 7:
+                mode = 1;
+                break;
+            case 8:
+            case 9:
+                mode = -(((FreeFramePlayer *)D_800A39C8[0])->frame_count < value) & 13;
+                break;
+            }
+            ((FreeSelectionState *)D_800A3C14)->variant = saved_variant;
+        }
+
+        func_8007A764();
+        if ((unsigned int)mode < 2) goto done;
+        if ((unsigned int)(mode - 10) < 2) break;
+    }
+
+done:
+    VSync(0);
+    SpuSetKey(0, 0x7f80ff);
+    func_8005B8C4();
+    func_80063850();
+    func_800775E0();
+    func_80076888();
+
+    switch (mode) {
+    case 1: value = 2; break;
+    case 10: value = 3; break;
+    case 11: value = 4; break;
+    case 12: value = 5; break;
+    case 13: value = 0; break;
+    default: value = 1; break;
+    }
+    return value;
 }
