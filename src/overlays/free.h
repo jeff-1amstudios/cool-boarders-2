@@ -2234,4 +2234,8 @@ typedef struct FreeResultBarLimits {
     unsigned short entries[3][3];
 } FreeResultBarLimits;
 
+typedef struct FreeBarHeights {
+    unsigned short values[10];
+} FreeBarHeights;
+
 #endif

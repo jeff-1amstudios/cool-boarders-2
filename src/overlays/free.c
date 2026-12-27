@@ -944,6 +944,8 @@ extern SPRT *func_8008E7CC(u_long *ordering_table, SPRT *cursor);
 extern void *func_8008E99C(u_long *ordering_table, void *cursor, short x, short y,
                           short width, CVECTOR *colors);
 
+extern FreeBarHeights D_80097C9C;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -21136,5 +21138,62 @@ DR_OFFSET *func_8008E110(u_long *ordering_table, void *cursor,
     page->code[0] = command;
     page->tag = (tag & 0xff000000) | (*ordering_table & 0xffffff);
     *ordering_table = (*ordering_table & 0xff000000) | ((unsigned int)page & 0xffffff);
+    return cursor;
+}
+
+// FUNCTION: FREE.BIN:0x8008E99C
+void *func_8008E99C(u_long *ordering_table, void *cursor, short x, short y,
+                    short width, CVECTOR *colors)
+{
+    FreeBarHeights heights = D_80097C9C;
+    short remaining;
+    short red_step, green_step, blue_step;
+    short i;
+    short stride = 1, right = 1, left = 0;
+    POLY_F4 *quad;
+
+    red_step = (colors[1].r - colors[0].r) / 10;
+    green_step = (colors[1].g - colors[0].g) / 10;
+    blue_step = (colors[1].b - colors[0].b) / 10;
+    for (i = 0; i < (short)(width / 9); i++) {
+        quad = cursor;
+        cursor = quad + 1;
+        ((u_char *)&quad->tag)[3] = 5;
+        quad->code = 0x2a;
+        quad->r0 = colors[0].r + i * red_step;
+        quad->g0 = colors[0].g + i * green_step;
+        quad->b0 = colors[0].b + i * blue_step;
+        quad->x0 = x + (left * 8 - 160) + i * stride * 9;
+        quad->y0 = y - (heights.values[i] + 120);
+        quad->x1 = x + (short)(right * 8 - 160) + i * stride * 9;
+        quad->y1 = y - (heights.values[i] + 120);
+        quad->x2 = x + (left * 8 - 160) + i * stride * 9;
+        quad->y2 = y - 120;
+        quad->x3 = x + (short)(right * 8 - 160) + i * stride * 9;
+        quad->y3 = y - 120;
+        ((PrimitiveTag *)quad)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (u_long)quad;
+    }
+    remaining = width % 9;
+    i = width / 9;
+    if (remaining != 0) {
+        quad = cursor;
+        cursor = quad + 1;
+        ((u_char *)&quad->tag)[3] = 5;
+        quad->code = 0x2a;
+        quad->r0 = colors[0].r + i * red_step;
+        quad->g0 = colors[0].g + i * green_step;
+        quad->b0 = colors[0].b + i * blue_step;
+        quad->x0 = x + (short)(left * remaining - 160) + i * stride * 9;
+        quad->y0 = y - (heights.values[i] + 120);
+        quad->x1 = x + (short)(right * remaining - 160) + i * stride * 9;
+        quad->y1 = y - (heights.values[i] + 120);
+        quad->x2 = x + (short)(left * remaining - 160) + i * stride * 9;
+        quad->y2 = y - 120;
+        quad->x3 = x + (short)(right * remaining - 160) + i * stride * 9;
+        quad->y3 = y - 120;
+        ((PrimitiveTag *)quad)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (u_long)quad;
+    }
     return cursor;
 }
