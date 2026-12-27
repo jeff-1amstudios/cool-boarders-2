@@ -8,8 +8,8 @@ extern void func_8007A41C(void *allocation);
 extern void func_8007935C(void);
 extern HpCleanupResource *D_8009B878;
 extern void *D_80099494;
-extern void *D_8009A74C;
-extern void *D_8009A750;
+extern GsOT_TAG *D_8009A74C;
+extern GsOT_TAG *D_8009A750;
 extern int *D_8009A76C;
 
 extern PACKET *D_8009A760[2];
@@ -606,6 +606,33 @@ extern void *func_80090944(void *command, BpAnimationState *state,
 
 extern void *func_800913C0(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
+
+extern unsigned int func_8005B84C(unsigned int value, int mode);
+extern void func_8005B8EC(int value);
+extern void func_800631F0(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void func_8005BABC(int mode);
+extern void func_80063700(HpRider *rider, int player, int character, int tuning, int option,
+                          void *first, void *second, void *third);
+extern void func_80063C48(HpRideResource *data, void *companion, int enabled, int mode,
+                          int option, int flags);
+extern void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, int keep_motion);
+extern int D_80099488;
+extern int D_8009948C;
+extern HpRider D_8009949C[1];
+extern unsigned char D_800994F7;
+extern void *D_80099498;
+extern BpMenuEntry D_80093370[160];
+extern BpMenuEntry *D_8009A774;
+extern int D_8009A778;
+extern unsigned char D_8009BAF0;
+extern char *D_8009BC48[6];
+extern SVECTOR D_80099478;
+extern short D_8009A770;
+extern int D_8009A7BC[5];
+extern char D_80091870[9];
+extern char D_8009187C[5];
+extern char D_80091884[8];
+extern char D_8009188C[7];
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -8428,4 +8455,131 @@ BpAnimationFrame *func_8009131C(unsigned int frame_index, BpAnimationFrame *fram
         }
     }
     return frame;
+}
+
+// FUNCTION: HP.BIN:0x8005AF44
+void func_8005AF44(int course, int enabled, int flag, int state, int flags)
+{
+    int i;
+    GsOT *ot;
+    int offset;
+    BpInputEntry *config;
+    int selector;
+    int option;
+    int scale_value;
+    int character;
+    int loop_enabled;
+    int tuning;
+    BpMenuEntry *entry;
+
+    D_80099488 = 0;
+    func_8005B84C(0, 0);
+    D_8009948C = 0;
+    func_8005B8EC(2);
+    i = 0;
+    D_8009336C = 0;
+    do {
+        ot = &D_8009A724[i * 2];
+        offset = i * 8;
+        func_800631F0(ot, *(GsOT_TAG **)((unsigned char *)&D_8009A74C + offset), 11);
+        func_800631F0(&D_8009A724[i * 2 + 1], *(GsOT_TAG **)((unsigned char *)&D_8009A750 + offset), 11);
+        i++;
+    } while (i < 1);
+    func_8005BABC(0);
+    for (i = 0; i < 1; i++) {
+        selector = 0;
+        if (i != 0) {
+            selector = i != 2;
+        }
+        config = (BpInputEntry *)D_8009BABC + selector;
+        character = config->value;
+        tuning = config->mode;
+        option = -1;
+        if (i != 0) {
+            character = ~character;
+        }
+        func_80063700(&D_8009949C[i], i, character, tuning, option,
+                      (unsigned char *)&D_8009949C[i] + 0x80,
+                      (unsigned char *)&D_8009949C[i] + 0x380,
+                      (unsigned char *)&D_8009949C[i] + 0xd80);
+        if (i == 0) {
+            D_800994F7 = 0x80;
+        }
+    }
+    i = 0;
+    loop_enabled = enabled;
+    D_80099498 = D_80099494;
+    do {
+        func_80063C48((HpRideResource *)(&D_8009B878)[i], (&D_80099494)[i],
+                      loop_enabled, 0x31, 0, flags);
+        func_8005F200((HpRideResource *)(&D_8009B878)[i], (HpStartRecord *)&D_8009949C[i], 0, 0);
+        i++;
+    } while (i < 1);
+
+    D_8009A774 = D_80093370 + course * 10;
+    i = 0;
+    entry = D_8009A774;
+    do {
+        entry->enabled = ~entry->value >> 31;
+        i++;
+        entry++;
+    } while (i < 10);
+    D_8009A778 = -1;
+    D_8009BAF0 = 0;
+
+    ((unsigned char *)&D_8009A780.tag)[3] = 3;
+    D_8009A780.code = 0x60;
+    D_8009A780.r0 = 0;
+    D_8009A780.g0 = 0;
+    D_8009A780.b0 = 0;
+    D_8009A780.code |= 2;
+    D_8009A780.x0 = -D_80058E10 / 2;
+    D_8009A780.y0 = -D_80058E18 / 2;
+    D_8009A780.w = D_80058E10;
+    D_8009A780.h = D_80058E18;
+    SetDrawMode(&D_8009A7A0, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    D_8009BAB8 = 0;
+
+    ((unsigned char *)&D_8009A790.tag)[3] = 3;
+    D_8009A790.code = 0x60;
+    D_8009A790.r0 = 0;
+    D_8009A790.g0 = 0;
+    D_8009A790.b0 = 0;
+    D_8009A790.code |= 2;
+    D_8009A790.x0 = -D_80058E10 / 2;
+    D_8009A790.y0 = -D_80058E18 / 2;
+    D_8009A790.w = D_80058E10;
+    D_8009A790.h = D_80058E18;
+    SetDrawMode(&D_8009A7AC, 0, 0, GetTPage(0, 2, 0, 0), 0);
+
+    for (i = 5; i >= 0; i--) {
+        D_8009BC48[i] = 0;
+    }
+    i = 0;
+    D_8009BC48[2] = D_80091870;
+    D_8009BC48[5] = D_8009187C;
+    D_8009BC48[3] = D_80091884;
+    D_8009BC48[4] = D_8009188C;
+    D_8009BAC4 = 0x12;
+
+    D_80099470.vx = 0x1000;
+    D_80099470.vy = 0x1000;
+    D_80099470.vz = 0x1000;
+    scale_value = 0x1000 >> D_80093368;
+    D_8009A770 = flag;
+    D_8009A7B8 = state;
+    D_80099478.vx = scale_value;
+    D_80099478.vy = scale_value;
+    D_80099478.vz = scale_value;
+    do {
+        if (((HpRideResource *)(&D_8009B878)[i])->record->kind == 5) {
+            D_80099480[i] = 0xc00;
+        } else {
+            D_80099480[i] = 0x1000;
+        }
+        i++;
+    } while (i < 1);
+    for (i = 4; i >= 0; i--) {
+        D_8009A7BC[i] = 0;
+    }
 }
