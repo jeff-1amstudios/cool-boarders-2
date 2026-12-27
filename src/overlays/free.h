@@ -1964,4 +1964,11 @@ typedef SPRT *(*FreeRecordDrawSprite)(u_long *, SPRT *, int, int, SpriteTexture 
 typedef unsigned char *(*FreeRecordDrawPanel)(u_long *, unsigned char *, int, int, int, int,
                                               int, CVECTOR *, unsigned int, unsigned int);
 
+typedef struct FreeScoreHighlight {
+    unsigned char unknown_00[0x10];
+    int row;
+    unsigned char unknown_14[0x10];
+    int total;
+} FreeScoreHighlight;
+
 #endif
