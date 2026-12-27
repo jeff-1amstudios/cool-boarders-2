@@ -1971,4 +1971,9 @@ typedef struct FreeScoreHighlight {
     int total;
 } FreeScoreHighlight;
 
+typedef struct FreeRecordSelection {
+    unsigned char unknown_00[0x14];
+    int row;
+} FreeRecordSelection;
+
 #endif
