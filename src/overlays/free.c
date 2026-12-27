@@ -113,8 +113,8 @@ extern void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int 
 extern void func_8006CF2C(GsOT *ot, void *state, int changing, int value, int extra);
 extern int func_8006BBA8(GsOT *ot, void *state, int changing, FreeObject *object,
                          int value, int previous, int active, int mode);
-extern void func_8006CB5C(GsOT *ot, void *state, int value, void *entries,
-                          int count, int sixth, int seventh, int eighth, int flags);
+extern void func_8006CB5C(GsOT *ot, void *times, int count, FreeScoreEntry *entries,
+                          int entry_count, int x, int y, int mode, int penalty);
 extern void func_8006BF8C(GsOT *ot, FreeTelemetry *entry, void *state_data,
                           int direction, int changing, int extra);
 extern short D_800A28E0;
@@ -759,6 +759,14 @@ extern PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
                              int *counter, int paused, int value);
 
 extern PACKET *func_8008CC2C(GsOT_TAG *tag, PACKET *packet, int *state, int paused);
+
+extern int func_8005F61C(int index, int value, int baseline, int penalty);
+extern void func_800786DC(GsOT *ot, int x, int y, int value, int draw_mode);
+extern void func_80077DEC(GsOT *ot, int x, int y, unsigned int time);
+extern void func_80076A04(GsOT *ot, int x, int y, int mode);
+extern void func_80078AF8(GsOT *ot, int x, int y, unsigned int first_time,
+                          unsigned int second_time, int score);
+extern void func_80076C9C(GsOT *ot, int mode);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -12556,5 +12564,85 @@ void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int duratio
             if (*timer < duration) (*timer)++;
             else *timer = -1;
         }
+    }
+}
+
+// FUNCTION: FREE.BIN:0x8006CB5C
+void func_8006CB5C(GsOT *incoming_ot, void *incoming_times, int count, FreeScoreEntry *entries,
+                   int entry_count, int x, int y, int mode, int penalty)
+{
+    int checkpoint = count;
+    GsOT *ot = incoming_ot;
+    int *times = incoming_times;
+    int i;
+    int row;
+    int total;
+    int column;
+    int base = -152;
+
+    if (checkpoint > 3) {
+        checkpoint = 3;
+    }
+    row = -84;
+    total = 0;
+    column = -118;
+    switch (mode) {
+    case -1:
+    case 1:
+    case 5:
+        break;
+    case 2:
+    case 3:
+    case 4:
+        switch (mode) {
+        case 2:
+            total = penalty;
+            break;
+        case 3:
+            for (i = 0; i < entry_count; i++) {
+                total += entries[i].score;
+            }
+            break;
+        case 4:
+            for (i = 0; i < entry_count; i++) {
+                total += entries[i].score;
+            }
+            total = func_8005F61C(D_800A3C14[10], total, times[checkpoint] - times[0], penalty);
+            break;
+        }
+        func_800786DC(ot, base + x - 8, y - 31, total, -1);
+        func_80076A04(ot, base + x, y - 44, mode);
+        break;
+    default:
+        func_80077DEC(ot, column + x, row + y, times[checkpoint] - times[0]);
+        i = 0;
+        column = base + 28;
+        row += 13;
+        do {
+            if (i < checkpoint - 1 || count > 3) {
+                func_8007856C(ot, column, row, times[i + 1] - times[i]);
+            } else if (i < checkpoint) {
+                func_8007856C(ot, column, row, times[i + 1] - times[i]);
+            } else {
+                func_80093F0C(ot->org + 3, D_800A3BE0, D_800A2A08, column, row, 0);
+            }
+            row += 9;
+            i++;
+        } while (i < 3);
+        for (i = 0; i < entry_count; i++) {
+            total += entries[i].score;
+        }
+        func_800786DC(ot, base, -31, total, 0);
+        func_80076A04(ot, base, -31, mode);
+        break;
+    }
+
+    checkpoint--;
+    if (mode != -1) {
+        if (checkpoint < 0) {
+            checkpoint = 0;
+        }
+        func_80078AF8(ot, 76, -83, D_800A39B8[3], D_800A39B8[checkpoint], D_800A39B8[12]);
+        func_80076C9C(ot, count);
     }
 }
