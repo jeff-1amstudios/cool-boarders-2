@@ -616,6 +616,9 @@ extern int D_8009A458;
 extern short D_8009A45C;
 extern int D_800A2C30;
 extern void func_80015D84(unsigned long voices, int volume);
+extern int D_800987F0;
+extern char D_800972B8[9];
+extern void func_80093FA0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
 
 extern unsigned short D_8009A460[5][6];
 extern unsigned short D_8009DE28;
@@ -10468,4 +10471,86 @@ void func_80094868(void)
     D_8009DE36 = 4;
     D_8009DE38 = 1;
     D_8009DE3A = 0x800;
+}
+
+// FUNCTION: FREE.BIN:0x80074BA4
+static __inline__ void free_draw_choice_highlight(GsOT *ot, short x, short y,
+                                                short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_800987EC) {
+        D_800987EE += 10;
+        if (D_800987EE > 255) {
+            D_800987EE = 255;
+            D_800987EC = 0;
+        }
+    } else {
+        D_800987EE -= 10;
+        if (D_800987EE < 0) {
+            D_800987EE = 0;
+            D_800987EC = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_800987EE;
+    tile.g0 = D_800987EE;
+    tile.b0 = D_800987EE;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_80094DF4(ot->org, &mode);
+}
+
+int func_80074BA4(GsOT *ot, char *prompt, int column, int row,
+                  unsigned int buttons, unsigned int previous)
+{
+    short x, y, width, height;
+    char *choices;
+    int halfWidth;
+    int result;
+    unsigned int pressed;
+
+    func_800942C8(D_800A3BEC, 0, 0x54, 0x54, 0x70);
+    choices = D_800972B8;
+    if (!*prompt) {
+        D_800987F0 = 0;
+    }
+    func_80093FA0(&ot->org[3], D_800A3BEC, prompt, column, row, 0);
+    halfWidth = strlen(choices) * D_800A39F0[D_800A3BEC].sprite.w / 2;
+    row++;
+    result = 1;
+    func_80093FA0(&ot->org[3], D_800A3BEC, choices, -1, row, 0);
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x840) {
+        result = D_800987F0 ? -1 : 0;
+    }
+    if (result == 1) {
+        if (pressed & 0x8000) {
+            D_800987F0 = -halfWidth;
+        }
+        if (pressed & 0x2000) {
+            D_800987F0 = 0;
+        }
+    }
+
+    x = D_800987F0;
+    y = row * D_800A39F0[D_800A3BEC].sprite.h - (D_80058E18 >> 1);
+    width = halfWidth;
+    height = D_800A39F0[D_800A3BEC].sprite.h;
+
+    free_draw_choice_highlight(ot, x, y, width, height);
+    return result;
 }
