@@ -794,7 +794,7 @@ extern void func_80095F24(GsOT_TAG *tag, int index, char *text, int x, int y, in
 
 extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
 extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
-extern void func_80091424(CombResourceArchive *archive);
+extern unsigned int func_80091424(CombResourceArchive *archive);
 extern int func_80063D2C(void);
 extern char *D_800A4AB0;
 extern CombResourceArchive *D_800A4AB4;
@@ -20805,4 +20805,30 @@ PACKET *func_8008E988(GsOT_TAG *tag, PACKET *packet, int x, int y,
         ((PrimitiveTag *)tag)->address = (unsigned long)current;
     } while (value > 0);
     return packet;
+}
+
+// FUNCTION: COMB.BIN:0x80091424
+unsigned int func_80091424(CombResourceArchive *table)
+{
+    unsigned int *base = (unsigned int *)table;
+    unsigned int count = table->count;
+    unsigned int offset;
+    unsigned int *source;
+    unsigned int **destination;
+    int i;
+
+    if (table->relocated != 0 && table->relocated < 255) {
+        i = 1;
+        if (count != 0) {
+            source = (unsigned int *)table->entries;
+            destination = (unsigned int **)table;
+            do {
+                offset = *source++;
+                destination[i] = base + offset;
+                i++;
+            } while (i <= (int)count);
+        }
+        table->relocated = 0;
+    }
+    return count;
 }
