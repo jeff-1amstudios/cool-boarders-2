@@ -15860,3 +15860,140 @@ normal_impact:
     }
     response->last_surface = -1;
 }
+
+// FUNCTION: COMB.BIN:0x80073AFC
+short func_80073AFC(CombRacePlayer *first_player, CombRacePlayer *second_player)
+{
+    CombResultPlayerView *first = (CombResultPlayerView *)first_player;
+    CombResultPlayerView *second = (CombResultPlayerView *)second_player;
+    short *airborne[2];
+    int countdown[2];
+    /* Two animation IDs, active index, update mode, and a cleared word. */
+    int entries[2][5];
+    unsigned int old_buttons;
+    unsigned int old_second;
+    int volume = 128;
+    int sample = 13;
+    int i;
+    int mode;
+    int index;
+    int selection = -1; /* The velocity gate compares -1 with itself. */
+    int frame;
+    unsigned int buttons;
+    unsigned int second_buttons;
+    CombResultPlayerView *player;
+    int *animation;
+
+    for (i = 0; i < 2; i++) {
+        index = ((CombResultPlayerView *)D_800A5B10[i])->result_state->rank;
+        player = (CombResultPlayerView *)D_800A5B10[i];
+        player->state_4918 = 0;
+        player->state_7cc = 0;
+        /* Keep the mode readbacks. They affect loop hoisting even though
+           the sound choice below overwrites mode before it is used. */
+        switch (index) {
+        case 1:
+            entries[i][0] = 90;
+            entries[i][1] = 91;
+            entries[i][4] = 0;
+            mode = entries[i][4];
+            player->result = 9;
+            if (i == 0) {
+                rand();
+            }
+            break;
+        case 2:
+            entries[i][0] = 94;
+            entries[i][1] = 95;
+            entries[i][4] = 0;
+            mode = entries[i][4];
+            player->result = 10;
+            if (i == 0) {
+                rand();
+            }
+            break;
+        default:
+            entries[i][0] = 94;
+            entries[i][1] = 95;
+            entries[i][4] = 0;
+            mode = entries[i][4];
+            player->result = 10;
+            if (i == 0) {
+                sample = rand() % 1 + 14;
+            }
+            break;
+        }
+        entries[i][2] = 0;
+        entries[i][3] = 1;
+        if (selection == -1) {
+            player->velocity_x /= 2;
+            player->velocity_z /= 2;
+        }
+        countdown[i] = 30;
+        airborne[i] = &player->airborne;
+    }
+
+    /* The random calls advance the generator even for a single choice. */
+    mode = rand() % 1 + 21;
+    if (first->place > second->place) {
+        mode = rand() % 1 + 23;
+    }
+    if (first->place == second->place) {
+        mode = 22;
+        first->result = 11;
+        second->result = 11;
+    }
+    func_80015C8C(1486, 0x100000, sample, volume);
+    if (mode >= 0) func_80069D40(mode);
+
+    frame = 0;
+    second_buttons = 0;
+    buttons = 0;
+    first->state_754 = 0;
+    first->state_1a = 0;
+    for (;;) {
+        func_8005B8D0();
+        old_buttons = buttons;
+        buttons = func_80075A68();
+        old_second = second_buttons;
+        second_buttons = func_80075AFC(buttons);
+        for (index = 0; index < 2; index++) {
+            if (countdown[index] != 0) {
+                if (*airborne[index] == 0) {
+                    countdown[index]--;
+                    buttons = D_8009FF5C | D_8009FF64;
+                } else {
+                    buttons = D_8009FF64;
+                }
+                ((CombResultPlayerView *)D_800A5B10[index])->buttons = buttons;
+                if (index == 1) second_buttons = buttons;
+                func_80065F5C((CombPlaybackPlayerView *)D_800A5B10[index], 0, 0);
+                if (countdown[index] == 0) func_80069D84(-1, D_800A5D5C->character);
+            } else {
+                animation = entries[index];
+                if (((CombResultPlayerView *)D_800A5B10[index])->animation == animation[0] &&
+                    ((CombResultPlayerView *)D_800A5B10[index])->animation_complete == -1) {
+                    animation[2] = 1;
+                    animation[3] = 2;
+                }
+                func_8007379C(D_800A5B10[index], animation[animation[2]], animation[3], 0);
+            }
+        }
+        func_8005FB48(2, -1);
+        func_8005EDC4((CombPlayerHeadingView *)first, first->speed);
+        func_8005D774(5, 5, -1);
+        if ((((buttons ^ old_buttons) & buttons & D_8009FF76) ||
+             ((second_buttons ^ old_second) & second_buttons & D_8009FF76)) &&
+            countdown[0] == 0 && countdown[1] == 0) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (frame == 180) first->transition = 0;
+        if (first->transition == -2) break;
+        volume--;
+        if (volume > 0) func_80015D84(0x100000, volume);
+        else func_80015D84(0x100000, 0);
+        frame++;
+    }
+    SpuSetKey(0, 0x100000);
+    return -1;
+}

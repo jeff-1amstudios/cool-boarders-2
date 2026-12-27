@@ -2126,4 +2126,35 @@ typedef struct CombImpactPlayerView {
 
 void func_800728EC(CombPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
+typedef struct CombResultPlayerView {
+    unsigned char unknown_0000[0x1A];
+    short state_1a;
+    unsigned char unknown_001c[0xC];
+    unsigned int buttons;
+    unsigned char unknown_002c[0x12];
+    short airborne;
+    unsigned char unknown_0040[0x1A0];
+    int speed;
+    unsigned char unknown_01e4[0x4DC];
+    int animation_complete;
+    int animation;
+    unsigned char unknown_06c8[0x8C];
+    int state_754;
+    unsigned char unknown_0758[0x74];
+    int state_7cc;
+    int result;
+    unsigned char unknown_07d4[0x1C];
+    int transition;
+    unsigned char unknown_07f4[0x40F4];
+    int velocity_x;
+    int velocity_y;
+    int velocity_z;
+    unsigned char unknown_48f4[0x24];
+    short state_4918;
+    unsigned char unknown_491a[2];
+    short place;
+    unsigned char unknown_491e[2];
+    CombResultState *result_state;
+} CombResultPlayerView;
+
 #endif
