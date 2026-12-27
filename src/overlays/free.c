@@ -565,6 +565,7 @@ extern FreeResultPositions D_80097AFC;
 
 extern void func_80017074(int track, int mode);
 extern SpriteTexture D_80097C28;
+extern DisplayTextureSet3 D_80097C34;
 extern PACKET *func_8008CEF8(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y, int mode, int phase);
 extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
@@ -10112,6 +10113,47 @@ PACKET *func_8008CC2C(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
     } else if (paused == 0) {
         ++*state;
         D_80047DC0 += 2;
+    }
+    return packet;
+}
+
+// FUNCTION: FREE.BIN:0x8008CEF8
+PACKET *func_8008CEF8(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                      int offset_x, int offset_y, int mode, int phase)
+{
+    int vertical_offset = offset_y;
+    int selection = mode;
+    int animation_phase = phase;
+    DisplayTextureSet3 textures = D_80097C34;
+    int draw_y = 48;
+    SpriteTexture *texture = textures.entries;
+
+    SpriteTexture *start = texture;
+    int draw_x = offset_x + 240;
+
+draw_texture:
+    {
+        packet = (PACKET *)((FreeRecordDrawSprite)func_80012950)(
+            (unsigned long *)tag, (SPRT *)packet, draw_x, y + draw_y + vertical_offset, texture, 128);
+        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                                       texture->tpage);
+        if ((int)texture == selection * 10 + (int)start) {
+            int pulse;
+            int y_offset;
+            packet = (PACKET *)func_80089A58((unsigned long *)tag, (SPRT_16 *)packet,
+                                             texture->w / 2 + draw_x,
+                                             draw_y + texture->h / 2 + (y_offset = vertical_offset - 8),
+                                             texture->w - (pulse = (animation_phase % 16) / 2 - 22));
+        }
+        {
+            int next_y = draw_y + 16;
+            int height = texture->h;
+            ++texture;
+            draw_y = next_y + height;
+        }
+    }
+    if ((int)texture < (int)(start + 3)) {
+        goto draw_texture;
     }
     return packet;
 }
