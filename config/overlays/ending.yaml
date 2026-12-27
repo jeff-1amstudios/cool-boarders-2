@@ -22,8 +22,8 @@ options:
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
   section_order:
-  - .rodata
   - .text
+  - .rodata
   - .data
   - .bss
   symbol_addrs_path:
@@ -44,9 +44,10 @@ segments:
   start: 0
   vram: 2147855208
   subsegments:
-  - - 0
-    - rodata
-    - header
+  - start: 0
+    type: rodata
+    name: header
+    linker_section_order: .text
   - - 4
     - c
     - func_8005AB6C
@@ -150,8 +151,8 @@ segments:
     - c
     - func_800612AC
   - - 26600
-    - asm
-    - body_after_800612AC
+    - c
+    - func_80061350
   - - 28144
     - c
     - func_80061958
@@ -242,4 +243,11 @@ segments:
   - - 33608
     - data
     - data
+  - start: 33944
+    type: .rodata
+    name: func_80061350
+    linker_section_order: .data
+  - - 33984
+    - data
+    - data_84C0
 - - 108172
