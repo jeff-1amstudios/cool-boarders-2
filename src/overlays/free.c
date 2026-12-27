@@ -14597,3 +14597,66 @@ void func_80075964(FreeSpawnPlayerView *racer, int side)
         }
     }
 }
+
+// FUNCTION: FREE.BIN:0x80076A04
+void func_80076A04(GsOT *ot, int x, int y, int selection)
+{
+    GsOT_TAG *tag = &ot->org[3];
+
+    if (selection == 0) {
+        func_80094D70(tag, D_800A2BC0 + 9);
+        func_80094DF4(tag, D_800A2BC4 + 9);
+        func_80094D70(tag, D_800A2BC0 + 5);
+        func_80094DF4(tag, D_800A2BC4 + 5);
+        func_80094D70(tag, D_800A2BC0 + 6);
+        func_80094DF4(tag, D_800A2BC4 + 6);
+        func_80094D70(tag, D_800A2BC0 + 7);
+        func_80094DF4(tag, D_800A2BC4 + 7);
+    }
+    switch (selection) {
+    case 0:
+        func_80094D70(tag, D_800A2BC0 + 10);
+        func_80094DF4(tag, D_800A2BC4 + 10);
+        break;
+    case 5:
+        D_800A2BC0[9].x0 = x;
+        D_800A2BC0[9].y0 = y;
+        func_80094D70(tag, D_800A2BC0 + 9);
+        func_80094DF4(tag, D_800A2BC4 + 9);
+        y += 16;
+        D_800A2BC0[14].x0 = x;
+        D_800A2BC0[14].y0 = y;
+        func_80094D70(tag, D_800A2BC0 + 14);
+        func_80094DF4(tag, D_800A2BC4 + 14);
+        y += 16;
+        D_800A2BC0[15].x0 = x;
+        D_800A2BC0[15].y0 = y;
+        func_80094D70(tag, D_800A2BC0 + 15);
+        func_80094DF4(tag, D_800A2BC4 + 15);
+        break;
+    case 3:
+        D_800A2BC0[10].x0 = x;
+        D_800A2BC0[10].y0 = y;
+        func_80094D70(tag, D_800A2BC0 + 10);
+        func_80094DF4(tag, D_800A2BC4 + 10);
+        break;
+    case 4:
+        D_800A2BC0[12].x0 = x;
+        D_800A2BC0[12].y0 = y;
+        func_80094D70(tag, D_800A2BC0 + 12);
+        func_80094DF4(tag, D_800A2BC4 + 12);
+        break;
+    case 2:
+        D_800A2BC0[11].x0 = x;
+        D_800A2BC0[11].y0 = y;
+        func_80094D70(tag, D_800A2BC0 + 11);
+        func_80094DF4(tag, D_800A2BC4 + 11);
+        break;
+    default:
+        D_800A2BC0[9].x0 = x;
+        D_800A2BC0[9].y0 = y;
+        func_80094D70(tag, D_800A2BC0 + 9);
+        func_80094DF4(tag, D_800A2BC4 + 9);
+        break;
+    }
+}
