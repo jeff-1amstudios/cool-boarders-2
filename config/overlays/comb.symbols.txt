@@ -868,3 +868,11 @@ D_8009A5EC = 0x8009A5EC; // size:0x6
 
 
 func_8006CB0C = 0x8006CB0C; // type:func
+sound_transfer_banks = 0x80058F80; // size:0x28
+D_8009934C = 0x8009934C; // size:0x14
+D_80099360 = 0x80099360; // size:0x14
+D_800A4D60 = 0x800A4D60; // size:0x4
+D_800A4D64 = 0x800A4D64; // size:0x4
+D_800A4D68 = 0x800A4D68; // size:0x4
+D_800A4D6C = 0x800A4D6C; // size:0x4
+D_800A4D70 = 0x800A4D70; // size:0x4

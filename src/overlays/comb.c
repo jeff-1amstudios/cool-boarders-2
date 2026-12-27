@@ -839,6 +839,15 @@ extern short D_8009A5EC[3];
 
 #include "comb_time_digits.h"
 
+extern SoundTransferBank sound_transfer_banks[2];
+extern const int D_8009934C[5];
+extern const int D_80099360[5];
+extern int D_800A4D60;
+extern int D_800A4D64;
+extern int D_800A4D68;
+extern int D_800A4D6C;
+extern int D_800A4D70;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -18828,4 +18837,43 @@ PACKET *func_8007C8E8(GsOT_TAG *tag, PACKET *packet, int value, int frame)
         x -= 12;
     } while (value > 0);
     return packet;
+}
+
+// FUNCTION: COMB.BIN:0x8007E048
+void func_8007E048(int unused, int mode)
+{
+    SpuVoiceAttr attr;
+
+    if (mode != 2) {
+        attr.mask = 0xFF9F;
+        attr.voice = 0x200000;
+        attr.volume.left = 0;
+        attr.volume.right = 0;
+        attr.volmode.left = 0;
+        attr.volmode.right = 0;
+        attr.pitch = D_8009934C[mode];
+        attr.a_mode = 1;
+        attr.s_mode = 1;
+        attr.r_mode = 3;
+        attr.ar = 0;
+        attr.dr = 0;
+        attr.sr = 0;
+        attr.rr = 0;
+        attr.sl = 15;
+        attr.addr = sound_transfer_banks[0].transfer_start +
+                    sound_transfer_banks[0].offsets[D_80099360[mode]];
+        SpuSetKeyOnWithAttr(&attr);
+    }
+
+    attr.mask = 0xFF0F;
+    attr.voice = 0x400000;
+    SpuSetVoiceAttr(&attr);
+    SpuSetNoiseVoice(1, 0x400000);
+    D_800A4D6C = 50;
+    SpuSetNoiseClock(D_800A4D6C);
+    D_800A4D70 = 0;
+    SpuSetKey(1, 0x400000);
+    D_800A4D60 = 1486;
+    D_800A4D64 = 0;
+    D_800A4D68 = mode;
 }

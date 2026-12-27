@@ -2337,4 +2337,6 @@ void func_800751B0(CombRacePlayer *player, int side);
 
 PACKET *func_8007C8E8(GsOT_TAG *tag, PACKET *packet, int value, int frame);
 
+void func_8007E048(int unused, int mode);
+
 #endif
