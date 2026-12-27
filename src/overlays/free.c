@@ -11967,3 +11967,467 @@ void func_80064D78(void *allocation, void *parent, int player, int special)
     }
     func_80064F70(allocation, parent, 1, offset, extent);
 }
+
+// FUNCTION: FREE.BIN:0x800651EC
+void func_800651EC(GsDOBJ3 *object, int scale)
+{
+    unsigned long *offsets = object->base;
+    unsigned char *base = (unsigned char *)object->pmd;
+    int remaining = *offsets++;
+    register unsigned int command;
+    unsigned long *packet;
+    int i, buffer;
+    int component;
+    int format;
+
+    while (--remaining != -1) {
+        do {
+            packet = (unsigned long *)(base + *offsets++);
+        } while (0);
+        component = *packet++;
+        format = (unsigned int)component >> 16;
+        command = component;
+        switch (format & 15) {
+        case 0: {
+            POLY_FT3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_FT3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 22;
+            }
+            break;
+        }
+        case 1: {
+            POLY_FT4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_FT4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 28;
+            }
+            break;
+        }
+        case 2: {
+            POLY_GT3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_GT3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                }
+                packet += 26;
+            }
+            break;
+        }
+        case 3: {
+            POLY_GT4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_GT4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                    component = primitive[buffer].r3;
+                    primitive[buffer].r3 = (component * scale) / 4096;
+                    component = primitive[buffer].g3;
+                    primitive[buffer].g3 = (component * scale) / 4096;
+                    component = primitive[buffer].b3;
+                    primitive[buffer].b3 = (component * scale) / 4096;
+                }
+                packet += 34;
+            }
+            break;
+        }
+        case 4: {
+            POLY_F3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_F3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 16;
+            }
+            break;
+        }
+        case 5: {
+            POLY_F4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_F4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 20;
+            }
+            break;
+        }
+        case 6: {
+            POLY_G3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_G3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                }
+                packet += 20;
+            }
+            break;
+        }
+        case 7: {
+            POLY_G4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_G4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                    component = primitive[buffer].r3;
+                    primitive[buffer].r3 = (component * scale) / 4096;
+                    component = primitive[buffer].g3;
+                    primitive[buffer].g3 = (component * scale) / 4096;
+                    component = primitive[buffer].b3;
+                    primitive[buffer].b3 = (component * scale) / 4096;
+                }
+                packet += 26;
+            }
+            break;
+        }
+        case 8: {
+            POLY_FT3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_FT3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 19;
+            }
+            break;
+        }
+        case 9: {
+            POLY_FT4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_FT4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 24;
+            }
+            break;
+        }
+        case 10: {
+            POLY_GT3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_GT3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                }
+                packet += 23;
+            }
+            break;
+        }
+        case 11: {
+            POLY_GT4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_GT4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                    component = primitive[buffer].r3;
+                    primitive[buffer].r3 = (component * scale) / 4096;
+                    component = primitive[buffer].g3;
+                    primitive[buffer].g3 = (component * scale) / 4096;
+                    component = primitive[buffer].b3;
+                    primitive[buffer].b3 = (component * scale) / 4096;
+                }
+                packet += 30;
+            }
+            break;
+        }
+        case 12: {
+            POLY_F3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_F3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 13;
+            }
+            break;
+        }
+        case 13: {
+            POLY_F4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_F4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                }
+                packet += 16;
+            }
+            break;
+        }
+        case 14: {
+            POLY_G3 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_G3 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                }
+                packet += 17;
+            }
+            break;
+        }
+        case 15: {
+            POLY_G4 *primitive;
+            for (i = 0; i < (int)(command & 0xffff); i++) {
+                primitive = (POLY_G4 *)packet;
+                for (buffer = 0; buffer < 2; buffer++) {
+                    component = primitive[buffer].r0;
+                    format = component * scale;
+                    if (format < 0) {
+                        format += 4095;
+                    }
+                    primitive[buffer].r0 = format >> 12;
+                    component = primitive[buffer].g0;
+                    primitive[buffer].g0 = (component * scale) / 4096;
+                    component = primitive[buffer].b0;
+                    primitive[buffer].b0 = (component * scale) / 4096;
+                    component = primitive[buffer].r1;
+                    primitive[buffer].r1 = (component * scale) / 4096;
+                    component = primitive[buffer].g1;
+                    primitive[buffer].g1 = (component * scale) / 4096;
+                    component = primitive[buffer].b1;
+                    primitive[buffer].b1 = (component * scale) / 4096;
+                    component = primitive[buffer].r2;
+                    primitive[buffer].r2 = (component * scale) / 4096;
+                    component = primitive[buffer].g2;
+                    primitive[buffer].g2 = (component * scale) / 4096;
+                    component = primitive[buffer].b2;
+                    primitive[buffer].b2 = (component * scale) / 4096;
+                    component = primitive[buffer].r3;
+                    primitive[buffer].r3 = (component * scale) / 4096;
+                    component = primitive[buffer].g3;
+                    primitive[buffer].g3 = (component * scale) / 4096;
+                    component = primitive[buffer].b3;
+                    primitive[buffer].b3 = (component * scale) / 4096;
+                }
+                packet += 22;
+            }
+            break;
+        }
+        }
+    }
+}
