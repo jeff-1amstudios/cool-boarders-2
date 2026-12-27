@@ -829,6 +829,10 @@ extern CombTriggerSounds D_80098EF8;
 extern CombCollisionTable D_80099078;
 extern CombCollisionTable D_80099098;
 
+extern char D_800991F4[2];
+extern short D_800A5B48;
+extern short D_800A5B4A;
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -16189,5 +16193,127 @@ int func_800743F0(GsOT *ot, char *text, int column, int row,
     y = row * height - (D_80058E18 >> 1);
 
     comb_draw_choice_highlight(ot, x, y, width, height);
+    return result;
+}
+
+// FUNCTION: COMB.BIN:0x80074750
+int func_80074750(GsOT *ot, char **items, int count, int x, int y,
+                  unsigned int buttons, unsigned int previous_buttons)
+{
+    TILE tile;
+    GsOT_TAG *tag;
+    DR_MODE mode;
+    short item_count = count;
+    short draw_x = x;
+    short first_line = y;
+    /* The two labels refer to sprite.w and sprite.h in the first font. */
+    int offset = D_800A5D34 * sizeof(CombHudFontInit);
+    int glyph_width = *(short *)((char *)&D_800A5B48 + offset);
+    short width = glyph_width * 32;
+    short height = *(short *)((char *)&D_800A5B4A + offset);
+    int result;
+    int i;
+    int row;
+    unsigned int pressed;
+
+    if (items[D_800A4CA8] == 0) {
+        for (i = 0; i < item_count; i++) {
+            if (items[i] != 0) break;
+        }
+        D_800A4CA8 = i;
+    }
+
+    pressed = (buttons ^ previous_buttons) & buttons;
+    if (pressed & 0x40) {
+        result = D_800A4CA8;
+        if (ot != 0) func_80016860(0x12, 0x80);
+    } else if (pressed & 0x8B0) {
+        result = -2;
+    } else {
+        result = -1;
+        if (pressed & 0x1000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_800A4CA8--;
+                if (D_800A4CA8 < 0) D_800A4CA8 = item_count - 1;
+            } while (items[D_800A4CA8] == 0);
+        }
+        if (((buttons ^ previous_buttons) & buttons) & 0x4000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_800A4CA8++;
+                if (D_800A4CA8 == item_count) D_800A4CA8 = 0;
+            } while (items[D_800A4CA8] == 0);
+        }
+    }
+
+    if (items[D_800A4CA8] == 0) {
+        for (i = 0; i < item_count; i++) {
+            if (items[i] != 0) break;
+        }
+        D_800A4CA8 = i;
+    }
+
+    if (ot != 0) {
+        func_8009624C(D_800A5D34, 0, 128, 128, 128);
+        row = 0;
+        for (i = 0; i < item_count; i++) {
+            if (items[i] != 0) {
+                if (i == D_800A4CA8) {
+                    func_8009624C(D_800A5D34, 0, 0, 255, 0);
+                    func_80095F24(ot->org + 3, D_800A5D34, items[i],
+                                  draw_x, row + first_line, 0);
+                    if (draw_x < 0) {
+                        short tile_x = -width / 2;
+                        short tile_y = (row + first_line) * height - (D_80058E18 >> 1);
+
+                        if (D_8009A908 != 0) {
+                            D_8009A90A += 10;
+                            if (D_8009A90A > 255) {
+                                D_8009A90A = 255;
+                                D_8009A908 = 0;
+                            }
+                        } else {
+                            D_8009A90A -= 10;
+                            if (D_8009A90A < 0) {
+                                D_8009A90A = 0;
+                                D_8009A908 = -1;
+                            }
+                        }
+
+                        ((GsOT_TAG *)&tile)->num = 3;
+                        tile.code = 0x60;
+                        tile.x0 = tile_x;
+                        tile.y0 = tile_y;
+                        tile.w = width;
+                        tile.h = height;
+                        tile.code |= 2;
+                        tile.r0 = D_8009A90A;
+                        tile.g0 = D_8009A90A;
+                        tile.b0 = D_8009A90A;
+                        *(TILE *)D_80058ACC = tile;
+                        ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+                        ot->org->p = (unsigned long)D_80058ACC;
+                        D_80058ACC += sizeof(TILE);
+
+                        SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+                        /* Keep the mode address calculation local to each call. */
+                        do {
+                            tag = ot->org;
+                        } while (0);
+                        func_80096D78(tag, &mode);
+                    } else {
+                        func_80095F24(ot->org + 3, D_800A5D34, D_800991F4,
+                                      draw_x - 2, row + first_line, 0);
+                    }
+                    func_8009624C(D_800A5D34, 0, 128, 128, 128);
+                } else {
+                    func_80095F24(ot->org + 3, D_800A5D34, items[i],
+                                  draw_x, row + first_line, 0);
+                }
+                row++;
+            }
+        }
+    }
     return result;
 }
