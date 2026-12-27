@@ -298,8 +298,8 @@ segments:
     - c
     - func_800688C8
   - - 56792
-    - asm
-    - body_ddd8
+    - c
+    - func_80068940
   - - 57068
     - c
     - func_80068A54

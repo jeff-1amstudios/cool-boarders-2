@@ -8863,3 +8863,33 @@ void func_800688C8(HpSamplePlayer *player, BpPlayerSample *sample)
     sample->animation = player->playback.animation.word_4e0;
     sample->mode = player->start.surface.mode;
 }
+
+// FUNCTION: HP.BIN:0x80068940
+int func_80068940(HpSamplePlayer *player, BpPlayerSample *sample)
+{
+    if ((unsigned short)sample->animation < 2) {
+        return 0;
+    }
+
+    if (sample->mode != 0x80) {
+        player->start.surface.x += sample->dx;
+        player->start.surface.y += sample->dy;
+        player->start.surface.z += sample->dz;
+        player->rotation.vx = sample->pitch;
+        player->rotation.vy = sample->heading;
+        player->rotation.vz = 0;
+        player->slope_rotation.vx = sample->secondary_pitch;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->start.surface.mode = sample->mode;
+    } else {
+        /* In start samples, secondary_pitch holds the start index. */
+        func_80068BEC(&player->start, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        player->rotation.vx = sample->pitch;
+        player->rotation.vy = sample->heading;
+        player->rotation.vz = 0;
+        player->slope_rotation.vx = 0;
+        player->playback.animation.word_4e0 = sample->animation;
+        player->start.surface.mode = 0;
+    }
+    return -1;
+}
