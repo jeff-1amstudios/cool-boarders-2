@@ -638,3 +638,6 @@ D_80092294 = 0x80092294; // size:0x7
 D_8009229C = 0x8009229C; // size:0x7
 D_800922A4 = 0x800922A4; // size:0x5
 D_800922AC = 0x800922AC; // size:0x6
+func_8006B98C = 0x8006B98C; // type:func
+func_8007C4E8 = 0x8007C4E8; // type:func
+D_8009BC08 = 0x8009BC08; // type:s32 size:0x4
