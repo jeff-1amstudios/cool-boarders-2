@@ -2391,4 +2391,16 @@ typedef struct CombCourseCameraPlayer {
     int scale;
 } CombCourseCameraPlayer;
 
+typedef struct CombMenuTextures {
+    SpriteTexture entries[4];
+} CombMenuTextures;
+
+typedef struct CombMenuPositions {
+    int entries[6][2];
+} CombMenuPositions;
+
+typedef struct CombMenuPairPositions {
+    int entries[2][2];
+} CombMenuPairPositions;
+
 #endif
