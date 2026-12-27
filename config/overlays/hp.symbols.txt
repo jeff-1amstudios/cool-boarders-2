@@ -859,3 +859,8 @@ D_80092BF8 = 0x80092BF8; // size:0x14
 D_80092C0C = 0x80092C0C; // size:0x14
 D_800478D0 = 0x800478D0; // size:0x2
 card_audio_settings = 0x80057FB8; // size:0xa
+
+D_800930BC = 0x800930BC; // size:0xA
+func_80012868 = 0x80012868; // type:func
+D_8005AB3C = 0x8005AB3C; // size:0x2
+D_8004534C = 0x8004534C; // size:0x2
