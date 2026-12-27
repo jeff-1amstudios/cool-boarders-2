@@ -156,3 +156,8 @@ D_800570FE = 0x800570FE; // size:0x2
 D_80057100 = 0x80057100; // size:0x2
 D_80057104 = 0x80057104; // size:0x2
 D_80057106 = 0x80057106; // size:0x2
+
+PushMatrix = 0x8001FDDC; // type:func
+ReadGeomScreen = 0x8002014C; // type:func
+PopMatrix = 0x8001FE7C; // type:func
+D_80058EE0 = 0x80058EE0; // size:0x20
