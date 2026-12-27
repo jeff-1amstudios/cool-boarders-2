@@ -10563,3 +10563,26 @@ int func_8007E294(int side, short row, int x, int z, int unused_5, short heading
     }
     return buttons;
 }
+
+// FUNCTION: HP.BIN:0x8008698C
+void func_8008698C(short *values, short *indices)
+{
+    short i, j;
+    short temp;
+
+    for (i = 0; i < 5; i++) {
+        indices[i] = i;
+    }
+    for (i = 0; i < 5; i++) {
+        for (j = i + 1; j < 5; j++) {
+            if (values[i] < values[j]) {
+                temp = values[i];
+                values[i] = values[j];
+                values[j] = temp;
+                temp = indices[i];
+                indices[i] = indices[j];
+                indices[j] = temp;
+            }
+        }
+    }
+}
