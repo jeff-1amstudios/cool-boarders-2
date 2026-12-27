@@ -946,6 +946,46 @@ extern void *func_8008E99C(u_long *ordering_table, void *cursor, short x, short 
 
 extern FreeBarHeights D_80097C9C;
 
+extern int D_8005803C;
+extern int D_80058040;
+extern int D_8005AB58;
+extern int D_80058038;
+extern int D_80058024;
+extern int D_8005A7A8;
+extern DR_MODE D_800A3698;
+extern int func_80090178(DVECTOR *a, DVECTOR *b, DVECTOR *c);
+extern short func_80090100(short x, short y);
+extern PACKET *func_80092AAC(TMD_P_TF3 *primitive, SVECTOR *vertices, SVECTOR *normals,
+                             PACKET *packet, int count, int shift, GsOT *ot, u_long *scratch);
+extern PACKET *func_80091F9C(TMD_P_TG3 *primitive, SVECTOR *vertices, SVECTOR *normals,
+                             PACKET *packet, int count, int shift, GsOT *ot, u_long *scratch);
+extern PACKET *func_80091910(TMD_P_G3 *primitive, SVECTOR *vertices, SVECTOR *normals,
+                             PACKET *packet, int count, int shift, GsOT *ot, u_long *scratch);
+extern PACKET *GsTMDfastF4L(TMD_P_F4 *primitive, VERT *vertices, VERT *normals, PACKET *packet,
+                            int count, int shift, GsOT *ot);
+extern PACKET *GsTMDfastTF4L(TMD_P_TF4 *primitive, VERT *vertices, VERT *normals, PACKET *packet,
+                             int count, int shift, GsOT *ot);
+extern PACKET *GsTMDfastG4L(TMD_P_G4 *primitive, VERT *vertices, VERT *normals, PACKET *packet,
+                            int count, int shift, GsOT *ot);
+extern PACKET *GsTMDfastTG4L(TMD_P_TG4 *primitive, VERT *vertices, VERT *normals, PACKET *packet,
+                             int count, int shift, GsOT *ot);
+extern PACKET *GsTMDfastNF3(TMD_P_NF3 *primitive, VERT *vertices, PACKET *packet,
+                            int count, int shift, GsOT *ot);
+extern PACKET *func_80090324(TMD_P_TNF3 *primitive, SVECTOR *vertices,
+                             PACKET *packet, int count, int shift, GsOT *ot, u_long *scratch);
+extern PACKET *GsTMDfastNG3(TMD_P_NG3 *primitive, VERT *vertices, PACKET *packet,
+                            int count, int shift, GsOT *ot);
+extern PACKET *func_80090E48(TMD_P_TNG3 *primitive, SVECTOR *vertices,
+                             PACKET *packet, int count, int shift, GsOT *ot, u_long *scratch);
+extern PACKET *GsTMDfastNF4(TMD_P_NF4 *primitive, VERT *vertices, PACKET *packet,
+                            int count, int shift, GsOT *ot);
+extern PACKET *GsTMDfastTNF4(TMD_P_TNF4 *primitive, VERT *vertices, PACKET *packet,
+                             int count, int shift, GsOT *ot);
+extern PACKET *GsTMDfastNG4(TMD_P_NG4 *primitive, VERT *vertices, PACKET *packet,
+                            int count, int shift, GsOT *ot);
+extern PACKET *GsTMDfastTNG4(TMD_P_TNG4 *primitive, VERT *vertices, PACKET *packet,
+                             int count, int shift, GsOT *ot);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -10884,6 +10924,290 @@ int func_8008F4FC(BpKidHeader *source, unsigned char *output)
         output += blockSize;
     }
     return -1;
+}
+
+// FUNCTION: FREE.BIN:0x8008F62C
+void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    long cue, flag, depth, area;
+    long gte_scratch;
+    long long status;
+    BpModelObject *model;
+    BpPrimitiveHeader *primitive;
+    unsigned int remaining;
+    SVECTOR *vertices, *normals;
+    short semitrans;
+    SVECTOR *v0, *v1, *v2, *normal;
+    POLY_F3 *packet;
+    int code;
+    int result, i;
+    long count;
+    unsigned short batch;
+    short c0, c1, c2;
+
+    PushMatrix();
+    model = (BpModelObject *)object->tmd;
+    primitive = (BpPrimitiveHeader *)model->primitives;
+    remaining = model->primitive_count;
+    vertices = model->vertices;
+    normals = model->normals;
+    D_8005803C = (object->attribute >> 3) & 3;
+    D_80058040 = (object->attribute >> 5) & 1;
+    D_80058038 = (object->attribute >> 6) & 1;
+    D_80058024 = (object->attribute >> 8) & 1;
+    D_8005AB58 = (object->attribute >> 9) & 7;
+    D_8005A7A8 = (object->attribute >> 30) & 1;
+
+    while (remaining) {
+        code = primitive->mode;
+        semitrans = code & 2;
+        code &= 0xfd;
+        switch (code) {
+        case 0x20: {
+            BpFlatTriangle *triangle = (BpFlatTriangle *)primitive;
+
+            v0 = vertices + triangle->v0;
+            v1 = vertices + triangle->v1;
+            v2 = vertices + triangle->v2;
+            normal = normals + triangle->normal;
+            color.r = triangle->color.r;
+            color.g = triangle->color.g;
+            color.b = triangle->color.b;
+            color.cd = code;
+
+            /* Project the vertices, saving IR0 and FLAG before AVSZ3. */
+            __asm__ volatile (
+                "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)\n\t"
+                "nop\n\tnop\n\tcop2 0x280030"
+                : : "r"(v0), "r"(v1), "r"(v2) : "memory");
+            __asm__ volatile ("swc2 $12, 0(%0)\n\tswc2 $13, 0(%1)\n\tswc2 $14, 0(%2)"
+                : : "r"(scratch), "r"(scratch + 1), "r"(scratch + 2) : "memory");
+            /* Keep reload registers available across the transfer. Only the low
+             * word of the pair holds FLAG. The extra scratch outputs here and
+             * on the MAC0 and RGB2 stores only constrain register allocation. */
+            __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(&cue)
+                              : "$12", "$13", "$14", "$15", "$24", "$25", "memory");
+            {
+                volatile long *destination = &flag;
+
+                __asm__ volatile ("cfc2 %L0, $31"
+                                  : "=&r"(status), "=r"(destination), "=&r"(gte_scratch)
+                                  : "1"(destination)
+                                  : "$3", "$4", "$5", "$6", "$7", "$11", "memory");
+                __asm__ volatile ("nop" : : "r"(gte_scratch) : "memory");
+                *destination = (long)status;
+            }
+            __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002d" : : : "memory");
+            __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
+            if (depth < D_800A39A4) goto triangle_done;
+            if (semitrans) {
+                result = rand() % 60;
+                SetDrawMode(&D_800A3698, 0, 0, GetTPage(0, result == 0, 0, 0), 0);
+            }
+            if (flag < 0) goto clipping;
+            {
+                DVECTOR *screen = (DVECTOR *)scratch;
+
+                result = func_80090178(screen, screen + 1, screen + 2);
+            }
+            if (flag < 0) goto clipping;
+            if (result != -1) goto needs_clip;
+            __asm__ volatile ("mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                              "nop\n\tnop\n\tcop2 0x1400006"
+                              : : "r"(scratch[0]), "r"(scratch[1]), "r"(scratch[2]) : "memory");
+            __asm__ volatile ("swc2 $24, 0(%1)" : "=r"(gte_scratch) : "r"(&area) : "memory");
+            if (area <= 0) goto triangle_done;
+            packet = (POLY_F3 *)D_80058ACC;
+            SetPolyF3(packet);
+            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)" : : "r"(normal) : "memory");
+            __asm__ volatile ("lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041b"
+                              : : "r"(&color) : "memory");
+            __asm__ volatile ("swc2 $22, 0(%1)" : "=r"(status) : "r"(&packet->r0) : "memory");
+            /* The packet stores each projected XY pair as one aligned word. */
+            *(u_long *)&packet->x0 = scratch[0];
+            *(u_long *)&packet->x1 = scratch[1];
+            *(u_long *)&packet->x2 = scratch[2];
+            packet->code = 0x20;
+            depth >>= shift;
+            if (semitrans) packet->code |= 2;
+            ((GsOT_TAG *)packet)->p = ot->org[depth].p;
+            ot->org[depth].p = (u_long)packet;
+            D_80058ACC += sizeof(POLY_F3);
+            if (semitrans) func_80094DF4(&ot->org[depth], &D_800A3698);
+            goto triangle_done;
+
+        clipping:
+            {
+                DVECTOR *screen = (DVECTOR *)scratch;
+
+                c0 = func_80090100(screen[0].vx, screen[0].vy);
+                c1 = func_80090100(screen[1].vx, screen[1].vy);
+                c2 = func_80090100(screen[2].vx, screen[2].vy);
+            }
+            /* Clip if a vertex is inside or an edge differs in both outcode fields. */
+            if (!c0 || !c1 || !c2 ||
+                ((c0 & 3) != (c1 & 3) && (c0 & 12) != (c1 & 12)) ||
+                ((c1 & 3) != (c2 & 3) && (c1 & 12) != (c2 & 12)) ||
+                ((c2 & 3) != (c0 & 3) && (c2 & 12) != (c0 & 12))) {
+            needs_clip:
+                result = -1;
+            } else {
+                result = 0;
+            }
+            if (result != -1) goto triangle_done;
+            count = Clip3FP(v0, v1, v2, clipped);
+            if (count < 3) goto triangle_done;
+            __asm__ volatile ("mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                              "nop\n\tnop\n\tcop2 0x1400006"
+                              : : "r"(*(u_long *)&clipped[0]->sxy),
+                                  "r"(*(u_long *)&clipped[1]->sxy),
+                                  "r"(*(u_long *)&clipped[2]->sxy) : "memory");
+            __asm__ volatile ("swc2 $24, 0(%1)" : "=r"(gte_scratch) : "r"(&area) : "memory");
+            if (area <= 0) goto triangle_done;
+            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)" : : "r"(normal) : "memory");
+            __asm__ volatile ("lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041b"
+                              : : "r"(&color) : "memory");
+            __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&color) : "memory");
+            depth >>= shift;
+
+            /* Triangulate the clipped polygon around vertex zero. */
+            for (i = 1; i < count - 1; i++) {
+                packet = (POLY_F3 *)D_80058ACC;
+                SetPolyF3(packet);
+                *(u_long *)&packet->x0 = *(u_long *)&clipped[i]->sxy;
+                *(u_long *)&packet->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                *(u_long *)&packet->x2 = *(u_long *)&clipped[0]->sxy;
+                *(u_long *)&packet->r0 = *(u_long *)&color;
+                packet->code = 0x20;
+                D_80058ACC += sizeof(POLY_F3);
+                if (semitrans) packet->code |= 2;
+                ((GsOT_TAG *)packet)->p = ot->org[depth].p;
+                ot->org[depth].p = (u_long)packet;
+                if (semitrans) func_80094DF4(&ot->org[depth], &D_800A3698);
+            }
+
+        triangle_done:
+            remaining--;
+            primitive += 4;
+            break;
+        }
+        /* Read the leading halfword again after each handler returns.
+         * The stride includes the header and is measured in words. */
+        case 0x24:
+            D_80058ACC = func_80092AAC((TMD_P_TF3 *)primitive, vertices, normals,
+                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 6;
+            break;
+        case 0x34:
+            D_80058ACC = func_80091F9C((TMD_P_TG3 *)primitive, vertices, normals,
+                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 7;
+            break;
+        case 0x30:
+            D_80058ACC = func_80091910((TMD_P_G3 *)primitive, vertices, normals,
+                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 5;
+            break;
+        case 0x28:
+            D_80058ACC = GsTMDfastF4L((TMD_P_F4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                      D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 5;
+            break;
+        case 0x2c:
+            D_80058ACC = GsTMDfastTF4L((TMD_P_TF4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                       D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 8;
+            break;
+        case 0x38:
+            D_80058ACC = GsTMDfastG4L((TMD_P_G4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                      D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 6;
+            break;
+        case 0x3c:
+            D_80058ACC = GsTMDfastTG4L((TMD_P_TG4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                       D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 9;
+            break;
+        case 0x21:
+            D_80058ACC = GsTMDfastNF3((TMD_P_NF3 *)primitive, (VERT *)vertices,
+                                      D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 4;
+            break;
+        case 0x25:
+            D_80058ACC = func_80090324((TMD_P_TNF3 *)primitive, vertices,
+                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 7;
+            break;
+        case 0x31:
+            D_80058ACC = GsTMDfastNG3((TMD_P_NG3 *)primitive, (VERT *)vertices,
+                                      D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 6;
+            break;
+        case 0x35:
+            D_80058ACC = func_80090E48((TMD_P_TNG3 *)primitive, vertices,
+                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 9;
+            break;
+        case 0x29:
+            D_80058ACC = GsTMDfastNF4((TMD_P_NF4 *)primitive, (VERT *)vertices,
+                                      D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 4;
+            break;
+        case 0x2d:
+            D_80058ACC = GsTMDfastTNF4((TMD_P_TNF4 *)primitive, (VERT *)vertices,
+                                       D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 8;
+            break;
+        case 0x39:
+            D_80058ACC = GsTMDfastNG4((TMD_P_NG4 *)primitive, (VERT *)vertices,
+                                      D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 7;
+            break;
+        case 0x3d:
+            D_80058ACC = GsTMDfastTNG4((TMD_P_TNG4 *)primitive, (VERT *)vertices,
+                                       D_80058ACC, primitive->count, shift, ot);
+            batch = *(unsigned short *)primitive;
+            remaining -= batch;
+            primitive += batch * 11;
+            break;
+        default:
+            remaining--;
+            break;
+        }
+    }
+    PopMatrix();
 }
 
 // FUNCTION: FREE.BIN:0x80090100

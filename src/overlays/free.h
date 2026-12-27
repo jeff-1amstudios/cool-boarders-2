@@ -2238,4 +2238,17 @@ typedef struct FreeBarHeights {
     unsigned short values[10];
 } FreeBarHeights;
 
+typedef struct BpPrimitiveHeader {
+    unsigned short count;
+    unsigned char flags;
+    unsigned char mode;
+} BpPrimitiveHeader;
+
+typedef struct BpFlatTriangle {
+    BpPrimitiveHeader header;
+    CVECTOR color;
+    unsigned short normal;
+    unsigned short v0, v1, v2;
+} BpFlatTriangle;
+
 #endif
