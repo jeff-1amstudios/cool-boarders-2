@@ -8907,3 +8907,113 @@ int func_80068940(HpSamplePlayer *player, BpPlayerSample *sample)
     }
     return -1;
 }
+
+// FUNCTION: HP.BIN:0x8006AC24
+int func_8006AC24(GsOT *ot, int *timer, int paused, HpSurfacePlayer *player,
+                  GsDOBJ2 *object, int previous_angle, int show, int shift)
+{
+    GsRVIEW2 view;
+    MATRIX matrix;
+    VECTOR scale;
+    HpRideResource *rider = (HpRideResource *)player;
+    HpCameraState *camera = (HpCameraState *)rider->state;
+    VECTOR *position = &player->position;
+    int full_size = 0;
+    int state = camera->mode;
+    int old_state = ((HpImpactCamera *)camera)->previous_mode;
+    int index;
+    int i;
+    HpRenderEntry *entry;
+    int angle;
+    GsCOORDINATE2 *coord;
+    int size;
+
+    view.vpx = 0;
+    view.vpy = 0;
+    view.vpz = 0x200;
+    view.vrx = 0;
+    view.vry = 0;
+    view.vrz = 0;
+    view.rz = 0;
+    view.super = 0;
+    view.super->flg = 0; /* The original also clears the flag at address zero. */
+    GsSetProjection(400);
+    GsSetRefView2(&view);
+
+    index = player->start;
+    for (i = 0; i < 3; i++) {
+        index = index < player->location.related[i] ? player->location.related[i] : index;
+    }
+    entry = &D_8009B858[index];
+    for (i = 0; i < 3; i++) {
+        index = index < entry->related[i] ? entry->related[i] : index;
+    }
+    entry = &D_8009B858[index];
+    for (i = 0; i < 3; i++) {
+        index = index < entry->related[i] ? entry->related[i] : index;
+    }
+    entry = &D_8009B858[index];
+    angle = ratan2(position->vx - ((int *)entry->unknown_00)[0],
+                   position->vz - ((int *)entry->unknown_00)[2]);
+    angle -= camera->rotation.vy;
+    if (state == 1 || state == 5) {
+        if (rider->reverse == 0) {
+            angle -= rider->angle;
+        } else {
+            int reversed = angle + 0x800;
+            angle = reversed - rider->angle;
+        }
+    }
+    angle = (-angle << 20) >> 20;
+    if (state != old_state) previous_angle = angle;
+    index = 91;
+    i = ((angle - previous_angle) << 20) >> 20;
+    if (i > index) {
+        angle = previous_angle + index;
+    } else if (i < -index) {
+        angle = previous_angle - index;
+    }
+    angle = (angle << 20) >> 20;
+
+    coord = object->coord2;
+    coord->coord = D_80058E20;
+    RotMatrixZ(angle, &coord->coord);
+    RotMatrixX(0x288, &coord->coord);
+    coord->flg = 0;
+    GsGetLw(coord, &matrix);
+    GsSetLightMatrix(&matrix);
+    if (*timer > 0) {
+        size = *timer * 0x160;
+        if (size > 0x1000) {
+            size = 0x1000;
+            full_size = -1;
+        }
+    } else {
+        *timer = 0;
+        size = 0;
+    }
+    scale.vx = size;
+    scale.vy = size;
+    scale.vz = size;
+    ScaleMatrix(&coord->coord, &scale);
+    coord->coord.t[0] = 3;
+    coord->coord.t[1] = -80;
+    coord->flg = 0;
+    GsGetLs(coord, &matrix);
+    GsSetLsMatrix(&matrix);
+    GsSortObject4(object, ot, shift, (u_long *)(D_8009336C * 4 + 0x1F800000));
+
+    if (!paused) {
+        if (show == -1) {
+            if (full_size == -1) {
+                *timer = 30;
+            } else if (*timer < 30) {
+                (*timer)++;
+            }
+        } else {
+            (*timer)--;
+        }
+    }
+    GsSetProjection(camera->projection);
+    return angle;
+}
