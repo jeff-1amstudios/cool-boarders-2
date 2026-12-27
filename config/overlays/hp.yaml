@@ -547,8 +547,8 @@ segments:
     - c
     - func_800746EC
   - - 105440
-    - asm
-    - body_19be0
+    - c
+    - func_80074748
   - - 105868
     - c
     - func_800748F4

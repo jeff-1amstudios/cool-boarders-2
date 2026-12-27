@@ -156,7 +156,7 @@ extern int D_80093928;
 extern void func_80062F60(int mode);
 extern void func_80062FA8(int mode);
 extern void func_800907F8(int *first, int *second, int *third);
-extern void func_80074748(HpCleanupResource *resource, short *settings, int mode);
+extern void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *saved);
 extern void func_80070570(void);
 extern void func_8005AF44(int mode, int enabled, int flag, int fourth, int fifth);
 extern void func_80064D00(int mode);
@@ -14891,4 +14891,50 @@ int func_800740E4(GsOT *owner, char **items, unsigned short count,
         }
     }
     return result;
+}
+
+// FUNCTION: HP.BIN:0x80074748
+void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *saved)
+{
+    HpReplayState *state = &((HpReplayPlayer *)resource)->replay;
+    int course = D_8009BABC[10];
+    int i;
+    int offset;
+    int j;
+    int *lengths;
+
+    ((HpReplayPlayer *)resource)->value_0d64 = 0;
+    ((HpReplayPlayer *)resource)->frame = 0;
+    bzero((unsigned char *)state, sizeof(*state));
+    *(int *)state = 0;
+    state->character = D_80093994;
+    state->course = course;
+    state->settings[0] = settings[0];
+    state->settings[1] = settings[1];
+    state->last_frame = 0;
+    state->finish_frame = 0;
+    state->count = 0;
+    state->value_04 = 0;
+    i = 0;
+    offset = 0x14;
+    do {
+        func_800748F4((BpRunScore *)((unsigned char *)state + offset));
+        i++;
+        offset += sizeof(BpRunScore);
+    } while (i < 49);
+    func_800748F4(&((HpReplayPlayer *)resource)->current);
+    lengths = D_8009B850;
+    i = 0;
+    ((HpReplayPlayer *)resource)->scores = state->scores;
+    do {
+        state->offsets[i] = 0;
+        for (j = 0; j < i; j++) {
+            state->offsets[i] += lengths[j];
+        }
+        i++;
+    } while (i < 4);
+    if (saved != 0 && saved->signature != 0 &&
+        saved->course == D_8009BABC[10] && saved->character == D_80093994) {
+        *state = *saved;
+    }
 }

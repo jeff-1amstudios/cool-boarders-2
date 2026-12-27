@@ -1391,4 +1391,28 @@ typedef struct HpCollisionOwner {
     HpStartRecord *record;
 } HpCollisionOwner;
 
+typedef struct HpReplayState {
+    int signature;
+    int value_04;
+    signed char character;
+    unsigned char course;
+    short settings[2];
+    short last_frame;
+    short finish_frame;
+    short count;
+    BpRunScore scores[49];
+    int offsets[4];
+    short input_history[7500];
+} HpReplayState;
+
+typedef struct HpReplayPlayer {
+    unsigned char unknown_0000[0x8f4];
+    BpRunScore *scores;
+    BpRunScore current;
+    unsigned char unknown_092c[0x434];
+    int frame;
+    int value_0d64;
+    HpReplayState replay;
+} HpReplayPlayer;
+
 #endif
