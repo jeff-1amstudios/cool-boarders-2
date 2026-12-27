@@ -447,6 +447,12 @@ segments:
   - - 84432
     - asm
     - body_149d0
+  - - 85036
+    - c
+    - func_8006F794
+  - - 85440
+    - asm
+    - body_14dc0
   - - 86072
     - c
     - func_8006FBA0

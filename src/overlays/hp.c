@@ -4391,6 +4391,36 @@ int func_8006F444(VECTOR *position, int start, BpSurfaceState *surface, int mode
     return result;
 }
 
+// FUNCTION: HP.BIN:0x8006F794
+void func_8006F794(HpSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
+{
+    HpSurfaceState moved;
+    VECTOR origin;
+    VECTOR projected;
+    SVECTOR displacement;
+    SVECTOR correction;
+    HpRenderEntry *entry = &D_8009B858[surface->surface];
+
+    moved = *surface;
+    origin.vx = surface->offset.vx + ((int *)entry->unknown_00)[0];
+    origin.vy = surface->offset.vy + ((int *)entry->unknown_00)[1];
+    origin.vz = surface->offset.vz + ((int *)entry->unknown_00)[2];
+    moved.x = origin.vx + delta->vx;
+    moved.y = origin.vy + delta->vy;
+    moved.z = origin.vz + delta->vz;
+    func_8006F538((HpPoseState *)&moved, &projected);
+
+    displacement.vx = projected.vx - origin.vx;
+    displacement.vy = projected.vy - origin.vy;
+    displacement.vz = projected.vz - origin.vz;
+    correction.vx = displacement.vx - delta->vx;
+    correction.vy = displacement.vy - delta->vy;
+    correction.vz = displacement.vz - delta->vz;
+    result->vx = displacement.vx + correction.vx;
+    result->vy = displacement.vy + correction.vy;
+    result->vz = displacement.vz + correction.vz;
+}
+
 // FUNCTION: HP.BIN:0x8006FBA0
 int func_8006FBA0(HpPoseState *pose, int heading)
 {
