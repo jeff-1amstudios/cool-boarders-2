@@ -128,6 +128,28 @@ extern EndingPositions D_80062F1C;
 extern void func_8006119C(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
                           GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int count);
 
+/* Individual halfwords of card_game_settings.values[4..6] and [8..9]. */
+extern short D_800570FC;
+extern short D_800570FE;
+extern unsigned short D_80057100;
+extern short D_80057104;
+extern short D_80057106;
+extern volatile unsigned short card_extra_setting_6;
+extern unsigned short D_80047D10;
+extern EndingModeNames D_80062F70;
+extern PACKET *func_8005FA7C(unsigned long *ordering_table, PACKET *cursor,
+                            unsigned char *text, short x, short y);
+extern PACKET *func_8005FCF0(unsigned long *ordering_table, PACKET *cursor,
+                            short label, short x, short y);
+extern int func_80018808(void);
+extern char D_80062F4C[12];
+extern char D_80062F58[12];
+extern char D_80062F64[12];
+extern char D_80062F7C[17];
+extern char D_80062F90[30];
+extern char D_80062FB0[12];
+extern char D_80062FBC[17];
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -2582,4 +2604,102 @@ void func_8005CCA8(void *work, void *file_data)
     actor->objects[i].coord2->super = &actor->coordinate;
     actor->frame = actor->starts[0];
     actor->phase = 0;
+}
+
+// FUNCTION: ENDING.BIN:0x8005CECC
+void func_8005CECC(void *work)
+{
+    GsOT *ot = work;
+    EndingModeNames modes;
+    short mode;
+    short frame;
+    short buffer;
+    int ending = D_80057120;
+
+    mode = 0;
+    modes = D_80062F70;
+    if (ending == 0) {
+        if (*(short *)&card_extra_setting_6 != 0) {
+            D_80057100 |= 0x10;
+        } else if (D_80057106 != 0 && !(D_80057100 & 0x40)) {
+            D_80057100 |= 0x40;
+            mode = 3;
+        }
+    }
+    if (D_80057120 < 3) {
+        if (*(short *)&card_extra_setting_6 != 0) {
+            if (D_80057106 == 0) {
+                D_80057106 = 1;
+                D_800570FE = 10;
+                mode = 0;
+            } else {
+                mode = -1;
+            }
+        } else if (D_80057104 == 0) {
+            D_80057104 = 1;
+            D_800570FE = 3;
+            D_800570FC = 10;
+            mode = 1;
+        } else if (mode == 3) {
+            mode = 2;
+        } else {
+            mode = -1;
+        }
+    }
+    if (mode >= 0) {
+        frame = 0;
+        do {
+            buffer = GsGetActiveBuff();
+            if (mode != 2) {
+                D_80058ACC = func_8005FA7C(
+                    (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                    (unsigned char *)D_80062F7C, 0x3C, 0x60);
+                D_80058ACC = func_8005FA7C(
+                    (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                    (unsigned char *)D_80062F90, 0x3C, 0x70);
+                D_80058ACC = func_8005FA7C(
+                    (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                    (unsigned char *)modes.names[mode], 0x44, 0x88);
+                D_80058ACC = func_8005FCF0(
+                    (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                    mode, 0xA4, 0x86);
+            }
+            if (frame > 60 && D_80047D10 != 0) {
+                D_80058ACC = func_8005FA7C(
+                    (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                    (unsigned char *)D_80062FB0, 0x74, 0xD0);
+            }
+            func_8005AEDC(ot, 0);
+            frame++;
+        } while (frame < 90);
+        if (D_80047D10 != 0) {
+            func_80018808();
+            if (D_80047D10 != 0) {
+                frame = 0;
+                do {
+                    buffer = GsGetActiveBuff();
+                    if (mode != 2) {
+                        D_80058ACC = func_8005FA7C(
+                            (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                            (unsigned char *)D_80062F7C, 0x3C, 0x60);
+                        D_80058ACC = func_8005FA7C(
+                            (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                            (unsigned char *)D_80062F90, 0x3C, 0x70);
+                        D_80058ACC = func_8005FA7C(
+                            (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                            (unsigned char *)modes.names[mode], 0x44, 0x88);
+                        D_80058ACC = func_8005FCF0(
+                            (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                            mode, 0xA4, 0x86);
+                    }
+                    D_80058ACC = func_8005FA7C(
+                        (unsigned long *)(ot[buffer].org + 1), D_80058ACC,
+                        (unsigned char *)D_80062FBC, 0x74, 0xD0);
+                    func_8005AEDC(ot, 0);
+                    frame++;
+                } while (frame < 45);
+            }
+        }
+    }
+    DrawSync(0);
 }

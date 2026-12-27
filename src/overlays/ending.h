@@ -121,4 +121,8 @@ typedef struct EndingPositions {
     VECTOR entries[3];
 } EndingPositions;
 
+typedef struct EndingModeNames {
+    char *names[3];
+} EndingModeNames;
+
 #endif

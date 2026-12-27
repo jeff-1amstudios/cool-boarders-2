@@ -78,8 +78,8 @@ segments:
     - c
     - func_8005CCA8
   - - 9060
-    - asm
-    - body_after_8005CCA8
+    - c
+    - func_8005CECC
   - - 10280
     - c
     - func_8005D390
