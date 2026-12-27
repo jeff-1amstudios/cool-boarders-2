@@ -186,6 +186,9 @@ segments:
   - - 23452
     - asm
     - body_5b9c
+  - - 24220
+    - c
+    - func_80060A04
   - - 24884
     - c
     - func_80060C9C

@@ -8761,3 +8761,78 @@ void func_8005FA30(unsigned char *name)
     } while (i < 4);
     func_80074958(resource);
 }
+
+// FUNCTION: HP.BIN:0x80060A04
+void func_80060A04(HpSlopeOwner *player, int angle, int threshold)
+{
+    HpSlopeExtended *state = player->state;
+    short pitch = state->state.motion.mode;
+    int heading = state->state.motion.value;
+    int height = state->state.motion.negative_height;
+    short *pose = &player->pose;
+    HpMotionSample *point;
+    VECTOR delta;
+    int selected, difference, rotation, limit;
+    MATRIX *matrix;
+
+    if (player->reverse != 0) {
+        angle = -angle;
+    }
+    pitch = func_8005FEE8(&state->state.motion, (angle * 3600) >> 12, pitch);
+    selected = state->state.motion.selected + 1;
+    point = state->state.motion.samples;
+    if (selected < 4) {
+        point += selected;
+    }
+    delta.vx = point->x - player->x;
+    delta.vy = point->y - player->y;
+    delta.vz = point->z - player->z;
+    if (*(int *)(player->unknown_6dc + 0x28) < threshold) {
+        rotation = ratan2(delta.vx, delta.vz);
+    } else if (player->reverse == 0) {
+        rotation = player->angle;
+    } else {
+        rotation = player->angle - 2048;
+    }
+    difference = rotation - heading;
+    difference = (difference << 20) >> 20;
+    if (difference < -91 || difference > 91) {
+        if (difference > 0) {
+            heading += 91;
+        } else {
+            heading -= 91;
+        }
+    } else {
+        heading = rotation;
+    }
+    heading = (heading << 20) >> 20;
+    state->state.transform.matrix = D_80058E20;
+    rotation = pitch;
+    rotation = (rotation << 12) / 3600;
+    if (((HpRideResource *)player)->velocity.vy < 0 && player->moving != 0) {
+        height += 10;
+        limit = -state->state.motion.unknown_086;
+        if (height > limit) {
+            height = limit;
+        }
+    } else {
+        height -= 5;
+        limit = -state->state.motion.height;
+        if (height < limit) {
+            height = limit;
+        }
+    }
+    matrix = &state->state.transform.matrix;
+    RotMatrixX(rotation, matrix);
+    RotMatrixY(heading, matrix);
+    matrix->t[1] = height;
+    state->state.transform.value_7c = 0;
+    state->state.transform.value_34 = 0;
+    state->state.transform.rotation.vx = rotation;
+    state->state.transform.rotation.vy = heading;
+    state->state.transform.rotation.vz = 0;
+    state->state.motion.mode = pitch;
+    state->state.motion.value = heading;
+    state->state.motion.negative_height = height;
+    state->saved_height = *pose;
+}
