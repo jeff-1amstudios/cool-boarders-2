@@ -498,6 +498,9 @@ extern DR_MODE *D_8009A7CC;
 extern DVECTOR *D_8009A7D0;
 extern int D_8009B5B4;
 extern void func_8008A9A4(GsOT_TAG *tag, int font);
+extern void func_8008AC44(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+extern char D_8008DFD8[9];
+extern int D_8008F2DC;
 
 extern int func_80078F6C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int advance_x, int advance_y, int wrap);
@@ -13038,4 +13041,88 @@ void *func_8008C95C(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: SBC2.BIN:0x80074B4C
+static __inline__ void sbc2_draw_choice_highlight(GsOT *ot, short x, short y,
+                                                  short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_8008F2D8) {
+        D_8008F2DA += 10;
+        if (D_8008F2DA > 255) {
+            D_8008F2DA = 255;
+            D_8008F2D8 = 0;
+        }
+    } else {
+        D_8008F2DA -= 10;
+        if (D_8008F2DA < 0) {
+            D_8008F2DA = 0;
+            D_8008F2D8 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_8008F2DA;
+    tile.g0 = D_8008F2DA;
+    tile.b0 = D_8008F2DA;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_8008BA98(ot->org, &mode);
+}
+
+int func_80074B4C(GsOT *ot, char *prompt, int column, int row,
+                  unsigned int buttons, unsigned int previous)
+{
+    char *choices;
+    int result;
+    int halfWidth;
+    unsigned int pressed;
+
+    func_8008AF6C(D_8009B7B4, 0, 0x54, 0x54, 0x70);
+    choices = D_8008DFD8;
+    if (!*prompt) {
+        D_8008F2DC = 0;
+    }
+    func_8008AC44(ot->org + 3, D_8009B7B4, prompt, column, row, 0);
+    halfWidth = strlen(choices) * D_8009B5B8[D_8009B7B4].sprite.w / 2;
+    row++;
+    result = 1;
+    func_8008AC44(ot->org + 3, D_8009B7B4, choices, -1, row, 0);
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x840) {
+        result = D_8008F2DC ? -1 : 0;
+    }
+    if (result == 1) {
+        if (pressed & 0x8000) {
+            D_8008F2DC = -halfWidth;
+        }
+        if (pressed & 0x2000) {
+            D_8008F2DC = 0;
+        }
+    }
+
+    {
+        short x, y, width, height;
+
+        x = D_8008F2DC;
+        height = D_8009B5B8[D_8009B7B4].sprite.h;
+        width = halfWidth;
+        y = row * height - (D_80058E18 >> 1);
+        sbc2_draw_choice_highlight(ot, x, y, width, height);
+    }
+    return result;
 }

@@ -1,4 +1,3 @@
-# Initial retained-assembly split; code/data boundary is provisional.
 name: SBC2.BIN
 sha1: de507a57a03cac067bf15b0006757b0944d4a9a0
 options:
@@ -18,12 +17,17 @@ options:
   ld_script_path: build/overlays/sbc2/overlay.ld
   ld_dependencies: false
   find_file_boundaries: false
-  gp_value: 0x80050274
+  gp_value: 2147811956
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.text, .rodata, .data, .bss]
-  symbol_addrs_path: [config/overlays/sbc2.symbols.txt]
+  section_order:
+  - .text
+  - .rodata
+  - .data
+  - .bss
+  symbol_addrs_path:
+  - config/overlays/sbc2.symbols.txt
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/sbc2/undefined_funcs.txt
   undefined_syms_auto_path: build/overlays/sbc2/undefined_syms.txt
@@ -37,405 +41,1065 @@ segments:
 - name: sbc2
   type: code
   dir: overlays/sbc2
-  start: 0x0
-  vram: 0x8005ab68
+  start: 0
+  vram: 2147855208
   subsegments:
-  - start: 0x0
+  - start: 0
     type: rodata
     name: header
     linker_section_order: .text
-  - [0x4, c, func_8005AB6C]
-  - [0x378, c, func_8005AEE0]
-  - [0x404, asm, body]
-  - [0xBA4, c, func_8005B70C]
-  - [0xE18, c, func_8005B980]
-  - [0xEE0, c, func_8005BA48]
-  - [0xF78, c, func_8005BAE0]
-  - [0xFD0, c, func_8005BB38]
-  - [0xFF4, c, func_8005BB5C]
-  - [0x1018, c, func_8005BB80]
-  - [0x1038, c, func_8005BBA0]
-  - [0x1110, c, func_8005BC78]
-  - [0x11E8, c, func_8005BD50]
-  - [0x13DC, asm, body_after_8005BD50]
-  - [0x2BDC, c, func_8005D744]
-  - [0x2D78, c, func_8005D8E0]
-  - [0x3330, c, func_8005DE98]
-  - [0x33F0, c, func_8005DF58]
-  - [0x3494, c, func_8005DFFC]
-  - [0x3604, c, func_8005E16C]
-  - [0x3D44, c, func_8005E8AC]
-  - [0x3E94, c, func_8005E9FC]
-  - [0x3FCC, c, func_8005EB34]
-  - [0x410C, c, func_8005EC74]
-  - [0x4238, asm, body_after_8005EC74]
-  - [0x4278, c, func_8005EDE0]
-  - [0x4394, c, func_8005EEFC]
-  - [0x4618, c, func_8005F180]
-  - [0x4704, c, func_8005F26C]
-  - [0x471C, asm, body_after_8005F26C]
-  - [0x5134, c, func_8005FC9C]
-  - [0x5208, c, func_8005FD70]
-  - [0x5270, asm, body_after_8005FD70]
-  - [0x5688, c, func_800601F0]
-  - [0x56D4, c, func_8006023C]
-  - [0x5888, asm, body_after_8006023C]
-  - [0x6218, c, func_80060D80]
-  - [0x634C, c, func_80060EB4]
-  - [0x65C8, c, func_80061130]
-  - [0x670C, c, func_80061274]
-  - [0x67FC, c, func_80061364]
-  - [0x6868, c, func_800613D0]
-  - [0x6A48, c, func_800615B0]
-  - [0x6D58, c, func_800618C0]
-  - [0x6E0C, c, func_80061974]
-  - [0x6E44, c, func_800619AC]
-  - [0x6E88, c, func_800619F0]
-  - [0x6ED0, c, func_80061A38]
-  - [0x6FF0, c, func_80061B58]
-  - [0x705C, c, func_80061BC4]
-  - [0x72F4, c, func_80061E5C]
-  - [0x7340, c, func_80061EA8]
-  - [0x7530, c, func_80062098]
-  - [0x7B5C, c, func_800626C4]
-  - [0x7EE8, c, func_80062A50]
-  - [0x8180, c, func_80062CE8]
-  - [0x81CC, c, func_80062D34]
-  - [0x8218, c, func_80062D80]
-  - [0x829C, c, func_80062E04]
-  - [0x833C, c, func_80062EA4]
-  - [0x8564, c, func_800630CC]
-  - [0x89F4, c, func_8006355C]
-  - [0x8DB0, c, func_80063918]
-  - [0x9020, c, func_80063B88]
-  - [0x91D4, c, func_80063D3C]
-  - [0x933C, c, func_80063EA4]
-  - [0x93A0, c, func_80063F08]
-  - [0x9534, c, func_8006409C]
-  - [0x96C8, c, func_80064230]
-  - [0x9AF0, c, func_80064658]
-  - [0x9DA4, asm, body_after_80064658]
-  - [0xA1FC, c, func_80064D64]
-  - [0xA274, c, func_80064DDC]
-  - [0xA2AC, c, func_80064E14]
-  - [0xA2F4, c, func_80064E5C]
-  - [0xA53C, c, func_800650A4]
-  - [0xA564, c, func_800650CC]
-  - [0xA5BC, asm, body_after_800650CC]
-  - [0xA8E8, c, func_80065450]
-  - [0xAA4C, c, func_800655B4]
-  - [0xAEB0, c, func_80065A18]
-  - [0xAFEC, asm, body_after_80065A18]
-  - [0xB7A8, c, func_80066310]
-  - [0xB8D0, c, func_80066438]
-  - [0xB998, c, func_80066500]
-  - [0xBAAC, c, func_80066614]
-  - [0xBB3C, c, func_800666A4]
-  - [0xBCE4, c, func_8006684C]
-  - [0xBDE8, c, func_80066950]
-  - [0xBE54, c, func_800669BC]
-  - [0xC08C, c, func_80066BF4]
-  - [0xC094, c, func_80066BFC]
-  - [0xC448, asm, body_after_80066BFC]
-  - [0xFABC, c, func_8006A624]
-  - [0xFB34, c, func_8006A69C]
-  - [0xFC48, c, func_8006A7B0]
-  - [0xFD74, c, func_8006A8DC]
-  - [0xFF88, c, func_8006AAF0]
-  - [0xFFE8, c, func_8006AB50]
-  - [0x1002C, c, func_8006AB94]
-  - [0x10054, c, func_8006ABBC]
-  - [0x103F4, c, func_8006AF5C]
-  - [0x10484, c, func_8006AFEC]
-  - [0x104DC, c, func_8006B044]
-  - [0x1074C, c, func_8006B2B4]
-  - [0x10994, c, func_8006B4FC]
-  - [0x10AC8, c, func_8006B630]
-  - [0x10AFC, c, func_8006B664]
-  - [0x10C40, c, func_8006B7A8]
-  - [0x10D94, c, func_8006B8FC]
-  - [0x10DE8, c, func_8006B950]
-  - [0x10E68, c, func_8006B9D0]
-  - [0x10ED0, c, func_8006BA38]
-  - [0x11140, c, func_8006BCA8]
-  - [0x11524, c, func_8006C08C]
-  - [0x1191C, c, func_8006C484]
-  - [0x11B1C, c, func_8006C684]
-  - [0x11B58, c, func_8006C6C0]
-  - [0x11B9C, c, func_8006C704]
-  - [0x11BEC, c, func_8006C754]
-  - [0x11C28, c, func_8006C790]
-  - [0x11C64, c, func_8006C7CC]
-  - [0x11CC8, c, func_8006C830]
-  - [0x11DCC, c, func_8006C934]
-  - [0x11E88, c, func_8006C9F0]
-  - [0x1215C, c, func_8006CCC4]
-  - [0x121EC, c, func_8006CD54]
-  - [0x12340, c, func_8006CEA8]
-  - [0x127BC, c, func_8006D324]
-  - [0x129D0, c, func_8006D538]
-  - [0x132C4, c, func_8006DE2C]
-  - [0x133D4, asm, body_after_8006DE2C]
-  - [0x143F8, c, func_8006EF60]
-  - [0x15000, c, func_8006FB68]
-  - [0x15358, c, func_8006FEC0]
-  - [0x15970, c, func_800704D8]
-  - [0x15A5C, c, func_800705C4]
-  - [0x15B50, c, func_800706B8]
-  - [0x15DAC, c, func_80070914]
-  - [0x15F40, c, func_80070AA8]
-  - [0x161B8, c, func_80070D20]
-  - [0x163D8, c, func_80070F40]
-  - [0x16624, c, func_8007118C]
-  - [0x16880, c, func_800713E8]
-  - [0x16B3C, c, func_800716A4]
-  - [0x16B88, c, func_800716F0]
-  - [0x16CD4, c, func_8007183C]
-  - [0x1720C, c, func_80071D74]
-  - [0x17900, c, func_80072468]
-  - [0x1802C, c, func_80072B94]
-  - [0x1805C, c, func_80072BC4]
-  - [0x181C0, c, func_80072D28]
-  - [0x184B4, c, func_8007301C]
-  - [0x187B4, c, func_8007331C]
-  - [0x1911C, c, func_80073C84]
-  - [0x1927C, c, func_80073DE4]
-  - [0x19430, c, func_80073F98]
-  - [0x19790, c, func_800742F8]
-  - [0x19C04, c, func_8007476C]
-  - [0x19E24, c, func_8007498C]
-  - [0x19E34, c, func_8007499C]
-  - [0x19FE4, asm, body_after_8007499C]
-  - [0x1A344, c, func_80074EAC]
-  - [0x1A900, c, func_80075468]
-  - [0x1A94C, c, func_800754B4]
-  - [0x1A9A8, c, func_80075510]
-  - [0x1AB60, c, func_800756C8]
-  - [0x1ABC4, asm, body_after_800756C8]
-  - [0x1AC64, c, func_800757CC]
-  - [0x1ADA4, c, func_8007590C]
-  - [0x1B2D0, c, func_80075E38]
-  - [0x1B488, c, func_80075FF0]
-  - [0x1B63C, c, func_800761A4]
-  - [0x1B65C, c, func_800761C4]
-  - [0x1B710, c, func_80076278]
-  - [0x1B718, c, func_80076280]
-  - [0x1BB4C, c, func_800766B4]
-  - [0x1BC80, c, func_800767E8]
-  - [0x1BCC8, c, func_80076830]
-  - [0x1BD00, c, func_80076868]
-  - [0x1BD88, c, func_800768F0]
-  - [0x1BDD4, c, func_8007693C]
-  - [0x1BE44, c, func_800769AC]
-  - [0x1C054, c, func_80076BBC]
-  - [0x1C184, c, func_80076CEC]
-  - [0x1C1DC, c, func_80076D44]
-  - [0x1C22C, c, func_80076D94]
-  - [0x1C27C, c, func_80076DE4]
-  - [0x1C504, c, func_8007706C]
-  - [0x1C644, c, func_800771AC]
-  - [0x1C780, c, func_800772E8]
-  - [0x1C910, c, func_80077478]
-  - [0x1C970, c, func_800774D8]
-  - [0x1C9B8, c, func_80077520]
-  - [0x1CB74, c, func_800776DC]
-  - [0x1CD74, c, func_800778DC]
-  - [0x1CF60, c, func_80077AC8]
-  - [0x1D17C, c, func_80077CE4]
-  - [0x1D8FC, c, func_80078464]
-  - [0x1DA6C, c, func_800785D4]
-  - [0x1DE88, c, func_800789F0]
-  - [0x1DEE8, c, func_80078A50]
-  - [0x1E2A4, c, func_80078E0C]
-  - [0x1E2AC, c, func_80078E14]
-  - [0x1E404, c, func_80078F6C]
-  - [0x1E584, c, func_800790EC]
-  - [0x1E708, asm, body_after_800790EC]
-  - [0x1F518, c, func_8007A080]
-  - [0x1F540, c, func_8007A0A8]
-  - [0x1F60C, asm, body_after_8007A0A8]
-  - [0x1FA64, c, func_8007A5CC]
-  - [0x1FA8C, c, func_8007A5F4]
-  - [0x1FBA0, c, func_8007A708]
-  - [0x1FFD0, asm, body_after_8007A708]
-  - [0x20550, c, func_8007B0B8]
-  - [0x205D8, c, func_8007B140]
-  - [0x205F8, c, func_8007B160]
-  - [0x208A8, c, func_8007B410]
-  - [0x20A84, c, func_8007B5EC]
-  - [0x20D30, c, func_8007B898]
-  - [0x20F48, c, func_8007BAB0]
-  - [0x218AC, c, func_8007C414]
-  - [0x21C84, c, func_8007C7EC]
-  - [0x21ED8, c, func_8007CA40]
-  - [0x22270, asm, body_after_8007CA40]
-  - [0x226A4, c, func_8007D20C]
-  - [0x22FE4, c, func_8007DB4C]
-  - [0x23108, c, func_8007DC70]
-  - [0x232F4, c, func_8007DE5C]
-  - [0x23540, c, func_8007E0A8]
-  - [0x23668, c, func_8007E1D0]
-  - [0x236F4, c, func_8007E25C]
-  - [0x2378C, c, func_8007E2F4]
-  - [0x23820, c, func_8007E388]
-  - [0x239D0, c, func_8007E538]
-  - [0x23AFC, c, func_8007E664]
-  - [0x23B20, c, func_8007E688]
-  - [0x2405C, c, func_8007EBC4]
-  - [0x240B0, c, func_8007EC18]
-  - [0x242A0, c, func_8007EE08]
-  - [0x242E8, c, func_8007EE50]
-  - [0x243F8, c, func_8007EF60]
-  - [0x24450, asm, body_after_8007EF60]
-  - [0x24ABC, c, func_8007F624]
-  - [0x24C08, c, func_8007F770]
-  - [0x24C5C, c, func_8007F7C4]
-  - [0x25440, c, func_8007FFA8]
-  - [0x259F0, c, func_80080558]
-  - [0x25A40, c, func_800805A8]
-  - [0x260F8, c, func_80080C60]
-  - [0x2613C, c, func_80080CA4]
-  - [0x26190, c, func_80080CF8]
-  - [0x26250, c, func_80080DB8]
-  - [0x262C0, c, func_80080E28]
-  - [0x2637C, c, func_80080EE4]
-  - [0x26438, c, func_80080FA0]
-  - [0x26700, c, func_80081268]
-  - [0x26960, c, func_800814C8]
-  - [0x26A4C, c, func_800815B4]
-  - [0x26B0C, asm, body_after_800815B4]
-  - [0x26BF8, c, func_80081760]
-  - [0x26DA4, c, func_8008190C]
-  - [0x26ED4, c, func_80081A3C]
-  - [0x27230, asm, body_after_80081A3C]
-  - [0x2A458, c, func_80084FC0]
-  - [0x2A884, c, func_800853EC]
-  - [0x2AB7C, c, func_800856E4]
-  - [0x2AF70, c, func_80085AD8]
-  - [0x2B000, c, func_80085B68]
-  - [0x2B09C, c, func_80085C04]
-  - [0x2B1C0, c, func_80085D28]
-  - [0x2B298, c, func_80085E00]
-  - [0x2B340, c, func_80085EA8]
-  - [0x2B3D8, c, func_80085F40]
-  - [0x2B5DC, asm, body_after_80085F40]
-  - [0x2B638, c, func_800861A0]
-  - [0x2B768, asm, body_after_800861A0]
-  - [0x2C23C, c, func_80086DA4]
-  - [0x2C2B4, c, func_80086E1C]
-  - [0x2C460, asm, body_after_80086E1C]
-  - [0x2F600, c, func_8008A168]
-  - [0x2F6C8, c, func_8008A230]
-  - [0x2F6D8, c, func_8008A240]
-  - [0x2F6E8, c, func_8008A250]
-  - [0x2F740, c, func_8008A2A8]
-  - [0x2F7A8, c, func_8008A310]
-  - [0x2F8B4, asm, body_after_8008A310]
-  - [0x2FCA4, c, func_8008A80C]
-  - [0x2FE3C, c, func_8008A9A4]
-  - [0x2FED8, c, func_8008AA40]
-  - [0x30048, c, func_8008ABB0]
-  - [0x300DC, c, func_8008AC44]
-  - [0x30228, c, func_8008AD90]
-  - [0x3029C, c, func_8008AE04]
-  - [0x303D4, c, func_8008AF3C]
-  - [0x30404, c, func_8008AF6C]
-  - [0x30458, asm, body_after_8008AF6C]
-  - [0x305C8, c, func_8008B130]
-  - [0x30738, c, func_8008B2A0]
-  - [0x30860, c, func_8008B3C8]
-  - [0x309A4, c, func_8008B50C]
-  - [0x30A6C, asm, body_after_8008B50C]
-  - [0x30EAC, c, func_8008BA14]
-  - [0x30F30, c, func_8008BA98]
-  - [0x30FA0, c, func_8008BB08]
-  - [0x31160, c, func_8008BCC8]
-  - [0x3122C, asm, body_after_8008BCC8]
-  - [0x312D4, c, func_8008BE3C]
-  - [0x31378, asm, body_after_8008BE3C]
-  - [0x31960, c, func_8008C4C8]
-  - [0x319B8, c, func_8008C520]
-  - [0x31A68, c, func_8008C5D0]
-  - [0x31B34, c, func_8008C69C]
-  - [0x31BD0, c, func_8008C738]
-  - [0x31CFC, c, func_8008C864]
-  - [0x31D50, c, func_8008C8B8]
-  - [0x31DF4, c, func_8008C95C]
-  - start: 0x32240
+  - - 4
+    - c
+    - func_8005AB6C
+  - - 888
+    - c
+    - func_8005AEE0
+  - - 1028
+    - asm
+    - body
+  - - 2980
+    - c
+    - func_8005B70C
+  - - 3608
+    - c
+    - func_8005B980
+  - - 3808
+    - c
+    - func_8005BA48
+  - - 3960
+    - c
+    - func_8005BAE0
+  - - 4048
+    - c
+    - func_8005BB38
+  - - 4084
+    - c
+    - func_8005BB5C
+  - - 4120
+    - c
+    - func_8005BB80
+  - - 4152
+    - c
+    - func_8005BBA0
+  - - 4368
+    - c
+    - func_8005BC78
+  - - 4584
+    - c
+    - func_8005BD50
+  - - 5084
+    - asm
+    - body_after_8005BD50
+  - - 11228
+    - c
+    - func_8005D744
+  - - 11640
+    - c
+    - func_8005D8E0
+  - - 13104
+    - c
+    - func_8005DE98
+  - - 13296
+    - c
+    - func_8005DF58
+  - - 13460
+    - c
+    - func_8005DFFC
+  - - 13828
+    - c
+    - func_8005E16C
+  - - 15684
+    - c
+    - func_8005E8AC
+  - - 16020
+    - c
+    - func_8005E9FC
+  - - 16332
+    - c
+    - func_8005EB34
+  - - 16652
+    - c
+    - func_8005EC74
+  - - 16952
+    - asm
+    - body_after_8005EC74
+  - - 17016
+    - c
+    - func_8005EDE0
+  - - 17300
+    - c
+    - func_8005EEFC
+  - - 17944
+    - c
+    - func_8005F180
+  - - 18180
+    - c
+    - func_8005F26C
+  - - 18204
+    - asm
+    - body_after_8005F26C
+  - - 20788
+    - c
+    - func_8005FC9C
+  - - 21000
+    - c
+    - func_8005FD70
+  - - 21104
+    - asm
+    - body_after_8005FD70
+  - - 22152
+    - c
+    - func_800601F0
+  - - 22228
+    - c
+    - func_8006023C
+  - - 22664
+    - asm
+    - body_after_8006023C
+  - - 25112
+    - c
+    - func_80060D80
+  - - 25420
+    - c
+    - func_80060EB4
+  - - 26056
+    - c
+    - func_80061130
+  - - 26380
+    - c
+    - func_80061274
+  - - 26620
+    - c
+    - func_80061364
+  - - 26728
+    - c
+    - func_800613D0
+  - - 27208
+    - c
+    - func_800615B0
+  - - 27992
+    - c
+    - func_800618C0
+  - - 28172
+    - c
+    - func_80061974
+  - - 28228
+    - c
+    - func_800619AC
+  - - 28296
+    - c
+    - func_800619F0
+  - - 28368
+    - c
+    - func_80061A38
+  - - 28656
+    - c
+    - func_80061B58
+  - - 28764
+    - c
+    - func_80061BC4
+  - - 29428
+    - c
+    - func_80061E5C
+  - - 29504
+    - c
+    - func_80061EA8
+  - - 30000
+    - c
+    - func_80062098
+  - - 31580
+    - c
+    - func_800626C4
+  - - 32488
+    - c
+    - func_80062A50
+  - - 33152
+    - c
+    - func_80062CE8
+  - - 33228
+    - c
+    - func_80062D34
+  - - 33304
+    - c
+    - func_80062D80
+  - - 33436
+    - c
+    - func_80062E04
+  - - 33596
+    - c
+    - func_80062EA4
+  - - 34148
+    - c
+    - func_800630CC
+  - - 35316
+    - c
+    - func_8006355C
+  - - 36272
+    - c
+    - func_80063918
+  - - 36896
+    - c
+    - func_80063B88
+  - - 37332
+    - c
+    - func_80063D3C
+  - - 37692
+    - c
+    - func_80063EA4
+  - - 37792
+    - c
+    - func_80063F08
+  - - 38196
+    - c
+    - func_8006409C
+  - - 38600
+    - c
+    - func_80064230
+  - - 39664
+    - c
+    - func_80064658
+  - - 40356
+    - asm
+    - body_after_80064658
+  - - 41468
+    - c
+    - func_80064D64
+  - - 41588
+    - c
+    - func_80064DDC
+  - - 41644
+    - c
+    - func_80064E14
+  - - 41716
+    - c
+    - func_80064E5C
+  - - 42300
+    - c
+    - func_800650A4
+  - - 42340
+    - c
+    - func_800650CC
+  - - 42428
+    - asm
+    - body_after_800650CC
+  - - 43240
+    - c
+    - func_80065450
+  - - 43596
+    - c
+    - func_800655B4
+  - - 44720
+    - c
+    - func_80065A18
+  - - 45036
+    - asm
+    - body_after_80065A18
+  - - 47016
+    - c
+    - func_80066310
+  - - 47312
+    - c
+    - func_80066438
+  - - 47512
+    - c
+    - func_80066500
+  - - 47788
+    - c
+    - func_80066614
+  - - 47932
+    - c
+    - func_800666A4
+  - - 48356
+    - c
+    - func_8006684C
+  - - 48616
+    - c
+    - func_80066950
+  - - 48724
+    - c
+    - func_800669BC
+  - - 49292
+    - c
+    - func_80066BF4
+  - - 49300
+    - c
+    - func_80066BFC
+  - - 50248
+    - asm
+    - body_after_80066BFC
+  - - 64188
+    - c
+    - func_8006A624
+  - - 64308
+    - c
+    - func_8006A69C
+  - - 64584
+    - c
+    - func_8006A7B0
+  - - 64884
+    - c
+    - func_8006A8DC
+  - - 65416
+    - c
+    - func_8006AAF0
+  - - 65512
+    - c
+    - func_8006AB50
+  - - 65580
+    - c
+    - func_8006AB94
+  - - 65620
+    - c
+    - func_8006ABBC
+  - - 66548
+    - c
+    - func_8006AF5C
+  - - 66692
+    - c
+    - func_8006AFEC
+  - - 66780
+    - c
+    - func_8006B044
+  - - 67404
+    - c
+    - func_8006B2B4
+  - - 67988
+    - c
+    - func_8006B4FC
+  - - 68296
+    - c
+    - func_8006B630
+  - - 68348
+    - c
+    - func_8006B664
+  - - 68672
+    - c
+    - func_8006B7A8
+  - - 69012
+    - c
+    - func_8006B8FC
+  - - 69096
+    - c
+    - func_8006B950
+  - - 69224
+    - c
+    - func_8006B9D0
+  - - 69328
+    - c
+    - func_8006BA38
+  - - 69952
+    - c
+    - func_8006BCA8
+  - - 70948
+    - c
+    - func_8006C08C
+  - - 71964
+    - c
+    - func_8006C484
+  - - 72476
+    - c
+    - func_8006C684
+  - - 72536
+    - c
+    - func_8006C6C0
+  - - 72604
+    - c
+    - func_8006C704
+  - - 72684
+    - c
+    - func_8006C754
+  - - 72744
+    - c
+    - func_8006C790
+  - - 72804
+    - c
+    - func_8006C7CC
+  - - 72904
+    - c
+    - func_8006C830
+  - - 73164
+    - c
+    - func_8006C934
+  - - 73352
+    - c
+    - func_8006C9F0
+  - - 74076
+    - c
+    - func_8006CCC4
+  - - 74220
+    - c
+    - func_8006CD54
+  - - 74560
+    - c
+    - func_8006CEA8
+  - - 75708
+    - c
+    - func_8006D324
+  - - 76240
+    - c
+    - func_8006D538
+  - - 78532
+    - c
+    - func_8006DE2C
+  - - 78804
+    - asm
+    - body_after_8006DE2C
+  - - 82936
+    - c
+    - func_8006EF60
+  - - 86016
+    - c
+    - func_8006FB68
+  - - 86872
+    - c
+    - func_8006FEC0
+  - - 88432
+    - c
+    - func_800704D8
+  - - 88668
+    - c
+    - func_800705C4
+  - - 88912
+    - c
+    - func_800706B8
+  - - 89516
+    - c
+    - func_80070914
+  - - 89920
+    - c
+    - func_80070AA8
+  - - 90552
+    - c
+    - func_80070D20
+  - - 91096
+    - c
+    - func_80070F40
+  - - 91684
+    - c
+    - func_8007118C
+  - - 92288
+    - c
+    - func_800713E8
+  - - 92988
+    - c
+    - func_800716A4
+  - - 93064
+    - c
+    - func_800716F0
+  - - 93396
+    - c
+    - func_8007183C
+  - - 94732
+    - c
+    - func_80071D74
+  - - 96512
+    - c
+    - func_80072468
+  - - 98348
+    - c
+    - func_80072B94
+  - - 98396
+    - c
+    - func_80072BC4
+  - - 98752
+    - c
+    - func_80072D28
+  - - 99508
+    - c
+    - func_8007301C
+  - - 100276
+    - c
+    - func_8007331C
+  - - 102684
+    - c
+    - func_80073C84
+  - - 103036
+    - c
+    - func_80073DE4
+  - - 103472
+    - c
+    - func_80073F98
+  - - 104336
+    - c
+    - func_800742F8
+  - - 105476
+    - c
+    - func_8007476C
+  - - 106020
+    - c
+    - func_8007498C
+  - - 106036
+    - c
+    - func_8007499C
+  - - 106468
+    - c
+    - func_80074B4C
+  - - 107332
+    - c
+    - func_80074EAC
+  - - 108800
+    - c
+    - func_80075468
+  - - 108876
+    - c
+    - func_800754B4
+  - - 108968
+    - c
+    - func_80075510
+  - - 109408
+    - c
+    - func_800756C8
+  - - 109508
+    - asm
+    - body_after_800756C8
+  - - 109668
+    - c
+    - func_800757CC
+  - - 109988
+    - c
+    - func_8007590C
+  - - 111312
+    - c
+    - func_80075E38
+  - - 111752
+    - c
+    - func_80075FF0
+  - - 112188
+    - c
+    - func_800761A4
+  - - 112220
+    - c
+    - func_800761C4
+  - - 112400
+    - c
+    - func_80076278
+  - - 112408
+    - c
+    - func_80076280
+  - - 113484
+    - c
+    - func_800766B4
+  - - 113792
+    - c
+    - func_800767E8
+  - - 113864
+    - c
+    - func_80076830
+  - - 113920
+    - c
+    - func_80076868
+  - - 114056
+    - c
+    - func_800768F0
+  - - 114132
+    - c
+    - func_8007693C
+  - - 114244
+    - c
+    - func_800769AC
+  - - 114772
+    - c
+    - func_80076BBC
+  - - 115076
+    - c
+    - func_80076CEC
+  - - 115164
+    - c
+    - func_80076D44
+  - - 115244
+    - c
+    - func_80076D94
+  - - 115324
+    - c
+    - func_80076DE4
+  - - 115972
+    - c
+    - func_8007706C
+  - - 116292
+    - c
+    - func_800771AC
+  - - 116608
+    - c
+    - func_800772E8
+  - - 117008
+    - c
+    - func_80077478
+  - - 117104
+    - c
+    - func_800774D8
+  - - 117176
+    - c
+    - func_80077520
+  - - 117620
+    - c
+    - func_800776DC
+  - - 118132
+    - c
+    - func_800778DC
+  - - 118624
+    - c
+    - func_80077AC8
+  - - 119164
+    - c
+    - func_80077CE4
+  - - 121084
+    - c
+    - func_80078464
+  - - 121452
+    - c
+    - func_800785D4
+  - - 122504
+    - c
+    - func_800789F0
+  - - 122600
+    - c
+    - func_80078A50
+  - - 123556
+    - c
+    - func_80078E0C
+  - - 123564
+    - c
+    - func_80078E14
+  - - 123908
+    - c
+    - func_80078F6C
+  - - 124292
+    - c
+    - func_800790EC
+  - - 124680
+    - asm
+    - body_after_800790EC
+  - - 128280
+    - c
+    - func_8007A080
+  - - 128320
+    - c
+    - func_8007A0A8
+  - - 128524
+    - asm
+    - body_after_8007A0A8
+  - - 129636
+    - c
+    - func_8007A5CC
+  - - 129676
+    - c
+    - func_8007A5F4
+  - - 129952
+    - c
+    - func_8007A708
+  - - 131024
+    - asm
+    - body_after_8007A708
+  - - 132432
+    - c
+    - func_8007B0B8
+  - - 132568
+    - c
+    - func_8007B140
+  - - 132600
+    - c
+    - func_8007B160
+  - - 133288
+    - c
+    - func_8007B410
+  - - 133764
+    - c
+    - func_8007B5EC
+  - - 134448
+    - c
+    - func_8007B898
+  - - 134984
+    - c
+    - func_8007BAB0
+  - - 137388
+    - c
+    - func_8007C414
+  - - 138372
+    - c
+    - func_8007C7EC
+  - - 138968
+    - c
+    - func_8007CA40
+  - - 139888
+    - asm
+    - body_after_8007CA40
+  - - 140964
+    - c
+    - func_8007D20C
+  - - 143332
+    - c
+    - func_8007DB4C
+  - - 143624
+    - c
+    - func_8007DC70
+  - - 144116
+    - c
+    - func_8007DE5C
+  - - 144704
+    - c
+    - func_8007E0A8
+  - - 145000
+    - c
+    - func_8007E1D0
+  - - 145140
+    - c
+    - func_8007E25C
+  - - 145292
+    - c
+    - func_8007E2F4
+  - - 145440
+    - c
+    - func_8007E388
+  - - 145872
+    - c
+    - func_8007E538
+  - - 146172
+    - c
+    - func_8007E664
+  - - 146208
+    - c
+    - func_8007E688
+  - - 147548
+    - c
+    - func_8007EBC4
+  - - 147632
+    - c
+    - func_8007EC18
+  - - 148128
+    - c
+    - func_8007EE08
+  - - 148200
+    - c
+    - func_8007EE50
+  - - 148472
+    - c
+    - func_8007EF60
+  - - 148560
+    - asm
+    - body_after_8007EF60
+  - - 150204
+    - c
+    - func_8007F624
+  - - 150536
+    - c
+    - func_8007F770
+  - - 150620
+    - c
+    - func_8007F7C4
+  - - 152640
+    - c
+    - func_8007FFA8
+  - - 154096
+    - c
+    - func_80080558
+  - - 154176
+    - c
+    - func_800805A8
+  - - 155896
+    - c
+    - func_80080C60
+  - - 155964
+    - c
+    - func_80080CA4
+  - - 156048
+    - c
+    - func_80080CF8
+  - - 156240
+    - c
+    - func_80080DB8
+  - - 156352
+    - c
+    - func_80080E28
+  - - 156540
+    - c
+    - func_80080EE4
+  - - 156728
+    - c
+    - func_80080FA0
+  - - 157440
+    - c
+    - func_80081268
+  - - 158048
+    - c
+    - func_800814C8
+  - - 158284
+    - c
+    - func_800815B4
+  - - 158476
+    - asm
+    - body_after_800815B4
+  - - 158712
+    - c
+    - func_80081760
+  - - 159140
+    - c
+    - func_8008190C
+  - - 159444
+    - c
+    - func_80081A3C
+  - - 160304
+    - asm
+    - body_after_80081A3C
+  - - 173144
+    - c
+    - func_80084FC0
+  - - 174212
+    - c
+    - func_800853EC
+  - - 174972
+    - c
+    - func_800856E4
+  - - 175984
+    - c
+    - func_80085AD8
+  - - 176128
+    - c
+    - func_80085B68
+  - - 176284
+    - c
+    - func_80085C04
+  - - 176576
+    - c
+    - func_80085D28
+  - - 176792
+    - c
+    - func_80085E00
+  - - 176960
+    - c
+    - func_80085EA8
+  - - 177112
+    - c
+    - func_80085F40
+  - - 177628
+    - asm
+    - body_after_80085F40
+  - - 177720
+    - c
+    - func_800861A0
+  - - 178024
+    - asm
+    - body_after_800861A0
+  - - 180796
+    - c
+    - func_80086DA4
+  - - 180916
+    - c
+    - func_80086E1C
+  - - 181344
+    - asm
+    - body_after_80086E1C
+  - - 194048
+    - c
+    - func_8008A168
+  - - 194248
+    - c
+    - func_8008A230
+  - - 194264
+    - c
+    - func_8008A240
+  - - 194280
+    - c
+    - func_8008A250
+  - - 194368
+    - c
+    - func_8008A2A8
+  - - 194472
+    - c
+    - func_8008A310
+  - - 194740
+    - asm
+    - body_after_8008A310
+  - - 195748
+    - c
+    - func_8008A80C
+  - - 196156
+    - c
+    - func_8008A9A4
+  - - 196312
+    - c
+    - func_8008AA40
+  - - 196680
+    - c
+    - func_8008ABB0
+  - - 196828
+    - c
+    - func_8008AC44
+  - - 197160
+    - c
+    - func_8008AD90
+  - - 197276
+    - c
+    - func_8008AE04
+  - - 197588
+    - c
+    - func_8008AF3C
+  - - 197636
+    - c
+    - func_8008AF6C
+  - - 197720
+    - asm
+    - body_after_8008AF6C
+  - - 198088
+    - c
+    - func_8008B130
+  - - 198456
+    - c
+    - func_8008B2A0
+  - - 198752
+    - c
+    - func_8008B3C8
+  - - 199076
+    - c
+    - func_8008B50C
+  - - 199276
+    - asm
+    - body_after_8008B50C
+  - - 200364
+    - c
+    - func_8008BA14
+  - - 200496
+    - c
+    - func_8008BA98
+  - - 200608
+    - c
+    - func_8008BB08
+  - - 201056
+    - c
+    - func_8008BCC8
+  - - 201260
+    - asm
+    - body_after_8008BCC8
+  - - 201428
+    - c
+    - func_8008BE3C
+  - - 201592
+    - asm
+    - body_after_8008BE3C
+  - - 203104
+    - c
+    - func_8008C4C8
+  - - 203192
+    - c
+    - func_8008C520
+  - - 203368
+    - c
+    - func_8008C5D0
+  - - 203572
+    - c
+    - func_8008C69C
+  - - 203728
+    - c
+    - func_8008C738
+  - - 204028
+    - c
+    - func_8008C864
+  - - 204112
+    - c
+    - func_8008C8B8
+  - - 204276
+    - c
+    - func_8008C95C
+  - start: 205376
     type: .rodata
     name: func_8005AB6C
     linker_section_order: .data
-  - [0x3228C, data, data]
-  - start: 0x32504
+  - - 205452
+    - data
+    - data
+  - start: 206084
     type: .rodata
     name: func_80061B58
     linker_section_order: .data
-  - [0x32520, data, data_after_80061B58]
-  - start: 0x32524
+  - - 206112
+    - data
+    - data_after_80061B58
+  - start: 206116
     type: .rodata
     name: func_80061BC4
     linker_section_order: .data
-  - [0x32540, data, data_after_80061BC4]
-  - start: 0x32554
+  - - 206144
+    - data
+    - data_after_80061BC4
+  - start: 206164
     type: .rodata
     name: func_800630CC
     linker_section_order: .data
-  - [0x32570, data, data_after_800630CC]
-  - start: 0x32588
+  - - 206192
+    - data
+    - data_after_800630CC
+  - start: 206216
     type: .rodata
     name: func_80063918
     linker_section_order: .data
-  - start: 0x3259C
+  - start: 206236
     type: .rodata
     name: func_80064230
     linker_section_order: .data
-  - [0x325D0, data, data_after_80064230]
-  - start: 0x325D4
+  - - 206288
+    - data
+    - data_after_80064230
+  - start: 206292
     type: .rodata
     name: func_80064658
     linker_section_order: .data
-  - [0x325F4, data, data_after_80064658]
-  - start: 0x32DE4
+  - - 206324
+    - data
+    - data_after_80064658
+  - start: 208356
     type: .rodata
     name: func_8006C9F0
     linker_section_order: .data
-  - [0x32E00, data, data_after_8006C9F0]
-  - start: 0x32E30
+  - - 208384
+    - data
+    - data_after_8006C9F0
+  - start: 208432
     type: .rodata
     name: func_8006EF60
     linker_section_order: .data
-  - start: 0x32EA8
+  - start: 208552
     type: .rodata
     name: func_8006FEC0
     linker_section_order: .data
-  - start: 0x32F20
+  - start: 208672
     type: .rodata
     name: func_8007183C
     linker_section_order: .data
-  - [0x33180, data, data_after_8007183C]
-  - start: 0x33188
+  - - 209280
+    - data
+    - data_after_8007183C
+  - start: 209288
     type: .rodata
     name: func_80071D74
     linker_section_order: .data
-  - [0x33300, data, data_after_80071D74]
-  - start: 0x33340
+  - - 209664
+    - data
+    - data_after_80071D74
+  - start: 209728
     type: .rodata
     name: func_8007331C
     linker_section_order: .data
-  - [0x33470, data, data_after_8007331C]
-  - start: 0x33480
+  - - 210032
+    - data
+    - data_after_8007331C
+  - start: 210048
     type: .rodata
     name: func_800769AC
     linker_section_order: .data
-  - [0x33498, data, data_after_800769AC]
-  - start: 0x33540
+  - - 210072
+    - data
+    - data_after_800769AC
+  - start: 210240
     type: .rodata
     name: func_8007BAB0
     linker_section_order: .data
-  - [0x3355C, data, data_after_8007BAB0]
-  - start: 0x33BE4
+  - - 210268
+    - data
+    - data_after_8007BAB0
+  - start: 211940
     type: .rodata
     name: func_8008C95C
     linker_section_order: .data
-  - [0x33C08, data, data_after_8008C95C]
-- [0x40e28]
+  - - 211976
+    - data
+    - data_after_8008C95C
+- - 265768
