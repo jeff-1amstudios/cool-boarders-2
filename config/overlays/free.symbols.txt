@@ -932,3 +932,7 @@ PushMatrix = 0x8001FDDC; // type:func
 PopMatrix = 0x8001FE7C; // type:func
 SetPolyF3 = 0x80028D70; // type:func
 Clip3FP = 0x80020F24; // type:func
+RCpolyFT3 = 0x80024CC0; // type:func
+SetPolyFT3 = 0x80028D84; // type:func
+Clip3FTP = 0x80022A18; // type:func
+SetPolyFT4 = 0x80028DD4; // type:func

@@ -2251,4 +2251,43 @@ typedef struct BpFlatTriangle {
     unsigned short v0, v1, v2;
 } BpFlatTriangle;
 
+typedef struct BpDivisionVertex {
+    SVECTOR v;
+    long uv;
+    CVECTOR rgb;
+    DVECTOR sxy;
+    long z;
+} BpDivisionVertex;
+
+/* Fields used by the triangle subdivision routines. */
+typedef struct BpGT3Division {
+    int level, width, height;
+    unsigned short clut, tpage;
+    CVECTOR color;
+    GsOT_TAG *tag;
+    BpDivisionVertex vertices[3];
+    unsigned char unknown_60[0x48];
+    BpDivisionVertex *corners[3];
+} BpGT3Division;
+
+typedef union BpGT3Scratch {
+    DVECTOR screen[3];
+    CVECTOR colors[3];
+    BpGT3Division division;
+} BpGT3Scratch;
+
+struct TMD_P_TNF3 {
+    u_short count;
+    u_short header;
+    short uv0;
+    u_short clut;
+    short uv1;
+    u_short tpage;
+    short uv2;
+    u_short pad;
+    CVECTOR color;
+    u_short v0, v1, v2;
+    u_short pad2;
+};
+
 #endif
