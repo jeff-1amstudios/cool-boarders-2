@@ -667,3 +667,5 @@ func_800780E8 = 0x800780E8; // type:func
 func_80078248 = 0x80078248; // type:func
 strlen = 0x800449B8; // type:func
 func_800783C8 = 0x800783C8; // type:func
+func_8007854C = 0x8007854C; // type:func
+D_8009AABC = 0x8009AABC; // size:0x4

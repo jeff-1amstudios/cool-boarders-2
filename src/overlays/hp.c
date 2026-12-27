@@ -421,7 +421,7 @@ extern HpHudFontAdvance D_8009B898[8];
 #include "hp_digits.h"
 #include "hp_variable_digits.h"
 
-extern void *D_8009AAB8;
+extern SVECTOR *D_8009AAB8;
 
 extern int D_8009B860;
 extern BpRandomPoint *D_8009BA68;
@@ -676,6 +676,8 @@ extern char D_80092A6C[4];
 extern int func_80078248(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int advance_x, int advance_y, int wrap);
 extern void func_800783C8(GsOT_TAG *tag, SPRT *sprite);
+
+extern CVECTOR D_8009AABC;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -9750,4 +9752,53 @@ void func_800783C8(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: HP.BIN:0x8007854C
+void func_8007854C(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+{
+    int ring;
+    int angle;
+    int column;
+    int latitude;
+    int second_latitude;
+    int step;
+    int accumulated;
+    int outer_latitude;
+
+    D_8009AAB8 = func_8001F1A0(0x500);
+    ring = 0;
+    D_8009AABC.r = red;
+    D_8009AABC.g = green;
+    D_8009AABC.b = blue;
+    outer_latitude = pitch + 0xE80;
+    step = pitch + 0x280;
+    accumulated = step;
+    do {
+        latitude = accumulated / 4 + 0xC00;
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_8009AAB8[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            D_8009AAB8[ring * 16 + column].vy = rsin(latitude);
+            D_8009AAB8[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        accumulated += step;
+    } while (ring < 3);
+    ring = 0;
+    second_latitude = outer_latitude;
+    do {
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_8009AAB8[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            D_8009AAB8[ring * 16 + column + 48].vy = rsin(second_latitude);
+            D_8009AAB8[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        second_latitude += 0x80;
+    } while (ring < 7);
 }
