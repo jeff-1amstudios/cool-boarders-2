@@ -3196,6 +3196,20 @@ int func_80068BEC(void *player, int start, short x, short y, short z)
     return result;
 }
 
+// FUNCTION: HP.BIN:0x80068E00
+int func_80068E00(unsigned long voice_bit)
+{
+    switch (SpuGetKeyStatus(voice_bit)) {
+    case 0:
+    case 3:
+        return -1;
+    case 1:
+    case 2:
+        return 0;
+    }
+    return 0;
+}
+
 // FUNCTION: HP.BIN:0x80068E60
 int func_80068E60(int sample_index)
 {

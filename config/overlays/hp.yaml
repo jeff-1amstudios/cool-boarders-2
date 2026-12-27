@@ -307,8 +307,8 @@ segments:
     - c
     - func_80068BEC
   - - 58008
-    - asm
-    - body_e298
+    - c
+    - func_80068E00
   - - 58104
     - c
     - func_80068E60
