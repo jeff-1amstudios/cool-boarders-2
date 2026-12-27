@@ -700,6 +700,11 @@ extern void *func_80094A9C(void *command, BpAnimationState *state,
 extern void *func_80095518(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
+extern int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
+extern void func_80070B6C(VsCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern void func_800710A4(VsCoursePlayer *player, VECTOR *previous, VECTOR *position);
+extern void func_8006D26C(VsCoursePlayer *player, int fallback);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11188,4 +11193,249 @@ void *func_80095518(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: VS.BIN:0x8006C868
+void func_8006C868(VsSurfaceMotionPlayer *motion_player)
+{
+    VsCoursePlayer *player = (VsCoursePlayer *)motion_player;
+    BpSurfaceState *previous;
+    int speed;
+    int heading;
+    int velocity_heading;
+    unsigned int buttons;
+    unsigned int previous_buttons;
+    int mode = player->course_mode;
+    long velocity_x = player->velocity.vx;
+    long velocity_z = player->velocity.vz;
+    int motion = player->motion;
+    int scratch;
+    int initial_mode = player->motion_mode;
+    VECTOR *start;
+    VECTOR *end;
+    BpSurfaceState *surface;
+    BpSurfaceState *alternate;
+    int angle;
+    unsigned int pressed;
+    VECTOR *position;
+    int velocity_delta, entry_delta, turn_delta;
+    int limit;
+
+    speed = player->speed;
+    velocity_heading = ratan2(velocity_x, velocity_z);
+    buttons = player->surface.kind;
+    start = 0;
+    previous_buttons = player->previous_surface.kind;
+    end = 0;
+    func_80071EC0();
+    previous = &player->previous_surface;
+    surface = &player->surface;
+    alternate = &player->alternate_surface;
+    player->contact = 0;
+
+    if (mode == 0) {
+        /* Find the segment containing the previous position. */
+        if (previous->word_50 != -2 || previous->mode != 0 || motion != 0 || initial_mode != 0)
+            goto update;
+        angle = previous->surface;
+        scratch = 0;
+        if (scratch < D_800A22BC) {
+            do {
+                if (D_800A22C0[scratch]->index <= angle &&
+                    angle <= D_800A22C0[scratch][D_800A22C8[scratch] - 1].index) {
+                    int result = func_8006D15C((BpPlayer *)player, D_800A22C0[scratch],
+                                               (VECTOR *)&previous->x, scratch, angle);
+                    if (result >= 0) {
+                        player->course = scratch;
+                        player->segment = result;
+                        break;
+                    }
+                }
+                scratch++;
+            } while (scratch < D_800A22BC);
+        }
+        if (scratch >= D_800A22BC) goto update;
+
+        start = &D_800A22C0[player->course][player->segment].position;
+        end = &D_800A22C0[player->course][player->segment + 1].position;
+        heading = ratan2(end->vx - start->vx, end->vz - start->vz);
+
+        /* Wrap each difference to a signed 12-bit angle. */
+        angle = (heading - velocity_heading) << 20 >> 20;
+        scratch = 1;
+        if (angle > 0) scratch = -1;
+        if (angle < 0) velocity_delta = -angle;
+        else velocity_delta = angle;
+        if (velocity_delta > 0x155) goto update;
+
+        angle = (heading - player->heading) << 20 >> 20;
+        if (angle < 0) entry_delta = -angle;
+        else entry_delta = angle;
+        angle = entry_delta;
+        if (angle <= 0x400) entry_delta = angle;
+        else entry_delta = 0x800 - angle;
+        if (entry_delta >= 0x155) {
+            mode = func_800704BC(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+        } else if (player->trigger == 0) {
+            pressed = (buttons ^ previous_buttons) & buttons;
+            if ((pressed & D_8009D642) || (pressed & D_8009D63E)) {
+                mode = func_800704BC(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+                if (mode == 3) {
+                    if (pressed & D_8009D642) {
+                        mode = 1;
+                        player->trigger = 1;
+                    } else {
+                        mode = 2;
+                        player->trigger = 2;
+                    }
+                }
+            }
+        }
+        if (mode != 0) {
+            player->timer = 0;
+            player->lean = scratch;
+        }
+    } else {
+        start = &D_800A22C0[player->course][player->segment].position;
+        end = &D_800A22C0[player->course][player->segment + 1].position;
+        heading = ratan2(end->vx - start->vx, end->vz - start->vz);
+    }
+update:
+    if (mode != 0) {
+        surface->word_50 = 0;
+        alternate->y = 0x800;
+        alternate->surface = -1;
+        alternate->mode = 2;
+        alternate->kind = 0;
+        alternate->x = 0;
+        alternate->z = 0;
+        alternate->height = 0;
+        alternate->word_18 = 0;
+        alternate->word_54 = 0;
+        alternate->word_50 = 0;
+        if (mode == 3) {
+            scratch = player->lean;
+            angle = scratch / 32;
+            if (scratch != 0) {
+                if (scratch < 0) angle -= 2;
+                else angle += 2;
+            }
+            if (buttons & D_8009D62C) {
+                angle--;
+                if (scratch >= 0) goto lean_left;
+                scratch += angle;
+                goto lean_done;
+            }
+            if (buttons & D_8009D62E) {
+                angle++;
+                if (scratch <= 0) goto lean_right;
+                scratch += angle;
+                goto lean_done;
+            }
+            if (angle == 0) {
+                if (previous_buttons & D_8009D62C) {
+lean_left:
+                    angle = -1;
+                    goto lean_add;
+                }
+                if (previous_buttons & D_8009D62E) {
+lean_right:
+                    angle = 1;
+                }
+            }
+lean_add:
+            scratch += angle;
+lean_done:
+            player->lean = scratch;
+        }
+
+        /* Advance along the segment, then resolve the two surface queries. */
+        position = (VECTOR *)&surface->x;
+        player->course_heading = heading;
+        angle = func_80070718(start, end, position, position, speed);
+        player->speed = speed;
+        scratch = rsin(angle);
+        player->velocity.vx = (speed >> 6) * (scratch >> 6);
+        scratch = rcos(angle);
+        player->velocity.vz = (speed >> 6) * (scratch >> 6);
+        func_8006F8F4(position, surface->surface, surface, 0);
+        if (surface->surface >= 0) {
+            angle = func_8006F8F4(position, surface->surface, alternate, 1);
+            if (alternate->surface >= 0) {
+                if (surface->mode != 0) {
+                    scratch = player->acceleration_y;
+                    player->velocity.vy += scratch / 30;
+                    surface->y += (player->velocity.vy >> 4) / 30;
+                    if (surface->y >= angle) surface->mode = 0;
+                }
+                if (surface->mode == 0) {
+                    surface->y = angle;
+                    player->velocity.vy = 0;
+                }
+                surface->word_50 = -2;
+                alternate->word_18 = -1;
+            } else {
+                scratch = surface->height - surface->y;
+                limit = 100;
+                if ((unsigned int)(surface->mode - 1) < 2) {
+                    if (scratch <= 0) surface->mode = 0;
+                } else if (scratch <= limit) {
+                    surface->mode = 0;
+                    if (scratch > 0) surface->y = surface->height - (scratch >> 1);
+                } else surface->mode = 2;
+                surface->word_50 = 0;
+                player->velocity.vy = 0;
+            }
+            alternate->y = surface->y;
+            alternate->mode = surface->mode;
+            func_80070B6C(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x, surface->height);
+            func_800710A4(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+        } else {
+            alternate->word_18 = 0;
+            *surface = *previous;
+        }
+
+        if (surface->x == end->vx && surface->z == end->vz) {
+            if (surface->mode == 0 && player->segment < D_800A22C8[player->course] - 2)
+                player->segment++;
+            else mode = 0;
+        } else if (surface->mode == 0) {
+            if (mode == 3) mode = 0;
+            angle = (heading - player->heading) << 20 >> 20;
+            if (angle < 0) {
+                angle = -angle;
+                player->side = 0;
+            } else player->side = -1;
+            if (angle <= 0x400) turn_delta = angle;
+            else turn_delta = 0x800 - angle;
+            if (turn_delta >= 0x155) {
+                scratch = -0x400;
+                if (player->side == 0) scratch = 0x400;
+                mode = 3;
+                player->heading = (heading + scratch) << 20 >> 20;
+            }
+        }
+        player->acceleration_x = 0;
+        player->acceleration_y = 0;
+        player->acceleration_z = 0;
+    } else {
+        func_8006D26C(player, player->fallback);
+    }
+
+    player->previous_contact = player->contact;
+    ((VsSurfacePlayer *)player)->surface = surface->surface;
+    player->location.entry = &D_800A323C[surface->surface];
+    player->location.related[0] = player->location.entry->related[0];
+    player->location.related[1] = player->location.entry->related[1];
+    player->location.related[2] = player->location.entry->related[2];
+    player->location.x = ((int *)player->location.entry->unknown_00)[0];
+    player->location.y = ((int *)player->location.entry->unknown_00)[1];
+    player->location.z = ((int *)player->location.entry->unknown_00)[2];
+    if (surface->word_50 == 0) {
+        mode = 0;
+        player->course_heading = 0;
+        player->lean = 0;
+    }
+    player->course_mode = mode;
+    surface->kind = buttons;
 }

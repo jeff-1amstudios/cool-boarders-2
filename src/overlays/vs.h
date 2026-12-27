@@ -1120,4 +1120,44 @@ void func_800952F4(BpAnimationState *state, const int *indices,
 
 int func_80095420(unsigned int *entry);
 
+typedef struct VsCoursePlayer {
+    VsStartLocation location;
+    unsigned char unknown_01c[0xC];
+    BpSurfaceState surface;
+    BpSurfaceState previous_surface;
+    unsigned char unknown_0d8[0x58];
+    BpSurfaceState alternate_surface;
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[0x55C];
+    int motion;
+    unsigned char unknown_73c[4];
+    short motion_mode;
+    unsigned char unknown_742[0x2C];
+    short previous_contact;
+    short contact;
+    unsigned char unknown_772[0x4EA];
+    int fallback;
+    unsigned char unknown_c60[0x3C78];
+    int acceleration_x, acceleration_y, acceleration_z;
+    int unknown_48e4;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48fc[10];
+    short course_mode;
+    short unknown_4908;
+    short course_heading;
+    short lean;
+    short side;
+    short timer;
+    signed char course;
+    signed char segment;
+    short unknown_4914;
+    short unknown_4916;
+    short unknown_4918;
+    short trigger;
+} VsCoursePlayer;
+
+void func_8006C868(VsSurfaceMotionPlayer *player);
+
 #endif
