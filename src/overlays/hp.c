@@ -664,6 +664,10 @@ extern int func_8008EE80(SVECTOR *start, SVECTOR *end, int side_start, int side_
 extern short D_80093E18;
 extern short D_80093E1A;
 
+extern void func_8008F6A8(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+extern char D_80092A44[9];
+extern int D_80093E1C;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9311,4 +9315,85 @@ void func_8006BC14(GsOT *ot, int *state, int frozen, int duration, int angle)
             }
         }
     }
+}
+
+// FUNCTION: HP.BIN:0x80073D84
+/* The same highlight routine appears separately as func_80073BD4. */
+static __inline__ void draw_choice_highlight(GsOT *ot, short left, short top,
+                                              short w, short h)
+{
+    TILE highlight;
+    DR_MODE mode;
+
+    if (D_80093E18) {
+        D_80093E1A += 10;
+        if (D_80093E1A > 255) {
+            D_80093E1A = 255;
+            D_80093E18 = 0;
+        }
+    } else {
+        D_80093E1A -= 10;
+        if (D_80093E1A < 0) {
+            D_80093E1A = 0;
+            D_80093E18 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&highlight)->num = 3;
+    highlight.code = 0x60;
+    highlight.x0 = left;
+    highlight.y0 = top;
+    highlight.w = w;
+    highlight.h = h;
+    highlight.code |= 2;
+    highlight.r0 = D_80093E1A;
+    highlight.g0 = D_80093E1A;
+    highlight.b0 = D_80093E1A;
+    *(TILE *)D_80058ACC = highlight;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_800904FC(ot->org, &mode);
+}
+
+int func_80073D84(GsOT *ot, char *prompt, int x, int y, unsigned int buttons,
+                  unsigned int previous)
+{
+    short left, top, w, h;
+    char *choices;
+    int width;
+    int result;
+    unsigned int pressed;
+
+    func_8008F9D0(D_8009BA94, 0, 0x54, 0x54, 0x70);
+    choices = D_80092A44;
+    if (!*prompt) {
+        D_80093E1C = 0;
+    }
+    func_8008F6A8(&ot->org[3], D_8009BA94, prompt, x, y, 0);
+    width = strlen(choices) * ((HpHudFontInit *)D_8009B898)[D_8009BA94].sprite.w / 2;
+    y++;
+    result = 1;
+    func_8008F6A8(&ot->org[3], D_8009BA94, choices, -1, y, 0);
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x840) {
+        result = D_80093E1C ? -1 : 0;
+    }
+    if (result == 1) {
+        if (pressed & 0x8000) {
+            D_80093E1C = -width;
+        }
+        if (pressed & 0x2000) {
+            D_80093E1C = 0;
+        }
+    }
+
+    left = D_80093E1C;
+    top = y * ((HpHudFontInit *)D_8009B898)[D_8009BA94].sprite.h - (D_80058E18 >> 1);
+    w = width;
+    h = ((HpHudFontInit *)D_8009B898)[D_8009BA94].sprite.h;
+    draw_choice_highlight(ot, left, top, w, h);
+    return result;
 }
