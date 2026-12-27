@@ -695,3 +695,6 @@ D_8009945A = 0x8009945A; // type:u16 size:0x2
 D_8009945C = 0x8009945C; // type:u16 size:0x2
 D_8009945E = 0x8009945E; // type:u16 size:0x2
 D_80099460 = 0x80099460; // type:u16 size:0x2
+func_8007E23C = 0x8007E23C; // type:func
+D_8009AAEC = 0x8009AAEC; // size:0x20
+D_8009AB0C = 0x8009AB0C; // size:0x20

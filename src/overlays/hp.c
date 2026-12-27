@@ -711,6 +711,8 @@ extern unsigned short D_8009945A;
 extern unsigned short D_8009945C;
 extern unsigned short D_8009945E;
 extern unsigned short D_80099460;
+extern int D_8009AAEC[8];
+extern int D_8009AB0C[8];
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -10438,4 +10440,16 @@ void func_8007E12C(unsigned int preset)
     D_80099458 = D_80095A8C[preset][3];
     D_80099462 = D_80095A8C[preset][4];
     D_80099464 = D_80095A8C[preset][5];
+}
+
+// FUNCTION: HP.BIN:0x8007E23C
+void func_8007E23C(BpPathRow *rows)
+{
+    short i;
+
+    for (i = 0; i < 8; i++) {
+        D_8009AAEC[i] = 0;
+        D_8009AB0C[i] = 0;
+    }
+    D_8009AAE8 = rows;
 }
