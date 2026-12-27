@@ -921,6 +921,9 @@ extern CardAudioSettings card_audio_settings;
 extern SpriteTexture D_800930BC;
 extern short D_8005AB3C;
 
+extern PACKET *func_800884D0(unsigned long *ordering_table, SPRT *sprite,
+                             unsigned int buttons, int *state, int x, int y);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -16530,4 +16533,48 @@ draw_menu_texture:
     D_8004534C = buffer;
     func_8001728C();
     return result;
+}
+
+// FUNCTION: HP.BIN:0x8008836C
+void func_8008836C(int selection, int mode)
+{
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    int state[4];
+    int index;
+    unsigned int buttons;
+    unsigned int pressed;
+    unsigned int current;
+    RenderBuffer *buffer;
+
+    func_80012868(buffers, 0x4000);
+    buttons = -1;
+    index = D_8004534C;
+    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    state[0] = 1;
+    state[3] = 0;
+    state[1] = selection;
+    do {
+        current = func_8001B320(0, 0);
+        pressed = buttons;
+        buttons = current;
+        buffer = &buffers[index];
+        pressed = bp_menu_prepare_buffer(buffer, pressed, buttons);
+        ClearOTag(*(u_long **)buffer->unknown_70, 3);
+        *(PACKET **)buffer->unknown_78 = func_800884D0(
+            *(u_long **)buffer->unknown_70, *(SPRT **)buffer->unknown_78,
+            pressed, state, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(u_long **)buffer->unknown_70);
+        index = (index + 1) % 2;
+        D_80047DC0++;
+    } while (state[0] >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
 }
