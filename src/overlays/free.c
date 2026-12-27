@@ -15,8 +15,8 @@ extern CVECTOR D_8009618C;
 extern FreeObject *D_800A39C8[];
 extern void *D_8009DE68[];
 extern unsigned char D_8009DEF4[];
-extern void *D_800A28BC;
-extern void *D_800A28C0;
+extern GsOT_TAG *D_800A28BC;
+extern GsOT_TAG *D_800A28C0;
 extern int *D_800A28DC;
 extern short D_800A28EC;
 extern unsigned char D_800981C0[];
@@ -659,6 +659,33 @@ extern int D_80047D14;
 extern CardGameSettings *D_800A39D4;
 extern CardAudioSettings *D_800A3C08;
 extern volatile int *D_800A3BCC;
+
+extern unsigned int func_8005BA24(unsigned int value, int mode);
+extern void func_8005BAC4(int value);
+extern void func_80063B38(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void func_8005BC94(int mode);
+extern void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
+                          int entry_count, int side, int active);
+extern void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_motion, int reset_position);
+extern FreeObjectState D_8009DE74[4];
+extern unsigned char D_8009DECF;
+extern FreeSurfaceState *D_8009DE70;
+extern FreePlayerInit *D_800A39CC;
+extern short D_80010CE4[];
+extern FreeMenuEntry D_80097DBC[][10];
+extern FreeMenuEntry *D_800A28E4;
+extern int D_800A28E8;
+extern unsigned char D_800A3C48;
+extern char *D_800A3DAC;
+extern char *D_800A3DA0;
+extern char *D_800A3DA4;
+extern char *D_800A3DA8;
+extern char D_80096168[9];
+extern char D_80096174[5];
+extern char D_8009617C[8];
+extern char D_80096184[7];
+extern SVECTOR D_8009DE48;
+extern int D_800A293C;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -10703,4 +10730,167 @@ reset:
 finish:
     func_8001827C();
     return 3;
+}
+
+// FUNCTION: FREE.BIN:0x8005AFD8
+void func_8005AFD8(int mode, int reverse, int value, int state, int active)
+{
+    int i, tuning, option;
+    unsigned int selection, character;
+    int table_offset;
+    int player_option, player_mode;
+    SelectionSettings *settings;
+    BpAnimationState *source, *dest;
+    FreeAnimationPlayerView *source_player, *dest_player;
+    int *clear_word;
+    GsOT *ot_base;
+    GsOT *ot, *other_ot;
+    FreeMenuEntry *entry, *menu;
+    char **label;
+
+    D_8009DE5C = 0;
+    func_8005BA24(0, 0);
+    D_8009DE60 = 0;
+    func_8005BAC4(2);
+    i = 0;
+    ot_base = D_800A2894;
+    other_ot = ot_base + 1;
+    table_offset = 0;
+    ot = ot_base;
+    D_80097DB8 = 0;
+    do {
+        func_80063B38(ot, *(GsOT_TAG **)((char *)&D_800A28BC + table_offset), 11);
+        ot += 2;
+        i++;
+        func_80063B38(other_ot, *(GsOT_TAG **)((char *)&D_800A28C0 + table_offset), 11);
+        other_ot += 2;
+        table_offset += 8;
+    } while (i < 1);
+    func_8005BC94(0);
+
+    i = 0;
+    do {
+        selection = 0;
+        if (i != 0) selection = i != 2;
+        settings = (SelectionSettings *)D_800A3C14 + selection;
+        character = settings->values[0];
+        tuning = settings->values[1];
+        option = -1;
+        if (i != 0) character = ~character;
+        func_80064048(&D_8009DE74[i], i, character, tuning, option,
+                      (int)((char *)&D_8009DE74[i] + 0x80),
+                      (int)((char *)&D_8009DE74[i] + 0x380),
+                      (int)((char *)&D_8009DE74[i] + 0xD80));
+        if (i == 0) D_8009DECF = 0x80;  /* First object's flag_5b. */
+        i++;
+    } while (i < 4);
+
+    i = 0;
+    D_8009DE70 = D_8009DE68[0];
+    do {
+        player_option = reverse;
+        if (i == 1) {
+            player_mode = D_800A39CC->record.word_04;
+            if (player_mode == 1)
+                player_option = -(D_80010CE4[D_800A3C14[5]] != 0);
+            else
+                player_option = -(D_80010CE4[D_800A3C14[0]] != 0);
+        }
+        func_800645C0(D_800A39C8[i], D_8009DE68[i], player_option, 6, 1, active);
+        func_8005F684((FreeSpawnPlayerView *)D_800A39C8[i], (FreeSpawn *)&D_8009DE74[i], 0, 0);
+        i++;
+    } while (i < 2);
+    player_mode = D_800A39CC->record.word_04;
+    if (player_mode == 1) {
+        func_8005F684((FreeSpawnPlayerView *)D_800A39C8[1], (FreeSpawn *)&D_8009DE74[3], 0, 0);
+    } else {
+        func_8005F684((FreeSpawnPlayerView *)D_800A39C8[1], (FreeSpawn *)&D_8009DE74[2], 0, 0);
+        i = 0;
+        source_player = (FreeAnimationPlayerView *)D_800A39C8[0];
+        dest_player = (FreeAnimationPlayerView *)D_800A39C8[1];
+        source = &source_player->animation;
+        dest = &dest_player->animation;
+        dest_player->animation.coordinate_indices = source_player->animation.coordinate_indices;
+        do {
+            dest->frame_counts[i] = source->frame_counts[i];
+            dest->first_frame_starts[i] = source->first_frame_starts[i];
+            dest->animations[i] = source->animations[i];
+            i++;
+        } while (i < 101);
+    }
+
+    menu = D_80097DBC[mode];
+    D_800A28E4 = menu;
+    i = 0;
+    entry = menu;
+    do {
+        entry->enabled = ~entry->value >> 31;
+        i++;
+        entry++;
+    } while (i < 10);
+
+    D_800A28E8 = -1;
+    D_800A3C48 = 0;
+    ((unsigned char *)&D_800A28F0.tag)[3] = 3;
+    D_800A28F0.code = 0x60;
+    D_800A28F0.r0 = 0;
+    D_800A28F0.g0 = 0;
+    D_800A28F0.b0 = 0;
+    D_800A28F0.code = 0x62;
+    D_800A28F0.x0 = -D_80058E10 / 2;
+    D_800A28F0.y0 = -D_80058E18 / 2;
+    D_800A28F0.w = D_80058E10;
+    D_800A28F0.h = D_80058E18;
+    SetDrawMode(&D_800A2910, 0, 0, GetTPage(0, 1, 0, 0), 0);
+
+    D_800A3C10 = 0;
+    ((unsigned char *)&D_800A2900.tag)[3] = 3;
+    D_800A2900.code = 0x60;
+    D_800A2900.r0 = 0;
+    D_800A2900.g0 = 0;
+    D_800A2900.b0 = 0;
+    D_800A2900.code = 0x62;
+    D_800A2900.x0 = -D_80058E10 / 2;
+    D_800A2900.y0 = -D_80058E18 / 2;
+    D_800A2900.w = D_80058E10;
+    D_800A2900.h = D_80058E18;
+    SetDrawMode(&D_800A291C, 0, 0, GetTPage(0, 2, 0, 0), 0);
+
+    i = 5;
+    label = &D_800A3DAC;
+    do {
+        *label-- = 0;
+    } while (--i >= 0);
+    D_800A3DA0 = D_80096168;
+    D_800A3DAC = D_80096174;
+    D_800A3DA4 = D_8009617C;
+    D_800A3DA8 = D_80096184;
+    D_800A28E0 = value;
+    D_800A2928 = state;
+    i = 6;
+    switch (mode) {
+    case 2: D_800A3C1C = i; break;
+    case 8: D_800A3C1C = 10; break;
+    default: D_800A3C1C = 12; break;
+    }
+
+    i = 0;
+    D_8009DE40.vx = 0x1000;
+    D_8009DE40.vy = 0x1000;
+    D_8009DE40.vz = 0x1000;
+    D_8009DE48.vx = 0x1000 >> D_80097DB4;
+    D_8009DE48.vy = D_8009DE48.vx;
+    D_8009DE48.vz = D_8009DE48.vx;
+    do {
+        if (((FreePlayerInit *)D_800A39C8[i])->spawn->variant == 5)
+            (&D_8009DE50)[i] = 0xC00;
+        else
+            (&D_8009DE50)[i] = 0x1000;
+        i++;
+    } while (i < 2);
+    i = 4;
+    clear_word = &D_800A293C;
+    do {
+        *clear_word-- = 0;
+    } while (--i >= 0);
 }

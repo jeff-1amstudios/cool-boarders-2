@@ -1507,4 +1507,12 @@ typedef struct FreeSelectionState {
     volatile int selected_record;
 } FreeSelectionState;
 
+typedef struct FreeMenuEntry {
+    short value;
+    short unknown;
+    short enabled;
+} FreeMenuEntry;
+
+void func_8005AFD8(int mode, int reverse, int value, int state, int active);
+
 #endif
