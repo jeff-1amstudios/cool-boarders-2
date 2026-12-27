@@ -163,8 +163,11 @@ segments:
     - c
     - func_8005F9EC
   - - 20168
+    - c
+    - func_8005FA30
+  - - 20240
     - asm
-    - body_4ec8
+    - body_4f10
   - - 20528
     - c
     - func_8005FB98

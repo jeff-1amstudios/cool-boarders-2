@@ -641,6 +641,8 @@ extern int func_8006A41C(void);
 extern int func_80089368(int character, int board, unsigned int score, unsigned int best,
                           char *first, char *second);
 
+extern void func_80074958(HpCleanupResource *resource);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8745,4 +8747,17 @@ int func_8005F768(HpResultState *state)
         } else result = 1;
     } else result = 0;
     return result;
+}
+
+// FUNCTION: HP.BIN:0x8005FA30
+void func_8005FA30(unsigned char *name)
+{
+    HpCleanupResource *resource = D_8009B878;
+    int i = 0;
+
+    do {
+        resource->unknown_0000[0xd68 + i] = name[i];
+        i++;
+    } while (i < 4);
+    func_80074958(resource);
 }
