@@ -687,6 +687,10 @@ extern char D_80096184[7];
 extern SVECTOR D_8009DE48;
 extern int D_800A293C;
 
+extern int func_8005E8E4(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
+extern void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
+extern void func_8005E66C(GsOT *ot, int shift, int mode, int value);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -1134,6 +1138,165 @@ void func_8005DC14(GsOT *ot, short *state, VECTOR *position, int mode, int data)
     } while (index < 3);
     D_800A2940 = data;
     func_8005DD64(ot, state, position, data, -1, 0, D_800A3C1C, mode, 2);
+}
+
+// FUNCTION: FREE.BIN:0x8005DD64
+void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
+                   int index, int previous, int depth, int limit,
+                   int near_depth, int attribute_depth)
+{
+    FreeSceneModelView *entry = (FreeSceneModelView *)D_800A39A0 + index;
+    int visit;
+    int shift = 3;
+    int found;
+    MATRIX matrix;
+    VECTOR direction;
+    unsigned int secondary_mode;
+    int near_object;
+    int mode = D_800A3C14[10];
+    unsigned int attributes, special_attributes;
+    GsDOBJ2 *object;
+    u_long *scratch;
+    int related;
+
+    for (found = 0; found < D_800A28D8; found++) {
+        if (D_800A28DC[found] == index) break;
+    }
+
+    visit = found == D_800A28D8;
+    if (visit && depth < limit) {
+        entry->objects[0].object->coord2->coord.t[0] -= position->vx;
+        entry->objects[0].object->coord2->coord.t[1] -= position->vy;
+        entry->objects[0].object->coord2->coord.t[2] -= position->vz;
+        entry->objects[0].object->coord2->flg = 0;
+        near_object = found;
+        if (near_depth < depth) {
+            FreeCameraModeView *camera = (FreeCameraModeView *)state;
+
+            direction.vx = camera->view.vrx - camera->view.vpx;
+            direction.vy = camera->view.vry - camera->view.vpy;
+            direction.vz = camera->view.vrz - camera->view.vpz;
+            if (camera->view.super) {
+                PushMatrix();
+                ApplyMatrixLV(&camera->camera_coordinate.workm, &direction, &direction);
+                PopMatrix();
+            }
+            near_object = func_8005E8E4(0, &entry->objects[0].object->coord2->coord, &direction);
+        }
+        if (near_object != 0 || depth <= near_depth) {
+            visit = D_800A28D8;
+            D_800A28D8++;
+            D_800A28DC[visit] = index;
+            if (depth < 2) {
+                GsScaleScreen(&D_8009DE40);
+                shift += D_80097DB4;
+            } else {
+                GsScaleScreen(&D_8009DE48);
+            }
+            GsGetLs(entry->objects[0].object->coord2, &matrix);
+            GsSetLsMatrix(&matrix);
+            special_attributes = (D_800A3DB8 != 0) << 3;
+            attributes = special_attributes;
+            if (depth <= attribute_depth) {
+                if (index == D_800A2940) special_attributes |= 0x400;
+                else special_attributes |= 0x200;
+                attributes |= 0x200;
+            }
+
+            near_object = depth < 2;
+            secondary_mode = near_object;
+
+            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            do {
+                object = entry->objects[1].object;
+            } while (0);
+            if (object) {
+                object->attribute = attributes;
+                ot->org += 8;
+                GsSortObject4(object, ot, shift, scratch);
+                ot->org -= 8;
+            }
+
+            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            object = entry->objects[2].object;
+            if (object) {
+                object->attribute = attributes;
+                ot->org += 48;
+                switch (near_object) {
+                case 1: func_8008F62C(object, ot, shift, scratch); break;
+                case 0: GsSortObject4(object, ot, shift, scratch); break;
+                }
+                ot->org -= 48;
+            }
+
+            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            object = entry->objects[3].object;
+            if (object) {
+                object->attribute = attributes;
+                ot->org += 8;
+                switch (near_object) {
+                case 1: func_8008F62C(object, ot, shift, scratch); break;
+                case 0: GsSortObject4(object, ot, shift, scratch); break;
+                }
+                ot->org -= 8;
+            }
+
+            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            object = entry->objects[4].object;
+            if (object) {
+                object->attribute = special_attributes;
+                ot->org += 32;
+                switch (near_object) {
+                case 1: func_8008F62C(object, ot, shift, scratch); break;
+                case 0: GsSortObject4(object, ot, shift, scratch); break;
+                }
+                ot->org -= 32;
+            }
+
+            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            object = entry->objects[5].object;
+            if (object) {
+                object->attribute = attributes;
+                ot->org += 8;
+                switch (secondary_mode) {
+                case 1: func_8008F62C(object, ot, shift, scratch); break;
+                case 0: GsSortObject4(object, ot, shift, scratch); break;
+                }
+                ot->org -= 8;
+            }
+
+            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            object = entry->objects[0].object;
+            if (object) {
+                object->attribute = special_attributes;
+                ot->org += 24;
+                switch (near_object) {
+                case 1: func_8008F62C(object, ot, shift, scratch); break;
+                case 0: GsSortObject4(object, ot, shift, scratch); break;
+                }
+                ot->org -= 24;
+            }
+
+            func_8005E66C(ot, shift, mode, index);
+        }
+        entry->objects[0].object->coord2->coord.t[0] += position->vx;
+        entry->objects[0].object->coord2->coord.t[1] += position->vy;
+        entry->objects[0].object->coord2->coord.t[2] += position->vz;
+    }
+
+    if (depth < limit - 1) {
+        for (found = 0; found < 3; found++) {
+            related = entry->linked_entries[found];
+            if (related != previous && related != -1 && D_800A28D8 < 20) {
+                if (entry->linked_entries[2] == -1)
+                    func_8005DD64(ot, state, position, related, index, depth + 1,
+                                  limit, near_depth, attribute_depth);
+                else
+                    func_8005DD64(ot, state, position, related, index, depth + 1,
+                                  limit - 1, near_depth, attribute_depth);
+            }
+        }
+    }
 }
 
 // FUNCTION: FREE.BIN:0x8005E430
