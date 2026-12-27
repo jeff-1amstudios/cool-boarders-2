@@ -395,6 +395,7 @@ extern DR_MODE *D_8009AA74;
 extern void func_80075850(int index, int u, int v, int clut_x, int clut_y,
                           int width, int height, int x, int y, int blend);
 
+extern void func_8008F408(GsOT_TAG *tag, int font);
 extern void func_80090478(GsOT_TAG *tag, SPRT *sprite);
 
 extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
@@ -9477,4 +9478,67 @@ int func_8007499C(HpCleanupResource *resource)
 {
     *(HpResourceSnapshot *)(resource->unknown_0000 + 0xd68) = *D_8009BAAC;
     return sizeof(HpResourceSnapshot);
+}
+
+// FUNCTION: HP.BIN:0x80076B28
+int func_80076B28(GsOT_TAG *tag, int value, int x, int y, int requested, int fill)
+{
+    short digits[16];
+    int i;
+    int width = D_8009B898[D_8009BA88].width;
+    SPRT *sprite = &((HpHudFontInit *)D_8009B898)[D_8009BA88].sprite;
+    int places;
+    int empty;
+    int padding;
+    int count;
+    unsigned char saved_u;
+    unsigned char saved_v = sprite->v0;
+
+    sprite->v0 += sprite->h;
+    places = requested;
+    empty = fill;
+    if (value < 0) {
+        value = -value;
+    }
+    if (places < 0) {
+        padding = -1;
+        places = 16;
+        empty = -1;
+    } else {
+        padding = places;
+    }
+    i = 0;
+    while (value > 0) {
+        if (i >= places) {
+            break;
+        }
+        digits[i++] = value % 10;
+        value /= 10;
+    }
+    if (i == 0) {
+        i = 1;
+        digits[0] = 0;
+    }
+    while (i < places) {
+        digits[i++] = empty;
+    }
+    count = 0;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    for (i = places - 1; i >= 0; i--) {
+        if (digits[i] >= 0) {
+            saved_u = sprite->u0;
+            sprite->u0 += sprite->w * digits[i];
+            func_80090478(tag, sprite);
+            sprite->u0 = saved_u;
+            count++;
+            sprite->x0 += width;
+        } else if (padding >= 0) {
+            count++;
+            sprite->x0 += width;
+        }
+    }
+    func_8008F408(tag, D_8009BA88);
+    sprite->v0 = saved_v;
+    return count;
 }
