@@ -84,6 +84,19 @@ comparison is identical; its integration commit is in the
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 
+Further REG-H001 corroboration: `COMB.BIN:0x80065F5C`, accepted
+`afa7ea03c38bc9bd5fc7c26cf2d8f5193dec976c` in session
+`1798328205915793000`, changes two `!= 0` tests to unsigned comparisons
+against corresponding already-zero `work` and `i` locals. This preserves
+negative nonzero values and recovers a 0x160 rather than 0x150 frame without
+changing the observed branches. The BP analogue above establishes residual
+USE slots; the COMB notes do not independently prove that RTL cause. Other
+scratch and expression-scope changes were also needed for the complete match.
+Saved full COMB.BIN bytes are identical. Recipe: old-gcc 0.17 PSX GCC 2.7.2
+`-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
 ## REG-H002 — Resolved by REG-002: packet grouping and scratch reuse
 
 Historical `BP.BIN:0x8008510C` candidates scored 99.641% with a saved-register
@@ -403,5 +416,20 @@ instructions); saved BP.BIN bytes are identical and integration is
 constant propagation/allocation, not original source spelling. Recipe:
 old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+
+Scoped REG-002 evidence: `COMB.BIN:0x8007C8E8`, accepted
+`8aa63b0e7e0a4ed6d58bb14424c0957f208ea0f6` in session
+`1798328205915793000`, reuses coordinate locals for digit texture endpoints.
+The retained `simple/block.c` and `castY/block.c` differ only by
+`offset_y = (short)((height + 1) / 2 + offset_y)` in place of the uncast
+assignment. That final narrowing changes `addu v1,a3,v1` to target
+`addu v1,v1,a3` at 0x8007C9C8 without adding instructions; full COMB.BIN
+bytes match. Earlier scratch reuse changed allocation priorities, but the
+isolated conversion only establishes this operand-order effect, not its RTL
+cause or the original source. Recipe: old-gcc 0.17 PSX GCC 2.7.2
+`-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

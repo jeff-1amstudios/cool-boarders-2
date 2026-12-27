@@ -130,3 +130,5 @@ Reviewed 2026-12-27: [deferred batch 1798313666705019000](1798313666705019000.md
 Reviewed 2026-12-27: [session 1798316091989908000](1798316091989908000.md), 22 completed notes; one integrated, 21 deferred. Extended REG-G001; recurrent COMB Ghidra type conflict remains an integration blocker.
 
 Reviewed 2026-12-27: [session 1798325711502442000](1798325711502442000.md), five deferred notes and one interruption. No promoted matching insight; Ghidra type/prototype blockers repaired and saved full-file matches prioritized.
+
+Reviewed 2026-12-27: [session 1798328205915793000](1798328205915793000.md), 109 notes (106 integrated, three deferred). Extended REG-H001 and REG-002; all 93 prioritized saved file matches integrated after feedback repair.
