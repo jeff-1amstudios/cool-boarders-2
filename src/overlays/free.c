@@ -1584,6 +1584,93 @@ void func_8005EE68(GsOT *ot, FreeObject *object, int from, int to)
     }
 }
 
+// FUNCTION: FREE.BIN:0x8005EF44
+void func_8005EF44(void)
+{
+    int entries[2];
+    int ranks[2];
+    int progress[2];
+    int i, j;
+    int course = D_800A3C14[10];
+
+    i = 0;
+    do {
+        entries[i] = ((FreeSurfacePlayer *)D_800A39C8[i])->start;
+        ranks[i] = i + 1;
+        progress[i] = func_8007E240(course, ((FreeSurfacePlayer *)D_800A39C8[i])->start);
+        i++;
+    } while (i < 2);
+
+    i = 0;
+    do {
+        j = 0;
+        do {
+            if (i != j) {
+                int tmp;
+
+                if (progress[i] < progress[j]) {
+                    if (ranks[i] < ranks[j]) {
+                        tmp = ranks[i];
+                        ranks[i] = ranks[j];
+                        ranks[j] = tmp;
+                    }
+                } else {
+                    int entry = entries[i];
+                    int k = 0;
+
+                    if (entry == entries[j]) {
+                        FreeSceneModelView *start = (FreeSceneModelView *)D_800A39A0 + entry;
+                        FreeSceneModelView *end;
+                        long angle;
+                        long direction;
+
+                        /* Use the highest linked entry to find the course direction. */
+                        do {
+                            if (entry < start->linked_entries[k]) {
+                                entry = start->linked_entries[k];
+                            }
+                            k++;
+                        } while (k < 3);
+                        end = (FreeSceneModelView *)D_800A39A0 + entry;
+
+                        angle = ratan2(
+                            ((FreeSurfacePlayer *)D_800A39C8[j])->position.vx -
+                            ((FreeSurfacePlayer *)D_800A39C8[i])->position.vx,
+                            ((FreeSurfacePlayer *)D_800A39C8[j])->position.vz -
+                            ((FreeSurfacePlayer *)D_800A39C8[i])->position.vz);
+                        direction = ratan2(end->position[0] - start->position[0],
+                                           end->position[2] - start->position[2]);
+
+                        /* Reuse the entry index for the signed 12-bit bearing difference. */
+                        entry = (angle - direction) << 20 >> 20;
+                        if (entry < -0x400 || entry > 0x400) {
+                            if (ranks[i] > ranks[j]) {
+                                tmp = ranks[i];
+                                ranks[i] = ranks[j];
+                                ranks[j] = tmp;
+                            }
+                        } else {
+                            if (ranks[i] < ranks[j]) {
+                                tmp = ranks[i];
+                                ranks[i] = ranks[j];
+                                ranks[j] = tmp;
+                            }
+                        }
+                    }
+                }
+            }
+            j++;
+        } while (j < 2);
+        i++;
+    } while (i < 2);
+
+    i = 0;
+    do {
+        ((FreePlayerInit *)D_800A39C8[i])->spawn_index = ranks[i];
+        i++;
+    } while (i < 2);
+}
+
 // FUNCTION: FREE.BIN:0x8005F548
 void func_8005F548(int mode, unsigned int mask)
 {

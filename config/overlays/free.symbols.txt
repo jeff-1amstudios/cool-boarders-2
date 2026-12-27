@@ -55,6 +55,7 @@ D_800A28CC = 0x800A28CC; // size:0x2
 D_800A28CE = 0x800A28CE; // size:0x2
 func_8005D4BC = 0x8005D4BC; // type:func
 func_8005EE68 = 0x8005EE68; // type:func
+func_8005EF44 = 0x8005EF44; // type:func
 func_8005D684 = 0x8005D684; // type:func
 func_80080E90 = 0x80080E90; // type:func
 func_8005DAB0 = 0x8005DAB0; // type:func
