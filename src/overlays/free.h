@@ -2332,4 +2332,17 @@ struct TMD_P_TG3 {
     unsigned short n2, v2;
 };
 
+struct TMD_P_TF3 {
+    unsigned short count;
+    unsigned short header;
+    short uv0;
+    unsigned short clut;
+    short uv1;
+    unsigned short tpage;
+    short uv2;
+    unsigned short pad;
+    unsigned short normal;
+    unsigned short v0, v1, v2;
+};
+
 #endif
