@@ -6954,6 +6954,16 @@ int func_8007DEF4(int fadeOutDuration, int singleStep)
     return volume;
 }
 
+// FUNCTION: HP.BIN:0x8007E0E4
+void func_8007E0E4(void)
+{
+    D_80095A80 = -1;
+    D_80095A84 = -1;
+    D_80095A88 = 0;
+    D_8009AAE0 = 0;
+    SpuSetKey(0, 0x100000);
+}
+
 // FUNCTION: HP.BIN:0x8007E900
 int func_8007E900(short side, short first, short second, VECTOR *position, short reverse)
 {
