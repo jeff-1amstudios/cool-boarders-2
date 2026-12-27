@@ -11974,3 +11974,46 @@ void func_8005E808(GsOT *ot, HpCleanupResource *resource, int from, int to)
                       player->score_index, 0, 0, value, penalty);
     }
 }
+
+// FUNCTION: HP.BIN:0x8005F664
+unsigned int func_8005F664(unsigned int time, int elapsed)
+{
+    int index = 0;
+    HpCheckpointView *player;
+    int run;
+    int previous;
+
+    for (; index < 1; index++) {
+        player = (HpCheckpointView *)(&D_8009B878)[index];
+        run = player->run;
+        previous = player->previous_run;
+        if (run < 4) {
+            player->times[previous] = elapsed;
+            if (player->order == 1) {
+                D_8009A7BC[previous] = elapsed;
+            }
+        }
+        if (run >= 2 && previous < run) {
+            previous = run < 4;
+            if (previous) {
+                player->timer = 0;
+                player->state = 0;
+                player->difference = elapsed - player->times[run - 2]
+                    - D_8009B870->words[run - 2];
+            }
+            if (index == 0) {
+                if (previous) {
+                    player->times[run] = elapsed;
+                    time += D_8009B850[run - 1];
+                } else {
+                    D_80099488 = 5;
+                }
+            }
+        } else {
+            if (player->state == 0) {
+                player->state = -1;
+            }
+        }
+    }
+    return time;
+}

@@ -1082,4 +1082,18 @@ typedef struct HpHudPlayer {
     int times[4];
 } HpHudPlayer;
 
+typedef struct HpCheckpointView {
+    unsigned char unknown_0000[0x7e0];
+    int timer;
+    int state;
+    int difference;
+    unsigned char unknown_07ec[0x56e];
+    short run;
+    short previous_run;
+    unsigned char unknown_0d5e[0xa12];
+    int times[4];
+    unsigned char unknown_1780[0x3afc];
+    short order;
+} HpCheckpointView;
+
 #endif
