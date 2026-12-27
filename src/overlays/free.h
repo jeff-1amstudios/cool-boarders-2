@@ -1948,4 +1948,20 @@ typedef struct FreeScriptCameraPlayer {
 
 int func_8008196C(FreeScriptCameraPlayer *player);
 
+typedef struct FreeRecordColors {
+    CVECTOR entries[2];
+} FreeRecordColors;
+
+typedef struct FreeRecordHighlight {
+    int unknown_00[3];
+    int selected;
+    int unknown_10[2];
+    int flags[3];
+} FreeRecordHighlight;
+
+/* This screen passes full-width coordinates to the resident primitive builders. */
+typedef SPRT *(*FreeRecordDrawSprite)(u_long *, SPRT *, int, int, SpriteTexture *, unsigned char);
+typedef unsigned char *(*FreeRecordDrawPanel)(u_long *, unsigned char *, int, int, int, int,
+                                              int, CVECTOR *, unsigned int, unsigned int);
+
 #endif
