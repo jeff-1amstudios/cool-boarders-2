@@ -849,6 +849,20 @@ extern void func_80069E90(BpScore *score, HpClearRecord *record, int mode);
 extern void func_80069338(BpScore *score);
 extern int func_800693C8(BpScore *score);
 
+extern PACKET *func_800866C4(unsigned long *tag, PACKET *packet,
+                            short first, short second, short third, short fourth,
+                            short fifth, short extra, short x, short y, short active);
+
+/* Scalar views of the existing 16-byte clear record. */
+extern short D_8009A87E;
+extern short D_8009A880;
+extern short D_8009A882;
+extern short D_8009A884;
+extern unsigned char D_8009A888;
+extern unsigned char D_8009A889;
+extern unsigned char D_8009A88A;
+extern unsigned char D_8009A88B;
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -13135,4 +13149,41 @@ void func_80068F20(HpScorePlayer *player, HpScore *output)
     func_80069E90(&output->score, &D_8009A86C, -(motion->reduced_score == 0));
     if (motion->reduced_score != 0) func_80069338(&output->score);
     func_800693C8(&output->score);
+}
+
+// FUNCTION: HP.BIN:0x8006A1C4
+int func_8006A1C4(GsOT *unused, unsigned int flags)
+{
+    int first, second, third, fourth, fifth, total;
+    int raw, value;
+    value = D_8009A87C.values[0];
+    value /= 20;
+    first = value > 100 ? 100 : value;
+    raw = D_8009A87C.values[1];
+    raw = raw > 7000 ? 7000 : raw;
+    raw += D_8009A880;
+    fourth = raw / 95;
+    fourth = fourth > 100 ? 100 : fourth;
+    {
+        short *score = &D_8009A87E;
+        *score = *score > 7000 ? 7000 : *score;
+    }
+    raw = D_8009A882;
+    second = raw / 8;
+    second = second > 100 ? 100 : second;
+    third = D_8009A868 * 10;
+    third = third > 100 ? 100 : third;
+    third -= D_8009A884;
+    third = third < 0 ? 0 : third;
+    fifth = (first + fourth + second + third) / 4;
+    fifth = fifth > 100 ? 100 : fifth;
+    fifth -= (D_8009A888 + D_8009A889 + D_8009A88A + D_8009A88B) * 3;
+    fifth = fifth < 0 ? 0 : fifth;
+    flags = ~flags;
+    total = first + second + third + fourth + fifth;
+    D_80058ACC = func_800866C4((unsigned long *)&D_8009BA6C->org[3], D_80058ACC,
+                              (short)first, (short)second, (short)third,
+                              (short)fourth, (short)fifth, (short)total,
+                              60, 50, flags >> 31);
+    return total;
 }
