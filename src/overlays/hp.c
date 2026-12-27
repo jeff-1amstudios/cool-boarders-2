@@ -12678,3 +12678,302 @@ int func_800628DC(FileLoadState *state, short *settings)
     }
     return func_80062EB0();
 }
+
+// FUNCTION: HP.BIN:0x80063C48
+void func_80063C48(HpRideResource *data, void *companion, int reverse, int score_limit,
+                   int side, int flags)
+{
+    HpInitializationResource *r;
+    BpMotionSetup *camera;
+    BpStartOffsets table_x, table_z;
+    GsCOORDINATE2 *coordinate;
+    int i;
+    int course, column;
+    int x;
+    short z;
+    int surface_index;
+    int initial_reverse;
+    int empty;
+    int value_0732, value_0730;
+
+    coordinate = &((HpInitializationResource *)data)->coordinate;
+    GsInitCoordinate2(0, coordinate);
+    GsInitCoordinate2(coordinate, &((HpInitializationResource *)data)->secondary_coordinate);
+    r = (HpInitializationResource *)data;
+    r->secondary_coordinate.coord.t[1] = -120;
+    r->surfaces[3].y = 0x800;
+    r->surfaces[3].surface = -1;
+    r->secondary_coordinate.flg = 0;
+    r->surfaces[3].kind = 0;
+    r->surfaces[3].x = 0;
+    r->surfaces[3].z = 0;
+    r->surfaces[3].mode = 2;
+    r->surfaces[3].height = 0;
+    r->surfaces[3].word_18 = 0;
+    r->surfaces[3].word_54 = 0;
+    r->surfaces[3].word_50 = 0;
+
+    for (i = 0; i < 3; i++) {
+        r->surfaces[i].kind = 0;
+        r->surfaces[i].x = 0;
+        r->surfaces[i].y = 0x800;
+        r->surfaces[i].z = 0;
+        r->surfaces[i].surface = -1;
+        r->surfaces[i].mode = 2;
+        r->surfaces[i].height = 0;
+        r->surfaces[i].word_18 = 0;
+        r->surfaces[i].word_54 = 0;
+        r->surfaces[i].word_50 = 0;
+    }
+
+    course = D_8009BABC[10];
+    table_x = D_80091B08;
+    table_z = D_80091BC8;
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+
+    x = table_x.course[course][column];
+    z = table_z.course[course][column];
+    if (D_80093994 == -1)
+        x = -x;
+    func_80068BEC(r, 1, x, 0, z);
+    r->surfaces[1] = r->surfaces[0];
+
+    r->coordinate.coord.t[0] = 0;
+    r->coordinate.coord.t[1] = 0;
+    r->coordinate.coord.t[2] = 0;
+    r->coordinate.flg = 0;
+    camera = companion;
+    r->camera = camera;
+    D_8009BC60 = 0;
+    GsInitCoordinate2(0, &camera->camera.coordinate);
+    func_8005FC04((HpCleanupResource *)r, 0);
+    GsSetRefView2(&camera->camera.view);
+    func_8005FA78(&camera->start.state.motion, 0, 0, 0, 0, 0);
+    camera->view.unknown_06 = 0;
+    camera->view.timer = -1;
+    camera->view.unknown_02 = camera->view.state;
+    camera->view.previous_state = camera->view.state;
+
+    surface_index = r->surfaces[0].surface;
+    value_0732 = D_8009BA90;
+    do {
+        camera->start.x = 0;
+        camera->start.y = 0;
+        camera->start.z = 0;
+        camera->start.state.saved_height = surface_index;
+    } while (0);
+    r->motion.value_50 = 0;
+    value_0730 = D_8009BA80;
+    r->motion.angle = 0;
+    r->value_0732 = value_0732;
+    r->motion.value = 0;
+    r->motion.value_44 = 0;
+    r->motion.value_48 = 0;
+    r->value_0730 = value_0730;
+    r->motion.angle = func_80064D50(&r->motion, r->motion.value_50);
+
+    i = -1;
+    r->shade = 0;
+    r->value_07b6 = 0;
+    r->value_07b0 = i;
+    r->value_07b8 = 0x400;
+    r->value_07b4 = -0x400;
+    r->value_07ba = 0x400;
+    r->value_07bc = 0x400;
+    r->value_07be = 0;
+    r->value_07c0 = 0;
+    r->value_07c2 = 0;
+    r->value_07c4 = 0;
+    r->value_07c6 = 0;
+    r->value_07c8 = i;
+    r->value_07cc = i;
+    r->value_07d0 = 0;
+    r->value_07d4 = i;
+    r->value_07d8 = i;
+    r->value_07e0 = i;
+    r->value_07e4 = i;
+    r->value_07e8 = 0;
+    r->value_07ec = i;
+    r->value_07f0 = i;
+    r->value_07f4 = i;
+    do {
+        i = 0;
+        r->value_07f8 = i;
+        r->remaining = -1;
+        r->value_080c = -1;
+        r->value_07fc = 0;
+        r->value_0804 = 0;
+        r->value_0808 = 0;
+        r->value_0810 = 0;
+        r->value_0814 = 0;
+        r->value_0818 = 0;
+        r->model = &D_8009A800;
+        GsInitCoordinate2(0, &D_8009A810);
+    } while (0);
+
+    empty = -1;
+    r->value_08e4 = 0;
+    for (i = 97; i >= 0; i--)
+        r->indices[i] = empty;
+    r->value_08f0 = 0;
+    empty = -1;
+    for (i = 4; i >= 0; i--)
+        r->secondary_indices[i] = empty;
+
+    r->current.score.move_bonus[0] = 0;
+    r->current.score.move_bonus[1] = 0;
+    r->current.score.duration_bonus = 0;
+    r->current.score.heading_bonus = 0;
+    r->current.score.reverse_bonus = 0;
+    r->current.score.unknown_07 = 0;
+    r->current.score.unknown_08[0] = 0;
+    r->current.score.rotation_bonus[0] = 0;
+    r->current.score.rotation_bonus[1] = 0;
+    r->current.score.combined_bonus = 0;
+    r->current.score.distance_bonus = 0;
+    r->current.score.total = 0;
+    r->current.score.height = 0;
+    r->current.score.move_index[0] = -1;
+    r->current.score.move_index[1] = -1;
+    r->current.score.rotations[0] = 0;
+    r->current.score.rotations[1] = 0;
+    r->current.value_30 = 0;
+    r->current.score.combined_flag = 0;
+    r->current.score.unknown_26 = -1;
+    r->current.score.origin_x = 0;
+    r->current.score.origin_z = 0;
+    r->current.score.reverse = 0;
+    r->score_limit = score_limit;
+    r->score_index = 0;
+    r->value_0930 = 0;
+
+    for (i = 0; i < 13; i++) {
+        r->moves[i].timer = 0;
+        r->moves[i].step = 0;
+        r->moves[i].state = 0;
+    }
+
+    r->moves[0].timeout = 15;
+    r->moves[0].step_count = 1;
+    r->moves[0].id = 23;
+    r->moves[0].masks[0] = D_80099466;
+
+    r->moves[1].timeout = 15;
+    r->moves[1].step_count = 2;
+    r->moves[1].id = 24;
+    r->moves[1].masks[0] = D_80099466;
+    r->moves[1].masks[1] = D_80099468;
+
+    r->moves[2].timeout = 15;
+    r->moves[2].step_count = 2;
+    r->moves[2].id = 25;
+    r->moves[2].masks[0] = D_8009944C;
+    r->moves[2].masks[1] = D_80099462;
+
+    r->moves[3].timeout = 15;
+    r->moves[3].step_count = 2;
+    r->moves[3].id = 26;
+    r->moves[3].masks[0] = D_8009944C;
+    r->moves[3].masks[1] = D_80099464;
+
+    r->moves[4].timeout = 15;
+    r->moves[4].step_count = 2;
+    r->moves[4].id = 28;
+    r->moves[4].masks[0] = D_8009944E;
+    r->moves[4].masks[1] = D_80099462;
+
+    r->moves[5].timeout = 15;
+    r->moves[5].step_count = 2;
+    r->moves[5].id = 29;
+    r->moves[5].masks[0] = D_8009944E;
+    r->moves[5].masks[1] = D_80099464;
+
+    r->moves[6].timeout = 15;
+    r->moves[6].step_count = 2;
+    r->moves[6].id = 27;
+    r->moves[6].masks[0] = D_8009944E;
+    r->moves[6].masks[1] = D_80099468;
+
+    r->moves[7].timeout = 15;
+    r->moves[7].step_count = 3;
+    r->moves[7].id = 30;
+    r->moves[7].masks[0] = D_8009944C;
+    r->moves[7].masks[1] = D_80099462;
+    r->moves[7].masks[2] = D_80099468;
+
+    r->moves[8].timeout = 15;
+    r->moves[8].step_count = 3;
+    r->moves[8].id = 31;
+    r->moves[8].masks[0] = D_8009944C;
+    r->moves[8].masks[1] = D_80099464;
+    r->moves[8].masks[2] = D_80099468;
+
+    r->moves[9].timeout = 15;
+    r->moves[9].step_count = 3;
+    r->moves[9].id = 32;
+    r->moves[9].masks[0] = D_8009944E;
+    r->moves[9].masks[1] = D_80099462;
+    r->moves[9].masks[2] = D_80099466;
+
+    r->moves[10].timeout = 15;
+    r->moves[10].step_count = 3;
+    r->moves[10].id = 33;
+    r->moves[10].masks[0] = D_8009944E;
+    r->moves[10].masks[1] = D_80099462;
+    r->moves[10].masks[2] = D_80099468;
+
+    r->moves[11].timeout = 15;
+    r->moves[11].step_count = 3;
+    r->moves[11].id = 34;
+    r->moves[11].masks[0] = D_8009944C;
+    r->moves[11].masks[1] = D_8009944C;
+    r->moves[11].masks[2] = D_80099462;
+
+    r->moves[12].timeout = 15;
+    r->moves[12].step_count = 3;
+    r->moves[12].id = 35;
+    r->moves[12].masks[0] = D_8009944E;
+    r->moves[12].masks[1] = D_8009944E;
+    r->moves[12].masks[2] = D_80099464;
+
+    r->profile = D_800938A8;
+    r->value_0ce0 = 0;
+    r->value_0ce2 = 0;
+    r->value_0ce4 = -1;
+    r->value_0ce6 = 0;
+    r->value_0ce8 = 0;
+    r->value_0cea = 0;
+    r->value_0cec = 0;
+    r->value_0cee = 0;
+    r->value_0cf0 = 0;
+    r->value_0cf2 = 0;
+    r->value_0cf4 = 0;
+    r->value_0cf6 = -1;
+    r->value_0d00 = 0;
+    if (reverse != 0)
+        r->reverse = 42;
+    else
+        r->reverse = 0;
+    initial_reverse = r->reverse;
+    r->order = 1;
+    r->impact = 0;
+    r->value_521c = 0;
+    r->value_5220 = 0;
+    r->value_5224 = 0;
+    r->value_5228 = 0;
+    r->value_522c = 0;
+    r->value_5234 = 0;
+    r->active = flags;
+    r->value_527a = 0;
+    r->scores = r->score_storage;
+    r->view = 0;
+    r->sound = 0;
+    r->run = 0;
+    r->value_0d5c = 0;
+    r->record = 0;
+    r->initial_reverse = initial_reverse;
+    func_80063B0C(r, reverse);
+}
