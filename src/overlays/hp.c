@@ -10700,3 +10700,14 @@ void func_8008698C(short *values, short *indices)
         }
     }
 }
+
+// FUNCTION: HP.BIN:0x8008ED74
+void func_8008ED74(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+                   VECTOR *out)
+{
+    int total = distance_start + distance_end;
+
+    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
+    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
+    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+}
