@@ -837,6 +837,8 @@ extern int D_80098938;
 extern int D_8009893C;
 extern short D_8009A5EC[3];
 
+#include "comb_time_digits.h"
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -17944,4 +17946,49 @@ void func_800751B0(CombRacePlayer *racer, int side)
             player->surfaces[value] = player->surfaces[value - 1];
         }
     }
+}
+
+// FUNCTION: COMB.BIN:0x80077764
+void func_80077764(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char digit_u;
+    unsigned char separator_u;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_800A4D18;
+    sprite = D_800A4D10;
+    width = size->vx;
+    digit_u = sprite->u0;
+    separator_u = digit_u + sprite->w * 10;
+    D_800A4D10->r0 = 0x60;
+    D_800A4D10->g0 = 0x80;
+    D_800A4D10->b0 = 0x60;
+    value = (time / 60000) % 10;
+    CombDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+    sprite->u0 = separator_u;
+    CombDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = (time / 1000) % 60;
+    CombDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+    sprite->u0 = separator_u;
+    CombDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = digit_u;
+    value = time % 1000;
+    CombDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+    func_80096D78(tag, D_800A4D14);
+    D_800A4D10->r0 = 0x80;
+    D_800A4D10->g0 = 0x80;
+    D_800A4D10->b0 = 0x80;
 }
