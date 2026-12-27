@@ -2061,6 +2061,20 @@ void func_80060D34(HpMotionPlayer *player, int *position)
     camera->view.vrz = position[2] - player->position[2];
 }
 
+// FUNCTION: HP.BIN:0x80060DB8
+void func_80060DB8(HpRampOwner *player)
+{
+    HpRampState *state = player->state;
+    GsCOORDINATE2 *coordinate = &state->coordinate;
+
+    coordinate->coord = D_80058E20;
+    RotMatrixX(0x400, &coordinate->coord);
+    coordinate->coord.t[1] = -1000;
+    coordinate->super = 0;
+    coordinate->flg = 0;
+    state->saved_height = player->pose;
+}
+
 // FUNCTION: HP.BIN:0x80060E58
 void func_80060E58(HpRampOwner *player)
 {

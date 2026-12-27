@@ -199,8 +199,8 @@ segments:
     - c
     - func_80060D34
   - - 25168
-    - asm
-    - body_6250
+    - c
+    - func_80060DB8
   - - 25328
     - c
     - func_80060E58
