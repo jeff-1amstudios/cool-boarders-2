@@ -335,8 +335,8 @@ extern void func_800730A0(FreeObject *player, SVECTOR *movement, SVECTOR *edge, 
 
 extern int func_8006E9B8(VECTOR *position, int entry, FreeSurfaceMotionState *surface, int mode);
 
-extern unsigned char *D_800A2A38;
-extern unsigned char *D_800A2A3C;
+extern FreeBoundaryPoint *D_800A2A38;
+extern FreeBoundaryEdge *D_800A2A3C;
 extern unsigned short D_800A2A40;
 extern unsigned short D_800A2A44;
 
@@ -771,12 +771,15 @@ extern void func_80078BE8(GsOT *ot, int x, int y, int value, int frame);
 extern char D_80096C70[6];
 
 extern int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
-extern void func_80071598(FreeRailPlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern int func_80071598(FreeRailPlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_80071AD0(FreeRailPlayer *player, VECTOR *previous, VECTOR *position);
 extern int func_8006DC98(FreeRailPlayer *player, int high_clearance);
 extern int func_80070C9C(FreeObject *player, FreeSurfaceMotionState *previous, FreeSurfaceMotionState *next);
 extern short D_800985B8;
 extern short D_800985BA;
+
+extern int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
+                         VECTOR *position, unsigned int surface);
 
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
@@ -13557,4 +13560,137 @@ unsigned int func_8006ECBC(BpModelObject *model, SVECTOR *point, FreeSurfaceMoti
         height = -0x8000;
     PopMatrix();
     return ((unsigned int)height << 16) | (result & 0xffff);
+}
+
+// FUNCTION: FREE.BIN:0x80071598
+int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height)
+{
+    FreeBoundaryPlayer *player = (FreeBoundaryPlayer *)rail;
+    VECTOR first;
+    VECTOR second;
+    VECTOR intersection;
+    SVECTOR movement;
+    SVECTOR edge_vector;
+    unsigned short count;
+    short kind;
+    int crossing;
+    int saved_mode;
+    unsigned short *indices;
+    int result;
+    FreeBoundaryControl *control;
+    FreeBoundaryEdge *edge;
+    FreeBoundaryPoint *a, *b;
+    int surface;
+    int distance, i, hit, limit;
+    int j;
+    int dx, dz;
+
+    crossing = 0;
+    saved_mode = player->saved_mode;
+    indices = player->entry->edges;
+    count = player->entry->count;
+    kind = player->kind;
+    result = 0;
+    dx = end->vx - start->vx;
+    movement.vx = dx;
+    movement.vy = 0;
+    dz = end->vz - start->vz;
+    movement.vz = dz;
+    control = &player->control;
+    if (player->forward_order == 0) {
+        ratan2(-(short)dx, -(short)dz);
+    } else {
+        ratan2((short)dx, (short)dz);
+    }
+    distance = func_80093604(movement.vx, movement.vz) * 108000 / 170500;
+    if (distance < D_800A2A4C && kind <= 0) D_800A2A4C = distance;
+    for (i = 0; i < count; i++) {
+        edge = &D_800A2A3C[indices[i]];
+        if (D_800983E0 != -1) {
+            a = &D_800A2A38[edge->first];
+            b = &D_800A2A38[edge->second];
+        } else {
+            a = &D_800A2A38[edge->second];
+            b = &D_800A2A38[edge->first];
+        }
+        surface = edge->surface;
+        if (result == 0 && edge->first == edge->second) {
+            if (control->cooldown == 0 || control->last_edge != indices[i]) {
+                hit = edge->first;
+                for (j = 0; j < D_800A2A5C; j++) {
+                    if (hit == D_800A2A60[j]) break;
+                }
+                if (j < D_800A2A5C) continue;
+                first.vx = a->x;
+                first.vy = height;
+                first.vz = a->z;
+                hit = func_800721EC((FreeObject *)player, start, end, &first, surface);
+                D_800A2A60[D_800A2A5C++] = edge->first;
+                if (hit != 0) {
+                    control->cooldown = 300;
+                    control->last_edge = indices[i];
+                    result = surface;
+                }
+            }
+            continue;
+        }
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result != 0) break;
+        case 18: case 19:
+            first.vx = a->x;
+            first.vy = 0;
+            first.vz = a->z;
+            second.vx = b->x;
+            second.vy = 0;
+            second.vz = b->z;
+            hit = func_80072AAC(&first, &second, start, end, &intersection);
+            if (hit != -1 && (hit != -2 || surface != 17)) break;
+            limit = 0;
+            switch (surface) {
+            case 9: limit = 256;
+            case 10: limit = limit ? limit : 512;
+            case 11: limit = limit ? limit : 512;
+            case 12:
+                limit = limit ? limit : 1024;
+                j = player->height - start->vy;
+                if (j > limit) break;
+                hit = 0;
+            case 17:
+                if (hit == -1) {
+                    crossing = -1;
+                    break;
+                }
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                first.vy = 0;
+                edge_vector.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge_vector.vx = first.vx;
+                edge_vector.vz = first.vz;
+                func_800730A0((FreeObject *)player, &movement, &edge_vector, surface);
+                result = surface;
+                break;
+            case 6: case 76:
+                first.vy = 0;
+                edge_vector.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge_vector.vx = first.vx;
+                edge_vector.vz = first.vz;
+                func_80073A08((FreeObject *)player, &movement, &edge_vector, surface);
+                result = surface;
+                break;
+            case 18: saved_mode = -1; break;
+            case 19: saved_mode = 0; break;
+            }
+        }
+    }
+    if (result == 0) {
+        player->crossing = crossing;
+        player->saved_mode = saved_mode;
+        if (D_800A2A48 != 0 && kind <= 0) D_800A2A48--;
+    }
+    return result;
 }

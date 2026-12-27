@@ -1622,4 +1622,43 @@ typedef struct FreeRailPlayer {
 
 void func_8006D294(FreeSurfaceMotionPlayer *motion);
 
+typedef struct FreeBoundaryPoint {
+    int x, z;
+} FreeBoundaryPoint;
+
+typedef struct FreeBoundaryEdge {
+    unsigned short first, second, surface;
+} FreeBoundaryEdge;
+
+typedef struct FreeBoundaryEntry {
+    unsigned char unknown_00[0x14];
+    unsigned short count;
+    unsigned short unknown_16;
+    unsigned short *edges;
+} FreeBoundaryEntry;
+
+typedef struct FreeBoundaryControl {
+    unsigned char unknown_00[0x2e];
+    short cooldown;
+    int last_edge;
+} FreeBoundaryControl;
+
+typedef struct FreeBoundaryPlayer {
+    FreeBoundaryEntry *entry;
+    unsigned char unknown_04[0xc8];
+    int height;
+    unsigned char unknown_d0[0x664];
+    FreeBoundaryControl control;
+    unsigned char unknown_768[0x4ec];
+    short forward_order;
+    unsigned char unknown_c56[0x3c62];
+    int saved_mode;
+    unsigned char unknown_48bc[4];
+    short crossing;
+    unsigned char unknown_48c2[0x5c];
+    signed char kind;
+} FreeBoundaryPlayer;
+
+int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height);
+
 #endif
