@@ -18471,3 +18471,135 @@ void func_80077EE4(GsOT *ot, int x, int y, unsigned int time)
     text[7] = remainder - remainder / 10 * 10 + '0';
     func_80095E90(ot->org + 3, D_800A5D28, text, x, y, 0);
 }
+
+// FUNCTION: COMB.BIN:0x8007A648
+void func_8007A648(GsOT *ot, CombEffects *effects, GsCOORDINATE2 *transform)
+{
+    CombEffects *trail = effects;
+    GsCOORDINATE2 *coordinate = transform;
+    MATRIX matrix;
+    DVECTOR screen;
+    SVECTOR position;
+    long depth;
+    void *transfer;
+    long sz;
+    int i;
+    int cutoff;
+    int cursor;
+    int first, second;
+    int step;
+    long height, width;
+    int scale;
+    long bucket;
+    long half_width;
+    POLY_FT4 *polygon;
+
+    PushMatrix();
+    GsGetLs(coordinate, &matrix);
+    SetRotMatrix(&D_80058EE0);
+    SetTransMatrix(&matrix);
+    cutoff = (trail->count * 2) / 3;
+    polygon = (POLY_FT4 *)D_80058ACC;
+
+    for (i = 0; i < trail->count - 1; i++) {
+        cursor = trail->value_08;
+        first = (cursor + i + 1) % trail->count;
+        second = (cursor + i + 2) % trail->count;
+        if (trail->entries[first].value_10 > 0) {
+            long scratch0, scratch1;
+            DVECTOR *screen_address, *dest;
+
+            /* Odd cursor positions draw halfway between consecutive samples. */
+            if (cursor & 1) {
+                position.vx = (trail->entries[first].position.vx +
+                               trail->entries[second].position.vx) / 2;
+                position.vy = (trail->entries[first].position.vy +
+                               trail->entries[second].position.vy) / 2;
+                position.vz = (trail->entries[first].position.vz +
+                               trail->entries[second].position.vz) / 2;
+                step = i * 2 + 1;
+            } else {
+                position = trail->entries[first].position;
+                step = i * 2;
+            }
+
+            /* The tied address and scratch outputs constrain register
+             * allocation around RTPS. Packet setup fills the delay. */
+            __asm__ volatile (
+                "lwc2 $0, 0(%0)\n\t"
+                "lwc2 $1, 4(%0)"
+                : "=r" (transfer) : "0" (&position)
+                : "memory");
+            __asm__ volatile (
+                "nop\n\t"
+                "nop\n\t"
+                "cop2 0x180001"
+                : "=r" (sz), "=r" (transfer), "=r" (scratch0), "=r" (scratch1)
+                : "1" (transfer), "m" (*(SVECTOR *)transfer)
+                : "$2", "$3", "$4", "$5", "$6", "$8", "$9", "$11",
+                  "$14", "$15", "$24", "$25", "memory");
+            do {
+                ((GsOT_TAG *)polygon)->num = 9;
+                polygon->code = 0x2E;
+                polygon->u0 = 0;
+                polygon->v0 = 0xBC;
+                polygon->u1 = 0x3F;
+                polygon->v1 = 0xBC;
+                polygon->u2 = 0;
+                polygon->v2 = 0xFB;
+                polygon->u3 = 0x3F;
+                polygon->v3 = 0xFB;
+                dest = &screen;
+            } while (0);
+
+            /* Keep both the screen address and its GTE transfer copy. */
+            __asm__ volatile ("swc2 $14, 0(%0)"
+                              : "=r" (transfer), "=r" (screen_address)
+                              : "0" (dest), "1" (dest)
+                              : "memory");
+            __asm__ volatile ("mfc2 %1, $19\n\tnop"
+                              : "=r" (transfer), "=r" (sz) : "0" (&depth)
+                              : "memory");
+            sz >>= 2;
+            *(long *)transfer = sz;
+
+            if (depth > 100) {
+                if (i < cutoff) {
+                    height = ReadGeomScreen();
+                    height = ((step + 2) * 80 / (trail->count - cutoff)) * height / depth / 4;
+                } else {
+                    height = ReadGeomScreen();
+                    height = (((trail->count * 2 - step) * 50 / cutoff) + 120) * height / depth / 4;
+                }
+                width = ReadGeomScreen();
+                width = ((trail->count * 2 - step) * 35 + 120) * width / depth / 4;
+
+                /* Scale follows the loop index, independent of the ring cursor. */
+                scale = trail->entries[i].value_10;
+                width = (width * scale) >> 8;
+                height = (height * scale) >> 8;
+                half_width = width / 2;
+
+                polygon->x0 = screen.vx - half_width;
+                polygon->y0 = screen.vy - height;
+                polygon->x1 = screen.vx - half_width + width;
+                polygon->y1 = screen.vy - height;
+                polygon->x2 = screen.vx - half_width;
+                polygon->y2 = screen.vy;
+                polygon->x3 = screen.vx - half_width + width;
+                polygon->y3 = screen.vy;
+                polygon->r0 = polygon->g0 = polygon->b0 = 0x40;
+                polygon->clut = 0x7435;
+                polygon->tpage = 0x36;
+
+                bucket = depth >> 4;
+                ((GsOT_TAG *)polygon)->p = ot->org[bucket].p;
+                ot->org[bucket].p = (unsigned long)polygon;
+                polygon++;
+            }
+        }
+    }
+
+    D_80058ACC = (PACKET *)polygon;
+    PopMatrix();
+}
