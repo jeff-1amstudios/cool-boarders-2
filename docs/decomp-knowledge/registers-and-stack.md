@@ -451,3 +451,22 @@ Recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+
+Independent REG-W001 evidence: `FREE.BIN:0x8007E6D0`, accepted
+`60e6ec5806a3d49aad43e6335975fe533cb895e2` in session
+`1798362069306685000`, uses `value = 0xFF9F; voice.mask = value;` before
+reusing value for the sample index. Combining that reuse with one outer
+single-pass scope around eight zero stores and the existing pitch-store
+scope recovers the target index/pitch and scratch allocation. Retained
+`rtl/baseline.i.lreg` versus `match.i.lreg` shows pitch pseudo 74 rising
+from 3 to 4 references over 22 instructions, while index 79 stays 3/14.
+Scratch 75 rises from 2/12 to 4/14 with two deaths, and `match.i.greg`
+records preference for v0. The outer scope alone remained 98.467%; using
+pitch for the final address instead displaced it to a1. Saved full FREE.BIN
+bytes are identical. These combined constraints establish a viable source,
+with original scope/macro spelling still unknown. Recipe: old-gcc 0.17 PSX
+GCC 2.7.2 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

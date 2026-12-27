@@ -136,3 +136,5 @@ Reviewed 2026-12-27: [session 1798328205915793000](1798328205915793000.md), 109 
 Reviewed 2026-12-27: [session 1798349516171079000](1798349516171079000.md), nine notes (six integrated, three deferred); existing topic corroboration only. Preserved donor-preparation repair and stale-boundary reconstruction dependency.
 
 Reviewed 2026-12-27: [session 1798352381984198000](1798352381984198000.md), 32 notes (26 integrated, six deferred). Extended REG-W001 with retained subtotal/interference evidence; recorded updated linker and caller blockers.
+
+Reviewed 2026-12-28: [session 1798362069306685000](1798362069306685000.md), 39 notes (30 integrated, nine deferred). Extended REG-W001 with retained voice-setup RTL; named model conflict remains isolated/unresolved.
