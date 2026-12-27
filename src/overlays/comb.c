@@ -611,6 +611,9 @@ extern char D_80099210[4];
 extern int func_80078A7C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int width, int height, int wrap);
 extern void func_80078BFC(GsOT_TAG *tag, SPRT *sprite);
+extern int D_8009A90C;
+extern char D_800991E8[9];
+extern void func_80095F24(GsOT_TAG *tag, int index, char *text, int x, int y, int wrap);
 
 extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
 extern short D_8009C584;
@@ -16106,4 +16109,85 @@ void func_80073F68(CombRacePlayer *first, CombRacePlayer *second, int result)
         }
         frame++;
     } while (((CombResultPlayerView *)first)->transition != -2);
+}
+
+// FUNCTION: COMB.BIN:0x800743F0
+static __inline__ void comb_draw_choice_highlight(GsOT *ot, short x, short y,
+                                                 short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_8009A908) {
+        D_8009A90A += 10;
+        if (D_8009A90A > 255) {
+            D_8009A90A = 255;
+            D_8009A908 = 0;
+        }
+    } else {
+        D_8009A90A -= 10;
+        if (D_8009A90A < 0) {
+            D_8009A90A = 0;
+            D_8009A908 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_8009A90A;
+    tile.g0 = D_8009A90A;
+    tile.b0 = D_8009A90A;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_80096D78(ot->org, &mode);
+}
+
+int func_800743F0(GsOT *ot, char *text, int column, int row,
+                  unsigned int buttons, unsigned int previous_buttons)
+{
+    char *choices = D_800991E8;
+    unsigned int pressed;
+    int result;
+    int half_width;
+    short x, y, width, height;
+
+    func_8009624C(D_800A5D34, 0, 84, 84, 112);
+    if (!*text) {
+        D_8009A90C = 0;
+    }
+    func_80095F24(ot->org + 3, D_800A5D34, text, column, row, 0);
+    half_width = strlen(choices) * ((CombHudFontInit *)D_800A5B38)[D_800A5D34].sprite.w / 2;
+    row++;
+    result = 1;
+    func_80095F24(ot->org + 3, D_800A5D34, choices, -1, row, 0);
+
+    pressed = (buttons ^ previous_buttons) & buttons;
+    if (pressed & 0x840) {
+        result = D_8009A90C ? -1 : 0;
+    }
+    if (result == 1) {
+        if (pressed & 0x8000) {
+            D_8009A90C = -half_width;
+        }
+        if (pressed & 0x2000) {
+            D_8009A90C = 0;
+        }
+    }
+
+    x = D_8009A90C;
+    height = ((CombHudFontInit *)D_800A5B38)[D_800A5D34].sprite.h;
+    width = half_width;
+    y = row * height - (D_80058E18 >> 1);
+
+    comb_draw_choice_highlight(ot, x, y, width, height);
+    return result;
 }

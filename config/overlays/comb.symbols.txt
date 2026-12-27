@@ -851,3 +851,5 @@ D_80098EF8 = 0x80098EF8; // size:0x6
 
 D_80099078 = 0x80099078; // size:0x1E
 D_80099098 = 0x80099098; // size:0x1E
+D_800991E8 = 0x800991E8; // type:char size:0x9
+D_8009A90C = 0x8009A90C; // type:s32 size:0x4
