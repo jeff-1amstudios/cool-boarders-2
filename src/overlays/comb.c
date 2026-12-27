@@ -15997,3 +15997,113 @@ short func_80073AFC(CombRacePlayer *first_player, CombRacePlayer *second_player)
     SpuSetKey(0, 0x100000);
     return -1;
 }
+
+// FUNCTION: COMB.BIN:0x80073F68
+void func_80073F68(CombRacePlayer *first, CombRacePlayer *second, int result)
+{
+    CombResultAnimation states[2];
+    int frame;
+    CombPlayer **players;
+    int offset;
+    volatile CombResultAnimation *state;
+    CombResultPlayerView *current;
+    unsigned int buttons;
+    unsigned int second_buttons;
+    unsigned int previous;
+    unsigned int second_previous;
+    int sound;
+    int animation;
+    int update;
+
+    first->secondary_pitch = 0;
+    first->flags = 0;
+    if (second != 0) {
+        second->secondary_pitch = 0;
+        second->flags = 0;
+    }
+
+    for (frame = 0; frame < 2; frame++) {
+        states[frame].animations[0] = 94;
+        states[frame].animations[1] = 95;
+        states[frame].offset = 0;
+        states[frame].index = 0;
+        states[frame].update = 1;
+    }
+    ((CombResultPlayerView *)first)->state_7cc = 0;
+    ((CombResultPlayerView *)second)->state_7cc = 0;
+    switch (result) {
+    case -1:
+        ((CombResultPlayerView *)first)->result = 10;
+        ((CombResultPlayerView *)second)->result = 9;
+        rand();
+        sound = 23;
+        states[1].animations[0] = 90;
+        states[1].animations[1] = 91;
+        states[1].offset = 0;
+        break;
+    case -2:
+        ((CombResultPlayerView *)first)->result = 9;
+        ((CombResultPlayerView *)second)->result = 10;
+        rand();
+        sound = 21;
+        states[0].animations[0] = 90;
+        states[0].animations[1] = 91;
+        states[0].offset = 0;
+        break;
+    case 0:
+    default:
+        sound = 22;
+        ((CombResultPlayerView *)first)->result = 11;
+        ((CombResultPlayerView *)second)->result = 11;
+        break;
+    }
+
+    frame = 0;
+    second_buttons = 0;
+    buttons = 0;
+    D_800A5D58 = 0;
+    func_80069D40(sound);
+    do {
+        previous = buttons;
+        second_previous = second_buttons;
+        func_8005B8D0();
+        buttons = func_80075A68();
+        second_buttons = func_80075AFC(buttons);
+        first->input = buttons;
+        if (second != 0) {
+            second->input = second_buttons;
+        }
+
+        players = D_800A5B10;
+        func_8005BB00(D_800A5D0C[0], D_800A5D58);
+        offset = 0;
+        do {
+            state = (volatile CombResultAnimation *)((unsigned char *)&states + offset);
+            current = (CombResultPlayerView *)*players;
+            if (current->animation == state->animations[0] + state->offset &&
+                current->animation_complete == -1) {
+                state->index = 1;
+                state->update = 2;
+            }
+            /* Both players use the first offset when applying the animation. */
+            animation = state->animations[state->index] + states[0].offset;
+            update = state->update;
+            func_8007379C(*players++, animation, update, 0);
+            offset += (int)sizeof(*state);
+        } while (offset < (int)sizeof(states));
+        func_8005FB48(2, -1);
+        func_8005EDC4((CombPlayerHeadingView *)first, first->distance);
+        func_8005D774(5, 5, -1);
+
+        if (((buttons ^ previous) & buttons & D_8009FF76) != 0) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (((second_buttons ^ second_previous) & second_buttons & D_8009FF76) != 0) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (frame == 180) {
+            ((CombResultPlayerView *)first)->transition = 0;
+        }
+        frame++;
+    } while (((CombResultPlayerView *)first)->transition != -2);
+}

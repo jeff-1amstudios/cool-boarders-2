@@ -2157,4 +2157,13 @@ typedef struct CombResultPlayerView {
     CombResultState *result_state;
 } CombResultPlayerView;
 
+typedef struct CombResultAnimation {
+    int animations[2];
+    int index;
+    int update;
+    int offset;
+} CombResultAnimation;
+
+void func_80073F68(CombRacePlayer *player, CombRacePlayer *second, int result);
+
 #endif
