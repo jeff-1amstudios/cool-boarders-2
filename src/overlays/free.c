@@ -788,6 +788,8 @@ extern FreeResponseTable D_80097168;
 
 extern void func_80066DF0(FreeResultPlayer *player, int mode, int value);
 
+extern char D_800972C4[2];
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -14340,4 +14342,128 @@ int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
     }
     SpuSetKey(0, 0x100000);
     return 6;
+}
+
+// FUNCTION: FREE.BIN:0x80074F04
+static __inline__ void free_draw_menu_highlight(GsOT *ot, short x, short y,
+                                              short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_800987EC) {
+        D_800987EE += 10;
+        if (D_800987EE > 255) {
+            D_800987EE = 255;
+            D_800987EC = 0;
+        }
+    } else {
+        D_800987EE -= 10;
+        if (D_800987EE < 0) {
+            D_800987EE = 0;
+            D_800987EC = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_800987EE;
+    tile.g0 = D_800987EE;
+    tile.b0 = D_800987EE;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_80094DF4(ot->org, &mode);
+}
+
+int func_80074F04(GsOT *ot, char **items, unsigned short count, short x,
+                  short y, unsigned int buttons, unsigned int previous)
+{
+    short height;
+    short first_y;
+    short width;
+    int result;
+    int i;
+    int row_offset;
+    unsigned int pressed;
+
+    width = D_800A39F0[D_800A3BEC].sprite.w * 32;
+    first_y = y;
+    height = D_800A39F0[D_800A3BEC].sprite.h;
+
+    if (items[D_800A2B60] == 0) {
+        for (i = 0; i < (short)count; i++) {
+            if (items[i] != 0) break;
+        }
+        D_800A2B60 = i;
+    }
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x40) {
+        result = D_800A2B60;
+        if (ot) func_80016860(0x12, 0x80);
+    } else if (pressed & 0x8b0) {
+        result = -2;
+    } else {
+        result = -1;
+        if (pressed & 0x1000) {
+            if (ot) func_80016860(0x11, 0x80);
+            do {
+                D_800A2B60--;
+                if (D_800A2B60 < 0) D_800A2B60 = (short)count - 1;
+            } while (items[D_800A2B60] == 0);
+        }
+        if (((buttons ^ previous) & buttons) & 0x4000) {
+            if (ot) func_80016860(0x11, 0x80);
+            do {
+                D_800A2B60++;
+                if (D_800A2B60 == (short)count) D_800A2B60 = 0;
+            } while (items[D_800A2B60] == 0);
+        }
+    }
+
+    if (items[D_800A2B60] == 0) {
+        for (i = 0; i < (short)count; i++) {
+            if (items[i] != 0) break;
+        }
+        D_800A2B60 = i;
+    }
+
+    if (ot) {
+        func_800942C8(D_800A3BEC, 0, 0x80, 0x80, 0x80);
+        row_offset = 0;
+        for (i = 0; i < (short)count; i++) {
+            if (items[i]) {
+                if (i == D_800A2B60) {
+                    func_800942C8(D_800A3BEC, 0, 0, 255, 0);
+                    func_80093FA0(ot->org + 3, D_800A3BEC, items[i],
+                                  x, first_y + row_offset, 0);
+                    if (x < 0) {
+                        short tile_x = -width / 2;
+                        int tile_y = (first_y + row_offset) * height - (D_80058E18 >> 1);
+
+                        free_draw_menu_highlight(ot, tile_x, tile_y, width, height);
+                    } else {
+                        func_80093FA0(ot->org + 3, D_800A3BEC, D_800972C4,
+                                      x - 2, first_y + row_offset, 0);
+                    }
+                    func_800942C8(D_800A3BEC, 0, 0x80, 0x80, 0x80);
+                } else {
+                    func_80093FA0(ot->org + 3, D_800A3BEC, items[i],
+                                  x, first_y + row_offset, 0);
+                }
+                row_offset++;
+            }
+        }
+    }
+
+    return result;
 }

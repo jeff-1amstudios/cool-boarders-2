@@ -1792,4 +1792,7 @@ typedef struct FreeResultAnimation {
     int unused;
 } FreeResultAnimation;
 
+int func_80074F04(GsOT *ot, char **items, unsigned short count, short x,
+                  short y, unsigned int buttons, unsigned int previous);
+
 #endif
