@@ -1894,4 +1894,9 @@ typedef struct FreeSoundTable {
     int values[5];
 } FreeSoundTable;
 
+typedef struct FreeFinishDelays {
+    short primary;
+    short secondary;
+} FreeFinishDelays;
+
 #endif
