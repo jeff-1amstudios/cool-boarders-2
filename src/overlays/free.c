@@ -742,6 +742,13 @@ extern FreeRelativeTableHeader *D_800A2964;
 extern unsigned long *D_800A2974;
 extern unsigned long *D_800A3D6C;
 
+extern unsigned char D_80098378[101];
+extern int D_800982A8[12];
+extern int D_800982D8[7];
+extern void func_80095024(BpAnimationState *state, GsDOBJ3 *objects,
+                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                          int object_count, unsigned long *pmd);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -11902,4 +11909,61 @@ int func_80063114(FileLoadState *files, short *settings)
         GsMapModelingData((unsigned long *)D_800A29D8 + 1);
 
     return func_8006372C();
+}
+
+// FUNCTION: FREE.BIN:0x80064D78
+void func_80064D78(void *allocation, void *parent, int player, int special)
+{
+    FreeSnapshot *snapshot = 0;
+    const int *coordinate_indices;
+    int offset;
+    int extent;
+    int i;
+
+    switch (player) {
+    case 0: snapshot = D_800A2960; break;
+    case 1: snapshot = D_800A2968; break;
+    case 2: snapshot = D_800A296C; break;
+    case 3: snapshot = D_800A2970; break;
+    }
+
+    /* Both archives keep a relocation header in word zero. */
+    offset = 0;
+    if (special == 0) {
+        coordinate_indices = D_800982A8;
+        offset = -120;
+        extent = 120;
+        for (i = 1; i < 101; i++)
+            ((BpAnimationState *)allocation)->animations[i].header =
+                ((BpAnimationHeader **)D_800A2948)[i];
+    } else {
+        coordinate_indices = D_800982D8;
+        extent = 100;
+        for (i = 1; i < 101; i++)
+            ((BpAnimationState *)allocation)->animations[i].header =
+                ((BpAnimationHeader **)D_800A294C)[D_80098378[i]];
+    }
+
+    /* The setup buffer and the embedded player state share this layout. */
+    ((BpAnimationState *)allocation)->word_4dc = -1;
+    ((BpAnimationState *)allocation)->word_4e0 = -1;
+    ((BpAnimationState *)allocation)->word_4e8 = 1;
+    ((BpAnimationState *)allocation)->pmd = (unsigned long *)snapshot;
+    ((BpAnimationState *)allocation)->coordinate_indices = coordinate_indices;
+    ((BpAnimationState *)allocation)->word_4e4 = 0;
+    func_80095024(allocation,
+                  ((BpAnimationState *)allocation)->object_buffer,
+                  ((BpAnimationState *)allocation)->coordinates,
+                  ((BpAnimationState *)allocation)->parameters,
+                  32, ((BpAnimationState *)allocation)->pmd);
+
+    for (i = 1; i < 101; i++) {
+        ((BpAnimationState *)allocation)->frame_counts[i] =
+            ((BpAnimationState *)allocation)->animations[i].header->frame_count;
+        ((BpAnimationState *)allocation)->first_frame_starts[i] =
+            ((BpAnimationState *)allocation)->animations[i].header->first_frame->start;
+        ((BpAnimationState *)allocation)->animations[i].frames =
+            &((BpAnimationState *)allocation)->animations[i].header->first_frame;
+    }
+    func_80064F70(allocation, parent, 1, offset, extent);
 }
