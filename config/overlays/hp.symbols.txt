@@ -759,3 +759,4 @@ GsGetActiveBuff = 0x8002E158; // type:func
 ClearOTagR = 0x80029CF0; // type:func
 func_8005E580 = 0x8005E580; // type:func
 func_8008AD34 = 0x8008AD34; // type:func
+func_8006B2BC = 0x8006B2BC; // type:func

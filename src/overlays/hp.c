@@ -47,7 +47,7 @@ extern unsigned char D_80093770;
 extern unsigned char D_80093771;
 extern unsigned char D_80093772;
 
-extern void func_8005E808(GsOT *ot, HpCleanupResource *resource);
+extern void func_8005E808();
 extern void func_8005FB98(HpCleanupResource *resource);
 extern void func_8005FC04(HpCleanupResource *resource, int state);
 extern void func_80061080(HpCleanupResource *resource, int different);
@@ -777,6 +777,14 @@ extern void func_8007D940(int value);
 extern int func_8005E580(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 extern void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
 extern void func_8005E308(GsOT *ot, void *position, int kind, int value);
+
+extern int func_8006A94C(GsOT *ot, int move_left, int position, int x, int y);
+extern void func_8006BFBC(GsOT *ot, int *state, int frozen, int value);
+extern void func_8006BA70(GsOT *ot, void *data, int different);
+extern void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int different, int value);
+extern void func_8006C04C(GsOT *ot, int *counter, int different, int value, int direction);
+extern void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
+                          int record_count, int x, int y, int mode, int penalty);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -11905,5 +11913,49 @@ int func_8005BCB0(int mode, int end_frame)
         func_80015F98();
         SpuSetKey(0, 0x7f80ff);
         return result;
+    }
+}
+
+// FUNCTION: HP.BIN:0x8005E808
+void func_8005E808(GsOT *ot, HpCleanupResource *resource, int from, int to)
+{
+    HpHudPlayer *player = (HpHudPlayer *)resource;
+    int different = -(from != to);
+    HpHudState *hud = &player->hud;
+    int index = player->score_index - 1;
+    HpHudMotion *motion = &player->motion;
+    unsigned short penalty;
+    int value;
+    int half_turns;
+
+    if (index < 0) {
+        index = 0;
+    }
+    penalty = player->penalty;
+    if (player->camera->mode == 1 || ((HpSelectionView *)D_8009BABC)->mode == 6) {
+        player->position = func_8006A94C(ot, player->move_left, player->position, 0, 0);
+    } else {
+        player->position = 200;
+    }
+
+    func_8006B9E4(ot, 2, hud->unknown_1c, different, hud->mode);
+    func_8006BFBC(ot, &hud->frame, different, player->count);
+    func_8006BA70(ot, hud->unknown_0c, different);
+    if (D_8009A770 != 0) {
+        value = 120;
+        func_8006B2BC(ot, &player->records[index], hud->unknown_44, different, value);
+    }
+    if (to != 3) {
+        half_turns = motion->half_turns;
+        if (half_turns != 0) {
+            value = half_turns * 180;
+            if (value < 0) {
+                value = -value;
+            }
+            func_8006C04C(ot, &hud->rotation_counter, different, value, hud->rotation_direction);
+        }
+        value = -1;
+        func_8006BCD0(ot, player->times, player->run, player->records,
+                      player->score_index, 0, 0, value, penalty);
     }
 }

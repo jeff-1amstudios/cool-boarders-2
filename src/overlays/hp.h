@@ -1040,4 +1040,46 @@ typedef struct HpRunDelays {
     short secondary;
 } HpRunDelays;
 
+typedef struct HpHudMotion {
+    unsigned char unknown_00[0x1c];
+    int half_turns;
+} HpHudMotion;
+
+typedef struct HpHudState {
+    unsigned char unknown_00[0x0c];
+    unsigned char unknown_0c[0x10];
+    unsigned char unknown_1c[4];
+    int mode;
+    unsigned char unknown_24[0x10];
+    int frame;
+    int remaining;
+    int rotation_counter;
+    int rotation_direction;
+    unsigned char unknown_44[0xe8];
+} HpHudState;
+
+typedef struct HpHudPlayer {
+    unsigned char unknown_0000[0x6d8];
+    HpImpactCamera *camera;
+    unsigned char unknown_06dc[0x58];
+    HpHudMotion motion;
+    unsigned char unknown_0754[0x18];
+    unsigned short penalty;
+    unsigned char unknown_076e[0x4c];
+    short position;
+    unsigned char unknown_07bc[4];
+    short move_left;
+    unsigned char unknown_07c2[6];
+    HpHudState hud;
+    HpScoreRecord *records;
+    unsigned char unknown_08f8[0x36];
+    short score_index;
+    unsigned char unknown_0930[0x42a];
+    short run;
+    unsigned char unknown_0d5c[0x1e];
+    short count;
+    unsigned char unknown_0d7c[0x9f4];
+    int times[4];
+} HpHudPlayer;
+
 #endif
