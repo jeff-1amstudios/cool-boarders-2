@@ -90,7 +90,7 @@ extern void *D_8009BA8C;
 extern void func_80080544(GsOT *ot, short kind, short flags, int index,
                           int *position, int shift, u_long *scratch);
 
-extern void func_8007D964(int index, int angle, int flags, int mode, int value);
+extern int func_8007D964(int speed, short angle, int active, int mode, int boost);
 
 extern void func_8006B950(GsOT *ot, void *position, int different);
 extern void func_8006B9E4(GsOT *ot, int kind, void *position, int different, int mode);
@@ -910,6 +910,13 @@ extern int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry
 extern int func_8006FDC0(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
 extern short D_80093BE4;
 extern short D_80093BE6;
+
+extern const int D_80092BD0[5];
+extern const int D_80092BE4[5];
+extern const int D_80092BF8[5];
+extern const int D_80092C0C[5];
+extern unsigned short D_800478D0;
+extern CardAudioSettings card_audio_settings;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -16078,4 +16085,95 @@ done:
     current->kind = saved_kind;
     current->word_18 = -1;
     return success;
+}
+
+// FUNCTION: HP.BIN:0x8007D964
+int func_8007D964(int speed, short angle, int active, int mode, int boost)
+{
+    SpuVoiceAttr attr;
+    int noise_scale[5];
+    int noise_base[5];
+    int noise_volume[5];
+    int voice_volume[5];
+    int volume;
+    int result;
+    int sine;
+    int previous_noise;
+    int noise_step;
+    int absolute_angle;
+    short direction;
+    int bend;
+    unsigned int level;
+
+    __builtin_memcpy(noise_scale, D_80092BD0, sizeof(noise_scale));
+    __builtin_memcpy(noise_base, D_80092BE4, sizeof(noise_base));
+    __builtin_memcpy(noise_volume, D_80092BF8, sizeof(noise_volume));
+    __builtin_memcpy(voice_volume, D_80092C0C, sizeof(voice_volume));
+    if (speed > 224) speed = 224;
+    absolute_angle = __builtin_abs(angle);
+    direction = absolute_angle;
+    level = (unsigned char)card_audio_settings.music_volume;
+    result = 0;
+    if (active) {
+        sine = (rsin(direction) >> 5) + 32;
+        if (mode == 1) {
+            direction = direction >= 1024 ? (short)(2048 - absolute_angle) : direction;
+            if (direction < 768) volume = direction * 3 / 4;
+            else if (direction < 819) volume = (direction - 819) * 5 / 3 + 614;
+            else volume = direction * 2 - 1024;
+            bend = volume * speed >> 5;
+            sine = speed * 2;
+        } else {
+            bend = speed * 6;
+            sine = sine * speed >> 4;
+        }
+        volume = bend + sine;
+        if (boost) volume = volume * 7 / 4;
+        result = volume;
+        D_8009AACC = (D_8009AACC + result) / 2;
+    } else {
+        D_8009AACC -= D_8009AACC / 4;
+        if (D_8009AACC < 0) D_8009AACC = 0;
+    }
+    attr.pitch = D_80092BA8[mode];
+    attr.voice = 0x200000;
+    if (D_800478D0 == 0) volume = (int)(level * (D_8009AACC * voice_volume[mode])) >> 12;
+    else volume = 0;
+    if (volume > 0x3fff) volume = 0x3fff;
+    attr.volume.right = attr.volume.left = volume;
+    if (mode == D_8009AAD0) {
+        attr.mask = 0x13;
+        SpuSetVoiceAttr(&attr);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            attr.mask = 0x93;
+            attr.addr = sound_transfer_banks[0].transfer_start + sound_transfer_banks[0].offsets[D_80092BBC[mode]];
+            SpuSetKeyOnWithAttr(&attr);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_8009AAD0 = mode;
+    }
+    if (active) {
+        sine = (rsin(direction) >> 5) + 16;
+        volume = speed * 4 + (sine * speed >> 4);
+        if (boost) volume = volume * 7 / 4;
+        D_8009AAD8 = (D_8009AAD8 * 3 + volume) / 4;
+    } else {
+        D_8009AAD8 -= D_8009AAD8 / 4;
+    }
+    noise_step = speed * noise_scale[mode] / 224;
+    volume = noise_base[mode];
+    attr.mask = 3;
+    attr.voice = 0x400000;
+    previous_noise = D_8009AAD4;
+    volume += noise_step;
+    D_8009AAD4 = (previous_noise + volume) / 2;
+    volume = D_800478D0 ? 0 : (int)(level * (D_8009AAD8 * noise_volume[mode])) >> 13;
+    if (volume > 0x3fff) volume = 0x3fff;
+    attr.volume.right = attr.volume.left = volume;
+    SpuSetVoiceAttr(&attr);
+    SpuSetNoiseClock(D_8009AAD4);
+    return result;
 }
