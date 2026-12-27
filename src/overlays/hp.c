@@ -656,6 +656,7 @@ extern int D_8009BC08;
 extern PACKET *func_8007C4E8(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 extern void func_80076D14(GsOT_TAG *tag, int value, int mode, int first, int second);
 extern void func_80075A04(GsOT *ot, int first, int second);
+extern void func_80075AD8(GsOT *ot, int offset);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -9135,4 +9136,32 @@ int func_8006BB10(int unused, HpResetState *player, int shift, int limit)
     }
     PopMatrix();
     return visible;
+}
+
+// FUNCTION: HP.BIN:0x8006BC14
+void func_8006BC14(GsOT *ot, int *state, int frozen, int duration, int angle)
+{
+    int scale;
+
+    if (*state >= 0) {
+        if (*state < duration) {
+            scale = -150;
+            if (angle >= 0) {
+                scale = 150;
+            } else {
+                angle = -angle;
+            }
+            if (angle > 1024) {
+                angle = 1024;
+            }
+            scale = scale * angle;
+            func_80075AD8(ot, scale / 1024);
+        }
+        if (frozen == 0) {
+            ++*state;
+            if (*state >= (duration << 1)) {
+                *state = 0;
+            }
+        }
+    }
 }
