@@ -140,3 +140,5 @@ Reviewed 2026-12-27: [session 1798352381984198000](1798352381984198000.md), 32 n
 Reviewed 2026-12-28: [session 1798362069306685000](1798362069306685000.md), 39 notes (30 integrated, nine deferred). Extended REG-W001 with retained voice-setup RTL; named model conflict remains isolated/unresolved.
 
 Reviewed 2026-12-28: [session 1798375900409500000](1798375900409500000.md), 16 notes (ten integrated, six deferred). Extended SCHED-003 with qualified pointer-load RTL; resolved isolated model conflict and retained caller blockers.
+
+Reviewed 2026-12-28: [session 1798383161489197000](1798383161489197000.md), 36 notes (32 integrated, four deferred). Extended SCHED-007 with named scalar-pair initialization; recorded resolved caller interfaces and remaining compiler dependencies.

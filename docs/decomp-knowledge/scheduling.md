@@ -300,3 +300,28 @@ Equivalent RECT layouts alone had left scheduling unchanged. Recipe: old-gcc
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
 Original declarations and necessity of each placement remain uncertain.
+
+
+Further accepted SCHED-007 form, reviewed 2026-12-28:
+`FREE.BIN:0x8005BE88` (commit `8cc8164f2c18f1db923566a205807663857f5b9d`)
+and `HP.BIN:0x8005BCB0` (`73ce7dadac1407c1414a845949a7aa9158a776ff`)
+use a scoped initialized struct containing two scalar shorts, rather than an
+initialized array. Both pass exact containing-file comparison and Ghidra save.
+After scalar setup, declare `HpRunDelays delays = { 150, 150 };` (the FREE
+counterpart is `FreeFinishDelays`). Both fields are initialized; only the first
+counter is updated by the bounded loop. In HP, explicit stores and 28 tested
+single-pass groupings omitted a reload or reused its register. The named pair
+restores independent SP+0x28 loads at 0x8005BD08, BD0C and BD20, followed by
+the two halfword stores and the threshold store in the branch delay slot.
+FREE independently recovers its incoming reload and prologue with the same
+scalar-pair form. This widens the viable initialization representations; it
+does not establish original source syntax or make every aggregate equivalent.
+The HP candidate has other source changes, so only the documented initialization
+experiments support this narrower observation. See the
+[HP session review](reviews/1798383161489197000.md) and
+[FREE session review](reviews/1798375900409500000.md).
+Recipe for both: old-gcc 0.17 gcc-2.7.2-psx cc1 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`;
+32-bit pointers/int/long, 16-bit shorts.
