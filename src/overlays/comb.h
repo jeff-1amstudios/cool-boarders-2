@@ -2335,4 +2335,6 @@ typedef struct CombRecoveryPlayer {
 
 void func_800751B0(CombRacePlayer *player, int side);
 
+PACKET *func_8007C8E8(GsOT_TAG *tag, PACKET *packet, int value, int frame);
+
 #endif
