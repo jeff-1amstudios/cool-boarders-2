@@ -757,3 +757,5 @@ func_8007D940 = 0x8007D940; // type:func
 func_8005BCB0 = 0x8005BCB0; // type:func
 GsGetActiveBuff = 0x8002E158; // type:func
 ClearOTagR = 0x80029CF0; // type:func
+func_8005E580 = 0x8005E580; // type:func
+func_8008AD34 = 0x8008AD34; // type:func
