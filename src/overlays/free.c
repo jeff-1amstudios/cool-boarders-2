@@ -858,6 +858,14 @@ extern unsigned int func_8006ECBC(BpModelObject *model, SVECTOR *point, FreeSurf
 /* Halfword alias of D_800A3054[0].vy for the initial rotation stores. */
 extern short D_800A3056;
 
+
+extern int D_800A3668;
+extern int D_800A366C;
+extern int D_800A3670;
+extern short D_800A3674;
+extern short D_800A3678;
+extern short D_800A367C;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -16744,4 +16752,1553 @@ void func_80081138(BpModelHeader *model, int course, short initialized, short re
         D_800A3040.coord2 = &D_800A2FF0;
         D_800A3040.attribute = 0;
     }
+}
+
+// FUNCTION: FREE.BIN:0x8008196C
+int func_8008196C(FreeScriptCameraPlayer *player)
+{
+    FreeScriptCameraState *camera;
+    GsRVIEW2 *view;
+    FreeCameraScriptRow *row;
+    int *position;
+    int *previous_position;
+    short progress;
+    short heading;
+    int forward_order;
+    int height;
+    int amplitude;
+    int flags;
+    int index;
+    short mode;
+
+    index = 0;
+    position = player->position;
+    previous_position = player->previous_position;
+    camera = player->camera;
+    heading = player->heading;
+    progress = player->progress;
+    height = player->height;
+    forward_order = player->forward_order;
+    amplitude = player->amplitude;
+    flags = player->settings->flags;
+    view = &camera->view;
+
+    for (; index < D_800A3680; index++) {
+        if (((FreeCameraScriptRow *)D_800A3684)[index].first <= progress &&
+            progress <= ((FreeCameraScriptRow *)D_800A3684)[index].last) {
+            break;
+        }
+    }
+    if (index >= D_800A3680) {
+        goto done;
+    }
+    row = &((FreeCameraScriptRow *)D_800A3684)[index];
+    if (row->progress == -1) {
+        camera->progress = progress;
+        camera->previous_progress = progress;
+    } else {
+        camera->progress = row->progress;
+        camera->previous_progress = row->progress;
+    }
+
+    switch (row->eye_mode) {
+    case 0:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2];
+        D_800A3688 = 0;
+        break;
+    case 1:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - 150;
+        view->vpz = row->eye_z;
+        D_800A3688 = 0;
+        break;
+    case 2:
+        view->vpx = D_800A3690 * row->eye_x;
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z;
+        D_800A3688 = 0;
+        break;
+    case 3:
+        view->vpx = D_800A3690 * row->eye_x;
+        view->vpy = row->eye_y - 150;
+        view->vpz = row->eye_z - position[2];
+        D_800A3688 = 0;
+        break;
+    case 4:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z;
+        D_800A3688 = 0;
+        break;
+    case 5:
+        view->vpx = D_800A3690 * row->eye_x;
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2];
+        D_800A3688 = 0;
+        break;
+    case 6:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - 150;
+        view->vpz = row->eye_z - position[2];
+        D_800A3688 = 0;
+        break;
+    case 7:
+        view->vpx = D_800A3690 * row->eye_x;
+        view->vpy = row->eye_y - 150;
+        view->vpz = row->eye_z;
+        D_800A3688 = 0;
+        break;
+    case 8:
+        if (progress < 9) {
+            view->vpx = (position[0] - D_800A3690 * row->target_x) * row->eye_x;
+            view->vpy = (position[1] - row->target_y) * row->eye_y;
+            view->vpz = (position[2] - row->target_z) * row->eye_z;
+            D_800A3688 = 0;
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1] - D_800A3688 * 40;
+            view->vpz = D_800A3670 - position[2];
+            if (D_800A3688 < 60) {
+                D_800A3688++;
+            }
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A3678 = 0;
+        break;
+    case 9:
+        view->vpx = (D_800A3690 * row->target_x - position[0]) / row->eye_x;
+        view->vpy = (row->target_y - position[1]) / row->eye_y;
+        view->vpz = (row->target_z - position[2]) / row->eye_z;
+        D_800A3688 = 0;
+        view->vrx = 0;
+        view->vry = 0;
+        view->vrz = 0;
+        break;
+    case 10:
+        view->vpx = D_800A3688 * (D_800A3690 * row->eye_x);
+        view->vpy = D_800A3688 * row->eye_y - 550;
+        view->vpz = D_800A3688 * row->eye_z;
+        D_800A3688++;
+        break;
+    case 18:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] - D_800A3688 * 10;
+        view->vpz = row->eye_z - position[2];
+        D_800A3688++;
+        break;
+    case 25:
+        view->vpx = D_800A3690 * row->eye_x - position[0] + rcos(D_800A368C * 18) * 4000 / 4096;
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2] - rsin(D_800A368C * 32) * 4000 / 4096;
+        D_800A3688 = 0;
+        break;
+    case 26:
+        view->vpx = D_800A3690 * row->eye_x * rcos(D_800A368C * 36) / 4096;
+        view->vpy = row->eye_y;
+        view->vpz = row->eye_z * rsin(D_800A368C * 12) / 4096;
+        D_800A3688 = 0;
+        break;
+    case 27:
+        view->vpx = D_800A3690 * row->eye_x + rcos(D_800A368C) * 3000 / 4096;
+        view->vpy = row->eye_y;
+        view->vpz = row->eye_z - rsin(D_800A368C) * 3000 / 4096;
+        D_800A3688 = 0;
+        break;
+    case 30:
+        view->vpx = D_800A3690 * row->eye_x - position[0] + D_800A3690 * row->target_x * D_800A3688;
+        view->vpy = row->eye_y - position[1] + row->target_y * D_800A3688;
+        view->vpz = row->eye_z - position[2] + row->target_z * D_800A3688;
+        if (D_800A3688 < 121) {
+            D_800A3688++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 41:
+        if (progress == 1) {
+            D_800A367C = flags % 4;
+            D_800A3688 = 0;
+        }
+        if (previous_position[0] <= -3000 && position[0] > -3000) {
+            D_800A3688 = 0;
+            D_800A3678 = 1;
+            D_800A367C = D_800A368C % 5;
+        }
+        if (previous_position[0] >= 3000 && position[0] < 3000) {
+            D_800A3688 = 0;
+            D_800A3678 = -1;
+            D_800A367C = D_800A368C % 5;
+        }
+        if (D_800A367C == 0) {
+            view->vpx = D_800A3678 * row->eye_x - position[0];
+            D_800A3668 = view->vpx + position[0];
+            if (height - position[1] <= 1000) {
+                if (D_800A3688 <= 0) {
+                    view->vpy = height - position[1] + row->eye_y;
+                    view->vpz = row->eye_z;
+                    D_800A3674 = progress;
+                    D_800A3688 = 0;
+                    D_800A366C = view->vpy + position[1];
+                    D_800A3670 = view->vpz + position[2];
+                    camera->progress = progress;
+                    camera->previous_progress = progress;
+                } else {
+                    view->vpy = D_800A366C - position[1] + (position[1] - height) / 2;
+                    view->vpz = D_800A3670 - position[2];
+                    camera->progress = D_800A3674 + 1;
+                    camera->previous_progress = D_800A3674 + 1;
+                    if (progress - D_800A3674 > 5) {
+                        D_800A3688 = 0;
+                        camera->progress = progress;
+                        camera->previous_progress = progress;
+                    }
+                }
+            } else {
+                view->vpy = D_800A366C - position[1] + (position[1] - height) / 2;
+                view->vpz = D_800A3670 - position[2];
+                D_800A3688++;
+                camera->progress = D_800A3674 + 1;
+                camera->previous_progress = D_800A3674 + 1;
+            }
+        } else if (D_800A367C == 2) {
+            view->vpx = D_800A3678 * 6000 - position[0];
+            D_800A3668 = view->vpx + position[0];
+            if (height - position[1] <= 1000) {
+                if (D_800A3688 <= 0) {
+                    view->vpy = height - position[1] - 3000;
+                    view->vpz = row->eye_z;
+                    D_800A3674 = progress;
+                    D_800A3688 = 0;
+                    D_800A366C = view->vpy + position[1];
+                    D_800A3670 = view->vpz + position[2];
+                    camera->progress = progress;
+                    camera->previous_progress = progress;
+                } else {
+                    view->vpy = D_800A366C - position[1] + (position[1] - height) / 3;
+                    view->vpz = D_800A3670 - position[2];
+                    camera->progress = D_800A3674 + 1;
+                    camera->previous_progress = D_800A3674 + 1;
+                    if (progress - D_800A3674 > 5) {
+                        D_800A3688 = 0;
+                        camera->progress = progress;
+                        camera->previous_progress = progress;
+                    }
+                }
+            } else {
+                view->vpy = D_800A366C - position[1] + (position[1] - height) / 3;
+                view->vpz = D_800A3670 - position[2];
+                D_800A3688++;
+                camera->progress = D_800A3674 + 1;
+                camera->previous_progress = D_800A3674 + 1;
+            }
+        } else if (D_800A367C == 1) {
+            view->vpx = D_800A3678 * 3000 - position[0];
+            D_800A3668 = view->vpx + position[0];
+            if (height - position[1] <= 1000) {
+                if (D_800A3688 <= 0) {
+                    view->vpy = height - position[1] + row->eye_y;
+                    view->vpz = row->eye_z;
+                    D_800A3674 = progress;
+                    D_800A3688 = 0;
+                    D_800A366C = view->vpy + position[1];
+                    D_800A3670 = view->vpz + position[2];
+                    camera->progress = progress;
+                    camera->previous_progress = progress;
+                } else {
+                    view->vpy = D_800A366C - position[1] + (position[1] - height) / 3;
+                    view->vpz = D_800A3670 - position[2];
+                    camera->progress = D_800A3674 + 1;
+                    camera->previous_progress = D_800A3674 + 1;
+                    if (progress - D_800A3674 > 5) {
+                        D_800A3688 = 0;
+                        camera->progress = progress;
+                        camera->previous_progress = progress;
+                    }
+                }
+            } else {
+                view->vpy = D_800A366C - position[1] + (position[1] - height) / 3;
+                view->vpz = D_800A3670 - position[2];
+                D_800A3688++;
+                camera->progress = D_800A3674 + 1;
+                camera->previous_progress = D_800A3674 + 1;
+            }
+        } else if (D_800A367C == 3) {
+            if (height - position[1] <= 1000) {
+                if (D_800A3688 <= 0) {
+                    view->vpx = -position[0];
+                    view->vpy = height - position[1] - 3000;
+                    view->vpz = -2000;
+                    D_800A3674 = progress;
+                    D_800A3688 = 0;
+                    D_800A3668 = view->vpx + position[0];
+                    D_800A366C = view->vpy + position[1];
+                    D_800A3670 = view->vpz + position[2];
+                    camera->progress = progress;
+                    camera->previous_progress = progress;
+                } else {
+                    view->vpx = D_800A3668 - (D_800A3668 - position[0]) / 80 * D_800A3688 - position[0];
+                    view->vpy = D_800A366C + (position[1] - height) / 2 - (D_800A366C + (position[1] - height) / 2 - position[1]) / 100 * D_800A3688 - position[1] - D_800A3688 * 20;
+                    view->vpz = D_800A3670 - position[2];
+                    camera->progress = D_800A3674 + 1;
+                    camera->previous_progress = D_800A3674 + 1;
+                    if (progress - D_800A3674 > 5) {
+                        D_800A3688 = 0;
+                        camera->progress = progress + 1;
+                        camera->previous_progress = progress + 1;
+                    }
+                }
+            } else {
+                view->vpx = D_800A3668 - (D_800A3668 - position[0]) / 80 * D_800A3688 - position[0];
+                view->vpy = D_800A366C + (position[1] - height) / 2 - (D_800A366C + (position[1] - height) / 2 - position[1]) / 100 * D_800A3688 - position[1] - D_800A3688 * 25;
+                view->vpz = D_800A3670 - position[2];
+                camera->progress = D_800A3674 + 1;
+                camera->previous_progress = D_800A3674 + 1;
+                if (D_800A3688 < 70) {
+                    D_800A3688++;
+                }
+            }
+        } else {
+            if (height - position[1] <= 1000) {
+                if (D_800A3688 <= 0) {
+                    view->vpx = -position[0];
+                    view->vpy = 1000;
+                    view->vpz = -6000;
+                    D_800A3674 = progress;
+                    D_800A3688 = 0;
+                    camera->progress = progress + 3;
+                    camera->previous_progress = progress + 3;
+                } else {
+                    view->vpx = D_800A3668 - position[0];
+                    view->vpy = D_800A366C - position[1];
+                    view->vpz = D_800A3670 - position[2];
+                    camera->progress = D_800A3674;
+                    camera->previous_progress = D_800A3674;
+                    if (progress - D_800A3674 > 4) {
+                        D_800A3688 = 0;
+                        camera->progress = D_800A3674;
+                        camera->previous_progress = D_800A3674;
+                    }
+                }
+            } else if (position[1] < previous_position[1]) {
+                int distance = D_800A3688 * 100;
+
+                view->vpx = D_800A3678 * distance - position[0];
+                view->vpy = D_800A3688 * 40 + 1000;
+                view->vpz = D_800A3688 * 200 - 6000;
+                if (D_800A3688 < 41) {
+                    D_800A3688++;
+                }
+                D_800A3668 = view->vpx + position[0];
+                D_800A366C = view->vpy + position[1];
+                D_800A3670 = view->vpz + position[2];
+                D_800A3674 = progress;
+            } else {
+                view->vpx = D_800A3668 - position[0];
+                view->vpy = D_800A366C - position[1];
+                view->vpz = D_800A3670 - position[2];
+                camera->progress = D_800A3674;
+                camera->previous_progress = D_800A3674;
+            }
+        }
+        if (progress < 5) {
+            view->vpx = -0x43e - position[0];
+            D_800A3688 = 0;
+            view->vpy = 0x21c - position[1];
+            view->vpz = -0x121f - position[2];
+            camera->progress = 2;
+            camera->previous_progress = 2;
+        }
+        break;
+    case 49:
+        if (progress < 7) {
+            if ((flags & 1) == 0) {
+                view->vpx = -0x1a3f - position[0];
+                view->vpy = -0x1696 - position[1];
+                view->vpz = -0x2e87 - position[2];
+            } else {
+                view->vpx = 0x71e - position[0];
+                view->vpy = 0xb70 - position[1];
+                view->vpz = -0x2b03 - position[2];
+            }
+            camera->progress = 3;
+            camera->previous_progress = 3;
+            D_800A3678++;
+        } else if (height - position[1] >= 1500 || D_800A3678 == 0) {
+            if (height - position[1] >= 1500) {
+                switch (D_800A367C) {
+                case 0:
+                    {
+                        int delta = -0x20ce - position[0];
+
+                        view->vpx = delta + D_800A3688 * 90;
+                    }
+                    {
+                        int delta = 0x4694 - position[1];
+
+                        view->vpy = delta - D_800A3688 * 49;
+                    }
+                    view->vpz = -0x7cde - position[2];
+                    if (D_800A3688 < 70) {
+                        D_800A3688++;
+                    }
+                    break;
+                case 1:
+                    {
+                        int delta = -0x4bc - position[0];
+
+                        view->vpx = delta - D_800A3688 * 87;
+                    }
+                    view->vpy = 0x3d84 - position[1];
+                    {
+                        int delta = -0x8521 - position[2];
+
+                        view->vpz = delta + D_800A3688 * 29;
+                    }
+                    if (D_800A3688 < 70) {
+                        D_800A3688++;
+                    }
+                    break;
+                }
+                D_800A3668 = view->vpx + position[0];
+                D_800A366C = view->vpy + position[1];
+                D_800A3670 = view->vpz + position[2];
+                D_800A3678 = 0;
+            } else {
+                view->vpx = D_800A3668 - position[0];
+                view->vpy = D_800A366C - position[1];
+                view->vpz = D_800A3670 - position[2];
+            }
+            camera->progress = progress;
+            camera->previous_progress = progress;
+        } else {
+            mode = (short)D_8009DE18 / 2;
+            mode = (short)mode % 2;
+            switch ((short)mode) {
+            case 0:
+                view->vpx = -0x20ce - position[0];
+                view->vpy = 0x4694 - position[1];
+                view->vpz = -0x7a28 - position[2];
+                D_800A367C = 0;
+                camera->progress = 10;
+                camera->previous_progress = 10;
+                break;
+            case 1:
+                view->vpx = -0x4bc - position[0];
+                view->vpy = 0x3d84 - position[1];
+                view->vpz = -0x8521 - position[2];
+                D_800A367C = 1;
+                camera->progress = 9;
+                camera->previous_progress = 9;
+                break;
+            }
+        }
+        break;
+    case 50:
+        mode = (short)D_8009DE18 % 7;
+        switch ((short)mode) {
+        case 0:
+            if (progress < 4) {
+                view->vpx = -1022 - position[0];
+                view->vpy = -2012 - position[1];
+                view->vpz = -3725 - position[2];
+                camera->progress = 1;
+                camera->previous_progress = 1;
+            } else {
+                view->vpx = -912 - position[0];
+                view->vpy = 7139 - position[1];
+                view->vpz = -24509 - position[2];
+                camera->progress = 7;
+                camera->previous_progress = 7;
+            }
+            break;
+        case 1:
+            if (progress < 5) {
+                {
+                    int delta = -1554 - position[0];
+
+                    view->vpx = delta - delta / 50 * 25;
+                }
+                {
+                    int delta = -399 - position[1];
+
+                    view->vpy = delta - delta / 50 * 25;
+                }
+                {
+                    int delta = -10371 - position[2];
+
+                    view->vpz = delta - delta / 50 * 25;
+                }
+                camera->progress = progress;
+                camera->previous_progress = progress;
+            } else {
+                view->vpx = 654 - position[0];
+                view->vpy = 9649 - position[1];
+                view->vpz = -25615 - position[2];
+                camera->progress = 7;
+                camera->previous_progress = 7;
+            }
+            break;
+        case 2:
+            if (progress < 6) {
+                view->vpx = 1301 - position[0];
+                view->vpy = 2041 - position[1];
+                view->vpz = -13478 - position[2];
+                camera->progress = 3;
+                camera->previous_progress = 3;
+            } else {
+                {
+                    int delta = -702 - position[0];
+
+                    view->vpx = delta - delta / 50 * 20;
+                }
+                {
+                    int delta = 9467 - position[1];
+
+                    view->vpy = delta - delta / 50 * 20;
+                }
+                {
+                    int delta = -24960 - position[2];
+
+                    view->vpz = delta - delta / 50 * 20;
+                }
+                camera->progress = progress;
+                camera->previous_progress = progress;
+            }
+            break;
+        case 3:
+            if (progress < 4) {
+                view->vpx = 1779 - position[0];
+                view->vpy = 69 - position[1];
+                view->vpz = -7458 - position[2];
+                camera->progress = 2;
+                camera->previous_progress = 2;
+            } else {
+                {
+                    int delta = 1734 - position[0];
+
+                    view->vpx = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = 7216 - position[1];
+
+                    view->vpy = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = -30119 - position[2];
+
+                    view->vpz = delta - delta / 50 * 35;
+                }
+                camera->progress = progress;
+                camera->previous_progress = progress;
+            }
+            break;
+        case 4:
+            if (position[1] < 0x177b) {
+                view->vpx = 170 - position[0];
+                view->vpy = 1500;
+                view->vpz = -25011 - position[2];
+                camera->progress = 7;
+                camera->previous_progress = 7;
+            } else {
+                view->vpx = 170 - position[0];
+                view->vpy = 7510 - position[1];
+                view->vpz = -25011 - position[2];
+                camera->progress = 7;
+                camera->previous_progress = 7;
+            }
+            break;
+        case 5:
+            if (progress == 1) {
+                view->vpx = -((-position[0]) / 60 * 56) - position[0];
+                {
+                    int delta = 7000 - position[1];
+
+                    view->vpy = delta - delta / 60 * 56;
+                }
+                {
+                    int delta = -48000 - position[2];
+
+                    view->vpz = delta - delta / 60 * 56;
+                }
+                D_800A3688 = 4;
+                camera->progress = 2;
+                camera->previous_progress = 2;
+            } else if (progress < 4) {
+                if (D_800A3688 < 60) {
+                    view->vpx = -((-position[0]) / 60 * (60 - D_800A3688)) - position[0];
+                    {
+                        int delta = 7000 - position[1];
+
+                        view->vpy = delta - delta / 60 * (60 - D_800A3688);
+                    }
+                    {
+                        int delta = -48000 - position[2];
+
+                        view->vpz = delta - delta / 60 * (60 - D_800A3688);
+                    }
+                    camera->progress = D_800A3688 / 5;
+                    camera->previous_progress = D_800A3688 / 5;
+                    D_800A3688++;
+                } else {
+                    view->vpx = -position[0];
+                    view->vpy = 7000 - position[1];
+                    view->vpz = -48000 - position[2];
+                    camera->progress = 11;
+                    camera->previous_progress = 11;
+                }
+            } else {
+                view->vpx = -((-position[0]) / 70 * (D_800A3688 - 60)) - position[0];
+                {
+                    int delta = 7000 - position[1];
+
+                    view->vpy = delta - delta / 70 * (D_800A3688 - 60);
+                }
+                {
+                    int delta = -48000 - position[2];
+
+                    view->vpz = delta - delta / 70 * (D_800A3688 - 60);
+                }
+                camera->progress = progress;
+                camera->previous_progress = progress;
+                if (D_800A3688 < 125) {
+                    D_800A3688++;
+                }
+            }
+            break;
+        case 6:
+            if (progress < 6) {
+                if (progress < 3) {
+                    view->vpx = -position[0];
+                    view->vpy = -5563 - position[1];
+                    view->vpz = -1822 - position[2];
+                    camera->progress = 0;
+                    camera->previous_progress = 0;
+                } else {
+                    view->vpx = -((-position[0]) / 80 * D_800A3688) - position[0];
+                    {
+                        int delta = -5563 - position[1];
+
+                        view->vpy = delta - delta / 80 * D_800A3688;
+                    }
+                    {
+                        int delta = -1822 - position[2];
+
+                        view->vpz = delta - delta / 80 * D_800A3688;
+                    }
+                    D_800A3668 = view->vpx + position[0];
+                    D_800A366C = view->vpy + position[1];
+                    D_800A3670 = view->vpz + position[2];
+                    camera->progress = progress;
+                    camera->previous_progress = progress;
+                    if (D_800A3688 < 75) {
+                        D_800A3688++;
+                    }
+                }
+            } else {
+                view->vpx = D_800A3668 - (D_800A3668 - 0x7ea) / 40 * (D_800A3688 - 75) - position[0];
+                view->vpy = D_800A366C - (D_800A366C - 0x2756) / 40 * (D_800A3688 - 75) - position[1];
+                view->vpz = D_800A3670 - (D_800A3670 + 0x7741) / 40 * (D_800A3688 - 75) - position[2];
+                if (D_800A3688 < 115) {
+                    D_800A3688++;
+                }
+            }
+            break;
+        }
+        break;
+    case 51:
+        mode = (short)D_8009DE18 % 7;
+        switch ((short)mode) {
+        case 1:
+            view->vpx = -2000 - position[0];
+            view->vpy = 0;
+            if (progress >= 9) {
+                int delta = -0xfe1a - position[2];
+
+                view->vpz = delta - delta / 100 * (D_800A3688 / 2 + 80);
+                if (D_800A3688 < 31) {
+                    D_800A3688++;
+                }
+            } else {
+                int delta = -0xfe1a - position[2];
+
+                view->vpz = delta - delta / 100 * 80;
+            }
+            camera->progress = progress;
+            camera->previous_progress = progress;
+            break;
+        case 0:
+            if (progress < 6) {
+                view->vpx = -931 - position[0];
+                view->vpy = 4071 - position[1];
+                view->vpz = -12023 - position[2];
+                camera->progress = 3;
+                camera->previous_progress = 3;
+            } else {
+                view->vpx = 1407 - position[0];
+                view->vpy = 20895 - position[1];
+                view->vpz = -40584 - position[2];
+                camera->progress = 11;
+                camera->previous_progress = 11;
+            }
+            break;
+        case 2:
+            if (progress < 9) {
+                {
+                    int delta = 2732 - position[0];
+
+                    view->vpx = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = 3433 - position[1];
+
+                    view->vpy = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = -15918 - position[2];
+
+                    view->vpz = delta - delta / 50 * 35;
+                }
+                camera->progress = progress;
+                camera->previous_progress = progress;
+            } else {
+                view->vpx = -2415 - position[0];
+                view->vpy = 23185 - position[1];
+                view->vpz = -41941 - position[2];
+                camera->progress = 11;
+                camera->previous_progress = 11;
+            }
+            break;
+        case 3:
+            if (position[1] >= 0x55fa) {
+                view->vpx = -position[0];
+                view->vpy = 0x5bd6 - position[1];
+                view->vpz = -0x9a4c - position[2];
+            } else {
+                view->vpx = -position[0];
+                view->vpy = 1500;
+                view->vpz = -0x9a4c - position[2];
+            }
+            camera->progress = 11;
+            camera->previous_progress = 11;
+            break;
+        case 4:
+            if (progress < 10) {
+                {
+                    int delta = 2135 - position[0];
+
+                    view->vpx = delta - delta / 50 * 30;
+                }
+                {
+                    int delta = 13375 - position[1];
+
+                    view->vpy = delta - delta / 50 * 30;
+                }
+                {
+                    int delta = -39457 - position[2];
+
+                    view->vpz = delta - delta / 50 * 30;
+                }
+            } else {
+                {
+                    int delta = 2135 - position[0];
+
+                    view->vpx = delta - delta / 50 * 30;
+                }
+                {
+                    int delta = 13375 - position[1];
+
+                    view->vpy = delta - delta / 50 * 30 + D_800A3688 * 80;
+                }
+                {
+                    int delta = -39457 - position[2];
+
+                    view->vpz = delta - delta / 50 * (D_800A3688 + 30);
+                }
+                if (D_800A3688 < 41) {
+                    D_800A3688++;
+                }
+            }
+            camera->progress = progress;
+            camera->previous_progress = progress;
+            break;
+        case 5:
+            if (progress < 10) {
+                if (progress < 5) {
+                    view->vpx = -position[0];
+                    view->vpy = -5499 - position[1];
+                    view->vpz = -1174 - position[2];
+                    camera->progress = 0;
+                    camera->previous_progress = 0;
+                } else {
+                    view->vpx = -((-position[0]) / 80 * D_800A3688) - position[0];
+                    {
+                        int delta = -5499 - position[1];
+
+                        view->vpy = delta - delta / 80 * D_800A3688;
+                    }
+                    {
+                        int delta = -1174 - position[2];
+
+                        view->vpz = delta - delta / 80 * D_800A3688;
+                    }
+                    D_800A3668 = view->vpx + position[0];
+                    D_800A366C = view->vpy + position[1];
+                    D_800A3670 = view->vpz + position[2];
+                    camera->progress = progress;
+                    camera->previous_progress = progress;
+                    if (D_800A3688 < 75) {
+                        D_800A3688++;
+                    }
+                }
+            } else {
+                view->vpx = D_800A3668 - (D_800A3668 + 2000) / 30 * (D_800A3688 - 75) - position[0];
+                view->vpy = D_800A366C - (D_800A366C - 0x5b53) / 30 * (D_800A3688 - 75) - position[1];
+                view->vpz = D_800A3670 - (D_800A3670 + 0xadef) / 30 * (D_800A3688 - 75) - position[2];
+                if (D_800A3688 < 105) {
+                    D_800A3688++;
+                }
+            }
+            break;
+        case 6:
+            if (progress < 9) {
+                view->vpx = -3420 - position[0];
+                view->vpy = 3338 - position[1];
+                view->vpz = -16114 - position[2];
+                camera->progress = 4;
+                camera->previous_progress = 4;
+            } else {
+                {
+                    int delta = -630 - position[0];
+
+                    view->vpx = delta - delta / 50 * 10;
+                }
+                {
+                    int delta = 23613 - position[1];
+
+                    view->vpy = delta - delta / 50 * 10;
+                }
+                {
+                    int delta = -39998 - position[2];
+
+                    view->vpz = delta - delta / 50 * 10;
+                }
+                camera->progress = 11;
+                camera->previous_progress = 11;
+            }
+            break;
+        }
+        break;
+    case 167:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2];
+        view->vrx = D_800A3690 * row->target_x;
+        view->vry = row->target_y - position[1];
+        view->vrz = row->target_z;
+        if (D_800A3688 < 101) {
+            D_800A3688++;
+        }
+        break;
+    case 168:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 50 * 20 - position[0];
+        view->vpy = row->eye_y;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * 20 - position[2];
+        D_800A3688 = 0;
+        break;
+    case 169:
+        if (progress < 170) {
+            view->vpx = D_800A3690 * row->eye_x * rcos(D_800A368C * 36) / 4096;
+            view->vpy = row->eye_y;
+            view->vpz = row->eye_z * rsin(D_800A368C * 12) / 4096;
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+            camera->progress = progress;
+            camera->previous_progress = progress;
+            D_800A3688 = 0;
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1] - D_800A3688 * 30;
+            view->vpz = D_800A3670 - position[2];
+            if (D_800A3688 < 51) {
+                D_800A3688++;
+            }
+            camera->progress = 170;
+            camera->previous_progress = 170;
+        }
+        break;
+    case 171:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2];
+        view->vrx = 0;
+        view->vry = 0;
+        view->vrz = 4000 - rsin(D_800A368C * 48) * 4000 / 4096;
+        D_800A3688 = 0;
+        break;
+    case 172:
+        if (progress < 10) {
+            view->vpx = D_800A3690 * row->eye_x;
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2];
+        }
+        D_800A3688 = 0;
+        break;
+    case 173:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 50 * 30 - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 50 * 30 - position[1] - 1000;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * 30 - position[2];
+        D_800A3688 = 0;
+        break;
+    case 174:
+        if (progress < 37) {
+            view->vpx = D_800A3690 * row->eye_x;
+            view->vpy = row->eye_y - 150;
+            view->vpz = row->eye_z - position[2];
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2];
+        }
+        D_800A3688 = 0;
+        break;
+    case 175:
+        if (progress < 78) {
+            view->vpx = D_800A3688 * (D_800A3690 * row->eye_x) + 300;
+            view->vpy = D_800A3688 * row->eye_y - 750;
+            view->vpz = D_800A3688 * row->eye_z - 300;
+            if (D_800A3688 < 151) {
+                D_800A3688++;
+            }
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2];
+        }
+        break;
+    case 176:
+        if (progress < 14) {
+            view->vpx = D_800A3690 * row->eye_x;
+            view->vpy = row->eye_y - 150;
+            view->vpz = row->eye_z - position[2];
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+            camera->progress = progress;
+            camera->previous_progress = progress;
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2];
+            camera->progress = 13;
+            camera->previous_progress = 13;
+        }
+        D_800A3688 = 0;
+        break;
+    case 177:
+        if (progress < 19) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - 150;
+            view->vpz = row->eye_z;
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+            camera->progress = progress;
+            camera->previous_progress = progress;
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2];
+            camera->progress = 19;
+            camera->previous_progress = 19;
+        }
+        D_800A3688 = 0;
+        break;
+    case 180:
+        if (height - position[1] > 800) {
+            view->vpx = row->target_x * rsin(row->target_z) / 4096;
+            view->vpz = row->target_x * rcos(row->target_z) / 4096;
+            view->vpy = row->target_y - 150;
+        } else {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+        }
+        view->vrx = 5 * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+        view->vry = 5 * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
+        view->vrz = 5 * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        D_800A3688 = 0;
+        break;
+    case 181:
+        if (position[1] <= row->eye_y) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = 0;
+            view->vpz = row->eye_z - position[2];
+        } else {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+        }
+        view->vrx = 0;
+        view->vry = D_800A3688 * 120 - 7350;
+        view->vrz = (720 - D_800A3688 * 12) * amplitude / 4096 * rcos(D_800A368C * 30) / 4096;
+        if (D_800A3688 < 60) {
+            D_800A3688++;
+        }
+        break;
+    case 182:
+        if (progress < row->progress) {
+            view->vpx = D_800A3690 * row->eye_x;
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+            D_800A3668 = view->vpx + position[0];
+            D_800A366C = view->vpy + position[1];
+            D_800A3670 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2];
+        }
+        D_800A3688 = 0;
+        break;
+    case 183:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2];
+        view->vrx = D_800A3690 * row->target_x * D_800A3688;
+        view->vry = row->target_y * D_800A3688 - 150;
+        view->vrz = row->target_z * D_800A3688;
+        if (progress < 20 && D_800A3688 < 150) {
+            D_800A3688++;
+        }
+        if (progress == 146 && D_800A3688 < 50) {
+            D_800A3688++;
+        }
+        if (progress > 170 && D_800A3688 < 150) {
+            D_800A3688++;
+        }
+        break;
+    case 185:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 100 * 70 - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * 70 - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * 70 - position[2];
+        D_800A3688 = 0;
+        break;
+    case 186:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 100 * D_800A3688 - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * D_800A3688 - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * D_800A3688 - position[2];
+        if (D_800A3688 < 80) {
+            D_800A3688++;
+        }
+        break;
+    case 187:
+        if (position[2] <= -76000) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+            camera->progress = 58;
+            camera->previous_progress = 58;
+        } else {
+            view->vpx = D_800A3690 * row->target_x - position[0];
+            view->vpy = row->target_y - position[1];
+            view->vpz = row->target_z - position[2];
+            camera->progress = 54;
+            camera->previous_progress = 54;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A3688 = 0;
+        break;
+    case 188:
+        if (position[1] <= row->eye_y) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = 1000;
+            view->vpz = row->eye_z - position[2];
+        } else {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            {
+                int base = position[1] - 1000;
+
+                view->vpy = row->eye_y - base;
+            }
+            view->vpz = row->eye_z - position[2];
+        }
+        D_800A3688 = 0;
+        break;
+    case 189:
+        view->vpx = D_800A3690 * 3000;
+        view->vpy = 0;
+        view->vpz = 0;
+        switch (progress) {
+        case 35:
+            if (D_800A3690 * 15000 < position[0]) {
+                view->vpx = D_800A3690 * 13253 - position[0];
+                view->vpy = 62651 - position[1];
+                view->vpz = -161907 - position[2];
+                camera->progress = 36;
+                camera->previous_progress = 36;
+            } else {
+                view->vry = -450;
+            }
+            break;
+        case 36:
+            if (D_800A3690 * 18650 < position[0]) {
+                view->vry = -450;
+                view->vpx = D_800A3690 * 13253 - position[0];
+                view->vpy = 62651 - position[1];
+                view->vpz = -161907 - position[2];
+                camera->progress = 36;
+                camera->previous_progress = 36;
+            } else {
+                view->vry = -450;
+            }
+            break;
+        case 37:
+            if (position[0] <= D_800A3690 * 20690) {
+                view->vry = -450;
+            } else {
+                view->vpx = D_800A3690 * 13253 - position[0];
+                view->vpy = 62651 - position[1];
+                view->vpz = -161907 - position[2];
+                camera->progress = 36;
+                camera->previous_progress = 36;
+            }
+            break;
+        }
+        D_800A3688 = 0;
+        break;
+    case 190:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 70 * (70 - D_800A3688) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 70 * (70 - D_800A3688) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 70 * (70 - D_800A3688) - position[2];
+        view->vrx = D_800A3690 * row->target_x;
+        view->vry = row->target_y + D_800A3688 * 20 - 150;
+        view->vrz = row->target_z;
+        if (D_800A3688 < 70) {
+            D_800A3688++;
+        }
+        break;
+    case 191:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2];
+        view->vrx = D_800A3690 * row->target_x;
+        view->vry = D_800A3688 * row->target_y - 150;
+        view->vrz = row->target_z;
+        if (D_800A3688 < 80) {
+            D_800A3688++;
+        }
+        break;
+    case 192:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 50 * 30 - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 50 * 30 - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * 30 - position[2];
+        D_800A3688 = 0;
+        break;
+    case 193:
+        if (progress < 154) {
+            if (forward_order == 0) {
+                view->vpx = D_800A3690 * 3000 + row->eye_x * rsin(heading * rcos(D_800A368C * 12) / 4096) / 4096;
+                view->vpz = row->eye_x * rcos(heading * rcos(D_800A368C * 12) / 4096) / 4096 + 100;
+                view->vpy = row->eye_y - 150;
+            } else {
+                view->vpx = D_800A3690 * 3000 + row->eye_x * rsin(heading * rcos(D_800A368C * 12) / 4096 + 2047) / 4096;
+                view->vpz = row->eye_x * rcos(heading * rcos(D_800A368C * 12) / 4096 + 2047) / 4096 + 100;
+                view->vpy = row->eye_y - 150;
+            }
+            view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+            view->vry = row->target_x * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
+            view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+            D_800A3668 = position[0] + view->vpx;
+            D_800A366C = position[1] + view->vpy;
+            D_800A3670 = position[2] + view->vpz;
+            D_800A3688 = 0;
+        } else {
+            view->vpx = D_800A3668 - (D_800A3668 + D_800A3690 * 0x394e4) / 50 * D_800A3688 - position[0];
+            view->vpy = D_800A366C - (D_800A366C - 0x414f7) / 50 * D_800A3688 - position[1];
+            view->vpz = D_800A3670 - (D_800A3670 + 0x37380) / 50 * D_800A3688 - position[2];
+            if (D_800A3688 < 50) {
+                D_800A3688++;
+            }
+            view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+            view->vry = (row->target_x - D_800A3688 / 2) * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
+            view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+            camera->progress = progress;
+            camera->previous_progress = progress;
+        }
+        break;
+    case 194:
+        if (position[1] <= row->eye_y) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = 0;
+            view->vpz = row->eye_z - position[2];
+        } else {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+        }
+        D_800A3688 = 0;
+        break;
+    case 195:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / row->target_x * D_800A3688 - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / row->target_x * D_800A3688 - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / row->target_x * D_800A3688 - position[2];
+        if (D_800A3688 < row->target_y) {
+            D_800A3688++;
+        } else {
+            view->vrx = 0;
+        }
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 196:
+        if (D_800A3688 < 90 || D_800A3688 > 135) {
+            D_800A3688 = 90;
+        }
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - D_800A3690 * row->target_x) / 45 * (D_800A3688 % 45) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (D_800A3688 % 45) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (D_800A3688 % 45) - position[2];
+        if (D_800A3688 < 134) {
+            D_800A3688++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 197:
+        if (D_800A3688 < 45 || D_800A3688 > 90) {
+            D_800A3688 = 45;
+        }
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - D_800A3690 * row->target_x) / 45 * (D_800A3688 % 45) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (D_800A3688 % 45) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (D_800A3688 % 45) - position[2];
+        if (D_800A3688 < 89) {
+            D_800A3688++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 198:
+        if (D_800A3688 < 0 || D_800A3688 > 45) {
+            D_800A3688 = 0;
+        }
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - D_800A3690 * row->target_x) / 45 * (D_800A3688 % 45) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (D_800A3688 % 45) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (D_800A3688 % 45) - position[2];
+        if (D_800A3688 < 44) {
+            D_800A3688++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 199:
+        if (position[1] <= row->eye_y) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = 2000;
+            view->vpz = row->eye_z - position[2];
+            D_800A3688 = 0;
+        } else {
+            view->vpx = D_800A3690 * row->eye_x - position[0] + D_800A3690 * row->target_x * D_800A3688;
+            view->vpy = row->eye_y - position[1] + row->target_y * D_800A3688 + 2000;
+            view->vpz = row->eye_z - position[2] + row->target_z * D_800A3688;
+            if (D_800A3688 < 80) {
+                D_800A3688++;
+            }
+        }
+        view->rz = (rsin(D_800A368C * 30) * 30 / 4096) << 12;
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 201:
+        if (progress < 81) {
+            view->vpx = D_800A3690 * row->eye_x;
+            view->vpy = row->eye_y;
+            view->vpz = row->eye_z - position[2];
+            D_800A3688 = 0;
+        } else {
+            view->vpx = D_800A3690 * row->eye_x;
+            view->vpy = row->eye_y - D_800A3688 * 100;
+            view->vpz = row->eye_z - position[2] - D_800A3688 * 80;
+            if (D_800A3688 < 120) {
+                D_800A3688++;
+            }
+        }
+        break;
+    case 202:
+        view->vpx = row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2];
+        view->rz = (rcos(D_800A3688 * 48) * 30 / 4096) << 12;
+        D_800A3688 = 1;
+        break;
+    case 203:
+        if (position[1] < row->eye_y) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->target_y;
+            view->vpz = row->eye_z;
+            D_800A3670 = position[2];
+        } else {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - position[1] + row->target_y;
+            view->vpz = D_800A3670 - position[2] + row->eye_z;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A3688 = 0;
+        break;
+    case 204:
+        if (position[0] < -400) {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+        } else {
+            view->vpx = D_800A3690 * row->target_x - position[0];
+            view->vpy = row->target_y - position[1];
+            view->vpz = row->target_z - position[2];
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A3688 = 0;
+        break;
+    case 205:
+        view->vpx = (row->eye_x - D_800A3688 * 10) * D_800A3690 - (D_800A3690 * 3000 - D_800A3688 * 6) * rcos(D_800A3688 * 30) / 4096;
+        view->vpy = row->eye_y;
+        view->vpz = row->eye_z + 300;
+        if (D_800A3688 < 400) {
+            D_800A3688++;
+        }
+        break;
+    case 206:
+        if (position[1] <= row->eye_y) {
+            view->vpy = -150;
+        } else {
+            view->vpy = row->eye_y - position[1] - 150;
+        }
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpz = row->eye_z - position[2];
+        D_800A3688 = 0;
+        break;
+    case 207:
+        if (position[1] - height < -400) {
+            view->vpx = D_800A3690 * row->target_x;
+            view->vpy = row->target_y;
+            view->vpz = row->target_z;
+            camera->progress = progress;
+            camera->previous_progress = progress;
+        } else {
+            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpy = row->eye_y - position[1];
+            view->vpz = row->eye_z - position[2];
+            camera->progress = row->progress;
+            camera->previous_progress = row->progress;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A3688 = 0;
+        break;
+    case 208:
+        view->vpx = D_800A3690 * row->eye_x;
+        view->vpy = row->eye_y - position[1] + D_800A3688 * 60;
+        view->vpz = row->eye_z - position[2] - D_800A3688 * 100;
+        if (D_800A3688 < 100) {
+            D_800A3688++;
+        }
+        break;
+    case 209:
+        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 100 * D_800A3688 - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * D_800A3688 - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * D_800A3688 - position[2];
+        if (D_800A3688 < 80) {
+            D_800A3688++;
+        }
+        break;
+    case 210:
+        view->vpx = (D_800A3690 * 300 + rsin(D_800A3688 * 40) * 2000 / 4096 * rsin(row->eye_z * D_800A3688 + D_800A368C)) / 4096;
+        view->vpz = (rcos(D_800A3688 * 40) * 2000 / 4096 * rcos(row->eye_z * D_800A3688 + D_800A368C) + 300) / 4096 + 4000;
+        view->vpy = row->eye_y - 150;
+        D_800A3688++;
+        break;
+    case 211:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] + D_800A3688 * 40;
+        view->vpz = row->eye_z - position[2];
+        if (D_800A3688 < 151) {
+            D_800A3688++;
+        }
+        break;
+    case 213:
+        if (progress <= 22) {
+            view->vpx = D_800A3690 * row->eye_x;
+            view->vpy = row->eye_y * D_800A3688 - 300;
+            view->vpz = row->eye_z - position[2];
+            D_800A3668 = position[0] + view->vpx;
+            D_800A366C = position[1] + view->vpy;
+            D_800A3670 = position[2] + view->vpz;
+            if (D_800A3688 < 100) {
+                D_800A3688++;
+            }
+            camera->progress = progress;
+            camera->previous_progress = progress;
+        } else {
+            int offset = (D_800A3688 - 100) * 40;
+
+            view->vpx = D_800A3668 - position[0] - D_800A3690 * offset;
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2] - (D_800A3688 - 100) * 60;
+            if (D_800A3688 < 200) {
+                D_800A3688++;
+            }
+            camera->progress = 23;
+            camera->previous_progress = 23;
+        }
+        break;
+    case 214:
+        {
+            int offset = rcos(D_800A368C * 20) * 3000;
+
+            view->vpx = D_800A3690 * row->eye_x - D_800A3690 * offset / 4096;
+        }
+        view->vpy = row->eye_y;
+        view->vpz = row->eye_z;
+        D_800A3688++;
+        break;
+    case 215:
+        view->vpx = D_800A3690 * row->eye_x - position[0] + rcos(D_800A368C * 8) * 1500 / 4096;
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2] - rcos(D_800A368C * 12) * 1500 / 4096;
+        D_800A3688 = 0;
+        break;
+    case 216:
+        view->vpx = D_800A3690 * row->eye_x - position[0] + rsin(D_800A368C * 28) * 6000 / 4096;
+        view->vpy = row->eye_y - position[1];
+        view->vpz = row->eye_z - position[2] - rcos(D_800A368C * 18) * 2500 / 4096;
+        D_800A3688 = 0;
+        break;
+    case 217:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] + D_800A3688;
+        view->vpz = row->eye_z * D_800A3688;
+        if (D_800A3688 < 201 && progress != 20) {
+            D_800A3688++;
+        }
+        break;
+    case 218:
+        view->vpx = D_800A3688 * (D_800A3690 * row->eye_x) + 300;
+        view->vpy = D_800A3688 * row->eye_y - 750;
+        view->vpz = D_800A3688 * row->eye_z - 300;
+        if (D_800A3688 < 151) {
+            D_800A3688++;
+        }
+        break;
+    case 219:
+        if (D_800A3688 < 121) {
+            view->vpx = D_800A3688 * D_800A3688 * D_800A3690 * row->eye_x;
+            view->vpy = D_800A3688 * D_800A3688 * row->eye_y - 150;
+            view->vpz = D_800A3688 * D_800A3688 * row->eye_z - 300;
+            D_800A3668 = position[0] + view->vpx;
+            D_800A366C = position[1] + view->vpy;
+            D_800A3670 = position[2] + view->vpz;
+            D_800A3688++;
+        } else {
+            view->vpx = D_800A3668 - position[0];
+            view->vpy = D_800A366C - position[1];
+            view->vpz = D_800A3670 - position[2];
+        }
+        break;
+    case 220:
+        view->vpx = D_800A3690 * row->eye_x - position[0] - D_800A3688 * 50;
+        view->vpy = row->eye_y - position[1] + D_800A3688 * 100;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * D_800A3688 - position[2];
+        D_800A3688++;
+        break;
+    case 221:
+        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] + D_800A3688 * 100;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * D_800A3688 - position[2];
+        if (D_800A3688 < 101) {
+            D_800A3688++;
+        }
+        break;
+    case 222:
+        view->vpx = D_800A3690 * -3000 + D_800A3688 * 5;
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 200 * D_800A3688 - position[1] - 200;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 60 * D_800A3688 - position[2];
+        D_800A3688++;
+        break;
+    }
+
+    switch (row->target_mode) {
+    case 0:
+        view->vrx = D_800A3690 * row->target_x - position[0];
+        view->vry = row->target_y - position[1];
+        view->vrz = row->target_z - position[2];
+        break;
+    case 7:
+        view->vrx = D_800A3690 * row->target_x;
+        view->vry = row->target_y - 150;
+        view->vrz = row->target_z;
+        break;
+    case 12:
+        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+        view->vry = row->target_y * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
+        view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        break;
+    case 13:
+        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+        {
+            int offset = row->target_x * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
+
+            view->vry = row->target_y + offset;
+        }
+        view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        break;
+    case 14:
+        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+        view->vry = row->target_y * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
+        view->vrz = row->target_z + row->target_x * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        break;
+    case 15:
+        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+        view->vry = row->target_y * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 450;
+        view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        break;
+    }
+
+    camera->world_eye[0] = position[0] + view->vpx;
+    camera->world_eye[1] = position[1] + view->vpy;
+    camera->world_eye[2] = position[2] + view->vpz;
+    camera->view.super = 0;
+    index++;
+done:
+    D_800A368C++;
+    return index;
 }

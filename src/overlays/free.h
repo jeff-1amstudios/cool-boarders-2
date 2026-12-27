@@ -1899,4 +1899,53 @@ typedef struct FreeFinishDelays {
     short secondary;
 } FreeFinishDelays;
 
+typedef struct FreeCameraScriptRow {
+    short first, last;
+    unsigned char eye_mode;
+    signed char target_mode;
+    short unknown_06;
+    int eye_x, eye_y, eye_z;
+    int target_x, target_y, target_z;
+    short progress;
+    short unknown_22;
+} FreeCameraScriptRow;
+
+typedef struct FreeScriptCameraState {
+    unsigned char unknown_000[0xC];
+    GsRVIEW2 view;
+    unsigned char unknown_02c[0xF4];
+    int progress;
+    unsigned char unknown_124[0x80];
+    int previous_progress;
+    int world_eye[3];
+} FreeScriptCameraState;
+
+typedef struct FreeScriptCameraSettings {
+    unsigned char unknown_00[0x14];
+    int flags;
+} FreeScriptCameraSettings;
+
+typedef struct FreeScriptCameraPlayer {
+    unsigned char unknown_000[0x84];
+    int position[3];
+    unsigned char unknown_090[4];
+    short progress;
+    unsigned char unknown_096[0x36];
+    int height;
+    unsigned char unknown_0d0[0xC];
+    int previous_position[3];
+    unsigned char unknown_0e8[0xF2];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    FreeScriptCameraState *camera;
+    unsigned char unknown_6dc[0x174];
+    FreeScriptCameraSettings *settings;
+    unsigned char unknown_854[0x400];
+    short forward_order;
+    unsigned char unknown_c56[0x3CA2];
+    int amplitude;
+} FreeScriptCameraPlayer;
+
+int func_8008196C(FreeScriptCameraPlayer *player);
+
 #endif
