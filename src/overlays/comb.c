@@ -151,7 +151,7 @@ extern void func_80061440(CombCameraPlayerView *player, int speed, int update);
 
 extern void func_8001E468(int bank, int category, int row);
 
-extern void func_800962A0(int *destination, int *source);
+extern void func_800962A0(int *input, int *output);
 extern long func_80095530(short x, short z);
 
 extern int func_800702F4(CombSurfaceState *surface, int heading);
@@ -13071,6 +13071,25 @@ void func_8009624C(int font, int translucent, unsigned char red,
         code = sprite->code & 0xFD;
     }
     sprite->code = code;
+}
+
+// FUNCTION: COMB.BIN:0x800962A0
+void func_800962A0(int *input, int *output)
+{
+    if (D_800A5AF8.vx != D_800A5D98.vx ||
+        D_800A5AF8.vy != D_800A5D98.vy ||
+        D_800A5AF8.vz != D_800A5D98.vz) {
+        D_800A5EB8 = D_80058E20;
+        D_800A5AF8.vx = -D_800A5D98.vx;
+        D_800A5AF8.vy = -D_800A5D98.vy;
+        D_800A5AF8.vz = -D_800A5D98.vz;
+        RotMatrix(&D_800A5AF8, &D_800A5EB8);
+        D_800A5AF8 = D_800A5D98;
+    }
+    PushMatrix();
+    /* The caller supplies three int components in a single in-place buffer. */
+    ApplyMatrixLV(&D_800A5EB8, (VECTOR *)input, (VECTOR *)output);
+    PopMatrix();
 }
 
 // FUNCTION: COMB.BIN:0x80096410
