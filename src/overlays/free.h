@@ -2222,4 +2222,8 @@ typedef struct FreeUpdatePlayer {
     FreeTransitionSettings *settings;
 } FreeUpdatePlayer;
 
+typedef struct FreeResultMenuChoices {
+    int entries[4][2];
+} FreeResultMenuChoices;
+
 #endif
