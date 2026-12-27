@@ -685,8 +685,8 @@ segments:
     - c
     - func_8007A8A0
   - - 131432
-    - asm
-    - body_20168
+    - c
+    - func_8007ACD0
   - - 132840
     - c
     - func_8007B250
