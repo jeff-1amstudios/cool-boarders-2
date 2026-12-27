@@ -618,3 +618,7 @@ D_8009188C = 0x8009188C; // type:char size:0x7
 SetDrawMode = 0x8002A6F4; // type:func
 D_8009BC48 = 0x8009BC48; // size:0x18
 D_8009A7BC = 0x8009A7BC; // size:0x14
+
+func_8005F768 = 0x8005F768; // type:func
+func_8006A41C = 0x8006A41C; // type:func
+func_80089368 = 0x80089368; // type:func

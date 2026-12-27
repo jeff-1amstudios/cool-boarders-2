@@ -150,6 +150,9 @@ segments:
   - - 19120
     - asm
     - body_4ab0
+  - - 19456
+    - c
+    - func_8005F768
   - - 19960
     - c
     - func_8005F960

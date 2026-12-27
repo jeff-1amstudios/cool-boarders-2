@@ -636,6 +636,11 @@ extern char D_8009188C[7];
 
 extern int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position, unsigned int surface);
 
+extern int func_8006B6B4(HpTrickNameState *state, char *name, int mode);
+extern int func_8006A41C(void);
+extern int func_80089368(int character, int board, unsigned int score, unsigned int best,
+                          char *first, char *second);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -8673,4 +8678,71 @@ void func_8005ED78(void)
         }
         player->angle = angle;
     }
+}
+
+// FUNCTION: HP.BIN:0x8005F768
+static __inline__ int hp_result_score(int course, int value, int difference, int penalty)
+{
+    int result;
+    value += 2500;
+    value += (D_80093834[course] - difference) / 20;
+    if (penalty != 0) value -= penalty * 10;
+    else value += 500;
+    if (value < 0) value = 0;
+    return value;
+}
+
+int func_8005F768(HpResultState *state)
+{
+    int total = 0;
+    unsigned int best = 0;
+    int selected = 0;
+    int i = 0;
+    int distance = state->history3;
+    int first = D_8009BABC[0];
+    int second = D_8009BABC[1];
+    HpScoreEntry *entry = state->entries;
+    int differences[4];
+    char text[2][64];
+    char *out;
+    int *delta;
+    int score;
+    int result;
+    int offset;
+
+    do {
+        unsigned int value = entry->score;
+        do { total += value; } while (0);
+        if (best < value) {
+            selected = i;
+            best = value;
+        }
+        i++;
+        entry++;
+    } while (i < 49);
+    i = 0;
+    offset = selected * sizeof(HpScoreEntry);
+    out = text[0];
+    do {
+        func_8006B6B4((HpTrickNameState *)((unsigned char *)state->entries + offset), out, i);
+        out += 64;
+        i++;
+    } while (i < 2);
+    score = hp_result_score(D_8009BABC[10], total, distance, state->penalty);
+    i = 0;
+    delta = differences;
+    do {
+        *delta = *(int *)((unsigned char *)state + i * 4 + 0x1774)
+               - *(int *)((unsigned char *)state + i * 4 + 0x1770);
+        i++;
+        delta++;
+    } while (i < 3);
+    result = func_80089368(first, second, func_8006A41C(), best, text[0], text[1]);
+    if (result < 3) {
+        if (result < 1) {
+            if (result == 0) result = 2;
+            else result = 0;
+        } else result = 1;
+    } else result = 0;
+    return result;
 }

@@ -905,4 +905,19 @@ typedef struct HpCollisionPlayer {
     VECTOR velocity;
 } HpCollisionPlayer;
 
+typedef struct HpScoreEntry {
+    unsigned char unknown_00[0x14];
+    unsigned int score;
+    unsigned char unknown_18[0x1c];
+} HpScoreEntry;
+
+typedef struct HpResultState {
+    unsigned char unknown_0000[0x8f4];
+    HpScoreEntry *entries;
+    unsigned char unknown_08f8[0x482];
+    short penalty;
+    unsigned char unknown_0d7c[0x9f4];
+    int history0, history1, history2, history3;
+} HpResultState;
+
 #endif
