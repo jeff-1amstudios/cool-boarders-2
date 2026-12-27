@@ -123,6 +123,25 @@ The public `unsigned int *` interface and all accepted callers are preserved.
 See the [retry review](reviews/1796113426114357000.md) and preserved trial C
 in that session; no volatility or compiler-option change is implied.
 
+
+Independent SCHED-003 acceptance, reviewed 2026-12-28:
+`FREE.BIN:0x8005BE88`, commit `8cc8164f2c18f1db923566a205807663857f5b9d`,
+passes the exact containing-file gate and Ghidra feedback. With the same recipe
+above, the first seven-argument menu call reads the established ordering-table
+pointer through `*(GsOT *const *)&D_800A3BC4` instead of `D_800A3BC4`.
+Only this read is qualified; the global and callee retain their types.
+Retained `target.sched` loads the direct read into pseudo 455 (insn 1642),
+then moves it to a0 (1658). `matched.sched` instead sets a0 directly from
+`mem/u:SI` (1658). This recovers the buttons reload at 0x8005CA24 rather
+than 0x8005CA14, without another move or branch. Integer round-trip casts
+failed; a word view matched but was superseded by this typed read. The full
+pause-function match also needs the separately documented named short-pair
+initialization and measured 96-byte table ownership. This verifies a viable
+source representation, not global immutability or the original spelling.
+Evidence: [session review](reviews/1798375900409500000.md), attempt
+`reports/decomp/sessions/1798375900409500000/FREE_BIN_0x8005BE88/`,
+including retained before/after scheduling RTL and accepted source.
+
 ## SCHED-004 — Verified: independent subtotal scopes can restore arithmetic order
 
 Scope: `SCUS_943.58:0x8001D5C8`, accepted main commit `1c261b2e`, reviewed
