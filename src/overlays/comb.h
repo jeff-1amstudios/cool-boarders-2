@@ -2339,4 +2339,6 @@ PACKET *func_8007C8E8(GsOT_TAG *tag, PACKET *packet, int value, int frame);
 
 void func_8007E048(int unused, int mode);
 
+int func_8007E198(int speed, short angle, int active, int mode, int extra);
+
 #endif

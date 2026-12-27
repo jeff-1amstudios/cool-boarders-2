@@ -93,7 +93,7 @@ extern int D_80099ED4;
 extern void func_80080D78(GsOT *ot, int effect, int update, int mode,
                           VECTOR *position, int shift, void *scratch);
 
-extern void func_8007E198(int value, short angle, int active, int mode, int extra);
+extern int func_8007E198(int value, short angle, int active, int mode, int extra);
 
 extern short D_800A4A30;
 extern int D_8009FF98;
@@ -847,6 +847,13 @@ extern int D_800A4D64;
 extern int D_800A4D68;
 extern int D_800A4D6C;
 extern int D_800A4D70;
+
+extern BpSoundTable D_80099374;
+extern BpSoundTable D_80099388;
+extern BpSoundTable D_8009939C;
+extern BpSoundTable D_800993B0;
+extern unsigned short D_800478D0;
+extern CardAudioSettings card_audio_settings;
 
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
@@ -18876,4 +18883,126 @@ void func_8007E048(int unused, int mode)
     D_800A4D60 = 1486;
     D_800A4D64 = 0;
     D_800A4D68 = mode;
+}
+
+// FUNCTION: COMB.BIN:0x8007E198
+int func_8007E198(int speed, short angle, int active, int mode, int extra)
+{
+    SpuVoiceAttr voice;
+    BpSoundTable noise_range = D_80099374;
+    BpSoundTable noise_base = D_80099388;
+    BpSoundTable noise_volume = D_8009939C;
+    BpSoundTable sample_volume = D_800993B0;
+    int result;
+    int volume;
+    int modulation;
+    int base_volume;
+    int absolute_angle;
+    unsigned int music_volume;
+
+    if (speed > 224) speed = 224;
+    absolute_angle = __builtin_abs(angle);
+    angle = absolute_angle;
+    music_volume = (unsigned char)card_audio_settings.music_volume;
+
+    /* The sample voice uses the current speed and the turn angle. */
+    result = 0;
+    if (active) {
+        /* Keep the two assignments to result in separate scopes for register allocation. */
+        do {
+            result = (short)absolute_angle;
+            modulation = (rsin(result) >> 5) + 32;
+        } while (0);
+        if (mode == 1) {
+            short folded;
+
+            if (result < 1024) {
+                folded = angle;
+            } else {
+                folded = 2048 - absolute_angle;
+            }
+            angle = folded;
+
+            if (angle < 768) {
+                volume = (angle * 3) / 4;
+            } else if (angle < 819) {
+                volume = ((angle - 819) * 5) / 3 + 614;
+            } else {
+                volume = angle * 2 - 1024;
+            }
+            base_volume = volume * speed >> 5;
+            modulation = speed << 1;
+        } else {
+            base_volume = speed * 6;
+            modulation = modulation * speed >> 4;
+        }
+        volume = base_volume + modulation;
+        if (extra) volume = volume * 7 / 4;
+        do {
+            result = volume;
+            D_800A4D64 = (D_800A4D64 + result) / 2;
+        } while (0);
+    } else {
+        D_800A4D64 -= D_800A4D64 / 4;
+        if (D_800A4D64 < 0) D_800A4D64 = 0;
+    }
+
+    voice.pitch = D_8009934C[mode];
+    voice.voice = 0x200000;
+    if (D_800478D0 == 0) {
+        volume = (int)(music_volume * (D_800A4D64 * sample_volume.values[mode])) >> 12;
+    } else {
+        volume = 0;
+    }
+    if (volume > 0x3fff) volume = 0x3fff;
+    {
+        short output = volume;
+        voice.volume.left = output;
+        voice.volume.right = output;
+    }
+
+    if (mode == D_800A4D68) {
+        voice.mask = 0x13;
+        SpuSetVoiceAttr(&voice);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            voice.mask = 0x93;
+            voice.addr = sound_transfer_banks[0].transfer_start +
+                sound_transfer_banks[0].offsets[D_80099360[mode]];
+            SpuSetKeyOnWithAttr(&voice);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_800A4D68 = mode;
+    }
+
+    /* The noise voice has its own volume envelope and clock. */
+    if (active) {
+        modulation = (rsin(angle) >> 5) + 16;
+        volume = speed * 4 + (modulation * speed >> 4);
+        if (extra) volume = volume * 7 / 4;
+        D_800A4D70 = (D_800A4D70 * 3 + volume) / 4;
+    } else {
+        D_800A4D70 -= D_800A4D70 / 4;
+    }
+
+    volume = noise_base.values[mode] + speed * noise_range.values[mode] / 224;
+    voice.mask = 3;
+    voice.voice = 0x400000;
+    D_800A4D6C = (D_800A4D6C + volume) / 2;
+    if (D_800478D0 == 0) {
+        volume = (int)(music_volume * (D_800A4D70 * noise_volume.values[mode])) >> 13;
+    } else {
+        volume = 0;
+    }
+    if (volume > 0x3fff) volume = 0x3fff;
+    {
+        short output = volume;
+        voice.volume.left = output;
+        voice.volume.right = output;
+    }
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseClock(D_800A4D6C);
+    return result;
 }
