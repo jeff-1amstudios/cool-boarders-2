@@ -8503,6 +8503,16 @@ PACKET *func_8008A778(GsOT_TAG *ordering_table, PACKET *sprite,
     return (PACKET *)func_80012B6C((unsigned long *)ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
 
+// FUNCTION: HP.BIN:0x8008A864
+void func_8008A864(int radius, SVECTOR *rotation, SVECTOR *result)
+{
+    int horizontal = radius * rcos(rotation->vx) >> 12;
+
+    result->vx = horizontal * rsin(rotation->vy) >> 12;
+    result->vy = radius * rsin(rotation->vx) >> 12;
+    result->vz = horizontal * rcos(rotation->vy) >> 12;
+}
+
 // FUNCTION: HP.BIN:0x8008ABA8
 unsigned int func_8008ABA8(HpRelativeTableHeader *table)
 {
