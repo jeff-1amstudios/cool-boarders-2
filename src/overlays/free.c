@@ -716,6 +716,21 @@ extern void func_80063850(void);
 extern void func_800775E0(void);
 extern void func_80076888(void);
 
+extern BpModelHeader *D_800A29D8;
+extern int D_80098374;
+extern void func_800638A8(void);
+extern void func_800638F0(int course);
+extern void func_800950F0(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
+extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
+extern void func_80066A34(void);
+extern void func_8006B564(int mode);
+extern void func_800749E4(void);
+extern void func_80080FC0(short mode);
+extern void func_80081138(BpModelHeader *model, int course, short initialized, short reverse);
+extern void func_80080140(short reverse);
+extern void func_800818F8(short mode);
+extern void func_800166A4(void);
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -11612,4 +11627,113 @@ done:
     default: value = 1; break;
     }
     return value;
+}
+
+// FUNCTION: FREE.BIN:0x80062D7C
+void func_80062D7C(short *settings, int mode, int active, int special)
+{
+    SelectionRecord *loaded;
+    int saved_special;
+    int reverse;
+    short effects_enabled;
+    int i;
+    FreeObject **player;
+    FreeObject **first_player;
+    int course;
+    int live_input;
+    short cd_enabled;
+    FreePlayerNameView *destination;
+    int character;
+
+    saved_special = special;
+    reverse = -(D_80010CE4[settings[0]] != 0);
+    course = ((FreeSelectionState *)settings)->record_index;
+    live_input = -1;
+    cd_enabled = active == 0 ? -(D_800A3C08->cd_volume != 0) : -1;
+    effects_enabled = -(D_800A3C08->effect_volume != 0);
+    /* The caller passes the course even though this reset ignores it. */
+    ((void (*)())func_800638A8)(course);
+    func_800638F0(course);
+    func_800950F0(&D_800A3B90[0], &D_800A3B90[1], &D_800A3B90[2]);
+    switch (mode) {
+    case 2: case 3: case 4: case 5: case 7: case 8: case 9:
+        i = 0;
+        player = D_800A39C8;
+        first_player = player;
+        do {
+            switch (i) {
+            case 0:
+                func_80075568(*first_player, settings, 0);
+                destination = (FreePlayerNameView *)*first_player;
+                character = 'U';
+                destination->name[0] = character;
+                destination = (FreePlayerNameView *)*first_player;
+                character = 'S';
+                destination->name[1] = character;
+                destination = (FreePlayerNameView *)*first_player;
+                character = 'E';
+                destination->name[2] = character;
+                destination = (FreePlayerNameView *)*first_player;
+                character = 'R';
+                destination->name[3] = character;
+                break;
+            default:
+                func_80075568(*player, settings + 5, D_800A3C04);
+                break;
+            }
+            i++;
+            player++;
+        } while (i < 2);
+        break;
+    case 6:
+        live_input = 0;
+        break;
+    }
+    switch (mode) {
+    case 7:
+        ((FreePlayerInit *)D_800A39C8[0])->record = D_800A39CC->record;
+        live_input = 0;
+        break;
+    case 8:
+        func_8001E968((char *)D_800A29DC, &loaded, 0);
+        ((FreePlayerInit *)D_800A39C8[0])->record = *(FreePlaybackRecord *)loaded;
+        live_input = 0;
+        func_8001F378(loaded);
+        break;
+    }
+    /* Keep setup values together through the initial scene setup. */
+    do {
+        func_8007144C();
+        func_8005AFD8(course, reverse, cd_enabled, saved_special, live_input);
+        /* This stub still receives the active flag. */
+        ((void (*)())func_80066A34)(active);
+    } while (0);
+    func_8006B564(effects_enabled);
+    func_800749E4();
+    func_800754C0(course);
+    func_800761FC();
+    D_800A39D0 = 0;
+    func_80080FC0(0);
+    if (course < 5 && (short)course > 2 && D_800A29D8 != 0) {
+        func_80081138(D_800A29D8, course, (short)D_80098374, (short)D_800983E0);
+        D_80098374 = 1;
+    }
+    func_80080140((short)D_800983E0);
+    /* These scopes retain the active flag's register lifetime. */
+    do {
+        do {
+            if (active != 0) {
+                i = 1;
+                if (D_800983E0 == -1) {
+                    i = -1;
+                }
+            } else {
+                i = 0;
+            }
+            /* The caller passes the full mode word (-1, 0 or 1). */
+            ((void (*)())func_800818F8)(i);
+        } while (0);
+    } while (0);
+    func_800166A4();
+    func_80016804();
 }
