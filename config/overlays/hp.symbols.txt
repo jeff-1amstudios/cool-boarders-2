@@ -441,6 +441,7 @@ D_8009BA68 = 0x8009BA68; // size:0x4
 rand = 0x800449F8; // type:func
 
 func_800798D0 = 0x800798D0; // type:func
+func_800799E4 = 0x800799E4; // type:func
 D_8009BAB4 = 0x8009BAB4; // size:0x4
 
 D_80092A70 = 0x80092A70; // size:0xa
