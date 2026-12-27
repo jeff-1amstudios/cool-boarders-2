@@ -10756,3 +10756,12 @@ int func_8008F270(int value, char *buffer, int width, char pad)
     }
     return nonnegative;
 }
+
+// FUNCTION: HP.BIN:0x8008F408
+void func_8008F408(GsOT_TAG *tag, int font)
+{
+    *(DR_MODE *)D_80058ACC = ((HpHudFontInit *)D_8009B898)[font].mode;
+    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+    tag->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(DR_MODE);
+}
