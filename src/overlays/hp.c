@@ -716,6 +716,7 @@ extern unsigned short D_8009945E;
 extern unsigned short D_80099460;
 extern int D_8009AAEC[8];
 extern int D_8009AB0C[8];
+extern void func_8009056C(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -10780,4 +10781,39 @@ void func_8008F7F4(void)
         D_8009B898[i].clut_x = -1;
         D_8009B898[i].clut_y = -1;
     }
+}
+
+// FUNCTION: HP.BIN:0x8008F868
+int func_8008F868(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int abr)
+{
+    BpFont *font;
+    int index;
+    int y;
+
+    if (D_8009B894 < 8) {
+        font = (BpFont *)&D_8009B898[D_8009B894];
+        func_8009056C(tim, &font->sprite, &font->draw_mode, abr);
+        font->sprite.w = width;
+        font->sprite.h = height;
+
+        tim++;
+        if ((*tim >> 3) & 1) {
+            tim++;
+            ((int *)font->unknown_24)[2] = ((unsigned short *)tim)[2];
+            ((int *)font->unknown_24)[3] = ((unsigned short *)tim)[3];
+            tim += *tim / 4;
+        } else {
+            tim++;
+        }
+        ((int *)font->unknown_24)[0] = ((unsigned short *)tim)[2];
+        index = D_8009B894++;
+        y = ((unsigned short *)tim)[3];
+        font->advance_x = advance_x;
+        font->advance_y = advance_y;
+        ((int *)font->unknown_24)[1] = y;
+    } else {
+        index = -1;
+    }
+    return index;
 }
