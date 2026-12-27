@@ -1272,4 +1272,42 @@ typedef struct HpScorePlayer {
     int direction;
 } HpScorePlayer;
 
+typedef struct HpCoursePlayer {
+    HpRenderEntry *entry;
+    int render_x, render_y, render_z;
+    unsigned char unknown_0010[4];
+    short related[3];
+    unsigned char unknown_001a[0xe];
+    BpSurfaceState current;
+    BpSurfaceState previous;
+    unsigned char unknown_00d8[0x58];
+    BpSurfaceState alternate;
+    unsigned char unknown_0188[0x52];
+    short angle;
+    unsigned char unknown_01dc[0x55c];
+    int braking;
+    int unknown_073c;
+    short action;
+    unsigned char unknown_0742[0x2c];
+    short saved_state;
+    short state;
+    unsigned char unknown_0772[0x58e];
+    int damping;
+    unsigned char unknown_0d04[0x4534];
+    VECTOR force;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_525c[0xa];
+    short course_mode;
+    short unknown_5268;
+    short course_angle;
+    short balance;
+    short side;
+    short course_timer;
+    signed char course;
+    signed char segment;
+    unsigned char unknown_5274[6];
+    short course_button;
+} HpCoursePlayer;
+
 #endif
