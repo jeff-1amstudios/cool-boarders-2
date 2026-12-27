@@ -724,6 +724,7 @@ extern char D_80091E78[5];
 extern char D_80091E80[8];
 extern SVECTOR D_8009B558;
 extern int D_8009C89C[5];
+#include "omt.h"
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -5893,6 +5894,43 @@ void func_8007352C(BpRunScore *run)
     score->origin_x = 0;
     score->origin_z = 0;
     score->reverse = 0;
+}
+
+// FUNCTION: TM.BIN:0x80073630
+void func_80073630(OmtImpactPlayer *player, int value, VECTOR *vector)
+{
+    OmtImpactState *state;
+    short *height;
+    unsigned int sound_enabled;
+    int status;
+    unsigned int sound_mode;
+
+    state = player->state;
+    sound_enabled = player->sound_enabled;
+    status = player->status;
+    sound_mode = player->settings->sound_mode;
+    height = &player->height;
+    if (state->mode != 3) {
+        if (state->kind == 1 || state->kind == 5) {
+            state->mode = 3;
+        } else {
+            func_8005FA04((BpPlayer *)player, 3);
+            state->saved_height = player->height;
+        }
+        player->saved_height = *height;
+        player->vector = *vector;
+        player->velocity.vx >>= 1;
+        player->secondary_pitch = 0;
+        player->value = value;
+        player->timer = 0;
+        player->velocity.vz >>= 1;
+        if (player->active != 0) {
+            player->count++;
+        }
+        if (status == 0 && sound_enabled != 0) {
+            func_80068C4C(-7, sound_mode);
+        }
+    }
 }
 
 // FUNCTION: TM.BIN:0x80073770
