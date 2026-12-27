@@ -637,6 +637,9 @@ extern short D_8005AB3C;
 extern void func_8001728C(void);
 extern void func_80094E64(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
+extern GsDOBJ2 D_800A2978;
+extern GsCOORDINATE2 D_800A2988;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -2853,6 +2856,283 @@ void func_80064484(void *player, int reverse)
     state->byte_4912 = 0;
     state->byte_4913 = 0;
     state->value_4904 = 0;
+}
+
+// FUNCTION: FREE.BIN:0x800645C0
+void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
+                   int entry_count, int side, int active)
+{
+    FreePlayerInit *player;
+    FreeSurfaceState *motion;
+    FreeStartOffsets x_offsets;
+    FreeStartOffsets z_offsets;
+    int course;
+    int column;
+    int x;
+    short z;
+    int i;
+    int empty;
+
+    GsInitCoordinate2(0, &((FreePlayerInit *)base)->coordinate);
+    player = (FreePlayerInit *)base;
+    GsInitCoordinate2(&player->coordinate, &player->secondary_coordinate);
+    player->secondary_coordinate.coord.t[1] = -120;
+    player->extra_surface.y = 2048;
+    player->extra_surface.surface = -1;
+    player->secondary_coordinate.flg = 0;
+    player->extra_surface.kind = 0;
+    player->extra_surface.x = 0;
+    player->extra_surface.z = 0;
+    player->extra_surface.mode = 2;
+    player->extra_surface.height = 0;
+    player->extra_surface.word_18 = 0;
+    player->extra_surface.word_54 = 0;
+    player->extra_surface.word_50 = 0;
+    for (i = 0; i < 3; i++) {
+        player->surfaces[i].kind = 0;
+        player->surfaces[i].x = 0;
+        player->surfaces[i].y = 2048;
+        player->surfaces[i].z = 0;
+        player->surfaces[i].surface = -1;
+        player->surfaces[i].mode = 2;
+        player->surfaces[i].height = 0;
+        player->surfaces[i].word_18 = 0;
+        player->surfaces[i].word_54 = 0;
+        player->surfaces[i].word_50 = 0;
+    }
+
+    course = D_800A3C14[10];
+    x_offsets = D_80096400;
+    z_offsets = D_800964C0;
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_800983E0 == -1)
+        x = -x;
+    func_8006A788((FreeSpawnPlayerView *)player, 1, x, 0, z);
+    player->surfaces[1] = player->surfaces[0];
+
+    player->coordinate.coord.t[0] = 0;
+    player->coordinate.coord.t[1] = 0;
+    player->coordinate.coord.t[2] = 0;
+    player->coordinate.flg = 0;
+    player->motion = camera;
+    D_800A3DB0 = 0;
+    GsInitCoordinate2(0, &((FreeCameraModeView *)camera)->camera_coordinate);
+    func_80060244((FreeObject *)player, 0);
+    GsSetRefView2(&((FreeCameraModeView *)camera)->view);
+    func_800600B8(camera, 0, 0, 0, 0, 0);
+    motion = camera;
+    motion->value_06 = 0;
+    motion->value_08 = -1;
+    motion->value_02 = motion->unknown_00;
+    motion->value_04 = motion->unknown_00;
+    motion->entry = player->surfaces[0].surface;
+    motion->value_1a8 = 0;
+    motion->value_1ac = 0;
+    motion->value_1b0 = 0;
+
+    player->value_072c = 0;
+    player->mode = 0;
+    player->value_0730 = D_800A3BD8;
+    player->value_0732 = D_800A3BE8;
+    player->parameters.kind = 0;
+    player->parameters.value_44 = 0;
+    player->parameters.value_48 = 0;
+    player->mode = func_80066A3C(&player->parameters.kind, player->value_072c);
+
+    player->byte_07ac = 0;
+    player->value_07b6 = 0;
+    player->word_07b0 = -1;
+    player->value_07b8 = 1024;
+    player->value_07b4 = -1024;
+    player->value_07ba = 1024;
+    player->value_07bc = 1024;
+    player->value_07be = 0;
+    player->value_07c0 = 0;
+    player->value_07c2 = 0;
+    player->value_07c4 = 0;
+    player->value_07c6 = 0;
+    player->word_07c8 = -1;
+    player->word_07cc = -1;
+    player->word_07d0 = 0;
+    player->word_07d4 = -1;
+    player->word_07d8 = -1;
+    player->word_07e0 = -1;
+    player->word_07e4 = -1;
+    player->word_07e8 = 0;
+    player->word_07ec = -1;
+    player->word_07f0 = -1;
+    player->word_07f4 = -1;
+    player->word_07f8 = 0;
+    for (i = 0; i < 1; i++) {
+        player->slots[i].value = -1;
+        player->slots[i].duration = 30;
+        player->slots[i].timer = 0;
+    }
+    player->word_0808 = -1;
+    player->word_0814 = -1;
+    player->word_0804 = 0;
+    player->word_080c = 0;
+    player->word_0810 = 0;
+    player->word_0818 = 0;
+    player->word_081c = 0;
+    player->word_0820 = 0;
+    player->auxiliary = &D_800A2978;
+    GsInitCoordinate2(0, &D_800A2988);
+
+    player->value_0840 = 0;
+    empty = -1;
+    for (i = 11; i >= 0; i--)
+        player->values_0828[i] = empty;
+    player->value_084c = 0;
+    empty = -1;
+    for (i = 4; i >= 0; i--)
+        player->values_0842[i] = empty;
+
+    player->byte_0858 = 0;
+    player->byte_0859 = 0;
+    player->byte_0857 = 0;
+    player->byte_085a = 0;
+    player->byte_0856 = 0;
+    player->byte_085b = 0;
+    player->byte_085c = 0;
+    player->value_085e = 0;
+    player->value_0860 = 0;
+    player->value_0862 = 0;
+    player->value_0864 = 0;
+    player->word_0868 = 0;
+    player->word_086c = 0;
+    player->value_0870 = -1;
+    player->value_0872 = -1;
+    player->value_0874 = 0;
+    player->value_0876 = 0;
+    player->value_0884 = 0;
+    player->value_0878 = 0;
+    player->value_087a = -1;
+    player->word_087c = 0;
+    player->word_0880 = 0;
+    player->byte_0855 = 0;
+    player->entry_count = entry_count;
+    player->entry_index = 0;
+    player->word_088c = 0;
+
+    for (i = 0; i < 13; i++) {
+        player->sequences[i].timer = 0;
+        player->sequences[i].index = 0;
+        player->sequences[i].matched = 0;
+    }
+    player->sequences[0].timeout = 15;
+    player->sequences[0].count = 1;
+    player->sequences[0].id = 23;
+    player->sequences[0].masks[0] = D_8009DE36;
+    player->sequences[1].timeout = 15;
+    player->sequences[1].count = 2;
+    player->sequences[1].id = 24;
+    player->sequences[1].masks[0] = D_8009DE36;
+    player->sequences[1].masks[1] = D_8009DE38;
+    player->sequences[2].timeout = 15;
+    player->sequences[2].count = 2;
+    player->sequences[2].id = 25;
+    player->sequences[2].masks[0] = D_8009DE1C;
+    player->sequences[2].masks[1] = D_8009DE32;
+    player->sequences[3].timeout = 15;
+    player->sequences[3].count = 2;
+    player->sequences[3].id = 26;
+    player->sequences[3].masks[0] = D_8009DE1C;
+    player->sequences[3].masks[1] = D_8009DE34;
+    player->sequences[4].timeout = 15;
+    player->sequences[4].count = 2;
+    player->sequences[4].id = 28;
+    player->sequences[4].masks[0] = D_8009DE1E;
+    player->sequences[4].masks[1] = D_8009DE32;
+    player->sequences[5].timeout = 15;
+    player->sequences[5].count = 2;
+    player->sequences[5].id = 29;
+    player->sequences[5].masks[0] = D_8009DE1E;
+    player->sequences[5].masks[1] = D_8009DE34;
+    player->sequences[6].timeout = 15;
+    player->sequences[6].count = 2;
+    player->sequences[6].id = 27;
+    player->sequences[6].masks[0] = D_8009DE1E;
+    player->sequences[6].masks[1] = D_8009DE38;
+    player->sequences[7].timeout = 15;
+    player->sequences[7].count = 3;
+    player->sequences[7].id = 30;
+    player->sequences[7].masks[0] = D_8009DE1C;
+    player->sequences[7].masks[1] = D_8009DE32;
+    player->sequences[7].masks[2] = D_8009DE38;
+    player->sequences[8].timeout = 15;
+    player->sequences[8].count = 3;
+    player->sequences[8].id = 31;
+    player->sequences[8].masks[0] = D_8009DE1C;
+    player->sequences[8].masks[1] = D_8009DE34;
+    player->sequences[8].masks[2] = D_8009DE38;
+    player->sequences[9].timeout = 15;
+    player->sequences[9].count = 3;
+    player->sequences[9].id = 32;
+    player->sequences[9].masks[0] = D_8009DE1E;
+    player->sequences[9].masks[1] = D_8009DE32;
+    player->sequences[9].masks[2] = D_8009DE36;
+    player->sequences[10].timeout = 15;
+    player->sequences[10].count = 3;
+    player->sequences[10].id = 33;
+    player->sequences[10].masks[0] = D_8009DE1E;
+    player->sequences[10].masks[1] = D_8009DE32;
+    player->sequences[10].masks[2] = D_8009DE38;
+    player->sequences[11].timeout = 15;
+    player->sequences[11].count = 3;
+    player->sequences[11].id = 34;
+    player->sequences[11].masks[0] = D_8009DE1C;
+    player->sequences[11].masks[1] = D_8009DE1C;
+    player->sequences[11].masks[2] = D_8009DE32;
+    player->sequences[12].timeout = 15;
+    player->sequences[12].count = 3;
+    player->sequences[12].id = 35;
+    player->sequences[12].masks[0] = D_8009DE1E;
+    player->sequences[12].masks[1] = D_8009DE1E;
+    player->sequences[12].masks[2] = D_8009DE34;
+
+    player->entry = D_800982F4;
+    player->value_0c3c = 0;
+    player->value_0c3e = 0;
+    player->value_0c40 = -1;
+    player->value_0c42 = 0;
+    player->value_0c44 = 0;
+    player->value_0c46 = 0;
+    player->value_0c48 = 0;
+    player->value_0c4a = 0;
+    player->value_0c4c = 0;
+    player->value_0c4e = 0;
+    player->value_0c50 = 0;
+    player->value_0c52 = -1;
+    player->word_0c5c = 0;
+    if (reverse != 0)
+        player->forward_order = 42;
+    else
+        player->forward_order = 0;
+
+    player->spawn_index = 1;
+    player->word_48b8 = 0;
+    player->word_48bc = 0;
+    player->value_48c0 = 0;
+    player->word_48c4 = 0;
+    player->word_48c8 = 0;
+    player->word_48cc = 0;
+    player->word_48d4 = 0;
+    player->active_4918 = active;
+    player->value_491a = 0;
+    player->entries = player->record.entries;
+    player->secondary_view = 0;
+    player->spawn_flags = 0;
+    player->lap = 0;
+    player->value_0cb8 = 0;
+    player->spawn = 0;
+    player->word_0c58 = player->forward_order;
+    func_80064484(player, reverse);
 }
 
 // FUNCTION: FREE.BIN:0x80064F70
