@@ -13264,3 +13264,297 @@ done:
     current->word_18 = -1;
     return result;
 }
+
+// FUNCTION: FREE.BIN:0x8006ECBC
+unsigned int func_8006ECBC(BpModelObject *model, SVECTOR *point, FreeSurfaceMotionState *surface)
+{
+    unsigned int *primitive = model->primitives;
+    SVECTOR *vertices = model->vertices;
+    unsigned int count = model->primitive_count;
+    VECTOR *out = (VECTOR *)surface->normal;
+    /* Four SVECTORs share offset and the next 24 bytes of the surface state. */
+    SVECTOR *triangle = &surface->offset;
+    VECTOR normal, edge, delta;
+    unsigned int index;
+    int i, nonzero;
+    int a, b, c, minimum, maximum;
+    int height, result;
+    long diagonal_x, diagonal_y, diagonal_z;
+    VECTOR *product, *input;
+    unsigned long address;
+    volatile VECTOR *diagonal;
+
+    PushMatrix();
+    index = 0;
+    if (index < count) {
+        /* Rejoin the address halves to keep a common base for the GTE loads. */
+        do {
+            address = (unsigned long)&edge;
+        } while (0);
+        diagonal = (volatile VECTOR *)((address & 0xffff0000UL) | (unsigned short)address);
+        input = &delta;
+        do {
+            switch (*primitive >> 24) {
+            case 0x20:
+                triangle[0] = vertices[((unsigned short *)primitive)[5]];
+                triangle[1] = vertices[((unsigned short *)primitive)[6]];
+                triangle[2] = vertices[((unsigned short *)primitive)[7]];
+                primitive += 4;
+                break;
+            case 0x24:
+                triangle[0] = vertices[((unsigned short *)primitive)[9]];
+                triangle[1] = vertices[((unsigned short *)primitive)[10]];
+                triangle[2] = vertices[((unsigned short *)primitive)[11]];
+                primitive += 6;
+                break;
+            case 0x30:
+                triangle[0] = vertices[((unsigned short *)primitive)[5]];
+                triangle[1] = vertices[((unsigned short *)primitive)[7]];
+                triangle[2] = vertices[((unsigned short *)primitive)[9]];
+                primitive += 5;
+                break;
+            case 0x34:
+                triangle[0] = vertices[((unsigned short *)primitive)[9]];
+                triangle[1] = vertices[((unsigned short *)primitive)[11]];
+                triangle[2] = vertices[((unsigned short *)primitive)[13]];
+                primitive += 7;
+                break;
+            case 0x28:
+                triangle[0] = vertices[((unsigned short *)primitive)[5]];
+                triangle[1] = vertices[((unsigned short *)primitive)[6]];
+                triangle[2] = vertices[((unsigned short *)primitive)[7]];
+                primitive += 5;
+                break;
+            case 0x2c:
+                triangle[0] = vertices[((unsigned short *)primitive)[11]];
+                triangle[1] = vertices[((unsigned short *)primitive)[12]];
+                triangle[2] = vertices[((unsigned short *)primitive)[13]];
+                primitive += 8;
+                break;
+            case 0x38:
+                triangle[0] = vertices[((unsigned short *)primitive)[5]];
+                triangle[1] = vertices[((unsigned short *)primitive)[7]];
+                triangle[2] = vertices[((unsigned short *)primitive)[9]];
+                primitive += 6;
+                break;
+            case 0x3c:
+                triangle[0] = vertices[((unsigned short *)primitive)[9]];
+                triangle[1] = vertices[((unsigned short *)primitive)[11]];
+                triangle[2] = vertices[((unsigned short *)primitive)[13]];
+                primitive += 9;
+                break;
+            case 0x21:
+                triangle[0] = vertices[((unsigned short *)primitive)[4]];
+                triangle[1] = vertices[((unsigned short *)primitive)[5]];
+                triangle[2] = vertices[((unsigned short *)primitive)[6]];
+                primitive += 4;
+                break;
+            case 0x25:
+                triangle[0] = vertices[((unsigned short *)primitive)[10]];
+                triangle[1] = vertices[((unsigned short *)primitive)[11]];
+                triangle[2] = vertices[((unsigned short *)primitive)[12]];
+                primitive += 7;
+                break;
+            case 0x31:
+                triangle[0] = vertices[((unsigned short *)primitive)[8]];
+                triangle[1] = vertices[((unsigned short *)primitive)[9]];
+                triangle[2] = vertices[((unsigned short *)primitive)[10]];
+                primitive += 6;
+                break;
+            case 0x35:
+                triangle[0] = vertices[((unsigned short *)primitive)[14]];
+                triangle[1] = vertices[((unsigned short *)primitive)[15]];
+                triangle[2] = vertices[((unsigned short *)primitive)[16]];
+                primitive += 9;
+                break;
+            case 0x29:
+                triangle[0] = vertices[((unsigned short *)primitive)[4]];
+                triangle[1] = vertices[((unsigned short *)primitive)[5]];
+                triangle[2] = vertices[((unsigned short *)primitive)[6]];
+                primitive += 4;
+                break;
+            case 0x2d:
+                triangle[0] = vertices[((unsigned short *)primitive)[12]];
+                triangle[1] = vertices[((unsigned short *)primitive)[13]];
+                triangle[2] = vertices[((unsigned short *)primitive)[14]];
+                primitive += 8;
+                break;
+            case 0x39:
+                triangle[0] = vertices[((unsigned short *)primitive)[10]];
+                triangle[1] = vertices[((unsigned short *)primitive)[11]];
+                triangle[2] = vertices[((unsigned short *)primitive)[12]];
+                primitive += 7;
+                break;
+            case 0x3d:
+                triangle[0] = vertices[((unsigned short *)primitive)[18]];
+                triangle[1] = vertices[((unsigned short *)primitive)[19]];
+                triangle[2] = vertices[((unsigned short *)primitive)[20]];
+                primitive += 11;
+                break;
+            }
+
+            a = triangle[0].vx;
+            b = triangle[1].vx;
+            c = triangle[2].vx;
+            minimum = b;
+            if (a <= minimum)
+                minimum = a;
+            maximum = c;
+            if (minimum <= maximum)
+                maximum = minimum;
+            minimum = maximum;
+            maximum = a;
+            if (maximum < b)
+                maximum = b;
+            if (maximum < c)
+                maximum = c;
+            a = point->vx;
+            if (a < minimum || a > maximum)
+                continue;
+
+            a = triangle[0].vz;
+            b = triangle[1].vz;
+            c = triangle[2].vz;
+            minimum = b;
+            if (a <= minimum)
+                minimum = a;
+            maximum = c;
+            if (minimum <= maximum)
+                maximum = minimum;
+            minimum = maximum;
+            maximum = a;
+            if (maximum < b)
+                maximum = b;
+            if (maximum < c)
+                maximum = c;
+            i = point->vz;
+            if (i < minimum || i > maximum)
+                continue;
+
+            /* Check all three edges in XZ, rejecting a fully collinear triangle. */
+            triangle[3] = triangle[0];
+            edge.vy = 0;
+            delta.vy = 0;
+            i = 0;
+            nonzero = 3;
+            product = &normal;
+            for (; i < 3; i++) {
+                edge.vx = triangle[i + 1].vx - triangle[i].vx;
+                edge.vz = triangle[i + 1].vz - triangle[i].vz;
+                delta.vx = point->vx - triangle[i].vx;
+                delta.vz = point->vz - triangle[i].vz;
+
+                /* Load the rotation diagonal and IR registers for the XZ edge test. */
+                diagonal_x = diagonal->vx;
+                diagonal_y = diagonal->vy;
+                __asm__ volatile ("ctc2 %0, $0"
+                                  : : "r"(diagonal_x), "r"(input)
+                                  : "memory");
+                diagonal_z = diagonal->vz;
+                __asm__ volatile ("ctc2 %0, $2\n\tctc2 %1, $4"
+                                  : : "r"(diagonal_y), "r"(diagonal_z), "r"(input)
+                                  : "memory");
+                __asm__ volatile ("lwc2 $11, 8(%0)\n\tlwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)"
+                                  : : "r"(input) : "memory");
+                __asm__ volatile ("nop\n\tnop\n\tcop2 0x170000C");
+                __asm__ volatile ("swc2 $25, 0(%0)\n\tswc2 $26, 4(%0)\n\tswc2 $27, 8(%0)"
+                                  : "=r"(product) : "0"(product) : "memory");
+
+                if (normal.vy < 0)
+                    break;
+                if (normal.vy == 0 && --nonzero == 0)
+                    break;
+            }
+            if (i >= 3)
+                break;
+        } while (++index < count);
+    }
+
+    if (index < count) {
+        edge.vx = triangle[1].vx - triangle[0].vx;
+        edge.vy = triangle[1].vy - triangle[0].vy;
+        edge.vz = triangle[1].vz - triangle[0].vz;
+        delta.vx = triangle[2].vx - triangle[1].vx;
+        delta.vy = triangle[2].vy - triangle[1].vy;
+        delta.vz = triangle[2].vz - triangle[1].vz;
+        {
+            /* Reserve transfer scratch registers while loading the full 3D edge. */
+            volatile VECTOR *diagonal;
+            unsigned long address;
+            long scratch;
+
+            do {
+                address = (unsigned long)&edge;
+            } while (0);
+            diagonal = (volatile VECTOR *)((address & 0xffff0000UL) | (unsigned short)address);
+            diagonal_x = diagonal->vx;
+            diagonal_y = diagonal->vy;
+            __asm__ volatile ("ctc2 %2, $0"
+                              : "=r"(diagonal), "=&r"(scratch)
+                              : "r"(diagonal_x), "0"(diagonal)
+                              : "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+            diagonal_z = diagonal->vz;
+            __asm__ volatile ("ctc2 %0, $2"
+                              : : "r"(diagonal_y), "r"(diagonal_x)
+                              : "memory");
+            __asm__ volatile ("ctc2 %0, $4"
+                              : : "r"(diagonal_z), "r"(scratch)
+                              : "$2", "$4", "$5", "$6", "$7", "$8", "$9",
+                                "$10", "$11", "$12", "$13", "memory");
+            __asm__ volatile ("lwc2 $11, 8(%0)\n\tlwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)"
+                              : : "r"(&delta) : "memory");
+            __asm__ volatile ("nop\n\tnop\n\tcop2 0x170000C");
+            __asm__ volatile ("swc2 $25, 0(%0)\n\tswc2 $26, 4(%0)\n\tswc2 $27, 8(%0)"
+                              : : "r"(&normal) : "memory");
+        }
+
+        a = normal.vx;
+        a = a < 0 ? -a : a;
+        b = normal.vy;
+        b = b < 0 ? -b : b;
+        c = normal.vz;
+        c = c < 0 ? -c : c;
+        maximum = a;
+        if (maximum < b)
+            maximum = b;
+        maximum = c > maximum ? c : maximum;
+
+        /* Reduce large components by a common shift before normalization. */
+        if (maximum > 0x3fff) {
+            maximum >>= 14;
+            for (a = 0; a < 16; a++) {
+                if (maximum == 0) {
+                    normal.vx >>= a;
+                    normal.vy >>= a;
+                    normal.vz >>= a;
+                    break;
+                }
+                maximum >>= 1;
+            }
+        }
+        VectorNormal(&normal, &normal);
+        a = normal.vx;
+        b = normal.vy;
+        c = normal.vz;
+        out->vx = a;
+        out->vy = b;
+        out->vz = c;
+        b = b ? b : 1;
+        height = (a * (triangle[0].vx - point->vx) + b * triangle[0].vy +
+                  c * (triangle[0].vz - point->vz)) / b;
+        result = index;
+    } else {
+        height = 0;
+        result = -1;
+        out->vx = 0;
+        out->vy = 0;
+        out->vz = 0;
+        out->pad = 0;
+    }
+    if (height > 0x7fff)
+        height = 0x7fff;
+    else if (height < -0x8000)
+        height = -0x8000;
+    PopMatrix();
+    return ((unsigned int)height << 16) | (result & 0xffff);
+}
