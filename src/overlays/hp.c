@@ -9103,3 +9103,36 @@ void func_8006B0A8(GsOT *ot, HpScoreRecord *entry)
     sprintf(lines[0], D_8009229C, trick->lip == 0 ? D_800922A4 : D_800922AC);
     func_8008F614(&ot->org[3], D_8009BA88, lines[0], x, y, 0);
 }
+
+// FUNCTION: HP.BIN:0x8006BB10
+int func_8006BB10(int unused, HpResetState *player, int shift, int limit)
+{
+    SVECTOR point;
+    SVECTOR screen;
+    long p, flag;
+    long depth;
+    int visible;
+
+    memset((unsigned char *)&screen, 0, sizeof(screen));
+    screen.vx = 0;
+    screen.vy = -player->value_5260;
+    screen.vz = 0;
+    point = screen;
+    visible = 0;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    depth = RotTransPers(&point, (long *)&screen, &p, &flag);
+    depth >>= shift;
+    if (flag >= 0) {
+        if (depth > limit) {
+            depth = limit;
+        }
+        p = screen.vx;
+        flag = screen.vy;
+        if (p > -180 && p < 180 && flag > -120 && flag < 150) {
+            visible = -1;
+        }
+    }
+    PopMatrix();
+    return visible;
+}
