@@ -22518,3 +22518,143 @@ void func_800968B4(GsDOBJ3 *object)
         }
     }
 }
+
+// FUNCTION: COMB.BIN:0x800971C0
+void *func_800971C0(void *command, BpAnimationState *state,
+                    const int *coordinate_indices, unsigned long *pmd, int mode)
+{
+    GsDOBJ3 temporary_object;
+    MATRIX temporary_matrix;
+    GsCOORD2PARAM temporary_parameters;
+    unsigned int header = *(unsigned int *)command;
+    unsigned int *data = (unsigned int *)command + 1;
+    unsigned int id = header & 0xffff;
+    unsigned int opcode = (header >> 16) & 15;
+    unsigned int flags = (header >> 20) & 15;
+    unsigned int length = header >> 24;
+    GsDOBJ3 *found;
+    GsDOBJ3 *object;
+    MATRIX *matrix;
+    GsCOORD2PARAM *parameters;
+
+    found = func_800977A8(state, id);
+    object = found;
+    if (found == 0) {
+        object = &temporary_object;
+        matrix = &temporary_matrix;
+        parameters = &temporary_parameters;
+    } else {
+        GsCOORDINATE2 *coordinate = found->coord2;
+        parameters = coordinate->param;
+        matrix = &coordinate->coord;
+        coordinate->flg = 0;
+    }
+    switch (opcode) {
+    case 0:
+        object->attribute = (object->attribute & data[0]) | data[1];
+        break;
+    case 1:
+        if (flags & 1) {
+            if (flags & 2) {
+                parameters->rotate.vx += (int)data[0] / 360;
+                parameters->rotate.vy += (int)data[1] / 360;
+                parameters->rotate.vz += (int)data[2] / 360;
+                data += 3;
+            }
+            if (flags & 4) {
+                parameters->scale.vx = (parameters->scale.vx * ((short *)data)[0]) >> 12;
+                parameters->scale.vy = (parameters->scale.vy * ((short *)data)[1]) >> 12;
+                parameters->scale.vz = (parameters->scale.vz * ((short *)data)[2]) >> 12;
+                data += 2;
+            }
+            if (flags & 8) {
+                parameters->trans.vx += data[0];
+                parameters->trans.vy += data[1];
+                parameters->trans.vz += data[2];
+            }
+            RotMatrix(&parameters->rotate, matrix);
+            ScaleMatrix(matrix, &parameters->scale);
+            TransMatrix(matrix, &parameters->trans);
+        } else {
+            if (flags & 2) {
+                parameters->rotate.vx = (int)data[0] / 360;
+                parameters->rotate.vy = (int)data[1] / 360;
+                parameters->rotate.vz = (int)data[2] / 360;
+                data += 3;
+                RotMatrix(&parameters->rotate, matrix);
+            }
+            if (flags & 4) {
+                parameters->scale.vx = ((short *)data)[0];
+                parameters->scale.vy = ((short *)data)[1];
+                parameters->scale.vz = ((short *)data)[2];
+                data += 2;
+                if (!(flags & 2)) {
+                    RotMatrix(&parameters->rotate, matrix);
+                }
+                ScaleMatrix(matrix, &parameters->scale);
+            }
+            if (flags & 8) {
+                parameters->trans.vx = data[0];
+                parameters->trans.vy = data[1];
+                parameters->trans.vz = data[2];
+                TransMatrix(matrix, &parameters->trans);
+            }
+        }
+        break;
+    case 3:
+        if (mode != 2) {
+            if (data[0] == 0 || data[0] == 0xffff) {
+                object->coord2->super = 0;
+            } else {
+                object->coord2->super = func_800977A8(state, data[0])->coord2;
+            }
+        }
+        break;
+    case 2:
+        func_80097A18(state, coordinate_indices, id, *(unsigned short *)data);
+        break;
+    case 8:
+        switch (flags) {
+        case 0:
+            if (found == 0) {
+                func_800978B0(state, id);
+            }
+            break;
+        case 1:
+            if (found != 0) {
+                func_8009797C(state, id);
+            }
+            break;
+        }
+        break;
+    case 6:
+        if (flags & 2) {
+            if (flags & 1) {
+                D_800A5AB0[id].vx += data[0];
+                D_800A5AB0[id].vy += data[1];
+                D_800A5AB0[id].vz += data[2];
+            } else {
+                D_800A5AB0[id].vx = data[0];
+                D_800A5AB0[id].vy = data[1];
+                D_800A5AB0[id].vz = data[2];
+            }
+            data += 3;
+        }
+        if (flags & 4) {
+            if (flags & 1) {
+                D_800A5AB0[id].r += ((unsigned char *)data)[0];
+                D_800A5AB0[id].g += ((unsigned char *)data)[1];
+                D_800A5AB0[id].b += ((unsigned char *)data)[2];
+            } else {
+                D_800A5AB0[id].r = ((unsigned char *)data)[0];
+                D_800A5AB0[id].g = ((unsigned char *)data)[1];
+                D_800A5AB0[id].b = ((unsigned char *)data)[2];
+            }
+        }
+        GsSetFlatLight(id, &D_800A5AB0[id]);
+        break;
+    case 9:
+        break;
+    }
+    return (unsigned int *)command + length;
+}

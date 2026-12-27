@@ -950,3 +950,5 @@ SetPolyFT4 = 0x80028DD4; // type:func
 GsTMDdivTF3L = 0x80024600; // type:func
 
 jtbl_80099E44 = 0x80099E44; // size:0x40
+
+func_80097A18 = 0x80097A18; // type:func
