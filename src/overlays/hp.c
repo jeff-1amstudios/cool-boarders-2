@@ -8694,6 +8694,12 @@ void func_8008EC94(int near_limit)
     D_8009B85C = near_limit;
 }
 
+// FUNCTION: HP.BIN:0x8008ECA4
+void func_8008ECA4(int distance)
+{
+    D_8009BC40 = distance;
+}
+
 // FUNCTION: HP.BIN:0x8008ECB4
 long func_8008ECB4(short x, short z)
 {
