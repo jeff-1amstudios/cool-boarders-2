@@ -416,7 +416,7 @@ extern DR_MODE *D_8009AA7C;
 extern DVECTOR *D_8009AA80;
 
 extern int D_8009B894;
-extern HpHudFontAdvance D_8009B898[8];
+extern HpHudFontInit D_8009B898[8];
 
 #include "hp_digits.h"
 #include "hp_variable_digits.h"
@@ -10764,4 +10764,20 @@ void func_8008F408(GsOT_TAG *tag, int font)
     ((GsOT_TAG *)D_80058ACC)->p = tag->p;
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(DR_MODE);
+}
+
+// FUNCTION: HP.BIN:0x8008F7F4
+void func_8008F7F4(void)
+{
+    int i;
+
+    D_8009B894 = 0;
+    for (i = 0; i < 8; i++) {
+        D_8009B898[i].width = 0;
+        D_8009B898[i].height = 0;
+        D_8009B898[i].texture_x = -1;
+        D_8009B898[i].texture_y = -1;
+        D_8009B898[i].clut_x = -1;
+        D_8009B898[i].clut_y = -1;
+    }
 }
