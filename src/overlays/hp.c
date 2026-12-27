@@ -4858,6 +4858,69 @@ int func_8006F444(VECTOR *position, int start, BpSurfaceState *surface, int mode
     return result;
 }
 
+// FUNCTION: HP.BIN:0x8006F538
+void func_8006F538(HpPoseState *pose, VECTOR *out)
+{
+    HpSurfaceState *surface = (HpSurfaceState *)pose;
+    VECTOR *position = out;
+    HpRenderEntry *entry;
+    int nx, ny, nz;
+    VECTOR squared;
+    unsigned int length;
+    int magnitude, shift;
+    int square_z;
+    int dot;
+    int dx, dy, dz;
+    int denominator;
+
+    entry = &D_8009B858[surface->surface];
+    nx = surface->normal[0];
+    ny = surface->normal[1];
+    nz = surface->normal[2];
+    memset((unsigned char *)&squared, 0, sizeof(squared));
+    squared.vx = nx;
+    squared.vy = ny;
+    squared.vz = nz;
+    __asm__ volatile (
+        "lwc2 $9, 0(%0)\n\t"
+        "lwc2 $10, 4(%0)\n\t"
+        "lwc2 $11, 8(%0)\n\t"
+        "nop\n\t"
+        "nop\n\t"
+        "cop2 0xA00428\n\t"
+        "swc2 $25, 0(%0)\n\t"
+        "swc2 $26, 4(%0)\n\t"
+        "swc2 $27, 8(%0)"
+        : : "r" (&squared) : "memory");
+    square_z = squared.vz;
+    dot = nx * (surface->offset.vx - (surface->x - ((int *)entry->unknown_00)[0]))
+        + ny * (surface->offset.vy - (surface->y - ((int *)entry->unknown_00)[1]))
+        + nz * (surface->offset.vz - (surface->z - ((int *)entry->unknown_00)[2]));
+    /* Preserve the arithmetic scheduling across this scope. */
+    do {
+        length = squared.vx + squared.vy + square_z;
+        magnitude = dot;
+        if (dot < 0)
+            magnitude = -dot;
+    } while (0);
+
+    if (length >= 16) {
+        shift = 4;
+        if (magnitude > 4096 && length > 4096)
+            shift = 8;
+    } else {
+        shift = 0;
+    }
+    dot >>= shift;
+    denominator = length >> shift;
+    dx = nx * dot / denominator;
+    dy = ny * dot / denominator;
+    dz = nz * dot / denominator;
+    position->vx = surface->x + dx;
+    position->vy = surface->y + dy;
+    position->vz = surface->z + dz;
+}
+
 // FUNCTION: HP.BIN:0x8006F794
 void func_8006F794(HpSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
 {
