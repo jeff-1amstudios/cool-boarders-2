@@ -60,6 +60,9 @@ segments:
   - - 2308
     - asm
     - body
+  - - 2944
+    - c
+    - func_8005B6E8
   - - 3140
     - c
     - func_8005B7AC

@@ -26,6 +26,7 @@ extern CardGameRecord *D_8009D970;
 
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
+extern int *D_8009C84C;
 
 extern GsOT D_8009C804[2];
 extern PACKET *D_8009C840[2];
@@ -10958,4 +10959,32 @@ void func_8005AF44(int selection, int reverse, int mode, int state, int active)
         i--;
         clear_values--;
     } while (i >= 0);
+}
+
+// FUNCTION: TM.BIN:0x8005B6E8
+void func_8005B6E8(void)
+{
+    BpPlayer **player;
+    BpStartMotion **motion;
+    int index;
+    int offset;
+
+    index = 0;
+    player = &D_8009D978;
+    motion = D_8009B574;
+    do {
+        index++;
+        func_8007AB48((*player)->effects);
+        func_8001F378(*motion++);
+        func_8001F378(*player++);
+    } while (index < 1);
+
+    offset = 0;
+    do {
+        func_8001F378(*(GsOT_TAG **)((char *)&D_8009C82C + offset));
+        func_8001F378(*(GsOT_TAG **)((char *)&D_8009C830 + offset));
+        offset += 8;
+    } while (offset < 1);
+    func_8001F378(D_8009C84C);
+    func_80079A88();
 }

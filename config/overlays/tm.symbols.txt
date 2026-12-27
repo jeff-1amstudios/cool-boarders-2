@@ -820,3 +820,6 @@ D_80091E80 = 0x80091E80; // type:char size:0x8
 D_8009B558 = 0x8009B558; // size:0x8
 D_8009C89C = 0x8009C89C; // size:0x14
 D_800A1DA8 = 0x800A1DA8; // size:0x18
+func_8005B6E8 = 0x8005B6E8; // type:func
+func_80079A88 = 0x80079A88;
+D_8009C84C = 0x8009C84C; // size:0x4

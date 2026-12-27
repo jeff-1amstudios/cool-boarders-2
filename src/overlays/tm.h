@@ -726,4 +726,6 @@ BpAnimationFrame *func_80091918(unsigned int frame_index, BpAnimationFrame *fram
                                 BpAnimationState *state, const int *coordinate_indices,
                                 unsigned long *pmd, int mode);
 
+void func_8005B6E8(void);
+
 #endif
