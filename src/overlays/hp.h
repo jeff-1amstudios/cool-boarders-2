@@ -1310,4 +1310,10 @@ typedef struct HpCoursePlayer {
     short course_button;
 } HpCoursePlayer;
 
+typedef struct HpTriangleWork {
+    unsigned char unknown_00[0x1c];
+    SVECTOR vertices[4];
+    VECTOR normal;
+} HpTriangleWork;
+
 #endif
