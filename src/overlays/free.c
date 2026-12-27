@@ -23003,3 +23003,123 @@ void *func_8009523C(void *command, BpAnimationState *state,
     }
     return (unsigned int *)command + length;
 }
+
+// FUNCTION: FREE.BIN:0x80095CB8
+void *func_80095CB8(void *command, BpAnimationState *state,
+                    const int *coordinate_indices, unsigned long *pmd, int mode)
+{
+    GsDOBJ3 fallback_object;
+    MATRIX fallback_matrix;
+    GsCOORD2PARAM fallback_parameters;
+    int *data;
+    unsigned int header;
+    unsigned long id;
+    unsigned int operation;
+    unsigned int flags;
+    unsigned int length;
+    GsDOBJ3 *found;
+    GsDOBJ3 *object;
+    MATRIX *matrix;
+    GsCOORD2PARAM *parameters;
+
+    data = (int *)command;
+    header = *data++;
+    id = header & 0xffff;
+    operation = (header >> 16) & 15;
+    flags = (header >> 20) & 15;
+    length = header >> 24;
+    found = func_80095824(state, id);
+    object = found;
+    if (found == 0) {
+        object = &fallback_object;
+        matrix = &fallback_matrix;
+        parameters = &fallback_parameters;
+    } else {
+        GsCOORDINATE2 *coordinate = found->coord2;
+        parameters = coordinate->param;
+        matrix = &coordinate->coord;
+        coordinate->flg = 0;
+    }
+    switch (operation) {
+    case 0:
+        object->attribute = (object->attribute & data[0]) | data[1];
+        break;
+    case 1:
+        if (flags & 1) {
+            if (flags & 2) {
+                parameters->rotate.vx -= data[0] / 360;
+                parameters->rotate.vy -= data[1] / 360;
+                parameters->rotate.vz -= data[2] / 360;
+                data += 3;
+            }
+            if (flags & 4) {
+                parameters->scale.vx = (parameters->scale.vx * ((short *)data)[0]) >> 12;
+                parameters->scale.vy = (parameters->scale.vy * ((short *)data)[1]) >> 12;
+                parameters->scale.vz = (parameters->scale.vz * ((short *)data)[2]) >> 12;
+                data += 2;
+            }
+            if (flags & 8) {
+                parameters->trans.vx -= data[0];
+                parameters->trans.vy -= data[1];
+                parameters->trans.vz -= data[2];
+            }
+            RotMatrix(&parameters->rotate, matrix);
+            ScaleMatrix(matrix, &parameters->scale);
+            TransMatrix(matrix, &parameters->trans);
+        } else {
+            if (flags & 2) {
+                parameters->rotate.vx = data[0] / 360;
+                parameters->rotate.vy = data[1] / 360;
+                parameters->rotate.vz = data[2] / 360;
+                data += 3;
+                RotMatrix(&parameters->rotate, matrix);
+            }
+            if (flags & 4) {
+                parameters->scale.vx = ((short *)data)[0];
+                parameters->scale.vy = ((short *)data)[1];
+                parameters->scale.vz = ((short *)data)[2];
+                data += 2;
+                if (!(flags & 2)) {
+                    RotMatrix(&parameters->rotate, matrix);
+                }
+                ScaleMatrix(matrix, &parameters->scale);
+            }
+            if (flags & 8) {
+                parameters->trans.vx = data[0];
+                parameters->trans.vy = data[1];
+                parameters->trans.vz = data[2];
+                TransMatrix(matrix, &parameters->trans);
+            }
+        }
+        break;
+    case 3:
+        if (mode != 2) {
+            unsigned long parent_id = data[0];
+            if (parent_id == 0 || parent_id == 0xffff) {
+                object->coord2->super = 0;
+            } else {
+                found = func_80095824(state, parent_id);
+                object->coord2->super = found->coord2;
+            }
+        }
+        break;
+    case 2:
+        func_80095A94(state, coordinate_indices, id, *(unsigned short *)data);
+        break;
+    case 8:
+        switch (flags) {
+        case 0:
+            if (found == 0) {
+                func_8009592C(state, id);
+            }
+            break;
+        case 1:
+            if (found != 0) {
+                func_800959F8(state, id);
+            }
+            break;
+        }
+        break;
+    }
+    return (unsigned int *)command + length;
+}
