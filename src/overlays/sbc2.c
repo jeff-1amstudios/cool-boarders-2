@@ -38,7 +38,7 @@ extern void func_8007B0B8(CombEffects *effects);
 extern void func_8007B140(void *effects);
 extern void func_8007A080(void);
 extern void func_80066310(void *state, void *work, int index, int mode);
-extern void func_80079270(int red, int green, int blue, int x, int y);
+extern void func_80079270(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
 extern SbcInitPlayer *D_8009B590[];
 extern void *D_80091044[];
 extern unsigned char D_800910D4[];
@@ -492,7 +492,7 @@ extern void func_800771AC(POLY_GT4 *polygon, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int display_width, int display_height);
 extern POLY_GT4 D_8009A7D4;
-extern void *D_8009A808;
+extern SVECTOR *D_8009A808;
 extern SPRT *D_8009A7C8;
 extern DR_MODE *D_8009A7CC;
 extern DVECTOR *D_8009A7D0;
@@ -705,6 +705,8 @@ extern GsDOBJ3 *func_8008C5D0(BpAnimationState *state, unsigned long id);
 extern GsDOBJ3 *func_8008C69C(BpAnimationState *state, unsigned long id);
 extern void func_8008C738(BpAnimationState *state, const int *indices,
                          unsigned long source_id, int target_index);
+
+extern CVECTOR D_8009A80C;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9627,6 +9629,55 @@ void func_800790EC(GsOT_TAG *tag, SPRT *sprite)
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
     D_80058ACC += sizeof(*primitive);
+}
+
+// FUNCTION: SBC2.BIN:0x80079270
+void func_80079270(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+{
+    int ring;
+    int angle;
+    int column;
+    int latitude;
+    int second_latitude;
+    int step;
+    int accumulated;
+    int outer_latitude;
+
+    D_8009A808 = func_8001F1A0(0x500);
+    ring = 0;
+    D_8009A80C.r = red;
+    D_8009A80C.g = green;
+    D_8009A80C.b = blue;
+    outer_latitude = pitch + 0xE80;
+    step = pitch + 0x280;
+    accumulated = step;
+    do {
+        latitude = accumulated / 4 + 0xC00;
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_8009A808[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            D_8009A808[ring * 16 + column].vy = rsin(latitude);
+            D_8009A808[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        accumulated += step;
+    } while (ring < 3);
+    ring = 0;
+    second_latitude = outer_latitude;
+    do {
+        column = 0;
+        do {
+            angle = heading + column * 0x100;
+            D_8009A808[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            D_8009A808[ring * 16 + column + 48].vy = rsin(second_latitude);
+            D_8009A808[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            column++;
+        } while (column < 16);
+        ring++;
+        second_latitude += 0x80;
+    } while (ring < 7);
 }
 
 // FUNCTION: SBC2.BIN:0x8007A080
