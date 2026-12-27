@@ -615,6 +615,9 @@ extern int func_8008F27C(SVECTOR *start, SVECTOR *end, int side_start, int side_
 
 extern short D_800942F8;
 extern short D_800942FA;
+extern int D_800942FC;
+extern char D_80092D68[9];
+extern void func_8008FAA4(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
 
 #include "omt_variable_digits.h"
 
@@ -11443,4 +11446,81 @@ void func_80090968(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     sprite->v0 = rect.y;
     SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
     LoadImage(&rect, tim + 3);
+}
+
+// FUNCTION: OMT.BIN:0x80072D70
+static __inline__ void draw_choice_highlight(GsOT *ot, short x, int y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_800942F8) {
+        D_800942FA += 10;
+        if (D_800942FA > 255) {
+            D_800942FA = 255;
+            D_800942F8 = 0;
+        }
+    } else {
+        D_800942FA -= 10;
+        if (D_800942FA < 0) {
+            D_800942FA = 0;
+            D_800942F8 = -1;
+        }
+    }
+
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_800942FA;
+    tile.g0 = D_800942FA;
+    tile.b0 = D_800942FA;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_800908F8(ot->org, &mode);
+}
+
+int func_80072D70(GsOT *ot, char *prompt, int column, int row,
+                  unsigned int buttons, unsigned int previous)
+{
+    char *choices;
+    int width;
+    int result;
+    unsigned int pressed;
+    short height;
+
+    func_8008FDCC(D_8009BF54, 0, 84, 84, 112);
+    choices = D_80092D68;
+    if (!*prompt) {
+        D_800942FC = 0;
+    }
+    func_8008FAA4(&ot->org[3], D_8009BF54, prompt, column, row, 0);
+    width = strlen(choices) * D_8009BD58[D_8009BF54].sprite.w / 2;
+    row++;
+    result = 1;
+    func_8008FAA4(&ot->org[3], D_8009BF54, choices, -1, row, 0);
+
+    pressed = (buttons ^ previous) & buttons;
+    if (pressed & 0x840) {
+        result = D_800942FC ? -1 : 0;
+    }
+    if (result == 1) {
+        if (pressed & 0x8000) {
+            D_800942FC = -width;
+        }
+        if (pressed & 0x2000) {
+            D_800942FC = 0;
+        }
+    }
+
+    height = D_8009BD58[D_8009BF54].sprite.h;
+    draw_choice_highlight(ot, D_800942FC, row * height - (D_80058E18 >> 1), width, height);
+    return result;
 }
