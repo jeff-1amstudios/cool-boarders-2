@@ -957,4 +957,8 @@ typedef struct HpTrickScore {
     short lip;
 } HpTrickScore;
 
+typedef struct HpResourceSnapshot {
+    unsigned int words[0x44b0 / sizeof(unsigned int)];
+} HpResourceSnapshot;
+
 #endif

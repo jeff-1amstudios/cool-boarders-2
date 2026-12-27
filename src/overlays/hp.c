@@ -641,7 +641,7 @@ extern int func_8006A41C(void);
 extern int func_80089368(int character, int board, unsigned int score, unsigned int best,
                           char *first, char *second);
 
-extern void func_80074958(HpCleanupResource *resource);
+extern int func_80074958(HpCleanupResource *resource);
 
 extern PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 extern void func_8006B0A8(GsOT *ot, HpScoreRecord *entry);
@@ -667,6 +667,8 @@ extern short D_80093E1A;
 extern void func_8008F6A8(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
 extern char D_80092A44[9];
 extern int D_80093E1C;
+
+extern HpResourceSnapshot *D_8009BAAC;
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -9396,4 +9398,11 @@ int func_80073D84(GsOT *ot, char *prompt, int x, int y, unsigned int buttons,
     h = ((HpHudFontInit *)D_8009B898)[D_8009BA94].sprite.h;
     draw_choice_highlight(ot, left, top, w, h);
     return result;
+}
+
+// FUNCTION: HP.BIN:0x80074958
+int func_80074958(HpCleanupResource *resource)
+{
+    *D_8009BAAC = *(HpResourceSnapshot *)(resource->unknown_0000 + 0xd68);
+    return sizeof(HpResourceSnapshot);
 }
