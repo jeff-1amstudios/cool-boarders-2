@@ -896,3 +896,7 @@ GsTMDfastNF4 = 0x80025C90; // type:func
 GsTMDfastTNF4 = 0x80026ED0; // type:func
 GsTMDfastNG4 = 0x80026810; // type:func
 GsTMDfastTNG4 = 0x80027570; // type:func
+Clip3FTP = 0x80022A18; // type:func
+RCpolyFT3 = 0x80024CC0; // type:func
+SetPolyFT3 = 0x80028D84; // type:func
+SetPolyFT4 = 0x80028DD4; // type:func

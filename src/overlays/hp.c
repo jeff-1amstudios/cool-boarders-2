@@ -969,6 +969,9 @@ extern PACKET *GsTMDfastNG4(TMD_P_NG4 *primitive, VERT *vertices, PACKET *packet
                             int count, int shift, GsOT *ot);
 extern PACKET *GsTMDfastTNG4(TMD_P_TNG4 *primitive, VERT *vertices, PACKET *packet,
                              int count, int shift, GsOT *ot);
+extern u_long *RCpolyFT3(POLY_FT3 *packet, DIVPOLYGON3 *divp);
+#include "hp_clip.h"
+#include "bp_tnf3.h"
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -9740,6 +9743,226 @@ int func_8008B880(DVECTOR *first, DVECTOR *second, DVECTOR *third)
         if (max_x < 1024) return -1;
     }
     return 0;
+}
+
+// FUNCTION: HP.BIN:0x8008BA2C
+PACKET *func_8008BA2C(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
+                      int count, int shift, GsOT *ot, u_long *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    DVECTOR p0, p1, p2;
+    long dp;
+    long flag;
+    long depth, z0, z1, z2, area;
+    TMD_P_TNF3 *face;
+    SVECTOR *v0, *v1, *v2;
+    GsOT_TAG *tag;
+    int result;
+    long n;
+    int i;
+
+    for (; count != 0; count--, faces++) {
+        face = faces;
+        v0 = &vertices[face->v0];
+        v1 = &vertices[face->v1];
+        v2 = &vertices[face->v2];
+        color.r = face->color.r;
+        color.g = face->color.g;
+        color.b = face->color.g; /* The source green byte is read twice. */
+        color.cd = 0x24;
+
+        /* Project into the space later occupied by the subdivision parameters. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\t"
+            "lwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\t"
+            "lwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\t"
+            "lwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r" (v0), "r" (v1), "r" (v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\t"
+            "swc2 $13, 0(%1)\n\t"
+            "swc2 $14, 0(%2)"
+            : : "r" (&((BpGT3Scratch *)scratch)->screen[0]),
+                "r" (&((BpGT3Scratch *)scratch)->screen[1]),
+                "r" (&((BpGT3Scratch *)scratch)->screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r" (&dp) : "memory");
+        {
+            volatile long *flag_out = &flag;
+            long long status;
+
+            /* Keep the pointer live through the transfer delay.
+             * Only the low word of the register pair receives FLAG. */
+            __asm__ volatile ("cfc2 %L0, $31\n\tnop"
+                              : "=&r"(status), "=r"(flag_out) : "1"(flag_out)
+                              : "$3", "$4", "$6", "$8", "$10", "memory");
+            *flag_out = (long)status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r" (&depth) : "memory");
+        __asm__ volatile (
+            "swc2 $17, 0(%0)\n\t"
+            "swc2 $18, 0(%1)\n\t"
+            "swc2 $19, 0(%2)"
+            : : "r" (&z0), "r" (&z1), "r" (&z2) : "memory");
+
+        if (depth < D_8009B85C)
+            continue;
+
+        if (flag >= 0)
+            result = func_8008B880(&((BpGT3Scratch *)scratch)->screen[0],
+                                    &((BpGT3Scratch *)scratch)->screen[1],
+                                    &((BpGT3Scratch *)scratch)->screen[2]);
+        if (flag >= 0 && result == -1) {
+            __asm__ volatile (
+                "mtc2 %0, $12\n\t"
+                "mtc2 %2, $14\n\t"
+                "mtc2 %1, $13\n\t"
+                "nop\n\tnop\n\tcop2 0x1400006"
+                : : "r" (*(long *)&((BpGT3Scratch *)scratch)->screen[0]),
+                    "r" (*(long *)&((BpGT3Scratch *)scratch)->screen[1]),
+                    "r" (*(long *)&((BpGT3Scratch *)scratch)->screen[2]));
+            __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+            if (area <= 0)
+                continue;
+
+            depth >>= shift;
+            tag = &ot->org[depth];
+            if (D_8005AB58) {
+                /* Save the projections before reusing the workspace. */
+                p0 = ((BpGT3Scratch *)scratch)->screen[0];
+                p1 = ((BpGT3Scratch *)scratch)->screen[1];
+                p2 = ((BpGT3Scratch *)scratch)->screen[2];
+                BpSetupTNF3Division(&((BpGT3Scratch *)scratch)->division, face, &color, tag);
+                BP_TNF3_VERTEX(scratch, 0).v = *v0;
+                BP_TNF3_VERTEX(scratch, 0).uv = *(long *)&face->uv0;
+                BP_TNF3_VERTEX(scratch, 0).rgb = color;
+                BP_TNF3_VERTEX(scratch, 0).sxy = p0;
+                BP_TNF3_VERTEX(scratch, 0).z = z0;
+                BP_TNF3_VERTEX(scratch, 1).v = *v1;
+                BP_TNF3_VERTEX(scratch, 1).uv = *(long *)&face->uv1;
+                BP_TNF3_VERTEX(scratch, 1).rgb = color;
+                BP_TNF3_VERTEX(scratch, 1).sxy = p1;
+                BP_TNF3_VERTEX(scratch, 1).z = z1;
+                BP_TNF3_VERTEX(scratch, 2).v = *v2;
+                BP_TNF3_VERTEX(scratch, 2).uv = *(long *)&face->uv2;
+                BP_TNF3_VERTEX(scratch, 2).rgb = color;
+                BP_TNF3_VERTEX(scratch, 2).sxy = p2;
+                BP_TNF3_VERTEX(scratch, 2).z = z2;
+                packet = (PACKET *)RCpolyFT3((POLY_FT3 *)packet,
+                                              (DIVPOLYGON3 *)&((BpGT3Scratch *)scratch)->division);
+            } else {
+                POLY_FT3 *poly = (POLY_FT3 *)packet;
+
+                SetPolyFT3(poly);
+                *(CVECTOR *)&poly->r0 = color;
+                poly->tpage = face->tpage;
+                poly->clut = face->clut;
+                *(long *)&poly->x0 = *(long *)&((BpGT3Scratch *)scratch)->screen[0];
+                *(long *)&poly->x1 = *(long *)&((BpGT3Scratch *)scratch)->screen[1];
+                *(long *)&poly->x2 = *(long *)&((BpGT3Scratch *)scratch)->screen[2];
+                *(short *)&poly->u0 = face->uv0;
+                *(short *)&poly->u1 = face->uv1;
+                *(short *)&poly->u2 = face->uv2;
+                poly->code = 0x24;
+                ((GsOT_TAG *)packet)->p = tag->p;
+                tag->p = (u_long)packet;
+                packet += sizeof(*poly);
+            }
+            continue;
+        }
+
+        /* Oversized projections need clipping. For GTE errors, test the screen edges first. */
+        if (flag >= 0)
+            result = -1;
+        else
+            result = BpTriangleNeedsClip(((BpGT3Scratch *)scratch)->screen);
+        if (result != -1)
+            continue;
+
+        n = Clip3FTP(v0, v1, v2, &face->uv0, &face->uv1, &face->uv2, clipped);
+        if (n < 3)
+            continue;
+        __asm__ volatile (
+            "mtc2 %0, $12\n\t"
+            "mtc2 %2, $14\n\t"
+            "mtc2 %1, $13\n\t"
+            "nop\n\tnop\n\tcop2 0x1400006"
+            : : "r" (*(long *)&clipped[0]->sxy), "r" (*(long *)&clipped[1]->sxy),
+                "r" (*(long *)&clipped[2]->sxy));
+        __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+        if (area <= 0)
+            continue;
+
+        depth >>= shift;
+        tag = &ot->org[depth];
+        if (D_8005AB58) {
+            for (i = 1; i < n - 1; i++) {
+                BpSetupTNF3Division(&((BpGT3Scratch *)scratch)->division, face, &color, tag);
+                BP_TNF3_VERTEX(scratch, 0).v = clipped[i]->v;
+                BP_TNF3_VERTEX(scratch, 0).uv = *(long *)&clipped[i]->txuv;
+                BP_TNF3_VERTEX(scratch, 0).rgb = color;
+                BP_TNF3_VERTEX(scratch, 0).sxy = clipped[i]->sxy;
+                BP_TNF3_VERTEX(scratch, 0).z = clipped[i]->sxyz.vz;
+                BP_TNF3_VERTEX(scratch, 1).v = clipped[i + 1]->v;
+                BP_TNF3_VERTEX(scratch, 1).uv = *(long *)&clipped[i + 1]->txuv;
+                BP_TNF3_VERTEX(scratch, 1).rgb = color;
+                BP_TNF3_VERTEX(scratch, 1).sxy = clipped[i + 1]->sxy;
+                BP_TNF3_VERTEX(scratch, 1).z = clipped[i + 1]->sxyz.vz;
+                BP_TNF3_VERTEX(scratch, 2).v = clipped[0]->v;
+                BP_TNF3_VERTEX(scratch, 2).uv = *(long *)&clipped[0]->txuv;
+                BP_TNF3_VERTEX(scratch, 2).rgb = color;
+                BP_TNF3_VERTEX(scratch, 2).sxy = clipped[0]->sxy;
+                BP_TNF3_VERTEX(scratch, 2).z = clipped[0]->sxyz.vz;
+                packet = (PACKET *)RCpolyFT3((POLY_FT3 *)packet,
+                                              (DIVPOLYGON3 *)&((BpGT3Scratch *)scratch)->division);
+            }
+        } else {
+            for (i = 1; i < n - 1; i++) {
+                if (i < n - 2) {
+                    POLY_FT4 *poly = (POLY_FT4 *)packet;
+
+                    SetPolyFT4(poly);
+                    poly->tpage = face->tpage;
+                    poly->clut = face->clut;
+                    *(long *)&poly->x0 = *(long *)&clipped[i]->sxy;
+                    *(short *)&poly->u0 = clipped[i]->txuv;
+                    *(long *)&poly->x1 = *(long *)&clipped[i + 1]->sxy;
+                    *(short *)&poly->u1 = clipped[i + 1]->txuv;
+                    *(long *)&poly->x2 = *(long *)&clipped[0]->sxy;
+                    *(short *)&poly->u2 = clipped[0]->txuv;
+                    *(long *)&poly->x3 = *(long *)&clipped[i + 2]->sxy;
+                    *(short *)&poly->u3 = clipped[i + 2]->txuv;
+                    *(long *)&poly->r0 = *(long *)&color;
+                    poly->code = 0x2C;
+                    packet += sizeof(*poly);
+                    i++;
+                } else {
+                    POLY_FT3 *poly = (POLY_FT3 *)packet;
+
+                    SetPolyFT3(poly);
+                    poly->tpage = face->tpage;
+                    poly->clut = face->clut;
+                    *(long *)&poly->x0 = *(long *)&clipped[i]->sxy;
+                    *(short *)&poly->u0 = clipped[i]->txuv;
+                    *(long *)&poly->x1 = *(long *)&clipped[i + 1]->sxy;
+                    *(short *)&poly->u1 = clipped[i + 1]->txuv;
+                    *(long *)&poly->x2 = *(long *)&clipped[0]->sxy;
+                    *(short *)&poly->u2 = clipped[0]->txuv;
+                    *(long *)&poly->r0 = *(long *)&color;
+                    poly->code = 0x24;
+                    packet += sizeof(*poly);
+                }
+                /* The clipped path links the cursor after advancing it. */
+                ((GsOT_TAG *)packet)->p = tag->p;
+                tag->p = (u_long)packet;
+            }
+        }
+    }
+    return packet;
 }
 
 // FUNCTION: HP.BIN:0x8008EBCC
