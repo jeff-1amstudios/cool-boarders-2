@@ -7,7 +7,7 @@ extern int func_8001C130(FileLoadState *state, short mode);
 extern void func_8005B158(void *work);
 extern void *func_8005C7BC(void *data);
 extern void func_8005CCA8(void *work, void *data);
-extern void func_8005B550(void *data);
+extern void func_8005B550(int *image);
 extern void func_8005B644(void);
 extern void func_8005B780(void *work, void *model, void *objects);
 extern void func_80061958(int mode);
@@ -327,6 +327,36 @@ void func_8005B49C(GsF_LIGHT *lights, short ambient_divisor)
     } while (i < 3);
     ambient = 0x1000 / ambient_divisor;
     GsSetAmbient(ambient, ambient, ambient);
+}
+
+// FUNCTION: ENDING.BIN:0x8005B550
+void func_8005B550(int *image)
+{
+    RECT rect;
+
+    image++;
+    if (*image++ & 8) {
+        image++;
+        rect.x = (short)*image;
+        rect.y = ((unsigned short *)image)[1];
+        image++;
+        rect.w = (short)*image;
+        rect.h = ((unsigned short *)image)[1];
+        image++;
+        LoadImage(&rect, (u_long *)image);
+        image += rect.h * rect.w / 2;
+    }
+    image++;
+    rect.x = (short)*image;
+    rect.y = ((unsigned short *)image)[1];
+    image++;
+    rect.w = (short)*image;
+    rect.h = ((unsigned short *)image)[1];
+    image++;
+    if (rect.w > 0 && rect.h > 0) {
+        LoadImage(&rect, (u_long *)image);
+    }
+    DrawSync(0);
 }
 
 // FUNCTION: ENDING.BIN:0x8005C7BC
