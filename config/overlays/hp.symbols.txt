@@ -865,3 +865,7 @@ func_80012868 = 0x80012868; // type:func
 D_8005AB3C = 0x8005AB3C; // size:0x2
 D_8004534C = 0x8004534C; // size:0x2
 func_800884D0 = 0x800884D0; // type:func
+func_8001DB10 = 0x8001DB10; // type:func
+func_8001DD60 = 0x8001DD60; // type:func
+card_game_settings = 0x800570F4; // size:0x1A
+D_80047D6C = 0x80047D6C; // size:0x31

@@ -571,7 +571,7 @@ extern int func_8001DAD4(unsigned int *records, unsigned int value);
 extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
 extern void func_80015E18(unsigned long voices, int sample);
 extern void func_8001728C(void);
-extern void func_800895BC(SelectionRecord *resource, unsigned int *name, int rank);
+extern int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank);
 extern void func_8008836C(int selection, int mode);
 extern int func_8008A054(int rank, unsigned int score, char *first, char *second);
 extern int D_80047D14;
@@ -923,6 +923,12 @@ extern short D_8005AB3C;
 
 extern PACKET *func_800884D0(unsigned long *ordering_table, SPRT *sprite,
                              unsigned int buttons, int *state, int x, int y);
+
+extern PACKET *func_8001DB10(unsigned long *ot, PACKET *packet, TriangleImage *image,
+                           int x, int y, int glyph, int scale, CVECTOR *color);
+extern PACKET *func_8001DD60(unsigned long *ot, TILE_16 *tile, int row, int column, CVECTOR *color);
+extern CardGameSettings card_game_settings;
+extern unsigned char D_80047D6C[49];
 
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -16577,4 +16583,232 @@ void func_8008836C(int selection, int mode)
     func_8001F378(buffers[0].allocation);
     func_8001F378(buffers[1].allocation);
     D_8004534C = index;
+}
+
+// FUNCTION: HP.BIN:0x800895BC
+int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
+{
+    RenderBuffer buffers[2];
+    unsigned long ordering_tables[2][3];
+    CVECTOR color;
+    unsigned char selected[4];
+    int timers[4];
+    SpriteTexture texture;
+    int buffer_index;
+    unsigned char glyph, previous_glyph;
+    int finish, flash, repeat;
+    unsigned int buttons, pressed;
+    int column;
+    int motion;
+    RenderBuffer *env;
+    int amount, draw_x, draw_y, scale;
+    unsigned char *saved_name;
+
+    repeat = 0;
+    texture = D_800931EC;
+    func_80012868(buffers, 0x2000);
+    /* Keep the ordering tables and the saved name address in one setup block. */
+    do {
+        *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
+        *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
+        column = 0;
+        saved_name = (unsigned char *)card_game_settings.values;
+    } while (0);
+    /* A saved name starts with the cursor on the finish option. */
+    if (saved_name[0]) {
+        glyph = 47;
+        *name = *(unsigned int *)saved_name;
+    } else {
+        *name = 0x40404040;
+        glyph = 0;
+    }
+
+    motion = 0;
+    previous_glyph = 0;
+    selected[0] = selected[1] = selected[2] = selected[3] = 0;
+    timers[0] = timers[1] = timers[2] = timers[3] = -1;
+    finish = -1;
+    flash = 0;
+    buttons = -1;
+    buffer_index = D_8004534C;
+
+    do {
+        unsigned int previous = buttons;
+
+        buttons = func_8001B320(0, 0);
+        pressed = buttons ^ (previous & buttons);
+        if (!(buttons & 0xa000)) repeat = 0;
+        if (finish < 0) {
+            if (((buttons & 0x2000) && repeat < 2) || (pressed & 0x2000)) {
+                func_80015B70(19, 128);
+                motion = 16;
+                previous_glyph = glyph;
+                glyph = (glyph + 1) % 48;
+                repeat = repeat ? 12 : 24;
+            }
+            if (((buttons & 0x8000) && repeat < 2) || (pressed & 0x8000)) {
+                func_80015B70(19, 128);
+                motion = -16;
+                previous_glyph = glyph;
+                glyph = (glyph + 47) % 48;
+                repeat = repeat ? 12 : 24;
+            }
+            if (pressed & 0x40) {
+                selected[column] = glyph;
+                timers[column] = 16;
+                if (column == 3 || glyph == 47) {
+                    finish = 90;
+                } else {
+                    for (amount = column; amount < 4; ++amount) {
+                        ((unsigned char *)name)[amount] = 0x40;
+                    }
+                }
+                if (glyph == 47) {
+                    func_80015B70(22, 128);
+                    flash = 32;
+                } else {
+                    func_80015B70(20, 128);
+                }
+                ++column;
+            }
+        } else if (pressed & 0x800) {
+            finish = 1;
+        }
+        if ((pressed & 0x30) && column > 0 && finish < 0 && column < 4) {
+            func_80015B70(21, 128);
+            --column;
+            timers[column] = -1;
+            finish = -1;
+            ((unsigned char *)name)[column] = 0x40;
+        }
+
+        env = &buffers[buffer_index];
+        *(PACKET **)env->unknown_78 = env->allocation;
+        ClearOTag(*(unsigned long **)env->unknown_70, 3);
+        *(PACKET **)env->unknown_78 = (PACKET *)func_80012950(
+            *(unsigned long **)env->unknown_70 + 1, *(SPRT **)env->unknown_78,
+            16, 16, &texture, 128);
+        *(PACKET **)env->unknown_78 = (PACKET *)func_80012B6C(
+            *(unsigned long **)env->unknown_70 + 1, *(DR_TPAGE **)env->unknown_78, texture.tpage);
+        *(PACKET **)env->unknown_78 = func_800885D8(
+            *(unsigned long **)env->unknown_70 + 1, *(PACKET **)env->unknown_78,
+            0, 0, rank, flash * 255 / 32);
+
+        /* Pulse the cursor through red, green and blue. */
+        if (finish < 0) {
+            amount = __builtin_abs((D_80047DC0 + 16) % 32 - 16);
+            switch ((unsigned short)((D_80047DC0 >> 5) % 3)) {
+            case 0:
+                color.r = amount * 12;
+                color.g = amount * 4;
+                color.b = amount * 4;
+                break;
+            case 1:
+                color.r = amount * 4;
+                color.g = amount * 12;
+                color.b = amount * 4;
+                break;
+            case 2:
+                color.r = amount * 4;
+                color.g = amount * 4;
+                color.b = amount * 12;
+                break;
+            }
+            *(PACKET **)env->unknown_78 = func_8001DD60(
+                *(unsigned long **)env->unknown_70 + 2, *(TILE_16 **)env->unknown_78,
+                rank, column, &color);
+        }
+
+        /* Fade the old glyph while the new one slides to the center. */
+        amount = 0;
+        if (motion) {
+            unsigned char old_tint;
+            amount = __builtin_abs(motion);
+            color.b = amount >= 8 ? (amount - 8) * 12 : 0;
+            old_tint = color.b;
+            color.r = amount * 6;
+            color.g = color.b = old_tint;
+            *(PACKET **)env->unknown_78 = func_8001DB10(
+                *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
+                (TriangleImage *)resource, 160, 120, previous_glyph, 4096, &color);
+            if (motion > 0) {
+                unsigned char tint;
+                color.g = amount <= 8 ? (8 - amount) * 12 : 0;
+                --motion;
+                tint = color.g;
+                color.b = (16 - amount) * 6;
+                color.r = color.g = tint;
+                amount = motion * motion;
+            } else {
+                unsigned char tint;
+                color.b = amount <= 8 ? (8 - amount) * 12 : 0;
+                ++motion;
+                tint = color.b;
+                color.g = (16 - amount) * 6;
+                color.r = color.b = tint;
+                amount = -motion * motion;
+            }
+        } else {
+            color.r = color.g = color.b = 96;
+        }
+        if (finish < 0) {
+            *(PACKET **)env->unknown_78 = func_8001DB10(
+                *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
+                (TriangleImage *)resource, 160 + amount, 120, glyph, 4096, &color);
+        }
+
+        /* Write each letter to the record when it reaches its column. */
+        for (amount = 0; amount < 4; ++amount) {
+            if (timers[amount] >= 0) {
+                if (selected[amount] < 47) {
+                    if (amount < 3) {
+                        color.r = color.g = color.b = (16 - timers[amount]) * 255 / 16;
+                    } else {
+                        color.r = color.g = color.b = (16 - timers[amount]) * 159 / 16 + 96;
+                    }
+                    draw_x = (amount * 16 - 32) * (16 - timers[amount]) / 16 + 160;
+                    draw_y = ((rank + 1) * 22 - 52) * (16 - timers[amount]) / 16 + 120;
+                    scale = timers[amount] * 224 + 512;
+                    *(PACKET **)env->unknown_78 = func_8001DB10(
+                        *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
+                        (TriangleImage *)resource, draw_x, draw_y, selected[amount], scale, &color);
+                    if (--timers[amount] == -1) {
+                        if (selected[amount] < 47) {
+                            ((unsigned char *)name)[amount] = D_80047D6C[selected[amount]];
+                        }
+                        if (amount == 3) {
+                            flash = 32;
+                            func_80015B70(22, 128);
+                        } else {
+                            flash = 16;
+                        }
+                    }
+                } else {
+                    color.r = color.g = color.b = timers[amount] * 6;
+                    scale = (16 - timers[amount]) * 320 + 4096;
+                    *(PACKET **)env->unknown_78 = func_8001DB10(
+                        *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
+                        (TriangleImage *)resource, 160, 120, selected[amount], scale, &color);
+                    --timers[amount];
+                }
+            }
+        }
+
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&env->disp);
+        PutDrawEnv(&env->draw);
+        DrawOTag(*(unsigned long **)env->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
+        ++D_80047DC0;
+        if (finish > 0) --finish;
+        if (flash > 0) --flash;
+        if (repeat > 0) --repeat;
+    } while (finish != 0);
+
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer_index;
+    return 0;
 }
