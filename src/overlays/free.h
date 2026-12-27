@@ -2059,4 +2059,167 @@ typedef struct FreeCameraPlayerView {
 
 int func_8006174C(FreeObject *object, int changing);
 
+/* Runtime views used by the per-frame player update. */
+typedef struct FreeUpdateMotion {
+    int position[3];
+    unsigned char unknown_0c[0x14];
+    int speed;
+    int maximum_speed;
+    int minimum_speed;
+    int turn_step;
+    int turn_divisor;
+    int alternate_turn_step;
+    int alternate_turn_divisor;
+    int landing_angle_limit;
+    int active;
+    int turn_frames;
+    int spin_frames;
+    int landing_sound;
+    short surface_mode;
+    short surface_result;
+    short playback_mode;
+    short unknown_56;
+} FreeUpdateMotion;
+
+typedef struct FreeUpdateAirState {
+    int unknown_00;
+    int sound_timer;
+    short sound_heading;
+    short timer;
+    short heading;
+    unsigned char unknown_0e[6];
+    short reverse;
+    short reset_16;
+    short reset_18;
+    short unknown_1a;
+} FreeUpdateAirState;
+
+typedef struct FreeUpdateRuntime {
+    unsigned char unknown_00[0x10];
+    int reset_10;
+    int score_status;
+    unsigned char unknown_18[0x30];
+    int airborne;
+    int reset_4c;
+    int unknown_50;
+    int crash_timer;
+    unsigned char unknown_58[0x30];
+    FreeScoreEntry *scores;
+    FreeTelemetry telemetry;
+    short score_value;
+    short unknown_be;
+    short score_limit;
+    short score_count;
+} FreeUpdateRuntime;
+
+typedef struct FreeUpdateControls {
+    int crash_kind;
+    int disabled;
+    int previous_disabled;
+    short turn_timer;
+    short turn_timer_aux;
+    int spin_input;
+    int turning;
+    int lateral;
+    int longitudinal;
+    int charge_timer;
+    int duration;
+    short lateral_timer;
+    short longitudinal_timer;
+    short reverse_timer;
+    short feedback_timer;
+    unsigned char unknown_30[8];
+    short score_sum;
+    unsigned char unknown_3a[6];
+    FreeResetEntry entries[2][2];
+    int rotation_sum;
+    int lateral_sum;
+} FreeUpdateControls;
+
+typedef struct FreeUpdateParameters {
+    int impulse_scale;
+    int turn_scale;
+    short landing_angle;
+    short unknown_0a;
+    short maximum_input;
+    short unknown_0e;
+} FreeUpdateParameters;
+
+typedef union FreeUpdateMoves {
+    FreeTelemetryContact contacts[2];
+    short by_stage[2][2];
+} FreeUpdateMoves;
+
+/* Complete extent of the player allocation; unobserved fields retain padding. */
+typedef struct FreeUpdatePlayer {
+    unsigned char unknown_0000[0x1a];
+    short jump_state;
+    short impulse_started;
+    short unknown_001e;
+    int slope_pitch;
+    int slope_roll;
+    FreeSurfaceMotionState history[4];
+    int transform_dirty;
+    MATRIX transform;
+    unsigned char unknown_01ac[0x2c];
+    SVECTOR rotation;
+    int view_value;
+    BpAnimationPlayback playback;
+    FreeSurfaceResetView *surface;
+    FreeUpdateMotion motion;
+    FreeUpdateControls controls;
+    FreeUpdateAirState air;
+    FreeUpdateRuntime runtime;
+    FreeTelemetryEntry entries[13];
+    int unknown_0c34;
+    FreeUpdateParameters *parameters;
+    short steering;
+    short airborne_frames;
+    short landing;
+    FreeUpdateMoves moves;
+    short contact_stage[2];
+    short contact_slot;
+    short contact_exit;
+    short contact_input_lock;
+    short reverse;
+    short unknown_0c56;
+    int alternate;
+    int direction_frames;
+    unsigned char unknown_0c60[0x50];
+    SVECTOR alternate_rotation;
+    short previous_checkpoint;
+    short unknown_0cba;
+    int recorded_count;
+    int frame_count;
+    unsigned char unknown_0cc4[0x12];
+    short crash_events;
+    unsigned char unknown_0cd8[4];
+    short crash_count;
+    unsigned char unknown_0cde[0x142];
+    unsigned short inputs[7500];
+    int reset_48b8;
+    int unknown_48bc;
+    short effects_disabled;
+    unsigned char unknown_48c2[0x26];
+    VECTOR velocity;
+    int speed;
+    int crash_speed;
+    int unknown_4900;
+    short collision;
+    short stance;
+    short previous_stance;
+    short stance_heading;
+    short stance_angle;
+    short stance_direction;
+    short stance_state;
+    unsigned char unknown_4912[2];
+    FreeEffects *effects;
+    short active;
+    short stance_transition;
+    unsigned char unknown_491c[2];
+    signed char secondary_view;
+    unsigned char volume;
+    FreeTransitionSettings *settings;
+} FreeUpdatePlayer;
+
 #endif

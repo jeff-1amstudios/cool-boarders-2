@@ -882,3 +882,6 @@ card_game_settings = 0x800570F4; // size:0x1A
 func_8008196C = 0x8008196C; // type:func
 
 GsSetRefView2L = 0x800308B4; // type:func
+D_800984D0 = 0x800984D0; // type:s16 size:0x6
+D_80096A18 = 0x80096A18; // type:s32 size:0x4
+D_80096A1C = 0x80096A1C; // type:s32 size:0x4

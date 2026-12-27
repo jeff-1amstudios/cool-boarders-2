@@ -908,6 +908,13 @@ extern void func_8008A318(SelectionRecord *data, unsigned int *name, int categor
 extern int func_8008AF58(int kind, SelectionRecord *model, unsigned int value, int course,
                         unsigned int *results);
 
+extern void func_8006AA40(int sample_index, int mode);
+extern int func_8006AABC(FreeTelemetryPlayer *player, FreeTelemetry *state);
+extern int func_8006AF44(FreeInputPlayer *player);
+extern short D_800984D0[3];
+extern int D_80096A18;
+extern int D_80096A1C;
+
 // FUNCTION: FREE.BIN:0x8005AF4C
 void func_8005AF4C(FileLoadState *state)
 {
@@ -18953,4 +18960,1375 @@ finish:
     GsSetRefView2L(&state->view);
     state->view.rz = work;
     return result;
+}
+
+// FUNCTION: FREE.BIN:0x80066DF0
+void func_80066DF0(FreeResultPlayer *rider, int input_a, int input_b)
+{
+  FreeUpdatePlayer *player = (FreeUpdatePlayer *)rider;
+  FreeSurfaceResetView *surface;
+  BpAnimationPlayback *playback;
+  FreeUpdateMotion *motion;
+  FreeUpdateAirState *air;
+  FreeUpdateRuntime *runtime;
+  FreeUpdateParameters *parameters;
+  VECTOR *position;
+  VECTOR *previous_position;
+  short volume;
+  short secondary_view;
+  short sound_mode;
+  int animation;
+  int animation_remainder;
+  int animation_pair;
+  unsigned short pitch;
+  int minimum_speed;
+  int upper_limit;
+  int speed;
+  int contact_slot;
+  int input_move;
+  int crash_started;
+  int turn_frames;
+  int spin_frames;
+  short *surface_mode;
+  short *previous_surface_mode;
+  unsigned int previous_buttons;
+  int animation_mode;
+  int end_frame;
+  unsigned short stance;
+  /* Reused for the special-mode flag, turn scaling, sound selection and slope roll. */
+  int aux;
+  unsigned int slope;
+  int disabled;
+
+  FreeTelemetry *score;
+  int body_pitch;
+  unsigned short checkpoint;
+  int playback_mode;
+  int crash_kind;
+  int landing_frames;
+  short final_airborne;
+  int heading;
+  int bank_angle;
+
+  FreeUpdateControls *controls;
+  int scratch;
+  int work;
+  int roll_angle;
+  int next_animation;
+  unsigned int buttons;
+
+  crash_started = 0;
+  pitch = (unsigned short)player->rotation.vx;
+  contact_slot = player->contact_slot;
+  turn_frames = player->motion.turn_frames;
+  spin_frames = player->motion.spin_frames;
+  playback_mode = player->motion.playback_mode;
+  secondary_view = (short)player->secondary_view;
+  sound_mode = player->settings->sound_mode;
+  roll_angle = 0;
+  heading = 0;
+  checkpoint = player->alternate_rotation.pad;
+  stance = (unsigned short)player->stance;
+  disabled = player->controls.disabled;
+  player->history[0].word_18 = 0;
+  player->effects_disabled = 0;
+  surface = player->surface;
+  player->rotation.vx = 0;
+  player->rotation.vz = 0;
+  player->previous_checkpoint = checkpoint;
+  player->previous_stance = stance;
+  player->controls.previous_disabled = disabled;
+  parameters = player->parameters;
+  volume = player->volume;
+  speed = player->speed;
+  aux = -(playback_mode == 0x1e);
+  buttons = player->history[0].kind;
+  previous_buttons = player->history[1].kind;
+  func_80094724(&player->rotation);
+  animation_mode = 1;
+  end_frame = 0;
+  playback = &player->playback;
+  motion = &player->motion;
+  controls = &player->controls;
+  air = &player->air;
+  runtime = &player->runtime;
+  score = &player->runtime.telemetry;
+  position = (VECTOR *)&player->history[0].x;
+  previous_position = (VECTOR *)&player->history[1].x;
+  surface_mode = &player->history[0].mode;
+  previous_surface_mode = &player->history[1].mode;
+  next_animation = 0x24;
+  animation = playback->animation.word_4e0;
+  if (animation > 43) {
+    animation = animation - 42;
+  }
+  /* Reverse-stance animations use the same sequence with an offset of 42. */
+  work = animation - 0x26;
+  animation_remainder = work % 2;
+  animation_pair = work / 2;
+  /* The input routine receives an unused contact value in a1. */
+  input_move = ((int (*)(FreeInputPlayer *, int))func_8006AF44)(
+      (FreeInputPlayer *)player, player->moves.contacts[contact_slot].fallback);
+  air->reverse = -(player->reverse != player->alternate);
+  if (((buttons & D_8009DE28) == 0) &&
+     (1U < (unsigned short)player->jump_state - 1U)) {
+    if (player->history[0].mode == 0) {
+      if ((buttons & D_8009DE1C) != 0) {
+        if (player->direction_frames >= 0)
+          player->direction_frames++;
+        else
+          player->direction_frames = 1;
+      } else if ((buttons & D_8009DE1E) != 0) {
+        if (player->direction_frames <= 0)
+          player->direction_frames--;
+        else
+          player->direction_frames = -1;
+      } else {
+        goto clear_direction;
+      }
+    }
+  }
+  else {
+clear_direction:
+    player->direction_frames = 0;
+  }
+  if (((player->jump_state == 2) && (controls->charge_timer != 0)) && ((buttons & D_8009DE26) == 0)) {
+    player->jump_state = 0x3;
+    player->impulse_started = 0;
+  }
+  switch (player->jump_state) {
+  case 2:
+    if (controls->charge_timer != 0) {
+      if (buttons & D_8009DE26) {
+        controls->charge_timer++;
+      } else {
+        player->jump_state = 3;
+        player->impulse_started = 0;
+      }
+    } else {
+      player->jump_state = 0;
+    }
+    break;
+  case 3:
+    if (*previous_surface_mode == 0) {
+      if (((short)aux == 0) && (speed < 0x8fc9)) {
+        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+      }
+      if (player->impulse_started == 0) {
+        func_80062538((FreePlayerImpulseView *)player, 0);
+        player->impulse_started = -1;
+        if (secondary_view < 1) {
+          func_80016860(3, volume);
+        }
+      }
+      *surface_mode = 0x2;
+      if ((controls->turning != 0) || (controls->spin_input != 0))
+      {
+        work = D_800984D0[rand() % 3];
+        if ((secondary_view == 0) && (volume != 0)) {
+          func_8006AA40(work, sound_mode);
+        }
+      }
+    }
+    break;
+  case 4:
+    if (((short)aux == 0) && (speed < 0x8fc9)) {
+      func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+      func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+    }
+    func_80062538((FreePlayerImpulseView *)player, 1);
+    *surface_mode = 0x1;
+    player->jump_state = 0;
+    if (secondary_view < 1) {
+      func_80016860(3, volume);
+    }
+    break;
+  }
+  func_80061BF0((FreeSurfaceMotionPlayer *)player);
+  work = 0;
+  if ((unsigned int)motion->active > work) {
+    work = -(unsigned int)(air->reverse != 0);
+  }
+  /* The speed update ignores the last two words passed by this caller. */
+  ((void (*)(FreeSpeedPlayer *, int, int, int, int, int))func_80061FAC)(
+      (FreeSpeedPlayer *)player, *surface_mode, work,
+      (buttons ^ previous_buttons) & D_8009DE26, input_a, input_b);
+  if (*surface_mode == 0 && (aux = player->stance) == 3) {
+    int magnitude;
+    work = player->stance_angle;
+    work = work * 4096 / 360;
+    magnitude = work;
+    if (work < 0) magnitude = -work;
+    if (magnitude > 0x355) {
+      func_8006259C((FreePlayerDirectionalImpulseView *)player, 0);
+      player->stance = 0;
+      if (player->controls.disabled == 0) {
+        player->controls.disabled = 3;
+        player->controls.crash_kind = 0;
+        player->crash_speed = player->speed;
+        if ((player->active != 0) && (*(short *)player->surface != 3)) {
+          player->crash_events++;
+        }
+      }
+      if (player->volume != 0) {
+        func_80016860(7, player->volume);
+      }
+    }
+  }
+  func_8006D294((FreeSurfaceMotionPlayer *)player);
+  func_8006B1B4((FreeAxisInputPlayer *)player, 0);
+  if ((player->jump_state == 2) && ((buttons & D_8009DE26) != 0)) {
+    if (((buttons & D_8009DE22) != 0) && ((previous_buttons & D_8009DE22) != 0)) {
+      if (motion->minimum_speed < speed)
+        controls->turning++;
+    } else {
+      if (0 < controls->turning) controls->turning = 0;
+    }
+    if (((buttons & D_8009DE20) != 0) && ((previous_buttons & D_8009DE20) != 0)) {
+      if (motion->minimum_speed < speed)
+        controls->turning--;
+    } else {
+      if (controls->turning < 0) controls->turning = 0;
+    }
+    if (((buttons & D_8009DE1C) != 0) && ((previous_buttons & D_8009DE1C) != 0)) {
+      if (motion->minimum_speed < speed)
+        controls->spin_input++;
+    } else {
+      if (0 < controls->spin_input) controls->spin_input = 0;
+    }
+    if (((buttons & D_8009DE1E) != 0) && ((previous_buttons & D_8009DE1E) != 0)) {
+      if (motion->minimum_speed < speed)
+        controls->spin_input--;
+    } else {
+      if (controls->spin_input < 0) controls->spin_input = 0;
+    }
+  }
+
+  /* Suppress steering during a fall, a landing, a jump charge or a stance change. */
+  if (controls->disabled || (!player->landing && animation == 2) ||
+      player->jump_state == 2 || player->stance_transition) {
+    turn_frames = 0;
+    spin_frames = 0;
+    if (*surface_mode == 0) {
+      if (buttons & D_8009DE28) {
+        work = func_8006221C((FreePlayerHeadingView *)player,
+                              motion->alternate_turn_step, motion->alternate_turn_divisor);
+        if (player->reverse != 0) {
+          if (work) goto decrement_reverse;
+          goto reset_reverse;
+        }
+      } else {
+        work = func_8006221C((FreePlayerHeadingView *)player,
+                              motion->turn_step, motion->turn_divisor);
+        if (player->reverse != 0) goto reverse_heading;
+      }
+      if (work) goto reset_reverse;
+      goto decrement_reverse;
+reverse_heading:
+      if (!work) goto reset_reverse;
+decrement_reverse:
+      controls->reverse_timer--;
+      goto update_steering;
+reset_reverse:
+      controls->reverse_timer = 15;
+    }
+  } else {
+    if ((buttons & D_8009DE28) != 0) {
+      if (turn_frames > 0) {
+        if (buttons & D_8009DE22) end_frame = 6;
+      } else if (turn_frames < 0) {
+        if (buttons & D_8009DE20) end_frame = 6;
+      }
+      turn_frames = 0;
+      if (((player->steering >= 0) && ((buttons & D_8009DE22) != 0)) &&
+         ((previous_buttons & D_8009DE20) == 0)) {
+        if (0 < spin_frames) {
+          heading = spin_frames * D_80096A1C;
+          heading = heading > 0x71 ? 0x71 : heading;
+        }
+        spin_frames++;
+      } else {
+        if (0 < spin_frames) spin_frames = 0;
+      }
+      if (((player->steering < 1) && ((buttons & D_8009DE20) != 0)) &&
+         ((previous_buttons & D_8009DE22) == 0)) {
+        if (spin_frames < 0) {
+          heading = spin_frames * D_80096A1C;
+          heading = heading < -0x71 ? -0x71 : heading;
+        }
+        spin_frames--;
+      }
+      else if (spin_frames < 0) {
+        spin_frames = 0;
+      }
+    } else {
+      if (spin_frames > 0) {
+        if (buttons & D_8009DE22) end_frame = 6;
+      } else if (spin_frames < 0) {
+        if (buttons & D_8009DE20) end_frame = 6;
+      }
+      spin_frames = 0;
+      if (((player->steering >= 0) && ((buttons & D_8009DE22) != 0)) &&
+         ((previous_buttons & D_8009DE20) == 0)) {
+        if (0 < turn_frames) {
+          heading = turn_frames * D_80096A18;
+          if (speed < (minimum_speed = motion->minimum_speed)) {
+            work = 0x71;
+          } else {
+            if (speed < (upper_limit = motion->maximum_speed)) {
+              aux = 0x71 - motion->turn_step;
+              if (aux < 0) aux = 0;
+              aux = aux * ((upper_limit - speed) >> 6);
+              work = upper_limit - minimum_speed;
+              work = aux / (work >> 6) + motion->turn_step;
+            } else {
+              work = motion->turn_step;
+            }
+          }
+          upper_limit = work;
+          if (heading <= upper_limit) upper_limit = heading;
+          heading = upper_limit;
+        }
+        turn_frames++;
+      } else {
+        if (0 < turn_frames) turn_frames = 0;
+      }
+      if (((player->steering < 1) && ((buttons & D_8009DE20) != 0)) &&
+         ((previous_buttons & D_8009DE22) == 0)) {
+        if (turn_frames < 0) {
+          heading = turn_frames * D_80096A18;
+          if (speed < (minimum_speed = motion->minimum_speed)) {
+            work = 0x71;
+          } else {
+            if (speed < (upper_limit = motion->maximum_speed)) {
+              aux = 0x71 - motion->turn_step;
+              if (aux < 0) aux = 0;
+              aux = aux * ((upper_limit - speed) >> 6);
+              work = upper_limit - minimum_speed;
+              work = aux / (work >> 6) + motion->turn_step;
+            } else {
+              work = motion->turn_step;
+            }
+          }
+          heading = heading < -work ? -work : heading;
+        }
+        turn_frames--;
+      }
+      else if (turn_frames < 0) {
+        turn_frames = 0;
+      }
+    }
+    if (*surface_mode == 0) {
+      aux = player->slope_roll;
+      if (player->reverse == 0) {
+        aux = -aux;
+      }
+      if (((aux < 0) && (heading < 0)) || ((0 < aux && (0 < heading)))) {
+        if (aux < 0) {
+          aux = -aux;
+        }
+        if (0x200 < aux) aux = 0x200;
+        heading = heading + ((heading * aux) >> 9);
+      }
+      if (player->direction_frames < 0) {
+        heading = heading >> 2;
+      }
+    }
+    else {
+      if (controls->turning != 0) {
+        aux = controls->turning;
+        if (aux < -100 || aux > 100) {
+          if (aux >= 0)
+            aux = SquareRoot0(aux);
+          else
+            aux = -SquareRoot0(-aux);
+        } else {
+          aux /= 10;
+        }
+        aux = aux * parameters->turn_scale / 4096;
+        if (player->alternate_rotation.vx != 0)
+          heading += aux * 12;
+        else
+          heading += aux * 28;
+        if ((controls->turning > 0 && heading < 0) ||
+            (controls->turning <= 0 && heading > 0)) {
+          heading = controls->turning > 0 ? 1 : -1;
+        }
+        player->controls.rotation_sum += heading;
+        controls->longitudinal = (player->controls.rotation_sum + 0x200) >> 11;
+      }
+    }
+    if (player->stance == 0) {
+      player->rotation.vy = player->rotation.vy + (short)heading;
+    }
+    if (*surface_mode != 0) {
+      if (controls->spin_input != 0) {
+        roll_angle = controls->spin_input;
+        if (roll_angle >= 0)
+          roll_angle = SquareRoot0(roll_angle);
+        else
+          roll_angle = -SquareRoot0(-roll_angle);
+        if (player->reverse != 0)
+          roll_angle = -roll_angle;
+        roll_angle *= 12;
+        roll_angle = roll_angle * parameters->turn_scale / 4096;
+        {
+          int lateral = player->controls.lateral_sum;
+          if (player->reverse != 0)
+            lateral -= roll_angle;
+          else
+            lateral += roll_angle;
+          player->controls.lateral_sum = lateral;
+          if (lateral >= 0) {
+            controls->lateral = (lateral + 0x400) >> 12;
+          } else {
+            work = lateral - 0x400;
+            controls->lateral = -(-work >> 12);
+          }
+        }
+      }
+      player->alternate_rotation.vx =
+           player->alternate_rotation.vx + (short)roll_angle;
+    }
+    player->alternate_rotation.vx =
+         (short)(((int)player->alternate_rotation.vx << 0x14) >> 0x14);
+    if ((*surface_mode == 0) && (player->stance == 0)) {
+      int turn_step, turn_divisor;
+      if ((buttons & D_8009DE28) != 0) {
+        turn_step = motion->alternate_turn_step;
+        turn_divisor = motion->alternate_turn_divisor;
+      } else {
+        turn_step = motion->turn_step;
+        turn_divisor = motion->turn_divisor;
+      }
+      func_8006221C((FreePlayerHeadingView *)player, turn_step, turn_divisor);
+    }
+  }
+update_steering:
+  work = player->steering;
+  if (((buttons & D_8009DE20) != 0) && work <= 0) {
+    work--;
+  } else if ((buttons & D_8009DE22) != 0 && work >= 0) {
+    work++;
+  } else if (work != 0) {
+    work = work > 0 ? work - 1 : work + 1;
+  }
+  {
+    int limit = parameters->maximum_input;
+    if (work > limit) work = limit;
+    else if (work < -limit) work = -limit;
+  }
+  player->steering = work;
+
+  /* Compare the travel heading with the board angle in signed 12-bit turns. */
+  work = player->velocity.vx;
+  aux = player->velocity.vz;
+  if (player->reverse == 0)
+    heading = ratan2(-work, -aux);
+  else
+    heading = ratan2(work, aux);
+  roll_angle = (heading - player->rotation.vy) * 0x100000 >> 20;
+  if (*surface_mode == 0) {
+    if ((player->stance_transition == 0) &&
+       (((buttons ^ previous_buttons) & buttons & (unsigned int)D_8009DE26) != 0)) {
+      player->jump_state = 0x1;
+    }
+    if (roll_angle + 0x400U > 0x800) {
+      if (*previous_surface_mode != 0) {
+        if (controls->crash_kind != 4) {
+          player->reverse = player->reverse ? 0 : 42;
+          heading -= 0x800;
+          air->reverse = ~air->reverse;
+        }
+      } else {
+        controls->reverse_timer--;
+      }
+    } else {
+      controls->reverse_timer = 15;
+    }
+    if (((controls->reverse_timer < 1) &&
+        (motion->minimum_speed / 2 < speed)) &&
+       (playback->animation.word_4e8 != 3)) {
+      player->reverse =
+           -(unsigned short)(player->reverse == 0) & 0x2a;
+      playback->animation.word_4e8 = 0x1;
+    }
+    if ((*previous_surface_mode != 0) && (*surface_mode == 0)) {
+      if ((playback->animation.word_4e8 != 3) && (animation - 0x17U < 0xd)) {
+        player->rotation.vy = heading;
+        runtime->crash_timer = 0x3c;
+        if (!crash_started) {
+          if (player->controls.disabled == 0) {
+            player->controls.disabled = 3;
+            player->controls.crash_kind = 0;
+            player->crash_speed = player->speed;
+            if ((player->active != 0) && (*(short *)player->surface != 3)) {
+              player->crash_events++;
+            }
+          }
+          if (player->volume != 0) {
+            func_80016860(7, player->volume);
+          }
+          crash_started = -1;
+        }
+      }
+      work = player->speed;
+      if (player->airborne_frames >= 31 && work > motion->minimum_speed) {
+        work = roll_angle >= 0 ? roll_angle : -roll_angle;
+        if (0x400 < work) {
+          work = 0x800 - work;
+        }
+        work += parameters->landing_angle;
+        if (motion->landing_angle_limit <= work) {
+          runtime->crash_timer = 0x3c;
+          if (crash_started == 0) {
+            if (player->controls.disabled == 0) {
+              player->controls.disabled = 3;
+              player->controls.crash_kind = 0;
+              player->crash_speed = player->speed;
+              if ((player->active != 0) && (*(short *)player->surface != 3)) {
+                player->crash_events =
+                     player->crash_events + 1;
+              }
+            }
+            if (player->volume != 0) {
+              func_80016860(7, player->volume);
+            }
+            crash_started = -1;
+          }
+          player->rotation.vy = heading;
+          player->velocity.vx = player->velocity.vx * 35 / 100;
+          player->velocity.vy = player->velocity.vy * 35 / 100;
+          player->velocity.vz = player->velocity.vz * 35 / 100;
+          player->speed = player->speed * 35 / 100;
+        }
+        player->landing = 0;
+      } else {
+        player->landing = -1;
+      }
+      if ((controls->turn_timer != 0) ||
+         (0x800 < (unsigned short)(player->alternate_rotation.vx + 0x400U))) {
+        runtime->crash_timer = 0x3c;
+        if (crash_started == 0) {
+          if (controls->turn_timer != 0) {
+            if (player->controls.disabled == 0) {
+              player->controls.disabled = 1;
+              crash_kind = controls->turn_timer > 0 ? 2 : 1;
+              player->controls.crash_kind = crash_kind;
+              player->crash_speed = player->speed;
+              if (player->active && *(short *)player->surface != 3)
+                player->crash_events++;
+            }
+          } else if (player->controls.disabled == 0) {
+            player->controls.disabled = 3;
+            player->controls.crash_kind = 0;
+            player->crash_speed = player->speed;
+            if (player->active && *(short *)player->surface != 3)
+              player->crash_events++;
+          }
+          if (player->volume != 0) {
+            func_80016860(7, player->volume);
+          }
+          crash_started = -1;
+        }
+        player->rotation.vy = heading;
+        player->velocity.vx = player->velocity.vx * 35 / 100;
+        player->velocity.vy = player->velocity.vy * 35 / 100;
+        player->velocity.vz = player->velocity.vz * 35 / 100;
+        player->speed = player->speed * 35 / 100;
+      }
+      score->total = func_8006AABC((FreeTelemetryPlayer *)player, score);
+      if (*(int *)player->entries[0].unknown_00 != 0) {
+        aux = -1;
+        if (controls->disabled != 0) {
+          runtime->score_status = -1;
+        } else if (score->contact[0] || score->longitudinal ||
+                   score->lateral) {
+          work = score->total;
+          if (work < 600) aux = 5;
+          else if (work < 700) aux = 6;
+          else if (work < 800) aux = 7;
+          else if (work < 900) aux = 8;
+          else aux = 9;
+          runtime->score_status = 1;
+        } else {
+          aux = 10;
+          runtime->score_status = 0;
+          score->total = 0;
+          score->value_26 = 0;
+        }
+        if (((-1 < aux) && (secondary_view == 0)) && (volume != 0)) {
+          func_8006A9FC(aux);
+        }
+        air->sound_timer = 0x5a;
+        air->sound_heading = 0xfc00;
+        if (((int)player->runtime.score_count <
+             (int)player->runtime.score_limit) &&
+           (player->runtime.scores != 0)) {
+          if (-1 < secondary_view) {
+            player->runtime.scores[player->runtime.score_count] = *(FreeScoreEntry *)score;
+            controls->score_sum =
+                 controls->score_sum +
+                 (short)score->total;
+          }
+          player->runtime.score_count++;
+          runtime->reset_10 = 0;
+          runtime->reset_4c = 0;
+        }
+        *(unsigned int *)(player->entries[0].unknown_00 + 0) = 0;
+      }
+      scratch = 0;
+      air->reset_16 = 0;
+      controls->charge_timer = 0;
+      controls->turning = 0;
+      controls->spin_input = 0;
+      player->alternate_rotation.vx = 0;
+      player->controls.rotation_sum = 0;
+      player->controls.lateral_sum = 0;
+      player->jump_state = 0;
+      controls->longitudinal_timer = -1;
+      controls->lateral_timer = -1;
+      do {
+        work = 0;
+        do {
+          player->controls.entries[scratch][work].value_0a = 0;
+          work++;
+        } while (work < 2);
+        scratch++;
+      } while (scratch < 2);
+      player->collision = 0;
+      if (*previous_surface_mode == 2) {
+        surface->word_190 = 0x1e;
+      }
+      work = func_80066A3C(motion->position, player->motion.surface_mode);
+      landing_frames = player->airborne_frames;
+      player->motion.surface_result = work;
+      work = landing_frames * 4 + 0x30;
+      work = work > 255 ? 255 : work;
+      if ((secondary_view < 1) && (volume != 0)) {
+        /* The landing sound receives the clamped volume as a full word. */
+        ((int (*)(int, int))func_80016860)(motion->landing_sound, work);
+      }
+    }
+    if ((player->reset_48b8 != 0) &&
+       (player->history[3].word_18 == 0)) {
+      player->effects_disabled = -1;
+    }
+    scratch = 0;
+    contact_slot = 0;
+    runtime->airborne = 0;
+    player->airborne_frames = 0;
+    player->contact_exit = 0;
+    do {
+      player->moves.contacts[scratch].fallback = 0;
+      player->moves.contacts[scratch].current = 0;
+      player->contact_stage[scratch] = 0;
+      scratch++;
+    } while (scratch < 2);
+    player->alternate_rotation.vz = player->rotation.vy;
+  }
+  else {
+    if (*previous_surface_mode == 0) {
+      air->timer = 0x3c;
+      air->heading = 0x400;
+      air->reset_18 = 0;
+      controls->longitudinal = 0;
+      controls->lateral = 0;
+      controls->duration = 0;
+      scratch = 0;
+      if (((unsigned int)player->controls.entries[0][0].value_0a > scratch) ||
+         (player->controls.entries[0][1].value_0a != 0)) {
+        work = controls->turning;
+        if (work > 0) {
+          if (work < 30) work = 30;
+        } else if (work > -30) {
+          work = -30;
+        }
+        controls->turning = work;
+        work = work >= 0 ? work : -work;
+        if (work != 0)
+          controls->longitudinal_timer = work / 10 + 1;
+        else
+          controls->longitudinal_timer = -1;
+        scratch = -1;
+      }
+      if ((player->controls.entries[1][0].value_0a != 0) ||
+         (player->controls.entries[1][1].value_0a != 0)) {
+        work = controls->spin_input;
+        if (work > 0) {
+          if (work < 30) work = 30;
+        } else if (work > -30) {
+          work = -30;
+        }
+        controls->spin_input = work;
+        work = work >= 0 ? work : -work;
+        if (work != 0)
+          controls->lateral_timer = work / 10 + 1;
+        else
+          controls->lateral_timer = -1;
+        scratch = -1;
+      }
+      playback->animation.word_4e8 = 0x1;
+      if (player->stance_transition == 0) {
+        player->jump_state = 0x3;
+        player->impulse_started = -1;
+      }
+      score->contact[0] = 0;
+      score->contact[1] = 0;
+      score->duration = 0;
+      score->angle = 0;
+      score->turn = 0;
+      score->byte_07 = 0;
+      score->byte_08 = 0;
+      score->longitudinal = 0;
+      score->lateral = 0;
+      score->combined = 0;
+      score->distance = 0;
+      score->total = 0;
+      score->progress = speed;
+      score->contact_index[0] = -1;
+      score->contact_index[1] = -1;
+      score->longitudinal_value = 0;
+      score->lateral_value = 0;
+      ((BpRunScore *)score)->value_30 = 0;
+      score->mode = scratch;
+      score->value_26 = -1;
+      score->previous_x = position->vx;
+      score->previous_z = position->vz;
+      score->direction =
+           -((int)player->reverse != player->alternate) &
+           0x28;
+    }
+    if ((secondary_view < 0) && (*(int *)player->entries[0].unknown_00 != 0)) {
+      if ((player->runtime.score_count < player->runtime.score_limit) &&
+         (player->runtime.scores != 0)) {
+        player->runtime.score_count++;
+        runtime->reset_10 = 0;
+        runtime->reset_4c = 0;
+      }
+      *(unsigned int *)(player->entries[0].unknown_00 + 0) = 0;
+    }
+    if (player->jump_state != 3) {
+      player->jump_state = 0;
+    }
+    if (animation == 6) {
+      controls->longitudinal_timer = -1;
+      controls->lateral_timer = -1;
+    }
+    runtime->airborne = -1;
+    if (player->stance == 0) {
+      player->airborne_frames++;
+    }
+  }
+  if ((controls->disabled != 0) || (controls->turn_timer != 0))
+  {
+    player->jump_state = 0;
+    controls->charge_timer = 0;
+    player->controls.rotation_sum = 0;
+    player->controls.lateral_sum = 0;
+  }
+  if (player->jump_state == 3 && *surface_mode != 0 && input_move != 0 &&
+      controls->disabled == 0 && controls->turn_timer == 0) {
+    player->jump_state = *surface_mode == 1 ? 4 : 5;
+  }
+
+  /* Select the animation for the jump, crash, trick or ground movement. */
+  switch (player->jump_state) {
+  case 1:
+    next_animation = 4;
+    break;
+  case 2:
+    next_animation = -1;
+    break;
+  case 3:
+    work = controls->turning;
+    next_animation = 5;
+    if (work && controls->longitudinal_timer >= 0)
+      next_animation = work > 0 ? 0x11 : 0x10;
+    work = controls->spin_input;
+    if (work && controls->lateral_timer >= 0)
+      next_animation = work > 0 ? 0x12 : 0x13;
+    animation_mode = playback->animation.word_4e8;
+    break;
+  case 0:
+  case 4:
+  case 5:
+    if (controls->disabled) {
+      switch (controls->crash_kind) {
+      case 1:
+        next_animation = 10;
+        if (secondary_view == 0 && volume && animation == 10 && playback->animation.word_4e4 == 20)
+          func_8006AA40(0x22, sound_mode);
+        break;
+      case 2:
+        next_animation = 11;
+        if (secondary_view == 0 && volume && animation == 11 && playback->animation.word_4e4 == 20)
+          func_8006AA40(0x22, sound_mode);
+        break;
+      case 3:
+      case 4:
+        if (*surface_mode == 0 && controls->disabled == 1) {
+          next_animation = 15;
+          if (secondary_view == 0 && volume && playback->animation.word_4e4 == 1)
+            func_8006AA40(0x25, sound_mode);
+        } else {
+          next_animation = controls->crash_kind == 3 ? 9 : 14;
+        }
+        break;
+      case 0:
+      default:
+        next_animation = 7;
+        if (*surface_mode == 0 && controls->disabled == 1)
+          next_animation = 8;
+        else
+          animation_mode = 2;
+        break;
+      }
+      controls->charge_timer = 0;
+      controls->turning = 0;
+      controls->spin_input = 0;
+      controls->turn_timer = 0;
+      controls->turn_timer_aux = 0;
+      break;
+    }
+    if (controls->turn_timer != 0) {
+      if (controls->turn_timer > 0) {
+        if (((buttons ^ previous_buttons) & buttons & D_8009DE20) != 0) {
+          controls->turn_timer = 0;
+          controls->turn_timer_aux = 0;
+          if (*surface_mode != 0 && player->moves.contacts[contact_slot].fallback != 0) {
+            next_animation = 6;
+            player->contact_input_lock = 0;
+            player->contact_exit = 1;
+          }
+          break;
+        }
+        controls->turn_timer -= 1;
+        if (controls->turn_timer != 0) {
+          next_animation = 13;
+          break;
+        }
+        runtime->crash_timer = 60;
+        next_animation = 11;
+        if (crash_started) break;
+        if (!player->controls.disabled) {
+          player->controls.disabled = 1;
+          player->controls.crash_kind = 2;
+          player->crash_speed = player->speed;
+          if (player->active && *(short *)player->surface != 3)
+            player->crash_events++;
+        }
+      } else {
+        if (((buttons ^ previous_buttons) & buttons & D_8009DE22) != 0) {
+          controls->turn_timer = 0;
+          controls->turn_timer_aux = 0;
+          if (*surface_mode != 0 && player->moves.contacts[contact_slot].fallback != 0) {
+            next_animation = 6;
+            player->contact_input_lock = 0;
+            player->contact_exit = 1;
+          }
+          break;
+        }
+        controls->turn_timer += 1;
+        if (controls->turn_timer != 0) {
+          next_animation = 12;
+          break;
+        }
+        runtime->crash_timer = 60;
+        next_animation = 10;
+        if (crash_started) break;
+        if (!player->controls.disabled) {
+          player->controls.disabled = 1;
+          player->controls.crash_kind = 1;
+          player->crash_speed = player->speed;
+          if (player->active && *(short *)player->surface != 3)
+            player->crash_events++;
+        }
+      }
+      if (player->volume)
+        func_80016860(7, player->volume);
+      break;
+    }
+    if (*surface_mode != 0) {
+      if (player->moves.contacts[contact_slot].fallback == 0) {
+        if (input_move) {
+          next_animation = input_move;
+          player->moves.contacts[contact_slot].fallback = next_animation;
+          player->contact_input_lock = -1;
+          if (secondary_view == 0 && volume) {
+            work = rand() % 3 + 0x1d;
+            func_8006AA40(work, sound_mode);
+          }
+          break;
+        }
+        work = controls->turning;
+        next_animation = 6;
+        if (work && controls->longitudinal_timer >= 0) {
+          next_animation = work > 0 ? 0x11 : 0x10;
+          animation_mode = playback->animation.word_4e8;
+          if (animation_mode == 0 || animation_mode == 2) animation_mode = 1;
+        }
+        work = controls->spin_input;
+        if (work && controls->lateral_timer >= 0) {
+          next_animation = work > 0 ? 0x12 : 0x13;
+          animation_mode = playback->animation.word_4e8;
+          if (animation_mode == 0 || animation_mode == 2) animation_mode = 1;
+        }
+        break;
+      }
+      if (player->contact_input_lock != 0) {
+        if (input_move != player->moves.contacts[contact_slot].fallback)
+          player->contact_input_lock = 0;
+        next_animation = playback->animation.word_4dc;
+        if (next_animation < 0) controls->duration += 1;
+        break;
+      }
+      if (input_move && player->contact_exit == 0) {
+        aux = 0;
+        if (player->moves.contacts[contact_slot].current == 0) {
+          int alias_index;
+          work = player->moves.contacts[contact_slot].fallback;
+          for (alias_index = 0; D_8009844C[alias_index].id; alias_index++) {
+            int view = secondary_view;
+            int level = volume;
+            if (D_8009844E[alias_index * 2] == input_move) {
+              if (D_8009844C[alias_index].id == work) {
+                player->moves.contacts[contact_slot].current = input_move;
+                aux = -1;
+                if (view == 0 && level)
+                  func_8006AA40(rand() % 2 + 0x20, sound_mode);
+              }
+              break;
+            }
+          }
+        }
+        if (!aux && contact_slot == 0 &&
+            input_move != player->moves.contacts[0].fallback && input_move != player->moves.contacts[0].current) {
+          if (player->moves.contacts[1].fallback == 0) {
+            player->moves.contacts[1].fallback = input_move;
+            if (secondary_view == 0 && volume) func_8006AA40(rand() % 3 + 0x1d, sound_mode);
+          } else if (player->moves.contacts[1].current == 0) {
+            int alias_index;
+            work = player->moves.contacts[1].fallback;
+            for (alias_index = 0; D_8009844C[alias_index].id; alias_index++) {
+              int view = secondary_view;
+              int level = volume;
+              if (D_8009844E[alias_index * 2] == input_move) {
+                if (D_8009844C[alias_index].id == work) {
+                  player->moves.contacts[1].current = input_move;
+                  if (view == 0 && level)
+                    func_8006AA40(rand() % 2 + 0x20, sound_mode);
+                }
+                break;
+              }
+            }
+          }
+        }
+      }
+      /* Stage zero selects the fallback, stage one the follow-up move. */
+      work = player->contact_stage[contact_slot];
+      if (animation == player->moves.by_stage[contact_slot][work] &&
+          playback->animation.word_4dc == -1) {
+        if (player->contact_exit == 0 && work == 0 &&
+            player->moves.contacts[contact_slot].current != 0) {
+          player->contact_stage[contact_slot] = 1;
+          controls->duration = 0;
+        } else if (player->contact_exit == 0 && contact_slot == 0 &&
+                   player->moves.contacts[1].fallback != 0) {
+          contact_slot = 1;
+          player->contact_stage[0] = 0;
+          controls->duration = 0;
+        } else if (player->contact_exit == 0) {
+          if (input_move != player->moves.by_stage[contact_slot][work])
+            player->contact_exit += 1;
+        } else if (work) {
+          player->contact_stage[contact_slot] = 0;
+        } else {
+          player->contact_exit += 1;
+        }
+      }
+      if (player->contact_exit == 0 && playback->animation.word_4dc < 0)
+        controls->duration += 1;
+      if (playback->animation.word_4e8 == 3 && animation == 24 && playback->animation.word_4e4 == 4)
+        player->contact_exit = 2;
+      if (player->contact_exit != 0) {
+        if (player->contact_exit != 1) goto end_contact;
+        animation_mode = 3;
+      }
+      work = player->contact_stage[contact_slot];
+      next_animation = player->moves.by_stage[contact_slot][work];
+      break;
+end_contact:
+      next_animation = 6;
+      air->reset_16 = 0;
+      break;
+    }
+    if (*previous_surface_mode != 0) { next_animation = 2; break; }
+    if (animation == 2 && !player->landing) {
+      int finished = (playback->animation.word_4dc == -1);
+      next_animation = finished + 2;
+      break;
+    }
+    {
+      if (turn_frames) { next_animation = 0x28 + ((unsigned int)~turn_frames >> 31); break; }
+      if (spin_frames) { next_animation = 0x26 + ((unsigned int)~spin_frames >> 31); break; }
+    }
+    if (animation == 2) {
+      {
+        int finished = (playback->animation.word_4dc == -1);
+        next_animation = finished + 2;
+      }
+      break;
+    }
+    if (animation == 3 && playback->animation.word_4dc != -1) {
+      next_animation = 3;
+      break;
+    }
+    if (player->direction_frames != 0) {
+      next_animation = player->direction_frames > 0 ? 0x2a : 0x2b;
+      animation_mode = 1;
+      break;
+    }
+    if (animation_remainder >= 0 && animation_pair >= 0) {
+      if (playback->animation.word_4dc == -1) {
+        if (playback->animation.word_4e8 == 3 || animation == 3) break;
+      }
+      next_animation = animation;
+      animation_mode = 3;
+      break;
+    }
+    if ((unsigned int)((unsigned short)player->stance - 1) < 2) break;
+    switch (player->stance_transition) {
+    case 0: case 3: case 4:
+      if (((buttons ^ previous_buttons) & buttons & D_8009DE36) &&
+          player->stance_transition != 4)
+        player->stance_transition = 1;
+      if (((buttons ^ previous_buttons) & buttons & D_8009DE32) &&
+          player->stance_transition != 3)
+        player->stance_transition = 2;
+      break;
+    case 1:
+      if ((buttons ^ previous_buttons) & buttons & D_8009DE32)
+        player->stance_transition = 3;
+      break;
+    case 2:
+    default:
+      if ((buttons ^ previous_buttons) & buttons & D_8009DE36)
+        player->stance_transition = 4;
+      break;
+    }
+    break;
+  }
+  if ((((controls->previous_disabled == 0) && (controls->disabled != 0)) &&
+      (secondary_view == 0)) && (volume != 0)) {
+    switch (controls->crash_kind) {
+    case 0:
+      work = 0x22;
+      aux = 0x18;
+      break;
+    case 1:
+    case 2:
+      work = 0;
+      aux = 0x19;
+      break;
+    case 3:
+    case 4:
+      work = 0x24;
+      aux = 0xe;
+    }
+    if (work != 0) {
+      func_8006AA40(work, sound_mode);
+    }
+    func_8006A9FC(aux);
+  }
+  if ((unsigned int)next_animation < 2) next_animation = 2;
+
+  /* Landing telemetry is complete. The same scratch now holds the slope pitch. */
+  slope = func_800623D0((FreePlayerSlopeView *)player);
+  body_pitch = (int)slope >> 0x10;
+  aux = (int)(short)slope;
+  if ((*surface_mode == 0) && (player->stance == 3)) {
+    work = 0;
+    if (((buttons ^ previous_buttons) & buttons & (unsigned int)D_8009DE36) != 0) {
+      playback->animation.word_4e0 = 0x1;
+      work = 0x58;
+      if (player->stance_direction == 0) {
+        work = 0x56;
+        next_animation = 0x14;
+        end_frame = 8;
+        animation_mode = 1;
+        player->reverse = 0;
+        player->stance_transition = 1;
+      }
+      else {
+        next_animation = 0x16;
+        end_frame = 0;
+        player->reverse = 0x2a;
+        func_800667FC(playback, next_animation, 1, playback->animation.frame_counts[next_animation]);
+        animation_mode = 3;
+        playback->animation.word_4e0 = next_animation;
+        player->stance_transition = 4;
+      }
+      player->stance = 0x1;
+    }
+    if (((buttons ^ previous_buttons) & buttons & (unsigned int)D_8009DE32) != 0) {
+      playback->animation.word_4e0 = 0x1;
+      work = 0x59;
+      if (player->stance_direction == 0) {
+        work = 0x57;
+        next_animation = 0x3f;
+        end_frame = 8;
+        animation_mode = 1;
+        player->reverse = 0x2a;
+        player->stance_transition = 2;
+      }
+      else {
+        next_animation = 0x40;
+        end_frame = 0;
+        player->reverse = 0;
+        func_800667FC(playback, next_animation, 1, playback->animation.frame_counts[next_animation]);
+        animation_mode = 3;
+        playback->animation.word_4e0 = next_animation;
+        player->stance_transition = 3;
+      }
+      player->stance = 0x2;
+    }
+    if (work != 0) {
+      if ((!player->stance_direction && !player->reverse) ||
+          (player->stance_direction && player->reverse))
+        scratch = player->stance_heading + 0x800;
+      else
+        scratch = player->stance_heading;
+      player->rotation.vy = (scratch << 20) >> 20;
+    }
+  }
+  if (player->stance_transition != 0) {
+    switch (player->stance_transition) {
+    case 1:
+      if (!player->stance || (next_animation = 64, !player->reverse))
+        next_animation = 20;
+      animation_mode = 1;
+      break;
+    case 2:
+      if (!player->stance)
+        next_animation = 21;
+      else {
+        next_animation = 21;
+        if (!player->reverse) next_animation = 22;
+      }
+      animation_mode = 1;
+      break;
+    default:
+      next_animation = playback->animation.word_4e0;
+      animation_mode = 3;
+      break;
+    }
+    body_pitch = 0;
+    func_8006B530((FreePlayerMotionView *)player);
+  }
+  switch (next_animation) {
+  case 0x24:
+    work = motion->maximum_speed < speed;
+    next_animation = work + 0x24;
+    animation_mode = 2;
+    break;
+  case 6:
+    animation_mode = 2;
+    break;
+  }
+  if ((3 < next_animation - 0x26U) && (1U < (unsigned short)player->stance - 1U)) {
+    end_frame = 0;
+  }
+  if ((next_animation - 2U < 0x2a) && ((animation_mode != 3 || ((next_animation != 0x16 && (next_animation != 0x40)))))) {
+    next_animation = next_animation + player->reverse;
+  }
+  if ((((player->jump_state == 0) && (*surface_mode == 0)) &&
+      (player->stance == 3)) &&
+     ((controls->disabled == 0 && (controls->turn_timer == 0))))
+  {
+    if (player->stance_direction == 0) {
+      if (player->stance_angle < 0) {
+        player->reverse = 0;
+        next_animation = 0x57;
+      }
+      else {
+        player->reverse = 0x2a;
+        next_animation = 0x56;
+      }
+    }
+    else {
+      next_animation = 0x58;
+      if (player->stance_angle < 0) {
+        player->reverse = 0x2a;
+        next_animation = 0x59;
+      }
+      else {
+        player->reverse = 0;
+      }
+    }
+    if ((player->stance_angle < 0 ? buttons & D_8009DE22 : buttons & D_8009DE20) ||
+        !player->stance_state) {
+      if (((playback->animation.word_4e8 == 3) &&
+          (0 < playback->animation.word_4dc)) ||
+         ((playback->animation.word_4e8 == 1 &&
+          (playback->animation.word_4dc < 0)))) {
+        animation_mode = 3;
+      }
+      else {
+        animation_mode = 1;
+        player->stance_state = -1;
+      }
+      if (next_animation != playback->animation.word_4e0) {
+        playback->animation.word_4dc = -1;
+        animation_mode = 1;
+      }
+    } else {
+      animation_mode = 0;
+    }
+    end_frame = 0;
+  }
+  func_800667FC(playback, next_animation, animation_mode, end_frame);
+  if ((next_animation != -1) && (animation_mode != 0)) {
+    playback->animation.word_4e0 = next_animation;
+  }
+  bank_angle = 0;
+  if (*surface_mode == 0) {
+    if (player->stance != 0 && player->stance == 3) {
+      work = player->stance_angle;
+      work = work * 4096 / 360;
+      pitch = work;
+      if (player->stance_direction == 0) {
+        work = -work;
+        pitch = work;
+      }
+    } else {
+      pitch = body_pitch;
+    }
+    bank_angle = aux;
+  }
+
+  /* Build the transform at half tilt, then restore the full physics angles. */
+  player->rotation.vx = (short)pitch / 2;
+  player->rotation.vz = (short)bank_angle / 2;
+  func_8006A65C((FreePlayerCoordinates *)player);
+  work = (int)player->stance_transition;
+  player->rotation.vx = pitch;
+  player->rotation.vz = (short)bank_angle;
+  if ((work == 0) ||
+     ((((1 < next_animation - 0x14U && (1 < next_animation - 0x3eU)) && (next_animation != 0x16)) && (next_animation != 0x40)))) {
+    goto cancel_transition;
+  }
+  if (playback->animation.word_4dc == -1) {
+    if (((work - 1U < 2) || (next_animation == 0x16)) || (next_animation == 0x40)) {
+      player->reverse =
+           -(unsigned short)(player->reverse == 0) & 0x2a;
+      if (work - 1U < 2) {
+        player->rotation.vy = (player->rotation.vy + 0x800) * 0x100000 >> 20;
+      }
+      if (*surface_mode != 0) {
+        player->alternate_rotation.vz = player->rotation.vy;
+      }
+    }
+    player->stance_transition = 0;
+    player->stance = 0;
+    goto update_timers;
+  }
+  if (((1U < (unsigned short)player->stance - 1U) ||
+      (playback->animation.word_4e8 != 1)) ||
+     (playback->animation.word_4e4 != 7)) goto update_timers;
+  switch (next_animation) {
+  case 0x14:
+  case 0x3f:
+    work = 0x400;
+    break;
+  case 0x16:
+  case 0x40:
+    work = -0x400;
+    break;
+  }
+  player->stance = 3;
+  player->stance_transition = 0;
+  player->stance_state = 0;
+  player->rotation.vy = (player->stance_heading + work) * 0x100000 >> 20;
+  goto update_timers;
+cancel_transition:
+  player->stance_transition = 0;
+update_timers:
+  if (((*surface_mode == 0) && (playback->animation.word_4dc == -1)) &&
+     controls->disabled != 0) {
+    if ((controls->crash_kind == 3) && (1 < controls->disabled)) {
+      if (player->speed < 0x3983) {
+        controls->disabled--;
+      }
+    }
+    else {
+      controls->disabled--;
+    }
+  }
+  switch (player->jump_state) {
+  case 1:
+    if (playback->animation.word_4dc == -1) {
+      player->jump_state = 0x2;
+      controls->charge_timer = 1;
+    }
+    else if (((previous_buttons ^ buttons) & previous_buttons & (unsigned int)D_8009DE26) != 0) {
+      player->jump_state = 0x4;
+    }
+    break;
+  case 3:
+    if (playback->animation.word_4dc != -1 || player->stance_transition != 0) break;
+    if ((playback->animation.word_4e8 == 1) && (animation != 5)) {
+      if (0 < controls->longitudinal_timer) {
+        controls->longitudinal_timer--;
+      }
+      if (0 < controls->lateral_timer) {
+        controls->lateral_timer--;
+      }
+      if ((controls->longitudinal_timer < 1) && (controls->lateral_timer < 1)) {
+        playback->animation.word_4e8 = 0x3;
+      }
+    }
+    else {
+      player->jump_state = 0x5;
+    }
+  }
+  if (((buttons & D_8009DE30) != 0) && ((buttons & D_8009DE3A) != 0)) {
+    D_800A399C = 0;
+    D_800A3BF8 = 0;
+    D_800A3C58 = 0;
+  }
+  func_800604DC(player->surface, &position->vx);
+  player->slope_pitch = body_pitch;
+  player->slope_roll = aux;
+  player->contact_slot = contact_slot;
+  motion->turn_frames = turn_frames;
+  motion->spin_frames = spin_frames;
+  if (controls->feedback_timer != 0) {
+    controls->feedback_timer--;
+  }
+  final_airborne = player->history[0].mode;
+  if (final_airborne == 0) {
+    work = 1;
+  }
+  else {
+    work = 1;
+    if (-1 < final_airborne) {
+      work = final_airborne < 3 ^ 1;
+    }
+  }
+  func_8007A8A0(player->effects,
+                position->vx - previous_position->vx,
+                position->vy - previous_position->vy,
+                position->vz - previous_position->vz, work);
+  {
+    int recorded_count = player->recorded_count;
+    player->frame_count++;
+    if (recorded_count < 7500) {
+      player->recorded_count = recorded_count + 1;
+      player->inputs[recorded_count] = (short)buttons;
+    }
+  }
+  for (scratch = 2; scratch != 0; scratch--)
+    player->history[scratch] = player->history[scratch - 1];
 }
