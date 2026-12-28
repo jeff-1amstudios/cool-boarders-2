@@ -274,4 +274,6 @@ PACKET *func_8006BFB0(unsigned long *ordering_table, PACKET *packet,
 PACKET *func_8006DA44(unsigned long *ot, PACKET *packet, int x, int y,
                       unsigned int value, int highlight, int mode);
 
+PACKET *func_8006E604(unsigned long *ot, PACKET *packet, int x, int y, int value);
+
 #endif

@@ -274,7 +274,7 @@ extern PACKET *func_8006E3AC(unsigned long *ot, PACKET *packet, int x, int y,
 
 extern ModeEntryLabels D_80070388;
 extern PACKET *func_8006E604(unsigned long *ot, PACKET *packet, int x, int y,
-                            unsigned int value);
+                            int value);
 extern PACKET *func_8006E778(unsigned long *ot, PACKET *packet, int x, int y,
                             unsigned int value, int selected);
 extern PACKET *func_8006EB50(unsigned long *ot, PACKET *packet, int x, int y,
@@ -6965,4 +6965,54 @@ PACKET *func_8006DA44(unsigned long *ot, PACKET *packet, int x, int y,
         i++;
     } while (value != 0 || i < 3);
     return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006E604
+PACKET *func_8006E604(unsigned long *ot, PACKET *cursor, int x, int y, int value)
+{
+    int i;
+    int digit;
+    SPRT *sprite;
+    PACKET *packet;
+
+    do {
+        packet = cursor;
+    } while (0);
+
+    for (i = 7; i >= -2; --i) {
+        if (i < 0 && value == 0) {
+            break;
+        }
+        switch (i) {
+        case 4:
+            digit = 11;
+            break;
+        case 1:
+            digit = 10;
+            break;
+        case 2:
+            digit = value % 6;
+            value /= 6;
+            break;
+        default:
+            digit = value % 10;
+            value /= 10;
+            break;
+        }
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        sprite->x0 = x + i * 8;
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->w = 8;
+        sprite->h = 16;
+        sprite->u0 = digit * 8 + 128;
+        sprite->v0 = 64;
+        sprite->y0 = y;
+        sprite->clut = 0x7434;
+        sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    }
+    return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
 }

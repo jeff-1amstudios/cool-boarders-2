@@ -313,8 +313,8 @@ segments:
     - c
     - func_8006E3AC
   - - 80540
-    - asm
-    - body_after_8006E3AC
+    - c
+    - func_8006E604
   - - 80912
     - c
     - func_8006E778
