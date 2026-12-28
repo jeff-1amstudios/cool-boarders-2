@@ -362,6 +362,10 @@ extern FreeRecordColors D_8007003C;
 extern BackgroundTextures D_80070044;
 extern unsigned int D_80057694[];
 
+extern CVECTOR D_80070058;
+extern SpriteTexture D_8007005C;
+extern unsigned int D_800576B8[];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4606,6 +4610,70 @@ unsigned char *func_8006A220(u_long *ot, unsigned char *packet, int selection, i
         packet = ((FreeRecordDrawPanel)func_8001DFCC)(
             ot, packet, x + 24, current_y, 272, 16, 3, &colors.entries[1], 128, 0);
     }
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006A8AC
+unsigned char *func_8006A8AC(u_long *ot, unsigned char *packet, int selection, int x,
+                            int y, int scale, int mode, int shade)
+{
+    CVECTOR base = D_80070058;
+    CVECTOR color;
+    SpriteTexture texture = D_8007005C;
+    int remaining;
+    int row_y;
+    int pulse;
+    int row;
+
+    pulse = 32 - (D_80047DC0 & 31);
+    remaining = 44 * scale / 256;
+    row_y = y + 60;
+    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, row_y, &texture, 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, texture.tpage);
+    color = base;
+    if (mode && ((FreeRecordSelection *)mode)->row >= 0) {
+        color.r += (200 - color.r) * pulse / 32;
+        color.g += (200 - color.g) * pulse / 32;
+        color.b += (200 - color.b) * pulse / 32;
+    }
+    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, row_y, texture.w, texture.h, 3, &color, 128, 0);
+
+    row_y += 22;
+    row = 0;
+    do {
+        /* D_800576B8 points at the first 12-byte row at record offset 0x54. */
+        /* The row renderer ignores the seventh argument passed by this caller. */
+        packet = ((PACKET *(*)(u_long *, PACKET *, int, int, int, ModeEntryRecord *, int))
+                    func_8006AD0C)(ot, packet, x + 24, row_y, row,
+                    (ModeEntryRecord *)((unsigned char *)&card_game_records[selection].words[21] +
+                                        row * 12),
+                    mode && row == ((FreeRecordSelection *)mode)->row);
+        packet = func_8006B3A0(ot, packet, x + 60, row_y,
+                    *(unsigned int *)((unsigned char *)D_800576B8 + row * 12 +
+                                      selection * sizeof(CardGameRecord)),
+                    mode && row == ((FreeRecordSelection *)mode)->row, 1);
+        color = base;
+        if (mode && row == ((FreeRecordSelection *)mode)->row) {
+            color.r += (255 - color.r) * shade / 255;
+            color.g += (255 - color.g) * shade / 255;
+            color.b += (255 - color.b) * shade / 255;
+        }
+        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, row_y, 272, 16, 3, &color, 128, 0);
+        if (remaining == 0) {
+            return packet;
+        }
+        if (remaining < 22) {
+            row_y += remaining;
+            remaining = 0;
+        } else {
+            row_y += 22;
+            remaining -= 22;
+        }
+        row++;
+    } while (row < 3);
     return packet;
 }
 

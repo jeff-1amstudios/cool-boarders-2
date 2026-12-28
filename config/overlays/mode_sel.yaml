@@ -247,8 +247,8 @@ segments:
     - c
     - func_8006A220
   - - 64836
-    - asm
-    - body_after_8006A220
+    - c
+    - func_8006A8AC
   - - 65956
     - c
     - func_8006AD0C
