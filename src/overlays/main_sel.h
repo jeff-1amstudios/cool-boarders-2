@@ -407,4 +407,6 @@ typedef struct SelectionMenuCoordinates {
 
 void func_80073980(GsOT *tables, int mode);
 
+PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
+
 #endif

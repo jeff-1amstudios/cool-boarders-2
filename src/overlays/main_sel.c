@@ -9285,3 +9285,95 @@ void func_80073980(GsOT *tables, int option)
         }
     }
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8007438C
+PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons)
+{
+    short page_x = 0;
+    short page_y = 0;
+    short clut_x = 0;
+    short clut_y = 0;
+    unsigned char u = 0;
+    unsigned char v = 0;
+    short buffer;
+    SPRT *sprite;
+    DR_TPAGE *page;
+    unsigned long tpage;
+
+    buffer = GsGetActiveBuff();
+    switch (buttons) {
+    case 0x10:
+        page_x = 0x200;
+        page_y = 0x100;
+        clut_x = 0x380;
+        clut_y = 0x1d2;
+        u = 0xd0;
+        v = 0xc0;
+        break;
+    case 0x40:
+        page_x = 0x200;
+        page_y = 0x100;
+        clut_x = 0x390;
+        /* The single-pass scopes keep the two row values in their saved registers. */
+        do {
+            clut_y = 0x1d2;
+        } while (0);
+        u = 0xd0;
+        do {
+            v = 0xd0;
+        } while (0);
+        break;
+    case 0x80:
+        page_x = 0x200;
+        page_y = 0x100;
+        clut_x = 0x3a0;
+        clut_y = 0x1d2;
+        u = 0xd0;
+        v = 0xe0;
+        break;
+    case 0x20:
+    case 0x30:
+        page_x = 0x200;
+        page_y = 0x100;
+        clut_x = 0x3b0;
+        clut_y = 0x1d2;
+        u = 0xd0;
+        v = 0xf0;
+        break;
+    }
+
+    sprite = (SPRT *)cursor;
+    cursor += sizeof(SPRT);
+    ((PrimitiveTag *)sprite)->length = 4;
+    sprite->code = 0x64;
+    sprite->r0 = 0x80;
+    sprite->g0 = 0x80;
+    sprite->b0 = 0x80;
+    sprite->clut = GetClut(clut_x, clut_y);
+    sprite->u0 = u;
+    sprite->v0 = v;
+    sprite->x0 = x - 160;
+    sprite->y0 = y - 120;
+    sprite->w = 16;
+    sprite->h = 16;
+
+    ((PrimitiveTag *)sprite)->address = tables[buffer].org[1].p;
+    tables[buffer].org[1].p = (unsigned long)sprite;
+
+    page = (DR_TPAGE *)cursor;
+    cursor += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        do {
+            tpage = (GetTPage(0, 0, page_x & 0xffff, page_y & 0xffff) & 0x27ff) | 0xe1000000;
+        } while (0);
+    } else {
+        tpage = (GetTPage(0, 0, page_x & 0xffff, page_y & 0xffff) & 0x9ff) | 0xe1000000;
+    }
+    page->code[0] = tpage;
+
+    ((PrimitiveTag *)page)->address = tables[buffer].org[1].p;
+    tables[buffer].org[1].p = (unsigned long)page;
+
+    return cursor;
+}
