@@ -3794,6 +3794,28 @@ void func_80064324(BpSetupState *first, void *second, int player, int special)
     func_800644D4(first, second, 1, start, end);
 }
 
+// FUNCTION: OMT.BIN:0x800644D4
+void func_800644D4(void *state, void *parent, int animation, int offset, int extent)
+{
+    int i = 0;
+    BpAnimationFrame *frame = *(animation + ((BpAnimationState *)state)->animations)->frames;
+    int count = *(animation + ((BpAnimationState *)state)->frame_counts);
+    unsigned int start = *(animation + ((BpAnimationState *)state)->first_frame_starts);
+    GsCOORDINATE2 *coordinate;
+
+    if (i < count) {
+        do {
+            frame = func_80090C9C(i + start, frame, state, ((BpAnimationState *)state)->coordinate_indices,
+                                  ((BpAnimationState *)state)->pmd, 0);
+            i++;
+        } while (i < count);
+    }
+
+    coordinate = func_8006459C(state, parent, offset, extent);
+    ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
+    ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
+}
+
 // FUNCTION: OMT.BIN:0x8006459C
 GsCOORDINATE2 *func_8006459C(BpAnimationState *state, GsCOORDINATE2 *parent,
                             int offset, int extent)
