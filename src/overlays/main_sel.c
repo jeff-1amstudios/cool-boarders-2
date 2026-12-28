@@ -425,6 +425,9 @@ extern SelectionHeadingExpansion D_80079FA0;
 extern short D_8007AF2C;
 extern short D_8007AF30;
 
+extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
+extern CardAudioSettings card_audio_settings;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -7154,4 +7157,100 @@ PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short sele
         tables[(short)buffer].org[8187].p = (unsigned int)D_8007AF34;
     }
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80063F6C
+void func_80063F6C(GsOT *tables, short player)
+{
+    short i;
+    short effect_volume;
+    short frame = 0;
+
+    /* Rotate the selection to the start of a full turn. */
+    for (;;) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_80058ACC = func_8006299C(tables, D_80058ACC, 4, 16, 10);
+        if (D_8007AF38[player] < 4) {
+            D_80058ACC = func_80062DD0(tables, D_80058ACC);
+        }
+        D_80058ACC = func_80062F94(tables, D_80058ACC, 220, 16, 10, D_8007AF38[player]);
+        D_80058ACC = func_80063414(tables, D_80058ACC, 257, 58, 10, D_8007AF38[player]);
+
+        for (i = 0; i < 6; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007AFA4[i][0],
+                                       D_8007AFA4[i][1], D_8007AF44[i]);
+            if (i < 3) {
+                D_80058ACC = func_8005C36C(tables, D_80058ACC,
+                                           (short)(D_8007AFA4[i][0] + 80), D_8007AFA4[i][1],
+                                           (short)(D_8007AF50[D_8007AF38[player]][i] * 9),
+                                           0, &D_8007AFBC + (short)(i % 3) * 8);
+            } else {
+                D_80058ACC = func_8005C36C(tables, D_80058ACC,
+                                           D_8007AFA4[i][0], D_8007AFA4[i][1],
+                                           (short)(D_8007AF50[D_8007AF38[player]][i] * 9),
+                                           1, &D_8007AFBC + (short)(i % 3) * 8);
+            }
+        }
+
+        if (D_800570E0 == 3) {
+            D_80058ACC = func_8005CB70(tables, D_80058ACC, 16, 32, 10, player, 1);
+        }
+        func_80064830(tables, D_8007AF38[player], 0, 1, &D_8007C028, D_8007C038);
+        func_8005BC48(tables);
+        if (((unsigned short)D_8007C038[1] % 0x1000) == 0) {
+            break;
+        }
+        if (((unsigned short)D_8007C038[1] % 0x80) != 0) {
+            D_8007C038[1] += 0x40;
+        } else {
+            D_8007C038[1] += 0x80;
+        }
+    }
+
+    func_800647CC(D_8007AF38[player], 1);
+    effect_volume = card_audio_settings.effect_volume;
+    if (effect_volume != 0) {
+        if (effect_volume + 50 >= 256) {
+            func_80015EC8(-1, 255, -1);
+        } else {
+            func_80015EC8(-1, (short)(effect_volume + 50), -1);
+        }
+    }
+    func_80015E18(0x10000, D_8007AF38[player] + 8);
+
+    /* Wait for the animation to finish, then hold its final pose. */
+    do {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_80058ACC = func_8006299C(tables, D_80058ACC, 4, 16, 10);
+        if (D_8007AF38[player] < 4) {
+            D_80058ACC = func_80062DD0(tables, D_80058ACC);
+        }
+        D_80058ACC = func_80062F94(tables, D_80058ACC, 220, 16, 10, D_8007AF38[player]);
+        D_80058ACC = func_80063414(tables, D_80058ACC, 257, 58, 10, D_8007AF38[player]);
+
+        for (i = 0; i < 6; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007AFA4[i][0],
+                                       D_8007AFA4[i][1], D_8007AF44[i]);
+            if (i < 3) {
+                D_80058ACC = func_8005C36C(tables, D_80058ACC,
+                                           (short)(D_8007AFA4[i][0] + 80), D_8007AFA4[i][1],
+                                           (short)(D_8007AF50[D_8007AF38[player]][i] * 9),
+                                           0, &D_8007AFBC + (short)(i % 3) * 8);
+            } else {
+                D_80058ACC = func_8005C36C(tables, D_80058ACC,
+                                           D_8007AFA4[i][0], D_8007AFA4[i][1],
+                                           (short)(D_8007AF50[D_8007AF38[player]][i] * 9),
+                                           1, &D_8007AFBC + (short)(i % 3) * 8);
+            }
+        }
+
+        if (D_800570E0 == 3) {
+            D_80058ACC = func_8005CB70(tables, D_80058ACC, 16, 32, 10, player, 1);
+        }
+        if ((short)func_80064830(tables, D_8007AF38[player], 1, frame, &D_8007C028, D_8007C038) == 0) {
+            frame++;
+        }
+        func_8005BC48(tables);
+    } while (frame != 10);
+    func_80015EC8(-1, effect_volume, -1);
 }

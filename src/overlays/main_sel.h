@@ -327,4 +327,6 @@ typedef struct SelectionHeadingExpansion {
 
 PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
+void func_80063F6C(GsOT *tables, short player);
+
 #endif
