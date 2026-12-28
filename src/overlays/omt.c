@@ -1597,6 +1597,85 @@ void func_8005E9C8(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode
     }
 }
 
+// FUNCTION: OMT.BIN:0x8005EA4C
+void func_8005EA4C(void)
+{
+    int values[3][1];
+    int course = ((BpSelectionView *)D_8009BF7C)->course;
+    int i = 0;
+    int j;
+    int k;
+    int entry;
+    int rank;
+    BpRenderEntry *origin;
+    BpRenderEntry *target;
+
+    do {
+        values[0][i] = ((BpSurfacePlayer *)(&D_8009BD38)[i])->start;
+        values[1][i] = i + 1;
+        values[2][i] = func_8007C40C(course,
+            ((BpSurfacePlayer *)(&D_8009BD38)[i])->start);
+        i++;
+    } while (i < 1);
+
+    i = 0;
+    do {
+        j = 0;
+        do {
+            if (i != j) {
+                if (values[2][i] < values[2][j]) {
+                    if (values[1][i] < values[1][j]) {
+                        rank = values[1][i];
+                        values[1][i] = values[1][j];
+                        values[1][j] = rank;
+                    }
+                } else {
+                    entry = values[0][i];
+                    k = 0;
+                    if (entry == values[0][j]) {
+                        origin = D_8009BD18 + entry;
+                        do {
+                            if (entry < origin->related[k]) {
+                                entry = origin->related[k];
+                            }
+                            k++;
+                        } while (k < 3);
+                        target = D_8009BD18 + entry;
+                        entry = ratan2(
+                            ((BpSurfacePlayer *)(&D_8009BD38)[j])->position.vx -
+                            ((BpSurfacePlayer *)(&D_8009BD38)[i])->position.vx,
+                            ((BpSurfacePlayer *)(&D_8009BD38)[j])->position.vz -
+                            ((BpSurfacePlayer *)(&D_8009BD38)[i])->position.vz) - ratan2(
+                            *(int *)target->unknown_00 - *(int *)origin->unknown_00,
+                            *(int *)(target->unknown_00 + 8) - *(int *)(origin->unknown_00 + 8));
+                        entry <<= 20;
+                        entry >>= 20;
+                        if ((unsigned int)(entry + 0x400) >= 0x801) {
+                            if (values[1][i] > values[1][j]) {
+                                rank = values[1][i];
+                                values[1][i] = values[1][j];
+                                values[1][j] = rank;
+                            }
+                        } else if (values[1][i] < values[1][j]) {
+                            rank = values[1][i];
+                            values[1][i] = values[1][j];
+                            values[1][j] = rank;
+                        }
+                    }
+                }
+            }
+            j++;
+        } while (j < 1);
+        i++;
+    } while (i < 1);
+
+    i = 0;
+    do {
+        *(short *)((unsigned char *)(&D_8009BD38)[i] + 0x4914) = values[1][i];
+        i++;
+    } while (i < 1);
+}
+
 // FUNCTION: OMT.BIN:0x8005ECF8
 void func_8005ECF8(void)
 {
