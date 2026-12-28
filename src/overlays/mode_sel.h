@@ -268,4 +268,7 @@ PACKET *func_80067878(GsOT *buffers, PACKET *packet, short *transition);
 PACKET *func_80068E34(unsigned long *ot, PACKET *packet, unsigned int buttons,
                       int *state, int x, int y);
 
+PACKET *func_8006BFB0(unsigned long *ordering_table, PACKET *packet,
+                      int result, int x, int y, int selection, int fade);
+
 #endif

@@ -271,8 +271,8 @@ segments:
     - c
     - func_8006BAB4
   - - 70728
-    - asm
-    - body_after_8006BAB4
+    - c
+    - func_8006BFB0
   - - 72168
     - c
     - func_8006C550
