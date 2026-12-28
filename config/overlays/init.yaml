@@ -1,4 +1,3 @@
-# Initial retained-assembly split; code/data boundary is provisional.
 name: INIT.BIN
 sha1: 95001d77cb82fa9b91cd9fd251b9293fa47f5749
 options:
@@ -18,12 +17,17 @@ options:
   ld_script_path: build/overlays/init/overlay.ld
   ld_dependencies: false
   find_file_boundaries: false
-  gp_value: 0x80050274
+  gp_value: 2147811956
   o_as_suffix: true
   use_legacy_include_asm: false
   migrate_rodata_to_functions: false
-  section_order: [.text, .rodata, .data, .bss]
-  symbol_addrs_path: [config/overlays/init.symbols.txt]
+  section_order:
+  - .text
+  - .rodata
+  - .data
+  - .bss
+  symbol_addrs_path:
+  - config/overlays/init.symbols.txt
   reloc_addrs_path: []
   undefined_funcs_auto_path: build/overlays/init/undefined_funcs.txt
   undefined_syms_auto_path: build/overlays/init/undefined_syms.txt
@@ -37,25 +41,45 @@ segments:
 - name: init
   type: code
   dir: overlays/init
-  start: 0x0
-  vram: 0x8005ab68
+  start: 0
+  vram: 2147855208
   subsegments:
-  - start: 0x0
+  - start: 0
     type: rodata
     name: header
     linker_section_order: .text
-  - [0x4, c, func_8005AB6C]
-  - [0x98, c, func_8005AC00]
-  - [0x25C, asm, body_25C]
-  - [0x173C, c, func_8005C2A4]
-  - [0x1C58, c, func_8005C7C0]
-  - [0x1D14, c, func_8005C87C]
-  - [0x1ECC, c, func_8005CA34]
-  - [0x2020, data, data]
-  # Six-word switch table owned by func_8005C2A4 at 0x8005CC04.
-  - start: 0x209C
+  - - 4
+    - c
+    - func_8005AB6C
+  - - 152
+    - c
+    - func_8005AC00
+  - - 604
+    - c
+    - func_8005ADC4
+  - - 2860
+    - asm
+    - body_B2C
+  - - 5948
+    - c
+    - func_8005C2A4
+  - - 7256
+    - c
+    - func_8005C7C0
+  - - 7444
+    - c
+    - func_8005C87C
+  - - 7884
+    - c
+    - func_8005CA34
+  - - 8224
+    - data
+    - data
+  - start: 8348
     type: .rodata
     name: func_8005C2A4
     linker_section_order: .data
-  - [0x20B4, data, data_20B4]
-- [0x4c28]
+  - - 8372
+    - data
+    - data_20B4
+- - 19496

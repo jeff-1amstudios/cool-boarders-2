@@ -13,6 +13,28 @@ extern InitWarningColumns D_8005CBBC;
 extern char D_8005CBC8[20];
 extern void *func_8001F1A0(unsigned int size);
 
+extern InitGameView ending_selection_view;
+extern int D_80057FDC;
+extern int D_80057FE0[2][4];
+extern int D_80058000;
+extern int D_80058004[2][4];
+
+extern char D_8005CB88[10];
+extern char D_8005CB94[20];
+extern char D_8005CBA8[18];
+
+extern unsigned int D_8005ECB0[10][3];
+extern InitScore D_8005ED28[10][3];
+extern InitScore D_8005EE90[10][3];
+extern InitScore D_8005EFF8[10][3];
+extern unsigned int D_8005F160[10];
+extern char *D_8005F188[10];
+extern InitScore D_8005F1B0[3][3];
+extern char *D_8005F21C[3];
+extern InitScore D_8005F228[3];
+extern char *D_8005F24C;
+extern InitEntryView D_8005F250[3];
+
 // FUNCTION: INIT.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -285,4 +307,185 @@ unsigned int func_8005CA34(unsigned char *source, unsigned char **destination)
         produced += count;
     }
     return size;
+}
+
+// FUNCTION: INIT.BIN:0x8005ADC4
+void func_8005ADC4(void)
+{
+    int i, j, k;
+
+    ending_selection_view.mode = 1;
+    ending_selection_view.unknown_16 = 0;
+    ending_selection_view.selection = 0;
+    for (i = 0; i < 2; i++) {
+        ending_selection_view.players[i].a = 0;
+        ending_selection_view.players[i].b = 0;
+        ending_selection_view.players[i].character = i;
+        ending_selection_view.players[i].board = i;
+        ending_selection_view.players[i].extra = 0;
+    }
+
+    ending_selection_view.options[0] = 0;
+    ending_selection_view.options[1] = 0;
+    ending_selection_view.options[2] = 0;
+    ending_selection_view.options[3] = 0;
+    ending_selection_view.options[4] = 0;
+    ending_selection_view.options[5] = 0;
+    ending_selection_view.options[6] = 0;
+    ending_selection_view.options[7] = 9;
+    ((unsigned char *)&ending_selection_view.settings)[0] = 0;
+    ((unsigned char *)&ending_selection_view.settings)[1] = 0;
+    ((unsigned char *)&ending_selection_view.settings)[2] = 0;
+    ((unsigned char *)&ending_selection_view.settings)[3] = 0;
+    ending_selection_view.settings.values[2] = 0;
+    ending_selection_view.settings.values[3] = 0;
+    ending_selection_view.settings.values[4] = 3;
+    ending_selection_view.settings.values[5] = 0;
+    ending_selection_view.settings.values[6] = 15;
+    ending_selection_view.settings.values[7] = 0;
+    ending_selection_view.settings.values[8] = 0;
+    ending_selection_view.settings.values[9] = 0;
+    ending_selection_view.settings.values[11] = 0;
+    ending_selection_view.settings.values[12] = 0;
+    ending_selection_view.settings.values[10] = 0;
+    ending_selection_view.unknown_46 = 0;
+    ending_selection_view.unknown_48 = 0;
+    ending_selection_view.unknown_4a = -1;
+    ending_selection_view.unknown_4c = -1;
+    ending_selection_view.selected_record = 0;
+    ending_selection_view.unknown_54 = 0;
+    ending_selection_view.unknown_58 = 0;
+
+    /* Each course holds two 34-byte strings for each player. */
+    for (i = 0; i < 8; i++) {
+        ending_selection_view.courses[i].record.value = 0;
+        ending_selection_view.courses[i].progress.player_index[1] = -1;
+        ending_selection_view.courses[i].progress.player_index[0] = -1;
+        for (j = 0; j < 4; j++) {
+            for (k = 33; k >= 0; k--) {
+                ending_selection_view.courses[i].record.data[j / 2][j % 2][k] = 0;
+            }
+        }
+        ending_selection_view.courses[i].record.state = 0;
+        ending_selection_view.courses[i].record.word_90 = 0;
+        for (j = 9; j >= 0; j--) {
+            ending_selection_view.courses[i].record.values[j] = -1;
+        }
+    }
+
+    /* Copy the four-byte initials and leave the score padding intact. */
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 3; j++) {
+            ending_selection_view.records[i].header[j] = D_8005ECB0[i][j];
+        }
+        for (j = 0; j < 3; j++) {
+            ending_selection_view.records[i].time[j].value = D_8005ED28[i][j].value;
+            for (k = 0; k < 4; k++) {
+                ending_selection_view.records[i].time[j].name.bytes[k] =
+                    D_8005ED28[i][j].name.bytes[k];
+            }
+            ending_selection_view.records[i].time[j].flags = D_8005ED28[i][j].flags;
+            ending_selection_view.records[i].time[j].character = D_8005ED28[i][j].character;
+        }
+        for (j = 0; j < 3; j++) {
+            ending_selection_view.records[i].score[j].value = D_8005EE90[i][j].value;
+            for (k = 0; k < 4; k++) {
+                ending_selection_view.records[i].score[j].name.bytes[k] =
+                    D_8005EE90[i][j].name.bytes[k];
+            }
+            ending_selection_view.records[i].score[j].flags = D_8005EE90[i][j].flags;
+            ending_selection_view.records[i].score[j].character =
+                D_8005EE90[i][j].character;
+        }
+        for (j = 0; j < 3; j++) {
+            ending_selection_view.records[i].trick[j].value = D_8005EFF8[i][j].value;
+            for (k = 0; k < 4; k++) {
+                ending_selection_view.records[i].trick[j].name.bytes[k] =
+                    D_8005EFF8[i][j].name.bytes[k];
+            }
+            ending_selection_view.records[i].trick[j].flags = D_8005EFF8[i][j].flags;
+            ending_selection_view.records[i].trick[j].character =
+                D_8005EFF8[i][j].character;
+        }
+        ending_selection_view.records[i].value = D_8005F160[i];
+        for (j = 0; j < 34; j++) {
+            ending_selection_view.records[i].name[j] = 0;
+            ending_selection_view.records[i].extra_name[j] = 0;
+        }
+        for (j = 0; j < 34; j++) {
+            if (!D_8005F188[i][j]) {
+                break;
+            }
+            ending_selection_view.records[i].name[j] = D_8005F188[i][j];
+        }
+    }
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            ending_selection_view.results[i].scores[j].value = D_8005F1B0[i][j].value;
+            for (k = 0; k < 4; k++) {
+                ending_selection_view.results[i].scores[j].name.bytes[k] =
+                    D_8005F1B0[i][j].name.bytes[k];
+            }
+            ending_selection_view.results[i].scores[j].flags = D_8005F1B0[i][j].flags;
+            ending_selection_view.results[i].scores[j].character =
+                D_8005F1B0[i][j].character;
+        }
+        for (j = 0; j < 34; j++) {
+            ending_selection_view.results[i].name[j] = 0;
+            ending_selection_view.results[i].extra_name[j] = 0;
+        }
+        for (j = 0; j < 34; j++) {
+            if (!D_8005F21C[i][j]) {
+                break;
+            }
+            ending_selection_view.results[i].name[j] = D_8005F21C[i][j];
+        }
+    }
+
+    for (j = 0; j < 3; j++) {
+        ending_selection_view.progress.scores[j].value = D_8005F228[j].value;
+        for (k = 0; k < 4; k++) {
+            ending_selection_view.progress.scores[j].name.bytes[k] =
+                D_8005F228[j].name.bytes[k];
+        }
+        ending_selection_view.progress.scores[j].flags = D_8005F228[j].flags;
+        ending_selection_view.progress.scores[j].character = D_8005F228[j].character;
+    }
+    for (j = 0; j < 34; j++) {
+        ending_selection_view.progress.name[j] = 0;
+        ending_selection_view.progress.extra_name[j] = 0;
+    }
+    ending_selection_view.progress.value = 800;
+    for (j = 0; j < 34; j++) {
+        if (!D_8005F24C[j]) {
+            break;
+        }
+        ending_selection_view.progress.name[j] = D_8005F24C[j];
+    }
+
+    for (j = 0; j < 3; j++) {
+        for (k = 0; k < 4; k++) {
+            ending_selection_view.entries[j].name.bytes[k] = D_8005F250[j].name.bytes[k];
+        }
+        ending_selection_view.entries[j].a = D_8005F250[j].a;
+        ending_selection_view.entries[j].b = D_8005F250[j].b;
+        ending_selection_view.entries[j].c = D_8005F250[j].c;
+        ending_selection_view.entries[j].value = D_8005F250[j].value;
+    }
+
+    D_80057FDC = 0;
+    for (i = 0; i < 2; i++) {
+        D_80057FE0[i][0] = 0;
+        D_80057FE0[i][1] = 0;
+        D_80057FE0[i][2] = 0;
+        D_80057FE0[i][3] = 0;
+    }
+    D_80058000 = 0;
+    for (i = 0; i < 2; i++) {
+        D_80058004[i][0] = 0;
+        D_80058004[i][1] = 0;
+        D_80058004[i][2] = 0;
+        D_80058004[i][3] = 0;
+    }
 }
