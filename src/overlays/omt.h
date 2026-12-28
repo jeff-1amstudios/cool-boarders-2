@@ -941,4 +941,65 @@ unsigned int func_8005F5E4(unsigned int time_limit, int elapsed);
 
 int func_80062124(FileLoadState *state, int mode);
 
+typedef struct OmtRacePlayer {
+    unsigned char unknown_0000[0x28];
+    unsigned int buttons;
+    VECTOR position;
+    short surface;
+    unsigned char unknown_003e[0x56];
+    short section;
+    unsigned char unknown_0096[0x56];
+    short previous_section;
+    unsigned char unknown_00ee[0xEC];
+    short heading;
+    unsigned char unknown_01dc[4];
+    int distance;
+    unsigned char unknown_01e4[0x4F4];
+    BpViewState *view;
+    unsigned char unknown_06dc[0x20];
+    int value_06fc;
+    unsigned char unknown_0700[0xAC];
+    unsigned char fade;
+    unsigned char unknown_07ad[0x27];
+    int value_07d4;
+    int value_07d8;
+    unsigned char unknown_07dc[0x24];
+    int remaining;
+    unsigned char unknown_0804[0x44];
+    BpRunScore *records;
+    unsigned char unknown_084c[0x36];
+    short record_index;
+    int record_pending;
+    unsigned char unknown_0888[0x420];
+    short secondary_pitch;
+    unsigned char unknown_0caa[4];
+    short lap;
+    unsigned char unknown_0cb0[4];
+    int frame;
+    unsigned char unknown_0cb8[4];
+    int playback;
+    unsigned char unknown_0cc0[10];
+    short finish_frame;
+    short result_frame;
+    unsigned char unknown_0cce[0x13A];
+    int lap_times[4];
+    unsigned short input_history[7500];
+    unsigned char unknown_48b0[8];
+    short value_48b8;
+    unsigned char unknown_48ba[0x26];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0x1C];
+    short active;
+    unsigned char unknown_4912[4];
+    signed char status;
+    unsigned char unknown_4917;
+    BpRider *rider;
+} OmtRacePlayer;
+
+typedef struct OmtFinishDelays {
+    short primary;
+    short secondary;
+} OmtFinishDelays;
+
 #endif

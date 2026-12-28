@@ -732,7 +732,7 @@ extern void func_80063B94(OmtPlayerResources *player, void *allocation, int enab
 extern void func_8005F180(OmtPlayerResources *player, BpRider *rider, int a, int b);
 extern int D_80099978;
 extern BpRider D_8009998C[1];
-extern void *D_80099988;
+extern BpViewState *D_80099988;
 extern BpMenuEntry D_800938C8[160];
 extern BpMenuEntry *D_8009AC64;
 extern int D_8009AC68;
@@ -779,6 +779,26 @@ extern BpModelHeader *D_8009ACEC;
 extern GsDOBJ2 D_8009ACF0;
 extern GsCOORDINATE2 D_8009AD00;
 extern BpModelHeader *D_8009C0D4;
+
+extern volatile short D_80091C58;
+extern short D_80091C5A;
+extern short D_80093C88;
+extern short D_80093C8A;
+extern int D_8005AB5C;
+extern char D_80091C94[7];
+extern char D_80091C9C[31];
+extern void func_8007C89C(int mode, int index);
+extern void func_8005F8E0(void);
+extern int func_80016860(int sample_index, unsigned char volume);
+extern void func_80064FF8(OmtImpactPlayer *player, int side, int flags);
+extern void func_8005F918(void);
+extern int func_800730D0(GsOT *ot, char **options, unsigned short count, short x, short y,
+                         unsigned int buttons, unsigned int previous);
+extern void func_8005EA4C(void);
+extern int func_800724F0(OmtPlayerResources *player, int index);
+extern void func_8007C9C8(int value);
+extern void func_80072A10(OmtPlayerResources *player, int index, int mode);
+extern int func_8005F6E8(BpRunPlayer *player);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -12954,4 +12974,576 @@ int func_80062828(FileLoadState *state, short *settings)
         GsMapModelingData((u_long *)&D_8009AD50->unknown_04);
     }
     return func_80062DFC();
+}
+
+// FUNCTION: OMT.BIN:0x8005BCB4
+int func_8005BCB4(int mode, int end_frame)
+{
+    int limit;
+    unsigned int previous_buttons2;
+    unsigned short checkpoint;
+    short result;
+    unsigned int buttons;
+    /* The OT index, input sample, saved active flag and nearby slot have disjoint lifetimes. */
+    unsigned int input_work;
+    unsigned int previous_buttons;
+    unsigned int pressed;
+    BpViewState *control;
+    int phase;
+    BpMenuEntry *event;
+    int index;
+    OmtRacePlayer *player;
+    OmtPlayerResources **players;
+    GsOT *draw_ot;
+    unsigned char shade;
+    BpNearbyPlayer *nearby;
+    int value;
+    short lap_count;
+    short lap;
+    /* Menu X, the lap timer base and the course ID have disjoint lifetimes. */
+    int scratch;
+    int frame_or_time;
+    short section;
+    int state;
+    unsigned int buttons2;
+    OmtRacePlayer *primary;
+    int allow_pause;
+    int running_state;
+    int pause_choice;
+    int pause_controller;
+    int previous_time;
+    int warning_delay;
+    unsigned short engine_volume;
+    short finished_fade;
+    int fade_step;
+    int fade_start;
+
+    buttons = 0;
+    pause_choice = -1;
+    buttons2 = 0;
+    pause_controller = -1;
+    previous_time = 0;
+    warning_delay = 150;
+    {
+        OmtFinishDelays delays = { 150, 150 };
+
+        fade_step = 5;
+        engine_volume = 0;
+        finished_fade = 0;
+        fade_start = end_frame - 255 / fade_step;
+        phase = end_frame;
+        primary = (OmtRacePlayer *)D_8009BD38;
+        if (fade_start == end_frame) {
+            fade_start = end_frame - 1;
+        }
+        D_80099974 = mode;
+        func_80015C8C(0x5ce, 0x100000, 0x21, 0);
+        func_8007C89C(4, 0);
+        D_80093D88 = primary->lap_times[0] + *D_8009BD10;
+        func_80017074(14, 2);
+        D_8009AC50[0] = func_8001F1A0(120000);
+        if (D_8009AC50[0] != 0) {
+            D_8009AC50[1] = func_8001F1A0(120000);
+        }
+        func_8001BCB4(-1, 2);
+        if (end_frame == 0) {
+            D_80099974 = 2;
+        }
+        if (D_80099974 == 2) {
+            state = 0;
+            func_80071CD0((OmtPlayerResources *)primary, 0, 4);
+            index = 0;
+            do {
+                player = (OmtRacePlayer *)(&D_8009BD38)[index];
+                checkpoint = player->lap + 1;
+                player->lap = checkpoint;
+                player->lap_times[(short)checkpoint] = 0;
+                for (frame_or_time = 0; frame_or_time < 3; ++frame_or_time) {
+                    ((OmtFramePlayer *)player)->surfaces[frame_or_time].kind = 0;
+                }
+                ++index;
+            } while (index < 1);
+        } else {
+            state = 3;
+            if (D_80099974 != 8) {
+                func_8005FB18((OmtPlayerResources *)primary, 5);
+            }
+            func_80071CD0((OmtPlayerResources *)primary, 0, 3);
+            index = 0;
+            do {
+                player = (OmtRacePlayer *)(&D_8009BD38)[index];
+                for (frame_or_time = 0; frame_or_time < 3; ++frame_or_time) {
+                    ((OmtFramePlayer *)player)->surfaces[frame_or_time].kind = 0;
+                }
+                ++index;
+            } while (index < 1);
+            fade_step = 255 / (phase - fade_start);
+        }
+        D_80099988->unknown_02 = D_80099988->state;
+        allow_pause = -(unsigned int)(state != 3);
+        running_state = state;
+        while (D_80099978 == 0) {
+            {
+                GsOT *ot;
+                int buffer;
+                input_work = 0;
+                buffer = GsGetActiveBuff();
+                GsSetWorkBase(D_8009AC50[buffer]);
+                ot = &D_8009AC14[buffer];
+                do {
+                    (&D_8009BF2C)[input_work] = &ot[input_work * 2];
+                    ClearOTagR((u_long *)ot[input_work * 2].org, 0x800);
+                    ++input_work;
+                } while ((int)input_work < 1);
+            }
+            {
+                unsigned int sample = func_800743E8();
+                previous_buttons = buttons;
+                buttons = sample;
+            }
+            input_work = func_8007449C(buttons);
+            previous_buttons2 = buttons2;
+            buttons2 = input_work;
+
+            /* Modes 6 through 8 use recorded input. */
+            if (D_80099974 < 9) {
+                index = 0;
+                if (D_80099974 <= 5)
+                    goto use_controller;
+                do {
+                    player = (OmtRacePlayer *)(&D_8009BD38)[index];
+                    frame_or_time = player->frame;
+                    ++index;
+                    player->buttons = player->input_history[frame_or_time];
+                } while (index < 1);
+            } else {
+                index = 0;
+            use_controller:
+                players = &D_8009BD38;
+                do {
+                    player = (OmtRacePlayer *)*players;
+                    if (index == 0 || player->playback == 0) {
+                        player->buttons = buttons;
+                    } else {
+                        frame_or_time = player->frame;
+                        player->buttons = player->input_history[frame_or_time];
+                    }
+                    ++players;
+                    ++index;
+                } while (index < 1);
+            }
+
+            draw_ot = D_8009BF2C;
+            if (D_8009BFB0 != 0) {
+                D_8009AC70.r0 = D_8009BFB0;
+                D_8009AC70.g0 = D_8009BFB0;
+                D_8009AC70.b0 = D_8009BFB0;
+                *(TILE *)D_80058ACC = D_8009AC70;
+                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_800908F8(&draw_ot->org[3], &D_8009AC90);
+            }
+            draw_ot = D_8009BF2C;
+            shade = primary->fade;
+            if (shade != 0) {
+                D_8009AC70.r0 = shade;
+                D_8009AC70.g0 = shade;
+                D_8009AC70.b0 = shade;
+                *(TILE *)D_80058ACC = D_8009AC70;
+                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_800908F8(&draw_ot->org[3], &D_8009AC90);
+            }
+            if (D_80099974 == 2) {
+                if ((buttons & 0x20) != 0) {
+                    if ((D_8009BF70[1] != 0) && (((buttons ^ previous_buttons) & buttons & 1) != 0)) {
+                        D_8009BF44 = -(unsigned int)(D_8009BF44 == 0);
+                    }
+                    if ((*D_8009BF70 != 0) && (((buttons ^ previous_buttons) & buttons & 2) != 0)) {
+                        D_8009AC60 = -(unsigned short)(D_8009AC60 != -1);
+                    }
+                }
+            } else {
+                index = 0;
+                if (D_8009BFB0 == 0) {
+                    if (D_80099974 == 8) {
+                        index = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x8f0) != 0);
+                    } else if (((buttons ^ previous_buttons) & buttons & 0x800) ||
+                               ((buttons2 ^ previous_buttons2) & buttons2 & 0x800)) {
+                        index = -1;
+                    }
+                }
+                if (index == -1) {
+                    fade_start = primary->frame;
+                    phase = fade_start + 255 / fade_step;
+                    if (primary->finish_frame < phase) {
+                        fade_step = 255 / (primary->finish_frame - fade_start);
+                    }
+                }
+                if (fade_start <= primary->frame) {
+                    if (primary->frame == fade_start) {
+                        func_8001742C(4);
+                    }
+                    limit = D_8009BFB0 + fade_step;
+                    limit = limit > 255 ? 255 : limit;
+                    D_8009BFB0 = limit;
+                    if (limit == 255) {
+                        D_80099978 = 3;
+                    }
+                }
+            }
+            if (D_8009C0CC != 0 && state == 0 && D_80099988->state != 3) {
+                state = 2;
+                running_state = 0;
+                pause_choice = -1;
+                pause_controller = -1;
+                func_8005F8E0();
+            }
+            switch (state) {
+            case 0:
+            case 3:
+                if (allow_pause && D_80099988->state != 3) {
+                    if ((buttons ^ previous_buttons) & buttons & 0x800) {
+                        running_state = state;
+                        state = 2;
+                        pause_choice = -1;
+                        pause_controller = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x800) != 0);
+                    }
+                    if (state - 1U < 2) {
+                        func_80016860(0x16, 0x80);
+                        func_8005F8E0();
+                    }
+                }
+                for (index = 0; index < 1; ++index) {
+                    player = (OmtRacePlayer *)(&D_8009BD38)[index];
+                    control = player->view;
+                    if (index != 0) {
+                        frame_or_time = D_8009BF5C;
+                        D_8009BF5C = 0;
+                    }
+                    input_work = (unsigned short)player->active;
+                    switch (control->state) {
+                    case 3:
+                        player->active = 0;
+                        func_80073B30((OmtRespawnPlayer *)player, 0);
+                        control->unknown_06 = -1;
+                        break;
+                    case 4:
+                        if (player->status > 0)
+                            goto normal_motion;
+                        player->active = 0;
+                        func_8007405C((OmtRespawnPlayer *)player, 0, -1);
+                        break;
+                    default:
+                    normal_motion:
+                        if (control->unknown_06) {
+                            func_8005FB18((OmtPlayerResources *)player, control->unknown_02);
+                            control->unknown_06 = 0;
+                        }
+                        control->unknown_02 = control->state;
+                        func_80064FF8((OmtImpactPlayer *)player, 0, 0);
+                        if (player->value_48b8) {
+                            func_800739F0((OmtImpactPlayer *)player, 60, &player->position);
+                        }
+                    }
+                    if (index != 0) {
+                        D_8009BF5C = frame_or_time;
+                    }
+                    player->active = input_work;
+                    /* Sign-extend the two 12-bit angles. */
+                    player->heading = (player->heading << 20) >> 20;
+                    player->secondary_pitch = (player->secondary_pitch << 20) >> 20;
+                }
+                break;
+            case 1:
+                if (((buttons ^ previous_buttons) & buttons & 0x800) ||
+                    ((buttons2 ^ previous_buttons2) & buttons2 & 0x800)) {
+                    state = running_state;
+                    func_8005F918();
+                    pause_controller = -1;
+                }
+                pressed = (buttons ^ previous_buttons) & buttons & 0x100;
+                if (pressed || ((buttons2 ^ previous_buttons2) & buttons2 & 0x100)) {
+                    state = 2;
+                    pause_controller = -(unsigned int)(pressed != 0);
+                }
+                break;
+            case 2:
+                func_8008FDCC(D_8009BF54, 0, 0x80, 0x80, 0x80);
+                func_8008FAA4(D_8009BF2C->org + 3, D_8009BF54, D_80091C94, -1, 13, 0);
+                if (pause_controller == -1) {
+                    scratch = (unsigned short)D_80091C58;
+                    pause_choice = func_800730D0(*(GsOT *const *)&D_8009BF2C, D_8009C100,
+                                                 6, (short)scratch, D_80091C5A, buttons, previous_buttons);
+                } else if (pause_controller == 0) {
+                    scratch = (unsigned short)D_80091C58;
+                    pause_choice = func_800730D0(0, D_8009C100, 6, (short)scratch,
+                                                 D_80091C5A, buttons2, previous_buttons2);
+                }
+                switch (pause_choice) {
+                case 3:
+                    D_80099978 = 1;
+                    break;
+                case 5:
+                    D_80099978 = 3;
+                    break;
+                case 4:
+                    D_80099978 = 2;
+                    break;
+                case -2:
+                case 0:
+                case 1:
+                case 2:
+                default:
+                    func_80072BB0();
+                    state = running_state;
+                    pause_choice = -1;
+                    pause_controller = -1;
+                    func_8005F918();
+                    break;
+                case -1:
+                    break;
+                }
+                break;
+            }
+
+            func_8005F04C(D_80099974, 0);
+            index = 0;
+            func_8005E758((OmtPlayerResources *)primary, primary->distance);
+            func_8005EA4C();
+
+            /* The per-player list leaves out the player's own slot. */
+            do {
+                player = (OmtRacePlayer *)(&D_8009BD38)[index];
+                frame_or_time = 0;
+                do {
+                    limit = 30;
+                    if (index != frame_or_time) {
+                        input_work = index < frame_or_time ? frame_or_time - 1 : frame_or_time;
+                        nearby = (BpNearbyPlayer *)((unsigned char *)player +
+                                                    (0x7fc + (short)input_work * sizeof(*nearby)));
+                        value = player->section;
+                        if (value == ((OmtRacePlayer *)(&D_8009BD38)[frame_or_time])->section) {
+                            limit = 3;
+                            nearby->player = frame_or_time;
+                        } else if (value == ((OmtRacePlayer *)(&D_8009BD38)[frame_or_time])->section + 1) {
+                            limit = 7;
+                            nearby->player = frame_or_time;
+                        }
+                        nearby->range = limit;
+                        if (limit < 30) {
+                            if (nearby->time < 0)
+                                nearby->time = 0;
+                        } else {
+                            nearby->time = -1;
+                        }
+                    }
+                    ++frame_or_time;
+                } while (frame_or_time < 1);
+                ++index;
+            } while (index < 1);
+
+            switch (D_80099974) {
+            case 2:
+                limit = ((primary->speed * 36 / 10) * 17) / 11;
+                if (limit < (primary->value_06fc >> 1)) {
+                    if (state == running_state && primary->rider->option < 1) {
+                        --warning_delay;
+                    }
+                } else {
+                    warning_delay = 150;
+                }
+                if (warning_delay == 0) {
+                    func_80068C20(-1);
+                    warning_delay = 150;
+                }
+                if (D_8009997C >= 0) {
+                    D_80093D88 = func_8005F5E4(D_80093D88, D_8009997C * 33);
+                }
+                limit = 1;
+                for (index = 0; index < limit; ++index) {
+                    player = (OmtRacePlayer *)(&D_8009BD38)[index];
+                    lap_count = player->lap;
+                    if (lap_count > 0) {
+                        lap = lap_count;
+                        scratch = D_80093D88;
+                        if (lap_count > 3)
+                            lap = 3;
+                        frame_or_time = scratch - player->lap_times[lap];
+                        if (frame_or_time >= 0) {
+                            player->remaining = frame_or_time;
+                            if (frame_or_time / 1000 == 10 && previous_time / 1000 != 10) {
+                                func_80068C20(-1);
+                            }
+                            (&delays.primary)[index] = 30;
+                        } else {
+                            if (state == running_state) {
+                                control = player->view;
+                                if ((unsigned int)((unsigned short)control->state - 3) > 1U) {
+                                    if ((&delays.primary)[index] > 0) {
+                                        player->velocity.vx /= 2;
+                                        player->velocity.vz /= 2;
+                                    } else {
+                                        /* The original writes 4 before overriding it below. */
+                                        D_80099978 = 4;
+                                    }
+                                    D_80099978 = 5;
+                                }
+                                --(&delays.primary)[index];
+                            }
+                            player->remaining = 0;
+                        }
+                        if (index == limit - 1) {
+                            previous_time = frame_or_time;
+                        }
+                    }
+                }
+                index = 0;
+                do {
+                    event = (BpMenuEntry *)(index * sizeof(*event) + (unsigned int)D_8009AC64);
+                    if (event->enabled) {
+                        section = primary->section;
+                        if (section == event->value && primary->previous_section != section) {
+                            previous_buttons = (unsigned short)event->unknown;
+                            event->enabled = 0;
+                            if ((short)previous_buttons == -1)
+                                primary->value_07d4 = 0;
+                            func_80068C20((short)previous_buttons);
+                        }
+                    }
+                    ++index;
+                } while (index < 10);
+                scratch = D_8009BF7C[10];
+                index = primary->surface;
+                if (scratch == 2 || scratch == 9) {
+                    if (index >= *(short *)((unsigned char *)&D_80093C88 + scratch * 4) &&
+                        index <= *(short *)((unsigned char *)&D_80093C8A + scratch * 4)) {
+                        engine_volume++;
+                    } else {
+                        engine_volume -= 5;
+                    }
+                }
+                if ((short)engine_volume > 0x80)
+                    engine_volume = 0x80;
+                if ((short)engine_volume < 0)
+                    engine_volume = 0;
+                if (state == running_state) {
+                    func_80015D84(0x100000, (short)engine_volume);
+                } else {
+                    func_80015D84(0x100000, 0);
+                }
+                break;
+            case 6:
+            case 7:
+            case 9:
+                if (end_frame <= primary->frame) {
+                    D_80099978 = 3;
+                    goto mode_done;
+                }
+                break;
+            case 8:
+                if (end_frame <= primary->frame) {
+                    D_80099978 = 3;
+                }
+                func_8008FDCC(D_8009BF54, 0, 0x40, 0x40, 0x80);
+                func_8008FDCC(D_8009BF54, 0, 0x80, 0x80, 0x80);
+                if ((primary->frame & 0x30) != 0) {
+                    func_8008FDCC(D_8009BF54, 0, 0x40, 0x40, 0x80);
+                    func_80075068(D_8009BF2C);
+                    func_8008FAA4(D_8009BF2C->org + 3, D_8009BF54, D_80091C9C, -1, 0xe, 0);
+                    func_8008FDCC(D_8009BF54, 0, 0x80, 0x80, 0x80);
+                }
+            default:
+            mode_done:
+                break;
+            }
+            /* Group the frame submission so state stays live in a saved register. */
+            do {
+                func_8005D1CC(state, running_state, -1);
+            } while (0);
+            if (running_state == 0 && primary->value_07d8 >= 0) {
+                D_80099978 = 5;
+            }
+            if (finished_fade == 0 && running_state == 0 && primary->record_pending == -1) {
+                func_8001742C(0x20);
+                finished_fade = -1;
+            }
+            if (primary->rider->unknown_66 == 0) {
+                D_80099978 = 5;
+            }
+            if (D_8005AB5C == -1) {
+                D_80099978 = 3;
+                func_8001E414();
+            }
+        }
+
+        if (D_80099974 == 6) {
+            D_80099978 = 8;
+        }
+        func_8001742C(4);
+        SpuSetKey(0, 0x1880ff);
+        switch (D_80099978) {
+        case 5:
+            primary->finish_frame = primary->frame;
+            result = func_800724F0((OmtPlayerResources *)primary, 0);
+            break;
+        case 4:
+        case 6:
+        case 7:
+            func_8007C9C8(0);
+            func_80072A10((OmtPlayerResources *)primary, 0, 0);
+            do {
+                GsOT *ot;
+                int buffer;
+                previous_buttons = 0;
+                buffer = GsGetActiveBuff();
+                GsSetWorkBase(D_8009AC50[buffer]);
+                ot = &D_8009AC14[buffer];
+                do {
+                    (&D_8009BF2C)[previous_buttons] = &ot[previous_buttons * 2];
+                    ClearOTagR((u_long *)ot[previous_buttons * 2].org, 0x800);
+                    ++previous_buttons;
+                } while ((int)previous_buttons < 1);
+            } while (0);
+            result = -2;
+            break;
+        case 8:
+            result = -1;
+            break;
+        case 1:
+            result = 2;
+            break;
+        case 2:
+            result = 1;
+            break;
+        default:
+            result = 0;
+            break;
+        }
+        if (D_80099974 == 2) {
+            func_800738EC(primary->records + primary->record_index);
+        }
+        DrawSync(0);
+        func_8001F378(D_8009AC50[0]);
+        func_8001F378(D_8009AC50[1]);
+        func_8001728C();
+        SpuSetKey(0, 0x7f0000);
+        if (D_80099978 == 5) {
+            index = 0;
+            do {
+                OmtRacePlayer *finished = (OmtRacePlayer *)(&D_8009BD38)[index];
+                ++index;
+                finished->result_frame = finished->frame;
+            } while (index < 1);
+        }
+        if (result == -1) {
+            result = func_8005F6E8((BpRunPlayer *)primary);
+        }
+        func_8001728C();
+        func_80015F98();
+        SpuSetKey(0, 0x7f80ff);
+        return result;
+    }
 }
