@@ -233,4 +233,10 @@ int func_8005AB6C(FileLoadState *state);
 
 void func_8005B7D4(GsOT *tables);
 
+typedef struct ModeTitleTable {
+    const unsigned char *entries[6];
+} ModeTitleTable;
+
+PACKET *func_8005E560(GsOT *buffers, PACKET *packet, short selection);
+
 #endif

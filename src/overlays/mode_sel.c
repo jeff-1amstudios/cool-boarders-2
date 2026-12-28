@@ -315,6 +315,20 @@ extern short D_800570DE;
 extern short D_800570FC;
 extern volatile int card_extra_selected_record;
 
+extern char D_8006FC08[12];
+extern char D_8006FC14[8];
+extern char D_8006FC1C[10];
+extern char D_8006FC28[11];
+extern char D_8006FC34[11];
+extern char D_8006FC40[8];
+extern ModeTitleTable D_8006FC48;
+extern short D_800704E0;
+extern short D_800714C0;
+extern PACKET *func_80060B34(GsOT *buffers, PACKET *packet, short selection);
+extern PACKET *func_80062110(GsOT *buffers, PACKET *packet);
+extern PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x, short y,
+                             SVECTOR *rotation);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -5654,4 +5668,55 @@ void func_8005B7D4(GsOT *tables)
             dx[i] += vx[i];
         }
     }
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005E560
+PACKET *func_8005E560(GsOT *buffers, PACKET *packet, short selection)
+{
+    ModeTitleTable titles = D_8006FC48;
+    SVECTOR rotation;
+    int titleIndex;
+    short mode;
+    short length;
+    short i;
+
+    rotation.vz = -348;
+    rotation.vx = 0;
+    rotation.vy = 0;
+
+    titleIndex = selection & 0xF;
+    if (D_800704E0 != titleIndex) {
+        D_800714C0 = 228;
+        D_800704E0 = selection & 0xF;
+    }
+
+    mode = selection & 0xF;
+    if (mode != 6 && mode != 7) {
+        length = strlen(titles.entries[titleIndex]);
+    } else {
+        length = 0;
+    }
+
+    packet = func_8005E85C(buffers, packet, selection);
+    packet = func_8005F9C0(buffers, packet, selection);
+    packet = func_80060B34(buffers, packet, selection);
+    packet = func_80060F38(buffers, packet, selection);
+    packet = func_80062110(buffers, packet);
+    if (mode != 6 && mode != 7) {
+        packet = func_80063C58(buffers, packet, selection);
+    }
+
+    for (i = 0; i < length; i++) {
+        mode = titles.entries[selection & 0xF][i];
+        if (mode != ' ') {
+            packet = func_800638D8(buffers, packet, mode - 'A', -8,
+                                  D_800714C0 + i * 24, &rotation);
+        }
+    }
+
+    D_800714C0 -= 2;
+    if (D_800714C0 < 170 - length * 24) {
+        D_800714C0 = 228;
+    }
+    return packet;
 }
