@@ -190,8 +190,8 @@ segments:
     - c
     - func_80066DA0
   - - 50708
-    - asm
-    - body_after_80066DA0
+    - c
+    - func_8006717C
   - - 51048
     - c
     - func_800672D0

@@ -5981,3 +5981,32 @@ PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x, short
     buffers[(short)active].org[15].p = (unsigned long)D_8007150C;
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x8006717C
+PACKET *func_8006717C(GsOT *buffers, PACKET *packet, CardGameSettings *settings, int mode)
+{
+    const char *name = (const char *)settings;
+    short selection = mode;
+    short i;
+    char text[8];
+    int style;
+
+    if (*(unsigned char *)settings == 0) {
+        for (i = 0; i < 4; i++) {
+            text[0] = '?';
+            text[1] = 0;
+            packet = func_80065978(buffers, packet, text, i * 18 + 224, 138, 0);
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            text[0] = name[i];
+            style = (unsigned short)(i == selection - 1);
+            if (text[0] == '@') {
+                text[0] = '?';
+            }
+            text[1] = 0;
+            packet = func_80065978(buffers, packet, text, i * 18 + 224, 138, style);
+        }
+    }
+    return packet;
+}
