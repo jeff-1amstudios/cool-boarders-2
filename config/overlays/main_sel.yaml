@@ -140,8 +140,8 @@ segments:
     - c
     - func_80062748
   - - 32308
-    - asm
-    - body_7e34
+    - c
+    - func_8006299C
   - - 33384
     - c
     - func_80062DD0

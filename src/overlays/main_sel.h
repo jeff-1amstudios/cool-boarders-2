@@ -321,4 +321,10 @@ typedef struct SelectionMovementTable {
 
 short func_80060C8C(GsOT *tables, int player);
 
+typedef struct SelectionHeadingExpansion {
+    short values[7];
+} SelectionHeadingExpansion;
+
+PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+
 #endif

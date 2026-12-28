@@ -444,3 +444,6 @@ strlen = 0x800449B8; // type:func
 D_80079F8C = 0x80079F8C; // size:0x14
 func_80063F6C = 0x80063F6C; // type:func
 D_8007AF3E = 0x8007AF3E; // size:0x2
+D_80079FA0 = 0x80079FA0; // size:0xe
+D_8007AF2C = 0x8007AF2C; // size:0x2
+D_8007AF30 = 0x8007AF30; // size:0x2
