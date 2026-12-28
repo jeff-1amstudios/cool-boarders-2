@@ -710,6 +710,24 @@ extern void func_80090968(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 extern MATRIX D_8009C0D8;
 
+#include "ending.h"
+
+extern void func_8001BF08(void);
+extern void func_80012770(int width, int height);
+extern int func_80062124(FileLoadState *state, int mode);
+extern int func_8001EC78(void *data);
+extern int func_8001C67C(unsigned int *state, int mode);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern int func_8001C130(FileLoadState *state, short mode);
+extern void func_8001827C(void);
+extern EndingSelectionView ending_selection_view;
+extern short D_800570DC;
+extern short D_80047CF8[10];
+extern CardGameSettings *D_8009BD40;
+extern int *D_8009BF34;
+extern CardGameRecord *D_8009BD30;
+extern int D_8009BF6C;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -11523,4 +11541,107 @@ int func_80072D70(GsOT *ot, char *prompt, int column, int row,
     height = D_8009BD58[D_8009BF54].sprite.h;
     draw_choice_highlight(ot, D_800942FC, row * height - (D_80058E18 >> 1), width, height);
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    int result;
+    short saved_record;
+    FileLoadState *assets;
+    unsigned char *base;
+
+    func_8001BF08();
+    base = (unsigned char *)&ending_selection_view;
+    D_8009BD40 = (CardGameSettings *)(base + 0x2C);
+    D_8009BF70 = (short *)(base + 0x46);
+    D_8009BF7C = (short *)base;
+    D_8009BF34 = (int *)(base + 0x50);
+    D_80047D14 = 0;
+    D_8009BD30 = omt_record_base(base) + D_800570DC;
+    SpuSetKey(0, 0x800000);
+    /* The mode 0 path reads file pointers from addresses 0x0C and 0x10. */
+    assets = 0;
+    if (((BpSelectionView *)D_8009BF7C)->mode == 0) {
+        state->file_5c = 0;
+    }
+    func_80012770(320, 240);
+    D_8009BF6C = state->unknown_04;
+    saved_record = ((BpSelectionView *)D_8009BF7C)->record;
+    switch (((BpSelectionView *)D_8009BF7C)->mode) {
+    case 0:
+    case 5:
+        ((BpSelectionView *)D_8009BF7C)->record = 14;
+        break;
+    case 1:
+        ((BpSelectionView *)D_8009BF7C)->record =
+            D_80047CF8[((BpSelectionView *)D_8009BF7C)->course];
+        break;
+    case 2:
+    case 3:
+    case 4:
+        ((BpSelectionView *)D_8009BF7C)->record =
+            saved_record == 10 ? 0 : D_80047CF8[saved_record];
+        break;
+    case 7:
+        ((BpSelectionView *)D_8009BF7C)->record = 15;
+        break;
+    case 8:
+        ((BpSelectionView *)D_8009BF7C)->record = 20;
+        break;
+    default:
+        ((BpSelectionView *)D_8009BF7C)->record = 0;
+        break;
+    }
+    result = func_80062124(state, 0);
+    ((BpSelectionView *)D_8009BF7C)->record = saved_record;
+    if (result < 5) {
+        if (result >= 2) goto handle_mode;
+        goto restart;
+    } else {
+        if (result == 5) goto finish;
+        goto restart;
+    }
+
+handle_mode:
+    switch (((BpSelectionView *)D_8009BF7C)->mode) {
+    case 0:
+        ((BpSelectionView *)D_8009BF7C)->mode = 1;
+        func_80015C8C(0xDC9, 0x800000, 12, 192);
+        func_8001EC78(assets->file_13);
+        DrawSync(0);
+        func_8001EC78(assets->file_14);
+        DrawSync(0);
+        func_8005AEB8(state);
+        return func_8001C67C((unsigned int *)state, 2);
+    case 1:
+        func_80015C8C(0xDC9, 0x800000, 12, 192);
+        ((BpSelectionView *)D_8009BF7C)->mode = 0;
+        ++*D_8009BF34;
+        if (result == 2) {
+            func_8005AEB8(state);
+            result = func_8001C67C((unsigned int *)state, 1);
+            state->file_5c = 0;
+            return result;
+        }
+        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        return 6;
+    case 2: goto other_mode;
+    case 3: goto other_mode;
+    case 4: goto other_mode;
+    case 5: goto other_mode;
+    case 6: goto other_mode;
+    case 7: goto other_mode;
+    case 8: goto other_mode;
+    }
+other_mode:
+    func_8001C208((ModeAssetLoadState *)state, 0);
+    goto finish;
+
+restart:
+    func_8001BF08();
+    func_8001C130(state, 1);
+finish:
+    func_8001827C();
+    return 3;
 }

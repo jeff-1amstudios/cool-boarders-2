@@ -927,4 +927,10 @@ typedef struct OmtKidHeader {
 void func_8008F170(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
                    VECTOR *out);
 
+static __inline__ CardGameRecord *omt_record_base(unsigned char *base)
+{
+    CardGameRecord *records = (CardGameRecord *)(base + 0x59C);
+    return records;
+}
+
 #endif
