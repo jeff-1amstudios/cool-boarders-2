@@ -905,3 +905,4 @@ RCpolyGT3 = 0x800250C0; // type:func
 SetPolyGT3 = 0x80028DAC; // type:func
 GsTMDdivTG3L = 0x80024A48; // type:func
 SetPolyGT4 = 0x80028DFC; // type:func
+GsTMDdivTF3L = 0x80024600; // type:func

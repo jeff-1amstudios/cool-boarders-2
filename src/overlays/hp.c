@@ -976,6 +976,9 @@ extern u_long *RCpolyGT3(POLY_GT3 *packet, DIVPOLYGON3 *divp);
 extern PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
                             int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
 
+extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                            int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -10593,6 +10596,231 @@ PACKET *func_8008D6A4(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
                                         ((GsOT_TAG *)tri)->p = tag->p;
                                         tag->p = (u_long)tri;
                                         packet += sizeof(POLY_GT3);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        count--;
+        primitive++;
+    }
+    return packet;
+}
+
+// FUNCTION: HP.BIN:0x8008E1B4
+PACKET *func_8008E1B4(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
+                      PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    long dp, flag, depth, facing;
+    SVECTOR *v0, *v1, *v2, *normal;
+    BpGT3Division *div = &scratch->division;
+    DVECTOR *screen = scratch->screen;
+    DVECTOR *third;
+    GsOT_TAG *bucket;
+    POLY_FT3 *tri;
+    POLY_FT4 *quad;
+    int result;
+    short c0, c1, c2;
+    int i, n;
+
+    while (count != 0) {
+        BpTexturedTriangle *face = primitive;
+        unsigned short index0 = primitive->vertex0;
+        unsigned short index1 = primitive->vertex1;
+        unsigned short index2 = primitive->vertex2;
+        unsigned short normal_index = primitive->normal;
+
+        color.r = 128;
+        color.g = 128;
+        color.b = 128;
+        color.cd = 0x24;
+        v0 = vertices + index0;
+        v1 = vertices + index1;
+        v2 = vertices + index2;
+        normal = normals + normal_index;
+
+        /* Transform and project all three vertices. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r"(v0), "r"(v1), "r"(v2) : "memory");
+        third = &screen[2];
+        __asm__ volatile (
+            "swc2 $12, 0(%1)\n\tswc2 $13, 0(%2)\n\tswc2 $14, 0(%0)"
+            : "=r"(third) : "r"(screen), "r"(&screen[1]),
+                "0"(third) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(&dp) : "memory");
+        {
+            volatile long *dest = &flag;
+            long long status;
+
+            /* Keep the FLAG destination live through the transfer delay.
+             * The conservative clobbers reproduce the original t4 scratch choice. */
+            __asm__ volatile ("cfc2 %L0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$7", "$8", "$9", "$10", "$11", "memory");
+            *dest = (long)status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
+
+        if (depth >= D_8009B85C) {
+            if (flag >= 0) {
+                result = func_8008B880(screen, &screen[1], third);
+            }
+            if (flag >= 0 && result == -1) {
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r"(*(long *)&screen[0]), "r"(*(long *)&screen[1]),
+                        "r"(*(long *)&screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&facing) : "memory");
+                if (facing > 0) {
+                    if (D_8005AB58) {
+                        div->level = D_8005AB58;
+                        div->width = D_80058E10;
+                        div->height = D_80058E18;
+                        packet = GsTMDdivTF3L((TMD_P_TF3 *)primitive, (VERT *)vertices,
+                                              (VERT *)normals, packet, 1, shift, ot,
+                                              (DIVPOLYGON3 *)div);
+                    } else {
+                        tri = (POLY_FT3 *)packet;
+                        SetPolyFT3(tri);
+                        __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                                          : : "r"(normal) : "memory");
+                        __asm__ volatile (
+                            "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041B"
+                            : : "r"(&color) : "memory");
+                        __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&tri->r0) : "memory");
+                        tri->tpage = primitive->tpage;
+                        tri->clut = primitive->clut;
+                        *(long *)&tri->x0 = *(long *)&screen[0];
+                        *(long *)&tri->x1 = *(long *)&screen[1];
+                        *(long *)&tri->x2 = *(long *)&screen[2];
+                        *(short *)&tri->u0 = primitive->uv0;
+                        *(short *)&tri->u1 = primitive->uv1;
+                        *(short *)&tri->u2 = primitive->uv2;
+                        tri->code = 0x24;
+                        depth >>= shift;
+                        ((GsOT_TAG *)tri)->p = ot->org[depth].p;
+                        ot->org[depth].p = (u_long)tri;
+                        packet += sizeof(POLY_FT3);
+                    }
+                }
+            } else {
+                if (flag >= 0) {
+                    result = -1;
+                } else {
+                    c0 = BpClipCode(screen[0].vx, screen[0].vy);
+                    c1 = BpClipCode(screen[1].vx, screen[1].vy);
+                    c2 = BpClipCode(screen[2].vx, screen[2].vy);
+                    if (!c0 || !c1 || !c2 ||
+                        ((c0 & 3) != (c1 & 3) && (c0 & 12) != (c1 & 12)) ||
+                        ((c1 & 3) != (c2 & 3) && (c1 & 12) != (c2 & 12)) ||
+                        ((c2 & 3) != (c0 & 3) && (c2 & 12) != (c0 & 12))) {
+                        result = -1;
+                    } else {
+                        result = 0;
+                    }
+                }
+
+                if (result == -1) {
+                    n = Clip3FTP(v0, v1, v2, &face->uv0, &face->uv1, &face->uv2, clipped);
+                    if (n >= 3) {
+                        __asm__ volatile (
+                            "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                            "nop\n\tnop\n\tcop2 0x1400006"
+                            : : "r"(*(long *)&clipped[0]->sxy), "r"(*(long *)&clipped[1]->sxy),
+                                "r"(*(long *)&clipped[2]->sxy));
+                        __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&facing) : "memory");
+                        if (facing > 0) {
+                            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                                              : : "r"(normal) : "memory");
+                            __asm__ volatile (
+                                "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041B"
+                                : : "r"(&color) : "memory");
+                            __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&color) : "memory");
+                            depth >>= shift;
+                            bucket = &ot->org[depth];
+                            if (D_8005AB58) {
+                                for (i = 1; i < n - 1; i++) {
+                                    div->level = D_8005AB58;
+                                    div->width = D_80058E10;
+                                    div->height = D_80058E18;
+                                    div->clut = primitive->clut;
+                                    div->tpage = primitive->tpage;
+                                    div->color = color;
+                                    div->corners[0] = &div->vertices[0];
+                                    div->corners[1] = &div->vertices[1];
+                                    div->tag = bucket;
+                                    div->corners[2] = &div->vertices[2];
+
+                                    div->vertices[0].v = clipped[i]->v;
+                                    div->vertices[0].uv = *(long *)&clipped[i]->txuv;
+                                    div->vertices[0].rgb = color;
+                                    div->vertices[0].sxy = clipped[i]->sxy;
+                                    div->vertices[0].z = clipped[i]->sxyz.vz;
+
+                                    div->vertices[1].v = clipped[i + 1]->v;
+                                    div->vertices[1].uv = *(long *)&clipped[i + 1]->txuv;
+                                    div->vertices[1].rgb = color;
+                                    div->vertices[1].sxy = clipped[i + 1]->sxy;
+                                    div->vertices[1].z = clipped[i + 1]->sxyz.vz;
+
+                                    div->vertices[2].v = clipped[0]->v;
+                                    div->vertices[2].uv = *(long *)&clipped[0]->txuv;
+                                    div->vertices[2].rgb = color;
+                                    div->vertices[2].sxy = clipped[0]->sxy;
+                                    div->vertices[2].z = clipped[0]->sxyz.vz;
+
+                                    packet = (PACKET *)RCpolyFT3((POLY_FT3 *)packet,
+                                                                  (DIVPOLYGON3 *)div);
+                                }
+                            } else {
+                                /* Emit two fan triangles as a quad where possible. */
+                                for (i = 1; i < n - 1; i++) {
+                                    if (i < n - 2) {
+                                        quad = (POLY_FT4 *)packet;
+                                        SetPolyFT4(quad);
+                                        quad->tpage = primitive->tpage;
+                                        quad->clut = primitive->clut;
+                                        *(u_long *)&quad->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(short *)&quad->u0 = clipped[i]->txuv;
+                                        *(u_long *)&quad->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(short *)&quad->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&quad->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(short *)&quad->u2 = clipped[0]->txuv;
+                                        *(u_long *)&quad->x3 = *(u_long *)&clipped[i + 2]->sxy;
+                                        *(short *)&quad->u3 = clipped[i + 2]->txuv;
+                                        *(u_long *)&quad->r0 = *(u_long *)&color;
+                                        quad->code = 0x2C;
+                                        ((GsOT_TAG *)quad)->p = bucket->p;
+                                        bucket->p = (u_long)quad;
+                                        packet += sizeof(POLY_FT4);
+                                        i++;
+                                    } else {
+                                        tri = (POLY_FT3 *)packet;
+                                        SetPolyFT3(tri);
+                                        tri->tpage = primitive->tpage;
+                                        tri->clut = primitive->clut;
+                                        *(u_long *)&tri->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(short *)&tri->u0 = clipped[i]->txuv;
+                                        *(u_long *)&tri->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(short *)&tri->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&tri->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(short *)&tri->u2 = clipped[0]->txuv;
+                                        *(u_long *)&tri->r0 = *(u_long *)&color;
+                                        tri->code = 0x24;
+                                        ((GsOT_TAG *)tri)->p = bucket->p;
+                                        bucket->p = (u_long)tri;
+                                        packet += sizeof(POLY_FT3);
                                     }
                                 }
                             }
