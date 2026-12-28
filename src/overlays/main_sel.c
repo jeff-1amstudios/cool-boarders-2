@@ -445,6 +445,16 @@ extern SelectionPulseOffsets D_8007A31C;
 extern short D_8007CBC8;
 extern short D_8007CBCC;
 
+extern SelectionCursorPositions D_8007A32C;
+extern POLY_FT4 *D_8007CD34;
+extern short D_8007CD38;
+extern short D_8007CD3A;
+extern short D_8007CD3C;
+extern short D_8007CD3E;
+extern PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_80072368(GsOT *tables, PACKET *cursor, int selection, int x, int y);
+extern void func_80073980(GsOT *tables, int selection);
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -8585,4 +8595,169 @@ short func_800705F0(unsigned long *model, unsigned long *buffer, int index)
         } while (i < count);
     }
     return (short)count;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80071110
+short func_80071110(GsOT *tables)
+{
+    SelectionCursorWork work;
+    short selection;
+    unsigned short parent_selection;
+    short transition_done;
+    RECT *rect;
+    short outcome;
+    unsigned char uv_start;
+    unsigned char u_right;
+    unsigned char v_bottom;
+
+    work.positions = D_8007A32C;
+    selection = 0;
+
+    /* These four halfwords are passed together as a RECT. */
+    D_8007CD38 = 45;
+    D_8007CD3A = -112;
+    D_8007CD3C = 112;
+    D_8007CD3E = 48;
+    for (;;) {
+        D_8007CD34 = (POLY_FT4 *)func_8005BF24(tables, D_80058ACC, 11);
+        D_80058ACC = (PACKET *)(D_8007CD34 + 1);
+        ((PrimitiveTag *)D_8007CD34)->length = 9;
+        D_8007CD34->code = 0x2c;
+        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
+        D_8007CD34->clut = GetClut(0x310, 0x1c7);
+        D_8007CD34->u0 = 0x90;
+        D_8007CD34->v0 = 0x90;
+        D_8007CD34->u1 = 0xff;
+        D_8007CD34->v1 = 0x90;
+        D_8007CD34->u2 = 0x90;
+        D_8007CD34->v2 = 0xbf;
+        D_8007CD34->u3 = 0xff;
+        D_8007CD34->v3 = 0xbf;
+        if ((short)func_8005D9B4(tables, (RECT *)&D_8007CD38, 0, 3, D_8007CD34) != 0) {
+            break;
+        }
+        func_8005BC48(tables);
+    }
+    func_8005BC48(tables);
+
+    transition_done = 0;
+    D_8007CD38 = -152;
+    D_8007CD3A = -112;
+    for (;;) {
+        D_8007CD34 = (POLY_FT4 *)func_80072D00(tables, D_80058ACC, 4);
+        D_80058ACC = (PACKET *)(D_8007CD34 + 1);
+        ((PrimitiveTag *)D_8007CD34)->length = 9;
+        D_8007CD34->code = 0x2c;
+        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
+        D_8007CD34->clut = GetClut(0x310, 0x1c7);
+        D_8007CD34->u0 = 0x90;
+        D_8007CD34->v0 = 0x90;
+        D_8007CD34->u1 = 0xff;
+        D_8007CD34->v1 = 0x90;
+        D_8007CD34->u2 = 0x90;
+        D_8007CD34->v2 = 0xbf;
+        D_8007CD34->u3 = 0xff;
+        D_8007CD34->v3 = 0xbf;
+        if (transition_done != 0) {
+            D_80058ACC = func_80072368(tables, D_80058ACC, 9, 8, 8);
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                break;
+            }
+        } else {
+            transition_done = func_8005D9B4(tables, (RECT *)&D_8007CD38, 1, 3, D_8007CD34);
+        }
+        func_8005BC48(tables);
+    }
+
+    for (;;) {
+        func_8005D734();
+        D_80058ACC = func_80072368(tables, D_80058ACC, 9, 8, 8);
+        D_80058ACC = func_80072D00(tables, D_80058ACC, selection);
+        if (!(selection & 0x100)) {
+            D_80058ACC = func_8005C108(tables, D_80058ACC,
+                work.positions.values[selection].vx, work.positions.values[selection].vy, 1);
+        }
+        func_8005BC48(tables);
+        if (D_800570E0 == 3) {
+            D_8007CDAE |= D_8007CDB0;
+            D_8007CDA6 |= D_8007CDA8;
+            D_8007CDAA |= D_8007CDAC;
+        }
+        selection = func_800733FC(selection);
+        if (selection == -3) {
+            func_80073980(tables, D_8007CD40);
+            selection = 0x102;
+        }
+        if (selection == -2) {
+            outcome = 1;
+            goto done;
+        }
+        if (selection == -1) {
+            break;
+        }
+    }
+
+    /* Reverse the transition when returning to the parent menu. */
+    uv_start = 0x90;
+    u_right = 0xff;
+    v_bottom = 0xbf;
+    rect = (RECT *)&D_8007CD38;
+    for (;;) {
+        D_8007CD34 = (POLY_FT4 *)func_80072D00(tables, D_80058ACC, 4);
+        D_80058ACC = (PACKET *)(D_8007CD34 + 1);
+        ((PrimitiveTag *)D_8007CD34)->length = 9;
+        D_8007CD34->code = 0x2c;
+        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
+        D_8007CD34->clut = GetClut(0x310, 0x1c7);
+        D_8007CD34->u0 = uv_start;
+        D_8007CD34->v0 = uv_start;
+        D_8007CD34->u1 = u_right;
+        D_8007CD34->v1 = uv_start;
+        D_8007CD34->u2 = uv_start;
+        D_8007CD34->v2 = v_bottom;
+        D_8007CD34->u3 = u_right;
+        D_8007CD34->v3 = v_bottom;
+        if ((short)func_8005D9B4(tables, rect, 0, 3, D_8007CD34) != 0) {
+            break;
+        }
+        func_8005BC48(tables);
+    }
+
+    parent_selection = 11;
+    transition_done = 0;
+    rect->x = 45;
+    D_8007CD3A = -112;
+    for (;;) {
+        D_8007CD34 = (POLY_FT4 *)func_8005BF24(tables, D_80058ACC, parent_selection);
+        D_80058ACC = (PACKET *)(D_8007CD34 + 1);
+        ((PrimitiveTag *)D_8007CD34)->length = 9;
+        D_8007CD34->code = 0x2c;
+        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
+        D_8007CD34->clut = GetClut(0x310, 0x1c7);
+        D_8007CD34->u0 = 0x90;
+        D_8007CD34->v0 = 0x90;
+        D_8007CD34->u1 = 0xff;
+        D_8007CD34->v1 = 0x90;
+        D_8007CD34->u2 = 0x90;
+        D_8007CD34->v2 = 0xbf;
+        D_8007CD34->u3 = 0xff;
+        D_8007CD34->v3 = 0xbf;
+        if (transition_done != 0) {
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                outcome = 0;
+                goto done;
+            }
+        } else {
+            transition_done = func_8005D9B4(tables, (RECT *)&D_8007CD38, 1, 3, D_8007CD34);
+        }
+        func_8005BC48(tables);
+        if (transition_done != 0) {
+            parent_selection = 9;
+        }
+    }
+
+done:
+    return outcome;
 }

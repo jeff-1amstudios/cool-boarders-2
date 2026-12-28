@@ -290,8 +290,11 @@ segments:
     - c
     - func_80070EEC
   - - 91560
+    - c
+    - func_80071110
+  - - 93512
     - asm
-    - body_165a8
+    - body_16d48
   - - 93996
     - c
     - func_80071A94

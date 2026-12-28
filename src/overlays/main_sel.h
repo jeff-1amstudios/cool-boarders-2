@@ -350,4 +350,17 @@ void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
 
 short func_800705F0(unsigned long *model, unsigned long *buffer, int index);
 
+typedef struct SelectionCursorPositions {
+    DVECTOR values[4];
+} SelectionCursorPositions;
+
+/* Local storage from sp+0x18 to the first register save at sp+0x30.
+ * Only the four cursor positions are copied from the overlay. */
+typedef struct SelectionCursorWork {
+    SelectionCursorPositions positions;
+    unsigned char unknown_10[8];
+} SelectionCursorWork;
+
+short func_80071110(GsOT *tables);
+
 #endif
