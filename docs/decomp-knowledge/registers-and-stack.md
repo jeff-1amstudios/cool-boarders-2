@@ -279,6 +279,19 @@ Recipe: old-gcc 0.17 gcc-2.7.2-psx cc1 `-O2 -G0 -mips1`, maspsx
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`;
 32-bit pointers, word-sized buffer result narrowed at indexed access.
 
+Further REG-W001 evidence, reviewed 2026-12-28: `MAIN_SEL.BIN:0x8007438C`,
+accepted `670bfd4f13da0a4fd7d22f618eeae09423370dcf`, uses a single-pass
+`do { clut_y = 0x1d2; } while (0)` scope in case 0x40, retaining a separate
+V-assignment scope. In retained `adapt.i.lreg` / `rows.i.lreg`, pseudo 83
+(CLUT Y) rises from six to seven references across 41 instructions; pseudo 85
+(V) remains seven across 47. Global allocation order changes 85/83 to 83/85,
+and dispositions swap CLUT Y from s2 to s1 and V from s1 to s2. The accepted
+source and exact containing-file comparison confirm the resulting match;
+whole-switch scoping instead moves another constant load incorrectly. This is
+an allocator diagnostic example, not a general scope-to-register guarantee or
+proof of original source spelling. Same gcc-2.7.2-psx/maspsx recipe as above;
+[review and retained evidence](reviews/1798423310855269000.md).
+
 ## REG-003 — Verified: indexed traversal can change saved-register allocation
 
 Scope: `BP.BIN:0x8009479C`, accepted commit
