@@ -478,6 +478,9 @@ extern SelectionOptionOrigins D_8007A3E8;
 extern SelectionOptionOffsets D_8007A3F8;
 extern SelectionOptionFooterOffsets D_8007A438;
 
+extern SelectionMenuCoordinates D_8007A440;
+extern PACKET *func_8007467C(GsOT *tables, PACKET *cursor, int selection);
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -9203,4 +9206,82 @@ PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection)
         }
     }
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80073980
+void func_80073980(GsOT *tables, int option)
+{
+    SelectionMenuCoordinates coordinates = D_8007A440;
+    short state[4];
+    short flags = 0x1102;
+    short selection = 0;
+    short mode = option;
+
+    state[0] = 2;
+    if (mode == 1 && *D_8007CDA0 == 0) {
+        state[0] = 8;
+    }
+    for (;;) {
+        func_8005D734();
+        if (state[0] != 0) {
+            D_80058ACC = func_80073C78(tables, D_80058ACC, state, selection);
+        }
+        D_80058ACC = func_80072368(tables, D_80058ACC, 9, 8, 8);
+        D_80058ACC = func_80072D00(tables, D_80058ACC, flags);
+        if (flags & 0x400) {
+            D_80058ACC = func_8005C108(tables, D_80058ACC,
+                coordinates.values[flags >> 13].vx,
+                coordinates.values[flags >> 13].vy, 1);
+            if (flags & 0x1000) {
+                D_80058ACC = func_8007467C(tables, D_80058ACC, 1);
+            } else {
+                D_80058ACC = func_8007467C(tables, D_80058ACC, 2);
+            }
+        }
+        func_8005BC48(tables);
+        if (state[0] == 1) {
+            break;
+        }
+        if (state[0] == 0) {
+            flags |= 0x400;
+            if (D_8007CDAE & 0x30) {
+                func_80015B70(5, 127);
+                return;
+            }
+            if (D_8007CDAE & 0x40) {
+                switch (mode) {
+                case 0:
+                    if (((flags >> 12) & D_8007CD44) == 0) {
+                        func_80015B70(6, 127);
+                    } else {
+                        func_80015B70(4, 127);
+                        selection = flags >> 13;
+                        state[0] = 3;
+                    }
+                    break;
+                case 1:
+                    if ((flags >> 12) & D_8007CD44) {
+                        func_80015B70(4, 127);
+                        selection = flags >> 13;
+                        state[0] = 7;
+                    } else {
+                        func_80015B70(4, 127);
+                        selection = flags >> 13;
+                        state[0] = 4;
+                    }
+                    break;
+                }
+            } else if (D_8007CDAE & 0x1000) {
+                if (flags & 0x2000) {
+                    func_80015B70(3, 127);
+                    flags = (flags & 0xfff) | 0x1000;
+                }
+            } else if (D_8007CDAE & 0x4000) {
+                if (flags & 0x1000) {
+                    func_80015B70(3, 127);
+                    flags = (flags & 0xfff) | 0x2000;
+                }
+            }
+        }
+    }
 }

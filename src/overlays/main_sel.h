@@ -401,4 +401,10 @@ typedef struct SelectionOptionFooterOffsets {
 
 PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection);
 
+typedef struct SelectionMenuCoordinates {
+    DVECTOR values[2];
+} SelectionMenuCoordinates;
+
+void func_80073980(GsOT *tables, int mode);
+
 #endif
