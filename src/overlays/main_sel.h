@@ -341,4 +341,6 @@ typedef struct SelectionPulseOffsets {
 
 PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
+PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode);
+
 #endif

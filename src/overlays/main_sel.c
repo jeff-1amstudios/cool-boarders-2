@@ -434,6 +434,10 @@ extern SelectionPulseOffsets D_8007A164;
 extern short D_8007C16C;
 extern short D_8007C170;
 
+extern short D_8007CC6C;
+extern short D_8007CC6E;
+extern SVECTOR D_8007CBC0;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -7682,4 +7686,236 @@ PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short sele
         tables[(short)buffer].org[8187].p = (unsigned int)D_8007C184;
     }
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x800698C8
+PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
+{
+    /* The draw calls pass a signed variant. Both helpers index their tables with (short)variant. */
+    typedef POLY_FT4 *(*DrawVariant)(GsOT *, POLY_FT4 *, short player, short x, short y,
+                                    short mode, short variant);
+    POLY_FT4 *quad = (POLY_FT4 *)cursor;
+    unsigned short selection = mode;
+    int *game_mode = &D_800570E0;
+    short index;
+    short item;
+    short setting;
+    VECTOR position;
+    SVECTOR scale;
+
+    /* Every fourth item needs the unlock bit for its group. */
+    if (*game_mode == 3) {
+        if (((D_8007CDA6 & 8) || (D_8007CDA8 & 8)) && (selection & 15) == 3) {
+            if (D_800570C8 < 5) {
+                index = D_800570CA;
+                if (D_8007CDAE & 0x8000) {
+                    func_80015B70(3, 127);
+                    index--;
+                    if (index < 0) {
+                        index += 12;
+                    }
+                    if ((short)(index % 4) == 3 &&
+                        (((unsigned short)D_80057102 >> (index / 4)) & 1) == 0) {
+                        index--;
+                    }
+                } else if (D_8007CDAE & 0x2000) {
+                    func_80015B70(3, 127);
+                    index++;
+                    if (index > 11) {
+                        index -= 12;
+                    }
+                    if ((short)(index % 4) == 3 &&
+                        (((unsigned short)D_80057102 >> (index / 4)) & 1) == 0) {
+                        index++;
+                    }
+                    if (index > 11) {
+                        index -= 12;
+                    }
+                }
+
+                /* Save the model within its group. Zero means no saved model. */
+                item = index % 4;
+                if (item == 3) {
+                    short *saved = &D_8007CC6C;
+                    if (*saved == 0) {
+                        *saved = (short)card_extra_setting_4 % 6 + 1;
+                    }
+                    card_extra_setting_4 = (index / 4) + 18;
+                } else {
+                    short *saved = &D_8007CC6C;
+                    if (*saved != 0) {
+                        card_extra_setting_4 = *saved + ((index / 4) * 6 - 1);
+                        *saved = 0;
+                    } else {
+                        unsigned short *model = &card_extra_setting_4;
+                        setting = (short)*model % 6;
+                        *model = setting + (index / 4) * 6;
+                    }
+                }
+                D_800570CA = index;
+            }
+
+            if (D_800570D2[0] < 5) {
+                index = D_800570D4.low;
+                if (D_8007CDB0 & 0x8000) {
+                    func_80015B70(3, 127);
+                    index--;
+                    if (index < 0) {
+                        index += 12;
+                    }
+                    if ((short)(index % 4) == 3 &&
+                        (((unsigned short)D_80057102 >> (index / 4)) & 1) == 0) {
+                        index--;
+                    }
+                } else if (D_8007CDB0 & 0x2000) {
+                    func_80015B70(3, 127);
+                    index++;
+                    if (index > 11) {
+                        index -= 12;
+                    }
+                    if ((short)(index % 4) == 3 &&
+                        (((unsigned short)D_80057102 >> (index / 4)) & 1) == 0) {
+                        index++;
+                    }
+                    if (index > 11) {
+                        index -= 12;
+                    }
+                }
+                item = index % 4;
+                if (item == 3) {
+                    short *saved = &D_8007CC6E;
+                    if (*saved == 0) {
+                        *saved = D_800570D8.high % 6 + 1;
+                    }
+                    D_800570D8.high = (index / 4) + 18;
+                } else {
+                    short *saved = &D_8007CC6E;
+                    if (*saved != 0) {
+                        short base = (index / 4) * 6 - 1;
+                        D_800570D8.high = *saved + base;
+                        *saved = 0;
+                    } else {
+                        setting = D_800570D8.high % 6;
+                        D_800570D8.high = setting + (index / 4) * 6;
+                    }
+                }
+                D_800570D4.low = index;
+            }
+        }
+    } else if ((D_8007CDA6 & 8) && (short)selection == 3 &&
+               (D_8007CDAE & 0xa000) && D_800570C8 < 5) {
+        index = D_800570CA;
+        if (D_8007CDAE & 0x8000) {
+            func_80015B70(3, 127);
+            index--;
+            if (index < 0) {
+                index += 12;
+                if (*game_mode == 7) {
+                    index -= 8;
+                }
+            }
+            if ((short)(index % 4) == 3 &&
+                (((unsigned short)D_80057102 >> (index / 4)) & 1) == 0) {
+                index--;
+            }
+        } else if (D_8007CDAE & 0x2000) {
+            func_80015B70(3, 127);
+            index++;
+            if (*game_mode == 7) {
+                if (index > 3) {
+                    index -= 4;
+                }
+                if ((short)(index % 4) == 3 &&
+                    (((unsigned short)D_80057102 >> (index / 4)) & 1) == 0) {
+                    index = 0;
+                }
+            } else {
+                if (index > 11) {
+                    index -= 12;
+                }
+                if ((short)(index % 4) == 3 &&
+                    (((unsigned short)D_80057102 >> (index / 4)) & 1) == 0) {
+                    index++;
+                }
+            }
+            if (index > 11) {
+                index -= 12;
+            }
+        }
+        item = index % 4;
+        if (item == 3) {
+            short *saved = &D_8007CC6C;
+            if (*saved == 0) {
+                *saved = (short)card_extra_setting_4 % 6 + 1;
+            }
+            card_extra_setting_4 = (index / 4) + 18;
+        } else {
+            short *saved = &D_8007CC6C;
+            if (*saved != 0) {
+                card_extra_setting_4 = *saved + ((index / 4) * 6 - 1);
+                *saved = 0;
+            } else {
+                unsigned short *model = &card_extra_setting_4;
+                setting = (short)*model % 6;
+                *model = setting + (index / 4) * 6;
+            }
+        }
+        D_800570CA = index;
+    }
+
+    position.vx = 0x900;
+    position.vy = 0x140;
+    position.vz = 0x31a0;
+    scale.vz = 0x200;
+    scale.vx = 0;
+    scale.vy = 0;
+
+    if (selection & 0x3000) {
+        if ((selection & 15) == 3) {
+            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, 10);
+        } else {
+            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, (short)selection);
+        }
+    } else {
+        if ((short)selection == 8) {
+            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, 10);
+            selection = 11;
+        } else {
+            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, (short)selection);
+        }
+    }
+
+    /* D_800570D2[1] and D_800570D4.low both hold player two's selection. */
+    if (D_800570E0 == 3) {
+        if ((selection & 15) == 3) {
+            quad = ((DrawVariant)func_8006F934)(tables, quad, 0, 276, 107, 10, (short)(D_800570CA % 4));
+            quad = ((DrawVariant)func_8006F934)(tables, quad, 1, 276, 139, 10, (short)(D_800570D4.low % 4));
+            quad = ((DrawVariant)func_8006FBF8)(tables, quad, 0, 243, 108, 10, D_800570CA / 4);
+            quad = ((DrawVariant)func_8006FBF8)(tables, quad, 1, 243, 139, 10, D_800570D2[1] / 4);
+            quad = (POLY_FT4 *)func_8005CB70(tables, (PACKET *)quad, 210, 94, 10, 0, 1);
+            quad = (POLY_FT4 *)func_8005CB70(tables, (PACKET *)quad, 210, 120, 10, 1, 1);
+        } else {
+            quad = ((DrawVariant)func_8006F934)(tables, quad, 0, 276, 107, 11, (short)(D_800570CA % 4));
+            quad = ((DrawVariant)func_8006F934)(tables, quad, 1, 276, 139, 11, (short)(D_800570D4.low % 4));
+            quad = ((DrawVariant)func_8006FBF8)(tables, quad, 0, 243, 108, 11, D_800570CA / 4);
+            quad = ((DrawVariant)func_8006FBF8)(tables, quad, 1, 243, 139, 11, D_800570D2[1] / 4);
+            quad = (POLY_FT4 *)func_8005CB70(tables, (PACKET *)quad, 210, 94, 11, 0, 0);
+            quad = (POLY_FT4 *)func_8005CB70(tables, (PACKET *)quad, 210, 120, 11, 1, 0);
+        }
+    } else {
+        quad = ((DrawVariant)func_8006F934)(tables, quad, 0, 276, 139, (short)selection, (short)(D_800570CA % 4));
+        quad = ((DrawVariant)func_8006FBF8)(tables, quad, 0, 210, 108, (short)selection, D_800570CA / 4);
+        if ((short)selection == 3) {
+            func_8006EFE4(tables, 127, (short)card_extra_setting_4, 0, &position, &D_8007CBC0, &scale);
+            D_8007CBC0.vy += 96;
+        } else {
+            if ((short)selection == 11) {
+                func_8006EFE4(tables, 50, (short)card_extra_setting_4, 0, &position, &D_8007CBC0, &scale);
+            } else {
+                func_8006EFE4(tables, 76, (short)card_extra_setting_4, 0, &position, &D_8007CBC0, &scale);
+            }
+            D_8007CBC0.vy = 0;
+        }
+    }
+    return (PACKET *)func_8006E608(tables, quad, (short)selection);
 }
