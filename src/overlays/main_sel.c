@@ -245,7 +245,7 @@ extern unsigned short D_8007CC68;
 extern short D_8007CC6A;
 extern RECT D_8007CCE4;
 extern POLY_FT4 *D_8007CBD0;
-extern short func_8006AF98(GsOT *tables, int player);
+extern short func_8006AF98(GsOT *tables, short player);
 extern short func_8006CB9C(GsOT *tables, short player);
 
 extern SelectionVertexTable D_8007A234;
@@ -437,6 +437,9 @@ extern short D_8007C170;
 extern short D_8007CC6C;
 extern short D_8007CC6E;
 extern SVECTOR D_8007CBC0;
+
+extern SelectionMotionWeights D_8007A2AC;
+extern short D_80057114;
 
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
@@ -7918,4 +7921,358 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
         }
     }
     return (PACKET *)func_8006E608(tables, quad, (short)selection);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8006AF98
+short func_8006AF98(GsOT *tables, short player)
+{
+    SelectionMotionWeights steps;
+    short widths[3];
+    VECTOR position;
+    SVECTOR rotation;
+    SVECTOR scale;
+    short result;
+    short direction;
+    short page_x;
+    short frame;
+    short i;
+    short *saved;
+    int *mode;
+
+    steps = D_8007A2AC;
+    page_x = 104;
+    direction = 0;
+    frame = 0;
+    rotation.vx = 0;
+    rotation.vy = 0;
+    rotation.vz = 0;
+    scale.vx = 0;
+    scale.vy = 0;
+    scale.vz = 256;
+    for (i = 0; i < 3; i++) widths[i] = 0;
+    result = 0;
+
+    /* Each player has a selection (D_8007CC64/66) and model (D_8007CC68/6A).
+       Each page has four rows and six rotating models. Model 23 is the saved board. */
+
+    /* Open the panel and grow the three stat bars. */
+    D_8007CCE4.x = -144;
+    D_8007CCE4.y = -96;
+    D_8007CCE4.w = 120;
+    D_8007CCE4.h = 32;
+    while (1) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        if (D_800570E0 == 2 || D_800570E0 == 5 || (unsigned int)(D_800570E0 - 7) < 2) {
+            short *page = &D_80057112;
+            if (*page == (&D_8007CC64)[player] / 4) {
+                if (((short *)&D_8007CC68)[player] == 23)
+                    D_80058ACC = func_800703CC(tables, D_80058ACC, 128, 92, 10);
+                else
+                    D_80058ACC = func_800703CC(tables, D_80058ACC, 128, 92, 11);
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if ((((unsigned short)D_80057102 >> ((&D_8007CC64)[player] / 4)) & 1) == 0 && i == 3)
+                break;
+            if (i == (short)((&D_8007CC64)[player] % 4) && ((short *)&D_8007CC68)[player] != 23)
+                D_80058ACC = func_8006FEE4(tables, D_80058ACC, 128, (short)(i * 22 + 114), 10, i);
+            else
+                D_80058ACC = func_8006FEE4(tables, D_80058ACC, 128, (short)(i * 22 + 114), 11, i);
+        }
+        D_80058ACC = func_80070118(tables, D_80058ACC, page_x, 64, 10, (&D_8007CC64)[player] / 4);
+        for (i = 0; i < 3; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                                      (&D_8007CC70)[i]);
+            D_80058ACC = func_8005C36C(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                                      widths[i], 1, &D_8007CCCC + i * 8);
+        }
+        for (i = 0; i < 6; i++) {
+            position.vx = D_8007CCEC[i][0];
+            position.vy = D_8007CCEC[i][1];
+            position.vz = D_8007CCEC[i][2];
+            if (((short *)&D_8007CC68)[player] == 23) {
+                func_8006EFE4(tables, 50, 23, player, &position, &rotation, &scale);
+                break;
+            }
+            if ((short)((&D_8007CC64)[player] % 4) == 3 && i == 0) {
+                func_8006EFE4(tables, 50, (&D_8007CC64)[player] / 4 + 18,
+                              player, &position, &rotation, &scale);
+                break;
+            }
+            func_8006EFE4(tables, 50,
+                          (short)((((short *)&D_8007CC68)[player] + i) % 6 +
+                                  ((&D_8007CC64)[player] / 4) * 6),
+                          player, &position, &rotation, &scale);
+        }
+
+        D_8007CBD0 = (POLY_FT4 *)D_80058ACC;
+        D_80058ACC += sizeof(POLY_FT4);
+        ((PrimitiveTag *)D_8007CBD0)->length = 9;
+        D_8007CBD0->code = 0x2c;
+        D_8007CBD0->tpage = GetTPage(1, 0, 448, 256);
+        D_8007CBD0->clut = GetClut(768, 451);
+        D_8007CBD0->u0 = 0;
+        D_8007CBD0->v0 = 40;
+        D_8007CBD0->u1 = 119;
+        D_8007CBD0->v1 = 40;
+        D_8007CBD0->u2 = 0;
+        D_8007CBD0->v2 = 71;
+        D_8007CBD0->u3 = 119;
+        D_8007CBD0->v3 = 71;
+        if (result != 0) {
+            D_80058ACC = func_8006E9E0(tables, D_80058ACC, 16, 24, 10);
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                break;
+            }
+        } else {
+            result = func_8005D9B4(tables, &D_8007CCE4, 1, 2, D_8007CBD0);
+        }
+        func_8005BC48(tables);
+        rotation.vy += 96;
+        for (i = 0; i < 3; i++) {
+            widths[i] += 4;
+            if (widths[i] > D_8007CC78[(&D_8007CC64)[player] / 4][(short)((&D_8007CC64)[player] % 4)][i] * 9)
+                widths[i] = D_8007CC78[(&D_8007CC64)[player] / 4][(short)((&D_8007CC64)[player] % 4)][i] * 9;
+        }
+    }
+
+    /* Draw the current page and handle input between slides. */
+    while (1) {
+        func_8005D734();
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_80058ACC = func_8006E9E0(tables, D_80058ACC, 16, 24, 10);
+        /* D_80057112 and D_80057114 hold the saved board's page and row. */
+        saved = &D_80057112;
+        if (direction == 0 && D_800570E0 != 7) {
+            D_80058ACC = func_8005C108(tables, D_80058ACC, 80, 68, 0);
+            D_80058ACC = func_8005C108(tables, D_80058ACC, 224, 68, 1);
+        }
+        mode = &D_800570E0;
+        if (*mode == 3)
+            D_80058ACC = func_8005CB70(tables, D_80058ACC, 16, 32, 10, player, 1);
+        if (*mode == 2 || *mode == 5 || (unsigned int)(*mode - 7) < 2) {
+            if (saved[0] == (&D_8007CC64)[player] / 4) {
+                if (((short *)&D_8007CC68)[player] == 23)
+                    D_80058ACC = func_800703CC(tables, D_80058ACC, 128, 92, 10);
+                else
+                    D_80058ACC = func_800703CC(tables, D_80058ACC, 128, 92, 11);
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if ((((unsigned short)D_80057102 >> ((&D_8007CC64)[player] / 4)) & 1) == 0 && i == 3)
+                break;
+            if (i == (short)((&D_8007CC64)[player] % 4) && ((short *)&D_8007CC68)[player] != 23)
+                D_80058ACC = func_8006FEE4(tables, D_80058ACC, 128, (short)(i * 22 + 114), 10, i);
+            else
+                D_80058ACC = func_8006FEE4(tables, D_80058ACC, 128, (short)(i * 22 + 114), 11, i);
+        }
+        D_80058ACC = func_80070118(tables, D_80058ACC, page_x, 64, 10, (&D_8007CC64)[player] / 4);
+        for (i = 0; i < 3; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                                      (&D_8007CC70)[i]);
+            D_80058ACC = func_8005C36C(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                                      widths[i], 1, &D_8007CCCC + i * 8);
+        }
+        for (i = 0; i < 6; i++) {
+            position.vx = D_8007CCEC[i][0];
+            position.vy = D_8007CCEC[i][1];
+            position.vz = D_8007CCEC[i][2];
+            if (((short *)&D_8007CC68)[player] == 23) {
+                func_8006EFE4(tables, 50, 23, player, &position, &rotation, &scale);
+                break;
+            }
+            if ((short)((&D_8007CC64)[player] % 4) == 3 && i == 0) {
+                func_8006EFE4(tables, 50, (&D_8007CC64)[player] / 4 + 18,
+                              player, &position, &rotation, &scale);
+                break;
+            }
+            func_8006EFE4(tables, 50,
+                          (short)((((short *)&D_8007CC68)[player] + i) % 6 +
+                                  ((&D_8007CC64)[player] / 4) * 6),
+                          player, &position, &rotation, &scale);
+        }
+        func_8005BC48(tables);
+        rotation.vy += 96;
+        for (i = 0; i < 3; i++) {
+            widths[i] += 4;
+            if (widths[i] > D_8007CC78[(&D_8007CC64)[player] / 4][(short)((&D_8007CC64)[player] % 4)][i] * 9)
+                widths[i] = D_8007CC78[(&D_8007CC64)[player] / 4][(short)((&D_8007CC64)[player] % 4)][i] * 9;
+        }
+        if (direction != 0) {
+            page_x += direction * steps.values[frame];
+            frame++;
+        }
+        /* After four steps the page is offscreen. Wrap on the opposite side. */
+        if (frame == 4) {
+            if (page_x > 0) {
+                (&D_8007CC64)[player] -= 4;
+                if ((&D_8007CC64)[player] < 0) (&D_8007CC64)[player] += 12;
+                if ((short)((&D_8007CC64)[player] % 4) == 3 &&
+                    (((unsigned short)D_80057102 >> ((&D_8007CC64)[player] / 4)) & 1) == 0)
+                    (&D_8007CC64)[player]--;
+                if (((short *)&D_8007CC68)[player] == 23 && saved[0] != (&D_8007CC64)[player] / 4) {
+                    (&D_8007CC64)[player] = ((&D_8007CC64)[player] / 4) * 4;
+                    ((short *)&D_8007CC68)[player] = ((&D_8007CC64)[player] / 4) * 6;
+                }
+                page_x = -136;
+            } else {
+                (&D_8007CC64)[player] += 4;
+                if ((&D_8007CC64)[player] > 11) (&D_8007CC64)[player] -= 12;
+                if ((short)((&D_8007CC64)[player] % 4) == 3 &&
+                    (((unsigned short)D_80057102 >> ((&D_8007CC64)[player] / 4)) & 1) == 0)
+                    (&D_8007CC64)[player]--;
+                if (((short *)&D_8007CC68)[player] == 23 && saved[0] != (&D_8007CC64)[player] / 4) {
+                    (&D_8007CC64)[player] = ((&D_8007CC64)[player] / 4) * 4;
+                    ((short *)&D_8007CC68)[player] = ((&D_8007CC64)[player] / 4) * 6;
+                }
+                page_x = 344;
+            }
+            for (i = 0; i < 3; i++) widths[i] = 0;
+        }
+        if (frame == 10) {
+            direction = 0;
+            frame = 0;
+        }
+        if (direction != 0) continue;
+
+        if (D_800570E0 == 3 && player == 1) {
+            D_8007CDAE = D_8007CDB0;
+            D_8007CDA6 = D_8007CDA8;
+            D_8007CDAA = D_8007CDAC;
+        }
+        if (D_8007CDAE & 0x40) {
+            func_80015B70(4, 127);
+            result = 1;
+            if (((short *)&D_8007CC68)[player] == 23)
+                (&D_8007CC64)[player] = saved[1] + saved[0] * 4;
+            else if ((short)((&D_8007CC64)[player] % 4) == 3)
+                ((short *)&D_8007CC68)[player] = (&D_8007CC64)[player] / 4 + 18;
+            else
+                ((short *)&D_8007CC68)[player] = ((short *)&D_8007CC68)[player] % 6 +
+                                                ((&D_8007CC64)[player] / 4) * 6;
+            break;
+        }
+        if (D_8007CDAE & 0x30) {
+            func_80015B70(5, 127);
+            result = 0;
+            break;
+        }
+        if (D_800570E0 != 7 && (D_8007CDAE & 0x2000)) {
+            func_80015B70(2, 127);
+            direction = -1;
+        } else if (D_800570E0 != 7 && (D_8007CDAE & 0x8000)) {
+            func_80015B70(2, 127);
+            direction = 1;
+        } else if (D_8007CDAE & 0x4000) {
+            if (((short *)&D_8007CC68)[player] == 23) {
+                (&D_8007CC64)[player] = saved[0] * 4;
+                ((short *)&D_8007CC68)[player] = saved[0] * 6;
+                func_80015B70(1, 127);
+                for (i = 0; i < 3; i++) widths[i] = 0;
+            } else if ((((unsigned short)D_80057102 >> ((&D_8007CC64)[player] / 4)) & 1) != 0) {
+                if ((short)((&D_8007CC64)[player] % 4) != 3) {
+                    (&D_8007CC64)[player]++;
+                    func_80015B70(1, 127);
+                    for (i = 0; i < 3; i++) widths[i] = 0;
+                }
+            } else if ((short)((&D_8007CC64)[player] % 4) != 2) {
+                (&D_8007CC64)[player]++;
+                func_80015B70(1, 127);
+                for (i = 0; i < 3; i++) widths[i] = 0;
+            }
+        } else if (D_8007CDAE & 0x1000) {
+            /* D_800570E0 is 0x32 bytes before the saved page. */
+            int *saved_mode = (int *)((char *)saved - 0x32);
+            if ((&D_8007CC64)[player] / 4 == saved[0] && ((&D_8007CC64)[player] & 3) == 0 &&
+                (*saved_mode == 2 || *saved_mode == 5 || (unsigned int)(*saved_mode - 7) < 2)) {
+                (&D_8007CC64)[player] = saved[1] + saved[0] * 4;
+                ((short *)&D_8007CC68)[player] = 23;
+                func_80015B70(1, 127);
+                for (i = 0; i < 3; i++) widths[i] = 0;
+            } else if (((&D_8007CC64)[player] & 3) != 0) {
+                (&D_8007CC64)[player]--;
+                func_80015B70(1, 127);
+                for (i = 0; i < 3; i++) widths[i] = 0;
+            }
+        }
+    }
+
+    /* Close the panel before returning the player's decision. */
+    D_8007CCE4.x = -144;
+    D_8007CCE4.y = -96;
+    D_8007CCE4.w = 120;
+    D_8007CCE4.h = 32;
+    while (1) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        if (D_800570E0 == 2 || D_800570E0 == 5 || (unsigned int)(D_800570E0 - 7) < 2) {
+            short *page = &D_80057112;
+            if (*page == (&D_8007CC64)[player] / 4) {
+                if (((short *)&D_8007CC68)[player] == 23)
+                    D_80058ACC = func_800703CC(tables, D_80058ACC, 128, 92, 10);
+                else
+                    D_80058ACC = func_800703CC(tables, D_80058ACC, 128, 92, 11);
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if ((((unsigned short)D_80057102 >> ((&D_8007CC64)[player] / 4)) & 1) == 0 && i == 3)
+                break;
+            if (i == (short)((&D_8007CC64)[player] % 4) && ((short *)&D_8007CC68)[player] != 23)
+                D_80058ACC = func_8006FEE4(tables, D_80058ACC, 128, (short)(i * 22 + 114), 10, i);
+            else
+                D_80058ACC = func_8006FEE4(tables, D_80058ACC, 128, (short)(i * 22 + 114), 11, i);
+        }
+        D_80058ACC = func_80070118(tables, D_80058ACC, page_x, 64, 10, (&D_8007CC64)[player] / 4);
+        for (i = 0; i < 3; i++) {
+            D_80058ACC = func_8005C8F0(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                                      (&D_8007CC70)[i]);
+            D_80058ACC = func_8005C36C(tables, D_80058ACC, D_8007CCC0[i][0], D_8007CCC0[i][1],
+                                      widths[i], 1, &D_8007CCCC + i * 8);
+        }
+        for (i = 0; i < 6; i++) {
+            position.vx = D_8007CCEC[i][0];
+            position.vy = D_8007CCEC[i][1];
+            position.vz = D_8007CCEC[i][2];
+            if (((short *)&D_8007CC68)[player] == 23) {
+                func_8006EFE4(tables, 50, 23, player, &position, &rotation, &scale);
+                break;
+            }
+            if ((short)((&D_8007CC64)[player] % 4) == 3 && i == 0) {
+                func_8006EFE4(tables, 50, (&D_8007CC64)[player] / 4 + 18,
+                              player, &position, &rotation, &scale);
+                break;
+            }
+            func_8006EFE4(tables, 50,
+                          (short)((((short *)&D_8007CC68)[player] + i) % 6 +
+                                  ((&D_8007CC64)[player] / 4) * 6),
+                          player, &position, &rotation, &scale);
+        }
+
+        D_8007CBD0 = (POLY_FT4 *)D_80058ACC;
+        D_80058ACC += sizeof(POLY_FT4);
+        ((PrimitiveTag *)D_8007CBD0)->length = 9;
+        D_8007CBD0->code = 0x2c;
+        D_8007CBD0->tpage = GetTPage(1, 0, 448, 256);
+        D_8007CBD0->clut = GetClut(768, 451);
+        D_8007CBD0->u0 = 0;
+        D_8007CBD0->v0 = 40;
+        D_8007CBD0->u1 = 119;
+        D_8007CBD0->v1 = 40;
+        D_8007CBD0->u2 = 0;
+        D_8007CBD0->v2 = 71;
+        D_8007CBD0->u3 = 119;
+        D_8007CBD0->v3 = 71;
+        if ((short)func_8005D9B4(tables, &D_8007CCE4, 0, 2, D_8007CBD0) != 0) {
+            func_8005BC48(tables);
+            break;
+        }
+        func_8005BC48(tables);
+        rotation.vy += 96;
+        for (i = 0; i < 3; i++) {
+            widths[i] += 4;
+            if (widths[i] > D_8007CC78[(&D_8007CC64)[player] / 4][(short)((&D_8007CC64)[player] % 4)][i] * 9)
+                widths[i] = D_8007CC78[(&D_8007CC64)[player] / 4][(short)((&D_8007CC64)[player] % 4)][i] * 9;
+        }
+    }
+    return result;
 }

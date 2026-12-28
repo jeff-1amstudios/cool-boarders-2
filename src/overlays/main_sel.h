@@ -343,4 +343,6 @@ PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short sele
 
 PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode);
 
+short func_8006AF98(GsOT *tables, short player);
+
 #endif
