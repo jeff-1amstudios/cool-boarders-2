@@ -979,6 +979,8 @@ extern PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
 extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                             int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
 
+extern GsF_LIGHT D_8009B820[3];
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -11154,6 +11156,24 @@ void func_8009072C(BpAnimationState *state, GsDOBJ3 *objects,
         if (objects[i].pmd != 0) {
             func_80090038(&objects[i]);
         }
+    }
+}
+
+// FUNCTION: HP.BIN:0x800907F8
+void func_800907F8(int *first_words, int *second_words, int *third_words)
+{
+    GsF_LIGHT *first = (GsF_LIGHT *)first_words;
+    GsF_LIGHT *second = (GsF_LIGHT *)second_words;
+    GsF_LIGHT *third = (GsF_LIGHT *)third_words;
+
+    if (first != 0) {
+        D_8009B820[0] = *first;
+    }
+    if (second != 0) {
+        D_8009B820[1] = *second;
+    }
+    if (third != 0) {
+        D_8009B820[2] = *third;
     }
 }
 
