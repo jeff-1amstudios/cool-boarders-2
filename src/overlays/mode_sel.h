@@ -248,4 +248,7 @@ typedef union ModeQuadScratch {
 
 PACKET *func_80062110(GsOT *buffers, PACKET *packet);
 
+PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x, short y,
+                      SVECTOR *rotation);
+
 #endif

@@ -5899,3 +5899,85 @@ PACKET *func_80062110(GsOT *buffers, PACKET *packet)
     buffers[(short)active].org[14].p = (unsigned long)D_8007150C;
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x800638D8
+PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x, short y,
+                      SVECTOR *rotation)
+{
+    int active;
+    MATRIX matrix;
+    SVECTOR top_left, top_right, bottom_left, bottom_right;
+    SVECTOR vertex;
+    unsigned short clut;
+    int state;
+    short u, v;
+    POLY_FT4 *quad;
+
+    RotMatrix(rotation, &matrix);
+    vertex.vx = x;
+    vertex.vy = y;
+    vertex.vz = 0;
+    ApplyMatrixSV(&matrix, &vertex, &top_left);
+
+    RotMatrix(rotation, &matrix);
+    vertex.vx = x + 24;
+    vertex.vy = y;
+    vertex.vz = 0;
+    ApplyMatrixSV(&matrix, &vertex, &top_right);
+
+    RotMatrix(rotation, &matrix);
+    vertex.vx = x;
+    vertex.vy = y + 24;
+    vertex.vz = 0;
+    ApplyMatrixSV(&matrix, &vertex, &bottom_left);
+
+    RotMatrix(rotation, &matrix);
+    vertex.vx = x + 24;
+    vertex.vy = y + 24;
+    vertex.vz = 0;
+    ApplyMatrixSV(&matrix, &vertex, &bottom_right);
+
+    active = GsGetActiveBuff();
+    D_8007150C = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_8007150C)->length = 9;
+    D_8007150C->code = 0x2C;
+    D_8007150C->tpage = GetTPage(0, 0, 704, 256);
+    clut = GetClut(976, 457);
+    quad = D_8007150C;
+    quad->clut = clut;
+    state = D_80082C7E;
+    if (state) {
+        quad->r0 = 0x3F;
+        D_8007150C->g0 = 0x3F;
+        D_8007150C->b0 = 0x3F;
+    } else {
+        quad->r0 = 0x7F;
+        D_8007150C->g0 = 0x7F;
+        D_8007150C->b0 = 0x7F;
+    }
+
+    u = (short)(glyph % 10) * 24;
+    v = (short)(glyph / 10) * 24;
+    D_8007150C->u0 = u;
+    D_8007150C->v0 = v;
+    D_8007150C->u1 = u + 23;
+    D_8007150C->v1 = v;
+    D_8007150C->u2 = u;
+    D_8007150C->v2 = v + 23;
+    D_8007150C->u3 = u + 23;
+    D_8007150C->v3 = v + 23;
+
+    D_8007150C->x0 = top_left.vx - 160;
+    D_8007150C->y0 = top_left.vy - 120;
+    D_8007150C->x1 = top_right.vx - 160;
+    D_8007150C->y1 = top_right.vy - 120;
+    D_8007150C->x2 = bottom_left.vx - 160;
+    D_8007150C->y2 = bottom_left.vy - 120;
+    D_8007150C->x3 = bottom_right.vx - 160;
+    D_8007150C->y3 = bottom_right.vy - 120;
+
+    ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[15].p;
+    buffers[(short)active].org[15].p = (unsigned long)D_8007150C;
+    return packet;
+}
