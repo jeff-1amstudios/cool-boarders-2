@@ -409,4 +409,7 @@ void func_80073980(GsOT *tables, int mode);
 
 PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
 
+unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packet,
+                             int result, int x, int y, int selection, int fade);
+
 #endif

@@ -497,6 +497,9 @@ extern CVECTOR D_8007A91C;
 extern SpriteTexture D_8007A920;
 extern unsigned int D_800576B8[];
 
+extern SelectionMenuColors D_8007AA1C;
+extern BackgroundTextures D_8007AA24;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -9661,5 +9664,86 @@ unsigned char *func_80076B60(u_long *ot, unsigned char *packet, int selection, i
         }
         row++;
     } while (row < 3);
+    return packet;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80077E1C
+unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packet,
+                             int result, int x, int y, int selection, int fade)
+{
+    /* This caller also passes a selection flag, unused by the record renderer. */
+    typedef unsigned char *(*DrawRecord)(unsigned long *, unsigned char *, int, int,
+                                         int, unsigned char *, int);
+    SelectionMenuColors colors = D_8007AA1C;
+    CVECTOR highlight;
+    BackgroundTextures textures = D_8007AA24;
+    int draw_x;
+    int draw_y;
+    int i;
+    int result_offset;
+    int value_offset;
+
+    draw_x = x + 24;
+    draw_y = y + 60;
+    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+        ordering_table, (SPRT *)packet, draw_x, draw_y, &textures.entries[0], 128);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+                                          textures.entries[0].tpage);
+    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+        ordering_table, (SPRT *)packet, textures.entries[0].w + draw_x, draw_y,
+        &textures.entries[1], 128);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+                                          textures.entries[1].tpage);
+    packet = ((FreeRecordDrawPanel)func_8001DFCC)(ordering_table, packet,
+                draw_x, draw_y, textures.entries[0].w + textures.entries[1].w,
+                textures.entries[0].h, 3, &colors.entries[0], 128, 0);
+
+    draw_y = y + 82;
+    packet = ((DrawRecord)func_800783BC)(ordering_table, packet, draw_x, draw_y, 0,
+                           (unsigned char *)&card_game_results[result], selection == 0);
+    packet = func_80078868(ordering_table, packet, x + 60, draw_y,
+                           card_game_results[result].words[0], selection == 0, 0);
+    highlight = colors.entries[0];
+    if (selection == 0) {
+        highlight.r += ((255 - highlight.r) * fade / 255);
+        highlight.g += ((255 - highlight.g) * fade / 255);
+        highlight.b += ((255 - highlight.b) * fade / 255);
+    }
+    packet = ((FreeRecordDrawPanel)func_8001DFCC)(ordering_table, packet,
+                draw_x, draw_y, 272, 16, 3, &highlight, 128, 0);
+
+    draw_y = y + 104;
+    i = 0;
+    do {
+        packet = func_800787E0(ordering_table, packet, x + 24, draw_y,
+                               (unsigned char *)&card_game_results[result] + 36 + i * 34);
+        packet = ((FreeRecordDrawPanel)func_8001DFCC)(ordering_table, packet,
+                    x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
+        draw_y += 22;
+        i++;
+    } while (i < 2);
+
+    /* Each result starts with three 12-byte records, followed by two text rows. */
+    i = 1;
+    result_offset = result * 104;
+    do {
+        packet = ((DrawRecord)func_800783BC)(
+            ordering_table, packet, x + 24, draw_y, i,
+            (unsigned char *)((int)card_game_results + result_offset + i * 12), selection == 0);
+        value_offset = result_offset + i * 12;
+        packet = func_80078868(
+            ordering_table, packet, x + 60, draw_y,
+            *(unsigned int *)((unsigned char *)card_game_results + value_offset), selection == i, 0);
+        highlight = colors.entries[0];
+        if (selection == i) {
+            highlight.r += ((255 - highlight.r) * fade / 255);
+            highlight.g += ((255 - highlight.g) * fade / 255);
+            highlight.b += ((255 - highlight.b) * fade / 255);
+        }
+        packet = ((FreeRecordDrawPanel)func_8001DFCC)(ordering_table, packet,
+                    x + 24, draw_y, 272, 16, 3, &highlight, 128, 0);
+        draw_y += 22;
+        i++;
+    } while (i < 3);
     return packet;
 }
