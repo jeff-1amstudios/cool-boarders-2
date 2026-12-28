@@ -470,6 +470,14 @@ extern char D_8007ACA8[14][26];
 extern short D_8007CD20;
 extern short D_8007CD24;
 
+extern SelectionOptionHeadings D_8007A350;
+extern SelectionOptionLabels D_8007A374;
+extern SelectionOptionFooter D_8007A3D4;
+extern SelectionOptionCounts D_8007A3E0;
+extern SelectionOptionOrigins D_8007A3E8;
+extern SelectionOptionOffsets D_8007A3F8;
+extern SelectionOptionFooterOffsets D_8007A438;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -9117,6 +9125,82 @@ PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int item)
         cursor = func_8005E3F0(tables, cursor, text, 112, 182, style, 0);
         sprintf(text, format, D_8007ACA8[*title] + 13);
         cursor = func_8005E3F0(tables, cursor, text, 112, 198, style, 0);
+    }
+    return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80072D00
+PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection)
+{
+    unsigned short flags = selection;
+    SelectionOptionHeadings headings = D_8007A350;
+    SelectionOptionLabels labels = D_8007A374;
+    SelectionOptionFooter footer = D_8007A3D4;
+    SelectionOptionCounts counts = D_8007A3E0;
+    SelectionOptionOrigins origins = D_8007A3E8;
+    SelectionOptionOffsets offsets = D_8007A3F8;
+    SelectionOptionFooterOffsets footer_offsets = D_8007A438;
+    short settings[4];
+    short row, item;
+    short style;
+
+    if (D_800570E8 != 0) settings[0] = 1;
+    else settings[0] = 0;
+    settings[1] = D_800570E4;
+    if ((unsigned short)D_8007CD40 > 2) D_8007CD40 = 0;
+    settings[2] = D_8007CD40;
+    if (D_800570E6 != 0) settings[3] = 1;
+    else settings[3] = 0;
+
+    for (row = 0; row < 4; row++) {
+        if ((flags & 0x500) && row != ((short)flags & 0xf)) {
+            style = 2;
+        } else {
+            style = 1;
+            if ((unsigned int)(D_800570E0 - 3) < 2) {
+                if (row == 0 || row == 2) style = 0;
+            } else {
+                if (row == 1 || row == 3) style = 0;
+            }
+        }
+        cursor = func_8005E3F0(tables, cursor, headings.text[row],
+                              origins.xy[row].vx, origins.xy[row].vy, style, 1);
+        for (item = 0; item < counts.values[row]; item++) {
+            if (!(flags & 0x500) || row == ((short)flags & 0xf)) {
+                if (item == settings[row]) {
+                    style = 1;
+                    if ((unsigned int)(D_800570E0 - 3) < 2) {
+                        if (row == 0 || row == 2) style = 0;
+                    } else {
+                        if (row == 1 || row == 3) style = 0;
+                    }
+                } else {
+                    style = 0;
+                }
+            } else {
+                style = 2;
+            }
+            cursor = func_8005E3F0(tables, cursor, labels.text[row] + item * 6,
+                (short)(offsets.xy[row][item].vx + origins.xy[row].vx),
+                (short)(offsets.xy[row][item].vy + origins.xy[row].vy), style, 1);
+        }
+    }
+    if (flags & 0x400) {
+        if (flags & 0x1000) {
+            cursor = func_8005E3F0(tables, cursor, footer.text[0],
+                (short)(footer_offsets.xy[0].vx + origins.xy[2].vx),
+                (short)(footer_offsets.xy[0].vy + origins.xy[2].vy), 3, 1);
+            cursor = func_8005E3F0(tables, cursor, footer.text[1],
+                (short)(footer_offsets.xy[1].vx + origins.xy[2].vx),
+                (short)(footer_offsets.xy[1].vy + origins.xy[2].vy), 0, 1);
+        } else {
+            cursor = func_8005E3F0(tables, cursor, footer.text[0],
+                (short)(footer_offsets.xy[0].vx + origins.xy[2].vx),
+                (short)(footer_offsets.xy[0].vy + origins.xy[2].vy), 0, 1);
+            cursor = func_8005E3F0(tables, cursor, footer.text[1],
+                (short)(footer_offsets.xy[1].vx + origins.xy[2].vx),
+                (short)(footer_offsets.xy[1].vy + origins.xy[2].vy), 5, 1);
+        }
     }
     return cursor;
 }

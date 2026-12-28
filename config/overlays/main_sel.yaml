@@ -308,8 +308,8 @@ segments:
     - c
     - func_800727A0
   - - 98712
-    - asm
-    - body_18198
+    - c
+    - func_80072D00
   - - 100500
     - c
     - func_800733FC

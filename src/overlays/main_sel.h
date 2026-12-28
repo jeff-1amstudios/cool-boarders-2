@@ -371,4 +371,34 @@ PACKET *func_80072368(GsOT *tables, PACKET *cursor, int selection, int x, int y)
 
 PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int selection);
 
+typedef struct SelectionOptionHeadings {
+    char text[4][9];
+} SelectionOptionHeadings;
+
+typedef struct SelectionOptionLabels {
+    char text[4][24];
+} SelectionOptionLabels;
+
+typedef struct SelectionOptionFooter {
+    char text[2][6];
+} SelectionOptionFooter;
+
+typedef struct SelectionOptionCounts {
+    short values[4];
+} SelectionOptionCounts;
+
+typedef struct SelectionOptionOrigins {
+    DVECTOR xy[4];
+} SelectionOptionOrigins;
+
+typedef struct SelectionOptionOffsets {
+    DVECTOR xy[4][4];
+} SelectionOptionOffsets;
+
+typedef struct SelectionOptionFooterOffsets {
+    DVECTOR xy[2];
+} SelectionOptionFooterOffsets;
+
+PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection);
+
 #endif
