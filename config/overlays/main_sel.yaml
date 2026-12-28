@@ -71,8 +71,8 @@ segments:
     - c
     - func_8005C108
   - - 6148
-    - asm
-    - body_1804
+    - c
+    - func_8005C36C
   - - 7560
     - c
     - func_8005C8F0

@@ -435,3 +435,6 @@ GsClearOt = 0x8002F6AC; // type:func
 GsSetLightMode = 0x8002F434; // type:func
 D_8007AE14 = 0x8007AE14; // size:0x8
 D_8007AE38 = 0x8007AE38; // size:0x4
+
+D_80079EC0 = 0x80079EC0; // size:0x14
+D_8007AE5C = 0x8007AE5C; // size:0x4

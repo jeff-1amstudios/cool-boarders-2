@@ -304,4 +304,11 @@ typedef struct SelectionModeView {
     short flag;
 } SelectionModeView;
 
+typedef struct MainSelBarHeights {
+    short height[10];
+} MainSelBarHeights;
+
+PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
+                       short width, short forward, unsigned char *color_data);
+
 #endif

@@ -410,6 +410,9 @@ extern void func_80012770(int width, int height);
 extern GsOT_TAG *D_8007AE14[2];
 extern int D_8007AE38;
 
+extern MainSelBarHeights D_80079EC0;
+extern POLY_F4 *D_8007AE5C;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -6314,4 +6317,82 @@ restore_settings:
         }
     }
     return result;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005C36C
+PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
+                       short width, short forward, unsigned char *color_data)
+{
+    MainSelBarHeights heights;
+    short buffer;
+    short dr, dg, db;
+    short left;
+    short direction;
+    short right;
+    short remainder;
+    short i;
+
+    heights = D_80079EC0;
+    buffer = GsGetActiveBuff();
+    if (forward == 0) {
+        left = -1;
+        right = 0;
+        direction = -1;
+    } else {
+        left = 0;
+        right = 1;
+        direction = 1;
+    }
+    dr = (((CVECTOR *)color_data)[1].r - ((CVECTOR *)color_data)[0].r) / 10;
+    dg = (((CVECTOR *)color_data)[1].g - ((CVECTOR *)color_data)[0].g) / 10;
+    db = (((CVECTOR *)color_data)[1].b - ((CVECTOR *)color_data)[0].b) / 10;
+    for (i = 0; i < (short)(width / 9); i++) {
+        POLY_F4 *poly;
+
+        *(PACKET **)&D_8007AE5C = cursor;
+        ((PrimitiveTag *)D_8007AE5C)->length = 5;
+        D_8007AE5C->code = 0x28;
+        D_8007AE5C->code |= 2;
+        D_8007AE5C->r0 = ((CVECTOR *)color_data)[0].r + i * dr;
+        D_8007AE5C->g0 = ((CVECTOR *)color_data)[0].g + i * dg;
+        D_8007AE5C->b0 = ((CVECTOR *)color_data)[0].b + i * db;
+        poly = D_8007AE5C;
+        poly->x0 = x + (short)(left * 8 - 160) + (short)(i * direction * 9);
+        poly->y0 = y - (short)(heights.height[i] + 120);
+        poly->x1 = x + (short)(right * 8 - 160) + (short)(i * direction * 9);
+        poly->y1 = y - (short)(heights.height[i] + 120);
+        poly->x2 = x + (short)(left * 8 - 160) + (short)(i * direction * 9);
+        poly->y2 = y - 120;
+        poly->x3 = x + (short)(right * 8 - 160) + (short)(i * direction * 9);
+        poly->y3 = y - 120;
+        ((PrimitiveTag *)poly)->address = tables[buffer].org[14].p;
+        tables[buffer].org[14].p = (unsigned int)poly;
+        cursor += sizeof(POLY_F4);
+    }
+    i = width / 9;
+    remainder = width % 9;
+    if (remainder != 0) {
+        POLY_F4 *poly;
+
+        *(PACKET **)&D_8007AE5C = cursor;
+        ((PrimitiveTag *)D_8007AE5C)->length = 5;
+        D_8007AE5C->code = 0x28;
+        D_8007AE5C->code |= 2;
+        D_8007AE5C->r0 = ((CVECTOR *)color_data)[0].r + i * dr;
+        D_8007AE5C->g0 = ((CVECTOR *)color_data)[0].g + i * dg;
+        D_8007AE5C->b0 = ((CVECTOR *)color_data)[0].b + i * db;
+        poly = D_8007AE5C;
+        poly->x0 = x + (short)(left * remainder - 160) + (short)(i * direction * 9);
+        poly->y0 = y - (short)(heights.height[i] + 120);
+        poly->x1 = x + (short)(right * remainder - 160) + (short)(i * direction * 9);
+        poly->y1 = y - (short)(heights.height[i] + 120);
+        poly->x2 = x + (short)(left * remainder - 160) + (short)(i * direction * 9);
+        poly->y2 = y - 120;
+        poly->x3 = x + (short)(right * remainder - 160) + (short)(i * direction * 9);
+        poly->y3 = y - 120;
+        ((PrimitiveTag *)poly)->address = tables[buffer].org[14].p;
+        tables[buffer].org[14].p = (unsigned int)poly;
+        cursor += sizeof(POLY_F4);
+    }
+    return cursor;
 }
