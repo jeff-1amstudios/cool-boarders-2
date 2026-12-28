@@ -348,4 +348,6 @@ short func_8006AF98(GsOT *tables, short player);
 void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
                    VECTOR *position, SVECTOR *rotation, SVECTOR *scale);
 
+short func_800705F0(unsigned long *model, unsigned long *buffer, int index);
+
 #endif

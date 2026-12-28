@@ -8477,3 +8477,112 @@ void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
         }
     }
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x800705F0
+short func_800705F0(unsigned long *model, unsigned long *buffer, int index)
+{
+    TMD_PRIM primitive;
+    int count;
+    int i;
+    int variant;
+    int clut_y;
+    int u_offset;
+    int v_offset;
+    int v_delta;
+    SelectionTexturedQuad *output;
+
+    count = OpenTMD(model, 0);
+    if (count > 80) {
+        count = 80;
+    }
+    i = 0;
+    if (i < count) {
+        variant = (short)index;
+        clut_y = variant + 0x1eb;
+        u_offset = (short)(variant % 2) << 7;
+        output = (SelectionTexturedQuad *)buffer;
+        do {
+            if (ReadTMD(&primitive) == 0) {
+                break;
+            }
+            ((PrimitiveTag *)&output->polygons[0])->length = 9;
+            output->polygons[0].code = 0x2c;
+            ((PrimitiveTag *)&output->polygons[1])->length = 9;
+            output->polygons[1].code = 0x2c;
+            if (variant < 16) {
+                if ((short)(variant % 4) >= 2) {
+                    output->polygons[0].tpage = GetTPage(1, 0, 0x380, 0);
+                    output->polygons[1].tpage = GetTPage(1, 0, 0x380, 0);
+                } else {
+                    output->polygons[0].tpage = GetTPage(1, 0, 0x300, 0);
+                    output->polygons[1].tpage = GetTPage(1, 0, 0x300, 0);
+                }
+                output->polygons[0].clut = GetClut(0x300, clut_y);
+                output->polygons[1].clut = GetClut(0x300, clut_y);
+                output->polygons[0].u0 = primitive.u0 + u_offset;
+                v_offset = variant;
+                output->polygons[0].v0 = primitive.sdk_unnamed_2 + ((v_offset / 4) << 6);
+                output->polygons[0].u1 = primitive.u1 + u_offset;
+                v_delta = (v_offset / 4) << 6;
+                output->polygons[0].v1 = primitive.sdk_unnamed_3 + v_delta;
+                output->polygons[0].u2 = primitive.u2 + u_offset;
+                output->polygons[0].v2 = primitive.v2 + v_delta;
+                output->polygons[0].u3 = primitive.u3 + u_offset;
+                output->polygons[0].v3 = primitive.v3 + v_delta;
+                output->polygons[1].u0 = primitive.u0 + u_offset;
+                output->polygons[1].v0 = primitive.sdk_unnamed_2 + v_delta;
+                output->polygons[1].u1 = primitive.u1 + u_offset;
+                output->polygons[1].v1 = primitive.sdk_unnamed_3 + v_delta;
+                output->polygons[1].u2 = primitive.u2 + u_offset;
+                output->polygons[1].v2 = primitive.v2 + v_delta;
+                output->polygons[1].u3 = primitive.u3 + u_offset;
+                output->polygons[1].v3 = primitive.v3 + v_delta;
+            } else {
+                int lower_u_offset;
+                if ((short)(variant % 4) >= 2) {
+                    output->polygons[0].tpage = GetTPage(1, 0, 0x380, 0x100);
+                    output->polygons[1].tpage = GetTPage(1, 0, 0x380, 0x100);
+                } else {
+                    output->polygons[0].tpage = GetTPage(1, 0, 0x300, 0x100);
+                    output->polygons[1].tpage = GetTPage(1, 0, 0x300, 0x100);
+                }
+                output->polygons[0].clut = GetClut(0x300, clut_y);
+                output->polygons[1].clut = GetClut(0x300, clut_y);
+                v_offset = variant - 16;
+                lower_u_offset = (v_offset % 2) << 7;
+                output->polygons[0].u0 = primitive.u0 + lower_u_offset;
+                output->polygons[0].v0 = primitive.sdk_unnamed_2 + ((v_offset / 4) << 6);
+                output->polygons[0].u1 = primitive.u1 + lower_u_offset;
+                v_delta = (v_offset / 4) << 6;
+                output->polygons[0].v1 = primitive.sdk_unnamed_3 + v_delta;
+                output->polygons[0].u2 = primitive.u2 + lower_u_offset;
+                output->polygons[0].v2 = primitive.v2 + v_delta;
+                output->polygons[0].u3 = primitive.u3 + lower_u_offset;
+                output->polygons[0].v3 = primitive.v3 + v_delta;
+                output->polygons[1].u0 = primitive.u0 + lower_u_offset;
+                output->polygons[1].v0 = primitive.sdk_unnamed_2 + v_delta;
+                output->polygons[1].u1 = primitive.u1 + lower_u_offset;
+                output->polygons[1].v1 = primitive.sdk_unnamed_3 + v_delta;
+                output->polygons[1].u2 = primitive.u2 + lower_u_offset;
+                output->polygons[1].v2 = primitive.v2 + v_delta;
+                output->polygons[1].u3 = primitive.u3 + lower_u_offset;
+                output->polygons[1].v3 = primitive.v3 + v_delta;
+            }
+            output->vertices[0].vx = primitive.x0.vx;
+            output->vertices[0].vy = primitive.x0.vy;
+            output->vertices[0].vz = primitive.x0.vz;
+            output->vertices[1].vx = primitive.x1.vx;
+            output->vertices[1].vy = primitive.x1.vy;
+            output->vertices[1].vz = primitive.x1.vz;
+            output->vertices[2].vx = primitive.x2.vx;
+            output->vertices[2].vy = primitive.x2.vy;
+            output->vertices[2].vz = primitive.x2.vz;
+            output->vertices[3].vx = primitive.x3.vx;
+            output->vertices[3].vy = primitive.x3.vy;
+            output->vertices[3].vz = primitive.x3.vz;
+            output++;
+            i++;
+        } while (i < count);
+    }
+    return (short)count;
+}
