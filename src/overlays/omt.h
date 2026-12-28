@@ -939,4 +939,6 @@ int func_8005B478(void);
 
 unsigned int func_8005F5E4(unsigned int time_limit, int elapsed);
 
+int func_80062124(FileLoadState *state, int mode);
+
 #endif

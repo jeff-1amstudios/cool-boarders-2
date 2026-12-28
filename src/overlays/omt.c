@@ -763,6 +763,13 @@ extern void func_8006ACF4(GsOT *ot, void *work, int split, BpRunScore *scores,
 
 extern int func_8007FB38(BpPosePlayer *player);
 
+extern int D_80047D58[];
+extern int D_8009AD54;
+extern int func_80062828(FileLoadState *state, short *settings);
+extern void func_800631BC(BpModelHeader *model, BpRenderEntry *entries, int count);
+extern int func_8005BCB4(int mode, int frame_limit);
+extern void func_80062E74(void);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -12360,4 +12367,125 @@ apply_view:
     GsSetRefView2L(&state->view);
     state->view.rz = roll;
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x80062124
+int func_80062124(FileLoadState *state, int mode)
+{
+    short ready;
+    short special;
+    short saved_record;
+    short course;
+    int first_enabled, second_enabled;
+    CardAudioSettings *audio;
+    short *settings;
+    int frame_limit;
+    int initial_mode;
+    int index;
+    OmtPlayerResources **players;
+    OmtPlayerResources **player_base;
+
+    SetDispMask(1);
+    frame_limit = 440;
+    if (mode < 0)
+        D_8009AD54 = D_80047D58[-mode];
+    settings = D_8009BF7C;
+    first_enabled = settings[18] != 0;
+    second_enabled = settings[19] != 0;
+    audio = (CardAudioSettings *)D_8009BF70;
+    audio->cd_volume = 0;
+    audio->effect_volume = 0;
+    D_80093EF0 = first_enabled;
+    D_80093EEC = -second_enabled;
+
+    ready = func_80062828(state, settings);
+    ready &= func_8005B478();
+    ready &= func_80074A0C();
+    ready &= func_8007574C();
+    func_8007F11C();
+    func_80064888();
+    func_800744A4();
+    func_800750B8();
+    if (ready) {
+        func_800631BC(D_8009ACD4, D_8009BD18, D_8009ACD8->coordinate_count);
+        if (mode == 0) mode = 4;
+        else if (mode > 0) {
+            if (mode == 2) mode = 9;
+            else mode = 7;
+        } else mode = 8;
+    } else mode = 0;
+    initial_mode = mode;
+
+    if ((unsigned int)mode < 2 || (unsigned int)(mode - 10) < 2) goto cleanup;
+    player_base = &D_8009BD38;
+    do {
+        if ((unsigned int)(mode - 12) < 2) goto cleanup;
+        course = ((BpSelectionView *)D_8009BF7C)->course;
+        special = -(course == 1);
+        if (course == 6) special = -1;
+        if (course == 15) special = -1;
+        func_80062548(D_8009BF7C, mode, 0, special);
+        func_8008EFC8(D_8009C118, 400);
+        func_8007840C(300);
+
+        if (mode < 6) {
+            if (mode >= 2) mode = func_8005BCB4(2, 0);
+        }
+        if (mode >= 6 && (mode < 9 || (special = -1, mode == 9))) {
+            func_80062548(D_8009BF7C, mode, -1, special);
+            saved_record = ((BpSelectionView *)D_8009BF7C)->record;
+            switch (mode) {
+            case 6:
+            case 7:
+                frame_limit = ((BpRunPlayer *)D_8009BD38)->record.value_10;
+                ((BpSelectionView *)D_8009BF7C)->record = 16;
+                break;
+            case 8:
+                frame_limit = 1800;
+                index = rand();
+                func_8005FB18(D_8009BD38, -((index & 1) == 0) & 5);
+                break;
+            case 9:
+                frame_limit = ((BpRunPlayer *)D_8009BD38)->record.value_10;
+                break;
+            }
+
+            index = 0;
+            players = player_base;
+            do {
+                ((BpRunPlayer *)players[index])->word_0cb4 = 0;
+                index++;
+            } while (index < 1);
+            *(signed char *)&((BpPlayerInit *)D_8009BD38)->alternate = -1;
+            mode = func_8005BCB4(mode, frame_limit);
+            switch (initial_mode) {
+            case 7:
+                mode = 1;
+                break;
+            case 8:
+            case 9:
+                mode = -(((BpRunPlayer *)D_8009BD38)->word_0cb4 < frame_limit) & 13;
+                break;
+            }
+            ((BpSelectionView *)D_8009BF7C)->record = saved_record;
+        }
+        func_80078930();
+    } while ((unsigned int)mode >= 2 && (unsigned int)(mode - 10) >= 2);
+
+cleanup:
+    VSync(0);
+    SpuSetKey(0, 0x7f80ff);
+    func_8005B6F4();
+    func_80062E74();
+    func_800757AC();
+    func_80074A54();
+    switch (mode) {
+    case 1: frame_limit = 2; break;
+    case 10: frame_limit = 3; break;
+    case 11: frame_limit = 4; break;
+    case 12: frame_limit = 5; break;
+    case 13: frame_limit = 0; break;
+    default: frame_limit = 1; break;
+    }
+    return frame_limit;
 }
