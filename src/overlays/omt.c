@@ -747,6 +747,14 @@ extern SVECTOR D_80099968;
 extern short D_8009AC60;
 extern int D_8009ACAC[5];
 
+extern CVECTOR D_80091C90;
+extern unsigned char D_80099A0C[0x1208];
+extern unsigned char D_80093CCC;
+extern unsigned char D_80093CCD;
+extern unsigned char D_80093CCE[0x7a];
+extern short D_80093D48;
+extern short D_80093D4A[31];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -11798,4 +11806,88 @@ void func_8005AF44(int course, int enabled, int flag, int option, int extra)
     for (i = 4; i >= 0; i--) {
         D_8009ACAC[i] = 0;
     }
+}
+
+// FUNCTION: OMT.BIN:0x8005B478
+int func_8005B478(void)
+{
+    int table_offset = 0;
+    int i = table_offset;
+    OmtPlayerResources **work = &D_8009BD38;
+    int allocation_offset = 0;
+    unsigned char *base = D_80099A0C;
+    unsigned char *extra = base + 0xd00;
+    unsigned char *data = base;
+    int data_offset = 0;
+    int first = D_8009BF7C[0];
+    int course = D_8009BF7C[10];
+    CVECTOR color = D_80091C90;
+    void *allocation;
+    CVECTOR *selected_color;
+    int special;
+    int selector;
+    int size;
+    int color_offset;
+    int j;
+    int offset;
+    int player;
+    unsigned char *middle;
+
+    do {
+        *work = func_8001F1A0(sizeof(BpPlayer));
+        allocation = func_8001F1A0(0x1b8);
+        *(void **)((unsigned char *)&D_80099984 + allocation_offset) = allocation;
+        if (*work == 0) goto fail;
+        if (allocation == 0) return 0;
+        selected_color = 0;
+        if (D_8009BF7C[10] == 6) selected_color = &color;
+        (*work)->allocation_490c = func_80078958(8, selected_color);
+        func_8007941C((*work)->allocation_490c);
+        ((BpPlayer *)*work)->buffer_1f4 = data;
+        middle = base + 0x300;
+        ((BpPlayer *)*work)->buffer_1f8 = (void *)(data_offset + (unsigned int)middle);
+        ((BpPlayer *)*work)->buffer_1fc = extra;
+        player = i != 0;
+        if (i == 0) {
+            special = first == 6;
+        } else {
+            selector = D_8009BF7C[5];
+            special = selector == 6;
+        }
+        func_80064324((BpSetupState *)((*work)->unknown_0000 + 0x1e4),
+                      (*work)->unknown_0000 + 0xc58, player, -special);
+        work++;
+        allocation_offset += 4;
+        extra += 0x1288;
+        data += 0x1288;
+        data_offset += 0x1288;
+        i++;
+    } while (i < 1);
+    j = 0;
+    size = 0x20c0;
+    offset = 0;
+    do {
+        GsOT_TAG *block;
+        block = func_8001F1A0(size);
+        *(GsOT_TAG **)((unsigned char *)&D_8009AC3C + offset) = block;
+        if (block == 0) return 0;
+        block = func_8001F1A0(size);
+        *(GsOT_TAG **)((unsigned char *)&D_8009AC40 + offset) = block;
+        j++;
+        if (block == 0) goto fail;
+        offset += 8;
+    } while (j < 1);
+    D_8009AC5C = func_8001F1A0(0x50);
+    if (D_8009AC5C == 0) goto fail;
+    table_offset = course;
+    color_offset = table_offset * 8;
+    table_offset *= 4;
+    D_8009AC6C = course;
+    selector = *(short *)((unsigned char *)&D_80093D48 + table_offset);
+    func_800775D4((&D_80093CCC)[color_offset], (&D_80093CCD)[color_offset],
+                  D_80093CCE[color_offset], selector,
+                  *(short *)((unsigned char *)D_80093D4A + table_offset));
+    return -1;
+fail:
+    return 0;
 }

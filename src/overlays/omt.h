@@ -935,4 +935,6 @@ static __inline__ CardGameRecord *omt_record_base(unsigned char *base)
 
 void func_8005AF44(int course, int enabled, int flag, int option, int extra);
 
+int func_8005B478(void);
+
 #endif
