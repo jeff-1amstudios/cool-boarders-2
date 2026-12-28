@@ -49,7 +49,7 @@ extern unsigned char D_80093CCA;
 extern void func_8005E874();
 extern void func_8005FAAC(OmtPlayerResources *player);
 extern void func_8005FB18(OmtPlayerResources *player, int state);
-extern void func_80060FCC(OmtPlayerResources *player, int changed);
+extern int func_80060FCC(OmtPlayerResources *player, int changed);
 extern void func_8005D91C(GsOT *ot, short *state, void *position, int mode, int value);
 extern int func_8005D878(int camera, int player);
 extern void func_80077800(GsOT *ot, void *scratch, int distance);
@@ -760,6 +760,8 @@ extern void func_8008B130(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 extern void func_8006A408(GsOT *ot, BpScore *score, void *work, int different, int value);
 extern void func_8006ACF4(GsOT *ot, void *work, int split, BpRunScore *scores,
                           int count, int dx, int dy, int mode, int penalty);
+
+extern int func_8007FB38(BpPosePlayer *player);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -12219,4 +12221,143 @@ unsigned int func_8005F5E4(unsigned int time_limit, int elapsed)
         }
     }
     return time_limit;
+}
+
+// FUNCTION: OMT.BIN:0x80060FCC
+int func_80060FCC(OmtPlayerResources *player, int changed)
+{
+    BpCameraMotionState *state = (BpCameraMotionState *)((OmtFramePlayer *)player)->motion;
+    int upper = ((BpPlayerReset *)player)->value_0742;
+    int lower = ((BpPlayerReset *)player)->value_0740;
+    int mode = state->mode;
+    int result = 0;
+    BpCameraWork scratch;
+    int steering;
+    long speed;
+    int pitch;
+    long roll;
+    int animation;
+
+    if (((BpPosePlayer *)player)->pose->amount >= 0) {
+        roll = 0;
+        func_80060DA4((BpPosePlayer *)player);
+        goto apply_view;
+    }
+
+    scratch.value = state->transition_timer;
+    if (scratch.value >= 0) {
+        scratch.value++;
+        if (scratch.value < 4) {
+            roll = 100;
+            if (mode == 0) {
+                state->height = scratch.value * roll / 4 + 250;
+                state->view.vpz = scratch.value * 128;
+                state->view.vrz = 0;
+            } else {
+                int remaining = 4 - scratch.value;
+
+                state->height = remaining * roll / 4 + 250;
+                state->view.vpz = remaining * 128;
+                state->view.vrz = 0;
+            }
+            state->previous_height = state->height;
+            mode = 1;
+        } else {
+            func_8005FB18(player, mode);
+            scratch.value = -1;
+        }
+        state->transition_timer = scratch.value;
+    }
+
+    animation = ((OmtFramePlayer *)player)->animation;
+    if (animation >= 44) animation -= 42;
+    result = -1;
+    switch (mode) {
+    case 5:
+        result = func_8007FB38((BpPosePlayer *)player);
+        state->progress = 0;
+        break;
+    case 2:
+        /* Scope the matrix setup so the compiler keeps scratch in s0. */
+        do {
+            scratch.pose = (BpCameraMotionState *)((OmtFramePlayer *)player)->motion;
+            scratch.pose->coordinate.coord = D_80058E20;
+            RotMatrixX(1024, &scratch.pose->coordinate.coord);
+            scratch.pose->coordinate.coord.t[1] = -1000;
+            scratch.pose->coordinate.super = 0;
+            scratch.pose->coordinate.flg = 0;
+            scratch.pose->saved_height = ((OmtBoardPlayer *)player)->height;
+        } while (0);
+        state->progress = 0;
+        break;
+    case 1:
+        if (animation == 7) {
+            pitch = ((OmtBoardPlayer *)player)->unknown_caa;
+            if (((OmtBoardPlayer *)player)->reverse != 0)
+                ((OmtBoardPlayer *)player)->unknown_caa = pitch - 170;
+            else
+                ((OmtBoardPlayer *)player)->unknown_caa = pitch + 170;
+        } else if (animation == 8) {
+            ((OmtBoardPlayer *)player)->unknown_caa =
+                ((OmtBoardPlayer *)player)->secondary_pitch + ((OmtBoardPlayer *)player)->unknown_caa -
+                ((((OmtBoardPlayer *)player)->secondary_pitch +
+                  ((OmtBoardPlayer *)player)->unknown_caa) >> 2);
+        } else {
+            ((OmtBoardPlayer *)player)->unknown_caa = ((OmtBoardPlayer *)player)->secondary_pitch;
+        }
+
+        /* Use the signed 12-bit pitch for this camera update only. */
+        scratch.value = ((OmtBoardPlayer *)player)->secondary_pitch;
+        ((OmtBoardPlayer *)player)->unknown_caa =
+            (int)((unsigned int)((OmtBoardPlayer *)player)->unknown_caa << 20) >> 20;
+        ((OmtBoardPlayer *)player)->secondary_pitch = ((OmtBoardPlayer *)player)->unknown_caa;
+        state->progress = func_8005FFEC((OmtBoardPlayer *)player, state->progress, changed);
+        ((OmtBoardPlayer *)player)->secondary_pitch = scratch.value;
+        break;
+    case 0:
+        roll = ((OmtFramePlayer *)player)->velocity.vx >> 6;
+        scratch.value = roll * roll;
+        roll = ((OmtFramePlayer *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(scratch.value + roll * roll);
+        func_80060618((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, changed);
+        state->progress = 0;
+        break;
+    case 6:
+        roll = ((OmtFramePlayer *)player)->velocity.vx >> 6;
+        scratch.value = roll * roll;
+        roll = ((OmtFramePlayer *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(scratch.value + roll * roll);
+        func_80060618((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, changed);
+        state->progress = 0;
+        state->coordinate.coord.t[1] += 50;
+        break;
+    }
+
+    if (changed == 0) {
+        if (state->mode == 1) {
+            if (((OmtBoardPlayer *)player)->reverse != 0)
+                steering = ((BpPlayerReset *)player)->word_0024;
+            else
+                steering = -((BpPlayerReset *)player)->word_0024;
+            roll = steering * 360;
+            if (lower != 0) {
+                scratch.value = (upper - lower) * (90 - roll / 4096) * 128;
+                roll += scratch.value;
+            }
+            state->view.rz = roll;
+            goto apply_view;
+        }
+        roll = 0;
+        if (state->mode != 5) {
+            state->view.rz = 0;
+            goto apply_view;
+        }
+    }
+    roll = state->view.rz;
+
+apply_view:
+    state->view.super->flg = 0;
+    GsSetRefView2L(&state->view);
+    state->view.rz = roll;
+    return result;
 }
