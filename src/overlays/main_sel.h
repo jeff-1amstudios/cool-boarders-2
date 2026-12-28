@@ -298,4 +298,10 @@ int func_80079E38(void);
 
 short func_80079B9C(short index, EndingSelectionView *selection, short *settings);
 
+typedef struct SelectionModeView {
+    int mode;
+    short option;
+    short flag;
+} SelectionModeView;
+
 #endif
