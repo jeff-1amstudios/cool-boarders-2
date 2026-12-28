@@ -794,3 +794,4 @@ PopMatrix = 0x8001FE7C; // type:func
 func_8008B130 = 0x8008B130; // type:func
 func_8006A408 = 0x8006A408; // type:func
 func_8006ACF4 = 0x8006ACF4; // type:func
+func_8005F5E4 = 0x8005F5E4; // type:func

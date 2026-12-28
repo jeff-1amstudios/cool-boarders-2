@@ -12176,3 +12176,47 @@ int func_8005B478(void)
 fail:
     return 0;
 }
+
+// FUNCTION: OMT.BIN:0x8005F5E4
+unsigned int func_8005F5E4(unsigned int time_limit, int elapsed)
+{
+    int index = 0;
+    BpCheckpointView *player;
+    int checkpoint;
+    int previous;
+
+    for (; index < 1; index++) {
+        player = (BpCheckpointView *)(&D_8009BD38)[index];
+        checkpoint = player->checkpoint;
+        previous = player->previous_checkpoint;
+        if (checkpoint < 4) {
+            player->checkpoint_times[previous] = elapsed;
+            if (player->mode == 1) {
+                D_8009ACAC[previous] = elapsed;
+            }
+        }
+        if (checkpoint >= 2 && previous < checkpoint) {
+            previous = checkpoint < 4;
+            if (previous) {
+                player->timer = 0;
+                player->state = 0;
+                player->difference = elapsed
+                    - player->checkpoint_times[checkpoint - 2]
+                    - D_8009BD30->words[checkpoint - 2];
+            }
+            if (index == 0) {
+                if (previous) {
+                    player->checkpoint_times[checkpoint] = elapsed;
+                    time_limit += D_8009BD10[checkpoint - 1];
+                } else {
+                    D_80099978 = 5;
+                }
+            }
+        } else {
+            if (player->state == 0) {
+                player->state = -1;
+            }
+        }
+    }
+    return time_limit;
+}

@@ -937,4 +937,6 @@ void func_8005AF44(int course, int enabled, int flag, int option, int extra);
 
 int func_8005B478(void);
 
+unsigned int func_8005F5E4(unsigned int time_limit, int elapsed);
+
 #endif
