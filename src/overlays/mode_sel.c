@@ -296,6 +296,25 @@ extern unsigned char D_80082C44;
 extern int func_8001BDD8(int countdown);
 extern unsigned char func_8001BAFC(unsigned char length, unsigned char *data, unsigned char status);
 
+extern void func_80015948(unsigned char *first_data, int first_bank, unsigned char *second_data, int second_bank);
+extern void *func_8001579C(void);
+extern int func_8001EEE0(void *data);
+extern void func_8001E414(void);
+extern void func_8001728C(void);
+extern int func_8001C628(File56LoadState *state);
+extern int func_8001C208(ModeAssetLoadState *state, short selection);
+extern void func_8001C67C(unsigned int *state, int mode);
+extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern PACKET *func_8005E560(GsOT *buffers, PACKET *packet, short selection);
+extern void func_8005B7D4(GsOT *buffers);
+extern CardGameSettings D_80082C48;
+extern CardAudioSettings D_80082C68;
+extern unsigned short D_800570CA;
+extern volatile unsigned short card_extra_setting_4;
+extern short D_800570DE;
+extern short D_800570FC;
+extern volatile int card_extra_selected_record;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -5259,4 +5278,244 @@ u_long MDEC_status(void)
 int timeout(const char *operation)
 {
     UNIMPL();
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8005AB6C
+int func_8005AB6C(FileLoadState *state)
+{
+    short alternate_loaded;
+    short first_sequence;
+    short second_sequence;
+    short result;
+    unsigned int idle_frames;
+    short index;
+    short *second_setting;
+    int ready;
+    int offset;
+    unsigned int selection;
+    GsOT buffers[2];
+    RECT clear;
+    short transition[4];
+    short confirmed;
+    void *image;
+    unsigned char *first_bank = (unsigned char *)state->file_17;
+    unsigned char *second_bank = (unsigned char *)state->file_18;
+
+    transition[0] = 0;
+    func_80015948(first_bank, 2, second_bank, 3);
+    confirmed = 0;
+    func_8001F378(state->file_17);
+    alternate_loaded = 0;
+    func_8001F378(state->file_18);
+    func_800681B0(0);
+    SetDispMask(0);
+    func_8005C5C0(buffers);
+    index = 0;
+    func_8005D0FC((int)state->file_5c);
+    card_extra_mode = 9;
+    image = func_8001579C();
+    D_80082C48 = card_game_settings;
+    D_80082C68 = card_audio_settings;
+
+    do {
+        offset = index * sizeof(SelectionSettings);
+        *(short *)((char *)&D_800570CC + offset) = index;
+        *(short *)((char *)&D_800570CE + offset) = index;
+        index++;
+        *(short *)((char *)&ending_selection_view.selection + offset) = 0;
+        *(unsigned short *)((char *)&D_800570CA + offset) = 0;
+        *(volatile unsigned short *)((volatile char *)&card_extra_setting_4 + offset) = 0;
+    } while (index < 2);
+    ready = 1;
+    {
+        short *settings = &D_800570DC;
+        second_setting = settings + 17;
+        *settings = 0;
+    }
+    D_800570DE = 0;
+    D_800570E0 = 0;
+    card_extra_setting_5 = 0;
+    D_800570EE = 0;
+    D_800570F0 = 0;
+
+    do {
+        result = 0;
+        selection = 0;
+        func_80015E18(0x20000, 0);
+        D_800714B8 = 0;
+        D_800714BC = 0;
+        idle_frames = 0;
+        func_8001EEE0(state->file_13);
+        clear.w = 0x140;
+        clear.x = 0;
+        clear.y = 0;
+        clear.h = 0x200;
+        ClearImage(&clear, 0, 0, 0);
+        DrawSync(0);
+        D_80058ACC = func_8005C078(buffers, D_80058ACC);
+        func_8005C7D4(buffers);
+        SetDispMask(1);
+        func_8005CC60(1);
+
+        do {
+            if (D_8005AB5C - 1U < 2) {
+                if (!alternate_loaded) {
+                    alternate_loaded = 1;
+                    func_8001EEE0(state->file_14);
+                    DrawSync(0);
+                    func_8001E414();
+                }
+            } else if (alternate_loaded) {
+                alternate_loaded = 0;
+                func_8001EEE0(state->file_13);
+                DrawSync(0);
+            }
+            D_80058ACC = func_8005C078(buffers, D_80058ACC);
+            D_80058ACC = func_80068140(buffers, D_80058ACC);
+            func_8005C7D4(buffers);
+            if (D_8005AB5C - 1U >= 2 && ++idle_frames > 600) {
+                result = -1;
+                goto intro_done;
+            }
+            if ((D_80082C7A & 0x840) != 0) {
+                func_80015E18(0x20000, 1);
+                break;
+            }
+        } while (D_800714BC != ready);
+        D_800714B8 = ready;
+intro_done:
+        if (result == -1) {
+            break;
+        }
+        if (D_8005AB5C - 1U < 2) {
+            index = 0;
+            do {
+                D_80058ACC = func_8005C078(buffers, D_80058ACC);
+                func_8005C7D4(buffers);
+                if (D_800714BC == ready && D_800714B8 == ready) {
+                    break;
+                }
+                index++;
+            } while (index < 15);
+            result = 2;
+            break;
+        }
+
+        func_80017074(2, 2);
+        D_800714B8 = 0xFF;
+        D_800714BC = 0xFF;
+        func_8001BF08();
+
+        for (;;) {
+            if (transition[0] != 0) {
+                D_80058ACC = func_80067878(buffers, D_80058ACC, transition);
+            }
+            D_80058ACC = func_8005E7D4(buffers, D_80058ACC, selection, 0);
+            D_80058ACC = func_8005E560(buffers, D_80058ACC, selection);
+            func_8005C7D4(buffers);
+            if (transition[0] < 0) {
+                result = 1;
+                break;
+            }
+            if (transition[0] > 0) {
+                continue;
+            }
+            if (result != 0) {
+                break;
+            }
+
+            selection = func_8005B3C8(selection);
+            first_sequence = func_8005CA78(selection);
+            second_sequence = func_8005CE90(selection);
+            func_8005CC60(0);
+            func_8005D078((short)selection);
+            if ((short)selection & 0x8000) {
+                if ((selection & 0xFF) == 0x20) {
+                    transition[0] = 5;
+                    selection &= 0xF;
+                    continue;
+                }
+                if ((selection & 0xF) == 5) {
+                    result = func_80064668(buffers);
+                    if (result == ready) {
+                        goto back;
+                    }
+                    if (result == 2) {
+                        goto load;
+                    }
+                    goto options_done;
+back:
+                    result = 0;
+                    goto options_done;
+load:
+                    result = 3;
+options_done:
+                    selection &= 0xF;
+                    if (result != 0) {
+                        break;
+                    }
+                } else {
+                    if (D_800570FC < 10 && first_sequence != 0 && (D_80082C72 & 0xF) != 0) {
+                        func_80015E18(0x20000, 1);
+                        D_800570FC = 10;
+                    }
+                    if (*second_setting < 10 && second_sequence != 0 && (D_80082C72 & 0xF) != 0) {
+                        func_80015E18(0x20000, 0x10);
+                        *second_setting = 10;
+                        second_setting[3] = ready;
+                        second_setting[-8] = ready;
+                    }
+                    if (D_80047D10 != 0 && confirmed == 0) {
+                        transition[0] = 2;
+                        confirmed = 1;
+                        selection = (selection & 0xFF) | 0x8000;
+                        continue;
+                    }
+                    result = 1;
+                    break;
+                }
+            }
+            if (selection & 0x4000) {
+                break;
+            }
+        }
+        func_8001728C();
+    } while (result == 0);
+
+    func_8001F378(state->file_5c);
+    func_8001F378(state->file_13);
+    func_8001F378(state->file_14);
+
+    if (result == 3) {
+        result = func_8001C628((File56LoadState *)state);
+    } else if (result == 2) {
+        D_800570E0 = 4;
+        D_800570DC = 0;
+        D_800570EA = 0;
+        func_8001C208((ModeAssetLoadState *)state, 2);
+        result = 3;
+    } else if (result == -1) {
+        D_800570E0 = 2;
+        func_8001C67C((unsigned int *)state, 2);
+        result = 3;
+    } else {
+        func_8005BF1C(selection & 0xF, (selection & 0xF0) >> 4);
+        if (D_800570E0 == 0 && card_extra_selected_record == 0) {
+            func_800681B0(1);
+        } else {
+            func_8001EFE4(image, 0x300, 0x1FF, 0x360, 0);
+            func_8005B7D4(buffers);
+        }
+        if (D_800570E0 == 6) {
+            func_8001C67C((unsigned int *)state, 0);
+            result = 6;
+        } else {
+            result = func_8001C208((ModeAssetLoadState *)state, 2);
+        }
+        if (D_800570E0 == 0) {
+            result = card_extra_selected_record == 0 ? 3 : 6;
+        }
+    }
+    DrawSync(0);
+    return result;
 }

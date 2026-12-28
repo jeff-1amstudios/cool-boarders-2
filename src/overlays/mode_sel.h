@@ -229,4 +229,6 @@ PACKET *func_80064E3C(GsOT *buffers, PACKET *packet, short selection);
 
 short func_8006ECF8(short index, short *source, short *settings);
 
+int func_8005AB6C(FileLoadState *state);
+
 #endif
