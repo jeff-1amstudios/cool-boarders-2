@@ -191,8 +191,8 @@ segments:
     - c
     - func_8006688C
   - - 49048
-    - asm
-    - body_bf98
+    - c
+    - func_80066B00
   - - 50140
     - c
     - func_80066F44

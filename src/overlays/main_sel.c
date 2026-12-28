@@ -430,6 +430,10 @@ extern CardAudioSettings card_audio_settings;
 
 extern SelectionSlideSteps D_8007A0A8;
 
+extern SelectionPulseOffsets D_8007A164;
+extern short D_8007C16C;
+extern short D_8007C170;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -7608,4 +7612,74 @@ close_screen:
             animation = 7;
         }
     }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80066B00
+PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short selection)
+{
+    SelectionPulseOffsets offsets = D_8007A164;
+    int buffer;
+    POLY_FT4 *poly;
+
+    if (selection == 2) {
+        D_8007C16C++;
+        if (D_8007C16C > 6) {
+            D_8007C16C = 6;
+        }
+        D_8007C170++;
+        if (D_8007C170 > 30) {
+            D_8007C170 = 0;
+            D_8007C16C = 0;
+        }
+    } else {
+        D_8007C16C = 0;
+        D_8007C170 = 0;
+    }
+    buffer = GsGetActiveBuff();
+    *(PACKET **)&D_8007C184 = cursor;
+    ((PrimitiveTag *)D_8007C184)->length = 9;
+    D_8007C184->code = 0x2c;
+    D_8007C184->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+    D_8007C184->clut = GetClut(0x300, 0x1c4);
+    D_8007C184->u0 = 0;
+    D_8007C184->v0 = 0xc0;
+    D_8007C184->u1 = 0x5f;
+    D_8007C184->v1 = 0xc0;
+    D_8007C184->u2 = 0;
+    D_8007C184->v2 = 0xff;
+    D_8007C184->u3 = 0x5f;
+    D_8007C184->v3 = 0xff;
+    poly = D_8007C184;
+    poly->x0 = x - (short)(offsets.values[D_8007C16C] + 0xa0);
+    poly->y0 = y - (short)(offsets.values[D_8007C16C] + 0x78);
+    poly->x1 = x + (short)(offsets.values[D_8007C16C] - 0x40);
+    poly->y1 = y - (short)(offsets.values[D_8007C16C] + 0x78);
+    poly->x2 = x - (short)(offsets.values[D_8007C16C] + 0xa0);
+    poly->y2 = y + (short)(offsets.values[D_8007C16C] - 0x38);
+    poly->x3 = x + (short)(offsets.values[D_8007C16C] - 0x40);
+    poly->y3 = y + (short)(offsets.values[D_8007C16C] - 0x38);
+    cursor += sizeof(POLY_FT4);
+    if (selection == 2 || selection == 10) {
+        poly->code &= 0xfd;
+        D_8007C184->r0 = 0x7f;
+        D_8007C184->g0 = 0x7f;
+        D_8007C184->b0 = 0x7f;
+        ((PrimitiveTag *)D_8007C184)->address = tables[(short)buffer].org[8185].p;
+        tables[(short)buffer].org[8185].p = (unsigned int)D_8007C184;
+    } else if (selection == 11) {
+        poly->code &= 0xfd;
+        D_8007C184->r0 = 0x32;
+        D_8007C184->g0 = 0x32;
+        D_8007C184->b0 = 0x32;
+        ((PrimitiveTag *)D_8007C184)->address = tables[(short)buffer].org[8187].p;
+        tables[(short)buffer].org[8187].p = (unsigned int)D_8007C184;
+    } else {
+        poly->code &= 0xfd;
+        D_8007C184->r0 = 0x4c;
+        D_8007C184->g0 = 0x4c;
+        D_8007C184->b0 = 0x4c;
+        ((PrimitiveTag *)D_8007C184)->address = tables[(short)buffer].org[8187].p;
+        tables[(short)buffer].org[8187].p = (unsigned int)D_8007C184;
+    }
+    return cursor;
 }

@@ -335,4 +335,10 @@ typedef struct SelectionSlideSteps {
 
 void func_80064D54(GsOT *tables);
 
+typedef struct SelectionPulseOffsets {
+    short values[7];
+} SelectionPulseOffsets;
+
+PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+
 #endif
