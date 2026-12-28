@@ -82,3 +82,6 @@ D_80058004 = 0x80058004; // size:0x20
 D_8005CB88 = 0x8005CB88; // type:char size:0xA
 D_8005CB94 = 0x8005CB94; // type:char size:0x14
 D_8005CBA8 = 0x8005CBA8; // type:char size:0x12
+D_8005CBDC = 0x8005CBDC; // type:char size:0x12
+D_8005CBF0 = 0x8005CBF0; // type:char size:0x14
+func_8005CA34 = 0x8005CA34; // type:func

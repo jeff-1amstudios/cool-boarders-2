@@ -4,7 +4,7 @@ extern void func_8005ADC4(void);
 extern int func_80018F44(void);
 extern void func_8005AC00(void);
 extern void func_80013AA0(char **filenames, int count);
-extern void func_8005B694(int mode);
+extern int func_8005B694(int mode);
 extern int func_8001C130(FileLoadState *state, short mode);
 extern char *D_8005F280[324];
 
@@ -34,6 +34,15 @@ extern char *D_8005F21C[3];
 extern InitScore D_8005F228[3];
 extern char *D_8005F24C;
 extern InitEntryView D_8005F250[3];
+
+extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
+extern int func_8001F378(void *allocation);
+extern void func_80015948(unsigned char *first_data, int first_bank,
+                          unsigned char *second_data, int second_bank);
+extern unsigned int func_8001B320(int port, unsigned char *state);
+extern void func_80015E18(unsigned long voices, int sample);
+extern char D_8005CBDC[18];
+extern char D_8005CBF0[20];
 
 // FUNCTION: INIT.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -488,4 +497,242 @@ void func_8005ADC4(void)
         D_80058004[i][2] = 0;
         D_80058004[i][3] = 0;
     }
+}
+
+// FUNCTION: INIT.BIN:0x8005B694
+int func_8005B694(int mode)
+{
+    void *buffers[2];
+    unsigned long ordering_tables[2];
+    DRAWENV draw;
+    DISPENV disp;
+    RECT clear;
+    int *archive;
+    unsigned char *first_image;
+    unsigned char *second_image;
+    int spacing;
+    unsigned char *sound;
+    int buffer_index;
+    unsigned int previous_buttons;
+    int frame;
+    int skipped;
+    InitEffectPoint *columns;
+    int duration;
+    unsigned int buttons, old_buttons;
+    unsigned char *cursor;
+    unsigned long *ot;
+    int i, progress, remaining, scale, cosine, sine;
+    int intensity, x_distance;
+    int end_frame;
+    POLY_FT4 *poly;
+    DR_TPAGE *page;
+
+    /* The archive directory stores offsets in words. */
+    func_8001E968(D_8005CBDC, (SelectionRecord **)&archive, 0);
+    func_8005CA34((unsigned char *)(archive + archive[1]), &first_image);
+    buffer_index = 0;
+    previous_buttons = -1;
+    frame = 0;
+    skipped = 0;
+    func_8005CA34((unsigned char *)(archive + archive[3]), &second_image);
+    func_8005C87C((unsigned short *)first_image, 0x300, 0x1fd, 0x280, 0x100);
+    func_8005C87C((unsigned short *)second_image, 0x300, 0x1ff, 0x280, 0);
+    func_8001F378(archive);
+    DrawSync(0);
+    func_8001F378(first_image);
+    func_8001F378(second_image);
+    func_8005C7C0();
+    columns = func_8001F1A0(320 * sizeof(*columns));
+    duration = func_8005C2A4(columns, &spacing, 320);
+    func_8001E968(D_8005CBF0, (SelectionRecord **)&sound, 0);
+    func_80015948(0, -1, sound, 0);
+    SetDefDrawEnv(&draw, 0, 0, 640, 480);
+    draw.r0 = draw.g0 = draw.b0 = 0;
+    draw.isbg = 1;
+    SetDefDispEnv(&disp, 0, 0, 640, 480);
+    disp.screen.h = 239;
+    disp.screen.y = 0;
+    buffers[0] = func_8001F1A0(0x10000);
+    buffers[1] = func_8001F1A0(0x10000);
+    clear.w = 640;
+    clear.x = 0;
+    clear.y = 0;
+    clear.h = 512;
+    ClearImage(&clear, 0, 0, 0);
+    DrawSync(0);
+    PutDispEnv(&disp);
+    PutDrawEnv(&draw);
+    VSync(0);
+
+    while (1) {
+        int animation_frames = duration / 16;
+
+        if (spacing * 20 + animation_frames + 270 < frame) break;
+        old_buttons = previous_buttons;
+        previous_buttons = func_8001B320(0, 0);
+        buttons = previous_buttons ^ (old_buttons & previous_buttons);
+        if (mode && (buttons & 0x940)) {
+            skipped = 1;
+            break;
+        }
+        {
+            int ticks = duration / 16;
+            int offset = spacing * 20 + 135;
+            if (frame == ticks + offset) func_80015E18(0x20000, 0);
+        }
+        cursor = buffers[buffer_index];
+        ot = &ordering_tables[buffer_index];
+        ClearOTag(ot, 1);
+
+        /* Animate one narrow textured quad per column. */
+        if (frame > 135) {
+            progress = (frame - 135) * 16;
+            for (i = 0; i < 320; i++, progress -= spacing) {
+                if (progress >= 0 && progress <= duration) {
+                    remaining = duration - progress;
+                    scale = columns[i].scale + (256 - columns[i].scale) * progress / duration;
+                    cosine = rcos(columns[i].angle * remaining / duration);
+                    cosine = (cosine * scale) >> 12;
+                    sine = (rsin(columns[i].angle * remaining / duration) * scale) >> 12;
+                    poly = (POLY_FT4 *)cursor;
+                    cursor += sizeof(POLY_FT4);
+                    ((PrimitiveTag *)poly)->length = 9;
+                    poly->code = 0x2c;
+                    x_distance = columns[i].x - 160;
+                    poly->x0 = columns[i].x + (i - x_distance) * progress / duration - sine / 2;
+                    poly->x1 = poly->x0 + sine;
+                    intensity = (progress + 1) * 128 / (duration + 1);
+                    poly->y0 = columns[i].y + (240 - columns[i].y) * progress / duration - cosine / 2;
+                    poly->y1 = poly->y0 + cosine;
+
+                    poly->r0 = poly->g0 = poly->b0 = intensity;
+                    if (abs(poly->x0 - poly->x1) > abs(poly->y0 - poly->y1)) {
+                        poly->x2 = poly->x0;
+                        poly->x3 = poly->x1;
+                        poly->y2 = poly->y0 + 2;
+                        poly->y3 = poly->y1 + 2;
+                    } else {
+                        poly->x2 = poly->x0 + 2;
+                        poly->x3 = poly->x1 + 2;
+                        poly->y2 = poly->y0;
+                        poly->y3 = poly->y1;
+                    }
+                    poly->u0 = poly->u1 = poly->u2 = poly->u3 = i % 256;
+                    poly->v1 = poly->v3 = 255;
+                    poly->v0 = poly->v2 = 0;
+                    poly->clut = 0x7fb0;
+                    poly->tpage = (((i / 4 + 640) & 0x3ff) >> 6) | 0x40;
+                    poly->code |= 2;
+                    ((PrimitiveTag *)poly)->address = ((PrimitiveTag *)ot)->address;
+                    ((PrimitiveTag *)ot)->address = (unsigned long)poly;
+                }
+            }
+        }
+
+        if ((unsigned int)frame < 150) {
+            i = 640;
+            do {
+                int shade = (frame + 1) * 8;
+                SPRT *sprite = (SPRT *)cursor;
+                cursor += sizeof(SPRT);
+                ((PrimitiveTag *)sprite)->length = 4;
+                sprite->code = 0x64;
+                sprite->x0 = 640 - i;
+                sprite->y0 = 200;
+                if (i > 256) sprite->w = 256;
+                else sprite->w = i;
+                sprite->h = 80;
+                sprite->u0 = 0;
+                sprite->v0 = 0;
+                if (frame < 15) sprite->r0 = sprite->g0 = sprite->b0 = shade;
+                else sprite->r0 = sprite->g0 = sprite->b0 = 128;
+                sprite->clut = 0x7f70;
+                sprite->code |= 2;
+                page = (DR_TPAGE *)cursor;
+                cursor += sizeof(DR_TPAGE);
+                ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+                ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+                SetDrawTPage(page, 0, 0, ((((640 - i) / 4 + 640) & 0x3ff) >> 6) | 0x30);
+                ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ot)->address;
+                ((PrimitiveTag *)ot)->address = (unsigned long)page;
+                if (i <= 256) i = 0;
+                else i -= 256;
+            } while (i > 0);
+        }
+
+        /* Replace the settled columns with full-height sprites. */
+        progress = ((frame - 135) * 16 - duration) / spacing;
+        if (progress > 320) progress = 320;
+        for (i = 0; progress > 0; progress -= 256) {
+            SPRT *sprite = (SPRT *)cursor;
+            cursor += sizeof(SPRT);
+            ((PrimitiveTag *)sprite)->length = 4;
+            sprite->code = 0x64;
+            if (progress + 2 <= 256) sprite->w = progress + 2;
+            else sprite->w = 256;
+            sprite->h = 256;
+            sprite->x0 = i + 160;
+            sprite->y0 = 112;
+            sprite->u0 = 0;
+            sprite->v0 = 0;
+            {
+                int ticks = duration / 16;
+                int offset = spacing * 20 + 135;
+                end_frame = ticks + offset;
+            }
+            if (frame < end_frame + 120) sprite->r0 = sprite->g0 = sprite->b0 = 128;
+            else if (frame < end_frame + 135) {
+                scale = end_frame + 135 - frame;
+                sprite->r0 = sprite->g0 = sprite->b0 = (scale + 1) * 8;
+            } else sprite->r0 = sprite->g0 = sprite->b0 = 0;
+            page = (DR_TPAGE *)cursor;
+            sprite->clut = 0x7ff0;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+            ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+            cursor += sizeof(DR_TPAGE);
+            SetDrawTPage(page, 0, 0, (((i / 4 + 640) & 0x3ff) >> 6) | 0x20);
+            i += 256;
+            ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ot)->address;
+            ((PrimitiveTag *)ot)->address = (unsigned long)page;
+        }
+
+        if (frame >= 0) {
+            if (frame < 135) draw.r0 = draw.g0 = draw.b0 = 0;
+            else if (frame < 150) draw.r0 = draw.g0 = draw.b0 = (frame - 134) * 255 / 16;
+            else {
+                int ticks = duration / 16;
+                int offset = spacing * 20 + 135;
+                end_frame = ticks + offset;
+                if (frame < end_frame + 120) draw.r0 = draw.g0 = draw.b0 = 255;
+                else if (frame < end_frame + 135) {
+                    progress = duration / 16 + offset + 135 - frame;
+                    draw.r0 = draw.g0 = draw.b0 = (progress + 1) * 255 / 16;
+                } else draw.r0 = draw.g0 = draw.b0 = 0;
+            }
+        }
+        VSync(0);
+        ResetGraph(1);
+        PutDrawEnv(&draw);
+        DrawOTag(ot);
+        buffer_index = (buffer_index + 1) % 2;
+        frame++;
+    }
+
+    DrawSync(0);
+    SpuSetKey(0, 0x20000);
+    func_8001F378(buffers[0]);
+    func_8001F378(buffers[1]);
+    func_8001F378(columns);
+    SetDefDispEnv(&disp, 0, 0, 320, 240);
+    VSync(0);
+    SetDispMask(0);
+    PutDispEnv(&disp);
+    clear.w = 320;
+    clear.x = 0;
+    clear.y = 0;
+    clear.h = 512;
+    ClearImage(&clear, 0, 0, 0);
+    DrawSync(0);
+    SetDispMask(1);
+    return skipped;
 }
