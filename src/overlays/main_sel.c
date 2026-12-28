@@ -406,6 +406,10 @@ extern void func_80064D54(GsOT *tables);
 extern short D_80057102; /* card_game_settings.values[7] */
 extern char D_80079E48[15];
 
+extern void func_80012770(int width, int height);
+extern GsOT_TAG *D_8007AE14[2];
+extern int D_8007AE38;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -502,6 +506,65 @@ short func_8005B6C8(short selection, short *state)
         }
     }
     return selection;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005BA2C
+void func_8005BA2C(GsOT *ordering_tables)
+{
+    GsF_LIGHT lights[3];
+    GsRVIEW2 view;
+    short i;
+    short active;
+
+    func_80012770(320, 240);
+    GsSetProjection(512);
+    view.vpx = 0;
+    view.vpy = 0;
+    view.vpz = -1000;
+    view.vrx = 0;
+    view.vry = 0;
+    view.vrz = 0;
+    view.rz = 0;
+    view.super = 0;
+    GsSetRefView2(&view);
+    D_8007AE14[0] = func_8001F1A0(0x8000);
+    D_8007AE14[1] = func_8001F1A0(0x8000);
+    for (i = 0; i < 2; i++) {
+        ordering_tables[i].length = 13;
+        ordering_tables[i].point = 0;
+        ordering_tables[i].offset = 0;
+        ordering_tables[i].org = D_8007AE14[i];
+        ordering_tables[i].tag = D_8007AE14[i] + 8191;
+    }
+    i = 0;
+    active = GsGetActiveBuff();
+    GsClearOt(0, 0, &ordering_tables[active]);
+    D_8007AE1C[0] = func_8001F1A0(28000);
+    D_8007AE1C[1] = func_8001F1A0(28000);
+    GsSetWorkBase(D_8007AE1C[active]);
+    D_8007CDA4 = 2;
+    D_8007AE24 = 0;
+    GsSetLightMode(0);
+    /* Only the first light is initialized before all three are submitted. */
+    lights[0].vz = 1;
+    lights[0].vx = 0;
+    lights[0].vy = 0;
+    lights[0].r = 127;
+    lights[0].g = 127;
+    lights[0].b = 127;
+    for (; i < 3; i++) {
+        GsSetFlatLight(i, &lights[i]);
+    }
+    GsSetAmbient(0x800, 0x800, 0x800);
+    D_8007AE2C = 0;
+    D_8007AE34 = 0;
+    D_8007AE38 = 0;
+    D_8007CDAE = 0;
+    D_8007CDA6 = 0;
+    D_8007CDB0 = 0;
+    D_8007CDA8 = 0;
+    D_8007CDAA = 0;
+    D_8007CDAC = 0;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005BC48
