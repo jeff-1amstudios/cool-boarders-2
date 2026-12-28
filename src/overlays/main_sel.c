@@ -415,6 +415,9 @@ extern POLY_F4 *D_8007AE5C;
 
 extern POLY_FT4 *D_8007AF20;
 
+extern SelectionMovementTable D_80079F8C;
+extern void func_80063F6C(GsOT *tables, short player);
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -6638,4 +6641,168 @@ PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y
         }
     }
     return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80060C8C
+short func_80060C8C(GsOT *tables, int player)
+{
+    short widths[8];
+    SelectionMovementTable movement;
+    short saved_player = player;
+    short i;
+    short direction;
+    short frame;
+    short transition;
+    int *mode;
+    int current_mode;
+    PACKET *cursor;
+    /* These calls pass the player index sign-extended. */
+    PACKET *(*draw_settings)(GsOT *, PACKET *, short, short *, short) =
+        (PACKET *(*)(GsOT *, PACKET *, short, short *, short))func_80062250;
+
+    movement = D_80079F8C;
+    for (i = 0; i < 6; i++) {
+        widths[i] = 0;
+    }
+    direction = 0;
+    frame = 0;
+    transition = 0;
+    D_8007AFD4.x = -156;
+    D_8007AFD4.y = -104;
+    D_8007AFD4.w = 120;
+    D_8007AFD4.h = 32;
+    for (;;) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_8007AF34 = (POLY_FT4 *)draw_settings(tables, D_80058ACC, saved_player, widths, transition);
+        D_80058ACC = (PACKET *)(D_8007AF34 + 1);
+        ((PrimitiveTag *)D_8007AF34)->length = 9;
+        D_8007AF34->code = 0x2c;
+        D_8007AF34->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007AF34->clut = GetClut(0x300, 0x1c2);
+        D_8007AF34->u0 = 0;
+        D_8007AF34->v0 = 0;
+        D_8007AF34->u1 = 119;
+        D_8007AF34->v1 = 0;
+        D_8007AF34->u2 = 0;
+        D_8007AF34->v2 = 31;
+        D_8007AF34->u3 = 119;
+        D_8007AF34->v3 = 31;
+        if (transition != 0) {
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                break;
+            }
+        } else {
+            transition = func_8005D9B4(tables, &D_8007AFD4, 1, 0, D_8007AF34);
+        }
+        func_8005BC48(tables);
+        D_8007C038[1] += 0x40;
+        for (i = 0; i < 6; i++) {
+            widths[i] += 8;
+            if (widths[i] > D_8007AF50[D_8007AF38[saved_player]][i] * 9) {
+                widths[i] = D_8007AF50[D_8007AF38[saved_player]][i] * 9;
+            }
+        }
+    }
+    mode = &D_800570E0;
+    for (;;) {
+        func_8005D734();
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        cursor = draw_settings(tables, D_80058ACC, saved_player, widths, 1);
+        current_mode = ((SelectionModeView *)mode)->mode;
+        D_80058ACC = cursor;
+        if (current_mode == 3) {
+            D_80058ACC = func_8005CB70(tables, D_80058ACC, 16, 32, 10, saved_player, 1);
+        }
+        if (direction == 0 && (*mode != 0 || *(short *)((char *)mode - 4) == 0)) {
+            D_80058ACC = func_8005C108(tables, D_80058ACC, 200, 104, 1);
+            D_80058ACC = func_8005C108(tables, D_80058ACC, 104, 104, 0);
+        }
+        func_8005BC48(tables);
+        D_8007C038[1] += 0x40;
+        for (i = 0; i < 6; i++) {
+            widths[i] += 8;
+            if (widths[i] > D_8007AF50[D_8007AF38[saved_player]][i] * 9) {
+                widths[i] = D_8007AF50[D_8007AF38[saved_player]][i] * 9;
+            }
+        }
+        if (direction != 0) {
+            D_8007C028.x += direction * movement.values[frame];
+            frame++;
+            if (frame == 4) {
+                D_8007C028.x = direction < 0 ? 4096 : -4096;
+                D_8007AF38[saved_player] = func_80063AE8(D_8007AF38[saved_player], direction);
+                func_80064674(D_8007AF38[saved_player]);
+                for (i = 0; i < 6; i++) {
+                    widths[i] = 0;
+                }
+            }
+            if (frame == 10) {
+                direction = 0;
+                frame = 0;
+            }
+        } else {
+            if (D_800570E0 == 3 && saved_player == 1) {
+                D_8007CDAE = D_8007CDB0;
+                D_8007CDA6 = D_8007CDA8;
+                D_8007CDAA = D_8007CDAC;
+            }
+            if (D_8007CDAE & 0x40) {
+                func_80015B70(4, 127);
+                transition = 1;
+                break;
+            } else if (D_8007CDAE & 0x30) {
+                func_80015B70(5, 127);
+                transition = 0;
+                break;
+            } else if (*mode != 0 || *(short *)((char *)mode - 4) == 0) {
+                if (D_8007CDAE & 0x8000) {
+                    func_80015B70(3, 127);
+                    direction = 1;
+                } else if (D_8007CDAE & 0x2000) {
+                    func_80015B70(3, 127);
+                    direction = -1;
+                }
+            }
+        }
+    }
+    if (transition == 1 && D_8007AF38[saved_player] > 3) {
+        func_80063F6C(tables, saved_player);
+    }
+    D_8007AFD4.x = -156;
+    D_8007AFD4.y = -104;
+    D_8007AFD4.w = 120;
+    D_8007AFD4.h = 32;
+    for (;;) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_8007AF34 = (POLY_FT4 *)draw_settings(tables, D_80058ACC, saved_player, widths, 0);
+        D_80058ACC = (PACKET *)(D_8007AF34 + 1);
+        ((PrimitiveTag *)D_8007AF34)->length = 9;
+        D_8007AF34->code = 0x2c;
+        D_8007AF34->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007AF34->clut = GetClut(0x300, 0x1c2);
+        D_8007AF34->u0 = 0;
+        D_8007AF34->v0 = 0;
+        D_8007AF34->u1 = 119;
+        D_8007AF34->v1 = 0;
+        D_8007AF34->u2 = 0;
+        D_8007AF34->v2 = 31;
+        D_8007AF34->u3 = 119;
+        D_8007AF34->v3 = 31;
+        if ((short)func_8005D9B4(tables, &D_8007AFD4, 0, 0, D_8007AF34) != 0) {
+            func_8005BC48(tables);
+            break;
+        }
+        func_8005BC48(tables);
+        if (D_8007AF38[saved_player] < 4) {
+            D_8007C038[1] += 0x40;
+        }
+        for (i = 0; i < 6; i++) {
+            widths[i] += 8;
+            if (widths[i] > D_8007AF50[D_8007AF38[saved_player]][i] * 9) {
+                widths[i] = D_8007AF50[D_8007AF38[saved_player]][i] * 9;
+            }
+        }
+    }
+    return transition;
 }

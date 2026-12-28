@@ -315,4 +315,10 @@ PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection);
 
 PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y, short color, short font);
 
+typedef struct SelectionMovementTable {
+    short values[10];
+} SelectionMovementTable;
+
+short func_80060C8C(GsOT *tables, int player);
+
 #endif

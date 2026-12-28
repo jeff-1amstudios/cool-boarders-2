@@ -125,8 +125,11 @@ segments:
     - c
     - func_8006040C
   - - 24868
+    - c
+    - func_80060C8C
+  - - 27280
     - asm
-    - body_6124
+    - body_6a90
   - - 30440
     - c
     - func_80062250
