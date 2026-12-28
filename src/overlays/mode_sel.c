@@ -329,6 +329,9 @@ extern PACKET *func_80062110(GsOT *buffers, PACKET *packet);
 extern PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x, short y,
                              SVECTOR *rotation);
 
+extern short D_800714DC;
+extern short D_800714E0;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -5717,6 +5720,91 @@ PACKET *func_8005E560(GsOT *buffers, PACKET *packet, short selection)
     D_800714C0 -= 2;
     if (D_800714C0 < 170 - length * 24) {
         D_800714C0 = 228;
+    }
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80060B34
+PACKET *func_80060B34(GsOT *buffers, PACKET *packet, short selection)
+{
+    ModeSelectionSequence offsets = D_8006FC60;
+    int active;
+    ModeQuadScratch work;
+    unsigned short clut;
+    POLY_FT4 *quad;
+
+    if (selection == 2) {
+        if (D_800714DC != 2) {
+            D_800714E0 = 0;
+        } else {
+            D_800714E0 += 1;
+        }
+        if (D_800714E0 > 6) {
+            D_800714E0 = 6;
+        }
+    } else {
+        D_800714E0 = 0;
+    }
+    do {
+        D_800714DC = selection;
+    } while (0);
+    active = GsGetActiveBuff();
+    D_8007150C = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    work.tag = (PrimitiveTag *)D_8007150C;
+    work.tag->length = 9;
+    D_8007150C->code = 0x2C;
+    D_8007150C->tpage = GetTPage(0, 0, 512, 0);
+    clut = GetClut(768, 452);
+    quad = D_8007150C;
+    quad->clut = clut;
+    if (selection == 2) {
+        quad->r0 = 0x7F;
+        D_8007150C->g0 = 0x7F;
+        D_8007150C->b0 = 0x7F;
+        D_8007150C->code &= ~2;
+    } else {
+        int shade = selection & 0xF;
+        if (shade == 6) {
+            shade = 0x13;
+        } else {
+            shade = 0x3F;
+        }
+        quad->r0 = shade;
+        D_8007150C->g0 = shade;
+        D_8007150C->b0 = shade;
+        D_8007150C->code |= 2;
+    }
+    D_8007150C->u0 = 0;
+    D_8007150C->v0 = 176;
+    D_8007150C->u1 = 111;
+    D_8007150C->v1 = 176;
+    D_8007150C->u2 = 0;
+    D_8007150C->v2 = 199;
+    D_8007150C->u3 = 111;
+    D_8007150C->v3 = 199;
+    {
+        work.index = D_800714E0;
+
+        D_8007150C->x0 = -128 - offsets.entries[work.index];
+        D_8007150C->y0 = -6 - offsets.entries[work.index];
+        D_8007150C->x1 = offsets.entries[work.index] - 16;
+        D_8007150C->y1 = -6 - offsets.entries[work.index];
+        D_8007150C->x2 = -128 - offsets.entries[work.index];
+        D_8007150C->y2 = offsets.entries[work.index] + 18;
+        D_8007150C->x3 = offsets.entries[work.index] - 16;
+        D_8007150C->y3 = offsets.entries[work.index] + 18;
+    }
+    if (selection == 2) {
+        do {
+            ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[6].p;
+            buffers[(short)active].org[6].p = (unsigned long)D_8007150C;
+        } while (0);
+    } else {
+        do {
+            ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[13].p;
+            buffers[(short)active].org[13].p = (unsigned long)D_8007150C;
+        } while (0);
     }
     return packet;
 }

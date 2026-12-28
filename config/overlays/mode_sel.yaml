@@ -103,8 +103,8 @@ segments:
     - c
     - func_8005F9C0
   - - 24524
-    - asm
-    - body_after_8005F9C0
+    - c
+    - func_80060B34
   - - 25552
     - c
     - func_80060F38

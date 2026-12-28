@@ -239,4 +239,11 @@ typedef struct ModeTitleTable {
 
 PACKET *func_8005E560(GsOT *buffers, PACKET *packet, short selection);
 
+PACKET *func_80060B34(GsOT *buffers, PACKET *packet, short selection);
+
+typedef union ModeQuadScratch {
+    PrimitiveTag *tag;
+    int index;
+} ModeQuadScratch;
+
 #endif
