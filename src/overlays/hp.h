@@ -1453,4 +1453,32 @@ typedef struct HpRecoveryPlayer {
     signed char view;
 } HpRecoveryPlayer;
 
+typedef struct HpCameraScript {
+    short first_frame, last_frame;
+    unsigned char position_mode;
+    signed char target_mode;
+    short unknown_06;
+    int x, y, z;
+    int target_x, target_y, target_z;
+    short frame;
+    short unknown_22;
+} HpCameraScript;
+
+/* Overlapping views used by the scripted camera. */
+typedef union HpScriptCamera {
+    HpMotionCamera camera;
+    HpViewState state;
+    HpMotionState motion;
+} HpScriptCamera;
+
+typedef struct HpScriptPlayer {
+    unsigned char unknown_0000[0x84];
+    VECTOR position;
+    short frame;
+    unsigned char unknown_0096[0x36];
+    int height;
+    unsigned char unknown_00d0[0xc];
+    VECTOR previous_position;
+} HpScriptPlayer;
+
 #endif
