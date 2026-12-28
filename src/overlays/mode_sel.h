@@ -254,4 +254,15 @@ PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x, short
 struct CardGameSettings;
 PACKET *func_8006717C(GsOT *buffers, PACKET *packet, struct CardGameSettings *settings, int mode);
 
+typedef struct ModeCardMessages {
+    const char *text[14];
+} ModeCardMessages;
+
+typedef struct ModeCardAudioVolumes {
+    short cd_volume;
+    short effect_volume;
+} ModeCardAudioVolumes;
+
+PACKET *func_80067878(GsOT *buffers, PACKET *packet, short *transition);
+
 #endif

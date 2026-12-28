@@ -332,6 +332,19 @@ extern PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x
 extern short D_800714DC;
 extern short D_800714E0;
 
+extern ModeCardMessages D_8006FECC;
+extern short D_80071BE0;
+extern short D_80071BE4;
+extern short D_80071BE8;
+extern short D_80071BEC;
+extern char D_8006FF04[16];
+extern char D_8006FF14[16];
+extern int func_80018678(void);
+extern int func_80018808(void);
+extern int func_80017DE8(void);
+extern int func_80019428(void);
+extern int func_80018230(void);
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -6007,6 +6020,270 @@ PACKET *func_8006717C(GsOT *buffers, PACKET *packet, CardGameSettings *settings,
             text[1] = 0;
             packet = func_80065978(buffers, packet, text, i * 18 + 224, 138, style);
         }
+    }
+    return packet;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80067878
+PACKET *func_80067878(GsOT *buffers, PACKET *packet, short *transition)
+{
+    ModeCardMessages messages;
+    short active;
+    POLY_F4 *panel;
+    unsigned short buttons;
+    short right, left, bottom, top;
+
+    messages = D_8006FECC;
+    if (*transition == 2) {
+        /* card_audio_settings is 0xEC4 bytes past card_game_settings in resident RAM. */
+        if (bcmp((unsigned char *)&D_80082C48, (unsigned char *)&card_game_settings,
+                 sizeof(CardGameSettings)) == 0 &&
+            bcmp((unsigned char *)&D_80082C68,
+                 (unsigned char *)((unsigned long)&card_game_settings + 0xEC4),
+                 sizeof(ModeCardAudioVolumes)) == 0) {
+            *transition = 0;
+            return packet;
+        }
+        D_80071BE4 = 2;
+        D_80071BE8 = 0;
+        *transition = 1;
+    } else if (*transition == 5) {
+        D_80071BE4 = 5;
+        D_80071BE8 = 0;
+        *transition = 1;
+    } else if (D_80071BE4 == 0) {
+        D_80071BE8 = 0;
+        D_80071BE4 = 1;
+    }
+
+    active = GsGetActiveBuff();
+    if (D_80071BE8 >= 5) {
+        switch (D_80071BE4) {
+        case 1:
+            packet = func_800672D0(buffers, packet, messages.text[0], 20, 107);
+            break;
+        case 2:
+            packet = func_800672D0(buffers, packet, messages.text[6], 20, 107);
+            break;
+        case 3:
+            packet = func_800672D0(buffers, packet, messages.text[4], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF04, 84, 121);
+            packet = func_80067594(buffers, packet, 132, 119, 64);
+            packet = func_80067594(buffers, packet, 212, 119, 48);
+            break;
+        case 4:
+            packet = func_800672D0(buffers, packet, messages.text[5], 20, 107);
+            break;
+        case 5:
+            packet = func_800672D0(buffers, packet, messages.text[7], 20, 107);
+            break;
+        case 9:
+            packet = func_800672D0(buffers, packet, messages.text[12], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF14, 100, 121);
+            break;
+        case 7:
+            packet = func_800672D0(buffers, packet, messages.text[6], 20, 107);
+            break;
+        case 8:
+            packet = func_800672D0(buffers, packet, messages.text[10], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF04, 84, 121);
+            packet = func_80067594(buffers, packet, 132, 119, 64);
+            packet = func_80067594(buffers, packet, 212, 119, 48);
+            break;
+        case 6:
+            packet = func_800672D0(buffers, packet, messages.text[8], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF14, 100, 121);
+            break;
+        case 10:
+            packet = func_800672D0(buffers, packet, messages.text[13], 20, 107);
+            break;
+        case -1:
+            packet = func_800672D0(buffers, packet, messages.text[1], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF14, 100, 121);
+            break;
+        case -2:
+            packet = func_800672D0(buffers, packet, messages.text[2], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF14, 100, 121);
+            break;
+        case -3:
+            packet = func_800672D0(buffers, packet, messages.text[3], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF14, 100, 121);
+            break;
+        case -7:
+            packet = func_800672D0(buffers, packet, messages.text[11], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF14, 100, 121);
+            break;
+        case -6: case -4:
+            packet = func_800672D0(buffers, packet, messages.text[9], 20, 107);
+            packet = func_800672D0(buffers, packet, D_8006FF14, 100, 121);
+            break;
+        }
+        D_80071BEC++;
+    } else {
+        D_80071BE8++;
+        D_80071BEC = 0;
+    }
+
+    panel = (POLY_F4 *)packet;
+    packet += sizeof(POLY_F4);
+    ((PrimitiveTag *)panel)->length = 5;
+    panel->code = 0x28;
+    panel->r0 = 0x85;
+    panel->g0 = 0xBF;
+    panel->b0 = 0xDD;
+    panel->code |= 2;
+    right = D_80071BE8 * 30;
+    left = D_80071BE8 * -30;
+    bottom = D_80071BE8 * 3;
+    top = D_80071BE8 * -3;
+    panel->y2 = bottom;
+    panel->y3 = bottom;
+    panel->x1 = right;
+    panel->x3 = right;
+    panel->x0 = left;
+    panel->y0 = top;
+    panel->y1 = top;
+    panel->x2 = left;
+    ((PrimitiveTag *)panel)->address = buffers[active].org[1].p;
+    buffers[active].org[1].p = (unsigned long)panel;
+
+    if (D_80071BEC >= 5) {
+        switch (D_80071BE4) {
+        case 1:
+            D_80071BE4 = func_80018678();
+            if (D_80071BE4 == 1) {
+                D_80071BE4 = 8;
+                D_80071BEC = 0;
+                *transition = 1;
+            } else if (D_80071BE4 == 0) {
+                D_80071BE4 = 7;
+                D_80071BEC = 0;
+                *transition = 1;
+            } else {
+                D_80071BEC = 0;
+                *transition = 1;
+            }
+            break;
+        case 2:
+            D_80071BE4 = func_80018808();
+            if (D_80071BE4 == 0) {
+                D_80071BE4 = 10;
+                D_80071BE0 = 0;
+                D_80071BEC = 0;
+                *transition = 1;
+            } else {
+                D_80071BEC = 0;
+                *transition = 1;
+            }
+            break;
+        case 3:
+            buttons = D_80082C7A;
+            if (buttons & 0x40) {
+                D_80071BE4 = 4;
+                D_80071BEC = 0;
+                *transition = 1;
+            } else if (buttons & 0x30) {
+                D_80071BE4 = 0;
+                *transition = 0;
+            }
+            break;
+        case 4:
+            D_80071BE4 = func_80017DE8();
+            if (D_80071BE4 == 0) {
+                D_80071BE4 = 7;
+                D_80071BEC = 0;
+                *transition = 1;
+            } else {
+                D_80071BEC = 0;
+                *transition = 1;
+            }
+            break;
+        case 5:
+            D_80071BE4 = func_80019428();
+            if (D_80071BE4 == 1) {
+                *transition = -1;
+            } else if (D_80071BE4 == -1) {
+                D_80071BEC = 0;
+                *transition = 1;
+            } else {
+                D_80071BE4 = 6;
+                D_80071BEC = 0;
+                *transition = 1;
+            }
+            break;
+        case 7:
+            D_80071BE4 = func_80018230();
+            if (D_80071BE4 == 0) {
+                D_80071BE4 = 10;
+                D_80071BE0 = 0;
+                D_80071BEC = 0;
+                *transition = 1;
+            } else {
+                D_80071BEC = 0;
+                *transition = 1;
+            }
+            break;
+        case 8:
+            buttons = D_80082C7A;
+            if (buttons & 0x40) {
+                D_80071BE4 = 7;
+                D_80071BEC = 0;
+                *transition = 1;
+            } else if (buttons & 0x30) {
+                D_80071BE4 = 0;
+                *transition = 0;
+            }
+            break;
+        case 10:
+            D_80071BE0++;
+            if (D_80071BE0 > 30) {
+                *transition = 0;
+            } else {
+                *transition = 1;
+            }
+            break;
+        case -7:
+            if (D_80082C7A) {
+                D_80071BEC = 0;
+                D_80071BE4 = 9;
+            }
+            *transition = 1;
+            break;
+        /* Separate dismissal paths keep transition in s2 before GCC merges them. */
+        case -6:
+        case -4:
+            if (D_80082C7A) {
+                D_80071BE4 = 0;
+                *transition = 0;
+            }
+            break;
+        case -3:
+        case -1:
+            if (D_80082C7A) {
+                D_80071BE4 = 0;
+                *transition = 0;
+            }
+            break;
+        case 6:
+        case 9:
+            if (D_80082C7A) {
+                D_80071BE4 = 0;
+                *transition = 0;
+            }
+            break;
+        case -2:
+            if (D_80082C7A) {
+                D_80071BEC = 0;
+                D_80071BE4 = 3;
+            }
+            *transition = 1;
+            break;
+        }
+    }
+
+    if ((unsigned short)(*transition + 1) < 2) {
+        D_80082C48 = card_game_settings;
+        *(ModeCardAudioVolumes *)&D_80082C68 = *(ModeCardAudioVolumes *)&card_audio_settings;
     }
     return packet;
 }
