@@ -8350,3 +8350,130 @@ PACKET *func_8006E9E0(GsOT *tables, PACKET *cursor, short x, short y, short sele
     }
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8006EFE4
+void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
+                   VECTOR *position, SVECTOR *rotation, SVECTOR *scale)
+{
+    MATRIX matrix;
+    SVECTOR v0, v1, v2, v3;
+    VECTOR origin;
+    long flag, p, depth;
+    short active;
+    short i;
+    short *selection;
+    unsigned char color;
+
+    active = GsGetActiveBuff();
+    origin.vx = 0;
+    origin.vy = 0;
+    origin.vz = 0;
+    if (brightness == 127) {
+        brightness -= 10;
+    }
+    color = brightness * 127 / 100;
+
+    selection = &D_800570C8 + player * 5;
+    if (*selection == 5) {
+        model = 21;
+    }
+    if (*selection == 6) {
+        model = 22;
+    }
+
+    /* Counts 21 through 23 overlap D_8007CBFE, D_8007CC00 and D_8007CC02. */
+    for (i = 0; i < D_8007CBD4[model]; i++) {
+        RotMatrix(rotation, &matrix);
+        TransMatrix(&matrix, &origin);
+        GsSetLsMatrix(&matrix);
+        GsSetLightMatrix(&matrix);
+
+        selection = &D_800570C8 + player * 5;
+        if (*selection == 5) {
+            RotTransSV(&(*(SelectionTexturedTriangle **)&D_8007CC58)[i].vertices[0], &v0, &flag);
+            RotTransSV(&(*(SelectionTexturedTriangle **)&D_8007CC58)[i].vertices[1], &v1, &flag);
+            RotTransSV(&(*(SelectionTexturedTriangle **)&D_8007CC58)[i].vertices[2], &v2, &flag);
+        } else if (*selection == 6) {
+            RotTransSV(&(*(SelectionTexturedTriangle **)&D_8007CC5C)[i].vertices[0], &v0, &flag);
+            RotTransSV(&(*(SelectionTexturedTriangle **)&D_8007CC5C)[i].vertices[1], &v1, &flag);
+            RotTransSV(&(*(SelectionTexturedTriangle **)&D_8007CC5C)[i].vertices[2], &v2, &flag);
+        } else if (model == 23) {
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC60)[i].vertices[0], &v0, &flag);
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC60)[i].vertices[1], &v1, &flag);
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC60)[i].vertices[2], &v2, &flag);
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC60)[i].vertices[3], &v3, &flag);
+        } else {
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC04[model])[i].vertices[0], &v0, &flag);
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC04[model])[i].vertices[1], &v1, &flag);
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC04[model])[i].vertices[2], &v2, &flag);
+            RotTransSV(&((SelectionTexturedQuad *)D_8007CC04[model])[i].vertices[3], &v3, &flag);
+        }
+
+        RotMatrix(scale, &matrix);
+        TransMatrix(&matrix, position);
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
+
+        /* The triangle paths reload the buffer for x2 and the final tag link. */
+        selection = &D_800570C8 + player * 5;
+        if (*selection == 5) {
+            if (RotAverageNclip3(&v0, &v1, &v2,
+                    (long *)&((SelectionTexturedTriangle *)D_8007CC58)[i].polygons[active].x0,
+                    (long *)&((SelectionTexturedTriangle *)D_8007CC58)[i].polygons[active].x1,
+                    (long *)&(*(SelectionTexturedTriangle **)&D_8007CC58)[i].polygons[active].x2,
+                    &p, &depth, &flag) > 0 && depth > 0) {
+                (&((SelectionTexturedTriangle *)D_8007CC58)[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedTriangle *)D_8007CC58)[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedTriangle *)D_8007CC58)[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedTriangle *)D_8007CC58)[i].polygons[active])->address =
+                    tables[active].org[depth >> 1].p;
+                tables[active].org[depth >> 1].p =
+                    (unsigned int)&(*(SelectionTexturedTriangle **)&D_8007CC58)[i].polygons[active];
+            }
+        } else if (*selection == 6) {
+            if (RotAverageNclip3(&v0, &v1, &v2,
+                    (long *)&((SelectionTexturedTriangle *)D_8007CC5C)[i].polygons[active].x0,
+                    (long *)&((SelectionTexturedTriangle *)D_8007CC5C)[i].polygons[active].x1,
+                    (long *)&(*(SelectionTexturedTriangle **)&D_8007CC5C)[i].polygons[active].x2,
+                    &p, &depth, &flag) > 0 && depth > 0) {
+                (&((SelectionTexturedTriangle *)D_8007CC5C)[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedTriangle *)D_8007CC5C)[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedTriangle *)D_8007CC5C)[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedTriangle *)D_8007CC5C)[i].polygons[active])->address =
+                    tables[active].org[depth >> 1].p;
+                tables[active].org[depth >> 1].p =
+                    (unsigned int)&(*(SelectionTexturedTriangle **)&D_8007CC5C)[i].polygons[active];
+            }
+        } else if (model == 23) {
+            if (RotAverageNclip4(&v0, &v1, &v2, &v3,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active].x0,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active].x1,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active].x2,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active].x3,
+                    &p, &depth, &flag) > 0 && depth > 0) {
+                (&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active])->address =
+                    tables[active].org[depth >> 1].p;
+                tables[active].org[depth >> 1].p =
+                    (unsigned int)&((SelectionTexturedQuad *)D_8007CC60)[i].polygons[active];
+            }
+        } else {
+            if (RotAverageNclip4(&v0, &v1, &v2, &v3,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active].x0,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active].x1,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active].x2,
+                    (long *)&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active].x3,
+                    &p, &depth, &flag) > 0 && depth > 0) {
+                (&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active])->address =
+                    tables[active].org[depth >> 1].p;
+                tables[active].org[depth >> 1].p =
+                    (unsigned int)&((SelectionTexturedQuad *)D_8007CC04[model])[i].polygons[active];
+            }
+        }
+    }
+}

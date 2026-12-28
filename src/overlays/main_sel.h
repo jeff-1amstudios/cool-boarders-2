@@ -345,4 +345,7 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode);
 
 short func_8006AF98(GsOT *tables, short player);
 
+void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
+                   VECTOR *position, SVECTOR *rotation, SVECTOR *scale);
+
 #endif
