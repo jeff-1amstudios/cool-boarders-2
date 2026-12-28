@@ -128,8 +128,8 @@ segments:
     - c
     - func_80060C8C
   - - 27280
-    - asm
-    - body_6a90
+    - c
+    - func_800615F8
   - - 30440
     - c
     - func_80062250
