@@ -6396,3 +6396,106 @@ PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
     }
     return cursor;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x8005D33C
+PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection)
+{
+    short page_x[3];
+    short page_y[3];
+    short clut_x[3];
+    short clut_y[3];
+    short u[3];
+    short v[3];
+    short width[3];
+    short height[3];
+    short x[3];
+    short y[3];
+    short buffer;
+    unsigned short i;
+    int shade;
+    int index;
+    GsOT *ot;
+    POLY_FT4 *poly;
+    POLY_FT4 *linked;
+
+    page_x[0] = 0x180;
+    page_y[0] = 0;
+    clut_x[0] = 0x3e0;
+    clut_y[0] = 0x1d0;
+    u[0] = 0xc8;
+    v[0] = 0xc0;
+    width[0] = 0x38;
+    height[0] = 0x40;
+    x[0] = -0x1c;
+    y[0] = -0x20;
+    page_x[1] = 0x180;
+    page_y[1] = 0;
+    clut_x[1] = 0x3f0;
+    clut_y[1] = 0x1d0;
+    u[1] = 0x88;
+    v[1] = 0xd0;
+    width[1] = 0x20;
+    height[1] = 0x20;
+    x[1] = -0x20;
+    y[1] = 0;
+    page_x[2] = 0x180;
+    page_y[2] = 0;
+    clut_x[2] = 0x3f0;
+    clut_y[2] = 0x1d0;
+    u[2] = 0xa8;
+    v[2] = 0xd0;
+    width[2] = 0x20;
+    height[2] = 0x20;
+    x[2] = 0;
+    y[2] = 0;
+    buffer = GsGetActiveBuff();
+    i = 0;
+    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    do {
+        index = (short)i;
+        D_8007AE58 = (POLY_FT4 *)cursor;
+        cursor += sizeof(POLY_FT4);
+        ((PrimitiveTag *)D_8007AE58)->length = 9;
+        linked = D_8007AE58;
+        linked->code = 0x2c;
+        D_8007AE58->tpage = GetTPage(0, 0, page_x[index], page_y[index]);
+        D_8007AE58->clut = GetClut(clut_x[index], clut_y[index]);
+        D_8007AE58->u0 = u[index];
+        D_8007AE58->v0 = v[index];
+        D_8007AE58->u1 = u[index] + width[index] - 1;
+        D_8007AE58->v1 = v[index];
+        D_8007AE58->u2 = u[index];
+        D_8007AE58->v2 = v[index] + height[index] - 1;
+        D_8007AE58->u3 = u[index] + width[index] - 1;
+        D_8007AE58->v3 = v[index] + height[index] - 1;
+        poly = D_8007AE58;
+        poly->x0 = x[index];
+        poly->y0 = y[index];
+        poly->x1 = x[index] + width[index];
+        poly->y1 = y[index];
+        poly->x2 = x[index];
+        poly->y2 = y[index] + height[index];
+        poly->x3 = x[index] + width[index];
+        poly->y3 = y[index] + height[index];
+        shade = index == selection;
+        if (shade) {
+            shade = 0x4c;
+        } else {
+            shade = 0x7f;
+        }
+        poly->r0 = shade;
+        linked = D_8007AE58;
+        linked->g0 = shade;
+        linked = D_8007AE58;
+        linked->b0 = shade;
+        if (i << 16) {
+            ((PrimitiveTag *)D_8007AE58)->address = ot->org[1].p;
+            ot->org[1].p = (unsigned int)D_8007AE58;
+        } else {
+            ((PrimitiveTag *)D_8007AE58)->address = ot->org[2].p;
+            ot->org[2].p = (unsigned int)D_8007AE58;
+        }
+        i++;
+    } while ((short)i < 3);
+    return cursor;
+}

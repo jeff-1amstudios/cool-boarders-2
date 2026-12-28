@@ -311,4 +311,6 @@ typedef struct MainSelBarHeights {
 PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
                        short width, short forward, unsigned char *color_data);
 
+PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection);
+
 #endif

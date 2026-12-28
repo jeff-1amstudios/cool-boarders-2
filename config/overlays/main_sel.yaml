@@ -80,8 +80,8 @@ segments:
     - c
     - func_8005CB70
   - - 10196
-    - asm
-    - body_27d4
+    - c
+    - func_8005D33C
   - - 11212
     - c
     - func_8005D734
