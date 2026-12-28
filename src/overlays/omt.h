@@ -1002,4 +1002,6 @@ typedef struct OmtFinishDelays {
     short secondary;
 } OmtFinishDelays;
 
+void func_8006A408(GsOT *ot, BpScore *score, void *work, int paused, int duration);
+
 #endif

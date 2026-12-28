@@ -370,8 +370,8 @@ segments:
     - c
     - func_8006A250
   - - 63648
-    - asm
-    - body_f8a0
+    - c
+    - func_8006A408
   - - 64664
     - c
     - func_8006A800

@@ -802,6 +802,8 @@ extern int func_8005F6E8(BpRunPlayer *player);
 
 extern void func_8005F598(BpSetupState *state, BpSetupSource *source, int *progress);
 
+extern char D_80092628[2];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -13722,5 +13724,81 @@ void func_8005F180(OmtPlayerResources *player, BpRider *rider, int reset, int pl
         state->heading = angle;
         state->speed = speed;
         state->velocity = velocity;
+    }
+}
+
+// FUNCTION: OMT.BIN:0x8006A408
+void func_8006A408(GsOT *ot, BpScore *score, void *work, int paused, int duration)
+{
+    char text[2][256];
+    int widths[2];
+    TILE tile;
+    DR_MODE mode;
+    GsOT_TAG *tag = &ot->org[3];
+    OmtHudFontInit *font = &D_8009BD58[D_8009BF54];
+    int height = D_8009BD58[D_8009BF54].height;
+    unsigned char r = font->sprite.r0;
+    unsigned char g = font->sprite.g0;
+    unsigned char b = font->sprite.b0;
+    short intensity;
+    int i;
+    int lines;
+    int x, y;
+
+    if (*(int *)work >= 0) {
+        if (*(int *)work < duration / 2) {
+            intensity = *(int *)work * 10;
+        } else {
+            intensity = (duration - *(int *)work) * 10;
+        }
+        if (intensity > 128) intensity = 128;
+        if (intensity < 0) intensity = 0;
+        func_8008FDCC(D_8009BF54, -1, 128, 128, 128);
+        for (i = 0; i < 2; i++) {
+            widths[i] = func_8006A800((BpRunScore *)score, text[i], i);
+        }
+        if (widths[0] + widths[1] >= 34) {
+            lines = 2;
+        } else {
+            lines = 1;
+            if (widths[1] != 0) {
+                if (widths[0] != 0) {
+                    strcat(text[0], D_80092628);
+                    widths[0]++;
+                }
+                widths[0] += widths[1];
+                strcat(text[0], text[1]);
+            }
+        }
+        for (i = 0; i < lines; i++) {
+            widths[i] *= 8;
+            x = -widths[i] / 2;
+            y = 72;
+            if (i != 0) y += height;
+            font->sprite.r0 = intensity;
+            font->sprite.g0 = intensity;
+            font->sprite.b0 = intensity;
+            func_8008FA10(&ot->org[3], D_8009BF54, text[i], x, y, 0);
+            SetTile(&tile);
+            tile.code |= 2;
+            SetDrawMode(&mode, 0, 0, GetTPage(0, 2, 0, 0), 0);
+            tile.x0 = x;
+            tile.y0 = y;
+            tile.w = widths[i];
+            tile.h = height;
+            tile.r0 = intensity;
+            tile.g0 = intensity;
+            tile.b0 = intensity;
+            *(TILE *)D_80058ACC = tile;
+            ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+            tag->p = (unsigned long)D_80058ACC;
+            D_80058ACC += sizeof(TILE);
+            func_800908F8(tag, &mode);
+        }
+        func_8008FDCC(D_8009BF54, 0, r, g, b);
+        if (paused == 0) {
+            if (*(int *)work < duration) (*(int *)work)++;
+            else *(int *)work = -1;
+        }
     }
 }
