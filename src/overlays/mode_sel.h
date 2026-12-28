@@ -231,4 +231,6 @@ short func_8006ECF8(short index, short *source, short *settings);
 
 int func_8005AB6C(FileLoadState *state);
 
+void func_8005B7D4(GsOT *tables);
+
 #endif

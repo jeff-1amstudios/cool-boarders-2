@@ -5519,3 +5519,139 @@ options_done:
     DrawSync(0);
     return result;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x8005B7D4
+void func_8005B7D4(GsOT *tables)
+{
+    RECT rect;
+    short dx[48];
+    short dy[48];
+    short vx[48];
+    short vy[48];
+    short x[9][7], y[9][7];
+    short i, j;
+    short buffer;
+    short frame;
+    short page;
+    short spacing;
+    int texture_x;
+    POLY_FT4 *poly;
+    GsOT *ot;
+
+    buffer = GsGetActiveBuff();
+    rect.w = 320;
+    rect.h = 256;
+    rect.x = 0;
+    if (buffer) {
+        rect.y = 256;
+    } else {
+        rect.y = 0;
+    }
+    ot = &tables[buffer];
+    GsClearOt(0, 0, ot);
+    GsSetWorkBase(D_80071490[buffer]);
+    D_80058ACC = func_8005E560(tables, D_80058ACC, 7);
+    DrawSync(0);
+    GsSortClear(0, 0, 0, ot);
+    GsDrawOt(ot);
+    MoveImage(&rect, 320, 0);
+    DrawSync(0);
+    GsClearOt(0, 0, ot);
+    GsSetWorkBase(D_80071490[buffer]);
+
+    /* Keep the outside edges fixed while scattering the interior vertices. */
+    spacing = 40;
+    for (i = 0; i < 9; i++) {
+        for (j = 0; j < 7; j++) {
+            if (i == 0) {
+                x[i][j] = 0;
+            } else if (i == 8) {
+                x[i][j] = 320;
+            } else {
+                x[i][j] = (short)(rand() % spacing + 20) + (i - 1) * spacing;
+            }
+            if (j == 0) {
+                y[i][j] = 0;
+            } else if (j == 6) {
+                y[i][j] = 240;
+            } else {
+                y[i][j] = (short)(rand() % spacing + 20) + (j - 1) * spacing;
+            }
+        }
+    }
+    for (i = 0; i < 48; i++) {
+        vy[i] = dy[i] = -(rand() % 16);
+        dx[i] = rand() % 24;
+        if (i < 24) {
+            dx[i] *= -1;
+        }
+        vx[i] = dx[i];
+    }
+
+    frame = 0;
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 0;
+    rect.h = 0;
+    for (;;) {
+        buffer = GsGetActiveBuff();
+        for (i = 0; i < 8; i++) {
+            for (j = 0; j < 6; j++) {
+                PACKET *packet = D_80058ACC;
+                D_80058ACC = packet + sizeof(POLY_FT4);
+                poly = (POLY_FT4 *)packet;
+                ((PrimitiveTag *)poly)->length = 9;
+                poly->code = 0x2C;
+                poly->r0 = 127;
+                poly->g0 = 127;
+                poly->b0 = 127;
+
+                page = x[i][j] / 64;
+                if (x[i][j + 1] / 64 < page) {
+                    page = x[i][j + 1] / 64;
+                }
+                texture_x = page * 64;
+                poly->tpage = GetTPage(2, 0, texture_x + 320, 0);
+                poly->u0 = x[i][j] - texture_x;
+                poly->v0 = y[i][j];
+                poly->u1 = x[i + 1][j] - texture_x;
+                poly->v1 = y[i + 1][j];
+                poly->u2 = x[i][j + 1] - texture_x;
+                poly->v2 = y[i][j + 1];
+                poly->u3 = x[i + 1][j + 1] - texture_x;
+                poly->v3 = y[i + 1][j + 1];
+
+                /* Consecutive columns share two motion entries. */
+                poly->x0 = x[i][j] - 160 + dx[i * 4 + j];
+                poly->y0 = y[i][j] - 120 + dy[i * 4 + j];
+                poly->x1 = x[i + 1][j] - 160 + dx[i * 4 + j];
+                poly->y1 = y[i + 1][j] - 120 + dy[i * 4 + j];
+                poly->x2 = x[i][j + 1] - 160 + dx[i * 4 + j];
+                poly->y2 = y[i][j + 1] - 120 + dy[i * 4 + j];
+                poly->x3 = x[i + 1][j + 1] - 160 + dx[i * 4 + j];
+                poly->y3 = y[i + 1][j + 1] - 120 + dy[i * 4 + j];
+
+                ((PrimitiveTag *)poly)->address = tables[buffer].org[14].p;
+                tables[buffer].org[14].p = (unsigned long)poly;
+            }
+        }
+
+        D_80058ACC = func_8005E7D4(tables, D_80058ACC, 7, &rect.x);
+        D_80058ACC = func_8005C078(tables, D_80058ACC);
+        func_8005C7D4(tables);
+        rect.y += 4;
+        if (rect.y == 120) {
+            break;
+        }
+
+        frame++;
+        for (i = 0; i < 48; i++) {
+            vy[i] += (frame / 4) * (frame / 4) / 2;
+            dy[i] += vy[i];
+            if (dy[i] > 320) {
+                dy[i] = 320;
+            }
+            dx[i] += vx[i];
+        }
+    }
+}

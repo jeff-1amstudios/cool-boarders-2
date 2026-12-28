@@ -55,8 +55,8 @@ segments:
     - c
     - func_8005B3C8
   - - 3180
-    - asm
-    - body_after_8005B3C8
+    - c
+    - func_8005B7D4
   - - 5044
     - c
     - func_8005BF1C
