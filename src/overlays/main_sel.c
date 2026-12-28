@@ -428,6 +428,8 @@ extern short D_8007AF30;
 extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
 extern CardAudioSettings card_audio_settings;
 
+extern SelectionSlideSteps D_8007A0A8;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -7253,4 +7255,357 @@ void func_80063F6C(GsOT *tables, short player)
         func_8005BC48(tables);
     } while (frame != 10);
     func_80015EC8(-1, effect_volume, -1);
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80064D54
+void func_80064D54(GsOT *tables)
+{
+    long *x_position;
+    int *mode;
+    int *menu_mode;
+    int current_mode;
+    short animation;
+    short buffer;
+    int initial_state;
+    short offset;
+    int detail_y;
+    unsigned int buttons;
+    short transition;
+    short vertical;
+    short horizontal;
+    SelectionSlideSteps slide_steps;
+    RECT rect;
+    int rider_state[8];
+    int board_state[6];
+    int extra_state[4];
+    short frame;
+    /* The last transition passes a sign-extended background index. */
+    PACKET *(*draw_background)(GsOT *, PACKET *, short) =
+        (PACKET *(*)(GsOT *, PACKET *, short))func_8005BF24;
+
+    slide_steps = D_8007A0A8;
+    vertical = 0;
+    horizontal = 0;
+    offset = 0;
+    D_8007C3B8.vx = 0x180;
+    D_8007C3A8.vx = -0x100;
+    D_8007C3A8.vy = 0x100;
+    D_8007C3A8.vz = 0x640;
+    rect.x = -148;
+    rect.y = -38;
+    rect.w = 96;
+    frame = 0;
+    D_8007C3B8.vy = 0;
+    D_8007C3B8.vz = 0;
+    rect.h = 64;
+    D_8007C1B0 = D_800570DC;
+
+    for (;;) {
+        D_8007C184 = (POLY_FT4 *)func_8005BF24(tables, D_80058ACC, 11);
+        D_80058ACC = (PACKET *)(D_8007C184 + 1);
+        ((PrimitiveTag *)D_8007C184)->length = 9;
+        D_8007C184->code = 0x2c;
+        D_8007C184->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007C184->clut = GetClut(0x300, 0x1c4);
+        D_8007C184->u0 = 0;
+        D_8007C184->v0 = 0xc0;
+        D_8007C184->u1 = 95;
+        D_8007C184->v1 = 0xc0;
+        D_8007C184->u2 = 0;
+        D_8007C184->v2 = 0xff;
+        D_8007C184->u3 = 95;
+        D_8007C184->v3 = 0xff;
+
+        if ((short)func_8005D9B4(tables, &rect, 0, 1, D_8007C184) != 0) {
+            break;
+        }
+        func_8005BC48(tables);
+    }
+    func_8005BC48(tables);
+
+    transition = 0;
+    rect.x = -152;
+    rect.y = -104;
+    for (;;) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_8007C184 = (POLY_FT4 *)func_80066468(tables, D_80058ACC, offset,
+                                               (short)D_800570E0, transition);
+        D_80058ACC = (PACKET *)(D_8007C184 + 1);
+        ((PrimitiveTag *)D_8007C184)->length = 9;
+        D_8007C184->code = 0x2c;
+        D_8007C184->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007C184->clut = GetClut(0x300, 0x1c4);
+        D_8007C184->u0 = 0;
+        D_8007C184->v0 = 0xc0;
+        D_8007C184->u1 = 95;
+        D_8007C184->v1 = 0xc0;
+        D_8007C184->u2 = 0;
+        D_8007C184->v2 = 0xff;
+        D_8007C184->u3 = 95;
+        D_8007C184->v3 = 0xff;
+
+        if (transition != 0) {
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                break;
+            }
+        } else {
+            transition = func_8005D9B4(tables, &rect, 1, 1, D_8007C184);
+        }
+        func_8005BC48(tables);
+        D_8007C3B8.vy -= 0x10;
+    }
+
+    animation = 0;
+    detail_y = -240;
+    menu_mode = &D_800570E0;
+    x_position = &D_8007C3A8.vx;
+    for (;;) {
+        if (D_800570E0 == 3) {
+            D_8007CDAE |= D_8007CDB0;
+            D_8007CDA6 |= D_8007CDA8;
+            D_8007CDAA |= D_8007CDAC;
+        }
+        func_8005D734();
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        if (horizontal == 0 && vertical == 0 && offset != detail_y) {
+            if (D_8007C1B0 != (short)D_8007C1BC) {
+                D_80058ACC = func_8005C108(tables, D_80058ACC, 24, 136, 0);
+            }
+            if (D_8007C1B0 != (short)D_8007C1BC + D_8007C1B8 - 1) {
+                D_80058ACC = func_8005C108(tables, D_80058ACC, 172, 136, 1);
+            }
+        }
+        if (offset != detail_y) {
+            D_80058ACC = func_80066468(tables, D_80058ACC, offset, (short)D_800570E0, 1);
+        }
+
+        if (offset != 0) {
+            buffer = GsGetActiveBuff();
+            if (D_8007CDA4 != 0) {
+                buttons = -1;
+            } else {
+                buttons = D_8007CDAE;
+            }
+            switch (D_800570E0) {
+            case 2:
+            case 3:
+            case 4:
+                D_80058ACC = func_80075688((unsigned long *)tables[buffer].org, D_80058ACC,
+                                           buttons, rider_state, -160, offset + 120);
+                break;
+            case 5:
+                D_80058ACC = func_80077C08((unsigned long *)tables[buffer].org, D_80058ACC,
+                                           buttons, board_state, -160, offset + 120);
+                break;
+            case 7:
+                D_80058ACC = func_80078D18((unsigned long *)tables[buffer].org, D_80058ACC,
+                                           buttons, extra_state, -160, offset + 120);
+                break;
+            }
+        }
+        func_8005BC48(tables);
+        if (*menu_mode == 3) {
+            D_8007CDAE |= D_8007CDB0;
+            D_8007CDA6 |= D_8007CDA8;
+            D_8007CDAA |= D_8007CDAC;
+        }
+        D_8007C3B8.vy -= 0x10;
+        if (animation != 0) {
+            animation = func_80069534(animation);
+        }
+
+        if (horizontal != 0) {
+            *x_position += horizontal * slide_steps.values[frame];
+            frame++;
+            /* Swap the image halfway through the eight-frame slide. */
+            if (frame == 4) {
+                if (horizontal > 0) {
+                    *x_position = -0x778;
+                    D_8007C1B0--;
+                } else {
+                    *x_position = 0x578;
+                    D_8007C1B0++;
+                }
+                func_8005D7D0(D_8007C188[D_8007C1B0 - (short)D_8007C1BC]);
+                animation = func_80069534(1);
+                continue;
+            }
+            if (frame == 8) {
+                frame = 0;
+                horizontal = 0;
+            }
+            continue;
+        }
+        if (vertical != 0) {
+            if (vertical < 0) {
+                offset -= 20;
+                D_8007C3A8.vy -= 100;
+                if (offset == detail_y) {
+                    D_8007CDA4 = 0;
+                    vertical = 0;
+                }
+            } else {
+                offset += 20;
+                D_8007C3A8.vy += 100;
+                if (offset == 0) {
+                    vertical = 0;
+                }
+            }
+            continue;
+        }
+
+        D_80047DC0++;
+        if (offset == detail_y) {
+            if ((rider_state[2] == 0 && (D_8007CDAE & 0x830)) ||
+                board_state[2] == -1 || extra_state[0] == -1) {
+                func_80015B70(5, 127);
+                D_8007CDA4 = 2;
+                vertical = 1;
+            }
+            continue;
+        }
+
+        if ((D_8007CDAE & 0x40) != 0) {
+            func_80015B70(4, 127);
+            transition = 1;
+            break;
+        }
+        if ((D_8007CDAE & 0x30) != 0) {
+            func_80015B70(5, 127);
+            transition = 0;
+            break;
+        }
+        if ((D_8007CDAE & 0x8000) != 0) {
+            if (D_8007C1B0 == (short)D_8007C1BC) {
+                continue;
+            }
+            func_80015B70(3, 127);
+            horizontal = 1;
+            animation = func_80069534(2);
+            continue;
+        }
+        if ((D_8007CDAE & 0x2000) != 0) {
+            if (D_8007C1B0 == (short)D_8007C1BC + D_8007C1B8 - 1) {
+                continue;
+            }
+            func_80015B70(3, 127);
+            horizontal = -1;
+            animation = func_80069534(2);
+            continue;
+        }
+        if ((D_8007CDAE & 0x4000) && *(short *)((char *)menu_mode + 14) == 0 &&
+            *menu_mode != 0) {
+            if (*menu_mode != 8) {
+                vertical = -1;
+                func_80015B70(0, 127);
+            }
+            switch (*menu_mode) {
+            case 2:
+            case 3:
+            case 4:
+                rider_state[0] = D_8007C1B0;
+                rider_state[2] = 0;
+                rider_state[3] = 0;
+                rider_state[4] = 0;
+                rider_state[5] = 0;
+                rider_state[6] = 0;
+                rider_state[1] = rider_state[0];
+                break;
+            case 5:
+                board_state[2] = 1;
+                board_state[4] = 0;
+                board_state[5] = 0;
+                board_state[0] = D_8007C1B0 - 10;
+                board_state[1] = board_state[0];
+                break;
+            case 7:
+                initial_state = 1;
+                extra_state[0] = initial_state;
+                initial_state = -1;
+                extra_state[1] = initial_state;
+                extra_state[2] = 0;
+                extra_state[3] = 0;
+                break;
+            }
+        }
+    }
+
+    mode = &D_800570E0;
+    for (;;) {
+        D_80058ACC = func_8005BF24(tables, D_80058ACC, 12);
+        D_8007C184 = (POLY_FT4 *)func_80066468(tables, D_80058ACC, offset,
+                                               (short)*mode, 0);
+        D_80058ACC = (PACKET *)(D_8007C184 + 1);
+        ((PrimitiveTag *)D_8007C184)->length = 9;
+        D_8007C184->code = 0x2c;
+        D_8007C184->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007C184->clut = GetClut(0x300, 0x1c4);
+        D_8007C184->u0 = 0;
+        D_8007C184->v0 = 0xc0;
+        D_8007C184->u1 = 95;
+        D_8007C184->v1 = 0xc0;
+        D_8007C184->u2 = 0;
+        D_8007C184->v2 = 0xff;
+        D_8007C184->u3 = 95;
+        D_8007C184->v3 = 0xff;
+
+        if ((short)func_8005D9B4(tables, &rect, 0, 1, D_8007C184) != 0) {
+            break;
+        }
+        func_8005BC48(tables);
+        D_8007C3B8.vy -= 0x10;
+    }
+
+    current_mode = *mode;
+    if (current_mode != 0) {
+        /* The transition flag holds the confirm/cancel choice until the menu closes. */
+        if (transition) {
+            *(short *)((char *)mode - 4) = D_8007C1B0;
+            if (current_mode - 2U < 2 || current_mode == 4) {
+                *(short *)((char *)mode - 2) = D_8007C1B0;
+            }
+        } else {
+            func_8005D7D0(D_8007C188[*(short *)((char *)mode - 4) - (short)D_8007C1BC]);
+        }
+        if (D_800570E0 != 0) {
+            goto close_screen;
+        }
+    }
+    func_8005D7D0(D_8007C188[D_800570DC - (short)D_8007C1BC]);
+
+close_screen:
+    animation = 11;
+    transition = 0;
+    rect.x = -148;
+    rect.y = -38;
+    for (;;) {
+        D_8007C184 = (POLY_FT4 *)draw_background(tables, D_80058ACC, animation);
+        D_80058ACC = (PACKET *)(D_8007C184 + 1);
+        ((PrimitiveTag *)D_8007C184)->length = 9;
+        D_8007C184->code = 0x2c;
+        D_8007C184->tpage = GetTPage(1, 0, 0x1c0, 0x100);
+        D_8007C184->clut = GetClut(0x300, 0x1c4);
+        D_8007C184->u0 = 0;
+        D_8007C184->v0 = 0xc0;
+        D_8007C184->u1 = 95;
+        D_8007C184->v1 = 0xc0;
+        D_8007C184->u2 = 0;
+        D_8007C184->v2 = 0xff;
+        D_8007C184->u3 = 95;
+        D_8007C184->v3 = 0xff;
+
+        if (transition == 0) {
+            transition = func_8005D9B4(tables, &rect, 1, 1, D_8007C184);
+        } else {
+            if ((short)func_8005D8C4() != 0) {
+                func_8005BC48(tables);
+                return;
+            }
+        }
+        func_8005BC48(tables);
+        if (transition != 0) {
+            animation = 7;
+        }
+    }
 }

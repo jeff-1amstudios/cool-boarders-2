@@ -329,4 +329,10 @@ PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short sele
 
 void func_80063F6C(GsOT *tables, short player);
 
+typedef struct SelectionSlideSteps {
+    short values[8];
+} SelectionSlideSteps;
+
+void func_80064D54(GsOT *tables);
+
 #endif
