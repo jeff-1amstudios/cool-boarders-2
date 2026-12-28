@@ -413,6 +413,8 @@ extern int D_8007AE38;
 extern MainSelBarHeights D_80079EC0;
 extern POLY_F4 *D_8007AE5C;
 
+extern POLY_FT4 *D_8007AF20;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -6497,5 +6499,143 @@ PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection)
         }
         i++;
     } while ((short)i < 3);
+    return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8005E3F0
+PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y, short color, short font)
+{
+    short page_x[4];
+    short page_y[4];
+    short clut_x[4];
+    short clut_y[4];
+    short u[4];
+    short v[4];
+    short width[4];
+    short height[4];
+    short buffer;
+    short length;
+    short i;
+    short glyph;
+    POLY_FT4 *poly;
+    POLY_FT4 *linked;
+    GsOT *ot;
+
+    page_x[0] = 0x140;
+    page_y[0] = 0;
+    clut_x[0] = 0x3e0;
+    clut_y[0] = 0x1c7;
+    u[0] = 0x80;
+    v[0] = 0;
+    width[0] = 8;
+    height[0] = 12;
+    page_x[1] = 0x180;
+    page_y[1] = 0x100;
+    clut_x[1] = 0x3a0;
+    clut_y[1] = 0x1cf;
+    u[1] = 0x80;
+    v[1] = 0xb0;
+    width[1] = 8;
+    height[1] = 12;
+    page_x[2] = 0x140;
+    page_y[2] = 0;
+    clut_x[2] = 0x310;
+    clut_y[2] = 0x1d4;
+    u[2] = 0x60;
+    v[2] = 0x80;
+    width[2] = 8;
+    height[2] = 8;
+    length = strlen(text);
+    buffer = GsGetActiveBuff();
+    for (i = 0; i < length; i++) {
+        glyph = (short)((unsigned char)text[i] - 0x20);
+        if (glyph != 0) {
+            D_8007AF20 = (POLY_FT4 *)cursor;
+            cursor += sizeof(POLY_FT4);
+            ((PrimitiveTag *)D_8007AF20)->length = 9;
+            D_8007AF20->code = 0x2c;
+            D_8007AF20->tpage = GetTPage(0, 0, page_x[font], page_y[font]);
+            D_8007AF20->clut = GetClut(clut_x[font], clut_y[font]);
+            if (font < 2) {
+                D_8007AF20->u0 = (glyph % 16) * width[font] + u[font];
+                D_8007AF20->v0 = (glyph / 16) * height[font] + v[font];
+                D_8007AF20->u1 = (glyph % 16) * width[font] + u[font] + width[font] - 1;
+                D_8007AF20->v1 = (glyph / 16) * height[font] + v[font];
+                D_8007AF20->u2 = (glyph % 16) * width[font] + u[font];
+                D_8007AF20->v2 = (glyph / 16) * height[font] + v[font] + height[font] - 1;
+                D_8007AF20->u3 = (glyph % 16) * width[font] + u[font] + width[font] - 1;
+                D_8007AF20->v3 = (glyph / 16) * height[font] + v[font] + height[font] - 1;
+            } else {
+                D_8007AF20->u0 = (glyph % 16) * width[font] + u[font];
+                D_8007AF20->v0 = (glyph / 16) * height[font] + v[font];
+                D_8007AF20->u1 = (glyph % 16) * width[font] + u[font] + width[font];
+                D_8007AF20->v1 = (glyph / 16) * height[font] + v[font];
+                D_8007AF20->u2 = (glyph % 16) * width[font] + u[font];
+                D_8007AF20->v2 = (glyph / 16) * height[font] + v[font] + height[font];
+                D_8007AF20->u3 = (glyph % 16) * width[font] + u[font] + width[font];
+                D_8007AF20->v3 = (glyph / 16) * height[font] + v[font] + height[font];
+            }
+            poly = D_8007AF20;
+            poly->x0 = x + (short)(i * width[font] - 0xa0);
+            poly->y0 = y - 0x78;
+            poly->x1 = x + (short)(width[font] - 0xa0) + i * width[font];
+            poly->y1 = y - 0x78;
+            poly->x2 = x + (short)(i * width[font] - 0xa0);
+            poly->y2 = y + (short)(height[font] - 0x78);
+            poly->x3 = x + (short)(width[font] - 0xa0) + i * width[font];
+            poly->y3 = y + (short)(height[font] - 0x78);
+            switch (color) {
+            case 1:
+                D_8007AF20->r0 = 0x7f;
+                D_8007AF20->g0 = 0x7f;
+                D_8007AF20->b0 = 0x7f;
+                break;
+            case 0:
+                D_8007AF20->r0 = 0x4c;
+                D_8007AF20->g0 = 0x4c;
+                D_8007AF20->b0 = 0x4c;
+                break;
+            case 2:
+                D_8007AF20->r0 = 0x32;
+                D_8007AF20->g0 = 0x32;
+                D_8007AF20->b0 = 0x32;
+                break;
+            case 3:
+                D_8007AF20->r0 = 0xc0;
+                D_8007AF20->g0 = 0x60;
+                D_8007AF20->b0 = 0x60;
+                break;
+            case 4:
+                D_8007AF20->r0 = 0x60;
+                D_8007AF20->g0 = 0xc0;
+                D_8007AF20->b0 = 0x60;
+                break;
+            case 5:
+                D_8007AF20->r0 = 0x60;
+                D_8007AF20->g0 = 0x60;
+                D_8007AF20->b0 = 0xc0;
+                break;
+            case 6:
+                D_8007AF20->r0 = 0xc0;
+                D_8007AF20->g0 = 0xc0;
+                D_8007AF20->b0 = 0x60;
+                break;
+            case 7:
+                D_8007AF20->r0 = 0xc0;
+                D_8007AF20->g0 = 0x60;
+                D_8007AF20->b0 = 0xc0;
+                break;
+            case 8:
+                D_8007AF20->r0 = 0x60;
+                D_8007AF20->g0 = 0xc0;
+                D_8007AF20->b0 = 0xc0;
+                break;
+            }
+            linked = D_8007AF20;
+            ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+            ((PrimitiveTag *)linked)->address = ot->org[5].p;
+            ot->org[5].p = (unsigned int)linked;
+        }
+    }
     return cursor;
 }

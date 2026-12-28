@@ -313,4 +313,6 @@ PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
 
 PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection);
 
+PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y, short color, short font);
+
 #endif
