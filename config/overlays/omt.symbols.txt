@@ -788,3 +788,7 @@ D_80093CCD = 0x80093CCD; // size:0x1
 D_80093CCE = 0x80093CCE; // size:0x7a
 D_80093D48 = 0x80093D48; // size:0x2
 D_80093D4A = 0x80093D4A; // size:0x3e
+ApplyMatrixLV = 0x8001FC7C; // type:func
+PushMatrix = 0x8001FDDC; // type:func
+PopMatrix = 0x8001FE7C; // type:func
+func_8008B130 = 0x8008B130; // type:func
