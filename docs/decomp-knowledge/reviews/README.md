@@ -158,3 +158,5 @@ Reviewed 2026-12-28: [session 1798423310855269000](1798423310855269000.md), 25 n
 Reviewed 2026-12-28: [session 1798433012956790000](1798433012956790000.md), nine notes (three integrated, six deferred). No new topic rule; preserved induction-variable corroboration, caller blockers and historical member-substitution replay repair.
 
 Reviewed 2026-12-28: [session 1798435850647102000](1798435850647102000.md), 24 notes (16 integrated, eight deferred). Extended SCHED-003 with retained sprite-tag scheduler evidence; preserved caller blockers and guarded-helper replay repair.
+
+Reviewed 2026-12-29: [session 1798443076348896000](1798443076348896000.md), 20 notes (ten integrated, ten deferred). No new topic rule; recorded accepted table repairs, rejected non-prototype workaround and bounded callee-declaration replay repair.
