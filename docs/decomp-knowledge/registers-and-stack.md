@@ -36,7 +36,7 @@ Baseline recipe: old-gcc 0.17 PSX GCC 2.7.2 `-O2 -G0 -mips1`; maspsx
 -mabi=32 -O1 -G0 -no-pad-sections`. Other trial flags are not fully enumerated in
 the durable review; inspect numbered trial records before asserting they failed.
 
-## REG-H001 — Resolved: an optimized loop comparison leaves an unused spill slot
+## REG-H001 — Resolved: residual USEs can leave unused spill slots
 
 In `SCUS_943.58:0x800143E0` the six live spill slots end at SP+0x2278.
 Changing the label loop's entry guard from `count != 0` to `i < count`,
@@ -96,6 +96,29 @@ Saved full COMB.BIN bytes are identical. Recipe: old-gcc 0.17 PSX GCC 2.7.2
 `-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+
+Further RTL-backed REG-H001 evidence, reviewed 2026-12-28:
+`MAIN_SEL.BIN:0x800615F8`, accepted
+`d14f5a0ab5e481864389a275cd8fa7402f846466`, shows residual address
+expressions as another source of unused slots. The retained `rtl/m7.i` uses
+`D_8007AF3C[player * 2 + 1]` alongside the first halfword. Its `.combine`
+leaves USE insns 1878–1880 for address pseudos 113, 425 and 439; `.greg`
+resolves them to SP+40, SP+48 and SP+56 without emitted accesses. Reading
+and writing the second halfword through existing interior symbol D_8007AF3E
+with the same four-byte player stride removes those three eight-byte slots:
+the frame falls from 104 to the target 80 bytes, with the player still at
+SP+32. A struct view also removed slots but changed the indexed stores and
+lost 12 text bytes. Preserve the eight-byte containing object and its full
+array declaration; this is an overlapping view, not a smaller allocation.
+The complete image matches and feedback saved; other scoped-store/address-order
+changes also contribute to the accepted function. See the
+[session review](reviews/1798410601000364000.md) and retained m7 RTL there.
+Recipe: old-gcc 0.17 gcc-2.7.2-psx cc1 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`;
+32-bit pointers and 16-bit shorts.
 
 ## REG-H002 — Resolved by REG-002: packet grouping and scratch reuse
 
@@ -232,6 +255,29 @@ reference count from 7 to 8 over 11 instructions while the pointer stayed
 reversed s0/s1. Their saved full-file validation records are identical;
 intermediate RTL explains the changes without proving original C spelling.
 See the session's [review](reviews/1798241179409680000.md) and attempt notes.
+
+
+Further REG-W001 source/output evidence, reviewed 2026-12-28:
+`MAIN_SEL.BIN:0x8006299C`, accepted
+`9e1dad37e740dfd3223f98ce22774edc00806186`, duplicates RGB and tag-link
+writes in explicit selection arms rather than sharing shade then linking.
+In abbreviated form, `if (selection == 11) shade=50; else shade=76; draw(shade);`
+becomes two branches each performing its own color stores and identical link.
+Retained `plain.s` assigns tables/cursor/selection/buffer to s5/s2/s4/s3;
+`tri.s` and accepted C yield s4/s3/s5/s2 while final code shares the 8187
+link tail at 0x80062D10. Both variants retain the mask pairs. A surrounding
+single-pass scope instead obtains saved registers but exchanges a2/a3 in both
+links. The note reports changed weighted references and allocation priority,
+but those RTL files were not retained; the exact pass explanation remains a
+worker observation. The verified lesson is the source representation and
+resulting allocation, not a general guarantee about tail-merging order.
+Exact full-image validation and feedback succeeded. See the
+[session review](reviews/1798410601000364000.md) and retained plain/tri assembly.
+Recipe: old-gcc 0.17 gcc-2.7.2-psx cc1 `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`;
+32-bit pointers, word-sized buffer result narrowed at indexed access.
 
 ## REG-003 — Verified: indexed traversal can change saved-register allocation
 
