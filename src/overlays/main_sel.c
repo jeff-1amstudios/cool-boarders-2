@@ -455,6 +455,9 @@ extern PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *func_80072368(GsOT *tables, PACKET *cursor, int selection, int x, int y);
 extern void func_80073980(GsOT *tables, int selection);
 
+extern PACKET *func_80071CEC(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int selection);
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -8760,4 +8763,49 @@ short func_80071110(GsOT *tables)
 
 done:
     return outcome;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x800718B0
+PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection)
+{
+    unsigned short item = selection;
+    unsigned short pressed;
+
+    if (D_800570E0 == 3) {
+        if (((D_8007CDA6 & 8) || (D_8007CDA8 & 8)) && (item & 0xf) == 5) {
+            pressed = D_8007CDAE | D_8007CDB0;
+            if (pressed & 0x2000) {
+                if (D_800570DE < 10) {
+                    D_800570DE++;
+                    func_80015B70(3, 127);
+                }
+            } else if (pressed & 0x8000) {
+                if (D_800570DE > 0) {
+                    D_800570DE--;
+                    func_80015B70(3, 127);
+                }
+            }
+        }
+    } else if (D_800570E0 == 2 || D_800570E0 == 4) {
+        if ((D_8007CDA6 & 8) && (item & 0xf) == 5) {
+            pressed = D_8007CDAE;
+            if (pressed & 0x2000) {
+                if (D_800570DE < 10) {
+                    D_800570DE++;
+                    func_80015B70(3, 127);
+                }
+            } else if (pressed & 0x8000) {
+                if (D_800570DE > 0) {
+                    D_800570DE--;
+                    func_80015B70(3, 127);
+                }
+            }
+        }
+    }
+    if ((item & 0xf) == 13) {
+        item = 5;
+    }
+    cursor = func_80071CEC(tables, cursor, (short)item);
+    cursor = func_80072368(tables, cursor, (short)item, 205, 8);
+    return func_800727A0(tables, cursor, (short)item);
 }

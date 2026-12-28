@@ -363,4 +363,6 @@ typedef struct SelectionCursorWork {
 
 short func_80071110(GsOT *tables);
 
+PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection);
+
 #endif
