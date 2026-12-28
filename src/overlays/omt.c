@@ -7,8 +7,8 @@ extern void func_800794A4(void *allocation);
 extern void func_800783E4(void);
 extern OmtPlayerResources *D_8009BD38;
 extern void *D_80099984;
-extern void *D_8009AC3C;
-extern void *D_8009AC40;
+extern GsOT_TAG *D_8009AC3C;
+extern GsOT_TAG *D_8009AC40;
 extern int *D_8009AC5C;
 
 extern PACKET *D_8009AC50[2];
@@ -727,6 +727,25 @@ extern CardGameSettings *D_8009BD40;
 extern int *D_8009BF34;
 extern CardGameRecord *D_8009BD30;
 extern int D_8009BF6C;
+
+extern void func_80063B94(OmtPlayerResources *player, void *allocation, int enabled, int count, int zero, int extra);
+extern void func_8005F180(OmtPlayerResources *player, BpRider *rider, int a, int b);
+extern int D_80099978;
+extern BpRider D_8009998C[1];
+extern void *D_80099988;
+extern BpMenuEntry D_800938C8[160];
+extern BpMenuEntry *D_8009AC64;
+extern int D_8009AC68;
+extern unsigned char D_8009BFB0;
+extern unsigned char D_8009BF78;
+extern char *D_8009C100[6];
+extern char D_80091C6C[9];
+extern char D_80091C78[5];
+extern char D_80091C80[8];
+extern char D_80091C88[7];
+extern SVECTOR D_80099968;
+extern short D_8009AC60;
+extern int D_8009ACAC[5];
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -11644,4 +11663,139 @@ restart:
 finish:
     func_8001827C();
     return 3;
+}
+
+// FUNCTION: OMT.BIN:0x8005AF44
+void func_8005AF44(int course, int enabled, int flag, int option, int extra)
+{
+    int i;
+    int offset;
+    int which;
+    int character;
+    int tuning;
+    int rider_option;
+    int player_enabled;
+    BpInputEntry *entry;
+    GsOT *ot;
+    GsOT *other_ot;
+    BpMenuEntry *choice;
+    short scale;
+
+    D_80099978 = 0;
+    func_8005B850(0, 0);
+    D_8009997C = -1;
+    func_8005B8F0(2);
+
+    i = 0;
+    D_800938C4 = 0;
+    ot = D_8009AC14;
+    other_ot = ot + 1;
+    offset = 0;
+    do {
+        func_8006313C(ot + i * 2, *(GsOT_TAG **)((char *)&D_8009AC3C + offset), 11);
+        func_8006313C(other_ot, *(GsOT_TAG **)((char *)&D_8009AC40 + offset), 11);
+        other_ot += 2;
+        offset += 8;
+        i++;
+    } while (i < 1);
+    func_8005BAC0(0);
+
+    i = 0;
+    do {
+        which = 0;
+        if (i != 0) {
+            which = i != 2;
+        }
+        entry = (BpInputEntry *)D_8009BF7C + which;
+        character = entry->value;
+        tuning = entry->mode;
+        rider_option = -1;
+        if (i != 0) {
+            character = ~character;
+        }
+        func_8006364C(&D_8009998C[i], i, character, tuning, rider_option,
+                      (char *)&D_8009998C[i] + 0x80,
+                      (char *)&D_8009998C[i] + 0x380,
+                      (char *)&D_8009998C[i] + 0xD80);
+        if (i == 0) {
+            D_8009998C[i].unknown_5b = 0x80;
+        }
+        i++;
+    } while (i < 1);
+
+    i = 0;
+    player_enabled = enabled;
+    D_80099988 = D_80099984;
+    do {
+        func_80063B94((&D_8009BD38)[i], (&D_80099984)[i], player_enabled, 6, 0, extra);
+        func_8005F180((&D_8009BD38)[i], &D_8009998C[i], 0, 0);
+        i++;
+    } while (i < 1);
+
+    D_8009AC64 = D_800938C8 + course * 10;
+    i = 0;
+    choice = D_8009AC64;
+    do {
+        choice->enabled = ~choice->value >> 31;
+        i++;
+        choice++;
+    } while (i < 10);
+
+    D_8009AC68 = -1;
+    D_8009BFB0 = 0;
+    ((unsigned char *)&D_8009AC70.tag)[3] = 3;
+    D_8009AC70.code = 0x60;
+    D_8009AC70.r0 = 0;
+    D_8009AC70.g0 = 0;
+    D_8009AC70.b0 = 0;
+    D_8009AC70.code = 0x62;
+    D_8009AC70.x0 = -D_80058E10 / 2;
+    D_8009AC70.y0 = -D_80058E18 / 2;
+    D_8009AC70.w = D_80058E10;
+    D_8009AC70.h = D_80058E18;
+    SetDrawMode(&D_8009AC90, 0, 0, GetTPage(0, 1, 0, 0), 0);
+
+    D_8009BF78 = 0;
+    ((unsigned char *)&D_8009AC80.tag)[3] = 3;
+    D_8009AC80.code = 0x60;
+    D_8009AC80.r0 = 0;
+    D_8009AC80.g0 = 0;
+    D_8009AC80.b0 = 0;
+    D_8009AC80.code = 0x62;
+    D_8009AC80.x0 = -D_80058E10 / 2;
+    D_8009AC80.y0 = -D_80058E18 / 2;
+    D_8009AC80.w = D_80058E10;
+    D_8009AC80.h = D_80058E18;
+    SetDrawMode(&D_8009AC9C, 0, 0, GetTPage(0, 2, 0, 0), 0);
+
+    for (i = 5; i >= 0; i--) {
+        D_8009C100[i] = 0;
+    }
+    i = 0;
+    D_8009C100[2] = D_80091C6C;
+    D_8009C100[5] = D_80091C78;
+    D_8009C100[3] = D_80091C80;
+    D_8009C100[4] = D_80091C88;
+    D_8009BF84 = 18;
+
+    D_80099960.vx = 0x1000;
+    D_80099960.vy = 0x1000;
+    D_80099960.vz = 0x1000;
+    scale = 0x1000 >> D_800938C0;
+    D_8009AC60 = flag;
+    D_8009ACA8 = option;
+    D_80099968.vx = scale;
+    D_80099968.vy = scale;
+    D_80099968.vz = scale;
+    do {
+        if (((BpPlayerInit *)(&D_8009BD38)[i])->rider->character == 5) {
+            (&D_80099970)[i] = 0xC00;
+        } else {
+            (&D_80099970)[i] = 0x1000;
+        }
+        i++;
+    } while (i < 1);
+    for (i = 4; i >= 0; i--) {
+        D_8009ACAC[i] = 0;
+    }
 }

@@ -55,8 +55,11 @@ segments:
     - c
     - func_8005AEB8
   - - 988
+    - c
+    - func_8005AF44
+  - - 2320
     - asm
-    - body_3dc
+    - body_910
   - - 2956
     - c
     - func_8005B6F4
