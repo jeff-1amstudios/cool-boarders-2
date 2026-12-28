@@ -465,6 +465,11 @@ extern short D_8007CD14;
 extern short D_8007CD18;
 extern short D_8007CD1C;
 
+extern char D_8007A34C[3];
+extern char D_8007ACA8[14][26];
+extern short D_8007CD20;
+extern short D_8007CD24;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -9021,6 +9026,97 @@ PACKET *func_80072368(GsOT *tables, PACKET *cursor, int item, int left, int top)
                 order->org[8190].p = (unsigned int)packet;
             }
         }
+    }
+    return cursor;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x800727A0
+PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int item)
+{
+    SelectionSlideSteps expansion = D_8007A33C;
+    short selection = item;
+    char text[32];
+    int buffer;
+    short style;
+    short *title;
+    char *format;
+    int shade;
+    short step;
+    POLY_FT4 *poly;
+
+    switch (D_800570E0) {
+    case 0: D_800570DE = D_800570DC; break;
+    case 5: D_800570DE = 11; break;
+    case 7: D_800570DE = 13; break;
+    case 8: D_800570DE = 12; break;
+    }
+    if (selection == 5) {
+        D_8007CD20++;
+        if (D_8007CD20 > 7) D_8007CD20 = 7;
+        D_8007CD24++;
+        if (D_8007CD24 > 30) {
+            D_8007CD24 = 0;
+            D_8007CD20 = 0;
+        }
+    } else {
+        D_8007CD20 = 0;
+        D_8007CD24 = 0;
+    }
+    buffer = GsGetActiveBuff();
+    D_8007CD34 = (POLY_FT4 *)cursor;
+    cursor += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_8007CD34)->length = 9;
+    D_8007CD34->code = 0x2c;
+    D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
+    D_8007CD34->clut = GetClut(0x300, 0x1c7);
+    D_8007CD34->u0 = 0;
+    D_8007CD34->v0 = 0x90;
+    D_8007CD34->u1 = 0x8f;
+    D_8007CD34->v1 = 0x90;
+    D_8007CD34->u2 = 0;
+    D_8007CD34->v2 = 0xbf;
+    D_8007CD34->u3 = 0x8f;
+    D_8007CD34->v3 = 0xbf;
+    poly = D_8007CD34;
+    step = D_8007CD20;
+    poly->x0 = -60 - expansion.values[step];
+    poly->y0 = 52 - expansion.values[step];
+    poly->x1 = 84 + expansion.values[step];
+    poly->y1 = 52 - expansion.values[step];
+    poly->x2 = -60 - expansion.values[step];
+    poly->y2 = 100 + expansion.values[step];
+    poly->x3 = 84 + expansion.values[step];
+    poly->y3 = 100 + expansion.values[step];
+    if (selection == 5) {
+        poly->r0 = 127;
+        D_8007CD34->g0 = 127;
+        D_8007CD34->b0 = 127;
+        ((PrimitiveTag *)D_8007CD34)->address = tables[(short)buffer].org[8187].p;
+        tables[(short)buffer].org[8187].p = (unsigned int)D_8007CD34;
+        style = 1;
+    } else {
+        if (selection == 11) {
+            shade = 50;
+            poly->r0 = shade;
+        } else {
+            shade = 76;
+            poly->r0 = shade;
+        }
+        D_8007CD34->g0 = shade;
+        D_8007CD34->b0 = shade;
+        ((PrimitiveTag *)D_8007CD34)->address = tables[(short)buffer].org[8188].p;
+        tables[(short)buffer].org[8188].p = (unsigned int)D_8007CD34;
+        style = 0;
+    }
+    format = D_8007A34C;
+    title = &D_800570DE;
+    sprintf(text, format, D_8007ACA8[*title]);
+    if (D_8007ACA8[*title][13] == 0) {
+        cursor = func_8005E3F0(tables, cursor, text, 112, 190, style, 0);
+    } else {
+        cursor = func_8005E3F0(tables, cursor, text, 112, 182, style, 0);
+        sprintf(text, format, D_8007ACA8[*title] + 13);
+        cursor = func_8005E3F0(tables, cursor, text, 112, 198, style, 0);
     }
     return cursor;
 }

@@ -487,3 +487,8 @@ D_8007CD14 = 0x8007CD14; // size:0x2
 
 D_8007CD18 = 0x8007CD18; // type:u16 size:0x2
 D_8007CD1C = 0x8007CD1C; // type:u16 size:0x2
+
+D_8007A34C = 0x8007A34C; // size:0x3
+D_8007ACA8 = 0x8007ACA8; // size:0x16C
+D_8007CD20 = 0x8007CD20; // size:0x2
+D_8007CD24 = 0x8007CD24; // size:0x2

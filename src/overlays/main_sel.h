@@ -369,4 +369,6 @@ PACKET *func_80071CEC(GsOT *tables, PACKET *cursor, int selection);
 
 PACKET *func_80072368(GsOT *tables, PACKET *cursor, int selection, int x, int y);
 
+PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int selection);
+
 #endif
