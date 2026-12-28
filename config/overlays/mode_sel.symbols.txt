@@ -344,3 +344,11 @@ D_8006FFF0 = 0x8006FFF0; // size:0xa
 D_80070008 = 0x80070008; // size:0x14
 D_80047DC4 = 0x80047DC4; // size:0x28
 func_8006B6F0 = 0x8006B6F0; // type:func
+
+D_8007001C = 0x8007001C; // size:0x8
+D_80070024 = 0x80070024; // size:0x14
+D_80070038 = 0x80070038; // size:0x3
+D_80070039 = 0x80070039; // size:0x1
+card_game_records = 0x80057664; // size:0x780
+D_80057670 = 0x80057670;
+func_8006B12C = 0x8006B12C; // type:func

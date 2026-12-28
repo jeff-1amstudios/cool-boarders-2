@@ -349,6 +349,15 @@ extern SpriteTexture D_8006FFF0;
 extern ModePageArrows D_80070008;
 extern unsigned char *D_80047DC4[10];
 
+#include "free.h"
+
+extern FreeRecordColors D_8007001C;
+extern BackgroundTextures D_80070024;
+extern unsigned char D_80070038[3];
+extern unsigned char D_80070039;
+extern CardGameRecord card_game_records[10];
+extern unsigned int D_80057670[];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4388,6 +4397,113 @@ unsigned char *func_80069954(u_long *ot, unsigned char *packet, int value, int s
     }
     return func_8006A8AC(ot + 1, packet, selection, offset_x + x,
                          offset_y + y, progress, mode, 0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80069BC4
+unsigned char *func_80069BC4(u_long *ot, unsigned char *packet, int selection, int x,
+                            int y, int scale, int mode, int fade)
+{
+    FreeRecordColors colors = D_8007001C;
+    CVECTOR color;
+    BackgroundTextures textures = D_80070024;
+    int pulse;
+    int draw_y;
+    int remaining;
+    int row;
+    int column_x;
+    unsigned char *label = D_80070038;
+
+    pulse = 32 - (D_80047DC0 & 31);
+    remaining = scale * 92 / 256;
+    draw_y = y + 60;
+
+    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[0], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    color = colors.entries[0];
+    if (mode) {
+        FreeRecordHighlight *highlight = (FreeRecordHighlight *)mode;
+        if (highlight->selected >= 0 || highlight->flags[0] ||
+            highlight->flags[1] || highlight->flags[2]) {
+            color.r += (200 - color.r) * pulse / 32;
+            color.g += (200 - color.g) * pulse / 32;
+            color.b += (200 - color.b) * pulse / 32;
+        }
+    }
+    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, draw_y, textures.entries[0].w, textures.entries[0].h,
+        3, &color, 128, 0);
+
+    draw_y += 22;
+    row = 0;
+    do {
+        /* D_80057670 addresses the first 12-byte row after the three split times. */
+        /* This caller supplies a highlight flag that the row renderer ignores. */
+        packet = ((PACKET *(*)(u_long *, PACKET *, int, int, int, ModeEntryRecord *, int))
+                    func_8006AD0C)(ot, packet, x + 24, draw_y, row,
+                    (ModeEntryRecord *)((unsigned char *)&card_game_records[selection].words[3] +
+                                        row * 12),
+                    mode && row == ((FreeRecordHighlight *)mode)->selected);
+        packet = func_8006B12C(ot, packet, x + 52, draw_y,
+                    *(unsigned int *)((unsigned char *)D_80057670 + row * 12 +
+                                      selection * sizeof(CardGameRecord)),
+                    mode && row == ((FreeRecordHighlight *)mode)->selected);
+        color = colors.entries[0];
+        if (mode && row == ((FreeRecordHighlight *)mode)->selected) {
+            color.r += (255 - color.r) * fade / 255;
+            color.g += (255 - color.g) * fade / 255;
+            color.b += (255 - color.b) * fade / 255;
+        }
+        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, draw_y, 272, 16, 3, &color, 128, 0);
+        if (remaining == 0) {
+            return packet;
+        }
+        if (remaining < 22) {
+            draw_y += remaining;
+            remaining = 0;
+        } else {
+            draw_y += 22;
+            remaining -= 22;
+        }
+        row++;
+    } while (row < 3);
+
+    if (remaining < 4) {
+        draw_y += remaining;
+        remaining = 0;
+    } else {
+        draw_y += 4;
+        remaining -= 4;
+    }
+    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[1], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, draw_y, textures.entries[1].w, textures.entries[1].h,
+        3, &colors.entries[1], 128, 0);
+
+    if (remaining < 22) {
+        draw_y += remaining;
+    } else {
+        draw_y += 22;
+    }
+    column_x = x + 24;
+    row = 0;
+    do {
+        /* The second character of the label is the split number. */
+        D_80070039 = row + '1';
+        packet = func_8006B318(ot, packet, column_x, draw_y, label);
+        column_x += 20;
+        packet = func_8006B12C(ot, packet, column_x, draw_y,
+                    card_game_records[selection].words[row],
+                    mode && ((FreeRecordHighlight *)mode)->flags[row] != 0);
+        column_x += 74;
+        row++;
+    } while (row < 3);
+
+    return ((FreeRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
 }
 
 // FUNCTION: MODE_SEL.BIN:0x8006AD0C
