@@ -265,4 +265,7 @@ typedef struct ModeCardAudioVolumes {
 
 PACKET *func_80067878(GsOT *buffers, PACKET *packet, short *transition);
 
+PACKET *func_80068E34(unsigned long *ot, PACKET *packet, unsigned int buttons,
+                      int *state, int x, int y);
+
 #endif

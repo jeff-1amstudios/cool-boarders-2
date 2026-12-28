@@ -345,6 +345,10 @@ extern int func_80017DE8(void);
 extern int func_80019428(void);
 extern int func_80018230(void);
 
+extern SpriteTexture D_8006FFF0;
+extern ModePageArrows D_80070008;
+extern unsigned char *D_80047DC4[10];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4135,6 +4139,212 @@ int func_80068B2C(int mode, int option, int page, int flags)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
     return state[0];
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80068E34
+PACKET *func_80068E34(unsigned long *ot, PACKET *packet, unsigned int buttons,
+                      int *state, int x, int y)
+{
+    SpriteTexture title = D_8006FFF0;
+    RECT text_rect = D_8006FFFC;
+    CVECTOR color = D_80070004;
+    ModePageArrows arrows = D_80070008;
+    int next_selection;
+    int next_timer;
+    int next_slide;
+    int next_state;
+    int slide;
+    int old_x;
+
+    next_selection = -1;
+    next_slide = -1;
+    next_timer = -1;
+    next_state = state[2];
+
+    switch (next_state) {
+    case 0:
+        if (buttons != -1 && state[5] < 4) {
+            if (buttons & 0x830) {
+                next_state = -1;
+            } else if (buttons & 0x40) {
+                func_80015B70(4, 128);
+                next_state = 2;
+                next_timer = 20;
+            } else if ((buttons & 0x1000) && state[3] > 0) {
+                func_80015B70(1, 128);
+                state[5] = 0;
+                state[3]--;
+            } else if ((buttons & 0x4000) && state[3] < 2) {
+                func_80015B70(1, 128);
+                state[5] = 0;
+                state[3]++;
+            } else if ((buttons & 0x8000) && state[0] > 0) {
+                func_80015B70(5, 128);
+                next_slide = 30;
+                next_selection = state[0] - 1;
+            } else if ((buttons & 0x2000) && state[0] < D_800570FC - 1) {
+                func_80015B70(5, 128);
+                next_slide = 30;
+                next_selection = state[0] + 1;
+            }
+        }
+        break;
+    case 1:
+        if (state[4] == 0) {
+            next_state = 0;
+        }
+        break;
+    case 2:
+        if (state[4] == 0) {
+            next_state = 3;
+        }
+        break;
+    case 3:
+        if (state[5] < 4) {
+            if (buttons & 0x70) {
+                func_80015B70(4, 128);
+                next_state = 1;
+                next_timer = 20;
+                next_slide = 0;
+            } else if ((buttons & 0x8000) && state[0] > 0) {
+                func_80015B70(5, 128);
+                next_slide = 30;
+                next_selection = state[0] - 1;
+            } else if ((buttons & 0x2000) && state[0] < D_800570FC - 1) {
+                func_80015B70(5, 128);
+                next_slide = 30;
+                next_selection = state[0] + 1;
+            }
+        }
+        break;
+    }
+
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ot, (SPRT *)packet, x + 16, y + 16, &title, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, title.tpage);
+    if (state[5] > 0) {
+        color.r = color.g = color.b = state[5] * 128 / 30;
+        packet = func_80012C30(ot, packet, &text_rect, 0x733e, x + 128, y + 24,
+                              D_80047DC4[state[1]], &color, 0x81);
+        color.r = color.g = color.b = 128 - state[5] * 128 / 30;
+    } else {
+        color.r = color.g = color.b = 128;
+    }
+    packet = func_80012C30(ot, packet, &text_rect, 0x733e, x + 128, y + 24,
+                          D_80047DC4[state[0]], &color, 0x81);
+
+    switch (state[2]) {
+    case 0:
+        if (state[5] > 0) {
+            slide = state[5] * state[5] * 320 / 900;
+            if (state[1] < state[0]) {
+                old_x = slide - 320;
+            } else {
+                old_x = 320 - slide;
+                slide = -slide;
+            }
+            packet = func_80069BC4(ot, packet, state[1], old_x + x, y, 0, state[6], 0);
+            packet = func_8006A220(ot, packet, state[1], old_x + x, y + 48, 0, state[6], 0);
+            packet = func_8006A8AC(ot, packet, state[1], old_x + x, y + 96, 0, state[6], 0);
+        } else {
+            slide = 0;
+        }
+        packet = func_80069BC4(ot, packet, state[0], slide + x, y, 0, state[6], 0);
+        packet = func_8006A220(ot, packet, state[0], slide + x, y + 48, 0, state[6], 0);
+        packet = func_8006A8AC(ot, packet, state[0], slide + x, y + 96, 0, state[6], 0);
+        if (buttons != -1 && state[5] == 0) {
+            int row_y = state[3] * 48;
+            int cursor_y = y + 60;
+
+            packet = func_8006B6F0(ot, packet, x + 56, row_y + cursor_y,
+                                   100 - ((D_80047DC0 & 15) >> 1));
+            if (state[0] > 0) {
+                packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                          func_80012950)(ot, (SPRT *)packet, x + 12, y + 40, &arrows.entries[0], 128);
+                packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, arrows.entries[0].tpage);
+            }
+            if (state[0] < D_800570FC - 1) {
+                packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                          func_80012950)(ot, (SPRT *)packet, x + 292, y + 40, &arrows.entries[1], 128);
+                packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, arrows.entries[1].tpage);
+            }
+        }
+        break;
+    case 1:
+        packet = func_80069954(ot, packet, state[3], state[0], state[4], state[6], x, y);
+        break;
+    case 2:
+        packet = func_80069954(ot, packet, state[3], state[0], 20 - state[4], state[6], x, y);
+        break;
+    case 3:
+        if (state[5] == 0) {
+            if (state[0] > 0) {
+                packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                          func_80012950)(ot, (SPRT *)packet, x + 12, y + 40, &arrows.entries[0], 128);
+                packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, arrows.entries[0].tpage);
+            }
+            if (state[0] < D_800570FC - 1) {
+                packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                          func_80012950)(ot, (SPRT *)packet, x + 292, y + 40, &arrows.entries[1], 128);
+                packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, arrows.entries[1].tpage);
+            }
+        }
+        if (state[5] > 0) {
+            slide = state[5] * state[5] * 320 / 900;
+            if (state[1] < state[0]) {
+                old_x = slide - 320;
+            } else {
+                old_x = 320 - slide;
+                slide = -slide;
+            }
+            switch (state[3]) {
+            case 0:
+                packet = func_80069BC4(ot, packet, state[1], old_x + x, y, 256, state[6], 0);
+                break;
+            case 1:
+                packet = func_8006A220(ot, packet, state[1], old_x + x, y, 256, state[6], 0);
+                break;
+            case 2:
+                packet = func_8006A8AC(ot, packet, state[1], old_x + x, y, 256, state[6], 0);
+                break;
+            }
+        } else {
+            slide = 0;
+        }
+        switch (state[3]) {
+        case 0:
+            packet = func_80069BC4(ot, packet, state[0], slide + x, y, 256, state[6], 0);
+            break;
+        case 1:
+            packet = func_8006A220(ot, packet, state[0], slide + x, y, 256, state[6], 0);
+            break;
+        case 2:
+            packet = func_8006A8AC(ot, packet, state[0], slide + x, y, 256, state[6], 0);
+            break;
+        }
+        break;
+    }
+
+    if (next_selection >= 0) {
+        int previous = state[0];
+
+        state[0] = next_selection;
+        state[1] = previous;
+    }
+    if (next_timer >= 0) {
+        state[4] = next_timer;
+    }
+    if (next_slide >= 0) {
+        state[5] = next_slide;
+    }
+    if (state[4] > 0) {
+        state[4]--;
+    }
+    if (state[5] > 0) {
+        state[5]--;
+    }
+    state[2] = next_state;
+    return packet;
 }
 
 // FUNCTION: MODE_SEL.BIN:0x80069954
