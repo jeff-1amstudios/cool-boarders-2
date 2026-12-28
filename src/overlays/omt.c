@@ -46,7 +46,7 @@ extern unsigned char D_80093CC8;
 extern unsigned char D_80093CC9;
 extern unsigned char D_80093CCA;
 
-extern void func_8005E874(GsOT *ot, OmtPlayerResources *player);
+extern void func_8005E874();
 extern void func_8005FAAC(OmtPlayerResources *player);
 extern void func_8005FB18(OmtPlayerResources *player, int state);
 extern void func_80060FCC(OmtPlayerResources *player, int changed);
@@ -756,6 +756,10 @@ extern short D_80093D48;
 extern short D_80093D4A[31];
 
 extern void func_8008B130(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
+
+extern void func_8006A408(GsOT *ot, BpScore *score, void *work, int different, int value);
+extern void func_8006ACF4(GsOT *ot, void *work, int split, BpRunScore *scores,
+                          int count, int dx, int dy, int mode, int penalty);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -1536,6 +1540,47 @@ void func_8005E758(OmtPlayerResources *player, int distance)
         enabled = 0;
     }
     func_8007C9EC(distance, (short)angle, enabled, mode, value);
+}
+
+// FUNCTION: OMT.BIN:0x8005E874
+void func_8005E874(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode)
+{
+    int index;
+    int draw_value;
+    unsigned char *work;
+    int different;
+    unsigned int saved_value;
+
+    different = -(mode != next_mode);
+    index = *(short *)((unsigned char *)player + 0x882) - 1;
+    work = (unsigned char *)player + 0x7C8;
+    if (index < 0) {
+        index = 0;
+    }
+    saved_value = *(unsigned short *)((unsigned char *)player + 0x76C);
+    if ((*(BpViewState **)((unsigned char *)player + 0x6D8))->state == 1 ||
+        ((BpSelectionView *)D_8009BF7C)->mode == 6) {
+        *(short *)((unsigned char *)player + 0x7BA) =
+            func_80069AF4(ot, *(short *)((unsigned char *)player + 0x7C0),
+                          *(short *)((unsigned char *)player + 0x7BA), 0, 0);
+    } else {
+        *(short *)((unsigned char *)player + 0x7BA) = 200;
+    }
+    draw_value = 120;
+    if (D_8009AC60 != 0) {
+        func_8006A408(ot, &((BpRunPlayer *)player)->current_score[index].score,
+                      work + 0x44, different, draw_value);
+    }
+    draw_value = -1;
+    if (next_mode != 3) {
+        int value = *(short *)((unsigned char *)player + 0xCAE);
+        int count = *(short *)((unsigned char *)player + 0x882);
+        func_8006ACF4(ot, (unsigned char *)player + 0xE08,
+                      value,
+                      ((BpRunPlayer *)player)->current_score,
+                      count,
+                      0, 0, draw_value, saved_value);
+    }
 }
 
 // FUNCTION: OMT.BIN:0x8005E9C8

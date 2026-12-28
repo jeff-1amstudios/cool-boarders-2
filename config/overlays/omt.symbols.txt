@@ -792,3 +792,5 @@ ApplyMatrixLV = 0x8001FC7C; // type:func
 PushMatrix = 0x8001FDDC; // type:func
 PopMatrix = 0x8001FE7C; // type:func
 func_8008B130 = 0x8008B130; // type:func
+func_8006A408 = 0x8006A408; // type:func
+func_8006ACF4 = 0x8006ACF4; // type:func

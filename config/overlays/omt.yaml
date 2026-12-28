@@ -127,8 +127,8 @@ segments:
     - c
     - func_8005E758
   - - 15628
-    - asm
-    - body_3d0c
+    - c
+    - func_8005E874
   - - 15968
     - c
     - func_8005E9C8
