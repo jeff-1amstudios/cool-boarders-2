@@ -271,4 +271,7 @@ PACKET *func_80068E34(unsigned long *ot, PACKET *packet, unsigned int buttons,
 PACKET *func_8006BFB0(unsigned long *ordering_table, PACKET *packet,
                       int result, int x, int y, int selection, int fade);
 
+PACKET *func_8006DA44(unsigned long *ot, PACKET *packet, int x, int y,
+                      unsigned int value, int highlight, int mode);
+
 #endif
