@@ -3420,6 +3420,308 @@ void func_80063A58(BpPlayer *player, int reverse)
     state->value_48fc = 0;
 }
 
+// FUNCTION: OMT.BIN:0x80063B94
+void func_80063B94(OmtPlayerResources *player, void *motion_data, int reverse,
+                   int record_count, int side, int player_value)
+{
+    BpPlayerSetup *state;
+    BpMotionSetup *motion;
+    BpStartOffsets x_offsets;
+    BpStartOffsets z_offsets;
+    GsCOORDINATE2 *coordinate;
+    int i;
+    int course;
+    int column;
+    int x;
+    short z;
+    int surface_index;
+    int initial_reverse;
+    int empty;
+    int value_0732, value_0730;
+
+    coordinate = &((BpPlayerSetup *)player)->coords.body_coordinate;
+    GsInitCoordinate2(0, coordinate);
+    GsInitCoordinate2(coordinate, &((BpPlayerSetup *)player)->coords.secondary_coordinate);
+    state = (BpPlayerSetup *)player;
+    state->coords.secondary_coordinate.coord.t[1] = -120;
+    state->player.surfaces[3].y = 0x800;
+    state->player.surfaces[3].surface = -1;
+    state->coords.secondary_coordinate.flg = 0;
+    state->player.surfaces[3].kind = 0;
+    state->player.surfaces[3].x = 0;
+    state->player.surfaces[3].z = 0;
+    state->player.surfaces[3].mode = 2;
+    state->player.surfaces[3].height = 0;
+    state->player.surfaces[3].word_18 = 0;
+    state->player.surfaces[3].word_54 = 0;
+    state->player.surfaces[3].word_50 = 0;
+
+    for (i = 0; i < 3; i++) {
+        state->player.surfaces[i].kind = 0;
+        state->player.surfaces[i].x = 0;
+        state->player.surfaces[i].y = 0x800;
+        state->player.surfaces[i].z = 0;
+        state->player.surfaces[i].surface = -1;
+        state->player.surfaces[i].mode = 2;
+        state->player.surfaces[i].height = 0;
+        state->player.surfaces[i].word_18 = 0;
+        state->player.surfaces[i].word_54 = 0;
+        state->player.surfaces[i].word_50 = 0;
+    }
+
+    course = ((BpSelectionView *)D_8009BF7C)->course;
+    x_offsets = D_80091F04;
+    z_offsets = D_80091FC4;
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_80093EEC == -1)
+        x = -x;
+    func_800689AC((BpStartPlayer *)state, 1, x, 0, z);
+    state->player.surfaces[1] = state->player.surfaces[0];
+
+    state->coords.body_coordinate.coord.t[0] = 0;
+    state->coords.body_coordinate.coord.t[1] = 0;
+    state->coords.body_coordinate.coord.t[2] = 0;
+    state->coords.body_coordinate.flg = 0;
+    motion = motion_data;
+    state->player.motion = &motion->start;
+    D_8009C118 = 0;
+    GsInitCoordinate2(0, &motion->camera.coordinate);
+    func_8005FB18((OmtPlayerResources *)state, 0);
+    GsSetRefView2(&motion->camera.view);
+    func_8005F98C(&motion->start.state.motion, 0, 0, 0, 0, 0);
+    motion->view.unknown_06 = 0;
+    motion->view.timer = -1;
+    motion->view.unknown_02 = motion->view.state;
+    motion->view.previous_state = motion->view.state;
+
+    surface_index = state->player.surfaces[0].surface;
+    value_0732 = D_8009BF50;
+    do {
+        motion->start.x = 0;
+        motion->start.y = 0;
+        motion->start.z = 0;
+        motion->start.state.saved_height = surface_index;
+    } while (0);
+    state->player.value_72c = 0;
+    value_0730 = D_8009BF40;
+    state->player.tuning_mode = 0;
+    state->defaults.value_0732 = value_0732;
+    state->player.tuning.index = 0;
+    state->player.tuning.word_44 = 0;
+    state->player.tuning.word_48 = 0;
+    state->defaults.value_0730 = value_0730;
+    state->player.tuning_mode = func_80064C44(&state->player.tuning, state->player.value_72c);
+
+    i = -1;
+    state->defaults.byte_07ac = 0;
+    state->defaults.value_07b6 = 0;
+    state->defaults.word_07b0 = i;
+    state->defaults.value_07b8 = 0x400;
+    state->defaults.value_07b4 = -0x400;
+    state->defaults.value_07ba = 0x400;
+    state->defaults.value_07bc = 0x400;
+    state->defaults.value_07be = 0;
+    state->defaults.value_07c0 = 0;
+    state->defaults.value_07c2 = 0;
+    state->defaults.value_07c4 = 0;
+    state->defaults.value_07c6 = 0;
+    state->defaults.word_07c8 = i;
+    state->defaults.word_07cc = i;
+    state->defaults.word_07d0 = 0;
+    state->defaults.word_07d4 = i;
+    state->defaults.word_07d8 = i;
+    state->defaults.word_07e0 = i;
+    state->defaults.word_07e4 = i;
+    state->defaults.word_07e8 = 0;
+    state->defaults.word_07ec = i;
+    state->defaults.word_07f0 = i;
+    state->defaults.word_07f4 = i;
+    do {
+        i = 0;
+        state->defaults.word_07f8 = i;
+
+        state->defaults.word_0800 = -1;
+        state->defaults.word_080c = -1;
+        state->defaults.word_07fc = 0;
+        state->defaults.word_0804 = 0;
+        state->defaults.word_0808 = 0;
+        state->defaults.word_0810 = 0;
+        state->defaults.word_0814 = 0;
+        state->defaults.word_0818 = 0;
+        state->defaults.model = &D_8009ACF0;
+        GsInitCoordinate2(0, &D_8009AD00);
+    } while (0);
+
+    empty = -1;
+    state->defaults.value_0838 = 0;
+    for (i = 11; i >= 0; i--)
+        state->defaults.indices[i] = empty;
+    state->defaults.value_0844 = 0;
+    empty = -1;
+    for (i = 4; i >= 0; i--)
+        state->defaults.secondary_indices[i] = empty;
+
+    state->defaults.score.move_bonus[0] = 0;
+    state->defaults.score.move_bonus[1] = 0;
+    state->defaults.score.duration_bonus = 0;
+    state->defaults.score.heading_bonus = 0;
+    state->defaults.score.reverse_bonus = 0;
+    state->defaults.score.unknown_07 = 0;
+    state->defaults.score.unknown_08[0] = 0;
+    state->defaults.score.rotation_bonus[0] = 0;
+    state->defaults.score.rotation_bonus[1] = 0;
+    state->defaults.score.combined_bonus = 0;
+    state->defaults.score.distance_bonus = 0;
+    state->defaults.score.total = 0;
+    state->defaults.score.height = 0;
+    state->defaults.score.move_index[0] = -1;
+    state->defaults.score.move_index[1] = -1;
+    state->defaults.score.rotations[0] = 0;
+    state->defaults.score.rotations[1] = 0;
+    state->defaults.value_087c = 0;
+    state->defaults.score.combined_flag = 0;
+    state->defaults.score.unknown_26 = -1;
+    state->defaults.score.origin_x = 0;
+    state->defaults.score.origin_z = 0;
+    state->defaults.score.reverse = 0;
+    state->defaults.value_0880 = record_count;
+    state->defaults.value_0882 = 0;
+    state->defaults.word_0884 = 0;
+
+    for (i = 0; i < 13; i++) {
+        state->defaults.moves[i].timer = 0;
+        state->defaults.moves[i].step = 0;
+        state->defaults.moves[i].state = 0;
+    }
+
+    state->defaults.moves[0].timeout = 15;
+    state->defaults.moves[0].step_count = 1;
+    state->defaults.moves[0].id = 23;
+    state->defaults.moves[0].masks[0] = D_80099956;
+
+    state->defaults.moves[1].timeout = 15;
+    state->defaults.moves[1].step_count = 2;
+    state->defaults.moves[1].id = 24;
+    state->defaults.moves[1].masks[0] = D_80099956;
+    state->defaults.moves[1].masks[1] = D_80099958;
+
+    state->defaults.moves[2].timeout = 15;
+    state->defaults.moves[2].step_count = 2;
+    state->defaults.moves[2].id = 25;
+    state->defaults.moves[2].masks[0] = D_8009993C;
+    state->defaults.moves[2].masks[1] = D_80099952;
+
+    state->defaults.moves[3].timeout = 15;
+    state->defaults.moves[3].step_count = 2;
+    state->defaults.moves[3].id = 26;
+    state->defaults.moves[3].masks[0] = D_8009993C;
+    state->defaults.moves[3].masks[1] = D_80099954;
+
+    state->defaults.moves[4].timeout = 15;
+    state->defaults.moves[4].step_count = 2;
+    state->defaults.moves[4].id = 28;
+    state->defaults.moves[4].masks[0] = D_8009993E;
+    state->defaults.moves[4].masks[1] = D_80099952;
+
+    state->defaults.moves[5].timeout = 15;
+    state->defaults.moves[5].step_count = 2;
+    state->defaults.moves[5].id = 29;
+    state->defaults.moves[5].masks[0] = D_8009993E;
+    state->defaults.moves[5].masks[1] = D_80099954;
+
+    state->defaults.moves[6].timeout = 15;
+    state->defaults.moves[6].step_count = 2;
+    state->defaults.moves[6].id = 27;
+    state->defaults.moves[6].masks[0] = D_8009993E;
+    state->defaults.moves[6].masks[1] = D_80099958;
+
+    state->defaults.moves[7].timeout = 15;
+    state->defaults.moves[7].step_count = 3;
+    state->defaults.moves[7].id = 30;
+    state->defaults.moves[7].masks[0] = D_8009993C;
+    state->defaults.moves[7].masks[1] = D_80099952;
+    state->defaults.moves[7].masks[2] = D_80099958;
+
+    state->defaults.moves[8].timeout = 15;
+    state->defaults.moves[8].step_count = 3;
+    state->defaults.moves[8].id = 31;
+    state->defaults.moves[8].masks[0] = D_8009993C;
+    state->defaults.moves[8].masks[1] = D_80099954;
+    state->defaults.moves[8].masks[2] = D_80099958;
+
+    state->defaults.moves[9].timeout = 15;
+    state->defaults.moves[9].step_count = 3;
+    state->defaults.moves[9].id = 32;
+    state->defaults.moves[9].masks[0] = D_8009993E;
+    state->defaults.moves[9].masks[1] = D_80099952;
+    state->defaults.moves[9].masks[2] = D_80099956;
+
+    state->defaults.moves[10].timeout = 15;
+    state->defaults.moves[10].step_count = 3;
+    state->defaults.moves[10].id = 33;
+    state->defaults.moves[10].masks[0] = D_8009993E;
+    state->defaults.moves[10].masks[1] = D_80099952;
+    state->defaults.moves[10].masks[2] = D_80099958;
+
+    state->defaults.moves[11].timeout = 15;
+    state->defaults.moves[11].step_count = 3;
+    state->defaults.moves[11].id = 34;
+    state->defaults.moves[11].masks[0] = D_8009993C;
+    state->defaults.moves[11].masks[1] = D_8009993C;
+    state->defaults.moves[11].masks[2] = D_80099952;
+
+    state->defaults.moves[12].timeout = 15;
+    state->defaults.moves[12].step_count = 3;
+    state->defaults.moves[12].id = 35;
+    state->defaults.moves[12].masks[0] = D_8009993E;
+    state->defaults.moves[12].masks[1] = D_8009993E;
+    state->defaults.moves[12].masks[2] = D_80099954;
+
+    state->player.profile = D_80093E00;
+    state->defaults.value_0c34 = 0;
+    state->defaults.value_0c36 = 0;
+    state->defaults.value_0c38 = -1;
+    state->defaults.value_0c3a = 0;
+    state->defaults.value_0c3c = 0;
+    state->defaults.value_0c3e = 0;
+    state->defaults.value_0c40 = 0;
+    state->defaults.value_0c42 = 0;
+    state->defaults.value_0c44 = 0;
+    state->defaults.value_0c46 = 0;
+    state->defaults.value_0c48 = 0;
+    state->defaults.value_0c4a = -1;
+    state->defaults.word_0c54 = 0;
+    if (reverse != 0)
+        state->player.reverse = 42;
+    else
+        state->player.reverse = 0;
+    initial_reverse = state->player.reverse;
+    state->player.variant = 1;
+    state->defaults.word_48b0 = 0;
+    state->defaults.word_48b4 = 0;
+    state->defaults.value_48b8 = 0;
+    state->defaults.word_48bc = 0;
+    state->defaults.word_48c0 = 0;
+    state->defaults.word_48c4 = 0;
+    state->defaults.word_48cc = 0;
+    state->defaults.value_4910 = player_value;
+    state->defaults.value_4912 = 0;
+    state->defaults.parts = state->defaults.part_storage;
+    state->player.alternate = 0;
+    state->player.byte_4917 = 0;
+    state->defaults.checkpoint = 0;
+    state->defaults.previous_checkpoint = 0;
+    state->player.rider = 0;
+    state->defaults.initial_reverse = initial_reverse;
+    func_80063A58((BpPlayer *)state, reverse);
+}
+
 // FUNCTION: OMT.BIN:0x80064324
 void func_80064324(BpSetupState *first, void *second, int player, int special)
 {
