@@ -358,6 +358,10 @@ extern unsigned char D_80070039;
 extern CardGameRecord card_game_records[10];
 extern unsigned int D_80057670[];
 
+extern FreeRecordColors D_8007003C;
+extern BackgroundTextures D_80070044;
+extern unsigned int D_80057694[];
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {
@@ -4504,6 +4508,105 @@ unsigned char *func_80069BC4(u_long *ot, unsigned char *packet, int selection, i
 
     return ((FreeRecordDrawPanel)func_8001DFCC)(
         ot, packet, x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006A220
+unsigned char *func_8006A220(u_long *ot, unsigned char *packet, int selection, int x,
+                            int y, int scale, int mode, int fade)
+{
+    FreeRecordColors colors = D_8007003C;
+    CVECTOR color;
+    BackgroundTextures textures = D_80070044;
+    int extra;
+    int pulse;
+    int row;
+    int remaining;
+    int current_y;
+
+    extra = ((unsigned char *)card_game_records[selection].words)[0x9e] != 0;
+    pulse = 32 - (D_80047DC0 & 31);
+    remaining = ((extra + 4) * 22 + 4) * scale / 256;
+    current_y = y + 60;
+    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, current_y, &textures.entries[0], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    color = colors.entries[0];
+    if (mode) {
+        FreeScoreHighlight *highlight = (FreeScoreHighlight *)mode;
+        if (highlight->row >= 0 || highlight->total) {
+            color.r += (200 - color.r) * pulse / 32;
+            color.g += (200 - color.g) * pulse / 32;
+            color.b += (200 - color.b) * pulse / 32;
+        }
+    }
+    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, current_y, textures.entries[0].w, textures.entries[0].h,
+        3, &color, 128, 0);
+
+    current_y += 22;
+    row = 0;
+    do {
+        /* D_80057694 points at the first 12-byte score row. */
+        /* The row renderer ignores the seventh argument passed by this caller. */
+        packet = ((PACKET *(*)(u_long *, PACKET *, int, int, int, ModeEntryRecord *, int))
+                    func_8006AD0C)(ot, packet, x + 24, current_y, row,
+                    (ModeEntryRecord *)((unsigned char *)&card_game_records[selection].words[12] +
+                                        row * 12),
+                    mode && row == ((FreeScoreHighlight *)mode)->row);
+        packet = func_8006B3A0(ot, packet, x + 60, current_y,
+                    *(unsigned int *)((unsigned char *)D_80057694 + row * 12 +
+                                      selection * sizeof(CardGameRecord)),
+                    mode && row == ((FreeScoreHighlight *)mode)->row, 2);
+        color = colors.entries[0];
+        if (mode && row == ((FreeScoreHighlight *)mode)->row) {
+            color.r += ((255 - color.r) * fade) / 255;
+            color.g += ((255 - color.g) * fade) / 255;
+            color.b += ((255 - color.b) * fade) / 255;
+        }
+        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, current_y, 272, 16, 3, &color, 128, 0);
+        if (remaining == 0) {
+            return packet;
+        }
+        if (remaining < 22) {
+            current_y += remaining;
+            remaining = 0;
+        } else {
+            current_y += 22;
+            remaining -= 22;
+        }
+        row++;
+    } while (row < 3);
+    if (remaining < 4) {
+        current_y += remaining;
+        remaining = 0;
+    } else {
+        current_y += 4;
+        remaining -= 4;
+    }
+    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, current_y, &textures.entries[1], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = func_8006B3A0(ot, packet, x + 120, current_y,
+                card_game_records[selection].words[30],
+                mode && ((FreeScoreHighlight *)mode)->total != 0, 2);
+    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, current_y, textures.entries[1].w + 56, textures.entries[1].h,
+        3, &colors.entries[1], 128, 0);
+    for (row = 0; row < extra + 1; row++) {
+        if (remaining < 22) {
+            current_y += remaining;
+            remaining = 0;
+        } else {
+            current_y += 22;
+            remaining -= 22;
+        }
+        packet = func_8006B318(ot, packet, x + 24, current_y,
+                    (unsigned char *)&card_game_records[selection].words[31] + row * 34);
+        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, current_y, 272, 16, 3, &colors.entries[1], 128, 0);
+    }
+    return packet;
 }
 
 // FUNCTION: MODE_SEL.BIN:0x8006AD0C
