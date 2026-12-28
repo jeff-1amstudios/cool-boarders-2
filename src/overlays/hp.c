@@ -981,6 +981,12 @@ extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
 
 extern GsF_LIGHT D_8009B820[3];
 
+extern GsDOBJ3 *func_80090F2C(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *func_80091034(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *func_80091100(BpAnimationState *state, unsigned long id);
+extern void func_8009119C(BpAnimationState *state, const int *indices,
+                          unsigned long source_id, int target_index);
+
 // FUNCTION: HP.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -18514,4 +18520,147 @@ void func_80090038(GsDOBJ3 *object)
         }
         }
     }
+}
+
+// FUNCTION: HP.BIN:0x80090944
+void *func_80090944(void *command, BpAnimationState *state,
+                    const int *coordinate_indices, unsigned long *pmd, int mode)
+{
+    GsDOBJ3 dummy_object;
+    MATRIX dummy_matrix;
+    GsCOORD2PARAM dummy_parameters;
+    unsigned int *data = command;
+    unsigned int word = *data++;
+    unsigned long id = word & 0xffff;
+    unsigned int opcode = (word >> 16) & 15;
+    unsigned int flags = (word >> 20) & 15;
+    unsigned int length = word >> 24;
+    GsDOBJ3 *found = func_80090F2C(state, id);
+    GsDOBJ3 *object = found;
+    GsCOORD2PARAM *parameters;
+    MATRIX *matrix;
+
+    if (found == 0) {
+        object = &dummy_object;
+        matrix = &dummy_matrix;
+        parameters = &dummy_parameters;
+    } else {
+        GsCOORDINATE2 *coordinate = found->coord2;
+        parameters = coordinate->param;
+        matrix = &coordinate->coord;
+        coordinate->flg = 0;
+    }
+
+    switch (opcode) {
+    case 0:
+        object->attribute = (object->attribute & data[0]) | data[1];
+        break;
+    case 1:
+        if (flags & 1) {
+            if (flags & 2) {
+                parameters->rotate.vx += (int)data[0] / 360;
+                parameters->rotate.vy += (int)data[1] / 360;
+                parameters->rotate.vz += (int)data[2] / 360;
+                data += 3;
+            }
+            if (flags & 4) {
+                parameters->scale.vx = (parameters->scale.vx * ((short *)data)[0]) >> 12;
+                parameters->scale.vy = (parameters->scale.vy * ((short *)data)[1]) >> 12;
+                parameters->scale.vz = (parameters->scale.vz * ((short *)data)[2]) >> 12;
+                data += 2;
+            }
+            if (flags & 8) {
+                parameters->trans.vx += data[0];
+                parameters->trans.vy += data[1];
+                parameters->trans.vz += data[2];
+            }
+            RotMatrix(&parameters->rotate, matrix);
+            ScaleMatrix(matrix, &parameters->scale);
+            TransMatrix(matrix, &parameters->trans);
+        } else {
+            if (flags & 2) {
+                parameters->rotate.vx = (int)data[0] / 360;
+                parameters->rotate.vy = (int)data[1] / 360;
+                parameters->rotate.vz = (int)data[2] / 360;
+                data += 3;
+                RotMatrix(&parameters->rotate, matrix);
+            }
+            if (flags & 4) {
+                parameters->scale.vx = ((short *)data)[0];
+                parameters->scale.vy = ((short *)data)[1];
+                parameters->scale.vz = ((short *)data)[2];
+                data += 2;
+                if (!(flags & 2)) {
+                    RotMatrix(&parameters->rotate, matrix);
+                }
+                ScaleMatrix(matrix, &parameters->scale);
+            }
+            if (flags & 8) {
+                parameters->trans.vx = data[0];
+                parameters->trans.vy = data[1];
+                parameters->trans.vz = data[2];
+                TransMatrix(matrix, &parameters->trans);
+            }
+        }
+        break;
+    case 3:
+        if (mode != 2) {
+            unsigned long parent = *data;
+            if (parent == 0 || parent == 0xffff) {
+                object->coord2->super = 0;
+            } else {
+                object->coord2->super = func_80090F2C(state, parent)->coord2;
+            }
+        }
+        break;
+    case 2:
+        func_8009119C(state, coordinate_indices, id, *(unsigned short *)data);
+        break;
+    case 8:
+        switch (flags) {
+        case 0:
+            if (found == 0) {
+                func_80091034(state, id);
+            }
+            break;
+        case 1:
+            if (found != 0) {
+                func_80091100(state, id);
+            }
+            break;
+        }
+        break;
+    case 6:
+        if (flags & 2) {
+            if (flags & 1) {
+                D_8009B820[id].vx += data[0];
+                D_8009B820[id].vy += data[1];
+                D_8009B820[id].vz += data[2];
+            } else {
+                D_8009B820[id].vx = data[0];
+                D_8009B820[id].vy = data[1];
+                D_8009B820[id].vz = data[2];
+            }
+            data += 3;
+        }
+        if (flags & 4) {
+            if (flags & 1) {
+                D_8009B820[id].r += ((unsigned char *)data)[0];
+                D_8009B820[id].g += ((unsigned char *)data)[1];
+                D_8009B820[id].b += ((unsigned char *)data)[2];
+            } else {
+                D_8009B820[id].r = ((unsigned char *)data)[0];
+                D_8009B820[id].g = ((unsigned char *)data)[1];
+                D_8009B820[id].b = ((unsigned char *)data)[2];
+            }
+        }
+        GsSetFlatLight(id, &D_8009B820[id]);
+        break;
+    case 4:
+    case 5:
+    case 7:
+    case 9:
+        break;
+    }
+    return (unsigned int *)command + length;
 }

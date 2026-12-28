@@ -909,3 +909,6 @@ GsTMDdivTG3L = 0x80024A48; // type:func
 SetPolyGT4 = 0x80028DFC; // type:func
 GsTMDdivTF3L = 0x80024600; // type:func
 D_8009B820 = 0x8009B820; // size:0x30
+
+func_8009119C = 0x8009119C; // type:func
+func_80091100 = 0x80091100; // type:func
