@@ -18237,3 +18237,29 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
     D_8004534C = buffer_index;
     return 0;
 }
+
+// FUNCTION: HP.BIN:0x8008F6A8
+void func_8008F6A8(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite = &D_8009B898[font].sprite;
+    DR_MODE *draw_mode = &D_8009B898[font].mode;
+    int width = D_8009B898[font].width;
+    int height = D_8009B898[font].height;
+    int screen_x;
+    int screen_y;
+
+    if (x < 0) {
+        screen_x = strlen(text);
+        screen_x = -(screen_x >> 1) * sprite->w;
+    } else {
+        screen_x = x * sprite->w - (D_80058E10 >> 1);
+    }
+    if (y < 0) {
+        screen_y = 0;
+    } else {
+        screen_y = y * sprite->h - (D_80058E18 >> 1);
+    }
+    func_8008F4A4(tag, sprite, (unsigned char *)text, screen_x, screen_y,
+                  width, height, wrap);
+    func_800904FC(tag, draw_mode);
+}
