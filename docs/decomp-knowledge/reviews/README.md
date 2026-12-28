@@ -156,3 +156,5 @@ Reviewed 2026-12-28: [session 1798410601000364000](1798410601000364000.md), 34 n
 Reviewed 2026-12-28: [session 1798423310855269000](1798423310855269000.md), 25 notes (19 integrated, six deferred). Extended REG-W001 with scoped CLUT assignment and retained allocation dumps; preserved caller conversion blockers and bounded replay repair.
 
 Reviewed 2026-12-28: [session 1798433012956790000](1798433012956790000.md), nine notes (three integrated, six deferred). No new topic rule; preserved induction-variable corroboration, caller blockers and historical member-substitution replay repair.
+
+Reviewed 2026-12-28: [session 1798435850647102000](1798435850647102000.md), 24 notes (16 integrated, eight deferred). Extended SCHED-003 with retained sprite-tag scheduler evidence; preserved caller blockers and guarded-helper replay repair.

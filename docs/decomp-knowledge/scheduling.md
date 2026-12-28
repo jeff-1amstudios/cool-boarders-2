@@ -142,6 +142,23 @@ Evidence: [session review](reviews/1798375900409500000.md), attempt
 `reports/decomp/sessions/1798375900409500000/FREE_BIN_0x8005BE88/`,
 including retained before/after scheduling RTL and accepted source.
 
+Further SCHED-003 evidence, reviewed 2026-12-28: `MODE_SEL.BIN:0x8006DA44`,
+accepted `e38e856c9fe80962489e5374e0ea9b16fa35cc36`. In one digit arm,
+precompute `sprite_address = (unsigned long)sprite & 0xFFFFFF`, replace the sprite
+address bitfield write with `(sprite->tag & 0xFF000000) | ot_tag->address`, then
+assign `ot_tag->address = sprite_address`. Other arms retain bitfield accesses.
+Retained initial/matched assembly changes the independent reciprocal constant
+`0xCCCCCCCD` and page argument 8 from page-first to reciprocal-first, followed
+by the same multiply. Scheduler dumps retain the corresponding ordering change;
+this establishes a representation-sensitive scheduling example, not a general
+alias rule. Masking only the sprite store reversed two invariant mask loads;
+moving Y after the link instead changed a branch-delay store. Exact full-file
+acceptance confirms the combined final form, not original source spelling.
+Recipe: gcc-2.7.2-psx `-O2 -G0 -mips1`, maspsx pin
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc` `--aspsx-version 2.56 --expand-div -G0`,
+GNU as `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+[Review and retained evidence](reviews/1798435850647102000.md).
+
 ## SCHED-004 — Verified: independent subtotal scopes can restore arithmetic order
 
 Scope: `SCUS_943.58:0x8001D5C8`, accepted main commit `1c261b2e`, reviewed
