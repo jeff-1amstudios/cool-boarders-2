@@ -246,4 +246,6 @@ typedef union ModeQuadScratch {
     int index;
 } ModeQuadScratch;
 
+PACKET *func_80062110(GsOT *buffers, PACKET *packet);
+
 #endif

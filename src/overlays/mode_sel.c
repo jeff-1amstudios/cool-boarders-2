@@ -5808,3 +5808,94 @@ PACKET *func_80060B34(GsOT *buffers, PACKET *packet, short selection)
     }
     return packet;
 }
+
+// FUNCTION: MODE_SEL.BIN:0x80062110
+PACKET *func_80062110(GsOT *buffers, PACKET *packet)
+{
+    int active;
+    short row;
+    short column;
+    unsigned short clut;
+    int shade;
+    POLY_FT4 *quad;
+    ModeQuadScratch color;
+
+    active = GsGetActiveBuff();
+    for (row = 0; row < 4; row++) {
+        for (column = 0; column < 5; column++) {
+            if ((unsigned short)(row - 2) > 1 || (unsigned short)(column - 1) > 2) {
+                D_8007150C = (POLY_FT4 *)packet;
+                packet += sizeof(POLY_FT4);
+                ((PrimitiveTag *)D_8007150C)->length = 9;
+                D_8007150C->code = 0x2C;
+                D_8007150C->tpage = GetTPage(0, 0, 576, 0);
+                clut = GetClut(864, 457);
+                quad = D_8007150C;
+                quad->clut = clut;
+                color.index = D_80082C7E;
+                do {
+                    shade = color.index ? 19 : 63;
+                    quad->r0 = shade;
+                    color.tag = (PrimitiveTag *)D_8007150C;
+                    ((POLY_FT4 *)color.tag)->g0 = shade;
+                    color.tag = (PrimitiveTag *)D_8007150C;
+                    ((POLY_FT4 *)color.tag)->b0 = shade;
+                } while (0);
+                D_8007150C->u0 = 192;
+                D_8007150C->v0 = 0;
+                D_8007150C->u1 = 255;
+                D_8007150C->v1 = 0;
+                D_8007150C->u2 = 192;
+                D_8007150C->v2 = 47;
+                D_8007150C->u3 = 255;
+                D_8007150C->v3 = 47;
+                D_8007150C->x0 = column * 64 - 160;
+                D_8007150C->y0 = row * 48 - 120;
+                D_8007150C->x1 = column * 64 - 96;
+                D_8007150C->y1 = row * 48 - 120;
+                D_8007150C->x2 = column * 64 - 160;
+                D_8007150C->y2 = row * 48 - 72;
+                D_8007150C->x3 = column * 64 - 96;
+                D_8007150C->y3 = row * 48 - 72;
+                ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[14].p;
+                buffers[(short)active].org[14].p = (unsigned long)D_8007150C;
+            }
+        }
+    }
+    D_8007150C = (POLY_FT4 *)packet;
+    packet += sizeof(POLY_FT4);
+    ((PrimitiveTag *)D_8007150C)->length = 9;
+    D_8007150C->code = 0x2C;
+    D_8007150C->tpage = GetTPage(0, 0, 576, 0);
+    clut = GetClut(960, 457);
+    quad = D_8007150C;
+    quad->clut = clut;
+    color.index = D_80082C7E;
+    do {
+        shade = color.index ? 19 : 63;
+        quad->r0 = shade;
+        color.tag = (PrimitiveTag *)D_8007150C;
+        ((POLY_FT4 *)color.tag)->g0 = shade;
+        color.tag = (PrimitiveTag *)D_8007150C;
+        ((POLY_FT4 *)color.tag)->b0 = shade;
+    } while (0);
+    D_8007150C->u0 = 0;
+    D_8007150C->v0 = 160;
+    D_8007150C->u1 = 191;
+    D_8007150C->v1 = 160;
+    D_8007150C->u2 = 0;
+    D_8007150C->v2 = 255;
+    D_8007150C->u3 = 191;
+    D_8007150C->v3 = 255;
+    D_8007150C->x0 = -96;
+    D_8007150C->y0 = -24;
+    D_8007150C->x1 = 96;
+    D_8007150C->y1 = -24;
+    D_8007150C->x2 = -96;
+    D_8007150C->y2 = 72;
+    D_8007150C->x3 = 96;
+    D_8007150C->y3 = 72;
+    ((PrimitiveTag *)D_8007150C)->address = buffers[(short)active].org[14].p;
+    buffers[(short)active].org[14].p = (unsigned long)D_8007150C;
+    return packet;
+}

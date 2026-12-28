@@ -109,8 +109,8 @@ segments:
     - c
     - func_80060F38
   - - 30120
-    - asm
-    - body_after_80060F38
+    - c
+    - func_80062110
   - - 31196
     - c
     - func_80062544
