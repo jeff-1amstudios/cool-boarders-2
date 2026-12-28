@@ -500,6 +500,9 @@ extern unsigned int D_800576B8[];
 extern SelectionMenuColors D_8007AA1C;
 extern BackgroundTextures D_8007AA24;
 
+extern int func_8001BDD8(int countdown);
+extern unsigned char func_8001BAFC(unsigned char length, unsigned char *data, unsigned char status);
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {
@@ -9746,4 +9749,46 @@ unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packe
         i++;
     } while (i < 3);
     return packet;
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x80079CD4
+int func_80079CD4(int index, EndingSelectionView *selection, short *settings, int fade)
+{
+    int connection = D_8005AB5C;
+    short selected = index;
+    unsigned char state = fade;
+    unsigned char data[8];
+
+    D_8007CD98 = 0;
+    D_8007CD9C = 0;
+    if (connection == 0 || connection == 3) {
+        connection = func_8001BDD8(0xFF);
+    }
+    if ((unsigned int)(connection - 1) < 2) {
+        data[0] = state;
+        /* The packet uses the low byte of each of the first five halfwords. */
+        data[1] = ((short *)selection)[0];
+        data[2] = ((short *)selection)[1];
+        data[3] = ((short *)selection)[2];
+        data[4] = ((short *)selection)[3];
+        data[5] = ((short *)selection)[4];
+        data[6] = selected;
+        data[7] = 0xBB;
+        D_8007CD9C = func_8001BAFC(8, &data[0], 0xBB);
+        if (D_8007CD9C == 0xBB) {
+            connection = D_8005AB5C;
+            settings[0] = data[1];
+            settings[1] = data[2];
+            settings[2] = data[3];
+            settings[3] = data[4];
+            settings[4] = data[5];
+            if (connection != 1) {
+                selected = data[6];
+            }
+            D_8007CD98 = data[0];
+        } else {
+            D_8005AB5C = -1;
+        }
+    }
+    return selected;
 }

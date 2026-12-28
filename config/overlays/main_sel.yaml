@@ -422,8 +422,8 @@ segments:
     - c
     - func_80079B9C
   - - 127340
-    - asm
-    - body_1f16c
+    - c
+    - func_80079CD4
   - - 127696
     - c
     - func_80079E38
