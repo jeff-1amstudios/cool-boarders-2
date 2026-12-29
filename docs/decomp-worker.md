@@ -408,6 +408,13 @@ An empty forward declaration may acquire its first complete definition, includin
 through pointer/typedef wrappers. A later opaque declaration keeps the complete
 saved type. Two incompatible complete layouts still fail planning and roll back.
 Completion reports record anonymous-name mappings and completed forward declarations.
+After anonymous/callback renaming, parsed array wrappers are rebuilt when their
+cached derived names are stale. Element types, counts, sizes and alignment remain
+unchanged, and the complete graph still passes the normal conflict audit. This
+avoids Ghidra's base-name substring failure for arrays of renamed anonymous
+members. Completion reports record `refreshed_array_names`; staging failures
+identify the parsed root type. Read-only feedback plans establish functional
+behavior without changing saved analysis.
 
 Deferred selection orders candidates with a saved identical containing-file
 comparison first, then the rest of the eligible deferred inventory. It keeps the

@@ -223,6 +223,26 @@ public class DecompGhidra extends GhidraScript {
             return type.getPathName() + ":" + type.getLength();
         } finally { visiting.remove(type); }
     }
+    private void refreshParsedArrays(DataType type, DataTypeManager staging,
+            Set<DataType> seen, Map<DataType, DataType> replacements) {
+        if (type == null || !seen.add(type)) return;
+        for (DataType child : children(type)) refreshParsedArrays(child, staging, seen, replacements);
+        // ArrayDataType caches its name at construction and does not refresh it
+        // when an anonymous element is renamed. Ghidra's resolver assumes that
+        // the derived name starts with its current base name. Rebuild only these
+        // non-DB wrappers, preserving their element/count/layout and every owner.
+        if (type instanceof ArrayDataType array && type.getDataTypeManager() == staging) {
+            DataType fresh = new ArrayDataType(array.getDataType(), array.getNumElements(),
+                array.getElementLength(), staging);
+            if (fresh.getName().equals(array.getName())) return;
+            if (!fresh.isEquivalent(array) || fresh.getLength() != array.getLength() ||
+                    fresh.getAlignment() != array.getAlignment())
+                throw new IllegalStateException("Array refresh changed layout: " + array.getPathName());
+            for (DataType parent : new ArrayList<>(array.getParents()))
+                parent.dataTypeReplaced(array, fresh);
+            replacements.put(array, fresh);
+        }
+    }
     private int stageDeclarations(CParser parser, DataTypeManager staging, JsonObject report, String declarations) throws Exception {
         List<DataType> roots = new ArrayList<>();
         for (var table : List.of(parser.getTypes(), parser.getComposites(), parser.getEnums(),
@@ -281,6 +301,19 @@ public class DecompGhidra extends GhidraScript {
             entry.getKey().setCategoryPath(new CategoryPath("/CB2Matching/callbacks"));
             entry.getKey().setName(entry.getValue());
         }
+        Map<DataType, DataType> refreshed = new IdentityHashMap<>();
+        Set<DataType> arraySeen = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (DataType root : roots) refreshParsedArrays(root, staging, arraySeen, refreshed);
+        for (var table : List.of(parser.getTypes(), parser.getComposites(), parser.getEnums(),
+                                  parser.getDeclarations(), parser.getFunctions()))
+            for (String name : new ArrayList<>(table.keySet())) {
+                DataType replacement = refreshed.get(table.get(name));
+                if (replacement != null) table.put(name, replacement);
+            }
+        roots.replaceAll(type -> refreshed.getOrDefault(type, type));
+        seen.clear(); types.clear();
+        for (DataType root : roots) collect(root, seen, types);
+        report.addProperty("refreshed_array_names", refreshed.size());
         // Check the complete graph before resolving it: resolution must not hide
         // conflicts either within this payload or against the saved analysis.
         Map<String, DataType> proposed = new HashMap<>();
@@ -295,7 +328,12 @@ public class DecompGhidra extends GhidraScript {
         int transaction = staging.startTransaction("Stage checked decomp types");
         boolean staged = false;
         try {
-            for (DataType root : roots) staging.addDataType(root, checkedTypes);
+            for (DataType root : roots) {
+                try { staging.addDataType(root, checkedTypes); }
+                catch (RuntimeException error) {
+                    throw new IllegalStateException("Could not stage parsed type: " + root.getPathName(), error);
+                }
+            }
             staged = true;
         } finally { staging.endTransaction(transaction, staged); }
         report.add("callback_signatures", signatures);
