@@ -823,8 +823,8 @@ segments:
     - c
     - func_80085D54
   - - 177084
-    - asm
-    - body_2B3BC
+    - c
+    - func_80085F24
   - - 177464
     - c
     - func_800860A0

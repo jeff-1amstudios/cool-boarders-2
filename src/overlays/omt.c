@@ -529,7 +529,7 @@ extern void func_80017074(int track, int mode);
 extern void func_80015E18(unsigned long voices, int sample);
 extern void func_8001728C(void);
 extern void func_80087288(SelectionRecord *data, unsigned int *entry, int course, int rank);
-extern void func_80085F24(int course, int rank);
+extern int func_80085F24(int course, int rank);
 extern int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second);
 
 extern RECT D_80093558;
@@ -18042,4 +18042,54 @@ PACKET *func_80085AB4(GsOT_TAG *tag, PACKET *cursor, int x, int y,
         }
     }
     return cursor;
+}
+
+// FUNCTION: OMT.BIN:0x80085F24
+int func_80085F24(int course, int rank)
+{
+    RenderBuffer buffers[2];
+    unsigned long ordering_tables[2][3];
+    int state[6];
+    unsigned int previous;
+    unsigned int buttons;
+    OmtButtonWork pressed;
+    RenderBuffer *buffer;
+    int buffer_index;
+
+    func_80012868(buffers, 0x4000);
+    previous = -1;
+    *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
+    buffer_index = D_8004534C;
+    state[2] = 1;
+    state[4] = 0;
+    state[0] = course - 10;
+    state[1] = state[0];
+    state[3] = rank;
+    state[5] = 0;
+    do {
+        buttons = func_8001B320(0, 0);
+        pressed.value = previous;
+        previous = buttons;
+        buffer = &buffers[buffer_index];
+        *(unsigned char **)buffer->unknown_78 = buffer->allocation;
+        pressed.mask &= previous;
+        pressed.value = previous ^ pressed.mask;
+        ClearOTag(*(unsigned long **)buffer->unknown_70, 3);
+        *(unsigned char **)buffer->unknown_78 = func_800860A0(
+            *(unsigned long **)buffer->unknown_70, *(unsigned char **)buffer->unknown_78,
+            pressed.value, state, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(unsigned long **)buffer->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
+        D_80047DC0++;
+    } while (state[2] >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer_index;
+    return state[0];
 }

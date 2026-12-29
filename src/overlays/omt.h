@@ -1113,4 +1113,11 @@ PACKET *func_80085878(GsOT_TAG *tag, PACKET *cursor, int *values, int offset, in
 PACKET *func_80085AB4(GsOT_TAG *tag, PACKET *cursor, int x, int y,
                      int value, int frame);
 
+int func_80085F24(int course, int rank);
+
+typedef union OmtButtonWork {
+    unsigned int value;
+    unsigned int mask;
+} OmtButtonWork;
+
 #endif
