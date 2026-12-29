@@ -1099,4 +1099,7 @@ typedef struct OmtAudioTable {
 
 int func_8007C9EC(int distance, short angle, int enabled, int mode, int boost);
 
+void func_8007F5CC(GsOT *ot, int kind, short flags, int index,
+                   int *position, int shift, u_long *scratch);
+
 #endif

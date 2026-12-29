@@ -88,8 +88,8 @@ extern void func_8007F82C(void);
 extern void func_8007F918(void);
 extern void func_8007F9D8(void *data);
 
-extern void func_8007F5CC(GsOT *ot, int kind, int flags, int index,
-                          int *position, int shift, void *scratch);
+extern void func_8007F5CC(GsOT *ot, int kind, short flags, int index,
+                          int *position, int shift, u_long *scratch);
 
 extern int func_8007C9EC(int distance, short angle, int enabled, int mode, int value);
 
@@ -16503,4 +16503,32 @@ int func_8007C9EC(int distance, short angle, int enabled, int mode, int boost)
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseClock(D_8009AF9C);
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x8007F5CC
+void func_8007F5CC(GsOT *ot, int kind, short flags, int index,
+                   int *position, int shift, u_long *scratch)
+{
+    short slot = kind;
+    MATRIX local_screen;
+    MATRIX transform = D_80058E20;
+    VECTOR translation;
+
+    if (flags) {
+        if (++D_8009B3DC[slot] > D_8009B3C8[slot]) {
+            D_8009B3DC[slot] = D_8009B3C8[slot];
+        }
+    } else {
+        D_8009B3DC[slot] = 0;
+    }
+    RotMatrix(&D_8009B3CC + slot, &transform);
+    translation.vx = D_8009B350[slot] + D_8009B338[slot] * D_8009B3DC[slot] - position[0];
+    translation.vy = D_8009B358[slot] + D_8009B340[slot] * D_8009B3DC[slot] - position[1];
+    translation.vz = D_8009B360[slot] + D_8009B348[slot] * D_8009B3DC[slot] - position[2];
+    TransMatrix(&transform, &translation);
+    D_8009B368.coord = transform;
+    D_8009B368.flg = 0;
+    GsGetLs(&D_8009B368, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    GsSortObject4(&D_8009B3B8, ot, shift, scratch);
 }
