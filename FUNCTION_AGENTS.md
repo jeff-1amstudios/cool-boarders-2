@@ -72,6 +72,9 @@ do not install dependencies, change tools or perform repository maintenance.
   If restarting from an accepted donor, replace the existing selected block.
   Use the context's build symbol; the Ghidra analysis name can differ.
 - Preserve existing function blocks, layouts and boundaries.
+  The user-authorized exception allows inserting built-in scalar/pointer casts
+  in accepted blocks for evidenced type conversions. Preserve their expressions,
+  loads and control flow; the entire containing image must still match exactly.
   Append new externs and quoted local includes to the shared top block before
   the first function annotation. Reuse existing declarations.
 - Refine an existing standalone global extern's type when the selected function

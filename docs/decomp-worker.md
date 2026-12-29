@@ -442,8 +442,16 @@ explicit `.rodata` ownership and the original `linker_section_order`. For symbol
 failures it reconciles candidate-only names with accepted symbols at the same
 address, removing or correcting candidate-added aliases while preserving accepted
 definitions and callers. It must report repairs requiring out-of-scope changes
-as blockers. Unrelated
-boundaries, options, declarations and compiler settings remain protected. This
+as blockers. The authorized built-in scalar/pointer cast exception also applies
+to accepted callers during this follow-up: preserve their existing expressions,
+loads and control flow, and require exact containing-file validation. A selected
+prototype may retain the established caller interface with recovered narrow or
+pointer views expressed inside the selected function. Reconcile selected
+prototypes consistently and recheck its object before the full-file gate.
+Preserve opaque saved types when a candidate completion conflicts; reuse an
+evidenced accepted local layout view rather than changing established layouts.
+All scope audits and Ghidra complete-layout conflict rejection remain in force.
+Unrelated boundaries, options, declarations and compiler settings remain protected. This
 addresses cases such as a compiler-emitted switch table being linked before code
 while its original bytes remain in retained data.
 
