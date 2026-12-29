@@ -15193,3 +15193,27 @@ int func_80081374(int mode, volatile int *storage, int *ranks, int player)
     D_8004534C = buffer;
     return 0;
 }
+
+// FUNCTION: SBC1.BIN:0x800884D0
+void func_800884D0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+{
+    SPRT *sprite = &D_80090A20[font].sprite;
+    DR_MODE *draw_mode = &D_80090A20[font].draw_mode;
+    int advance_x = D_80090A20[font].advance_x;
+    int advance_y = D_80090A20[font].advance_y;
+    int screen_y;
+
+    if (x < 0) {
+        x = -(strlen(text) >> 1) * sprite->w;
+    } else {
+        x = x * sprite->w - (D_80058E10 >> 1);
+    }
+    screen_y = 0;
+    if (y >= 0) {
+        screen_y = y * sprite->h - (D_80058E18 >> 1);
+    }
+    y = screen_y;
+    func_800882CC(tag, sprite, (unsigned char *)text,
+                  x, y, advance_x, advance_y, wrap);
+    func_80089324(tag, draw_mode);
+}
