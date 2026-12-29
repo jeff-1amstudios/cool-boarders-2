@@ -551,4 +551,91 @@ typedef struct SbcResultState {
     int second_limit;
 } SbcResultState;
 
+typedef struct SbcPmdFT3 {
+    POLY_FT3 packets[2];
+    unsigned char unknown_40[0x18];
+} SbcPmdFT3;
+
+typedef struct SbcPmdFT4 {
+    POLY_FT4 packets[2];
+    unsigned char unknown_50[0x20];
+} SbcPmdFT4;
+
+typedef struct SbcPmdGT3 {
+    POLY_GT3 packets[2];
+    unsigned char unknown_50[0x18];
+} SbcPmdGT3;
+
+typedef struct SbcPmdGT4 {
+    POLY_GT4 packets[2];
+    unsigned char unknown_68[0x20];
+} SbcPmdGT4;
+
+typedef struct SbcPmdF3 {
+    POLY_F3 packets[2];
+    unsigned char unknown_28[0x18];
+} SbcPmdF3;
+
+typedef struct SbcPmdF4 {
+    POLY_F4 packets[2];
+    unsigned char unknown_30[0x20];
+} SbcPmdF4;
+
+typedef struct SbcPmdG3 {
+    POLY_G3 packets[2];
+    unsigned char unknown_38[0x18];
+} SbcPmdG3;
+
+typedef struct SbcPmdG4 {
+    POLY_G4 packets[2];
+    unsigned char unknown_48[0x20];
+} SbcPmdG4;
+
+typedef struct SbcPmdFT3Compact {
+    POLY_FT3 packets[2];
+    unsigned char unknown_40[0xC];
+} SbcPmdFT3Compact;
+
+typedef struct SbcPmdFT4Compact {
+    POLY_FT4 packets[2];
+    unsigned char unknown_50[0x10];
+} SbcPmdFT4Compact;
+
+typedef struct SbcPmdGT3Compact {
+    POLY_GT3 packets[2];
+    unsigned char unknown_50[0xC];
+} SbcPmdGT3Compact;
+
+typedef struct SbcPmdGT4Compact {
+    POLY_GT4 packets[2];
+    unsigned char unknown_68[0x10];
+} SbcPmdGT4Compact;
+
+typedef struct SbcPmdF3Compact {
+    POLY_F3 packets[2];
+    unsigned char unknown_28[0xC];
+} SbcPmdF3Compact;
+
+typedef struct SbcPmdF4Compact {
+    POLY_F4 packets[2];
+    unsigned char unknown_30[0x10];
+} SbcPmdF4Compact;
+
+typedef struct SbcPmdG3Compact {
+    POLY_G3 packets[2];
+    unsigned char unknown_38[0xC];
+} SbcPmdG3Compact;
+
+typedef struct SbcPmdG4Compact {
+    POLY_G4 packets[2];
+    unsigned char unknown_48[0x10];
+} SbcPmdG4Compact;
+
+void func_80088E60(GsDOBJ3 *object);
+
+typedef union SbcPmdWork {
+    unsigned int flags;
+    GsDOBJ3 *object;
+} SbcPmdWork;
+
 #endif
