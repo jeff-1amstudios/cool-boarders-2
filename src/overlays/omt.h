@@ -1110,4 +1110,7 @@ typedef struct OmtScoreTextures {
 
 PACKET *func_80085878(GsOT_TAG *tag, PACKET *cursor, int *values, int offset, int frame);
 
+PACKET *func_80085AB4(GsOT_TAG *tag, PACKET *cursor, int x, int y,
+                     int value, int frame);
+
 #endif

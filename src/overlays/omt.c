@@ -851,6 +851,10 @@ extern OmtResultColors D_800933F0;
 extern PACKET *func_80085AB4(GsOT_TAG *tag, PACKET *cursor, int x, int y,
                                int value, int frame);
 
+extern SpriteTexture D_800933F8;
+extern SpriteTexture D_80093404;
+extern OmtResultColors D_80093410;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -17979,4 +17983,63 @@ PACKET *func_80085878(GsOT_TAG *tag, PACKET *cursor, int *values, int offset, in
     } while (0);
     return func_8001DFCC((unsigned long *)tag, cursor,
                     offset - 145, -48, 290, 34, 2, &colors.entries[0], 128, 128);
+}
+
+// FUNCTION: OMT.BIN:0x80085AB4
+PACKET *func_80085AB4(GsOT_TAG *tag, PACKET *cursor, int x, int y,
+                     int value, int frame)
+{
+    int digits[4];
+    SpriteTexture digit_texture = D_800933F8;
+    SpriteTexture suffix_texture = D_80093404;
+    OmtResultColors colors = D_80093410;
+    int i;
+    int elapsed;
+    int draw_x;
+    int base_x;
+
+    digits[3] = value % 10;
+    i = 2;
+    do {
+        value /= 10;
+        if (value > 0) {
+            digits[i] = value % 10;
+        } else {
+            digits[i] = -1;
+        }
+        i--;
+    } while (i >= 0);
+    base_x = x + 4;
+    for (i = 4; i >= 0; i--) {
+        elapsed = frame - i;
+        draw_x = base_x + i * 8;
+        if (elapsed >= 0) {
+            if (i < 4) {
+                if (digits[i] < 0) {
+                    continue;
+                }
+                digit_texture.u = digits[i] << 3;
+                if (elapsed < 6) {
+                    cursor = (PACKET *)func_80013340(
+                        (unsigned long *)tag, (POLY_FT4 *)cursor, &digit_texture,
+                        draw_x, y, 0, (6 - elapsed) * 368, &colors.entries[0]);
+                } else {
+                    cursor = (PACKET *)func_80013340(
+                        (unsigned long *)tag, (POLY_FT4 *)cursor, &digit_texture,
+                        draw_x, y, 0, 256, &colors.entries[0]);
+                }
+            } else {
+                if (elapsed < 6) {
+                    cursor = (PACKET *)func_80013340(
+                        (unsigned long *)tag, (POLY_FT4 *)cursor, &suffix_texture,
+                        draw_x + 5, y, 0, (6 - elapsed) * 256, &colors.entries[1]);
+                } else {
+                    cursor = (PACKET *)func_80013340(
+                        (unsigned long *)tag, (POLY_FT4 *)cursor, &suffix_texture,
+                        draw_x + 5, y, 0, 256, &colors.entries[1]);
+                }
+            }
+        }
+    }
+    return cursor;
 }
