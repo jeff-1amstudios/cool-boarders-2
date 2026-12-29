@@ -10366,6 +10366,23 @@ void func_80090100(SVECTOR *input, SVECTOR *output)
     PopMatrix();
 }
 
+// FUNCTION: OMT.BIN:0x80090228
+void func_80090228(void *coordinate)
+{
+    SVECTOR *rotation = coordinate;
+
+    D_8009BFB8.vx = 0;
+    D_8009BFB8.vy = 0;
+    D_8009BFB8.vz = 0;
+    D_8009BD28 = D_8009BFB8;
+    D_8009BF90 = D_80058E20;
+    D_8009C0D8 = D_80058E20;
+    D_8009BFB8 = *rotation;
+    D_8009BFB8.vx = (D_8009BFB8.vx << 20) >> 20;
+    D_8009BFB8.vy = (D_8009BFB8.vy << 20) >> 20;
+    D_8009BFB8.vz = (D_8009BFB8.vz << 20) >> 20;
+}
+
 // FUNCTION: OMT.BIN:0x8009036C
 void func_8009036C(void)
 {
