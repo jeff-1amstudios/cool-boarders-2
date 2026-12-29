@@ -416,7 +416,7 @@ extern int func_8007118C(VECTOR *start, VECTOR *end, VECTOR *previous, VECTOR *c
 extern int func_800713E8(VECTOR *start, VECTOR *end, VECTOR *from, VECTOR *to, int speed);
 extern unsigned short func_8007183C(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current, int height);
 extern void func_80071D74(Sbc2CoursePlayer *player, VECTOR *previous, VECTOR *current);
-extern void func_8006DF3C(Sbc2CoursePlayer *player, int status);
+extern int func_8006DF3C(Sbc2CoursePlayer *player, int status);
 extern int func_8006FEC0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                          SVECTOR *hit_start, SVECTOR *hit_end, int mode);
 extern void func_80073C84(Sbc2CoursePlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
@@ -792,6 +792,10 @@ extern void func_80060EB4(SbcRenderPlayer *player, unsigned int excluded_a,
 
 extern unsigned char D_8009A574[];
 extern GsCOORDINATE2 D_8009A584;
+
+extern int func_8006FB68(Sbc2CoursePlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+extern int func_80070F40(Sbc2CoursePlayer *player, BpSurfaceState *previous, BpSurfaceState *current);
+extern DVECTOR D_8008F0A4[1];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -15070,4 +15074,269 @@ void func_80065B54(SbcInitPlayer *init, void *view_data, int reverse,
     player->previous_result = 0;
     player->progress = 0;
     func_80065A18((Sbc2PlayerReset *)player, reverse);
+}
+
+// FUNCTION: SBC2.BIN:0x8006DF3C
+int func_8006DF3C(Sbc2CoursePlayer *player, int status)
+{
+    VECTOR acceleration, velocity, adjusted, scaled;
+    VECTOR start, end;
+    SVECTOR step, actual, movement, axis;
+    VECTOR from, to;
+    BpSurfaceState *previous, *current, *query;
+    int previousHeight, kind, mode;
+    int height, result, check;
+    short contact;
+    int length, value, sum;
+
+    acceleration = player->acceleration;
+    velocity = player->velocity;
+    previous = &player->previous;
+    current = &player->current;
+    query = &player->query;
+    start = *(VECTOR *)&previous->x;
+    result = 0;
+    contact = 0;
+    previousHeight = previous->height;
+    kind = current->kind;
+    mode = current->mode;
+    player->acceleration.vx = 0;
+    player->acceleration.vy = 0;
+    player->acceleration.vz = 0;
+    if (!previous->word_18) {
+        previousHeight = func_8006EC5C(&start, previous->surface, previous, 0);
+    }
+
+    velocity.vx += acceleration.vx / 30;
+    velocity.vy += acceleration.vy / 30;
+    velocity.vz += acceleration.vz / 30;
+    step.vx = (velocity.vx >> 4) / 30;
+    step.vy = (velocity.vy >> 4) / 30;
+    step.vz = (velocity.vz >> 4) / 30;
+    actual = step;
+    movement = step;
+    scaled.vx = step.vx << 4;
+    scaled.vy = step.vy << 4;
+    scaled.vz = step.vz << 4;
+    end.vx = start.vx + movement.vx;
+    end.vy = start.vy + movement.vy;
+    end.vz = start.vz + movement.vz;
+
+    height = func_800705C4(&end, previous->surface, current, 0);
+    check = -1;
+    if (current->surface < 0) {
+        func_8006FB68(player, &start, &end, previous->surface, 0);
+        *current = *previous;
+        check = 0;
+    }
+    if (check != -1)
+        goto done;
+
+    if (height < end.vy) {
+        contact = -1;
+        current->y += (height - end.vy) / 4;
+        func_800706B8(current, &end);
+        height = func_800705C4(&end, current->surface, current, 0);
+        if (current->surface < 0) {
+            height = previousHeight;
+            if (height >= end.vy)
+                height = end.vy;
+            end = start;
+            *current = *previous;
+        }
+        end.vy = height;
+        current->y = height;
+        if (height < start.vy) {
+            /* Compare the requested and actual directions using their dot product. */
+            check = movement.vx * (end.vx - start.vx);
+            check += movement.vy * (end.vy - start.vy);
+            check += movement.vz * (end.vz - start.vz);
+            sum = movement.vx * movement.vx;
+            sum += movement.vy * movement.vy;
+            length = SquareRoot0(sum + movement.vz * movement.vz);
+            value = end.vx - start.vx;
+            sum = value * value;
+            value = end.vy - start.vy;
+            sum += value * value;
+            value = end.vz - start.vz;
+            length *= SquareRoot0(sum + value * value);
+            length = (length >> 6) * (rcos(0x2AA) >> 6);
+            if (check < length) {
+                contact = -2;
+                axis.vx = -previous->normal[2];
+                axis.vy = 0;
+                axis.vz = previous->normal[0];
+                func_8007331C(player, &movement, &axis, 2);
+                if (((Sbc2PlayerSetup *)player)->word_48c0 == -1)
+                    ((Sbc2PlayerSetup *)player)->impact = -1;
+            }
+        }
+    }
+    if (contact != -2)
+        check = func_80070F40(player, previous, current);
+    else
+        check = 0;
+    if (check || contact == -2) {
+        *current = *previous;
+        goto done;
+    }
+
+    if (query->word_18 == -1)
+        height = query->height;
+
+    /* Probe the previous entry first, then the current one. Both calls test
+       the full return register containing the zero-extended surface ID. */
+    {
+        VECTOR *a = (VECTOR *)&previous->x;
+        VECTOR *b = (VECTOR *)&current->x;
+        int surface = previous->surface;
+        int hit = 0;
+        int i;
+        BpRenderEntry *saved;
+
+        if (a->vx != b->vx || a->vz != b->vz) {
+            saved = player->location.entry;
+            player->location.entry = (BpRenderEntry *)&D_8009B570[surface];
+            for (i = 0; i < 1; i++) {
+                from = *a;
+                from.vx += D_8008F0A4[i].vx;
+                from.vz += D_8008F0A4[i].vy;
+                to = *b;
+                to.vx += D_8008F0A4[i].vx;
+                to.vz += D_8008F0A4[i].vy;
+                hit = ((int (*)(Sbc2CoursePlayer *, VECTOR *, VECTOR *, int))func_8007183C)(
+                    player, &from, &to, height);
+                if (hit)
+                    break;
+            }
+            player->location.entry = saved;
+        }
+        value = hit;
+    }
+    if (!value) {
+        VECTOR *a = (VECTOR *)&previous->x;
+        VECTOR *b = (VECTOR *)&current->x;
+        int surface = current->surface;
+        int hit = 0;
+        int i;
+        BpRenderEntry *saved;
+
+        if (a->vx != b->vx || a->vz != b->vz) {
+            saved = player->location.entry;
+            player->location.entry = (BpRenderEntry *)&D_8009B570[surface];
+            for (i = 0; i < 1; i++) {
+                from = *a;
+                from.vx += D_8008F0A4[i].vx;
+                from.vz += D_8008F0A4[i].vy;
+                to = *b;
+                to.vx += D_8008F0A4[i].vx;
+                to.vz += D_8008F0A4[i].vy;
+                hit = ((int (*)(Sbc2CoursePlayer *, VECTOR *, VECTOR *, int))func_8007183C)(
+                    player, &from, &to, height);
+                if (hit)
+                    break;
+            }
+            player->location.entry = saved;
+        }
+        value = hit;
+    }
+    if (value)
+        *current = *previous;
+    if (value)
+        goto done;
+
+    if (query->word_18 == -1) {
+        int limit = 100;
+        int gap = height - end.vy;
+        if (status > 0)
+            limit = 250;
+        if (mode == 1 || mode == 2) {
+            if (gap <= 0)
+                query->mode = 0;
+        } else if (gap <= limit) {
+            query->mode = 0;
+            if (gap > 0)
+                query->y = query->height - (gap >> 1);
+        } else {
+            query->mode = 2;
+        }
+        current->mode = query->mode;
+        end.vy = query->y;
+        if (height < end.vy)
+            end.vy = height;
+    } else {
+        int limit = 100;
+        int gap = height - end.vy;
+        if (status > 0)
+            limit = 250;
+        if (mode == 1 || mode == 2) {
+            if (gap <= 0)
+                current->mode = 0;
+        } else if (gap <= limit) {
+            current->mode = 0;
+            if (gap > 0)
+                current->y = current->height - (gap >> 1);
+        } else {
+            current->mode = 2;
+        }
+        end.vy = current->y;
+    }
+
+    actual.vx = end.vx - start.vx;
+    value = start.vy;
+    actual.vy = end.vy - value;
+    actual.vz = end.vz - start.vz;
+    adjusted.vx = actual.vx == step.vx ? velocity.vx : actual.vx * 480;
+    adjusted.vy = actual.vy == step.vy ? velocity.vy : actual.vy * 480;
+    adjusted.vz = actual.vz == step.vz ? velocity.vz : actual.vz * 480;
+    {
+        int speed;
+
+        /* Rescale the adjusted velocity by the old and new horizontal speeds. */
+        value = velocity.vx >> 6;
+        sum = value * value;
+        value = velocity.vz >> 6;
+        check = SquareRoot12(sum + value * value);
+        value = adjusted.vx >> 6;
+        sum = value * value;
+        value = adjusted.vz >> 6;
+        length = SquareRoot12(sum + value * value);
+        speed = length;
+        if (length >> 6) {
+            check >>= 6;
+            length >>= 6;
+        }
+        if (length) {
+            adjusted.vx = adjusted.vx * check / length;
+            adjusted.vy = adjusted.vy * check / length;
+            adjusted.vz = adjusted.vz * check / length;
+        } else {
+            speed = 0;
+            adjusted.vx = 0;
+            adjusted.vz = 0;
+        }
+        result = -1;
+        player->velocity.vx = adjusted.vx;
+        player->velocity.vy = adjusted.vy;
+        player->velocity.vz = adjusted.vz;
+        player->speed = speed;
+    }
+    current->y = end.vy;
+    func_80071D74(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    if (previous->surface != current->surface) {
+        player->current.surface = current->surface;
+        player->location.entry = (BpRenderEntry *)&D_8009B570[current->surface];
+        player->location.related[0] = player->location.entry->related[0];
+        player->location.related[1] = player->location.entry->related[1];
+        player->location.related[2] = player->location.entry->related[2];
+        player->location.x = ((int *)player->location.entry)[0];
+        player->location.y = ((int *)player->location.entry)[1];
+        player->location.z = ((int *)player->location.entry)[2];
+        func_80071D74(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    }
+
+done:
+    current->kind = kind;
+    current->word_18 = -1;
+    return result;
 }

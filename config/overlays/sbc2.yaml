@@ -451,8 +451,11 @@ segments:
     - c
     - func_8006DE2C
   - - 78804
+    - c
+    - func_8006DF3C
+  - - 82164
     - asm
-    - body_after_8006DE2C
+    - body_after_8006DF3C
   - - 82936
     - c
     - func_8006EF60
