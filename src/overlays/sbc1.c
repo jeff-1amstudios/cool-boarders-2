@@ -731,7 +731,7 @@ extern short D_8008C372[31];
 extern void func_8007D680(int mode, int value);
 extern void func_80017074(int track, int mode);
 extern void func_8005F5C8(int mode);
-extern void func_80081374(int mode, volatile int *state, void *data, int selection);
+extern int func_80081374(int mode, volatile int *scores, int *ranks, int player);
 extern void func_80072A3C(BpPlayer *player, BpPlayer *second, int mode);
 extern void func_8005FC64(void);
 extern void func_8005FC9C(void);
@@ -814,6 +814,13 @@ extern SbcSoundTable D_8008BAE0;
 extern SbcSoundTable D_8008BAF4;
 extern unsigned short D_800478D0;
 extern CardAudioSettings card_audio_settings;
+
+extern void func_80012868(RenderBuffer *buffers, unsigned int size);
+extern int func_800166DC(unsigned char command);
+extern void *func_80081668(u_long *ot, void *packets, unsigned int buttons,
+                           SbcResultState *state, int *data, int sixth, int seventh);
+extern short D_8004534C;
+extern unsigned short D_80047DC0;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -14716,4 +14723,109 @@ void func_80081208(SbcRankingRecord *records, int *ranks)
             previous = values[*rank++];
         }
     } while ((int)rank < (int)(ranks + 8));
+}
+
+// FUNCTION: SBC1.BIN:0x80081374
+int func_80081374(int mode, volatile int *storage, int *ranks, int player)
+{
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    SbcResultState state;
+    /* Two unreferenced words in the original stack workspace. */
+    int scratch[2];
+    int buffer;
+    int score;
+    unsigned int buttons;
+    RenderBuffer *current;
+
+    func_80012868(buffers, 0x4000);
+    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    func_80016804();
+    func_800166A4();
+    state.first_position = 0x1000;
+    state.scores = (SbcScoreState *)storage;
+    state.player = player;
+    state.mode = mode;
+    state.rank = ranks[player + 8];
+    switch (mode) {
+    case 0:
+        state.first_step = 0;
+        state.second_step = 0;
+        state.second_position = 0;
+        state.first_position = 0;
+        state.second_timer = -1;
+        state.first_timer = -1;
+        state.first_limit = -1;
+        state.second_limit = -1;
+        break;
+    case 4:
+    case 6:
+        state.first_step = 30;
+        state.second_step = 30;
+        state.second_position = 0x1000;
+        state.second_timer = -1;
+        state.first_timer = -1;
+        state.first_limit = -1;
+        state.second_limit = -1;
+        score = ((SbcScoreState *)storage)->riders[player].player_indices[
+            ((SbcScoreState *)storage)->stage];
+        if (score < 300) {
+            func_800166DC(16);
+        } else if (score < 600) {
+            func_800166DC(15);
+        } else if (score < 800) {
+            func_800166DC(13);
+        } else {
+            func_800166DC(14);
+        }
+        break;
+    case 1:
+        state.first_step = 90;
+        state.second_step = 90;
+        state.second_position = -200;
+        state.first_position = -200;
+        state.second_timer = -1;
+        state.first_timer = -1;
+        state.first_limit = 180;
+        state.second_limit = 180;
+        break;
+    case 2:
+    case 3:
+    case 5:
+    default:
+        state.mode = 2;
+        state.first_step = 30;
+        state.second_step = 30;
+        state.second_position = -200;
+        state.second_timer = 60;
+        state.first_timer = 60;
+        state.first_limit = -1;
+        state.second_limit = -1;
+        break;
+    }
+    buffer = D_8004534C;
+    while (state.mode >= 0) {
+        buttons = func_8001B320(0, 0);
+        current = &buffers[buffer];
+        *(void **)current->unknown_78 = current->allocation;
+        ClearOTag(*(u_long **)current->unknown_70, 3);
+        *(void **)current->unknown_78 = func_80081668(
+            *(u_long **)current->unknown_70, *(void **)current->unknown_78,
+            buttons, &state, ranks, 0, 0);
+        func_80016748();
+        func_80016AEC();
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(u_long **)current->unknown_70);
+        buffer = (buffer + 1) % 2;
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer;
+    return 0;
 }

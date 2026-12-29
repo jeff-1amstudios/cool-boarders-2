@@ -535,4 +535,20 @@ typedef struct SbcSoundTable {
     int values[5];
 } SbcSoundTable;
 
+typedef struct SbcResultState {
+    int mode;
+    SbcScoreState *scores;
+    int player;
+    int unknown_0c;
+    int rank;
+    int first_position;
+    int second_position;
+    int first_timer;
+    int second_timer;
+    int first_step;
+    int second_step;
+    int first_limit;
+    int second_limit;
+} SbcResultState;
+
 #endif
