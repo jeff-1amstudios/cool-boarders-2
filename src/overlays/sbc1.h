@@ -521,4 +521,14 @@ typedef struct SbcScoreState {
     SbcResetRecord riders[8];
 } SbcScoreState;
 
+typedef union SbcPlayerWork {
+    struct BpRunPlayer *player;
+    int offset;
+} SbcPlayerWork;
+
+typedef union SbcTextWork {
+    char *text;
+    int offset;
+} SbcTextWork;
+
 #endif

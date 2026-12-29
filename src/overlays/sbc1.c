@@ -766,6 +766,12 @@ extern int func_8007E76C(short side, short first, short second, VECTOR *position
 
 extern int func_80068EF0(int previous, int rider, char **lines, BpScoreMove *moves);
 
+extern void func_80081208(SbcRankingRecord *records, int *ranks);
+extern char D_8008A748[7];
+extern char D_8008A750[2];
+extern char D_8008A754[1];
+extern int D_8008E640[8];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -13537,4 +13543,107 @@ void func_8005F5C8(int mode)
             }
         }
     }
+}
+
+// FUNCTION: SBC1.BIN:0x8005F870
+int func_8005F870(BpPlayer *player)
+{
+    int lengths[4];
+    char text[2][64];
+    int display_mode;
+    int selection;
+    int stage;
+    int total;
+    int value; /* Ranking mode, then scaled points. */
+    int i;
+    int *order;
+    int result;
+    int offset;
+    int selection_offset;
+    int length;
+    SbcTextWork buffer;
+    SbcPlayerWork work;
+
+    work.player = (BpRunPlayer *)player;
+    selection = *(short *)D_80090C44->unknown_00;
+    stage = ((SbcScoreState *)D_80090BFC)->stage;
+    total = work.player->current_score->score.total;
+    if (stage == 0) {
+        display_mode = 4;
+        value = 1;
+    } else {
+        display_mode = 6;
+        value = 2;
+    }
+
+    i = 0;
+    selection_offset = selection * sizeof(SbcResetRecord);
+    offset = stage * sizeof(SbcResetPlayer);
+format_line:
+    buffer.text = text[0];
+    /* Clear this line in the rider record before formatting it. */
+    ((char *)D_80090BFC + (offset + selection_offset))[0x12] = 0;
+    length = func_8006B56C(work.player->current_score, text[i], i);
+    offset += sizeof(SbcResetPlayer) / 2;
+    do {
+        lengths[i++] = length;
+    } while (0);
+    if (i < 2) {
+        goto format_line;
+    }
+
+    i = lengths[0] + lengths[1];
+    if (i == 0 || total == 0) {
+        int *out = (int *)text[0];
+        int *miss = (int *)D_8008A748;
+        /* Both buffers are word aligned, but the label is only seven bytes. */
+        __builtin_memcpy(out, miss, sizeof(D_8008A748));
+    } else if ((i += 2) < 35) {
+        if (text[0][0] != 0) {
+            do {
+                strcat(buffer.text, D_8008A750);
+            } while (0);
+        }
+        if (text[1][0] != 0) {
+            strcat(buffer.text, text[1]);
+            text[1][0] = D_8008A754[0];
+        }
+    }
+
+    /* The rider table starts at +0xc and its two pairs of lines at +6. */
+    i = 0;
+    work.offset = selection * sizeof(SbcResetRecord) + 0xc;
+    buffer.offset = stage * sizeof(SbcResetPlayer) + 6;
+    offset = 0;
+copy_line:
+    strcpy((char *)D_80090BFC + work.offset + buffer.offset + offset, text[i]);
+    i++;
+    offset += sizeof(SbcResetPlayer) / 2;
+    if (i < 2) {
+        goto copy_line;
+    }
+
+    func_80017074(18, 2);
+    ((SbcScoreState *)D_80090BFC)->riders[selection].player_indices[stage] = total;
+    func_8005F5C8(0);
+    order = &D_8008E620;
+    func_80081080(value, order, (SbcRankingRecord *)D_80090BFC);
+    func_80081208((SbcRankingRecord *)D_80090BFC, order);
+    func_80081374(display_mode, D_80090BFC, order, selection);
+
+    result = 1;
+    if (stage == 0) {
+        ((SbcScoreState *)D_80090BFC)->stage++;
+        result = 2;
+    } else {
+        for (i = 0; i < 8; i++) {
+            int index = order[i];
+
+            value = ((SbcScoreState *)D_80090BFC)->riders[index].unknown_8e * 10;
+            ((SbcScoreState *)D_80090BFC)->riders[index].unknown_90 = value;
+        }
+        ((SbcScoreState *)D_80090BFC)->unknown_08 = D_8008E640[selection];
+    }
+
+    return result;
 }
