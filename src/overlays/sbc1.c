@@ -166,7 +166,7 @@ extern void *D_8008FA38;
 extern int D_8008C4A8;
 extern void func_80063158();
 extern void func_800631A0(int selection);
-extern void func_80089620(void *first, void *second, void *third);
+extern void func_80089620();
 extern void func_80074518(BpPlayer *player, short *values, BpRunRecord *saved);
 extern void func_80070350(void);
 extern void func_8005AF40(int selection, int enabled, int option, int fourth, int load_mode);
@@ -612,7 +612,7 @@ extern GsDOBJ3 *func_80089E5C(BpAnimationState *state, unsigned long id);
 extern GsDOBJ3 *func_80089F28(BpAnimationState *state, unsigned long id);
 extern void func_80089FC4(BpAnimationState *state, const int *indices,
                          unsigned long id, int target);
-extern GsF_LIGHT D_800909A8[];
+extern GsF_LIGHT D_800909A8[3];
 
 extern void *func_8008A1E8(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
@@ -11842,6 +11842,20 @@ void func_80089554(BpAnimationState *state, GsDOBJ3 *objects,
         if (objects[i].pmd != 0) {
             func_80088E60(&objects[i]);
         }
+    }
+}
+
+// FUNCTION: SBC1.BIN:0x80089620
+void func_80089620(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+{
+    if (first != 0) {
+        D_800909A8[0] = *first;
+    }
+    if (second != 0) {
+        D_800909A8[1] = *second;
+    }
+    if (third != 0) {
+        D_800909A8[2] = *third;
     }
 }
 
