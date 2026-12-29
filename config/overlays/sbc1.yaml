@@ -283,8 +283,8 @@ segments:
     - c
     - func_8006475C
   - - 40124
-    - asm
-    - body_9CBC
+    - c
+    - func_80064824
   - - 40400
     - c
     - func_80064938
