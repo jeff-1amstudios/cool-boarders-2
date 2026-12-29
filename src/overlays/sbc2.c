@@ -13402,3 +13402,18 @@ scene_setup:
         i--;
     } while (i >= 0);
 }
+
+// FUNCTION: SBC2.BIN:0x8005EDA0
+void func_8005EDA0(SbcRenderObjectView *view)
+{
+    GsDOBJ3 *object = view->objects;
+    int count = view->object_count;
+    int i = 0;
+
+    view->coordinate.flg = 0;
+    ((SbcRenderResetView *)view)->word_c68 = 0;
+    for (; i < count; i++) {
+        object->coord2->flg = 0;
+        object++;
+    }
+}

@@ -649,4 +649,10 @@ typedef struct Sbc2CardExtraSource {
     EndingRecord records[8];
 } Sbc2CardExtraSource;
 
+typedef struct SbcRenderResetView {
+    SbcRenderObjectView base;
+    unsigned char unknown_c60[8];
+    int word_c68;
+} SbcRenderResetView;
+
 #endif
