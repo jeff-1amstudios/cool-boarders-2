@@ -31,8 +31,8 @@ extern PACKET *func_8007A2A8(GsOT_TAG *tag, PACKET *packets, int *data, int diff
 extern void func_800791C8(void);
 extern BpPlayer *D_80090A00;
 extern void *D_8008E670;
-extern void *D_8008F928;
-extern void *D_8008F92C;
+extern GsOT_TAG *D_8008F928;
+extern GsOT_TAG *D_8008F92C;
 extern int *D_8008F948;
 
 extern PACKET *D_8008F93C[2];
@@ -127,7 +127,7 @@ extern int func_8006A638(GsOT *ot, BpPlayer *resource, unsigned int flags, int f
 extern int D_8008C3B4[];
 
 extern int *D_800909D8;
-extern int D_8008F998[];
+extern int D_8008F998[5];
 extern int D_8008E664;
 
 extern int func_80015F68(void);
@@ -169,7 +169,7 @@ extern void func_800631A0(int selection);
 extern void func_80089620(void *first, void *second, void *third);
 extern void func_80074518(BpPlayer *player, short *settings, int mode);
 extern void func_80070350(void);
-extern void func_8005AF40(int selection, int enabled, short option, int fourth, int fifth);
+extern void func_8005AF40(int selection, int enabled, int option, int fourth, int load_mode);
 extern void func_80064ED4(int mode);
 extern void func_8006A4F4(int enabled);
 extern void func_80073994(void);
@@ -699,6 +699,25 @@ extern int D_80090DE8;
 extern int func_8005E4CC(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 extern void func_80083B5C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
 extern void func_8005E254(GsOT *ot, int value, int selection, int index);
+
+extern unsigned int func_8005B814(unsigned int value, int mode);
+extern void func_8005B8B4(int value);
+extern void func_800633E8(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void func_8005BA84(int mode);
+extern void func_800638F8(BpRider *rider, int player, int character, int tuning, int option,
+                          void *first, void *second, void *third);
+extern void func_80063E1C(BpPlayer *player, void *data, int enabled, int mode, int flag, int extra);
+extern void func_8005F060(BpPlayer *player, BpRider *rider, int a, int b);
+extern short D_8008A680[];
+extern BpRider D_8008E678[1];
+extern void *D_8008E674;
+extern SbcCourseRecord D_8008BEF0[][10];
+extern SbcCourseRecord *D_8008F950;
+extern int D_8008F954;
+extern char *D_80090DC8[6];
+extern char D_8008A6A8[9];
+extern char D_8008A6B4[5];
+extern SVECTOR D_8008E618;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -12362,4 +12381,167 @@ void func_80089394(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     sprite->v0 = rect.y;
     SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
     LoadImage(&rect, tim + 3);
+}
+
+// FUNCTION: SBC1.BIN:0x8005AF40
+void func_8005AF40(int selection, int enabled, int option, int fourth, int load_mode)
+{
+    int i;
+    int tag_offset;
+    int selected_character;
+    int first_ot;
+    int second_ot;
+    short *defaults;
+    BpInputEntry *input;
+    BpInputEntry *settings;
+    int rider_option;
+    SbcResetView *view;
+    int player;
+    int character;
+    int tuning;
+    SbcCourseRecord *entry;
+    int player_enabled;
+
+    D_8008E664 = 0;
+    selected_character = ((BpInputEntry *)D_80090C44->unknown_00)->value;
+    func_8005B814(0, 0);
+    D_8008E668 = -1;
+    func_8005B8B4(2);
+    D_8008BEEC = 0;
+
+    /* Each player has a pair of ordering tables. */
+    i = 0;
+    tag_offset = 0;
+    first_ot = 0;
+    second_ot = 1;
+    do {
+        func_800633E8(&D_8008F900[first_ot],
+                      *(GsOT_TAG **)((char *)&D_8008F928 + tag_offset), 11);
+        first_ot += 2;
+        i++;
+        func_800633E8(&D_8008F900[second_ot],
+                      *(GsOT_TAG **)((char *)&D_8008F92C + tag_offset), 11);
+        second_ot += 2;
+        tag_offset += 2 * sizeof(GsOT_TAG *);
+    } while (i < 1);
+    func_8005BA84(0);
+
+    i = 0;
+    defaults = D_8008A680;
+    settings = (BpInputEntry *)D_80090C44->unknown_00;
+    do {
+        view = (SbcResetView *)((char *)D_80090BFC + i * sizeof(SbcResetRecord));
+        if (i == selected_character) {
+            tuning = settings->mode;
+            view->record.count = tuning;
+        } else {
+            tuning = *defaults;
+            view->record.count = tuning;
+        }
+        i++;
+        defaults++;
+    } while (i < 8);
+
+    i = 0;
+    do {
+        player = 0;
+        if (i != 0) {
+            player = i != 2;
+        }
+        input = (BpInputEntry *)D_80090C44->unknown_00 + player;
+        character = input->value;
+        tuning = input->mode;
+        rider_option = -1;
+        if (i != 0) {
+            character = ~character;
+        }
+        func_800638F8(&D_8008E678[i], i, character, tuning, rider_option,
+                      (char *)&D_8008E678[i] + 0x80,
+                      (char *)&D_8008E678[i] + 0x380,
+                      (char *)&D_8008E678[i] + 0xD80);
+        if (i == 0) {
+            D_8008E678[i].unknown_5b = 0x80;
+        }
+        i++;
+    } while (i < 1);
+
+    i = 0;
+    player_enabled = enabled;
+    D_8008E674 = D_8008E670;
+    do {
+        func_80063E1C((&D_80090A00)[i], (&D_8008E670)[i], player_enabled, 6, 0, load_mode);
+        func_8005F060((&D_80090A00)[i], &D_8008E678[i], 0, 0);
+        i++;
+    } while (i < 1);
+
+    D_8008F950 = D_8008BEF0[selection];
+    i = 0;
+    entry = D_8008F950;
+    do {
+        entry->active = ~entry->value >> 31;
+        i++;
+        entry++;
+    } while (i < 10);
+    D_8008F954 = -1;
+
+    D_80090C78 = 0;
+    ((unsigned char *)&D_8008F95C.tag)[3] = 3;
+    D_8008F95C.code = 0x60;
+    D_8008F95C.r0 = 0;
+    D_8008F95C.g0 = 0;
+    D_8008F95C.b0 = 0;
+    D_8008F95C.code |= 2;
+    D_8008F95C.x0 = -D_80058E10 / 2;
+    D_8008F95C.y0 = -D_80058E18 / 2;
+    D_8008F95C.w = D_80058E10;
+    D_8008F95C.h = D_80058E18;
+    SetDrawMode(&D_8008F97C, 0, 0, GetTPage(0, 1, 0, 0), 0);
+
+    D_80090C40 = 0;
+    ((unsigned char *)&D_8008F96C.tag)[3] = 3;
+    D_8008F96C.code = 0x60;
+    D_8008F96C.r0 = 0;
+    D_8008F96C.g0 = 0;
+    D_8008F96C.b0 = 0;
+    D_8008F96C.code |= 2;
+    D_8008F96C.x0 = -D_80058E10 / 2;
+    D_8008F96C.y0 = -D_80058E18 / 2;
+    D_8008F96C.w = D_80058E10;
+    D_8008F96C.h = D_80058E18;
+    i = 5;
+    SetDrawMode(&D_8008F988, 0, 0, GetTPage(0, 2, 0, 0), 0);
+
+    do {
+        D_80090DC8[i] = 0;
+        i--;
+    } while (i >= 0);
+    D_80090DC8[2] = D_8008A6A8;
+    D_80090DC8[5] = D_8008A6B4;
+    D_8008F94C = option;
+    D_8008F994 = fourth;
+
+    i = 6;
+    switch (selection) {
+    case 2:
+        D_80090C4C = i;
+        break;
+    case 8:
+        D_80090C4C = 10;
+        break;
+    default:
+        D_80090C4C = 12;
+        break;
+    }
+
+    i = 4;
+    D_8008E610.vx = 0x1000;
+    D_8008E610.vy = 0x1000;
+    D_8008E610.vz = 0x1000;
+    D_8008E618.vx = 0x1000 >> D_8008BEE8;
+    D_8008E618.vy = D_8008E618.vx;
+    D_8008E618.vz = D_8008E618.vx;
+    do {
+        D_8008F998[i] = 0;
+        i--;
+    } while (i >= 0);
 }
