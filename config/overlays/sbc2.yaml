@@ -301,8 +301,8 @@ segments:
     - c
     - func_80065A18
   - - 45036
-    - asm
-    - body_after_80065A18
+    - c
+    - func_80065B54
   - - 47016
     - c
     - func_80066310
