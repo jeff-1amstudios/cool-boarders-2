@@ -572,7 +572,7 @@ extern void func_80091598(BpAnimationState *state, const int *indices,
                            unsigned long source_id, int target_index);
 extern GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id);
 extern GsDOBJ3 *func_800914FC(BpAnimationState *state, unsigned long id);
-extern GsF_LIGHT D_8009BCE0[];
+extern GsF_LIGHT D_8009BCE0[3];
 
 extern void *func_800917BC(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
@@ -10721,6 +10721,24 @@ void func_80090B28(BpSetupState *setup, GsDOBJ3 *objects,
         if (objects[i].pmd != 0) {
             func_80090434(&objects[i]);
         }
+    }
+}
+
+// FUNCTION: OMT.BIN:0x80090BF4
+void func_80090BF4(int *first_words, int *second_words, int *third_words)
+{
+    GsF_LIGHT *first = (GsF_LIGHT *)first_words;
+    GsF_LIGHT *second = (GsF_LIGHT *)second_words;
+    GsF_LIGHT *third = (GsF_LIGHT *)third_words;
+
+    if (first != 0) {
+        D_8009BCE0[0] = *first;
+    }
+    if (second != 0) {
+        D_8009BCE0[1] = *second;
+    }
+    if (third != 0) {
+        D_8009BCE0[2] = *third;
     }
 }
 
