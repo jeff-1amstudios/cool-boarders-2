@@ -14971,3 +14971,211 @@ void func_8006FC68(BpPlayer *base, VECTOR *start, VECTOR *end)
     }
     if (D_8009ADC0 != 0 && player_index <= 0) D_8009ADC0--;
 }
+
+// FUNCTION: OMT.BIN:0x80070338
+int func_80070338(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position,
+                  int surface)
+{
+    VECTOR from_start;
+    VECTOR from_end;
+    SVECTOR movement;
+    SVECTOR edge;
+    VECTOR squared;
+    VECTOR normal;
+    int distance;
+    int limit;
+    int radius;
+    int side;
+    int result;
+    int height;
+    int max_height;
+    int start_distance;
+    /* Reuse the two scalars for lengths, projections and the response. */
+    int scalar;
+    int other_scalar;
+    int line_distance;
+    int secondary;
+    int sound;
+
+    memset_800449E8((unsigned char *)&edge, 0, sizeof(edge));
+    edge.vx = end->vx - start->vx;
+    edge.vy = 0;
+    edge.vz = end->vz - start->vz;
+    movement = edge;
+    memset_800449E8((unsigned char *)&normal, 0, sizeof(normal));
+    side = -1;
+    sound = -1;
+    normal.vx = movement.vz;
+    normal.vy = 0;
+    normal.vz = -movement.vx;
+    result = 0;
+    squared = normal;
+    height = position->vy;
+    secondary = ((BpBarrierPlayer *)player)->secondary;
+
+    switch ((unsigned int)surface) {
+    case 0x39:
+        limit = 0x300;
+        if (D_8009BF7C[10] == 9) {
+            limit = 0x200;
+            radius = 0x200;
+            surface = 1;
+        } else {
+            radius = 0x100;
+        }
+        height -= 0xD00;
+        break;
+    case 0x3A:
+        limit = 0x100;
+        radius = 0x100;
+        height -= 0xD00;
+        if (D_8009BF7C[10] == 9) {
+            surface = 1;
+        }
+        break;
+    case 0x3B:
+        limit = 0x600;
+        radius = 0x300;
+        height -= 0x2800;
+        if (D_8009BF7C[10] == 9) {
+            surface = 1;
+        }
+        break;
+    case 0x3C:
+        limit = 0x80;
+        radius = 0x80;
+        height -= 0xD00;
+        break;
+    default:
+        return result;
+    }
+
+    max_height = start->vy;
+    if (max_height < end->vy) {
+        max_height = end->vy;
+    }
+    scalar = 0;
+    if (max_height < height) {
+        distance = limit + 1;
+    } else {
+        distance = squared.vx * (position->vx - start->vx)
+                 + squared.vz * (position->vz - start->vz);
+        if (distance < 0) {
+            side = 1;
+            distance = -distance;
+        }
+        __asm__ volatile (
+            "lwc2 $9, 0(%0)\n\t"
+            "lwc2 $10, 4(%0)\n\t"
+            "lwc2 $11, 8(%0)\n\t"
+            "nop\n\tnop\n\t"
+            "cop2 0xA00428\n\t"
+            "swc2 $25, 0(%0)\n\t"
+            "swc2 $26, 4(%0)\n\t"
+            "swc2 $27, 8(%0)"
+            : : "r" (&squared) : "memory");
+        scalar = SquareRoot0(squared.vx + squared.vz);
+        if (scalar != 0) {
+            distance /= scalar;
+        }
+    }
+
+    if (distance <= limit && scalar != 0) {
+        from_start.vx = position->vx - start->vx;
+        from_start.vy = 0;
+        from_start.vz = position->vz - start->vz;
+        from_end.vx = position->vx - end->vx;
+        from_end.vy = 0;
+        from_end.vz = position->vz - end->vz;
+
+        /* Equal projection signs put the point outside the movement segment. */
+        scalar = movement.vx * from_start.vx + movement.vz * from_start.vz;
+        other_scalar = movement.vx * from_end.vx + movement.vz * from_end.vz;
+        line_distance = distance;
+        if ((scalar > 0 && other_scalar > 0) || (scalar < 0 && other_scalar < 0)) {
+            squared.vx = position->vx - end->vx;
+            squared.vz = position->vz - end->vz;
+            distance = squared.vx * (position->vx - end->vx)
+                     + squared.vz * (position->vz - end->vz);
+            distance = distance < 0 ? -distance : distance;
+            __asm__ volatile (
+                "lwc2 $9, 0(%0)\n\t"
+                "lwc2 $10, 4(%0)\n\t"
+                "lwc2 $11, 8(%0)\n\t"
+                "nop\n\tnop\n\t"
+                "cop2 0xA00428\n\t"
+                "swc2 $25, 0(%0)\n\t"
+                "swc2 $26, 4(%0)\n\t"
+                "swc2 $27, 8(%0)"
+                : : "r" (&squared) : "memory");
+            scalar = SquareRoot0(squared.vx + squared.vz);
+            if (scalar != 0) {
+                distance /= scalar;
+            }
+        }
+
+        if (distance <= limit) {
+            squared.vx = position->vx - start->vx;
+            squared.vz = position->vz - start->vz;
+            start_distance = squared.vx * (position->vx - start->vx)
+                           + squared.vz * (position->vz - start->vz);
+            start_distance = start_distance < 0 ? -start_distance : start_distance;
+            __asm__ volatile (
+                "lwc2 $9, 0(%0)\n\t"
+                "lwc2 $10, 4(%0)\n\t"
+                "lwc2 $11, 8(%0)\n\t"
+                "nop\n\tnop\n\t"
+                "cop2 0xA00428\n\t"
+                "swc2 $25, 0(%0)\n\t"
+                "swc2 $26, 4(%0)\n\t"
+                "swc2 $27, 8(%0)"
+                : : "r" (&squared) : "memory");
+            scalar = SquareRoot0(squared.vx + squared.vz);
+            if (scalar != 0) {
+                start_distance /= scalar;
+            }
+
+            /* Only respond when crossing into the radius from outside. */
+            if (start_distance > radius && distance <= radius) {
+                if (line_distance < radius / 4) {
+                    result = -2;
+                    edge.vy = 0;
+                    edge.vx = movement.vz;
+                    edge.vz = -movement.vx;
+                    scalar = 0;
+                } else {
+                    result = -1;
+                    edge.vy = 0;
+                    scalar = (short)(movement.vz / 3);
+                    other_scalar = -movement.vx / 3;
+                    edge.vx = movement.vx + scalar * side;
+                    edge.vz = movement.vz + other_scalar * side;
+                    if (side < 0) {
+                        edge.vx = -edge.vx;
+                        edge.vz = -edge.vz;
+                    }
+
+                    /* Fold the angle into a quarter turn and convert to degrees. */
+                    scalar = ratan2(radius - line_distance, radius);
+                    scalar = scalar < 0 ? -scalar : scalar;
+                    if (scalar <= 0x400) {
+                        scalar = scalar * 90 / 1024 + 15;
+                    } else {
+                        scalar = (0x800 - scalar) * 90 / 1024 + 15;
+                    }
+                }
+                if (surface != 0x3C) {
+                    D_8009BF30 = scalar;
+                    func_800711EC(player, &movement, &edge, surface);
+                    D_8009BF30 = 0;
+                }
+            } else if (start_distance > limit && D_8009BF7C[10] != 8) {
+                sound = 0x1F;
+            }
+            if (sound >= 0 && secondary == 0) {
+                func_80016860(sound, ((BpBarrierPlayer *)player)->volume);
+            }
+        }
+    }
+    return result;
+}
