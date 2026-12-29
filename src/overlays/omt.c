@@ -19997,3 +19997,172 @@ void func_8008FAA4(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
     func_8008F8A0(tag, sprite, (unsigned char *)text, x, y, width, height, wrap);
     func_800908F8(tag, mode);
 }
+
+// FUNCTION: OMT.BIN:0x800724F0
+int func_800724F0(OmtPlayerResources *player, int second)
+{
+    BpAnimationWait sequence[1];
+    int bonuses[6];
+    int progress;
+    int countdown = 30;
+    int sample = -1;
+    int volume = 128;
+    int sound = 13;
+    int index;
+    BpScore *score;
+    short *airborne = &((BpMotionPlayer *)player)->airborne;
+    unsigned int previous;
+    int delay = 0;
+    BpScore *saved_score;
+    int total;
+    int frame;
+    unsigned int buttons;
+    unsigned int second_buttons;
+    BpAnimationWait *animation;
+    OmtPlayerResources *current;
+    int fade;
+
+    progress = sample;
+    score = &((OmtRacePlayer *)player)->records->score;
+    saved_score = score;
+    total = score->total;
+    /* Both course branches leave the index unset in this single-player path. */
+    index = -1;
+    switch (D_8009BF7C[10]) {
+    case 10:
+    case 11:
+        if (total == -1) {
+            index = total;
+        }
+        break;
+    default:
+        index = -1;
+        break;
+    }
+    ((OmtImpactPlayer *)player)->active = 0;
+    ((BpPlayerDefaults *)player)->word_07cc = 0;
+    ((BpPlayerDefaults *)player)->word_07d0 = 0;
+    if (saved_score->unknown_26 == -1 && ((OmtRacePlayer *)player)->record_index != 0) {
+        sequence[0].animations[0] = 90;
+        sequence[0].animations[1] = 91;
+        sequence[0].offset = 0;
+        sequence[0].selected = 0;
+        sequence[0].mode = 1;
+        sample = (rand() & 1) ? 33 : 34;
+    } else {
+        sound = 14;
+        sequence[0].animations[0] = 94;
+        sequence[0].animations[1] = 95;
+        sequence[0].offset = 0;
+        sequence[0].selected = 0;
+        sequence[0].mode = 1;
+        sample = (rand() & 1) ? 35 : 36;
+    }
+    if (total != 0) {
+        bonuses[0] = score->height_bonus;
+        bonuses[1] = score->rotation_bonus[0] + score->rotation_bonus[1]
+                   + score->reverse_bonus + score->combined_bonus;
+        bonuses[2] = score->reverse;
+        bonuses[3] = score->move_bonus[0] + score->move_bonus[1] + score->duration_bonus;
+        bonuses[4] = score->distance_bonus;
+        bonuses[5] = score->heading_bonus;
+    } else {
+        bonuses[0] = 0;
+        bonuses[1] = 0;
+        bonuses[2] = 0;
+        bonuses[3] = 0;
+        bonuses[4] = 0;
+        bonuses[5] = 0;
+    }
+    if (index == -1) {
+        ((OmtFramePlayer *)player)->velocity.vx /= 2;
+        ((OmtFramePlayer *)player)->velocity.vz /= 2;
+    }
+    func_80015C8C(0x5ce, 0x100000, sound, volume);
+    ((BpPlayerReset *)player)->word_0754 = 0;
+    ((BpPlayerReset *)player)->value_001a = 0;
+    if (D_8009BF7C[10] == 12 && ((OmtRacePlayer *)player)->record_index != 0) {
+        delay = 30;
+    }
+    frame = 0;
+    buttons = 0;
+    D_8009BFB0 = 0;
+    for (;;) {
+        func_8005B7B8();
+        previous = buttons;
+        buttons = func_800743E8();
+        func_8007449C(buttons);
+        func_8005B910(D_8009BF2C, D_8009BFB0);
+        if (countdown != 0) {
+            if (delay != 0) {
+                delay--;
+                second_buttons = buttons = 0;
+            } else {
+                if (*airborne == 0) {
+                    countdown--;
+                    buttons = D_80099940 | D_80099948;
+                } else {
+                    buttons = D_80099948;
+                }
+                second_buttons = buttons;
+            }
+            ((OmtRacePlayer *)player)->buttons = buttons;
+            if (second != 0) {
+                ((OmtRacePlayer *)second)->buttons = second_buttons;
+            }
+            func_80064FF8((OmtImpactPlayer *)player, 0, 0);
+            if (second != 0) {
+                func_80064FF8((OmtImpactPlayer *)second, 0, 0);
+            }
+            do {
+                if (countdown == 0) {
+                    func_80068C64(sample, *D_8009BF7C);
+                    progress = 0;
+                }
+            } while (0);
+        } else {
+            for (index = 0; index < 1; index++) {
+                animation = &sequence[index];
+                current = (&D_8009BD38)[index];
+                if (((OmtFramePlayer *)current)->animation == animation->animations[0] &&
+                    ((BpSamplePlayer *)current)->playback.animation.word_4dc == -1) {
+                    animation->selected = 1;
+                    animation->mode = 2;
+                }
+                func_80072190((&D_8009BD38)[index], animation->animations[animation->selected],
+                              animation->mode, 0);
+            }
+        }
+        D_80058ACC = func_8008574C(D_8009BF2C->org + 3, D_80058ACC, bonuses, &progress);
+        func_8005F04C(2, 0);
+        func_8005E758(player, ((OmtRacePlayer *)player)->distance);
+        func_8005D1CC(5, 5, -1);
+        if (((buttons ^ previous) & buttons & D_8009995A) != 0) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (D_8009BFB0 == 255) {
+            break;
+        }
+        if (frame >= 180) {
+            fade = D_8009BFB0 + 5;
+            if (fade > 255) {
+                fade = 255;
+            }
+            D_8009BFB0 = fade;
+        }
+        if (D_8009BFB0 != 0 && volume != 0) {
+            func_80015D84(0x100000, volume);
+            volume -= 3;
+            if (volume < 0) {
+                volume = 0;
+            }
+        }
+        frame++;
+    }
+    SpuSetKey(0, 0x100000);
+    if (total == 0) {
+        func_80069080(saved_score);
+        score->total = 0;
+    }
+    return 6;
+}
