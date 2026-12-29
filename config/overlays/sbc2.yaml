@@ -136,8 +136,11 @@ segments:
     - c
     - func_8005F26C
   - - 18204
+    - c
+    - func_8005F284
+  - - 19928
     - asm
-    - body_after_8005F26C
+    - body_after_8005F284
   - - 20788
     - c
     - func_8005FC9C

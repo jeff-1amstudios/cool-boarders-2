@@ -772,6 +772,12 @@ extern short D_8008EBBA[];
 extern char D_8008CFA8[7];
 extern char D_8008CFB0[31];
 
+extern int func_8006AAF0(unsigned long voice_bit);
+extern short D_800910B4;
+extern short D_800910B6;
+extern unsigned char D_80091028[8];
+extern short D_8008E7F0;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14090,4 +14096,228 @@ int func_8005BF44(int mode, int end_frame)
         SpuSetKey(0, 0x7f80ff);
         return result;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x8005F284
+void func_8005F284(void)
+{
+    int segment_table[8];
+    int rank_table[8];
+    int pending_segment_table[8];
+    int time_table[8];
+    int finish_table[8];
+    int pending_finish_table[8];
+    int distance_table[8];
+    int order_table[8];
+    int player_table[4];
+    int priority_table[8];
+    int old_rank;
+    int i, j, k, rank_offset;
+    short *rank_base;
+    Sbc2MarkerProgress *records;
+    int selection;
+    int segment, time, finish, distance, best, priority;
+    int node;
+    short finish_value;
+    Sbc2RacePlayer *first, *second;
+    SbcRenderLinks *start, *end;
+    long node_or_angle;
+    int left, right, swap;
+    int sound;
+
+    i = 0;
+    rank_base = &D_800910AC;
+    records = (Sbc2MarkerProgress *)((unsigned int)rank_base - 0x58);
+    old_rank = *rank_base;
+    selection = D_8009B7E4->selection;
+    do {
+        int offset = i * sizeof(*records);
+
+        node = *(short *)((int)&D_80091054 + offset);
+        rank_table[i] = i + 1;
+        segment_table[i] = node;
+        pending_segment_table[i] = node;
+        distance_table[i] = *(short *)((int)&D_800910B4 + offset) -
+                            *(short *)((int)&D_800910B6 + offset);
+        time_table[i] = *(short *)((int)&D_800910B8 + offset);
+        finish_value = *(short *)((int)&D_800910BA + offset);
+        finish_table[i] = finish_value;
+        pending_finish_table[i] = finish_value;
+        priority_table[i] = finish_table[i] < 0 ? func_8007E0A8(selection, segment_table[i]) : 511;
+        if (time_table[i] < 0) time_table[i] = -1;
+
+        k = 0;
+        do {
+            if (((Sbc2RacePlayer *)D_8009B590[k])->progress == (SbcRenderProgress *)&records[i]) {
+                player_table[k] = i;
+            }
+            k++;
+        } while (k < 3);
+        i++;
+    } while (i < 8);
+
+    /* Pick each place in turn and mark the winner of this pass as used. */
+    i = 0;
+    do {
+        segment = -1;
+        time = 10000;
+        finish = 10000;
+        distance = 10000;
+        best = -1;
+        priority = -1;
+
+        j = 0;
+        do {
+            if (pending_finish_table[j] >= 0) {
+                if (pending_finish_table[j] < finish) {
+                    finish = pending_finish_table[j];
+                    best = j;
+                    priority = 511;
+                    segment = pending_segment_table[j];
+                    time = time_table[j];
+                    distance = distance_table[j];
+                }
+            } else if (priority < 256) {
+                if (priority < priority_table[j]) {
+                    best = j;
+                    priority = priority_table[j];
+                    segment = pending_segment_table[j];
+                    time = time_table[j];
+                    distance = distance_table[j];
+                } else if (pending_segment_table[j] == segment) {
+                    if (time_table[j] < time) {
+                        distance = distance_table[j];
+                        time = time_table[j];
+                        best = j;
+                    } else if (time_table[j] < 0) {
+                        if (distance_table[j] < distance) {
+                            time = time_table[j];
+                            distance = distance_table[j];
+                            best = j;
+                        }
+                    }
+                }
+            }
+            j++;
+        } while (j < 8);
+
+        order_table[i] = best;
+        i++;
+        pending_segment_table[best] = -2;
+        time_table[best] = 20000;
+        pending_finish_table[best] = 20000;
+        distance_table[best] = 20000;
+        priority_table[best] = -2;
+    } while (i < 8);
+
+    i = 0;
+    do {
+        rank_table[order_table[i]] = i + 1;
+        i++;
+    } while (i < 8);
+
+    /* Break ties on the same segment using the direction of travel. */
+    i = 0;
+    do {
+        j = 0;
+        do {
+            if (i != j && segment_table[i] == segment_table[j] &&
+                finish_table[i] < 0 && finish_table[j] < 0) {
+                first = 0;
+                second = 0;
+                k = 0;
+                do {
+                    if (player_table[k] == i) {
+                        if (((Sbc2RacePlayer *)D_8009B590[k])->progress->status < 0) {
+                            first = (Sbc2RacePlayer *)D_8009B590[k];
+                        }
+                    } else if (player_table[k] == j) {
+                        if (((Sbc2RacePlayer *)D_8009B590[k])->progress->status < 0) {
+                            second = (Sbc2RacePlayer *)D_8009B590[k];
+                        }
+                    }
+                    k++;
+                } while (k < 3);
+
+                if (first && second) {
+                    k = 0;
+                    start = D_8009B570 + segment_table[i];
+                    node_or_angle = segment_table[i];
+                    do {
+                        if (node_or_angle < start->links[k]) node_or_angle = start->links[k];
+                        k++;
+                    } while (k < 3);
+                    end = D_8009B570 + node_or_angle;
+
+                    /* Wrap the heading difference to a signed 12-bit angle. */
+                    node_or_angle =
+                        ratan2(second->surfaces[1].x - first->surfaces[1].x,
+                               second->surfaces[1].z - first->surfaces[1].z) -
+                        ratan2(*(int *)end->unknown_00 - *(int *)start->unknown_00,
+                               *(int *)(end->unknown_00 + 8) - *(int *)(start->unknown_00 + 8));
+                    node_or_angle = (unsigned long)node_or_angle << 20;
+                    node_or_angle >>= 20;
+                    if ((unsigned int)(node_or_angle + 1024) > 2048) {
+                        left = rank_table[i];
+                        right = rank_table[j];
+                        swap = right < left;
+                    } else {
+                        left = rank_table[i];
+                        right = rank_table[j];
+                        swap = left < right;
+                    }
+                    if (swap) {
+                        rank_table[i] = right;
+                        rank_table[j] = left;
+                    }
+                }
+            }
+            j++;
+        } while (j < 8);
+        i++;
+    } while (i < 8);
+
+    i = 0;
+    records = (Sbc2MarkerProgress *)&D_80091054;
+    do {
+        k = 0;
+        rank_offset = i * sizeof(*records);
+        *(short *)((int)&D_800910AC + rank_offset) = rank_table[i];
+        do {
+            first = (Sbc2RacePlayer *)D_8009B590[k];
+            if (first->progress == (SbcRenderProgress *)&records[i]) {
+                first->position = rank_table[i];
+            }
+            k++;
+        } while (k < 3);
+        i++;
+    } while (i < 8);
+
+    /* The inverse rank table D_80091028 immediately follows the depth table. */
+    i = 0;
+    do {
+        ((unsigned char *)((unsigned int)D_80091020 + sizeof(D_80091020)))[rank_table[i] - 1] = i;
+        i++;
+    } while (i < 8);
+
+    if (D_800910B8 >= 0) return;
+    if (func_8006AAF0(0x20000) == -1) {
+        i = D_800910AC;
+        if (i < old_rank && D_8008E7F0 == 0) {
+            sound = 12;
+            if (rand() & 1) sound = 11;
+            func_8006AB50(sound);
+            D_8008E7F0 = 60;
+        }
+        if (old_rank < i) {
+            if (D_8008E7F0 != 0) goto cooldown;
+            sound = 24;
+            if (rand() & 1) sound = 23;
+            func_8006AB50(sound);
+            D_8008E7F0 = 60;
+        }
+    }
+    if (D_8008E7F0 == 0) return;
+cooldown:
+    D_8008E7F0--;
 }
