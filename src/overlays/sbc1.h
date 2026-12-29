@@ -457,4 +457,61 @@ typedef struct SbcScoreTimings {
 
 #define SBC1_PATH_CONTROLS(row) ((BpPathControls *)&D_8008FCA8[row])
 
+typedef struct SbcRacePlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0xAA];
+    short heading;
+    unsigned char unknown_01dc[4];
+    int distance;
+    unsigned char unknown_01e4[0x4F4];
+    BpViewState *view;
+    unsigned char unknown_06dc[0x20];
+    int speed_limit;
+    unsigned char unknown_0700[0xAC];
+    unsigned char shade;
+    unsigned char unknown_07ad[0x27];
+    int field_07d4;
+    int finish;
+    unsigned char unknown_07dc[0x24];
+    int remaining;
+    unsigned char unknown_0804[0x44];
+    BpRunScore *scores;
+    BpRunScore score;
+    short score_limit;
+    short score_index;
+    int score_pending;
+    unsigned char unknown_0888[0x420];
+    short secondary_pitch;
+    unsigned char unknown_0caa[4];
+    short lap;
+    unsigned char unknown_0cb0[4];
+    int frame;
+    int field_0cb8;
+    int playback;
+    unsigned char unknown_0cc0[0xA];
+    short finish_frame;
+    short result_frame;
+    unsigned char unknown_0cce[0x13A];
+    int lap_times[4];
+    unsigned short input_history[7500];
+    unsigned char unknown_48b0[8];
+    short impact;
+    unsigned char unknown_48ba[0x26];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0x18];
+    void *effects;
+    unsigned short active;
+    unsigned char unknown_4912[4];
+    signed char status;
+    unsigned char volume;
+    short *settings;
+} SbcRacePlayer;
+
+typedef struct SbcExpiryFrames {
+    short primary;
+    short secondary;
+} SbcExpiryFrames;
+
 #endif
