@@ -15447,3 +15447,60 @@ heavy_sound:
     if (control < 1) D_8009ADC8 = 0;
     impact->contact = -1;
 }
+
+// FUNCTION: OMT.BIN:0x80072A10
+void func_80072A10(OmtPlayerResources *player, int second_addr, int unused)
+{
+    OmtRacePlayer *second = (OmtRacePlayer *)second_addr;
+    BpAnimationWait sequence[1];
+    int i;
+    int init;
+    BpAnimationWait *current;
+    unsigned int buttons;
+    unsigned int secondary;
+
+    ((OmtRacePlayer *)player)->secondary_pitch = 0;
+    ((OmtRacePlayer *)player)->active = 0;
+    if (second != 0) {
+        second->secondary_pitch = 0;
+        second->active = 0;
+    }
+    init = 0;
+    do {
+        sequence[init].animations[0] = 94;
+        sequence[init].animations[1] = 95;
+        sequence[init].offset = 0;
+        sequence[init].selected = 0;
+        sequence[init].mode = 1;
+        init++;
+    } while (init < 1);
+    ((BpPlayerDefaults *)player)->word_07ec = 0;
+    D_8009BF78 = 0;
+    func_80068C20(-1);
+    do {
+        func_8005B7B8();
+        buttons = func_800743E8();
+        secondary = func_8007449C(buttons);
+        ((OmtRacePlayer *)player)->buttons = buttons;
+        if (second != 0) {
+            second->buttons = secondary;
+        }
+        func_8005B9E8(D_8009BF2C, D_8009BF78);
+        i = 0;
+        do {
+            current = &sequence[i];
+            if (((BpSamplePlayer *)(&D_8009BD38)[i])->playback.animation.word_4e0 ==
+                    current->animations[0] + current->offset &&
+                ((BpSamplePlayer *)(&D_8009BD38)[i])->playback.animation.word_4dc == -1) {
+                current->selected = 1;
+                current->mode = 2;
+            }
+            func_80072190((&D_8009BD38)[i], current->animations[current->selected] + sequence[0].offset,
+                          current->mode, 0);
+            i++;
+        } while (i < 1);
+        func_8005F04C(2, 0);
+        func_8005E758(player, ((OmtRacePlayer *)player)->distance);
+        func_8005D1CC(5, 5, -1);
+    } while (((BpPlayerDefaults *)player)->word_07ec != -2);
+}
