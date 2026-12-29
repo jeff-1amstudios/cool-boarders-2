@@ -772,6 +772,28 @@ extern char D_8008A750[2];
 extern char D_8008A754[1];
 extern int D_8008E640[8];
 
+extern void SetDispMask(int mask);
+extern int func_80062B68(FileLoadState *state, short *settings);
+extern int func_8005B480(void);
+extern int func_800757F0(void);
+extern int func_80076530(void);
+extern void func_8007FF00(void);
+extern void func_80064B10(void);
+extern void func_80075288(void);
+extern void func_80075E9C(void);
+extern void func_80063468(BpModelHeader *model, BpRenderEntry *entries, int count);
+extern void func_800628B8(short *settings, int mode, int active, int fourth);
+extern void func_800879F4(int near_limit, int distance);
+extern void func_800791F0(int count);
+extern int func_8005BC78(int mode, int end_frame);
+extern void func_80079714(void);
+extern void func_8005B6B8(void);
+extern void func_80063120(void);
+extern void func_80076590(void);
+extern void func_80075838(void);
+extern int D_80047D58[];
+extern int D_8008FA3C;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -13786,4 +13808,135 @@ finish:
     GsSetRefView2L(&camera->view);
     camera->view.rz = roll;
     return result;
+}
+
+// FUNCTION: SBC1.BIN:0x80062494
+int func_80062494(FileLoadState *state, int mode)
+{
+    short success;
+    int duration;
+    int first_flag, second_flag;
+    short *settings;
+    CardGameSettings *audio;
+    short selection;
+    short flag, saved_course;
+    int initial_mode;
+    int index;
+    BpPlayer **players;
+    BpPlayer **player_base;
+
+    SetDispMask(1);
+    duration = 440;
+    if (mode < 0)
+        D_8008FA3C = D_80047D58[-mode];
+    settings = (short *)D_80090C44;
+    first_flag = settings[18] != 0;
+    second_flag = settings[19] != 0;
+    audio = D_80090C38;
+    audio->values[0] = 0;
+    audio->values[1] = 0;
+    D_8008C518 = first_flag;
+    D_8008C514 = -second_flag;
+
+    success = func_80062B68(state, settings);
+    success &= func_8005B480();
+    success &= func_800757F0();
+    success &= func_80076530();
+    func_8007FF00();
+    func_80064B10();
+    func_80075288();
+    func_80075E9C();
+    if (success) {
+        func_80063468(D_8008F9BC, D_800909E0, D_8008F9C0->coordinate_count);
+        if (mode == 0)
+            mode = 4;
+        else if (mode > 0) {
+            if (mode == 2)
+                mode = 9;
+            else
+                mode = 7;
+        } else
+            mode = 8;
+    } else
+        mode = 0;
+    initial_mode = mode;
+
+    if ((unsigned int)mode < 2 || (unsigned int)(mode - 10) < 2)
+        goto cleanup;
+    player_base = &D_80090A00;
+    do {
+        if ((unsigned int)(mode - 12) < 2)
+            goto cleanup;
+
+        selection = D_80090C44->selection;
+        flag = -(selection == 1);
+        if (selection == 6)
+            flag = -1;
+        if (selection == 15)
+            flag = -1;
+        func_800628B8((short *)D_80090C44, mode, 0, flag);
+        func_800879F4(D_80090DE0, 400);
+        func_800791F0(300);
+
+        if (mode < 6) {
+            if (mode >= 2)
+                mode = func_8005BC78(2, 0);
+        }
+        if (mode >= 6 && (mode < 9 || (flag = -1, mode == 9))) {
+            func_800628B8((short *)D_80090C44, mode, -1, flag);
+            saved_course = D_80090C44->course;
+            switch (mode) {
+            case 6:
+            case 7:
+                duration = ((SbcRacePlayer *)D_80090A00)->result_frame;
+                D_80090C44->course = 16;
+                break;
+            case 8:
+                duration = 1800;
+                index = rand();
+                func_8005FE9C(D_80090A00, -((index & 1) == 0) & 5);
+                break;
+            case 9:
+                duration = ((SbcRacePlayer *)D_80090A00)->result_frame;
+                break;
+            }
+
+            index = 0;
+            players = player_base;
+            do {
+                ((SbcRacePlayer *)players[index])->frame = 0;
+                index++;
+            } while (index < 1);
+            ((SbcRacePlayer *)D_80090A00)->status = -1;
+            mode = func_8005BC78(mode, duration);
+            switch (initial_mode) {
+            case 7:
+                mode = 1;
+                break;
+            case 8:
+            case 9:
+                mode = -(((SbcRacePlayer *)D_80090A00)->frame < duration) & 13;
+                break;
+            }
+            D_80090C44->course = saved_course;
+        }
+        func_80079714();
+    } while ((unsigned int)mode >= 2 && (unsigned int)(mode - 10) >= 2);
+
+cleanup:
+    VSync(0);
+    SpuSetKey(0, 0x7F80FF);
+    func_8005B6B8();
+    func_80063120();
+    func_80076590();
+    func_80075838();
+    switch (mode) {
+    case 1: duration = 2; break;
+    case 10: duration = 3; break;
+    case 11: duration = 4; break;
+    case 12: duration = 5; break;
+    case 13: duration = 0; break;
+    default: duration = 1; break;
+    }
+    return duration;
 }
