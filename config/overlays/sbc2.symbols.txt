@@ -786,3 +786,5 @@ D_800910B4 = 0x800910B4; // type:s16 size:0x2
 D_800910B6 = 0x800910B6; // type:s16 size:0x2
 D_80091028 = 0x80091028; // type:u8 size:0x8
 D_8008E7F0 = 0x8008E7F0; // type:s16 size:0x2
+
+D_8009B594 = 0x8009B594; // size:0x8

@@ -785,6 +785,8 @@ extern void func_80065A18(Sbc2PlayerReset *state, int reverse);
 
 extern void func_80060C58(void);
 
+extern SbcRenderPlayer *D_8009B594[2];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14638,5 +14640,97 @@ sync_player:
         func_80060C58();
     } else {
         func_8006094C();
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x8006094C
+void func_8006094C(void)
+{
+    int positions[8];
+    int remaining[8];
+    int current[4];
+    int order[8];
+    SbcRenderProgress *selected[2];
+    int selected_index[2];
+    int i, j, k, minimum;
+    int offset;
+    SbcRenderPlayer *player;
+    SbcRenderProgress *record;
+    SbcRenderProgress *primary;
+    SbcRenderProgress *swap;
+
+    primary = ((SbcRenderPlayer *)D_8009B590[0])->progress;
+    for (j = 0; j < 8; j++) {
+        k = 0;
+        offset = j * sizeof(BpRider);
+        positions[j] = *(short *)((int)&D_800910AC + offset);
+        remaining[j] = positions[j];
+        do {
+            if (((SbcRenderPlayer *)D_8009B590[k])->progress ==
+                (SbcRenderProgress *)&((BpRider *)&D_80091054)[j]) {
+                current[k] = j;
+            }
+            k++;
+        } while (k < 3);
+    }
+
+    /* Repeatedly pick the lowest remaining position. */
+    for (j = 0; j < 8; j++) {
+        minimum = 0x100;
+        k = -1;
+        for (i = 0; i < 8; i++) {
+            if (remaining[i] < minimum) {
+                minimum = remaining[i];
+                k = i;
+            }
+        }
+        order[j] = k;
+        remaining[k] = 0x1000;
+    }
+
+    /* Start one place before the first rider with a nonnegative status. */
+    for (i = 0; i < 8; i++) {
+        offset = order[i] * sizeof(BpRider);
+        if (*(short *)((int)&D_800910B8 + offset) >= 0) {
+            j = 0;
+            if (i > 0) i--;
+            for (k = 0; k < 3; k++) {
+                record = (SbcRenderProgress *)&((BpRider *)&D_80091054)[order[i]];
+                if (record != primary) {
+                    selected[j] = record;
+                    selected_index[j] = order[i];
+                    j++;
+                }
+                if (j >= 2) break;
+                i++;
+            }
+            break;
+        }
+    }
+
+    /* Keep riders in their current player slots where possible. */
+    for (j = 1; j < 3; j++) {
+        player = D_8009B594[j - 1];
+        for (i = 0; i < 2; i++) {
+            if (selected[i] == player->progress) {
+                if (j != i + 1) {
+                    k = selected_index[i];
+                    selected_index[i] = selected_index[(i + 1) % 2];
+                    selected_index[(i + 1) % 2] = k;
+                    swap = selected[i];
+                    selected[i] = selected[(i + 1) % 2];
+                    selected[(i + 1) % 2] = swap;
+                }
+                break;
+            }
+        }
+    }
+
+    for (i = 1; i < 3; i++) {
+        if (selected_index[i - 1] >= 0) {
+            if (selected[i - 1] != D_8009B594[i - 1]->progress) {
+                func_8005FDD8(D_8009B594[i - 1], (SbcRouteProgress *)selected[i - 1], -1, 0);
+            }
+        }
     }
 }
