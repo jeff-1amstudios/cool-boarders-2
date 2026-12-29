@@ -278,4 +278,7 @@ PACKET *func_8006E604(unsigned long *ot, PACKET *packet, int x, int y, int value
 
 short func_80065BD4(unsigned int selection);
 
+PACKET *func_8006D55C(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int label, ModeEntryRecord *entry, int selected);
+
 #endif

@@ -246,7 +246,7 @@ extern ModeMenuColors D_80070264;
 extern ModeProgressTextures D_8007026C;
 extern CardGameProgress card_game_progress;
 extern PACKET *func_8006D55C(unsigned long *ordering_table, PACKET *packet,
-                            int x, int y, int index, unsigned int *record, int selected);
+                            int x, int y, int index, ModeEntryRecord *record, int selected);
 extern PACKET *func_8006DA44(unsigned long *ordering_table, PACKET *packet,
                             int x, int y, unsigned int value, int selected, int mode);
 extern PACKET *func_8006D97C(unsigned long *ordering_table, PACKET *packet,
@@ -371,6 +371,11 @@ extern unsigned int D_800576B8[];
 extern ModeMenuColors D_8007016C;
 extern BackgroundTextures D_80070174;
 extern CardGameResult card_game_results[3];
+
+extern ModeEntryLabels D_80070280;
+extern ModeEntryIcons D_800702A0;
+extern ModeEntryPages D_800702BC;
+extern ModeEntryExtras D_800702CC;
 
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
@@ -5395,7 +5400,7 @@ PACKET *func_8006D100(unsigned long *ordering_table, PACKET *packet,
     do {
         record_offset = row * 12;
         packet = func_8006D55C(ordering_table, packet, draw_x, row_y, row,
-                               (unsigned int *)((int)&card_game_progress + record_offset), selection == row);
+                               (void *)(unsigned int *)((int)&card_game_progress + record_offset), selection == row);
         packet = func_8006DA44(ordering_table, packet, x + 60, row_y,
                                *(unsigned int *)((unsigned char *)&card_game_progress + record_offset), selection == row, 0);
         highlight = colors.entries[0];
@@ -7082,4 +7087,55 @@ short func_80065BD4(unsigned int selection)
     return (short)selection;
 done:
     return (short)result;
+}
+
+// FUNCTION: MODE_SEL.BIN:0x8006D55C
+PACKET *func_8006D55C(unsigned long *ot, PACKET *packet, int x, int y,
+                      int label, ModeEntryRecord *entry, int selected)
+{
+    ModeEntryLabels labels;
+    ModeEntryIcons icons;
+    ModeEntryPages pages;
+    ModeEntryExtras extras;
+    SpriteTexture *texture;
+    SPRT_16 *sprite;
+    int i;
+    unsigned int digit;
+
+    labels = D_80070280;
+    icons = D_800702A0;
+    pages = D_800702BC;
+    extras = D_800702CC;
+    texture = &labels.entries[label];
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                       func_80012950)(ot, (SPRT *)packet, x, y, texture, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture->tpage);
+    for (i = 0; i < 4; i++) {
+        digit = (unsigned char)(entry->digits[i] - '0');
+        sprite = (SPRT_16 *)packet;
+        packet += sizeof(SPRT_16);
+        sprite->x0 = (short)(x + 96) + i * 16;
+        ((PrimitiveTag *)sprite)->length = 3;
+        sprite->code = 0x7C;
+        sprite->y0 = y;
+        sprite->clut = 0x73F1;
+        sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        sprite->u0 = (digit & 15) << 4;
+        sprite->v0 = (digit / 16) * 16;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    }
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+    packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
+                       func_80012AE8)(ot, (SPRT_16 *)packet, x + 162, y,
+                                      &icons.entries[entry->icon], 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, pages.entries[entry->icon]);
+    if (entry->icon < 5) {
+        packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                           func_80012950)(ot, (SPRT *)packet, x + 182, y - 3,
+                                          &extras.entries[entry->extra], 128);
+        packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet,
+                                        extras.entries[entry->extra].tpage);
+    }
+    return packet;
 }

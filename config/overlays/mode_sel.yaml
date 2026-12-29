@@ -292,8 +292,8 @@ segments:
     - c
     - func_8006D100
   - - 76276
-    - asm
-    - body_after_8006D100
+    - c
+    - func_8006D55C
   - - 77332
     - c
     - func_8006D97C
