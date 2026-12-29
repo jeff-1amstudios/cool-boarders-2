@@ -514,4 +514,11 @@ typedef struct SbcExpiryFrames {
     short secondary;
 } SbcExpiryFrames;
 
+typedef struct SbcScoreState {
+    int count;
+    int stage;
+    int unknown_08;
+    SbcResetRecord riders[8];
+} SbcScoreState;
+
 #endif

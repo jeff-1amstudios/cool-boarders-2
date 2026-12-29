@@ -764,6 +764,8 @@ extern void func_80063410(BpPlayer *player);
 extern void func_8005F478(BpSetupState *state, BpSetupSource *source, int *progress);
 extern int func_8007E76C(short side, short first, short second, VECTOR *position, short reverse);
 
+extern int func_80068EF0(int previous, int rider, char **lines, BpScoreMove *moves);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -13477,4 +13479,62 @@ void func_8005E92C(void)
         *(short *)((&D_80090A00)[i]->unknown_4910 + 4) = values[1][i];
         i++;
     } while (i < 1);
+}
+
+// FUNCTION: SBC1.BIN:0x8005F5C8
+void func_8005F5C8(int mode)
+{
+    int selected, rank;
+    int stage;
+    int index;
+    int entry;
+    int result;
+    int previous;
+    char *lines[2];
+
+    selected = *(short *)D_80090C44->unknown_00;
+    stage = ((SbcScoreState *)D_80090BFC)->stage;
+    if (mode == -1) {
+        if (((SbcScoreState *)D_80090BFC)->count == 0 && stage == 0) {
+            for (index = 0; index < 8; index++) {
+                if (index != selected) {
+                    previous = ((SbcScoreState *)D_80090BFC)->riders[index].player_indices[0];
+                    lines[0] = (char *)&((SbcScoreState *)D_80090BFC)->riders[index].players[stage];
+                    lines[1] = lines[0] + 0x22;
+                    result = func_80068EF0(previous,
+                                           index, lines, ((BpScorePlayer *)D_80090A00)->moves);
+                    ((SbcScoreState *)D_80090BFC)->riders[index].player_indices[stage] = result;
+                }
+            }
+            func_80081080(1, &D_8008E620, (SbcRankingRecord *)D_80090BFC);
+        } else {
+            entry = 1;
+            if (((SbcScoreState *)D_80090BFC)->count > 0 && stage == 0) {
+                entry = 3;
+            }
+            func_80081080(entry, &D_8008E620, (SbcRankingRecord *)D_80090BFC);
+            rank = (&D_8008E620)[8 + selected];
+            for (index = 0; index < rank; index++) {
+                entry = (&D_8008E620)[index];
+                previous = ((SbcScoreState *)D_80090BFC)->riders[entry].player_indices[0];
+                lines[0] = (char *)&((SbcScoreState *)D_80090BFC)->riders[entry].players[stage];
+                lines[1] = lines[0] + 0x22;
+                result = func_80068EF0(previous,
+                                      entry, lines, ((BpScorePlayer *)D_80090A00)->moves);
+                ((SbcScoreState *)D_80090BFC)->riders[entry].player_indices[stage] = result;
+            }
+        }
+    } else {
+        for (index = 0; index < 8; index++) {
+            previous = ((SbcScoreState *)D_80090BFC)->riders[index].player_indices[stage];
+            if (previous < 0) {
+                previous = ((SbcScoreState *)D_80090BFC)->riders[index].player_indices[0];
+                lines[0] = (char *)&((SbcScoreState *)D_80090BFC)->riders[index].players[stage];
+                lines[1] = lines[0] + 0x22;
+                result = func_80068EF0(previous,
+                                       index, lines, ((BpScorePlayer *)D_80090A00)->moves);
+                ((SbcScoreState *)D_80090BFC)->riders[index].player_indices[stage] = result;
+            }
+        }
+    }
 }
