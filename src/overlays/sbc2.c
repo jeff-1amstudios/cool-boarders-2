@@ -711,7 +711,7 @@ extern CVECTOR D_8009A80C;
 extern BpRiderCourseFlags D_8008CE1C;
 extern unsigned char D_800910AF;
 extern SbcRenderState *D_80091050;
-extern void *D_80091030;
+extern short *D_80091030;
 extern unsigned char D_8008E7D0[];
 extern unsigned char D_8008E7E0[];
 extern SbcRouteTransition D_8008ECB8[3];
@@ -782,6 +782,8 @@ extern void func_800650CC(SbcRenderPlayer *player);
 extern void func_800601F0(BpSetupState *state, BpSetupSource *source, int *progress);
 extern int func_8007F624(short side, short first, short second, VECTOR *position, short reverse);
 extern void func_80065A18(Sbc2PlayerReset *state, int reverse);
+
+extern void func_80060C58(void);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -14477,5 +14479,164 @@ void func_8005FDD8(SbcRenderPlayer *player, SbcRouteProgress *progress, int rese
         state->heading = angle;
         state->speed = speed;
         state->velocity = velocity;
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x800603F0
+void func_800603F0(int paused, int mode)
+{
+    int i = 0;
+    int offset;
+    int rank = ((Sbc2RacePlayer *)D_8009B590[0])->position;
+    int position = ((Sbc2RacePlayer *)D_8009B590[0])->surfaces[0].surface;
+    SbcSelectionState *selection = D_8009B7E4;
+    int adjustment = D_80091030[rank - 1];
+    BpRider *pace_progress;
+    BpRider *progress;
+    BpRider *player_progress;
+    unsigned int racers[3];
+    int j;
+    SbcInitPlayer **players;
+    Sbc2RacePlayer *player;
+    SbcRouteTransition *links;
+    SbcRouteTransition *link;
+    int pace;
+    int sign;
+    unsigned int speed;
+    int elapsed;
+    int next;
+    unsigned int *racer_base;
+
+    /* In this race, variant holds rank and course_value is the final node.
+       A positive adjustment affects riders ahead, a negative one those behind. */
+    do {
+        pace_progress = (BpRider *)((char *)&D_80091054 + i * sizeof(BpRider));
+        if ((adjustment > 0 && pace_progress->variant < rank) ||
+            (adjustment < 0 && pace_progress->variant > rank)) {
+            pace = pace_progress->scaled_value;
+            if (adjustment > 0) {
+                pace += (unsigned int)(pace * adjustment) / 100;
+                sign = 1;
+            } else {
+                pace -= (unsigned int)(pace * -adjustment) / 100;
+                sign = -1;
+            }
+            speed = (unsigned int)(pace * 30) /
+                D_8008E7A8[selection->selection][pace_progress->course_flag];
+            speed = (int)speed / 1000;
+            pace_progress->interval = speed + sign;
+        } else {
+            pace = pace_progress->scaled_value;
+            speed = (unsigned int)(pace * 30) /
+                D_8008E7A8[selection->selection][pace_progress->course_flag];
+            speed = (int)speed / 1000;
+            pace_progress->interval = speed;
+        }
+        i++;
+    } while (i < 8);
+
+    i = 0;
+    if (mode == 0) {
+        next = 0;
+        players = D_8009B590;
+sync_player:
+        {
+            player = (Sbc2RacePlayer *)*players;
+            player_progress = (BpRider *)player->progress;
+            player_progress->active = player->surfaces[0].surface;
+            player_progress->unknown_62 = player_progress->interval / 2;
+            player_progress->variant = player->position;
+            racers[next++] = player_progress->character;
+            if ((player_progress->unknown_66 == 0 ||
+                 (player_progress->active >= player_progress->course_value &&
+                  player_progress->unknown_66 <= 0)) &&
+                (D_800910BA < 0 || i == 0)) {
+                player_progress->unknown_66 = D_8009103C;
+                if (i == 0 && player->lap == 3) {
+                    player->lap++;
+                }
+            }
+            i++;
+            players++;
+        }
+        if (i < 3) goto sync_player;
+        i = 0;
+    }
+
+    /* BpRider.active is the current route node. The halfwords at 0x62
+       and 0x66 hold elapsed ticks and finish time during a race. */
+    racer_base = racers;
+    links = D_8009A540;
+    offset = 0;
+    do {
+        progress = (BpRider *)((char *)&D_80091054 + offset);
+        if (paused == 0) {
+            if (progress->option >= 0) {
+                progress->option--;
+            } else if (D_8009103C < 0 && progress->variant == 1) {
+                D_8009103C = 0;
+            }
+        }
+        j = 3;
+        if (mode == 0) {
+            for (j = 0; j < 3; j++) {
+                if (progress->character == racer_base[j]) break;
+            }
+        }
+        if (paused == 0 && j >= 3 && progress->option < 0) {
+            int character;
+
+            elapsed = progress->unknown_62;
+            character = progress->character;
+            if (mode == 0 && D_80091020[character] < 3) {
+                if (progress->variant < rank) {
+                    next = position + 3;
+                    next = next > progress->course_value ? progress->course_value - 1 : next;
+                } else {
+                    next = position - 2;
+                    next = next < 0 ? 0 : next;
+                }
+                if (progress->active < progress->course_value && progress->course_value <= next) {
+                    progress->active = progress->course_value;
+                    elapsed = progress->interval;
+                } else {
+                    progress->active = next;
+                    elapsed = 0;
+                }
+            }
+            if (elapsed >= progress->interval) {
+                next = progress->active;
+                for (j = 0; j < D_8009A544; j++) {
+                    link = &links[j];
+                    if (next == link->node) {
+                        next = link->alternate;
+                        if (next < 0 || progress->course_flag == 0) {
+                            next = link->next;
+                        }
+                        break;
+                    }
+                }
+                if (j >= D_8009A544) next++;
+                if (progress->course_value <= next) {
+                    if (progress->unknown_66 <= 0) {
+                        progress->unknown_66 = D_8009103C;
+                    }
+                    next = progress->course_value;
+                }
+                /* Store the node through the same halfword view as D_80091054. */
+                *(short *)progress = next;
+                elapsed = 0;
+            } else {
+                elapsed++;
+            }
+            progress->unknown_62 = elapsed;
+        }
+        i++;
+        offset += sizeof(BpRider);
+    } while (i < 8);
+    if (D_800910B8 < 0) {
+        func_80060C58();
+    } else {
+        func_8006094C();
     }
 }

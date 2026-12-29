@@ -157,8 +157,11 @@ segments:
     - c
     - func_8006023C
   - - 22664
+    - c
+    - func_800603F0
+  - - 24036
     - asm
-    - body_after_8006023C
+    - body_after_800603F0
   - - 25112
     - c
     - func_80060D80
