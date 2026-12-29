@@ -790,8 +790,8 @@ segments:
     - c
     - func_8007EF60
   - - 148560
-    - asm
-    - body_after_8007EF60
+    - c
+    - func_8007EFB8
   - - 150204
     - c
     - func_8007F624

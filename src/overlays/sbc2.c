@@ -813,6 +813,10 @@ extern BpModelHeader *D_8009A570;
 extern GsCOORDINATE2 *D_8009A578; /* D_8009A574[0].coord2 */
 extern BpModelHeader *D_8009B93C;
 
+extern const Sbc2SteeringChances D_8008E1B0;
+extern short D_8009A87C[8];
+extern short D_8009A88C[8];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -15572,4 +15576,152 @@ int func_8006490C(FileLoadState *files, SbcSelectionState *settings)
         GsMapModelingData((u_long *)&D_8009A5D4->unknown_04);
     func_8007EF60((BpPathRow *)((PlayerAssetLoadState *)files)->variant_data);
     return func_80064D64();
+}
+
+// FUNCTION: SBC2.BIN:0x8007EFB8
+unsigned int func_8007EFB8(int player, int surface, int x, int z, int rider_mode,
+                           int direction, int speed, int max_speed, int surface_mode,
+                           int unused_flag, int turn, int reverse)
+{
+    short angles[2];
+    short node = surface;
+    short heading = direction;
+    short airborne = surface_mode;
+    Sbc2SteeringChances chances = D_8008E1B0;
+    short mirrored = reverse;
+    short previous_angle;
+    short difference;
+    short error;
+    unsigned int flags = 0;
+    unsigned int steering;
+    int delta, dz, distance_sq;
+    int target_x;
+    int offset_x;
+    Sbc2SteeringPathRow *path;
+    unsigned short path_flags;
+    short percent;
+    int second_error, motion_error;
+
+    /* Both paths measure motion in world coordinates. */
+    if (mirrored != 0) {
+        previous_angle = func_8007F770(D_8009A83C[player], D_8009A85C[player], x, z);
+    } else {
+        previous_angle = func_8007F770(D_8009A83C[player], D_8009A85C[player], x, z);
+    }
+    D_8009A83C[player] = x;
+    D_8009A85C[player] = z;
+    if (airborne != 0) {
+        return 0;
+    }
+
+    /* Keep the random decision until the turn input changes. */
+    if (D_8009A87C[player] == turn) {
+        if (D_8009A88C[player] != 0) {
+            if (turn < 0) return 0x2000;
+            if (turn > 0) return 0x8000;
+        }
+    } else {
+        D_8009A87C[player] = turn;
+        if (rand() % 100 < chances.values[player]) {
+            D_8009A88C[player] = 1;
+        } else {
+            D_8009A88C[player] = 0;
+        }
+    }
+
+    path = (Sbc2SteeringPathRow *)D_8009A838;
+    offset_x = path[node].offset_x[player];
+    if (offset_x != 0 || path[node].offset_z[player] != 0) {
+        if (mirrored != 0) {
+            target_x = -path[node].x[player] - offset_x;
+        } else {
+            target_x = path[node].x[player] + offset_x;
+        }
+        delta = x - target_x;
+        dz = z - (((Sbc2SteeringPathRow *)D_8009A838)[node].z[player] +
+                  ((Sbc2SteeringPathRow *)D_8009A838)[node].offset_z[player]);
+        delta *= delta;
+        dz *= dz;
+        distance_sq = delta + dz;
+        if (distance_sq < 12000000) {
+            flags |= 0x40;
+            if (distance_sq < 800000) {
+                return 0;
+            }
+            return flags;
+        }
+    }
+
+    path_flags = ((Sbc2SteeringPathRow *)D_8009A838)[node].flags[player];
+    if (path_flags & 1) {
+        flags |= 0x1000;
+    } else if (path_flags & 2) {
+        flags |= 0x4000;
+    }
+    motion_error = __builtin_abs(heading - previous_angle);
+    if (motion_error > 0x300) flags |= 0x80;
+
+    if (mirrored != 0) {
+        Sbc2SteeringPathRow *current = (Sbc2SteeringPathRow *)D_8009A838;
+        Sbc2SteeringPathRow *rows;
+        short next;
+
+        angles[0] = func_8007F770(x, z, -current[node].x[player], current[node].z[player]);
+        rows = (Sbc2SteeringPathRow *)D_8009A838;
+        next = rows[node].next[player];
+        angles[1] = func_8007F770(x, z, -rows[next].x[player], rows[next].z[player]);
+    } else {
+        Sbc2SteeringPathRow *current = (Sbc2SteeringPathRow *)D_8009A838;
+        Sbc2SteeringPathRow *rows;
+        short next;
+
+        angles[0] = func_8007F770(x, z, current[node].x[player], current[node].z[player]);
+        rows = (Sbc2SteeringPathRow *)D_8009A838;
+        next = rows[node].next[player];
+        angles[1] = func_8007F770(x, z, rows[next].x[player], rows[next].z[player]);
+    }
+
+    difference = __builtin_abs(angles[0] - heading);
+    if (difference > 0x600) {
+        delta = __builtin_abs(angles[1] - heading);
+        error = delta;
+    } else {
+        second_error = angles[1] - heading;
+        if (second_error < 0) second_error = -second_error;
+        error = (difference + second_error) / 2;
+    }
+
+    /* Choose the turn direction across the signed angle wrap. */
+    if (angles[1] > 0) {
+        if (heading > 0) {
+            if (heading < angles[1]) steering = 0x2000;
+            else steering = 0x8000;
+        } else {
+            if (error > 0x800) steering = 0x8000;
+            else steering = 0x2000;
+        }
+    } else {
+        if (heading < 0) {
+            if (heading < angles[1]) steering = 0x2000;
+            else steering = 0x8000;
+        } else {
+            if (error > 0x800) steering = 0x2000;
+            else steering = 0x8000;
+        }
+    }
+
+    if (error > 0x30) {
+        if (error > 0xC0) flags &= 0xBFFF;
+        if (error > 0x300) flags |= 0x80;
+        flags |= steering;
+    }
+
+    percent = ((Sbc2SteeringPathRow *)D_8009A838)[node].percent[player];
+    if (percent != 100 && max_speed / 100 * percent < speed) {
+        flags |= 0x80;
+    }
+    if (flags & 0x80) {
+        if (!(flags & 0xA000)) flags &= 0xFF7F;
+    }
+    return flags;
 }

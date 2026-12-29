@@ -878,4 +878,18 @@ typedef struct Sbc2Course13Resources {
     u_long *frames;
 } Sbc2Course13Resources;
 
+typedef struct Sbc2SteeringChances {
+    short values[8];
+} Sbc2SteeringChances;
+
+typedef struct Sbc2SteeringPathRow {
+    int x[8];
+    int z[8];
+    short offset_x[8];
+    short offset_z[8];
+    short next[8];
+    short percent[8];
+    unsigned short flags[8];
+} Sbc2SteeringPathRow;
+
 #endif
