@@ -1122,4 +1122,10 @@ typedef union OmtButtonWork {
 
 int func_80087288(SelectionRecord *data, unsigned int *entry, int course, int rank);
 
+typedef struct OmtMarkerTextures {
+    Sprite16Texture entries[2];
+} OmtMarkerTextures;
+
+PACKET *func_80088568(GsOT_TAG *tag, PACKET *packet, int x, int y, int spacing);
+
 #endif

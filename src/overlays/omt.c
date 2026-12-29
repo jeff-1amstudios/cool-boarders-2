@@ -867,6 +867,8 @@ extern unsigned char *func_8001DB10(unsigned long *ordering_table, unsigned char
 extern unsigned char *func_8001DD60(unsigned long *ordering_table, TILE_16 *packet,
                                    int row, int column, CVECTOR *color);
 
+extern OmtMarkerTextures D_800935C8;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9854,6 +9856,28 @@ draw_label:
         offset += 10;
     } while (i < 3);
     return packet;
+}
+
+// FUNCTION: OMT.BIN:0x80088568
+PACKET *func_80088568(GsOT_TAG *tag, PACKET *packet, int x, int y, int spacing)
+{
+    OmtMarkerTextures textures;
+    int i;
+    int shade;
+
+    textures = D_800935C8;
+    i = 0;
+    shade = 0x80;
+    x = x - spacing / 2 - 8;
+    do {
+        /* This caller passes both coordinates in full registers. */
+        packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int,
+                                          Sprite16Texture *, unsigned char))func_80012AE8)(
+            (unsigned long *)tag, (SPRT_16 *)packet, x, y, &textures.entries[i], shade);
+        x += spacing;
+        i++;
+    } while (i < 2);
+    return (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet, 0x17);
 }
 
 // FUNCTION: OMT.BIN:0x8008A3D4
