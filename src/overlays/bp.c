@@ -194,7 +194,7 @@ extern CardGameSettings *D_8009FA54;
 extern CardAudioSettings *D_8009FC88;
 extern int *D_8009FC4C;
 extern CardGameRecord *D_8009FA40;
-extern int D_8009FC84;
+extern BpPlayerDataBlock *D_8009FC84;
 extern int D_800959FC;
 extern int D_80095A00;
 extern int D_80095A04;
@@ -2295,7 +2295,7 @@ int func_8005AB6C(FileLoadState *state)
         state->file_5c = 0;
     }
     func_80012770(320, 240);
-    D_8009FC84 = state->unknown_04;
+    D_8009FC84 = (void *)state->unknown_04;
     saved_record = ((BpSelectionView *)D_8009FC94)->record;
     switch (((BpSelectionView *)D_8009FC94)->mode) {
     case 0:
@@ -22157,4 +22157,11 @@ PACKET *func_8008FA9C(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
         }
     }
     return packet;
+}
+
+// FUNCTION: BP.BIN:0x80073420
+int func_80073420(BpPlayer *player)
+{
+    *D_8009FC84 = *(BpPlayerDataBlock *)&player->unknown_0200[0xABC];
+    return sizeof(BpPlayerDataBlock);
 }

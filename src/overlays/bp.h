@@ -1866,4 +1866,8 @@ struct TMD_P_TNF3 {
     u_short pad2;
 };
 
+typedef struct BpPlayerDataBlock {
+    unsigned int words[0x3BF4 / sizeof(unsigned int)];
+} BpPlayerDataBlock;
+
 #endif
