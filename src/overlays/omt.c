@@ -821,6 +821,8 @@ extern char D_80092D74[2];
 
 extern int abs(int value);
 
+extern DVECTOR D_8009BFC8[4][16];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -16254,4 +16256,69 @@ int func_800730D0(GsOT *ot, char **options, unsigned short count, short x, short
         }
     }
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x80079950
+PACKET *func_80079950(GsOT_TAG *tag, PACKET *cursor, int frame)
+{
+    int row, column;
+    int x, y;
+    int u, v;
+    int velocity_offset;
+    int gravity;
+    unsigned char color, code, length;
+    unsigned short clut;
+    SPRT_8 *sprite;
+    DR_TPAGE *page;
+
+    if (frame == 0) {
+        for (row = 0; row < 4; row++) {
+            for (column = 0; column < 16; column++) {
+                D_8009BFC8[row][column].vx = rand() % 48 - 24;
+                D_8009BFC8[row][column].vy = rand() % 48 - 32;
+            }
+        }
+    }
+    clut = 0x733f;
+    gravity = frame * frame / 2;
+    row = 0;
+    length = 3;
+    code = 0x74;
+    color = 128;
+    do {
+        y = row * 8 - 47;
+        v = row * 8;
+        column = 0;
+        u = -128;
+        velocity_offset = row * 64;
+        x = -63;
+        do {
+            sprite = (SPRT_8 *)cursor;
+            cursor += sizeof(SPRT_8);
+            ((PrimitiveTag *)sprite)->length = length;
+            sprite->code = code;
+            sprite->x0 = x;
+            sprite->x0 = x + ((DVECTOR *)((char *)D_8009BFC8 + velocity_offset))->vx * frame;
+            sprite->y0 = y;
+            sprite->y0 = y + (((DVECTOR *)((char *)D_8009BFC8 + velocity_offset))->vy * frame + gravity);
+            sprite->u0 = u;
+            u += 8;
+            sprite->sdk_unnamed_2 = v;
+            sprite->clut = clut;
+            sprite->r0 = sprite->g0 = sprite->b0 = color;
+            velocity_offset += sizeof(DVECTOR);
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+            x += 8;
+            column++;
+        } while (column < 16);
+        row++;
+    } while (row < 4);
+    page = (DR_TPAGE *)cursor;
+    cursor += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)page)->length = 1;
+    page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ? 0xe1000815 : 0xe1000215;
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    return cursor;
 }

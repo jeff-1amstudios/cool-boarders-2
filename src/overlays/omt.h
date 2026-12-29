@@ -1089,4 +1089,6 @@ int func_800730D0(GsOT *ot, char **options, unsigned short count, short x, short
 
 void func_80073734(OmtPlayerResources *resource, short *values, BpRunRecord *saved);
 
+PACKET *func_80079950(GsOT_TAG *tag, PACKET *cursor, int frame);
+
 #endif
