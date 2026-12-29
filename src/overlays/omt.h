@@ -1007,4 +1007,39 @@ void func_8006A408(GsOT *ot, BpScore *score, void *work, int paused, int duratio
 void func_8006ACF4(GsOT *ot, void *work, int count, BpRunScore *scores,
                    int score_count, int x, int y, int mode, int penalty);
 
+typedef struct OmtCoursePlayer {
+    BpStartLocation location;
+    unsigned char unknown_01c[12];
+    BpSurfaceState surface;
+    BpSurfaceState previous_surface;
+    unsigned char unknown_0d8[0x58];
+    BpSurfaceState alternate_surface;
+    unsigned char unknown_188[0x52];
+    short heading;
+    unsigned char unknown_1dc[0x55c];
+    int motion_active;
+    unsigned char unknown_73c[4];
+    short motion_angle;
+    unsigned char unknown_742[0x2c];
+    short previous_turn;
+    short turn;
+    unsigned char unknown_772[0x4e2];
+    int fallback_mode;
+    unsigned char unknown_c58[0x3c78];
+    VECTOR acceleration;
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[10];
+    short course_state;
+    unsigned char unknown_4900[2];
+    short course_heading;
+    short steering;
+    short turn_side;
+    short course_timer;
+    signed char course;
+    signed char point;
+    unsigned char unknown_490c[6];
+    short input_mode;
+} OmtCoursePlayer;
+
 #endif
