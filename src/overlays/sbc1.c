@@ -167,7 +167,7 @@ extern int D_8008C4A8;
 extern void func_80063158();
 extern void func_800631A0(int selection);
 extern void func_80089620(void *first, void *second, void *third);
-extern void func_80074518(BpPlayer *player, short *settings, int mode);
+extern void func_80074518(BpPlayer *player, short *values, BpRunRecord *saved);
 extern void func_80070350(void);
 extern void func_8005AF40(int selection, int enabled, int option, int fourth, int load_mode);
 extern void func_80064ED4(int mode);
@@ -8371,6 +8371,51 @@ void func_800744BC(void)
         course++;
         offset += 0x2B8;
     } while (course < 10);
+}
+
+// FUNCTION: SBC1.BIN:0x80074518
+void func_80074518(BpPlayer *player, short *values, BpRunRecord *saved)
+{
+    BpRunRecord *record = &((BpRunPlayer *)player)->record;
+    int course = D_80090C44->selection;
+    int i, j;
+    int offset;
+    int *counts;
+
+    ((BpRunPlayer *)player)->word_0cb8 = 0;
+    ((BpRunPlayer *)player)->word_0cb4 = 0;
+    bzero((unsigned char *)record, sizeof(*record));
+    *(int *)record = 0;
+    record->mode = D_8008C514;
+    record->course = course;
+    record->values[0] = values[0];
+    record->values[1] = values[1];
+    record->value_0e = 0;
+    record->value_10 = 0;
+    record->value_12 = 0;
+    record->word_04 = 0;
+    i = 0;
+    offset = 0x14;
+    do {
+        func_800746D0((BpRunScore *)((char *)record + offset));
+        i++;
+        offset += sizeof(BpRunScore);
+    } while (i < 6);
+    func_800746D0(&((BpRunPlayer *)player)->score);
+    counts = D_800909D8;
+    i = 0;
+    ((BpRunPlayer *)player)->current_score = &record->scores[0];
+    do {
+        record->offsets[i] = 0;
+        for (j = 0; j < i; j++) {
+            record->offsets[i] += counts[j];
+        }
+        i++;
+    } while (i < 4);
+    if (saved != 0 && saved->signature != 0 &&
+        saved->course == D_80090C44->selection && saved->mode == D_8008C514) {
+        *record = *saved;
+    }
 }
 
 // FUNCTION: SBC1.BIN:0x800746D0
