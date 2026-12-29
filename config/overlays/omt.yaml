@@ -904,8 +904,11 @@ segments:
     - c
     - func_8008C94C
   - - 207020
+    - c
+    - func_8008D414
+  - - 208696
     - asm
-    - body_328AC
+    - body_32F38
   - - 214112
     - c
     - func_8008EFC8

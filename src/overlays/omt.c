@@ -19241,3 +19241,166 @@ PACKET *func_8008C94C(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
     }
     return (PACKET *)packet;
 }
+
+// FUNCTION: OMT.BIN:0x8008D414
+POLY_G3 *func_8008D414(BpG3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
+                       POLY_G3 *packet, int count, int shift, GsOT *ot, BpG3Scratch *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    long p, flag, depth, z0, z1, z2, area;
+    SVECTOR *v0, *v1, *v2, *n0, *n1, *n2;
+    GsOT_TAG *tag;
+    int visible;
+    short code0, code1, code2;
+    int i, points;
+
+    while (count != 0) {
+        color.r = primitive->color.r;
+        color.g = primitive->color.g;
+        color.b = primitive->color.b;
+        color.cd = 0x30;
+
+        v0 = &vertices[primitive->v0];
+        v1 = &vertices[primitive->v1];
+        v2 = &vertices[primitive->v2];
+        n0 = &normals[primitive->n0];
+        n1 = &normals[primitive->n1];
+        n2 = &normals[primitive->n2];
+
+        /* Transform and project all three vertices. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r"(v0), "r"(v1), "r"(v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\tswc2 $13, 0(%1)\n\tswc2 $14, 0(%2)"
+            : : "r"(&scratch->screen[0]), "r"(&scratch->screen[1]),
+                "r"(&scratch->screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(&p) : "memory");
+        {
+            volatile long *dest = &flag;
+            long status;
+
+            /* Keep the FLAG destination live through the transfer delay.
+             * The conservative clobbers reproduce the original t4 scratch choice. */
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+            *dest = status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
+        __asm__ volatile (
+            "swc2 $17, 0(%0)\n\tswc2 $18, 0(%1)\n\tswc2 $19, 0(%2)"
+            : : "r"(&z0), "r"(&z1), "r"(&z2) : "memory");
+
+        if (depth >= D_8009BD1C) {
+            if (flag >= 0) {
+                visible = func_8008BC7C(&scratch->screen[0], &scratch->screen[1],
+                                        &scratch->screen[2]);
+            }
+            if (flag >= 0 && visible == -1) {
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r"(*(long *)&scratch->screen[0]), "r"(*(long *)&scratch->screen[1]),
+                        "r"(*(long *)&scratch->screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                if (area > 0) {
+                    depth >>= shift;
+                    tag = &ot->org[depth];
+                    SetPolyG3(packet);
+                    __asm__ volatile (
+                        "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                        "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                        "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                        : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                    __asm__ volatile (
+                        "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                        : : "r"(&color) : "memory");
+                    __asm__ volatile (
+                        "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                        : : "r"(&scratch->colors[0]), "r"(&scratch->colors[1]),
+                            "r"(&scratch->colors[2]) : "memory");
+
+                    /* Copy packed screen coordinates and colors as aligned words. */
+                    *(u_long *)&packet->x0 = *(u_long *)&scratch->screen[0];
+                    *(u_long *)&packet->x1 = *(u_long *)&scratch->screen[1];
+                    *(u_long *)&packet->x2 = *(u_long *)&scratch->screen[2];
+                    *(u_long *)&packet->r0 = *(u_long *)&scratch->colors[0];
+                    *(u_long *)&packet->r1 = *(u_long *)&scratch->colors[1];
+                    *(u_long *)&packet->r2 = *(u_long *)&scratch->colors[2];
+                    packet->code = 0x30;
+                    ((GsOT_TAG *)packet)->p = tag->p;
+                    tag->p = (u_long)packet;
+                    packet++;
+                }
+            } else {
+                if (flag >= 0) {
+                    visible = -1;
+                } else {
+                    code0 = BpClipCode(scratch->screen[0].vx, scratch->screen[0].vy);
+                    code1 = BpClipCode(scratch->screen[1].vx, scratch->screen[1].vy);
+                    code2 = BpClipCode(scratch->screen[2].vx, scratch->screen[2].vy);
+                    if (!code0 || !code1 || !code2 ||
+                        ((code0 & 3) != (code1 & 3) && (code0 & 12) != (code1 & 12)) ||
+                        ((code1 & 3) != (code2 & 3) && (code1 & 12) != (code2 & 12)) ||
+                        ((code2 & 3) != (code0 & 3) && (code2 & 12) != (code0 & 12))) {
+                        visible = -1;
+                    } else {
+                        visible = 0;
+                    }
+                }
+
+                if (visible == -1) {
+                    __asm__ volatile (
+                        "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                        "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                        "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                        : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                    __asm__ volatile (
+                        "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                        : : "r"(&color) : "memory");
+                    __asm__ volatile (
+                        "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                        : : "r"(&scratch->colors[0]), "r"(&scratch->colors[1]),
+                            "r"(&scratch->colors[2]) : "memory");
+                    points = Clip3GP(v0, v1, v2, &scratch->colors[0], &scratch->colors[1],
+                                     &scratch->colors[2], clipped);
+                    if (points >= 3) {
+                        __asm__ volatile (
+                            "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                            "nop\n\tnop\n\tcop2 0x1400006"
+                            : : "r"(*(long *)&clipped[0]->sxy), "r"(*(long *)&clipped[1]->sxy),
+                                "r"(*(long *)&clipped[2]->sxy));
+                        __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                        if (area > 0) {
+                            depth >>= shift;
+                            tag = &ot->org[depth];
+                            /* Fan the clipped polygon around its first vertex. */
+                            for (i = 1; i < points - 1; i++) {
+                                SetPolyG3(packet);
+                                *(u_long *)&packet->x0 = *(u_long *)&clipped[i]->sxy;
+                                *(u_long *)&packet->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                *(u_long *)&packet->x2 = *(u_long *)&clipped[0]->sxy;
+                                *(u_long *)&packet->r0 = *(u_long *)&clipped[i]->rgb;
+                                *(u_long *)&packet->r1 = *(u_long *)&clipped[i + 1]->rgb;
+                                *(u_long *)&packet->r2 = *(u_long *)&clipped[0]->rgb;
+                                packet->code = 0x30;
+                                ((GsOT_TAG *)packet)->p = tag->p;
+                                tag->p = (u_long)packet;
+                                packet++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        primitive++;
+        count--;
+    }
+    return packet;
+}
