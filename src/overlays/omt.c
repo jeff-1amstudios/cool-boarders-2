@@ -7539,6 +7539,310 @@ void func_800775D4(unsigned char red, unsigned char green, unsigned char blue, i
     } while (ring < 7);
 }
 
+// FUNCTION: OMT.BIN:0x80077800
+void func_80077800(GsOT *ot, void *buffer, int distance)
+{
+    enum { INVALID_SXY = 0x7FFF7FFF, COLUMNS = 16 };
+    MATRIX matrix;
+    volatile MATRIX *translation;
+    SVECTOR center;
+    SVECTOR *pole;
+    long ty, tz;
+    unsigned long matrix_address;
+    long projection = 0;
+    BpRingScratch *scratch;
+    long *screen;
+    short *texture_x;
+    unsigned short *texture_u;
+    BpRingRenderState *state;
+    GsOT_TAG *tag;
+    long control;
+    volatile void *transfer;
+    SVECTOR *vertex;
+    long *screen_out;
+    volatile long *flag_out;
+    long *flag;
+    long *pole_flag;
+
+    PushMatrix();
+    if (distance > 0) {
+        projection = ReadGeomScreen();
+        GsSetProjection(distance);
+    }
+
+    /* Keep the camera rotation and remove its translation for the dome. */
+    do {
+        matrix = D_80058EE0;
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        matrix_address = (unsigned long)&matrix;
+    } while (0);
+    /* Rejoin the address halves so GCC keeps one base for the GTE loads. */
+    translation = (volatile MATRIX *)((matrix_address & 0xFFFF0000UL) |
+                                      (unsigned short)matrix_address);
+    /* Reuse the TRX temporary for FLAG. The clobbers reserve scratch registers. */
+    transfer = translation;
+    control = translation->t[0];
+    ty = translation->t[1];
+    __asm__ volatile ("ctc2 %1, $5" : "=r" (transfer) : "r" (control), "0" (transfer), "r" (&matrix)
+                      : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+    tz = ((volatile MATRIX *)transfer)->t[2];
+    __asm__ volatile ("ctc2 %0, $6" : : "r" (ty)
+                      : "$12", "$13", "memory");
+    __asm__ volatile ("ctc2 %0, $7" : : "r" (tz)
+                      : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9",
+                        "$10", "$11", "$12", "$13", "$14", "memory");
+
+    /* Project the pole. Each RTPS runs while we prepare its packet or UVs. */
+    do {
+        center.vy = -4096;
+        center.vx = center.vz = 0;
+        pole = &center;
+    } while (0);
+    __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                      : "=r" (transfer) : "0" (pole), "m" (center)
+                      : "memory");
+    texture_x = ((BpRingScratch *)buffer)->texture_x;
+    /* Keep the load address live through RTPS. Reserve a scratch output
+       while preparing the ordering table and the FLAG destination. */
+    do {
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x180001"
+                          : "=r" (flag_out) : "r" (transfer) : "$2", "$3", "memory");
+        tag = ot->org + ((1 << ot->length) - 1);
+        scratch = buffer;
+        screen = scratch->screen;
+        texture_u = scratch->texture_u;
+        state = &scratch->state;
+        state->center = INVALID_SXY;
+        state->tag = tag;
+        state->next = D_80058ACC;
+        pole_flag = &state->flag;
+    } while (0);
+    __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                      : "=r" (control), "=r" (transfer) : "1" (pole_flag) : "memory");
+    *(volatile long *)transfer = control;
+    /* Keep the original screen address and the GTE transfer copy in
+       separate operands for each SWC2. Both addresses pass through unchanged. */
+    if (state->flag >= 0) {
+        screen_out = &state->center;
+        __asm__ volatile ("swc2 $14, 0(%0)"
+                          : "=r" (transfer), "=r" (screen_out)
+                          : "0" (screen_out), "1" (screen_out) : "memory");
+    }
+
+    /* The fan defines the first ring of screen positions for the quad strips.
+       Keep the transfer address live through each projection. The tied
+       FLAG address passes through CFC2 unchanged for the C store. */
+    state->vertex = 0;
+    state->column = 0;
+    do {
+        vertex = D_8009AF80 + state->vertex;
+        __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                          : "=r" (transfer) : "0" (vertex), "m" (*vertex)
+                          : "$2", "$14", "$15", "memory");
+        screen[state->column] = INVALID_SXY;
+        __asm__ volatile ("cop2 0x180001" : : "r" (transfer) : "memory");
+        texture_x[state->column] = state->column * 47;
+        texture_u[state->column] = texture_x[state->column] & 127;
+        __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                          : "=r" (control), "=r" (transfer) : "1" (&state->flag) : "memory");
+        *(volatile long *)transfer = control;
+        if (state->flag >= 0) {
+            screen_out = &screen[state->column];
+            __asm__ volatile ("swc2 $14, 0(%0)"
+                              : "=r" (transfer), "=r" (screen_out)
+                              : "0" (screen_out), "1" (screen_out) : "memory");
+        }
+        if (state->column > 0 && state->center != INVALID_SXY &&
+            screen[state->column] != INVALID_SXY &&
+            screen[state->column - 1] != INVALID_SXY) {
+            POLY_F3 *packet = (POLY_F3 *)state->next;
+            state->next += sizeof(POLY_F3);
+            state->triangle = packet;
+            /* Copy the packed RGB word, then replace its last byte with the opcode. */
+            *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_8009AF84;
+            ((GsOT_TAG *)state->triangle)->num = 4;
+            state->triangle->code = 0x20;
+            *(long *)&state->triangle->x0 = state->center;
+            *(long *)&state->triangle->x1 = screen[state->column];
+            *(long *)&state->triangle->x2 = screen[state->column - 1];
+            ((GsOT_TAG *)state->triangle)->p = state->tag->p;
+            state->tag->p = (unsigned long)state->triangle;
+        }
+        state->vertex++;
+        state->column++;
+    } while (state->column < COLUMNS);
+    if (state->center != INVALID_SXY && screen[0] != INVALID_SXY &&
+        screen[COLUMNS - 1] != INVALID_SXY) {
+        POLY_F3 *packet = (POLY_F3 *)state->next;
+        state->next += sizeof(POLY_F3);
+        state->triangle = packet;
+        *(long *)&state->triangle->x0 = state->center;
+        *(long *)&state->triangle->x1 = screen[0];
+        *(long *)&state->triangle->x2 = screen[COLUMNS - 1];
+        *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_8009AF84;
+        ((GsOT_TAG *)state->triangle)->num = 4;
+        state->triangle->code = 0x20;
+        ((GsOT_TAG *)state->triangle)->p = state->tag->p;
+        state->tag->p = (unsigned long)state->triangle;
+    }
+
+    /* Draw two flat rings. Update the previous row in place, one column
+       behind the projection, keeping its first point for the closing quad. */
+    state->row = 1;
+    do {
+        state->column = 0;
+        do {
+            vertex = D_8009AF80 + state->vertex;
+            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                              : "=r" (transfer) : "0" (vertex), "m" (*vertex)
+                              : "$2", "$14", "$15", "memory");
+            state->current = INVALID_SXY;
+            __asm__ volatile ("nop\n\tcop2 0x180001" : : "r" (transfer) : "memory");
+            state->quad = (POLY_F4 *)state->next;
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_8009AF84;
+            ((GsOT_TAG *)state->quad)->num = 5;
+            state->quad->code = 0x28;
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=r" (control), "=r" (transfer) : "1" (&state->flag) : "memory");
+            *(volatile long *)transfer = control;
+            if (state->flag >= 0) {
+                screen_out = &state->current;
+                __asm__ volatile ("swc2 $14, 0(%0)"
+                                  : "=r" (transfer), "=r" (screen_out)
+                                  : "0" (screen_out), "1" (screen_out) : "memory");
+            }
+            if (state->column == 0) {
+                state->first = screen[0];
+            } else {
+                if (state->current != INVALID_SXY && state->previous != INVALID_SXY &&
+                    screen[state->column] != INVALID_SXY &&
+                    screen[state->column - 1] != INVALID_SXY) {
+                    state->next += sizeof(POLY_F4);
+                    *(long *)&state->quad->x0 = state->previous;
+                    *(long *)&state->quad->x1 = state->current;
+                    *(long *)&state->quad->x2 = screen[state->column - 1];
+                    *(long *)&state->quad->x3 = screen[state->column];
+                    ((GsOT_TAG *)state->quad)->p = state->tag->p;
+                    state->tag->p = (unsigned long)state->quad;
+                }
+                screen[state->column - 1] = state->previous;
+            }
+            state->previous = state->current;
+            state->vertex++;
+            state->column++;
+        } while (state->column < COLUMNS);
+        if (screen[COLUMNS - 1] != INVALID_SXY && state->first != INVALID_SXY &&
+            state->previous != INVALID_SXY && screen[0] != INVALID_SXY) {
+            POLY_F4 *packet = (POLY_F4 *)state->next;
+            state->next += sizeof(POLY_F4);
+            state->quad = packet;
+            *(long *)&state->quad->x0 = screen[COLUMNS - 1];
+            *(long *)&state->quad->x1 = state->first;
+            *(long *)&state->quad->x2 = state->previous;
+            *(long *)&state->quad->x3 = screen[0];
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_8009AF84;
+            ((GsOT_TAG *)state->quad)->num = 5;
+            state->quad->code = 0x28;
+            ((GsOT_TAG *)state->quad)->p = state->tag->p;
+            state->tag->p = (unsigned long)state->quad;
+        }
+        screen[COLUMNS - 1] = state->previous;
+        state->row++;
+    } while (state->row < 3);
+
+    /* Six textured rings use the same wraparound strip order. */
+    state->v_start = 0;
+    state->row = 1;
+    do {
+        state->column = 0;
+        state->v_end = ((state->row + 1) * 255) / 7;
+        do {
+            vertex = D_8009AF80 + state->vertex;
+            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                              : "=r" (transfer) : "0" (vertex), "m" (*vertex)
+                              : "$2", "$14", "$15", "memory");
+            state->textured = (POLY_FT4 *)state->next;
+            __asm__ volatile ("cop2 0x180001" : "=r" (flag) : "r" (transfer) : "memory");
+            ((GsOT_TAG *)state->textured)->num = 9;
+            state->textured->code = 0x2C;
+            state->textured->clut = 0x7FF0;
+            do {
+                flag = &state->flag;
+                state->current = INVALID_SXY;
+            } while (0);
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=r" (control), "=r" (transfer) : "1" (flag) : "memory");
+            *(volatile long *)transfer = control;
+            if (state->flag >= 0) {
+                screen_out = &state->current;
+                __asm__ volatile ("swc2 $14, 0(%0)"
+                                  : "=r" (transfer), "=r" (screen_out)
+                                  : "0" (screen_out), "1" (screen_out) : "memory");
+            }
+            if (state->column == 0) {
+                state->first = screen[0];
+            } else {
+                if (state->previous != INVALID_SXY && state->current != INVALID_SXY &&
+                    screen[state->column - 1] != INVALID_SXY &&
+                    screen[state->column] != INVALID_SXY) {
+                    state->next += sizeof(POLY_FT4);
+                    state->textured->r0 = state->textured->g0 = state->textured->b0 = 128;
+                    state->textured->tpage =
+                        ((((texture_x[state->column - 1] >> 1) + 640) & 0x3C0) >> 6) | 128;
+                    state->textured->u0 = state->textured->u2 = texture_u[state->column - 1];
+                    state->textured->v0 = state->textured->v1 = state->v_start;
+                    state->textured->u1 = state->textured->u3 =
+                        texture_u[state->column - 1]
+                        + texture_x[state->column] - texture_x[state->column - 1];
+                    state->textured->v2 = state->textured->v3 = state->v_end;
+                    *(long *)&state->textured->x0 = screen[state->column - 1];
+                    *(long *)&state->textured->x1 = screen[state->column];
+                    *(long *)&state->textured->x2 = state->previous;
+                    *(long *)&state->textured->x3 = state->current;
+                    ((GsOT_TAG *)state->textured)->p = state->tag->p;
+                    state->tag->p = (unsigned long)state->textured;
+                }
+                screen[state->column - 1] = state->previous;
+            }
+            state->previous = state->current;
+            state->vertex++;
+            state->column++;
+        } while (state->column < COLUMNS);
+        if (screen[COLUMNS - 1] != INVALID_SXY && state->first != INVALID_SXY &&
+            state->previous != INVALID_SXY && screen[0] != INVALID_SXY) {
+            POLY_FT4 *packet = (POLY_FT4 *)state->next;
+            state->next += sizeof(POLY_FT4);
+            state->textured = packet;
+            ((GsOT_TAG *)state->textured)->num = 9;
+            state->textured->code = 0x2C;
+            state->textured->r0 = state->textured->g0 = state->textured->b0 = 128;
+            state->textured->tpage =
+                ((((texture_x[COLUMNS - 1] >> 1) + 640) & 0x3C0) >> 6) | 128;
+            state->textured->clut = 0x7FF0;
+            state->textured->u0 = state->textured->u2 = texture_u[COLUMNS - 1];
+            state->textured->v0 = state->textured->v1 = state->v_start;
+            state->textured->u1 = state->textured->u3 =
+                texture_u[COLUMNS - 1] + (0xFF - (unsigned char)texture_x[COLUMNS - 1]);
+            state->textured->v2 = state->textured->v3 = state->v_end;
+            *(long *)&state->textured->x0 = screen[COLUMNS - 1];
+            *(long *)&state->textured->x1 = state->first;
+            *(long *)&state->textured->x2 = state->previous;
+            *(long *)&state->textured->x3 = screen[0];
+            ((GsOT_TAG *)state->textured)->p = state->tag->p;
+            state->tag->p = (unsigned long)state->textured;
+        }
+        screen[COLUMNS - 1] = state->previous;
+        state->v_start = state->v_end;
+        state->row++;
+    } while (state->row < 7);
+
+    D_80058ACC = state->next;
+    if (projection > 0) {
+        GsSetProjection(projection);
+    }
+    PopMatrix();
+}
+
 // FUNCTION: OMT.BIN:0x800783E4
 void func_800783E4(void)
 {
