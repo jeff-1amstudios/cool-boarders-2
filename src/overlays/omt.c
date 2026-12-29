@@ -197,8 +197,9 @@ extern unsigned int D_8009ACE8;
 extern int D_80093DB4[12];
 extern int D_80093DE4[7];
 extern unsigned char D_80093E84[];
-extern void func_80090B28(void *state, void *first, void *second, void *third,
-                          int count, unsigned int coordinate);
+extern void func_80090B28(BpSetupState *setup, GsDOBJ3 *objects,
+                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                          int object_count, unsigned long pmd_base);
 extern void func_800644D4(void *state, void *second, int index, int start, int end);
 
 extern void func_800139C4(unsigned char *buffer);
@@ -10687,6 +10688,40 @@ void func_800908F8(GsOT_TAG *tag, DR_MODE *mode)
     ((GsOT_TAG *)D_80058ACC)->p = tag->p;
     tag->p = (unsigned long)D_80058ACC;
     D_80058ACC += sizeof(DR_MODE);
+}
+
+// FUNCTION: OMT.BIN:0x80090B28
+void func_80090B28(BpSetupState *setup, GsDOBJ3 *objects,
+                   GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                   int object_count, unsigned long pmd_base)
+{
+    BpAnimationState *state = (BpAnimationState *)setup;
+    GsDOBJ3 *object;
+    int i;
+
+    i = 0;
+    state->active_count = 0;
+    state->objects = objects;
+    state->object_count = object_count;
+    object = objects;
+    for (; i < object_count; i++) {
+        object->attribute = 0x80000000;
+        object->coord2 = coordinates;
+        coordinates->param = parameters;
+        object->pmd = 0;
+        object->base = 0;
+        object->sv = 0;
+        object->id = -1;
+        object++;
+        coordinates++;
+        parameters++;
+    }
+    GsLinkObject3(pmd_base, objects);
+    for (i = 0; i < object_count; i++) {
+        if (objects[i].pmd != 0) {
+            func_80090434(&objects[i]);
+        }
+    }
 }
 
 // FUNCTION: OMT.BIN:0x80090C9C
