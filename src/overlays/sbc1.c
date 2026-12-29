@@ -719,6 +719,15 @@ extern char D_8008A6A8[9];
 extern char D_8008A6B4[5];
 extern SVECTOR D_8008E618;
 
+extern OmtEffects *func_8007973C(int count, CVECTOR *color);
+extern void func_800783B8(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
+extern CVECTOR D_8008A6BC;
+extern unsigned char D_8008C2F4;
+extern unsigned char D_8008C2F5;
+extern unsigned char D_8008C2F6[0x7A];
+extern short D_8008C370;
+extern short D_8008C372[31];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12544,4 +12553,75 @@ void func_8005AF40(int selection, int enabled, int option, int fourth, int load_
         D_8008F998[i] = 0;
         i--;
     } while (i >= 0);
+}
+
+// FUNCTION: SBC1.BIN:0x8005B480
+int func_8005B480(void)
+{
+    CVECTOR color;
+    int i;
+    void *allocation;
+    CVECTOR *selected_color;
+    int alternate;
+    int byte_offset;
+    int allocation_size;
+
+    color = D_8008A6BC;
+    i = 0;
+    do {
+        (&D_80090A00)[i] = func_8001F1A0(sizeof(BpPlayer));
+        allocation = func_8001F1A0(0x1B8);
+        (&D_8008E670)[i] = allocation;
+        if ((&D_80090A00)[i] == 0) {
+            goto fail;
+        }
+        if (allocation == 0) {
+            return 0;
+        }
+        selected_color = 0;
+        if (D_80090C44->selection == 6) {
+            selected_color = &color;
+        }
+        (&D_80090A00)[i]->effects = func_8007973C(8, selected_color);
+        func_8007A200((&D_80090A00)[i]->effects);
+        (&D_80090A00)[i]->buffer_1f4 = D_8008E678[0].unknown_0080 + i * sizeof(BpRider);
+        (&D_80090A00)[i]->buffer_1f8 = D_8008E678[0].unknown_0080 + 0x300 + i * sizeof(BpRider);
+        (&D_80090A00)[i]->buffer_1fc = D_8008E678[0].unknown_0080 + 0xD00 + i * sizeof(BpRider);
+        alternate = i != 0;
+        func_800645AC((BpSetupState *)((&D_80090A00)[i]->unknown_0000 + 0x1E4),
+                      (int)((unsigned char *)(&D_80090A00)[i] + 0xC58), alternate, 0);
+        i++;
+    } while (i < 1);
+    allocation_size = 0x20C0;
+    i = 0;
+    byte_offset = 0;
+    do {
+        GsOT_TAG *tags;
+
+        tags = func_8001F1A0(allocation_size);
+        *(GsOT_TAG **)((unsigned char *)&D_8008F928 + byte_offset) = tags;
+        if (tags == 0) {
+            return 0;
+        }
+        tags = func_8001F1A0(allocation_size);
+        *(GsOT_TAG **)((unsigned char *)&D_8008F92C + byte_offset) = tags;
+        i++;
+        if (tags == 0) {
+            goto fail;
+        }
+        byte_offset += 2 * sizeof(GsOT_TAG *);
+    } while (i < 1);
+    D_8008F948 = func_8001F1A0(20 * sizeof(*D_8008F948));
+    if (D_8008F948 == 0) {
+        goto fail;
+    }
+    D_8008F958 = card_extra_selected_record;
+    func_800783B8((&D_8008C2F4)[D_8008F958 * 8],
+                  (&D_8008C2F5)[D_8008F958 * 8],
+                  D_8008C2F6[D_8008F958 * 8],
+                  (&D_8008C370)[D_8008F958 * 2],
+                  D_8008C372[D_8008F958 * 2]);
+    return -1;
+fail:
+    return 0;
 }
