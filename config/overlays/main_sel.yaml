@@ -158,8 +158,8 @@ segments:
     - c
     - func_80063AE8
   - - 37296
-    - asm
-    - body_91b0
+    - c
+    - func_80063D18
   - - 37688
     - c
     - func_80063EA0

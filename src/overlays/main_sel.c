@@ -9792,3 +9792,34 @@ int func_80079CD4(int index, EndingSelectionView *selection, short *settings, in
     }
     return selected;
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80063D18
+void func_80063D18(short *settings, int selection)
+{
+    unsigned long buffer[1536];
+    RECT rect;
+    int x;
+    short i;
+    unsigned short row_selection;
+
+    row_selection = selection;
+    func_8005D7D0(((SelectionImageRow *)D_8007C0B0)[(short)selection].images[settings[0]]);
+    func_8005D7D0(((SelectionImageRow *)D_8007C0E0)[(short)selection].images[settings[1]]);
+    if (D_800570EA == 0 || D_800570E0 == 0 ||
+        (unsigned short)(selection - 2) > 1) {
+        rect.x = ((int)((unsigned int)row_selection << 16) >> 10) + 0x200;
+        rect.w = 0x30;
+        rect.h = 0x20;
+        for (i = 0; i < settings[0]; i++) {
+            rect.y = 0xa0;
+            StoreImage(&rect, buffer);
+            x = ((int)((unsigned int)row_selection << 16) >> 10) + 0x200;
+            rect.y = 0xc0;
+            MoveImage(&rect, x, 0xa0);
+            rect.y = 0xe0;
+            MoveImage(&rect, x, 0xc0);
+            rect.y = 0xe0;
+            LoadImage(&rect, buffer);
+        }
+    }
+}

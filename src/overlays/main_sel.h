@@ -412,4 +412,10 @@ PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short butt
 unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packet,
                              int result, int x, int y, int selection, int fade);
 
+typedef struct SelectionImageRow {
+    unsigned long *images[3];
+} SelectionImageRow;
+
+void func_80063D18(short *settings, int selection);
+
 #endif
