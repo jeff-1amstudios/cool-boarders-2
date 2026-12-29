@@ -817,6 +817,9 @@ extern const Sbc2SteeringChances D_8008E1B0;
 extern short D_8009A87C[8];
 extern short D_8009A88C[8];
 
+extern unsigned int D_8009A8A0;
+extern short D_8009A8A4;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11888,6 +11891,31 @@ void func_800815B4(void)
         rect.w = 2;
         LoadImage(&rect, D_8009AF68);
         D_80090F8C = 0;
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x80081674
+void func_80081674(int data)
+{
+    RECT rect;
+    u_long *frame;
+    u_long *words = (u_long *)data;
+
+    D_8009A8A0++;
+    if (D_8009A8A0 > 3) {
+        D_8009A8A0 = 0;
+        frame = words + words[D_8009A8A4 + 1];
+        rect.x = 800;
+        rect.y = 0x1C3;
+        rect.w = 0x10;
+        rect.h = 1;
+        LoadImage(&rect, frame + 5);
+        rect.x = 0x2F0;
+        rect.y = 0x100;
+        rect.w = 0x10;
+        rect.h = 0x40;
+        LoadImage(&rect, frame + 16);
+        D_8009A8A4 = (D_8009A8A4 + 1) % 2;
     }
 }
 

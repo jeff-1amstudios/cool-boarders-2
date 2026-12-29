@@ -841,8 +841,8 @@ segments:
     - c
     - func_800815B4
   - - 158476
-    - asm
-    - body_after_800815B4
+    - c
+    - func_80081674
   - - 158712
     - c
     - func_80081760
