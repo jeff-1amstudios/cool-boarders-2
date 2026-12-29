@@ -961,8 +961,8 @@ segments:
     - c
     - func_8008FDCC
   - - 217784
-    - asm
-    - body_352B8
+    - c
+    - func_8008FE20
   - - 218152
     - c
     - func_8008FF90
