@@ -1091,4 +1091,6 @@ void func_80073734(OmtPlayerResources *resource, short *values, BpRunRecord *sav
 
 PACKET *func_80079950(GsOT_TAG *tag, PACKET *cursor, int frame);
 
+void func_8007C89C(int unused, int kind);
+
 #endif
