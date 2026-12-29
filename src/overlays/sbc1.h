@@ -638,4 +638,22 @@ typedef union SbcPmdWork {
     GsDOBJ3 *object;
 } SbcPmdWork;
 
+typedef struct SbcMenuTextures {
+    SpriteTexture entries[12];
+} SbcMenuTextures;
+
+typedef struct SbcMenuBanners {
+    SpriteTexture entries[2];
+} SbcMenuBanners;
+
+typedef struct SbcMenuColumns {
+    int x[7];
+} SbcMenuColumns;
+
+static __inline__ int sbc_menu_position(int origin, int offset)
+{
+    int position = origin + offset;
+    return position;
+}
+
 #endif

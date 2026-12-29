@@ -862,6 +862,18 @@ extern PACKET *GsTMDfastNG4(TMD_P_NG4 *primitive, VERT *vertices, PACKET *packet
 extern PACKET *GsTMDfastTNG4(TMD_P_TNG4 *primitive, VERT *vertices, PACKET *packet,
                              int count, int shift, GsOT *ot);
 
+extern SbcMenuTextures D_8008BC14;
+extern SbcMenuBanners D_8008BC8C;
+extern RECT D_8008BCA0;
+extern CVECTOR D_8008BCA8;
+extern SbcMenuColumns D_8008BCAC;
+extern int func_80015B70(int sample, int volume);
+extern unsigned char *func_8001DFCC(unsigned long *ot, unsigned char *packet,
+    short x, short y, short width, int height, int border, CVECTOR *color,
+    unsigned int shade, unsigned int flags);
+extern unsigned char *func_80082E00(unsigned long *ot, unsigned char *packet,
+    int x, int y, int rank, short *scores, int index, int shift);
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -15515,4 +15527,405 @@ void func_80088E60(GsDOBJ3 *object)
         }
         }
     }
+}
+
+// FUNCTION: SBC1.BIN:0x80081668
+void *func_80081668(u_long *ot, void *packet, unsigned int buttons,
+                    SbcResultState *menu, int *ranks, int x, int y)
+{
+    /* The overlay passes full words for screen coordinates and widths. */
+    typedef SPRT *(*DrawSprite)(u_long *, SPRT *, int, int, SpriteTexture *, unsigned char);
+    typedef unsigned char *(*DrawFrame)(u_long *, unsigned char *, int, int, int, int,
+                                        int, CVECTOR *, unsigned int, unsigned int);
+    int positions[8];
+    CVECTOR colors[2];
+    SbcMenuTextures textures;
+    SbcMenuBanners banners;
+    RECT font;
+    CVECTOR background;
+    SbcMenuColumns columns;
+    int state;
+    int next_timer = -1;
+    int next_scroll_timer = -1;
+    int next_scroll = 0;
+    unsigned int shade = 128;
+    int slide = 0;
+    int line_height;
+    int expand = 0;
+    int pulse = 0;
+    int i, line_y, last;
+    SbcMenuTextures *sprites;
+    int scroll, previous;
+    int rank_value;
+    int row_value;
+    int brightness;
+    int baseline;
+    int intensity;
+    POLY_FT4 *quad;
+
+    textures = D_8008BC14;
+    banners = D_8008BC8C;
+    font = D_8008BCA0;
+    background = D_8008BCA8;
+    columns = D_8008BCAC;
+    switch (menu->mode) {
+    case 8:
+        line_height = (D_8008E5D8.h * 2 + 6) * menu->first_step / menu->second_step;
+        break;
+    case 9:
+    case 10:
+    case 11:
+        line_height = 0;
+        break;
+    default:
+        line_height = D_8008E5D8.h * 2 + 6;
+        break;
+    }
+
+    /* A result with trick text has two extra lines below its score. */
+    line_y = 0;
+    for (i = 0; i < 8; i++) {
+        positions[i] = line_y;
+        line_y += 16;
+        if (menu->scores->riders[ranks[i]].players[menu->scores->stage].active)
+            line_y += line_height;
+    }
+    line_y -= 144;
+    last = -1;
+    for (i = 7; i >= 0; i--) {
+        if (line_y < positions[i])
+            last = i;
+    }
+    if (menu->first_position > 1024) {
+        if (positions[menu->rank] < 128) {
+            menu->first_position = positions[0];
+            menu->rank = 0;
+        } else {
+            i = 0;
+            rank_value = positions[menu->rank];
+            for (; i < 8; i++) {
+                if (rank_value - positions[i] < 112)
+                    break;
+            }
+            menu->first_position = positions[i];
+            menu->rank = i;
+        }
+        if (menu->mode == 0)
+            menu->second_position = menu->first_position;
+    }
+
+    /* Choose the next mode before drawing the current frame. */
+    state = menu->mode;
+    switch (menu->mode) {
+    case 0:
+    case 7:
+        if (buttons & 0x840) {
+            func_80015B70(5, 128);
+            if (menu->mode == 0) {
+                state = 5;
+                next_timer = 30;
+            } else {
+                state = 8;
+                next_timer = 15;
+                next_scroll = positions[0];
+                next_scroll_timer = 15;
+            }
+        } else if (menu->second_timer < 3) {
+            if ((buttons & 0x1000) && menu->rank > 0) {
+                func_80015B70(1, 128);
+                next_scroll_timer = 12;
+                menu->rank--;
+                next_scroll = positions[menu->rank];
+            } else if ((buttons & 0x4000) && last > menu->rank) {
+                func_80015B70(1, 128);
+                next_scroll_timer = 12;
+                menu->rank++;
+                next_scroll = positions[menu->rank];
+            }
+        }
+        break;
+    case 10:
+        if (buttons & 0x840) {
+            func_80015B70(5, 128);
+            state = 11;
+            next_timer = 30;
+        }
+        break;
+    case 2:
+    case 3:
+        if (!menu->first_step) {
+            state = 0;
+            next_timer = 0;
+        }
+        break;
+    case 4:
+        if (!menu->first_step) {
+            state = 0;
+            next_timer = 0;
+            ((int (*)(int))func_800166DC)(ranks[menu->player + 8] + 17);
+        }
+        break;
+    case 6:
+        if (!menu->first_step) {
+            state = 7;
+            next_timer = 0;
+            ((int (*)(int))func_800166DC)(ranks[menu->player + 8] + 17);
+        }
+        break;
+    case 5:
+    case 11:
+        if (!menu->first_step) {
+            state = -1;
+            next_timer = 0;
+        }
+        break;
+    case 8:
+        if (!menu->first_step) {
+            state = 9;
+            next_timer = 20;
+        }
+        break;
+    case 9:
+        if (!menu->first_step) {
+            state = 10;
+            next_timer = 0;
+            if (ranks[menu->player + 8] == 0) func_800166DC(25);
+            else if (ranks[menu->player + 8] == 7) func_800166DC(31);
+            func_800166DC(32);
+        }
+        break;
+    case 1:
+        if (!menu->first_step || (menu->first_step < 60 && (buttons & 0x840))) {
+            state = 3;
+            next_timer = 30;
+            next_scroll = 4096;
+            next_scroll_timer = 60;
+            menu->first_limit = 91;
+        }
+        break;
+    default:
+        goto draw_menu;
+    }
+
+    switch (menu->mode) {
+    case 1:
+        shade = 0;
+        break;
+    case 3:
+        shade = (menu->second_step - menu->first_step) * 128 / menu->second_step;
+        break;
+    case 2:
+        shade = (menu->second_step - menu->first_step) * 128 / menu->second_step;
+        break;
+    case 0:
+    case 7:
+        pulse = 128;
+        break;
+    case 9:
+        expand = 100 - menu->first_step * menu->first_step * 100 / (menu->second_step * menu->second_step);
+        break;
+    case 10:
+        expand = 100;
+        pulse = 128;
+        break;
+    case 4:
+        slide = menu->first_step * menu->first_step * 320 / (menu->second_step * menu->second_step);
+        break;
+    case 6:
+        slide = menu->first_step * menu->first_step * 320 / (menu->second_step * menu->second_step);
+        break;
+    case 5:
+        slide = (menu->second_step - menu->first_step + 1) *
+            (menu->second_step - menu->first_step + 1) * 320 /
+            (menu->second_step * menu->second_step);
+        break;
+    case 11:
+        expand = 100;
+        slide = (menu->second_step - menu->first_step + 1) *
+            (menu->second_step - menu->first_step + 1) * 320 /
+            (menu->second_step * menu->second_step);
+        break;
+    }
+
+draw_menu:
+    if (menu->first_limit > 0) {
+        if (menu->second_limit - menu->first_limit < 30)
+            intensity = (menu->second_limit - menu->first_limit) * 128 / 30;
+        else if (menu->first_limit < 30)
+            intensity = menu->first_limit * 128 / 30;
+        else
+            intensity = 128;
+        quad = (POLY_FT4 *)packet;
+        packet = (SPRT *)(quad + 1);
+        ((PrimitiveTag *)quad)->length = 9;
+        quad->code = 0x2c;
+        quad->x0 = x - sbc_result_center_offset(banners.entries[menu->scores->stage].w, 160);
+        quad->y0 = y + 80;
+        quad->x1 = banners.entries[menu->scores->stage].w +
+            (x - sbc_result_center_offset(banners.entries[menu->scores->stage].w, 160));
+        quad->y1 = y + 80;
+        quad->x2 = x - sbc_result_center_offset(banners.entries[menu->scores->stage].w, 160);
+        quad->y2 = y + sbc_menu_position((unsigned short)banners.entries[menu->scores->stage].h, 80);
+        quad->x3 = banners.entries[menu->scores->stage].w +
+            (x - sbc_result_center_offset(banners.entries[menu->scores->stage].w, 160));
+        quad->y3 = y + sbc_menu_position((unsigned short)banners.entries[menu->scores->stage].h, 80);
+        quad->u0 = banners.entries[menu->scores->stage].u;
+        quad->v0 = banners.entries[menu->scores->stage].v;
+        quad->u1 = banners.entries[menu->scores->stage].u +
+            sbc_menu_position((unsigned char)banners.entries[menu->scores->stage].w, -1);
+        quad->v1 = banners.entries[menu->scores->stage].v;
+        quad->u2 = banners.entries[menu->scores->stage].u;
+        quad->v2 = banners.entries[menu->scores->stage].v +
+            sbc_menu_position((unsigned char)banners.entries[menu->scores->stage].h, -1);
+        quad->u3 = banners.entries[menu->scores->stage].u +
+            sbc_menu_position((unsigned char)banners.entries[menu->scores->stage].w, -1);
+        quad->v3 = banners.entries[menu->scores->stage].v +
+            sbc_menu_position((unsigned char)banners.entries[menu->scores->stage].h, -1);
+        quad->clut = banners.entries[menu->scores->stage].clut;
+        quad->tpage = banners.entries[menu->scores->stage].tpage;
+        quad->r0 = quad->g0 = quad->b0 = intensity;
+        quad->code |= 2;
+        ((PrimitiveTag *)quad)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)quad;
+    }
+
+    sprites = &textures;
+    packet = ((DrawSprite)func_80012950)(ot, packet,
+        slide + sbc_menu_position(x, 16), y + 16, &sprites->entries[0], shade);
+    packet = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)packet, sprites->entries[0].tpage);
+    packet = (SPRT *)((DrawFrame)func_8001DFCC)(ot, (unsigned char *)packet,
+        slide + sbc_menu_position(x, 16), y + 16, sprites->entries[0].w, sprites->entries[0].h, 2,
+        &background, shade, 0);
+    packet = ((DrawSprite)func_80012950)(ot, packet,
+        sbc_menu_position(x, 16) - slide, y + 39, &sprites->entries[menu->scores->stage + 1],
+        shade);
+    packet = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)packet,
+        sprites->entries[menu->scores->stage + 1].tpage);
+    packet = (SPRT *)((DrawFrame)func_8001DFCC)(ot, (unsigned char *)packet,
+        sbc_menu_position(x, 16) - slide, y + 39, sprites->entries[1].w, sprites->entries[1].h, 2,
+        &background, shade, 0);
+    packet = ((DrawSprite)func_80012950)(ot, packet,
+        slide + sbc_menu_position(x, 176), y + 16, &sprites->entries[10], shade);
+    packet = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)packet, sprites->entries[10].tpage);
+    colors[0].r = colors[0].g = colors[0].b = shade;
+    packet = (SPRT *)func_80012EA0(ot, (unsigned char *)packet,
+        &font, 0x7472, slide + sbc_menu_position(x, 228), y + 16, menu->scores->count + 1, colors);
+    i = 16;
+    if (menu->scores->count < 9)
+        i = 8;
+    packet = (SPRT *)((DrawFrame)func_8001DFCC)(ot, (unsigned char *)packet,
+        slide + sbc_menu_position(x, 176), y + 16, sprites->entries[10].w + i + 4,
+        sprites->entries[10].h, 2, &background, shade, 0);
+
+    if (pulse) {
+        intensity = __builtin_abs((D_80047DC0 & 31) - 16);
+        pulse = intensity * 9 + 48;
+        packet = ((DrawSprite)func_80012950)(ot, packet,
+            x + 208, y + 43, &sprites->entries[11], pulse);
+        packet = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)packet, sprites->entries[11].tpage);
+    }
+
+    for (i = 0; i < 5; i++) {
+        if (i < 3 || !expand) {
+            packet = ((DrawSprite)func_80012950)(ot, packet,
+                columns.x[i] + sbc_menu_position(slide, 16) + x, y + 62, &textures.entries[i + 3],
+                shade);
+            packet = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[i + 3].tpage);
+        }
+    }
+    packet = ((DrawSprite)func_80012950)(ot, packet,
+        columns.x[5] + sbc_menu_position(slide, 16) + x - expand, y + 62, &textures.entries[8],
+        shade);
+    packet = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[8].tpage);
+    packet = (SPRT *)((DrawFrame)func_8001DFCC)(ot, (unsigned char *)packet,
+        slide + sbc_menu_position(x, 16), y + 62, 288 - expand, 12, 2, &background, shade, 0);
+    if (expand) {
+        packet = ((DrawSprite)func_80012950)(ot, packet,
+            columns.x[6] + sbc_menu_position(slide, 16) + x - expand, y + 62, &textures.entries[9],
+            128);
+        packet = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[9].tpage);
+        packet = (SPRT *)((DrawFrame)func_8001DFCC)(ot, (unsigned char *)packet,
+            slide + sbc_menu_position(x, 328) - expand, y + 62, 64, 12, 2, &background, shade, 0);
+    }
+
+    if (menu->second_timer < 0)
+        goto fixed_scroll;
+    if (menu->mode == 8)
+        scroll = menu->first_position -
+            (menu->first_position - menu->second_position) *
+            menu->second_timer / menu->first_timer;
+    else if (menu->mode != 5 && menu->mode != 11)
+        scroll = menu->first_position -
+            (menu->first_position - menu->second_position) *
+            (menu->second_timer * menu->second_timer) /
+            (menu->first_timer * menu->first_timer);
+    else {
+fixed_scroll:
+        scroll = menu->first_position;
+    }
+
+    baseline = y + 78;
+    for (i = 0; i < 8; i++) {
+        if (78 - scroll > 240)
+            break;
+        if (scroll < 16) {
+            slide = -slide;
+            packet = (SPRT *)func_80082E00(ot, (unsigned char *)packet, x + slide, baseline - scroll,
+                i, &menu->scores->riders[ranks[i]].count, ranks[i], expand);
+            rank_value = i * 64 / 7 + 64;
+            colors[0].r = rank_value;
+            row_value = (7 - i) * 128 / 7 + 32;
+            colors[0].g = row_value;
+            colors[0].b = 24;
+            if (ranks[i] == menu->player) {
+                intensity = ~D_80047DC0 & 31;
+                colors[0].r += (192 - colors[0].r) * intensity / 32;
+                colors[0].g += (192 - colors[0].g) * intensity / 32;
+                colors[0].b += (192 - colors[0].b) * intensity / 32;
+            }
+            brightness = 128;
+            row_value = x + 16;
+            packet = (SPRT *)((DrawFrame)func_8001DFCC)(ot, (unsigned char *)packet,
+                slide + row_value, baseline - scroll, 288 - expand, 12, 2, colors,
+                brightness, 0);
+            if (expand > 0)
+                packet = (SPRT *)((DrawFrame)func_8001DFCC)(ot, (unsigned char *)packet,
+                    slide + sbc_menu_position(x, 328) - expand, baseline - scroll, 64, 12, 2,
+                    colors, brightness, 0);
+        }
+
+        scroll -= 16;
+        line_y = scroll - line_height + D_8008E5D8.h * 2 + 6;
+        if (menu->scores->riders[ranks[i]].players[menu->scores->stage].active) {
+            if (line_y < 16 && D_8008E5D8.h < line_height)
+                packet = (SPRT *)func_80012C30(ot, (unsigned char *)packet,
+                    &D_8008E5D8, 0x733e, slide + sbc_menu_position(x, 16), baseline - line_y,
+                    &menu->scores->riders[ranks[i]].players[menu->scores->stage].active,
+                    &D_8008E5E8, 0);
+            line_y -= D_8008E5D8.h;
+            /* The original also tests the address of the second line. */
+            if (line_y < 16 &&
+                &menu->scores->riders[ranks[i]].players[menu->scores->stage].pending &&
+                line_height > 0)
+                packet = (SPRT *)func_80012C30(ot, (unsigned char *)packet,
+                    &D_8008E5D8, 0x733e, slide + sbc_menu_position(x, 16), baseline - line_y,
+                    &menu->scores->riders[ranks[i]].players[menu->scores->stage].pending,
+                    &D_8008E5E8, 0);
+            scroll -= line_height;
+        }
+    }
+
+    if (menu->second_timer > 0) menu->second_timer--;
+    if (menu->first_step > 0) menu->first_step--;
+    if (menu->first_limit > 0) menu->first_limit--;
+    if (next_timer >= 0)
+        menu->second_step = menu->first_step = next_timer;
+    if (next_scroll_timer >= 0) {
+        menu->first_timer = menu->second_timer = next_scroll_timer;
+        previous = menu->first_position;
+        menu->first_position = next_scroll;
+        menu->second_position = previous;
+    }
+    menu->mode = state;
+    return packet;
 }
