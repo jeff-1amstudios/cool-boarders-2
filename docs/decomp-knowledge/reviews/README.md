@@ -186,3 +186,7 @@ Reviewed 2026-12-30: [session 1798566098128919000](1798566098128919000.md), 15 n
 Reviewed 2026-12-30: [session 1798572210475730000](1798572210475730000.md), 13 notes (one integrated, eleven deferred, one interrupted). Caller/type repairs explicitly assigned to supervisor; volatile-parameter candidate preserved.
 
 Reviewed 2026-12-30: [supervisor caller/type recovery 1798577007961406000](1798577007961406000.md), twelve accepted matches. TYPE-002 early-halfword interface evidence, explicit caller conversions, SDK alias correction and opaque Ghidra model preservation verified.
+
+Reviewed 2026-12-30: [interrupted session 1798580018621453000](1798580018621453000.md), one deferred texture-loader note; no new insight. Stopped and preserved the active SBC2 candidate for boundary recovery.
+
+Reviewed 2026-12-30: [seven remaining switch-body repairs](switch-boundaries-20261230.md), nineteen pinned jump tables, unchanged memory/signatures and reopened decompiler verification. All seven original split blockers cleared; no C acceptance claimed.
