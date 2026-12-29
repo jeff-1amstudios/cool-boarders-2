@@ -848,4 +848,15 @@ typedef struct Sbc2PlayerSetup {
     SbcRenderProgress *progress;
 } Sbc2PlayerSetup;
 
+typedef struct SbcCollisionTuning {
+    unsigned char unknown_00[0xA];
+    short angle;
+} SbcCollisionTuning;
+
+typedef struct SbcCollisionWork {
+    SVECTOR first;
+    SVECTOR second;
+    int partners[3];
+} SbcCollisionWork;
+
 #endif

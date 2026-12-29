@@ -15340,3 +15340,104 @@ done:
     current->word_18 = -1;
     return result;
 }
+
+// FUNCTION: SBC2.BIN:0x8005F940
+void func_8005F940(void)
+{
+    SbcCollisionWork work;
+    int height;
+    int limit;
+    int unmatched = -1;
+    int i, j;
+    int distance;
+    int clamped;
+    int degrees;
+    int angle;
+    VECTOR *position;
+    VECTOR *previous;
+    Sbc2RacePlayer *player;
+    Sbc2RacePlayer *other;
+    Sbc2RacePlayer *checked;
+    Sbc2SpeedScale *scale;
+
+    limit = ((volatile Sbc2PlayerReset *)D_8009B590[0])->word_4908;
+    i = 2;
+    height = limit;
+    for (; i >= 0; i--)
+        work.partners[i] = unmatched;
+
+    /* Find the first unpaired rider within reach of each movement segment. */
+    i = 0;
+    do {
+        j = 0;
+        player = (Sbc2RacePlayer *)D_8009B590[i];
+        position = (VECTOR *)&player->surfaces[1].x;
+        previous = (VECTOR *)&player->surfaces[2].x;
+        do {
+            if (i != j && work.partners[j] < 0) {
+                other = (Sbc2RacePlayer *)D_8009B590[j];
+                distance = position->vy - other->surfaces[1].y;
+                if (distance < 0)
+                    distance = -distance;
+                if (distance < height &&
+                    func_80072468((Sbc2CoursePlayer *)player, previous, position,
+                                  (VECTOR *)&other->surfaces[1].x, 60)) {
+                    work.partners[i] = j;
+                    work.partners[j] = i;
+                    break;
+                }
+            }
+            j++;
+        } while (j < 3);
+        i++;
+    } while (i < 3);
+
+    i = 0;
+    do {
+        j = work.partners[i];
+        if (j >= 0) {
+            checked = (Sbc2RacePlayer *)D_8009B590[i];
+            if (checked->progress->status < 0) {
+                player = checked;
+                other = (Sbc2RacePlayer *)D_8009B590[j];
+                work.first.vx = player->surfaces[1].x - player->surfaces[2].x;
+                work.first.vy = player->surfaces[1].y - player->surfaces[2].y;
+                work.first.vz = player->surfaces[1].z - player->surfaces[2].z;
+                work.second.vx = other->surfaces[1].x - other->surfaces[2].x;
+                work.second.vy = other->surfaces[1].y - other->surfaces[2].y;
+                work.second.vz = other->surfaces[1].z - other->surfaces[2].z;
+
+                distance = ratan2(work.first.vx, work.first.vz);
+                angle = ratan2(work.second.vx, work.second.vz);
+                angle = (int)((unsigned int)(distance - angle) << 20) >> 20;
+                if (angle > 0) {
+                    work.second.vx = -work.second.vx;
+                    work.second.vy = -work.second.vy;
+                    work.second.vz = -work.second.vz;
+                }
+                if (angle < 0)
+                    angle = -angle;
+                /* Fold the relative heading into a 0 to 90 degree impact angle. */
+                if (angle <= 1024)
+                    degrees = angle * 90 / 1024;
+                else
+                    degrees = (2048 - angle) * 90 / 1024;
+
+                scale = ((Sbc2SpeedPlayer *)player)->scale;
+                angle = degrees + ((SbcCollisionTuning *)scale)->angle;
+                angle = angle < 0 ? 0 : angle;
+                clamped = angle > 90 ? 90 : angle;
+
+                D_8009B790 = clamped;
+                func_8007331C((Sbc2CoursePlayer *)player, &work.first, &work.second, 70);
+                D_8009B790 = 0;
+
+                angle = ratan2(player->velocity.vx, player->velocity.vz);
+                if (player->reverse == 0)
+                    angle = (int)((unsigned int)(angle - 2048) << 20) >> 20;
+                player->heading = angle;
+            }
+        }
+        i++;
+    } while (i < 3);
+}
