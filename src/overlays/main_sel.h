@@ -418,4 +418,31 @@ typedef struct SelectionImageRow {
 
 void func_80063D18(short *settings, int selection);
 
+typedef struct SelectionCourseNames {
+    char *text[10];
+} SelectionCourseNames;
+
+typedef struct SelectionPlayerNames {
+    char *text[8];
+} SelectionPlayerNames;
+
+typedef struct SelectionBoardNames {
+    char *text[5];
+} SelectionBoardNames;
+
+typedef struct SelectionBoardTypes {
+    char *text[4];
+} SelectionBoardTypes;
+
+typedef struct SelectionCardSlotSummary {
+    unsigned int unknown_00[2];
+    signed char marker;
+    unsigned char course;
+    short player;
+    short board;
+    short unknown_0e;
+} SelectionCardSlotSummary;
+
+PACKET *func_8007467C(GsOT *tables, PACKET *cursor, int selection);
+
 #endif

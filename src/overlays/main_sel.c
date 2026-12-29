@@ -315,7 +315,7 @@ extern short D_8007CD28;
 extern short D_8007CD2C;
 extern short D_8007CD30;
 extern short D_8007CD44;
-extern unsigned int D_8007CD48[8];
+extern SelectionCardSlotSummary D_8007CD48[2];
 extern unsigned short func_8001A410(unsigned int *data);
 extern int func_8001A6B8(int slot, unsigned char *destination);
 extern int func_80019748(unsigned int slot, CardGhostPayload *data, unsigned int length);
@@ -502,6 +502,16 @@ extern BackgroundTextures D_8007AA24;
 
 extern int func_8001BDD8(int countdown);
 extern unsigned char func_8001BAFC(unsigned char length, unsigned char *data, unsigned char status);
+
+extern SelectionCourseNames D_8007A780;
+extern SelectionPlayerNames D_8007A7DC;
+extern SelectionBoardNames D_8007A838;
+extern SelectionBoardTypes D_8007A86C;
+extern char D_8007A87C[8];
+extern char D_8007A884[7];
+extern char D_8007A88C[7];
+extern char D_8007A894[7];
+extern char D_8007A89C[2];
 
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
@@ -4822,7 +4832,7 @@ PACKET *func_80073C78(GsOT *tables, PACKET *cursor, short *state, short slot)
     }
     switch (*state) {
     case 2:
-        D_8007CD44 = func_8001A410(D_8007CD48);
+        D_8007CD44 = func_8001A410((unsigned int *)D_8007CD48);
         if (D_8007CD44 == 0) {
             if (D_8007CD40 == 0) {
                 *state = 8;
@@ -4850,7 +4860,7 @@ PACKET *func_80073C78(GsOT *tables, PACKET *cursor, short *state, short slot)
     case 4:
         *state = func_80019748(slot, (CardGhostPayload *)D_8007CDA0, 0x3c90);
         if (*state >= 0) {
-            D_8007CD44 = func_8001A410(D_8007CD48);
+            D_8007CD44 = func_8001A410((unsigned int *)D_8007CD48);
             D_8007CD28 = 0;
             *state = 9;
         }
@@ -9822,4 +9832,59 @@ void func_80063D18(short *settings, int selection)
             LoadImage(&rect, buffer);
         }
     }
+}
+
+// FUNCTION: MAIN_SEL.BIN:0x8007467C
+PACKET *func_8007467C(GsOT *tables, PACKET *cursor, int selection)
+{
+    char text[40];
+    SelectionCourseNames courses;
+    SelectionPlayerNames players;
+    SelectionBoardNames boards;
+    SelectionBoardTypes types;
+    short style;
+    short board;
+    short type;
+    int player;
+
+    courses = D_8007A780;
+    players = D_8007A7DC;
+    boards = D_8007A838;
+    types = D_8007A86C;
+    style = 5;
+    if ((short)selection == 1) {
+        style = 3;
+    }
+    if (!(selection & (unsigned short)D_8007CD44)) {
+        cursor = func_8005E3F0(tables, cursor, D_8007A87C, 0x80, 0xb0, 1, 1);
+    } else {
+        cursor = func_8005E3F0(tables, cursor, D_8007A884, 0x60, 0xa0, style, 1);
+        cursor = func_8005E3F0(tables, cursor, D_8007A88C, 0x60, 0xb0, style, 1);
+        cursor = func_8005E3F0(tables, cursor, D_8007A894, 0x60, 0xc0, style, 1);
+        sprintf(text, D_8007A34C, courses.text[D_8007CD48[(short)selection - 1].course]);
+        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xa0, 1, 1);
+        sprintf(text, D_8007A34C, players.text[D_8007CD48[(short)selection - 1].player]);
+        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xb0, 1, 1);
+        if (D_8007CD48[(short)selection - 1].player == 5) {
+            board = 3;
+        } else if (D_8007CD48[(short)selection - 1].player == 6) {
+            board = 4;
+        } else {
+            board = D_8007CD48[(short)selection - 1].board / 4;
+        }
+        sprintf(text, D_8007A34C, boards.text[board]);
+        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xc0, 1, 1);
+        player = D_8007CD48[(short)selection - 1].player;
+        if ((unsigned int)player == 5 || player == 6) {
+            type = 3;
+        } else {
+            type = D_8007CD48[(short)selection - 1].board % 4;
+        }
+        sprintf(text, D_8007A34C, types.text[type]);
+        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xd0, 1, 1);
+        if (D_8007CD48[(short)selection - 1].marker) {
+            cursor = func_8005E3F0(tables, cursor, D_8007A89C, 0x58, 0xa0, 4, 1);
+        }
+    }
+    return cursor;
 }
