@@ -1399,6 +1399,8 @@ class Runner:
             f"Use tools/.venv/bin/python tools/decomp_step.py --context {context_directory / 'context.json'}.\n"
             f"Write evidence to {context_directory / 'ghidra-update.json'}.\n"
             "Before compiling, consult docs/decomp-knowledge/README.md and relevant topic entries.\n"
+            "If context.json contains reviewed_switch_tables, use their original index order and duplicate "
+            "targets; fresh Ghidra output may label cases by destination address instead of source values.\n"
             f"Record reusable findings or useful failed experiments in {context_directory / 'knowledge.md'} "
             "using the index's proposal format; write 'No new reusable insight' when appropriate.\n"
             f"{budget_note}"
@@ -1908,8 +1910,13 @@ class Runner:
                         and result.get('reference_sha256') == result.get('rebuilt_sha256')
                         and bool(result.get('reference_sha256')))
             ready = {identity for identity in selected if validated(identity)}
-            selected.sort(key=lambda identity: identity not in ready)
-            print(f"Deferred queue: {len(selected)} eligible; {len(ready)} saved full-file matches first", flush=True)
+            catalog = self.w.ROOT / 'config/ghidra-switch-boundaries.json'
+            reviewed_splits = ({row['identity'] for row in self.w.read(catalog).get('functions', [])
+                                if row.get('reviewed') is True} if catalog.is_file() else set())
+            repaired = set(selected) & reviewed_splits
+            selected.sort(key=lambda identity: (identity not in ready, identity not in repaired))
+            print(f"Deferred queue: {len(selected)} eligible; {len(ready)} saved full-file matches first; "
+                  f"{len(repaired)} reviewed split retries prioritized", flush=True)
             return selected
         if requested is None:
             return None

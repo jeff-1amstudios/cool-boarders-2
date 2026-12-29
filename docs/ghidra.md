@@ -41,3 +41,18 @@ rejects unresolved-jumptable warnings. Each mode saves decompiler exports next
 to its report. The 2026-11-30 repair covered eight functions and eighteen tables;
 before/after and reopened verification reports are under ignored
 `reports/boundary-repair/switch-overrides-20261130/`.
+
+The 2026-12-30 recovery extends the reviewed catalog to the seven remaining
+HP, OMT, SBC1 and SBC2 split blockers (nineteen tables). The pinned table
+edges reach every nonzero instruction in the omitted ranges. The repair
+checks that there is no saved-function/SDK or accepted-C overlap and no
+external direct interior transfer. Its backup is under
+`orig/ghidra/backups/before-switch-bodies-20261230-*`; the byte audit, read-only
+plan, saved apply and reopened verify reports are under
+`reports/boundary-repair/switch-overrides-20261230/`. No program bytes,
+function signatures or C acceptance gates change. The refreshed inventory
+exports the full contiguous extents. Retry contexts include
+`reviewed_switch_tables`, with instruction, image and table hashes checked
+again against the pinned files; workers receive table index order and
+duplicate destinations alongside fresh Ghidra output. Noncontiguous bodies
+without such a repair remain blocked by the original preflight.

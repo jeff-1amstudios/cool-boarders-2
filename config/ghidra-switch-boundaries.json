@@ -457,6 +457,442 @@
           ]
         }
       ]
+    },
+    {
+      "identity": "HP.BIN:0x80063270",
+      "image": "HP.BIN",
+      "address": "0x80063270",
+      "end_exclusive": "0x8006359C",
+      "previous_ranges": [
+        [
+          "0x80063270",
+          "0x800633D4"
+        ],
+        [
+          "0x8006348C",
+          "0x8006359C"
+        ]
+      ],
+      "reference_sha256": "9e041531c37cb497cc505dd579aa4cb1c90de7a20b13966d373c1affc0bb8757",
+      "instruction_sha256": "260b723a83af2c15d0974c6c90393f2ffb8f086e7fd2732798c3d70ad2ab8ce2",
+      "reviewed": true,
+      "evidence": [
+        "Pinned instruction/table audit: bounded original dispatch tables reach the omitted handlers, which retain the entry frame and converge on its continuation and return.",
+        "No overlapping saved function, accepted C span, SDK function or external direct interior transfer; every nonzero omitted instruction is reachable with the reviewed table edges.",
+        "reports/boundary-repair/switch-overrides-20261230/audit.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x800633CC",
+          "table": "0x80091AF0",
+          "entries": 6,
+          "table_sha256": "79d62b0ca989ced25c990bad5a6e74ec43d4ce09a4d2683c4585e6091c4d6d85",
+          "destinations": [
+            "0x800633D4",
+            "0x800633F0",
+            "0x80063410",
+            "0x80063430",
+            "0x80063450",
+            "0x80063470"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "HP.BIN:0x80065104",
+      "image": "HP.BIN",
+      "address": "0x80065104",
+      "end_exclusive": "0x800688C8",
+      "previous_ranges": [
+        [
+          "0x80065104",
+          "0x80067160"
+        ],
+        [
+          "0x80067E2C",
+          "0x800688C8"
+        ]
+      ],
+      "reference_sha256": "9e041531c37cb497cc505dd579aa4cb1c90de7a20b13966d373c1affc0bb8757",
+      "instruction_sha256": "0fd11f56ea435e7bb7090e4ff3c466fa7a62fffd058287c877aed23349027eaf",
+      "reviewed": true,
+      "evidence": [
+        "Pinned instruction/table audit: bounded original dispatch tables reach the omitted handlers, which retain the entry frame and converge on its continuation and return.",
+        "No overlapping saved function, accepted C span, SDK function or external direct interior transfer; every nonzero omitted instruction is reachable with the reviewed table edges.",
+        "reports/boundary-repair/switch-overrides-20261230/audit.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80067158",
+          "table": "0x800920D4",
+          "entries": 6,
+          "table_sha256": "be40aa48ba7ba0187950d956ffc379fba975f6320936414814093d31330f67ad",
+          "destinations": [
+            "0x800671DC",
+            "0x80067160",
+            "0x80067168",
+            "0x80067170",
+            "0x800671DC",
+            "0x800671DC"
+          ]
+        },
+        {
+          "jump": "0x80067210",
+          "table": "0x800920EC",
+          "entries": 5,
+          "table_sha256": "cf129dca026eb831302686d0222adb500573e3560c7e7b38fb71156aeab4427c",
+          "destinations": [
+            "0x80067360",
+            "0x80067218",
+            "0x80067270",
+            "0x800672D0",
+            "0x800672D0"
+          ]
+        },
+        {
+          "jump": "0x80067D6C",
+          "table": "0x80092104",
+          "entries": 5,
+          "table_sha256": "c6c996c64620697641231298044cfd4b44b4451f5d5a7821b795559c3990276b",
+          "destinations": [
+            "0x80067D74",
+            "0x80067DE0",
+            "0x80067E08",
+            "0x80067D74",
+            "0x80067D74"
+          ]
+        },
+        {
+          "jump": "0x80067E94",
+          "table": "0x8009211C",
+          "entries": 5,
+          "table_sha256": "04a27280273e00e7991222c5d15a208e120504b0215d33c5c7bf43acd1c34fca",
+          "destinations": [
+            "0x80067E9C",
+            "0x80067EA8",
+            "0x80067EA8",
+            "0x80067EB0",
+            "0x80067EB0"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "OMT.BIN:0x800631BC",
+      "image": "OMT.BIN",
+      "address": "0x800631BC",
+      "end_exclusive": "0x800634E8",
+      "previous_ranges": [
+        [
+          "0x800631BC",
+          "0x80063320"
+        ],
+        [
+          "0x800633D8",
+          "0x800634E8"
+        ]
+      ],
+      "reference_sha256": "59f677326310d0c0c90391e20b2f61d9420bd60debf71bcfa433a88f109f9f52",
+      "instruction_sha256": "c77120ed3ee22811b3485b7ff8925fb31a357a6a6d3231ac45a4244541a114ad",
+      "reviewed": true,
+      "evidence": [
+        "Pinned instruction/table audit: bounded original dispatch tables reach the omitted handlers, which retain the entry frame and converge on its continuation and return.",
+        "No overlapping saved function, accepted C span, SDK function or external direct interior transfer; every nonzero omitted instruction is reachable with the reviewed table edges.",
+        "reports/boundary-repair/switch-overrides-20261230/audit.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80063318",
+          "table": "0x80091EEC",
+          "entries": 6,
+          "table_sha256": "765e81b2882b929b89064e7c57b4e273320c543b6a50998f5af12295853372f5",
+          "destinations": [
+            "0x80063320",
+            "0x8006333C",
+            "0x8006335C",
+            "0x8006337C",
+            "0x8006339C",
+            "0x800633BC"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "OMT.BIN:0x80064FF8",
+      "image": "OMT.BIN",
+      "address": "0x80064FF8",
+      "end_exclusive": "0x80068688",
+      "previous_ranges": [
+        [
+          "0x80064FF8",
+          "0x80066EC4"
+        ],
+        [
+          "0x80067B90",
+          "0x80068688"
+        ]
+      ],
+      "reference_sha256": "59f677326310d0c0c90391e20b2f61d9420bd60debf71bcfa433a88f109f9f52",
+      "instruction_sha256": "839942a97dd75850f2bc3005b0c0fecb9b2bd98d5e68151cd3e8e5138cce65bf",
+      "reviewed": true,
+      "evidence": [
+        "Pinned instruction/table audit: bounded original dispatch tables reach the omitted handlers, which retain the entry frame and converge on its continuation and return.",
+        "No overlapping saved function, accepted C span, SDK function or external direct interior transfer; every nonzero omitted instruction is reachable with the reviewed table edges.",
+        "reports/boundary-repair/switch-overrides-20261230/audit.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80066EBC",
+          "table": "0x800924D0",
+          "entries": 6,
+          "table_sha256": "fd89b3f8c35f3133596366006d8594e94a348c9d970fbdfc322a8d38bdcbcf2c",
+          "destinations": [
+            "0x80066F40",
+            "0x80066EC4",
+            "0x80066ECC",
+            "0x80066ED4",
+            "0x80066F40",
+            "0x80066F40"
+          ]
+        },
+        {
+          "jump": "0x80066F74",
+          "table": "0x800924E8",
+          "entries": 5,
+          "table_sha256": "c2f5dfd3e7f945cb59c3e23a67d86a3997207115ae26a604179f2081f1652c12",
+          "destinations": [
+            "0x800670C4",
+            "0x80066F7C",
+            "0x80066FD4",
+            "0x80067034",
+            "0x80067034"
+          ]
+        },
+        {
+          "jump": "0x80067AD0",
+          "table": "0x80092500",
+          "entries": 5,
+          "table_sha256": "ab8d4977443fb956c6e90a8ed355bf2bb840555c1aaf66e8c4b895b0159ab89a",
+          "destinations": [
+            "0x80067AD8",
+            "0x80067B44",
+            "0x80067B6C",
+            "0x80067AD8",
+            "0x80067AD8"
+          ]
+        },
+        {
+          "jump": "0x80067BF8",
+          "table": "0x80092518",
+          "entries": 5,
+          "table_sha256": "ad0d7ca019c0ef12b268e82a99e55df334dacdba8451b183f3cce21c064c2a58",
+          "destinations": [
+            "0x80067C00",
+            "0x80067C08",
+            "0x80067C08",
+            "0x80067C10",
+            "0x80067C10"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "SBC1.BIN:0x80063468",
+      "image": "SBC1.BIN",
+      "address": "0x80063468",
+      "end_exclusive": "0x80063794",
+      "previous_ranges": [
+        [
+          "0x80063468",
+          "0x800635CC"
+        ],
+        [
+          "0x80063684",
+          "0x80063794"
+        ]
+      ],
+      "reference_sha256": "8474cc337395402dfa3c910aaa3e8f2c781accfcc38b66b86a96b66204a44af5",
+      "instruction_sha256": "e97263184baa4029ed1df19c786afe97e34a01e728f95debfaf976f5477539b0",
+      "reviewed": true,
+      "evidence": [
+        "Pinned instruction/table audit: bounded original dispatch tables reach the omitted handlers, which retain the entry frame and converge on its continuation and return.",
+        "No overlapping saved function, accepted C span, SDK function or external direct interior transfer; every nonzero omitted instruction is reachable with the reviewed table edges.",
+        "reports/boundary-repair/switch-overrides-20261230/audit.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x800635C4",
+          "table": "0x8008A928",
+          "entries": 6,
+          "table_sha256": "c5b38fd6204deb8ad6fc7abdc8fcd561b602e8183326f177762320019982f5f6",
+          "destinations": [
+            "0x800635CC",
+            "0x800635E8",
+            "0x80063608",
+            "0x80063628",
+            "0x80063648",
+            "0x80063668"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "SBC1.BIN:0x80065290",
+      "image": "SBC1.BIN",
+      "address": "0x80065290",
+      "end_exclusive": "0x800688EC",
+      "previous_ranges": [
+        [
+          "0x80065290",
+          "0x80067128"
+        ],
+        [
+          "0x80067DF4",
+          "0x800688EC"
+        ]
+      ],
+      "reference_sha256": "8474cc337395402dfa3c910aaa3e8f2c781accfcc38b66b86a96b66204a44af5",
+      "instruction_sha256": "bf0faa1c2c9e3749721f8e7d538719c37724ae380d14570abbc1b174501978ad",
+      "reviewed": true,
+      "evidence": [
+        "Pinned instruction/table audit: bounded original dispatch tables reach the omitted handlers, which retain the entry frame and converge on its continuation and return.",
+        "No overlapping saved function, accepted C span, SDK function or external direct interior transfer; every nonzero omitted instruction is reachable with the reviewed table edges.",
+        "reports/boundary-repair/switch-overrides-20261230/audit.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80067120",
+          "table": "0x8008AF0C",
+          "entries": 6,
+          "table_sha256": "7b6bba050b395e185213bb155f8dee5cbd9e3b7a7388b969efa7dca421922ca1",
+          "destinations": [
+            "0x800671A4",
+            "0x80067128",
+            "0x80067130",
+            "0x80067138",
+            "0x800671A4",
+            "0x800671A4"
+          ]
+        },
+        {
+          "jump": "0x800671D8",
+          "table": "0x8008AF24",
+          "entries": 5,
+          "table_sha256": "d707af41b3e33d8df2aa48c23abb3029fba695d3bc9407a50eba46715ff6badc",
+          "destinations": [
+            "0x80067328",
+            "0x800671E0",
+            "0x80067238",
+            "0x80067298",
+            "0x80067298"
+          ]
+        },
+        {
+          "jump": "0x80067D34",
+          "table": "0x8008AF3C",
+          "entries": 5,
+          "table_sha256": "641c3aa270f0691357a68c293895fae047712a964eac0151d56227e725e1fc3a",
+          "destinations": [
+            "0x80067D3C",
+            "0x80067DA8",
+            "0x80067DD0",
+            "0x80067D3C",
+            "0x80067D3C"
+          ]
+        },
+        {
+          "jump": "0x80067E5C",
+          "table": "0x8008AF54",
+          "entries": 5,
+          "table_sha256": "e9d9eb2519534f2e04ebe11269ced7d536acd15466870bf71009533ebbc41530",
+          "destinations": [
+            "0x80067E64",
+            "0x80067E6C",
+            "0x80067E6C",
+            "0x80067E74",
+            "0x80067E74"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "SBC2.BIN:0x80066FB0",
+      "image": "SBC2.BIN",
+      "address": "0x80066FB0",
+      "end_exclusive": "0x8006A624",
+      "previous_ranges": [
+        [
+          "0x80066FB0",
+          "0x80068E00"
+        ],
+        [
+          "0x80069ACC",
+          "0x8006A624"
+        ]
+      ],
+      "reference_sha256": "1837f2d8ca994310346c7ed6644d995c85280dcf4043f2621766416b12fa157b",
+      "instruction_sha256": "b3aaba78328434d5ff2aaf3fb71a7c8e63899472927035d91241c398ac1ad133",
+      "reviewed": true,
+      "evidence": [
+        "Pinned instruction/table audit: bounded original dispatch tables reach the omitted handlers, which retain the entry frame and converge on its continuation and return.",
+        "No overlapping saved function, accepted C span, SDK function or external direct interior transfer; every nonzero omitted instruction is reachable with the reviewed table edges.",
+        "reports/boundary-repair/switch-overrides-20261230/audit.json"
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80068DF8",
+          "table": "0x8008D800",
+          "entries": 6,
+          "table_sha256": "eaf011ed201e8d0cef8384a69958168c50b3ffaf5dc90b2cfd82540911034c45",
+          "destinations": [
+            "0x80068E7C",
+            "0x80068E00",
+            "0x80068E08",
+            "0x80068E10",
+            "0x80068E7C",
+            "0x80068E7C"
+          ]
+        },
+        {
+          "jump": "0x80068EB0",
+          "table": "0x8008D818",
+          "entries": 5,
+          "table_sha256": "1530c14a042804f6c677e53de740b0123f36f667bd0e3b4cf5e945ca326f9baf",
+          "destinations": [
+            "0x80069000",
+            "0x80068EB8",
+            "0x80068F10",
+            "0x80068F70",
+            "0x80068F70"
+          ]
+        },
+        {
+          "jump": "0x80069A0C",
+          "table": "0x8008D830",
+          "entries": 5,
+          "table_sha256": "1a3d9d467723e6ea454c06e7343c972f93e5ae22578e995ece1e12c1f354c622",
+          "destinations": [
+            "0x80069A14",
+            "0x80069A80",
+            "0x80069AA8",
+            "0x80069A14",
+            "0x80069A14"
+          ]
+        },
+        {
+          "jump": "0x80069B34",
+          "table": "0x8008D848",
+          "entries": 5,
+          "table_sha256": "7f68df8d50380e3169708a7fe6763e4d94b49988ea69f054186f19f846c014b5",
+          "destinations": [
+            "0x80069B3C",
+            "0x80069B48",
+            "0x80069B48",
+            "0x80069B54",
+            "0x80069B54"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,6 @@
 """Adapter between Ghidra function instances and bounded decomp attempts."""
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -65,6 +66,26 @@ def prepare(root, row, report):
             text = rabbitizer.Instruction(word, pc, rabbitizer.InstrCategory.R3000GTE).disassemble()
             lines.append(f'/* {pc-base:X} {pc:08X} {raw.hex().upper()} */ {text}')
     warnings = analyze_cfg(code, start)['findings'] if code and not findings else {}
+    reviewed_switch_tables = []
+    switch_catalog = root / 'config/ghidra-switch-boundaries.json'
+    if switch_catalog.is_file():
+        for review in json.loads(switch_catalog.read_text()).get('functions', []):
+            if review['identity'] != key(row):
+                continue
+            if (review.get('reviewed') is not True or review['reference_sha256'] != row['reference_sha256']
+                    or row['ranges'] != [[row['address'], review['end_exclusive']]]
+                    or hashlib.sha256(data[start-base:int(review['end_exclusive'], 16)-base]).hexdigest()
+                    != review['instruction_sha256']):
+                raise RuntimeError('Reviewed switch body differs from current byte-checked inventory: ' + key(row))
+            for table in review.get('switch_tables', []):
+                offset = int(table['table'], 16) - base
+                raw = data[offset:offset + table['entries'] * 4]
+                if (hashlib.sha256(raw).hexdigest() != table['table_sha256']
+                        or len(table['destinations']) != table['entries']
+                        or [int.from_bytes(raw[i:i+4], 'little') for i in range(0, len(raw), 4)]
+                        != [int(value, 16) for value in table['destinations']]):
+                    raise RuntimeError('Reviewed switch table differs from pinned bytes: ' + key(row))
+                reviewed_switch_tables.append(table)
     incoming, calls = [], []
     # Scan only byte-checked Ghidra code ranges in this image, not arbitrary data.
     for other in report['targets']:
@@ -127,5 +148,6 @@ def prepare(root, row, report):
     return {**row, 'ghidra_name': row['name'], 'name': symbol, 'possible_pointer_words': pointers, 'offset' : row['file_offset'], 'size': row['body_bytes'],
             'body': '\n'.join(lines), 'containing_span': span, 'incoming': incoming,
             'control_references': calls, 'neighbour_listing': neighbours,
-            'dependencies': dependencies, 'source_directory': source_dir(row), 'boundary_findings': findings, 'boundary_warnings': warnings,
+            'dependencies': dependencies, 'reviewed_switch_tables': reviewed_switch_tables,
+            'source_directory': source_dir(row), 'boundary_findings': findings, 'boundary_warnings': warnings,
             'boundary_review': 'blocked_split' if findings else 'review_required'}

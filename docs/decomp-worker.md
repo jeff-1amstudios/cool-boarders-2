@@ -584,3 +584,12 @@ unresolved conflicts or failed audits preserve the merge for inspection. Recover
 can handle a recorded ordinary merge that stopped before repair launch; it does
 not blindly relaunch an agent after an existing repair log or guess about a
 partially committed resolution. Donor restarts retain their existing behavior.
+
+Reviewed switch-body repairs do not relax the contiguous-body preflight. The
+byte-checked Ghidra inventory must first contain the verified full extent.
+`context.json` then includes `reviewed_switch_tables`, preserving original
+index order and duplicate destinations with image/instruction/table hashes
+rechecked against the pinned files. The complete `--deferred` queue prioritizes
+saved full-file matches, then eligible reviewed split repairs, before the
+remaining inventory order. This changes retry order only; no eligible target
+is omitted and `--limit` remains the attempt cap.
