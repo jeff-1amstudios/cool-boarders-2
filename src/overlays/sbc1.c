@@ -797,6 +797,8 @@ extern BpLightingTable D_8008A868;
 extern GsDOBJ2 D_8008F9D8;
 extern GsCOORDINATE2 D_8008F9E8;
 
+extern DVECTOR D_80090C90[4][16];
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14410,4 +14412,69 @@ cleanup:
     default: duration = 1; break;
     }
     return duration;
+}
+
+// FUNCTION: SBC1.BIN:0x8007A734
+PACKET *func_8007A734(GsOT_TAG *tag, PACKET *buffer, int step)
+{
+    int row, column;
+    int x, y, u, v;
+    int offset;
+    DR_TPAGE *mode;
+    int gravity;
+    unsigned short clut;
+    int length, code, color;
+    SPRT_8 *sprite;
+
+    if (step == 0) {
+        for (row = 0; row < 4; row++) {
+            for (column = 0; column < 16; column++) {
+                D_80090C90[row][column].vx = rand() % 48 - 24;
+                D_80090C90[row][column].vy = rand() % 48 - 32;
+            }
+        }
+    }
+    clut = 0x733f;
+    gravity = step * step / 2;
+    row = 0;
+    length = 3;
+    code = 0x74;
+    color = 128;
+    do {
+        y = row * 8 - 47;
+        v = y + 47;
+        column = 0;
+        u = -128;
+        offset = row * 64;
+        x = -63;
+        do {
+            sprite = (SPRT_8 *)buffer;
+            buffer += sizeof(SPRT_8);
+            ((PrimitiveTag *)sprite)->length = length;
+            sprite->code = code;
+            sprite->x0 = x;
+            sprite->x0 = x + ((DVECTOR *)((char *)D_80090C90 + offset))->vx * step;
+            sprite->y0 = y;
+            sprite->y0 = y + (((DVECTOR *)((char *)D_80090C90 + offset))->vy * step + gravity);
+            sprite->u0 = u;
+            u += 8;
+            sprite->sdk_unnamed_2 = v;
+            sprite->clut = clut;
+            sprite->b0 = color;
+            sprite->g0 = color;
+            sprite->r0 = color;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+            offset += 4;
+            x += 8;
+        } while (++column < 16);
+    } while (++row < 4);
+    mode = (DR_TPAGE *)buffer;
+    buffer += sizeof(DR_TPAGE);
+    ((PrimitiveTag *)mode)->length = 1;
+    mode->code[0] = 0xe1000000 |
+        ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x815 : 0x215);
+    ((PrimitiveTag *)mode)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)mode;
+    return buffer;
 }
