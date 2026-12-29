@@ -3361,6 +3361,97 @@ void func_80063164(OmtPlayerResources *player)
     GsSetRefView2(&camera->view);
 }
 
+// FUNCTION: OMT.BIN:0x800631BC
+void func_800631BC(BpModelHeader *data, BpRenderEntry *entries, int count)
+{
+    GsDOBJ2 *object = 0;
+    BpSceneModelScratch scratch = {0};
+    BpSceneModelView *entry = (BpSceneModelView *)entries;
+    unsigned int model_count;
+    unsigned int model;
+    BpModelObject *tmd;
+    unsigned long *mapping;
+    GsCOORDINATE2 *coordinate;
+    int i;
+
+    for (i = 0; i < count; entry++, i++) {
+        GsInitCoordinate2(0, &D_8009BF38[i]);
+        scratch.entry = entry;
+        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_8009BF38);
+        coordinate->coord.t[0] = scratch.entry->position[0];
+        coordinate->coord.t[1] = entry->position[1];
+        coordinate->coord.t[2] = entry->position[2];
+        coordinate->flg = 0;
+        entry->data_18 += (unsigned int)entry;
+        entry->data_1c += (unsigned int)entry;
+    }
+    do { mapping = (unsigned long *)&data->unknown_04; } while (0);
+    GsMapModelingData(mapping);
+    model = 0;
+    model_count = data->object_count;
+    tmd = (BpModelObject *)(data + 1);
+    for (; model < model_count; model++) {
+        GsLinkObject4((unsigned long)(tmd + model), &D_8009BD34[model], 0);
+    }
+    entry = (BpSceneModelView *)entries;
+    for (model = 0; (int)model < count; entry++, model++) {
+        for (i = 0; i < 6; i++) {
+            switch (i) {
+            case 0:
+                scratch.index = entry->objects[0].index;
+                object = &D_8009BD34[scratch.index - 1];
+                entry->objects[0].object = object;
+                break;
+            case 1:
+                scratch.index = entry->objects[1].index;
+                object = &D_8009BD34[scratch.index - 1];
+                if (scratch.index) entry->objects[1].object = object;
+                break;
+            case 2:
+                scratch.index = entry->objects[2].index;
+                object = &D_8009BD34[scratch.index - 1];
+                if (scratch.index) entry->objects[2].object = object;
+                break;
+            case 3:
+                scratch.index = entry->objects[3].index;
+                object = &D_8009BD34[scratch.index - 1];
+                if (scratch.index) entry->objects[3].object = object;
+                break;
+            case 4:
+                scratch.index = entry->objects[4].index;
+                object = &D_8009BD34[scratch.index - 1];
+                if (scratch.index) entry->objects[4].object = object;
+                break;
+            case 5:
+                scratch.index = entry->objects[5].index;
+                object = &D_8009BD34[scratch.index - 1];
+                if (scratch.index) entry->objects[5].object = object;
+                break;
+            }
+            if (scratch.index) {
+                object->coord2 = &D_8009BF38[model];
+                object->attribute = 0;
+            }
+        }
+    }
+    if (D_80093EEC == -1) {
+        func_8006B218(D_8009BF7C[10], -1);
+        entry = (BpSceneModelView *)entries;
+        i = 0;
+        func_800736D8();
+        func_8007E8BC(D_8009ACD0);
+        for (; i < count; entry++, i++) {
+            coordinate = &D_8009BF38[i];
+            coordinate->coord.t[0] = entry->position[0];
+            coordinate->coord.t[1] = entry->position[1];
+            coordinate->coord.t[2] = entry->position[2];
+            coordinate->flg = 0;
+        }
+    } else {
+        func_8006B218(D_8009BF7C[10], 0);
+    }
+}
+
 // FUNCTION: OMT.BIN:0x800634E8
 void func_800634E8(BpStartPlayer *player, int course, int side)
 {
