@@ -126,7 +126,7 @@ extern PACKET *func_80067878(GsOT *buffers, PACKET *packet, short *transition);
 extern PACKET *func_800648B4(GsOT *buffers, PACKET *packet, short selection);
 extern PACKET *func_8006717C(GsOT *buffers, PACKET *packet, CardGameSettings *settings, int mode);
 extern void func_800681B0(int mode);
-extern short func_80065BD4(short selection);
+extern short func_80065BD4(unsigned int selection);
 extern void func_80065D70(GsOT *buffers);
 extern void func_80066018(GsOT *buffers);
 extern void func_80066208(GsOT *buffers);
@@ -7015,4 +7015,71 @@ PACKET *func_8006E604(unsigned long *ot, PACKET *cursor, int x, int y, int value
         ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
     }
     return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 8);
+}
+
+// FUNCTION: MODE_SEL.BIN:0x80065BD4
+short func_80065BD4(unsigned int selection)
+{
+    unsigned short buttons = D_80082C7A;
+    short next;
+    unsigned int horizontal;
+    unsigned int result;
+
+    if (buttons & 0x40) {
+        func_80015B70(4, 127);
+        result = selection | -0x8000;
+        goto done;
+    }
+    if (buttons & 0x1000) {
+        func_80015B70(0, 127);
+        next = selection - 2;
+        if (next < 0) {
+            next = selection + 4;
+            if (next == 5) {
+                next = 3;
+            }
+        }
+        return next;
+    }
+    if (buttons & 0x4000) {
+        func_80015B70(0, 127);
+        next = selection + 2;
+        if (next > 4) {
+            next = selection - 4;
+            if (next < 0) {
+                next = 1;
+            }
+        }
+        return next;
+    }
+    if (buttons & 0x2000) {
+        func_80015B70(0, 127);
+        horizontal = selection + 1;
+        if (!(horizontal & 1)) {
+            horizontal = selection - 1;
+        }
+        if ((short)horizontal == 5) {
+            horizontal = 4;
+        }
+        return (short)horizontal;
+    }
+    if (buttons & 0x8000) {
+        func_80015B70(0, 127);
+        horizontal = selection - 1;
+        if (horizontal & 1) {
+            horizontal = selection + 1;
+        }
+        if ((short)horizontal == 5) {
+            horizontal = 4;
+        }
+        return (short)horizontal;
+    }
+    if (buttons & 0x30) {
+        func_80015B70(5, 127);
+        result = selection | 0x4000;
+        goto done;
+    }
+    return (short)selection;
+done:
+    return (short)result;
 }

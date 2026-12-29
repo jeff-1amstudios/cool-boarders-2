@@ -276,4 +276,6 @@ PACKET *func_8006DA44(unsigned long *ot, PACKET *packet, int x, int y,
 
 PACKET *func_8006E604(unsigned long *ot, PACKET *packet, int x, int y, int value);
 
+short func_80065BD4(unsigned int selection);
+
 #endif
