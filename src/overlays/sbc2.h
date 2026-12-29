@@ -892,4 +892,10 @@ typedef struct Sbc2SteeringPathRow {
     unsigned short flags[8];
 } Sbc2SteeringPathRow;
 
+typedef struct Sbc2RankingRecord {
+    unsigned char unknown_00[0x9C];
+    int time;
+    short places[4];
+} Sbc2RankingRecord;
+
 #endif

@@ -188,7 +188,7 @@ extern short D_80010CD4[];
 
 extern SbcResultSounds D_8008D064;
 extern void func_80066950(int, int);
-extern void func_80081D98(void *, void *, volatile int *, int);
+extern void func_80081D98(int *, int *, volatile int *, int);
 extern int func_800820B8(int, volatile int *, int, int, void *, void *);
 extern void func_800618C0(void);
 
@@ -819,6 +819,8 @@ extern short D_8009A88C[8];
 
 extern unsigned int D_8009A8A0;
 extern short D_8009A8A4;
+
+extern int D_80047DA0[];
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -15766,4 +15768,103 @@ unsigned int func_8007577C(Sbc2RunPlayer *player)
 {
     player->record = *D_8009B7CC;
     return sizeof(player->record);
+}
+
+// FUNCTION: SBC2.BIN:0x80081D98
+void func_80081D98(int *time_order, int *point_order, volatile int *data, int player)
+{
+    int scratch[2][8];
+    Sbc2RankingRecord *record;
+    int selected = 0;
+    int previous;
+    int rank;
+    int i;
+    int best;
+    int place;
+    int offset;
+
+    for (i = 0; i < 8; i++) {
+        record = (Sbc2RankingRecord *)data + i;
+        if (record->time > 0) scratch[1][i] = record->time;
+        else scratch[1][i] = 999998;
+        scratch[0][i] = 1;
+    }
+
+    previous = -1;
+    rank = 0;
+    do {
+        best = 999999;
+        i = 0;
+        do {
+            if (scratch[0][i] && scratch[1][i] < best) {
+                best = scratch[1][i];
+                selected = i;
+            }
+            i++;
+        } while (i < 8);
+        time_order[selected] = rank;
+        scratch[0][selected] = 0;
+        if (best < 999998) {
+            if (rank > 0 && scratch[1][selected] == scratch[1][previous])
+                time_order[rank + 8] = time_order[rank + 7];
+            else time_order[rank + 8] = rank;
+        } else time_order[rank + 8] = -1;
+        previous = selected;
+        rank++;
+    } while (rank < 8);
+
+    for (offset = 0; offset < 8; offset++) {
+        place = time_order[time_order[offset] + 8];
+        record = (Sbc2RankingRecord *)data + offset;
+        if (place >= 0) record->places[*(int *)data] = place;
+        else {
+            place = -1;
+            record->places[*(int *)data] = place;
+        }
+        scratch[1][offset] = 0;
+        i = 0;
+        if (*(int *)data >= 0) {
+            do {
+                if (record->places[i] >= 0)
+                    scratch[1][offset] += D_80047DA0[record->places[i]];
+                i++;
+            } while (i <= *(int *)data);
+        }
+        scratch[0][offset] = 1;
+    }
+
+    previous = -1;
+    rank = 0;
+    do {
+        best = -1;
+        i = 0;
+        do {
+            if (scratch[0][i] && best < scratch[1][i]) {
+                best = scratch[1][i];
+                selected = i;
+            }
+            i++;
+        } while (i < 8);
+        point_order[selected] = rank;
+        scratch[0][selected] = 0;
+        if (rank > 0 && scratch[1][selected] == scratch[1][previous])
+            point_order[rank + 8] = point_order[rank + 7];
+        else point_order[rank + 8] = rank;
+        previous = selected;
+        rank++;
+    } while (rank < 8);
+
+    rank = point_order[player];
+    while (rank > 0) {
+        if (point_order[rank + 8] != point_order[rank + 7]) break;
+        for (i = 0; i < 8; i++) {
+            place = point_order[i];
+            if (place == rank - 1) {
+                point_order[i] = point_order[player];
+                point_order[player] = place;
+                break;
+            }
+        }
+        rank--;
+    }
 }
