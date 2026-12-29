@@ -162,3 +162,5 @@ Reviewed 2026-12-28: [session 1798435850647102000](1798435850647102000.md), 24 n
 Reviewed 2026-12-29: [session 1798443076348896000](1798443076348896000.md), 20 notes (ten integrated, ten deferred). No new topic rule; recorded accepted table repairs, rejected non-prototype workaround and bounded callee-declaration replay repair.
 
 Reviewed 2026-12-29: [session 1798498774623455000](1798498774623455000.md), 21 notes (12 integrated, nine deferred). Existing-topic corroboration; recorded resolved OMT caller blockers, isolated named-model feedback conflict and symbol-metadata replay repair.
+
+Reviewed 2026-12-29: [session 1798506712121181000](1798506712121181000.md), 42 pending notes (30 integrated, 12 deferred); one unchanged inherited review retained. Existing-topic corroboration, repaired shared Ghidra array-name failure and guarded-helper replay recovery recorded.
