@@ -2425,4 +2425,27 @@ typedef struct FreePrimitive15 {
     unsigned char unknown[16];
 } FreePrimitive15;
 
+typedef struct FreeHudMotion {
+    short state, previous_state;
+    unsigned char unknown_04[6];
+    unsigned short projection;
+    unsigned char unknown_0c[0x22];
+    short heading;
+} FreeHudMotion;
+
+typedef struct FreeHudRenderPlayer {
+    unsigned char unknown_000[0x14];
+    short related[3];
+    unsigned char unknown_01a[0x6A];
+    int position[3];
+    unsigned char unknown_090[4];
+    short entry;
+    unsigned char unknown_096[0x144];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    FreeHudMotion *motion;
+    unsigned char unknown_6dc[0x578];
+    short reverse;
+} FreeHudRenderPlayer;
+
 #endif
