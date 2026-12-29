@@ -844,8 +844,8 @@ segments:
     - c
     - func_8008705C
   - - 182048
-    - asm
-    - body_2C720
+    - c
+    - func_80087288
   - - 184900
     - c
     - func_80087DAC

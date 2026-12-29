@@ -528,7 +528,7 @@ extern int func_8001E968(char *filename, SelectionRecord **destination, int allo
 extern void func_80017074(int track, int mode);
 extern void func_80015E18(unsigned long voices, int sample);
 extern void func_8001728C(void);
-extern void func_80087288(SelectionRecord *data, unsigned int *entry, int course, int rank);
+extern int func_80087288(SelectionRecord *data, unsigned int *entry, int course, int rank);
 extern int func_80085F24(int course, int rank);
 extern int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second);
 
@@ -858,6 +858,14 @@ extern OmtResultColors D_80093410;
 extern OmtResultColors D_8009344C;
 extern BackgroundTextures D_80093454;
 extern CardGameResult card_game_results[3];
+
+extern CardGameSettings card_game_settings;
+extern unsigned char D_80047D6C[49];
+extern unsigned char *func_8001DB10(unsigned long *ordering_table, unsigned char *packet,
+                                   TriangleImage *image, int x, int y, int character,
+                                   int scale, CVECTOR *color);
+extern unsigned char *func_8001DD60(unsigned long *ordering_table, TILE_16 *packet,
+                                   int row, int column, CVECTOR *color);
 
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
@@ -18175,4 +18183,254 @@ int func_80085F24(int course, int rank)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer_index;
     return state[0];
+}
+
+// FUNCTION: OMT.BIN:0x80087288
+int func_80087288(SelectionRecord *data, unsigned int *entry, int course, int rank)
+{
+    RenderBuffer buffers[2];
+    unsigned long ordering_tables[2][3];
+    CVECTOR color;
+    unsigned char characters[4];
+    int timers[4];
+    SpriteTexture texture;
+    RECT text_texture;
+    CVECTOR text_color;
+    int finish;
+    int column;
+    int movement;
+    int buffer_index;
+    unsigned char selected;
+    unsigned char previous;
+    int flash;
+    int repeat;
+    unsigned int pressed;
+    unsigned int buttons;
+    RenderBuffer *env;
+    int i;
+    int x;
+    int y;
+    int scale;
+    unsigned char *saved_name;
+
+    repeat = 0;
+    texture = D_8009354C;
+    text_texture = D_80093558;
+    text_color = D_80093560;
+    func_80012868(buffers, 0x2000);
+    /* Set up the ordering tables and the saved name together. */
+    do {
+        *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
+        *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
+        column = 0;
+        saved_name = (unsigned char *)card_game_settings.values;
+    } while (0);
+    /* A saved name starts with the cursor on the finish option. */
+    if (saved_name[0]) {
+        selected = 47;
+        *entry = *(unsigned int *)saved_name;
+    } else {
+        *entry = 0x40404040;
+        selected = 0;
+    }
+
+    movement = 0;
+    previous = 0;
+    characters[0] = characters[1] = characters[2] = characters[3] = 0;
+    timers[0] = timers[1] = timers[2] = timers[3] = -1;
+    finish = -1;
+    flash = 0;
+    buttons = -1;
+    buffer_index = D_8004534C;
+
+    do {
+        unsigned int old_buttons = buttons;
+
+        buttons = func_8001B320(0, 0);
+        pressed = buttons ^ (old_buttons & buttons);
+        if (!(buttons & 0xA000)) repeat = 0;
+        if (finish < 0) {
+            if (((buttons & 0x2000) && repeat < 2) || (pressed & 0x2000)) {
+                func_80015B70(19, 128);
+                movement = 16;
+                previous = selected;
+                selected = (selected + 1) % 48;
+                repeat = repeat ? 12 : 24;
+            }
+            if (((buttons & 0x8000) && repeat < 2) || (pressed & 0x8000)) {
+                func_80015B70(19, 128);
+                movement = -16;
+                previous = selected;
+                selected = (selected + 47) % 48;
+                repeat = repeat ? 12 : 24;
+            }
+            if (pressed & 0x40) {
+                characters[column] = selected;
+                timers[column] = 16;
+                if (column == 3 || selected == 47) {
+                    finish = 90;
+                } else {
+                    for (i = column; i < 4; i++) {
+                        ((unsigned char *)entry)[i] = 0x40;
+                    }
+                }
+                if (selected == 47) {
+                    func_80015B70(22, 128);
+                    flash = 32;
+                } else {
+                    func_80015B70(20, 128);
+                }
+                column++;
+            }
+        } else if (pressed & 0x800) {
+            finish = 1;
+        }
+        if ((pressed & 0x30) && column > 0 && finish < 0 && column < 4) {
+            func_80015B70(21, 128);
+            column--;
+            timers[column] = -1;
+            finish = -1;
+            ((unsigned char *)entry)[column] = 0x40;
+        }
+
+        env = &buffers[buffer_index];
+        *(unsigned char **)env->unknown_78 = env->allocation;
+        ClearOTag(*(unsigned long **)env->unknown_70, 3);
+        *(SPRT **)env->unknown_78 = func_80012950(
+            *(unsigned long **)env->unknown_70 + 1, *(SPRT **)env->unknown_78,
+            16, 16, &texture, 128);
+        *(DR_TPAGE **)env->unknown_78 = func_80012B6C(
+            *(unsigned long **)env->unknown_70 + 1, *(DR_TPAGE **)env->unknown_78,
+            texture.tpage);
+        *(unsigned char **)env->unknown_78 = func_80012C30(
+            *(unsigned long **)env->unknown_70 + 1, *(unsigned char **)env->unknown_78,
+            &text_texture, 0x733E, 128, 24,
+            D_80047DC4[course], &text_color, 0);
+        *(unsigned char **)env->unknown_78 = func_800862C4(
+            *(unsigned long **)env->unknown_70 + 1, *(unsigned char **)env->unknown_78,
+            course - 10, 0, 0, rank, flash * 255 / 32);
+
+        if (finish < 0) {
+            i = __builtin_abs((D_80047DC0 + 16) % 32 - 16);
+            switch ((unsigned short)((D_80047DC0 >> 5) % 3)) {
+            case 0:
+                color.r = i * 12;
+                color.g = i * 4;
+                color.b = i * 4;
+                break;
+            case 1:
+                color.r = i * 4;
+                color.g = i * 12;
+                color.b = i * 4;
+                break;
+            case 2:
+                color.r = i * 4;
+                color.g = i * 4;
+                color.b = i * 12;
+                break;
+            }
+            *(unsigned char **)env->unknown_78 = func_8001DD60(
+                *(unsigned long **)env->unknown_70 + 2, *(TILE_16 **)env->unknown_78,
+                rank ? rank + 2 : 0, column, &color);
+        }
+
+        /* Fade the old glyph while its replacement slides into view. */
+        i = 0;
+        if (movement) {
+            unsigned char old_tint;
+            i = __builtin_abs(movement);
+            if (i >= 8) color.b = (i - 8) * 12;
+            else color.b = 0;
+            old_tint = color.b;
+            color.r = i * 6;
+            color.g = color.b = old_tint;
+            *(unsigned char **)env->unknown_78 = func_8001DB10(
+                *(unsigned long **)env->unknown_70 + 2, *(unsigned char **)env->unknown_78,
+                (TriangleImage *)data, 160, 120, previous, 4096, &color);
+            if (movement > 0) {
+                unsigned char tint;
+                if (i < 9) color.g = (8 - i) * 12;
+                else color.g = 0;
+                movement--;
+                tint = color.g;
+                color.b = (16 - i) * 6;
+                color.r = color.g = tint;
+                i = movement * movement;
+            } else {
+                unsigned char tint;
+                if (i < 9) color.b = (8 - i) * 12;
+                else color.b = 0;
+                movement++;
+                tint = color.b;
+                color.g = (16 - i) * 6;
+                color.r = color.b = tint;
+                i = -movement * movement;
+            }
+        } else {
+            color.r = color.g = color.b = 96;
+        }
+        if (finish < 0) {
+            *(unsigned char **)env->unknown_78 = func_8001DB10(
+                *(unsigned long **)env->unknown_70 + 2, *(unsigned char **)env->unknown_78,
+                (TriangleImage *)data, i + 160, 120, selected, 4096, &color);
+        }
+
+        /* Commit each character when it reaches its place in the ranking. */
+        for (i = 0; i < 4; i++) {
+            if (timers[i] >= 0) {
+                if (characters[i] < 47) {
+                    if (i < 3) {
+                        color.r = color.g = color.b = (16 - timers[i]) * 255 / 16;
+                    } else {
+                        color.r = color.g = color.b = (16 - timers[i]) * 159 / 16 + 96;
+                    }
+                    x = (i * 16 - 32) * (16 - timers[i]) / 16 + 160;
+                    if (rank) {
+                        y = ((rank + 3) * 22 - 52) * (16 - timers[i]) / 16 + 120;
+                    } else {
+                        y = (16 - timers[i]) * -30 / 16 + 120;
+                    }
+                    scale = timers[i] * 224 + 512;
+                    *(unsigned char **)env->unknown_78 = func_8001DB10(
+                        *(unsigned long **)env->unknown_70 + 2, *(unsigned char **)env->unknown_78,
+                        (TriangleImage *)data, x, y, characters[i], scale, &color);
+                    if (--timers[i] == -1) {
+                        if (characters[i] < 47) {
+                            ((unsigned char *)entry)[i] = D_80047D6C[characters[i]];
+                        }
+                        if (i == 3) {
+                            flash = 32;
+                            func_80015B70(22, 128);
+                        } else {
+                            flash = 16;
+                        }
+                    }
+                } else {
+                    color.r = color.g = color.b = timers[i] * 6;
+                    scale = (16 - timers[i]) * 320 + 4096;
+                    *(unsigned char **)env->unknown_78 = func_8001DB10(
+                        *(unsigned long **)env->unknown_70 + 2, *(unsigned char **)env->unknown_78,
+                        (TriangleImage *)data, 160, 120, characters[i], scale, &color);
+                    timers[i]--;
+                }
+            }
+        }
+
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&env->disp);
+        PutDrawEnv(&env->draw);
+        DrawOTag(*(unsigned long **)env->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
+        D_80047DC0++;
+        if (finish > 0) finish--;
+        if (flash > 0) flash--;
+        if (repeat > 0) repeat--;
+    } while (finish);
+
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = buffer_index;
+    return 0;
 }

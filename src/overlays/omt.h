@@ -1120,4 +1120,6 @@ typedef union OmtButtonWork {
     unsigned int mask;
 } OmtButtonWork;
 
+int func_80087288(SelectionRecord *data, unsigned int *entry, int course, int rank);
+
 #endif

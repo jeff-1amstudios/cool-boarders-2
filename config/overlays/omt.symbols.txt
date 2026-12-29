@@ -895,3 +895,7 @@ func_800860A0 = 0x800860A0; // type:func
 ClearOTag = 0x80029C38; // type:func
 PutDispEnv = 0x8002A0B4; // type:func
 PutDrawEnv = 0x80029E5C; // type:func
+card_game_settings = 0x800570F4;
+D_80047D6C = 0x80047D6C; // size:0x31
+func_8001DB10 = 0x8001DB10; // type:func
+func_8001DD60 = 0x8001DD60; // type:func
