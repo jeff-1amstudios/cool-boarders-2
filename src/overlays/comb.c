@@ -105,7 +105,7 @@ extern void func_8006BC98(GsOT *ot, int *state, int shift);
 extern void func_8006B528(GsOT *ot, CombHudEntry *entry, int *state, int shift, int value);
 extern void func_8006C358(GsOT *ot, int *state, int shift, int value, int extra);
 extern int func_8006AEEC(GsOT *ot, int *state, int shift, CombPlayerHudView *player,
-                        int first, int second, int active, int mode);
+                        GsDOBJ2 *object, int second, int active, int mode);
 extern void func_8006BEF8(GsOT *ot, void *state, int value, CombHudEntry *entries,
                          int count, int first, int second, int mode, int speed);
 extern void func_8006BCD4(GsOT *ot, int value, int mode, int first, int second);
@@ -1717,7 +1717,7 @@ void func_8005EEE0(GsOT *ot, CombPlayerHudView *player, int first, int second)
                 }
             }
             hud->value_58 = func_8006AEEC(ot, &hud->value_50, shift, player,
-                                          hud->value_5c, hud->value_58, value, 3);
+                                          (void *)hud->value_5c, hud->value_58, value, 3);
         }
         value = D_8009FF98;
         if (value == 4) speed = player->value_cd6;
@@ -22657,4 +22657,113 @@ void *func_800971C0(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: COMB.BIN:0x8006AEEC
+int func_8006AEEC(GsOT *ot, int *state, int frozen, CombPlayerHudView *hud_player,
+                  GsDOBJ2 *object, int previous_angle, int active, int shift)
+{
+    CombPreviewPlayerView *player = (CombPreviewPlayerView *)hud_player;
+    int *position = player->position;
+    int saturated = 0;
+    short *surface = player->surface;
+    int kind = surface[0];
+    int previous_kind = surface[1];
+    GsRVIEW2 view;
+    MATRIX matrix;
+    VECTOR scale;
+    int i, entry, angle, difference, value, adjusted;
+    CombPreviewPlayerView *player_cursor;
+    CombSceneEntry *entry_cursor;
+    GsCOORDINATE2 *coordinate;
+
+    view.vpx = 0;
+    view.vpy = 0;
+    view.vpz = 0x200;
+    view.vrx = 0;
+    view.vry = 0;
+    view.vrz = 0;
+    view.rz = 0;
+    view.super = 0;
+    *(int *)0 = 0;
+    GsSetProjection(400);
+    GsSetRefView2(&view);
+    entry = player->entry;
+    i = 0;
+    player_cursor = player;
+    do {
+        entry = entry < player_cursor->linked_entries[i] ? player_cursor->linked_entries[i] : entry;
+        i++;
+    } while (i < 3);
+    i = 0;
+    entry_cursor = &D_800A5AE8[entry];
+    do {
+        entry = entry < entry_cursor->linked_entries[i] ? entry_cursor->linked_entries[i] : entry;
+        i++;
+    } while (i < 3);
+    i = 0;
+    entry_cursor = &D_800A5AE8[entry];
+    do {
+        entry = entry < entry_cursor->linked_entries[i] ? entry_cursor->linked_entries[i] : entry;
+        i++;
+    } while (i < 3);
+    entry_cursor = &D_800A5AE8[entry];
+    angle = ratan2(position[0] - *(int *)entry_cursor->unknown_00,
+                   position[2] - *(int *)(entry_cursor->unknown_00 + 8));
+    angle -= surface[0x17];
+    if (kind == 1 || kind == 5) {
+        if (player->direction == 0) {
+            angle -= player->heading;
+        } else {
+            adjusted = angle + 0x800;
+            angle = adjusted - player->heading;
+        }
+    }
+    angle = -angle << 20 >> 20;
+    if (kind != previous_kind) previous_angle = angle;
+    entry = 91;
+    i = (angle - previous_angle) << 20 >> 20;
+    if (i > entry) angle = previous_angle + entry;
+    else if (i < -91) angle = previous_angle - 91;
+    angle = angle << 20 >> 20;
+    coordinate = object->coord2;
+    coordinate->coord = D_80058E20;
+    RotMatrixZ(angle, &coordinate->coord);
+    RotMatrixX(0x288, &coordinate->coord);
+    coordinate->flg = 0;
+    GsGetLw(coordinate, &matrix);
+    GsSetLightMatrix(&matrix);
+    if (*state > 0) {
+        value = *state * 0x160;
+        if (value > 0x1000) {
+            value = 0x1000;
+            saturated = -1;
+        }
+    } else {
+        *state = 0;
+        value = 0;
+    }
+    scale.vx = value;
+    scale.vy = value;
+    scale.vz = value;
+    ScaleMatrix(&coordinate->coord, &scale);
+    coordinate->coord.t[0] = 3;
+    coordinate->coord.t[1] = -80;
+    coordinate->flg = 0;
+    GsGetLs(coordinate, &matrix);
+    GsSetLsMatrix(&matrix);
+    GsSortObject4(object, ot, shift, (u_long *)(0x1F800000 + D_80099ED4 * 4));
+    if (frozen == 0) {
+        if (active == -1) {
+            if (saturated != -1) {
+                if (*state < 30) ++*state;
+            } else {
+                *state = 30;
+            }
+        } else {
+            --*state;
+        }
+    }
+    GsSetProjection((unsigned short)surface[5]);
+    return angle;
 }

@@ -2485,4 +2485,19 @@ typedef struct CombPmdFormat15 {
 
 void func_800968B4(GsDOBJ3 *object);
 
+typedef struct CombPreviewPlayerView {
+    unsigned char unknown_000[0x14];
+    short linked_entries[3];
+    unsigned char unknown_01a[0x6A];
+    int position[3];
+    unsigned char unknown_090[4];
+    short entry;
+    unsigned char unknown_096[0x144];
+    short heading;
+    unsigned char unknown_1dc[0x4FC];
+    short *surface;
+    unsigned char unknown_6dc[0x578];
+    short direction;
+} CombPreviewPlayerView;
+
 #endif
