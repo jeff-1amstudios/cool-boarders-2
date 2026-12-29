@@ -160,7 +160,7 @@ extern int D_8008A7D4;
 extern void func_80088B2C(SVECTOR *input, SVECTOR *output);
 
 extern short D_80010CE4[];
-extern int D_80090BC0;
+extern GsF_LIGHT D_80090BC0[3];
 extern int D_80090A04;
 extern void *D_8008FA38;
 extern int D_8008C4A8;
@@ -793,6 +793,7 @@ extern void func_80076590(void);
 extern void func_80075838(void);
 extern int D_80047D58[];
 extern int D_8008FA3C;
+extern BpLightingTable D_8008A868;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3343,6 +3344,60 @@ void func_80063158(void)
     D_80090C20 = 0;
     D_80090C24 = 0;
     D_80090C04 = record_path;
+}
+
+// FUNCTION: SBC1.BIN:0x800631A0
+void func_800631A0(int course)
+{
+    GsFOGPARAM fog;
+    BpLightingTable table;
+    BpLightColor *colors;
+    int offset;
+
+    table = D_8008A868;
+
+    D_80090BC0[0].vx = 0;
+    D_80090BC0[0].vy = 1;
+    D_80090BC0[0].vz = -1;
+    offset = course * sizeof(table.colors[0]);
+    colors = (BpLightColor *)((unsigned char *)&table + offset);
+    D_80090BC0[0].r = colors[0].r;
+    D_80090BC0[0].g = colors[0].g;
+    D_80090BC0[0].b = colors[0].b;
+    GsSetFlatLight(0, &D_80090BC0[0]);
+
+    D_80090BC0[1].vx = -2;
+    D_80090BC0[1].vy = 1;
+    D_80090BC0[1].vz = 1;
+    D_80090BC0[1].r = colors[1].r;
+    D_80090BC0[1].g = colors[1].g;
+    D_80090BC0[1].b = colors[1].b;
+    GsSetFlatLight(1, &D_80090BC0[1]);
+
+    D_80090BC0[2].vx = 1;
+    D_80090BC0[2].vy = 1;
+    D_80090BC0[2].vz = 1;
+    D_80090BC0[2].r = colors[2].r;
+    D_80090BC0[2].g = colors[2].g;
+    D_80090BC0[2].b = colors[2].b;
+    GsSetFlatLight(2, &D_80090BC0[2]);
+
+    GsSetAmbient(colors[0].ambient | 0x400, colors[1].ambient | 0x400,
+                 colors[2].ambient | 0x400);
+
+    if (course == 6) {
+        D_80090DE8 = 1;
+        GsSetLightMode(1);
+        fog.dqa = -0x1C00;
+        fog.dqb = 0x147AE14;
+        fog.rfc = 0;
+        fog.gfc = 0;
+        fog.bfc = 0;
+        GsSetFogParam(&fog);
+    } else {
+        D_80090DE8 = 0;
+        GsSetLightMode(0);
+    }
 }
 
 // FUNCTION: SBC1.BIN:0x800633E8
