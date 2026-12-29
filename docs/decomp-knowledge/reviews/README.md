@@ -178,3 +178,5 @@ Reviewed 2026-12-29: [session 1798537271761203000](1798537271761203000.md), ten 
 Reviewed 2026-12-30: [session 1798540887189598000](1798540887189598000.md), 16 notes (seven integrated, nine deferred). Existing-topic corroboration, caller blockers and unrelated-comment replay repair preserved.
 
 Reviewed 2026-12-30: [session 1798546319693032000](1798546319693032000.md), 19 notes (eight integrated, eleven deferred). Donor/table corroboration, improved texture-loader hypothesis, caller blockers and guarded header-prefix replay recovery preserved.
+
+Reviewed 2026-12-30: [session 1798555319728877000](1798555319728877000.md), 20 notes (nine integrated, eleven deferred). Menu/table and caller-declaration corroboration, unresolved reload allocation, and bounded shared-declaration replay repair preserved.
