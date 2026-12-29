@@ -73,7 +73,7 @@ extern unsigned char D_8008C2F2;
 extern void func_8005E754(GsOT *ot, BpPlayer *player, int mode, int next_mode);
 extern void func_8005FE30(BpPlayer *player);
 extern void func_8005FE9C(BpPlayer *player, int state);
-extern void func_80061350(BpPlayer *player, int different);
+extern int func_80061350(BpPlayer *player, int different);
 extern void func_8005D8E8(GsOT *ot, BpViewState *view, int *position, int draw, void *data);
 extern int func_8005D844(int selection, int mode);
 extern void func_800785E4(GsOT *ot, int *scratch, int value);
@@ -13645,5 +13645,145 @@ copy_line:
         ((SbcScoreState *)D_80090BFC)->unknown_08 = D_8008E640[selection];
     }
 
+    return result;
+}
+
+// FUNCTION: SBC1.BIN:0x80061350
+int func_80061350(BpPlayer *player, int different)
+{
+    BpCameraMotionState *camera = (BpCameraMotionState *)((BpMotionPlayer *)player)->motion;
+    int current = ((BpPlayerReset *)player)->value_0742;
+    int previous = ((BpPlayerReset *)player)->value_0740;
+    int mode = camera->mode;
+    int result = 0;
+    BpCameraWork work;
+    int animation;
+    long speed;
+    int steering;
+    long roll;
+    int pitch;
+    int adjusted;
+
+    if (((BpPosePlayer *)player)->pose->amount >= 0) {
+        roll = 0;
+        func_80061128((BpPosePlayer *)player);
+        goto finish;
+    }
+
+    work.value = camera->transition_timer;
+    if (work.value >= 0) {
+        work.value++;
+        if (work.value < 4) {
+            roll = 100;
+            if (mode == 0) {
+                camera->height = (work.value * roll) / 4 + 250;
+                camera->view.vpz = work.value * 128;
+                camera->view.vrz = 0;
+            } else {
+                int remaining = 4 - work.value;
+
+                camera->height = (remaining * roll) / 4 + 250;
+                camera->view.vpz = remaining * 128;
+                camera->view.vrz = 0;
+            }
+            camera->previous_height = camera->height;
+            mode = 1;
+        } else {
+            func_8005FE9C(player, mode);
+            work.value = -1;
+        }
+        camera->transition_timer = work.value;
+    }
+
+    animation = ((OmtFramePlayer *)player)->animation;
+    if (animation >= 44) animation -= 42;
+    result = -1;
+    switch (mode) {
+    case 2:
+        /* Keep the transform setup in its own scope for register allocation. */
+        do {
+            work.pose = (BpCameraMotionState *)((BpMotionPlayer *)player)->motion;
+            work.pose->coordinate.coord = D_80058E20;
+            RotMatrixX(1024, &work.pose->coordinate.coord);
+            work.pose->coordinate.coord.t[1] = -1000;
+            work.pose->coordinate.super = 0;
+            work.pose->coordinate.flg = 0;
+            work.pose->saved_height = ((BpMotionPlayer *)player)->height;
+        } while (0);
+        camera->progress = 0;
+        break;
+    case 5:
+        camera->progress = 0;
+        break;
+    case 1:
+        if (animation == 7) {
+            pitch = ((SbcBoardPlayer *)player)->unknown_caa;
+            if (((SbcBoardPlayer *)player)->reverse == 0)
+                adjusted = pitch + 170;
+            else
+                adjusted = pitch - 170;
+            ((SbcBoardPlayer *)player)->unknown_caa = adjusted;
+        } else if (animation == 8) {
+            ((SbcBoardPlayer *)player)->unknown_caa =
+                ((SbcBoardPlayer *)player)->secondary_pitch + ((SbcBoardPlayer *)player)->unknown_caa -
+                ((((SbcBoardPlayer *)player)->secondary_pitch +
+                  ((SbcBoardPlayer *)player)->unknown_caa) >> 2);
+        } else {
+            ((SbcBoardPlayer *)player)->unknown_caa = ((SbcBoardPlayer *)player)->secondary_pitch;
+        }
+
+        /* Apply the signed 12-bit pitch only while updating the board camera. */
+        work.value = ((SbcBoardPlayer *)player)->secondary_pitch;
+        ((SbcBoardPlayer *)player)->unknown_caa =
+            (int)((unsigned int)((SbcBoardPlayer *)player)->unknown_caa << 20) >> 20;
+        ((SbcBoardPlayer *)player)->secondary_pitch = ((SbcBoardPlayer *)player)->unknown_caa;
+        camera->progress = func_80060370((SbcBoardPlayer *)player, camera->progress, different);
+        ((SbcBoardPlayer *)player)->secondary_pitch = work.value;
+        break;
+    case 0:
+        roll = ((OmtFramePlayer *)player)->velocity.vx >> 6;
+        work.value = roll * roll;
+        roll = ((OmtFramePlayer *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(work.value + roll * roll);
+        func_8006099C((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, different);
+        camera->progress = 0;
+        break;
+    case 6:
+        roll = ((OmtFramePlayer *)player)->velocity.vx >> 6;
+        work.value = roll * roll;
+        roll = ((OmtFramePlayer *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(work.value + roll * roll);
+        func_8006099C((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, different);
+        camera->progress = 0;
+        camera->coordinate.coord.t[1] += 50;
+        break;
+    }
+
+    if (different == 0) {
+        if (camera->mode == 1) {
+            if (((SbcBoardPlayer *)player)->reverse != 0)
+                steering = ((BpPlayerReset *)player)->word_0024;
+            else
+                steering = -((BpPlayerReset *)player)->word_0024;
+            roll = steering * 360;
+            if (previous != 0) {
+                work.value = (current - previous) * (90 - roll / 4096) * 128;
+                roll += work.value;
+            }
+            camera->view.rz = roll;
+            goto finish;
+        }
+        roll = 0;
+        if (camera->mode != 5) {
+            camera->view.rz = 0;
+            goto finish;
+        }
+    }
+    roll = camera->view.rz;
+
+finish:
+    camera->view.super->flg = 0;
+    GsSetRefView2L(&camera->view);
+    camera->view.rz = roll;
     return result;
 }
