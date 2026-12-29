@@ -250,7 +250,7 @@ extern void func_80064E5C(int selection);
 extern void func_8008BD94(void *first, void *second, void *third);
 extern void func_80075510(SbcInitPlayer *player, short *settings, BpRunRecord *saved);
 extern void func_800716F0(void);
-extern void func_8005AF6C(int selection, int enabled, short option, int alternate, int load_mode);
+extern void func_8005AF6C(int course, int enabled, int option, int alternate, int load_mode);
 extern void func_80066BF4(int active);
 extern void func_8006B664(int option);
 extern void func_8007498C(void);
@@ -707,6 +707,37 @@ extern void func_8008C738(BpAnimationState *state, const int *indices,
                          unsigned long source_id, int target_index);
 
 extern CVECTOR D_8009A80C;
+
+extern BpRiderCourseFlags D_8008CE1C;
+extern unsigned char D_800910AF;
+extern void *D_80091050;
+extern void *D_80091030;
+extern unsigned char D_8008E7D0[];
+extern unsigned char D_8008E7E0[];
+extern SbcRouteTransition D_8008ECB8[3];
+extern SbcRouteTransition D_8008ECD0[3];
+extern SbcRouteTransition D_8008ECE8[3];
+extern SbcRouteTransition D_8008ED00[2];
+extern SbcRouteTransition D_8008ED10[11];
+extern SbcCourseRecord D_8008E7F8[][10];
+extern SbcCourseRecord *D_8009A4E4;
+extern int D_8009A4E8;
+extern char *D_8009B968[6];
+extern char D_8008CF5C[9];
+extern char D_8008CF68[5];
+extern char D_8008CF70[7];
+extern short D_8009A4E0;
+extern unsigned int func_8005BAE0(unsigned int value, int mode);
+extern void func_8005BB80(int value);
+extern void func_800650A4(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void func_8005BD50(int mode);
+extern void func_800655B4(BpRider *rider, int player, int character, int tuning, int option,
+                          void *first, void *second, void *third);
+extern void func_80065B54(SbcInitPlayer *, void *, int, int, int, int);
+extern void func_8005F284(void);
+extern void func_8006094C(void);
+extern void func_80061364(void);
+extern void func_80065450(BpStartPlayer *player, int course, int side);
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -13176,4 +13207,198 @@ int func_80074B4C(GsOT *ot, char *prompt, int column, int row,
         sbc2_draw_choice_highlight(ot, x, y, width, height);
     }
     return result;
+}
+
+// FUNCTION: SBC2.BIN:0x8005AF6C
+void func_8005AF6C(int course, int enabled, int option, int alternate, int load_mode)
+{
+    BpRiderCourseFlags table;
+    int selected_character;
+    int i;
+    int offset;
+    int order_offset;
+    GsOT *order_base;
+    SbcResetRecord *record;
+    int first_buffer;
+    int second_buffer;
+    void *config;
+    int next_id;
+    int character;
+    int tuning;
+    int direction;
+    int rider_option;
+    BpRider *base;
+    BpRider *entry;
+    unsigned char *extra;
+    GsOT *order;
+    GsOT *second;
+    SbcInitPlayer **scene;
+    SbcCourseRecord *course_entry;
+    char **text;
+    int *word;
+
+    selected_character = ((BpInputEntry *)D_8009B7E4->unknown_00)->value;
+    table = D_8008CE1C;
+    D_80091038 = 0;
+    func_8005BAE0(0, 0);
+    D_8009103C = -1;
+    func_8005BB80(2);
+    i = 0;
+    order_base = D_8009A494;
+    second = order_base + 1;
+    order_offset = 0;
+    order = order_base;
+    D_8008E7F4 = 0;
+    do {
+        func_800650A4(order, *(GsOT_TAG **)((char *)D_8009A4BC + order_offset), 11);
+        order += 2;
+        i++;
+        func_800650A4(second, *(GsOT_TAG **)((char *)D_8009A4C0 + order_offset), 11);
+        second += 2;
+        order_offset += 8;
+    } while (i < 1);
+    func_8005BD50(0);
+
+    /* The first rider is the selected character. Skip it when filling the CPU slots. */
+    next_id = 0;
+    i = 0;
+    base = (BpRider *)&D_80091054;
+    extra = (unsigned char *)base + 0xD80;
+    entry = base;
+    offset = 0;
+    do {
+        if (i == 0) {
+            character = selected_character;
+            record = ((SbcScoreState *)D_8009B794)->riders;
+            record += character;
+            tuning = record->count;
+        } else {
+            if (next_id == selected_character) next_id++;
+            character = next_id;
+            tuning = table.values[D_8008EED0][*D_8009B794][++next_id];
+        }
+        record = ((SbcScoreState *)D_8009B794)->riders;
+        record += character;
+        rider_option = record->unknown_90 * 30 / 1000 + 270;
+        if (i != 0) character = ~character;
+        func_800655B4(entry, i, character, tuning, rider_option,
+                      (void *)(first_buffer = (int)base->unknown_0080, offset + first_buffer),
+                      (void *)(second_buffer = (int)base->unknown_0080 + 0x300, offset + second_buffer),
+                      extra);
+        if (i == 0) D_800910AF = 128;
+        extra += sizeof(BpRider);
+        entry++;
+        i++;
+        offset += sizeof(BpRider);
+    } while (i < 8);
+
+    i = 0;
+    scene = D_8009B590;
+    offset = 0;
+    D_80091050 = D_80091044[0];
+scene_setup:
+    {
+        direction = 1;
+        if (i == 0) direction = -1;
+        func_80065B54(*scene, D_80091044[i], enabled, 6, direction, load_mode);
+        func_8005FDD8((SbcRenderPlayer *)*scene,
+                      (SbcRouteProgress *)((char *)&D_80091054 + offset), 0, 0);
+        scene++;
+        offset += sizeof(BpRider);
+        i++;
+    }
+    if (i < 3) goto scene_setup;
+
+    config = D_8008E7D0;
+    if (D_8008EED0 != 0) config = D_8008E7E0;
+    D_80091030 = config;
+    i = 0;
+    func_8005F284();
+    func_8006094C();
+    func_80061364();
+    scene = D_8009B590;
+    do {
+        short variant = ((SbcRenderPlayer *)*scene)->progress->position;
+        direction = 1;
+        variant %= 2;
+        if (variant != 0) direction = -1;
+        func_80065450((BpStartPlayer *)*scene, course, direction);
+        i++;
+        scene++;
+    } while (i < 3);
+
+    switch (course) {
+    case 5: D_8009A540 = D_8008ECB8; D_8009A544 = 3; break;
+    case 8: D_8009A540 = D_8008ECD0; D_8009A544 = 3; break;
+    case 6: D_8009A540 = D_8008ECE8; D_8009A544 = 3; break;
+    case 0: D_8009A540 = D_8008ED00; D_8009A544 = 2; break;
+    case 9: D_8009A540 = D_8008ED10; D_8009A544 = 11; break;
+    }
+    D_8009A4E4 = D_8008E7F8[course];
+    i = 0;
+    course_entry = D_8009A4E4;
+    do {
+        course_entry->active = ~course_entry->value >> 31;
+        course_entry++;
+        i++;
+    } while (i < 10);
+    D_8009A4E8 = -1;
+
+    D_8009B818 = 0;
+    ((unsigned char *)&D_8009A4F0.tag)[3] = 3;
+    D_8009A4F0.code = 0x60;
+    D_8009A4F0.r0 = 0;
+    D_8009A4F0.g0 = 0;
+    D_8009A4F0.b0 = 0;
+    D_8009A4F0.code |= 2;
+    D_8009A4F0.x0 = -D_80058E10 / 2;
+    D_8009A4F0.y0 = -D_80058E18 / 2;
+    D_8009A4F0.w = D_80058E10;
+    D_8009A4F0.h = D_80058E18;
+    /* Reuse the finished character counter for the two texture page IDs. */
+    next_id = GetTPage(0, 1, 0, 0);
+    i = 5;
+    SetDrawMode(&D_8009A510, 0, 0, next_id, 0);
+    D_8009B7E0 = 0;
+    ((unsigned char *)&D_8009A500.tag)[3] = 3;
+    D_8009A500.code = 0x60;
+    D_8009A500.r0 = 0;
+    D_8009A500.g0 = 0;
+    D_8009A500.b0 = 0;
+    D_8009A500.code |= 2;
+    D_8009A500.x0 = -D_80058E10 / 2;
+    D_8009A500.y0 = -D_80058E18 / 2;
+    D_8009A500.w = D_80058E10;
+    D_8009A500.h = D_80058E18;
+    next_id = GetTPage(0, 2, 0, 0);
+    SetDrawMode(&D_8009A51C, 0, 0, next_id, 0);
+
+    text = &D_8009B968[5];
+    do {
+        *text-- = 0;
+        i--;
+    } while (i >= 0);
+    D_8009B968[2] = D_8008CF5C;
+    D_8009B968[5] = D_8008CF68;
+    D_8009B968[3] = D_8008CF70;
+    D_8009A4E0 = option;
+    D_8009A528 = alternate;
+    i = 6;
+    switch (course) {
+    case 2: D_8009B7EC = i; break;
+    case 8: D_8009B7EC = 10; break;
+    default: D_8009B7EC = 12; break;
+    }
+    i = 4;
+    word = &D_8009A52C[4];
+    D_80090FD0.vx = 4096;
+    D_80090FD0.vy = 4096;
+    D_80090FD0.vz = 4096;
+    D_80090FD8.vx = 4096 >> D_8008E770;
+    D_80090FD8.vy = D_80090FD8.vx;
+    D_80090FD8.vz = D_80090FD8.vx;
+    do {
+        *word-- = 0;
+        i--;
+    } while (i >= 0);
 }

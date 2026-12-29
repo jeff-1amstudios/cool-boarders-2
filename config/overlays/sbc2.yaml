@@ -55,8 +55,8 @@ segments:
     - c
     - func_8005AEE0
   - - 1028
-    - asm
-    - body
+    - c
+    - func_8005AF6C
   - - 2980
     - c
     - func_8005B70C
@@ -1009,6 +1009,13 @@ segments:
   - - 205452
     - data
     - data
+  - start: 205844
+    type: .rodata
+    name: func_8005AF6C
+    linker_section_order: .data
+  - - 205884
+    - data
+    - data_after_8005AF6C
   - start: 206084
     type: .rodata
     name: func_80061B58
