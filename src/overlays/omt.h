@@ -1104,4 +1104,10 @@ void func_8007F5CC(GsOT *ot, int kind, short flags, int index,
 
 int func_8007FB38(BpPosePlayer *pose);
 
+typedef struct OmtScoreTextures {
+    SpriteTexture entries[6];
+} OmtScoreTextures;
+
+PACKET *func_80085878(GsOT_TAG *tag, PACKET *cursor, int *values, int offset, int frame);
+
 #endif

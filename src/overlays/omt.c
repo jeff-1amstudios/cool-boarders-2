@@ -846,6 +846,11 @@ extern short D_8009B9EC;
 extern short D_8009B9F0;
 extern short D_8009B9F4;
 
+extern OmtScoreTextures D_800933B4;
+extern OmtResultColors D_800933F0;
+extern PACKET *func_80085AB4(GsOT_TAG *tag, PACKET *cursor, int x, int y,
+                               int value, int frame);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -17940,4 +17945,38 @@ select_camera: {
 done:
     D_8009BA04++;
     return index;
+}
+
+// FUNCTION: OMT.BIN:0x80085878
+PACKET *func_80085878(GsOT_TAG *tag, PACKET *cursor, int *values, int offset, int frame)
+{
+    OmtScoreTextures textures = D_800933B4;
+    OmtResultColors colors = D_800933F0;
+    int i;
+    int phase;
+    int x;
+    int *value;
+
+    i = 5;
+    phase = frame - 15;
+    value = values + 5;
+    x = offset + 95;
+    do {
+        cursor = func_80085AB4(tag, cursor, x, -24, *value, phase);
+        phase += 3;
+        value--;
+        x -= 48;
+        i--;
+    } while (i >= 0);
+    do {
+        for (i = 0; i < 6; i++) {
+            cursor = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int))func_800129E8)(
+                (unsigned long *)tag, (SPRT *)cursor, i * 48 - 137 + offset, -46,
+                &textures.entries[i], &colors.entries[1], 0);
+            cursor = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)cursor,
+                                              textures.entries[i].tpage);
+        }
+    } while (0);
+    return func_8001DFCC((unsigned long *)tag, cursor,
+                    offset - 145, -48, 290, 34, 2, &colors.entries[0], 128, 128);
 }
