@@ -15760,3 +15760,10 @@ int func_8007572C(SbcRenderPlayer *player)
     *D_8009B7CC = ((Sbc2RunPlayer *)player)->record;
     return sizeof(BpRunRecord);
 }
+
+// FUNCTION: SBC2.BIN:0x8007577C
+unsigned int func_8007577C(Sbc2RunPlayer *player)
+{
+    player->record = *D_8009B7CC;
+    return sizeof(player->record);
+}
