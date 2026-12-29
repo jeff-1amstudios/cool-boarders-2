@@ -517,8 +517,8 @@ segments:
     - c
     - func_800736D8
   - - 101324
-    - asm
-    - body_18BCC
+    - c
+    - func_80073734
   - - 101764
     - c
     - func_800738EC

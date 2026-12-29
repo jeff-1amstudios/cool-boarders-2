@@ -141,7 +141,7 @@ extern int D_80093E80;
 extern void func_80062EAC(int mode);
 extern void func_80062EF4(int mode);
 extern void func_80090BF4(int *first, int *second, int *third);
-extern void func_80073734(OmtPlayerResources *resource, short *settings, int mode);
+extern void func_80073734(OmtPlayerResources *resource, short *values, BpRunRecord *saved);
 extern void func_8006F5E4(void);
 extern void func_8005AF44(int mode, int enabled, int flag, int fourth, int fifth);
 extern void func_80064C3C(int mode);
@@ -6347,6 +6347,51 @@ void func_800736D8(void)
         course++;
         offset += 0x2B8;
     } while (course < 10);
+}
+
+// FUNCTION: OMT.BIN:0x80073734
+void func_80073734(OmtPlayerResources *resource, short *values, BpRunRecord *saved)
+{
+    BpRunRecord *record = &((BpRunPlayer *)resource)->record;
+    int course = D_8009BF7C[10];
+    int i, j;
+    int offset;
+    int *counts;
+
+    ((BpRunPlayer *)resource)->word_0cb8 = 0;
+    ((BpRunPlayer *)resource)->word_0cb4 = 0;
+    bzero((unsigned char *)record, sizeof(*record));
+    *(int *)&((BpRunPlayer *)resource)->record = 0;
+    ((BpRunPlayer *)resource)->record.mode = D_80093EEC;
+    ((BpRunPlayer *)resource)->record.course = course;
+    ((BpRunPlayer *)resource)->record.values[0] = values[0];
+    ((BpRunPlayer *)resource)->record.values[1] = values[1];
+    ((BpRunPlayer *)resource)->record.value_0e = 0;
+    ((BpRunPlayer *)resource)->record.value_10 = 0;
+    ((BpRunPlayer *)resource)->record.value_12 = 0;
+    ((BpRunPlayer *)resource)->record.word_04 = 0;
+    i = 0;
+    offset = 0x14;
+    do {
+        func_800738EC((BpRunScore *)((char *)record + offset));
+        i++;
+        offset += sizeof(BpRunScore);
+    } while (i < 6);
+    func_800738EC(&((BpRunPlayer *)resource)->score);
+    counts = D_8009BD10;
+    i = 0;
+    ((BpRunPlayer *)resource)->current_score = &record->scores[0];
+    do {
+        record->offsets[i] = 0;
+        for (j = 0; j < i; j++) {
+            record->offsets[i] += counts[j];
+        }
+        i++;
+    } while (i < 4);
+    if (saved != 0 && saved->signature != 0 &&
+        saved->course == D_8009BF7C[10] && saved->mode == D_80093EEC) {
+        *record = *saved;
+    }
 }
 
 // FUNCTION: OMT.BIN:0x800738EC
