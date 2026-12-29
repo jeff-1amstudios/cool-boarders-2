@@ -812,6 +812,8 @@ extern short D_800940C4[2];
 
 extern unsigned int func_8006CE54(BpModelObject *object, SVECTOR *position, BpSurfaceState *surface);
 
+extern OmtTriggerSounds D_80092A78;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -14783,4 +14785,189 @@ unsigned int func_8006CE54(BpModelObject *object, SVECTOR *point, BpSurfaceState
         height = -0x8000;
     PopMatrix();
     return ((unsigned int)height << 16) | (found & 0xffff);
+}
+
+// FUNCTION: OMT.BIN:0x8006FC68
+void func_8006FC68(BpPlayer *base, VECTOR *start, VECTOR *end)
+{
+    OmtTriggerPlayer *player = (OmtTriggerPlayer *)base;
+    OmtTriggerSounds sounds;
+    VECTOR first;
+    VECTOR second;
+    VECTOR intersection;
+    unsigned short count;
+    BpImpactMotion *motion;
+    short player_index;
+    unsigned short volume;
+    OmtTriggerHistory *history;
+    unsigned short *indices;
+    OmtCourseEdge *edge;
+    OmtEdgePoint *a;
+    OmtEdgePoint *b;
+    OmtCourseRecord *record;
+    int i;
+    int result;
+    int surface;
+    short score_index;
+    int index;
+
+    player_index = player->player_index;
+    indices = player->course->edges;
+    count = player->course->edge_count;
+    i = 0;
+    volume = player->volume;
+    sounds = D_80092A78;
+    motion = &player->motion;
+    history = &player->history;
+    for (; i < count; i++) {
+        edge = &D_8009ADB4[indices[i]];
+        if (D_80093EEC != -1) {
+            a = &D_8009ADB0[edge->first];
+            b = &D_8009ADB0[edge->second];
+        } else {
+            a = &D_8009ADB0[edge->second];
+            b = &D_8009ADB0[edge->first];
+        }
+        surface = edge->surface;
+        switch (surface) {
+        case 0x19: case 0x1A: case 0x1B: case 0x1C:
+        case 0x1D: case 0x1E: case 0x1F:
+        case 0x21: case 0x22: case 0x23: case 0x24:
+        case 0x29: case 0x2A: case 0x2B:
+        case 0x31: case 0x32: case 0x33: case 0x34:
+        case 0x35: case 0x36: case 0x37:
+            first.vx = a->x;
+            first.vy = 0;
+            first.vz = a->z;
+            second.vx = b->x;
+            second.vy = 0;
+            second.vz = b->z;
+            result = func_80070BF8(&first, &second, start, end, &intersection);
+            if (result == -1) {
+                switch (surface) {
+                case 0x34:
+                    if (player->state == 3) player->state++;
+                    if (player->player_index >= 0) player->rider->unknown_66 = 0;
+                    break;
+                case 0x33:
+                    if (player_index > 0) break;
+                    result = indices[i];
+                    for (index = 0; index < history->count; index++) {
+                        if (history->edges[index] == result) break;
+                    }
+                    if (index != history->count) break;
+                    if (player->score_blocked == 0 && player->score_count < player->score_capacity) {
+                        if (player->airborne != 0 && motion->active == 0) {
+                            player->score_blocked = -1;
+                        } else {
+                            score_index = player->score_count++;
+                            func_800738EC(&player->scores[score_index]);
+                            player->scores[score_index].score.origin_x = start->vx;
+                            player->scores[score_index].score.origin_z = start->vz;
+                            player->scores[score_index].score.unknown_26 = 0;
+                            player->word_7d8 = 0;
+                            player->word_7dc = 0;
+                        }
+                    }
+                    index = history->count;
+                    history->edges[index] = result;
+                    if (index < 11) {
+                        index++;
+                        history->count = index;
+                    }
+                    break;
+                case 0x29:
+                    player->trigger_mode = 2;
+                    break;
+                case 0x2A:
+                    player->trigger_mode = 1;
+                    break;
+                case 0x2B:
+                    player->trigger_mode = 3;
+                    break;
+                case 0x37:
+                    if (player_index > 0) break;
+                    switch (((BpSelectionView *)D_8009BF7C)->course) {
+                    case 2:
+                        if (history->sound_count < 5) {
+                            result = indices[i];
+                            for (index = 0; index < history->sound_count; index++) {
+                                if (history->sound_edges[index] == result) break;
+                            }
+                            if (index == history->sound_count) {
+                                history->sound_edges[index] = result;
+                                history->sound_count++;
+                            }
+                            if (player_index == 0 && volume != 0) {
+                                if (history->sound_count == 5) {
+                                    func_80068C20(0x21);
+                                }
+                                index = 0x20;
+                                break;
+                            }
+                        }
+                        index = 0x20;
+                        break;
+                    case 8:
+                        index = sounds.samples[rand() % 3];
+                        break;
+                    case 6:
+                        index = 0x20;
+                        break;
+                    default:
+                        index = 0x20;
+                        break;
+                    }
+                    if (index >= 0) func_80016860(index, player->volume);
+                    break;
+                case 0x35:
+                    if (player_index > 0) break;
+                    D_8009ADC8 = -1;
+                    D_8009ADC4 = 0x1000;
+                    break;
+                case 0x36:
+                    if (player_index != 0 || volume == 0) break;
+                    record = (OmtCourseRecord *)(D_8009ADCC * sizeof(*record) +
+                                                 (unsigned int)D_8009ADD0);
+                    if (record->value < D_8009ADC4 && D_8009ADC8 != 0 && record->active != 0) {
+                        func_80068C20(record->unknown_02);
+                    }
+                    D_8009ADD0[D_8009ADCC].active = 0;
+                    D_8009ADCC++;
+                    if (D_8009ADCC > 1) D_8009ADCC = 1;
+                    break;
+                case 0x19: case 0x1A: case 0x1B: case 0x1C:
+                case 0x1D: case 0x1E: case 0x1F:
+                    player->surface = surface;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    player->alternate_surface = surface;
+                    break;
+                }
+            } else if (result == -2) {
+                switch (surface) {
+                case 0x29: case 0x2A: case 0x2B:
+                    player->trigger_mode = 0;
+                    break;
+                case 0x36:
+                    if (player_index > 0) break;
+                    D_8009ADCC--;
+                    if (D_8009ADCC < 0) D_8009ADCC = 0;
+                    break;
+                case 0x19: case 0x1A: case 0x1B: case 0x1C:
+                case 0x1D: case 0x1E: case 0x1F:
+                    player->surface = D_8009BF40;
+                    break;
+                case 0x21: case 0x22: case 0x23: case 0x24:
+                    player->alternate_surface = D_8009BF50;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    if (player->airborne == 0) {
+        player->tuning_value = func_80064C44(&player->tuning, player->trigger_mode);
+    }
+    if (D_8009ADC0 != 0 && player_index <= 0) D_8009ADC0--;
 }

@@ -1042,4 +1042,46 @@ typedef struct OmtCoursePlayer {
     short input_mode;
 } OmtCoursePlayer;
 
+typedef struct OmtTriggerSounds {
+    short samples[3];
+} OmtTriggerSounds;
+
+typedef struct OmtTriggerHistory {
+    short edges[12];
+    short count;
+    short sound_edges[5];
+    short sound_count;
+} OmtTriggerHistory;
+
+typedef struct OmtTriggerPlayer {
+    BpTriggerCourse *course;
+    unsigned char unknown_004[0x3A];
+    short airborne;
+    unsigned char unknown_040[0x69C];
+    BpRiderTuning tuning;
+    short trigger_mode;
+    short tuning_value;
+    short surface;
+    short alternate_surface;
+    BpImpactMotion motion;
+    unsigned char unknown_774[0x64];
+    int word_7d8;
+    int word_7dc;
+    unsigned char unknown_7e0[0x40];
+    OmtTriggerHistory history;
+    BpRunScore *scores;
+    unsigned char unknown_84c[0x34];
+    short score_capacity;
+    short score_count;
+    int score_blocked;
+    unsigned char unknown_888[0x426];
+    short state;
+    unsigned char unknown_cb0[0x3C66];
+    signed char player_index;
+    unsigned char volume;
+    BpRider *rider;
+} OmtTriggerPlayer;
+
+void func_8006FC68(BpPlayer *base, VECTOR *start, VECTOR *end);
+
 #endif
