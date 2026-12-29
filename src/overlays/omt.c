@@ -324,7 +324,7 @@ extern int D_8009BF50;
 extern void func_80070A64(void);
 
 extern int D_8009ADD4;
-extern unsigned int D_8009ADD8[];
+extern unsigned int D_8009ADD8[64];
 extern int func_80070338(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *point, int surface);
 extern int func_80070BF8(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
 
@@ -15178,4 +15178,22 @@ int func_80070338(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
         }
     }
     return result;
+}
+
+// FUNCTION: OMT.BIN:0x80070A64
+void func_80070A64(void)
+{
+    unsigned int *entry;
+    int i;
+    int empty;
+
+    D_8009ADD4 = 0;
+    empty = -1;
+    i = 63;
+    entry = &D_8009ADD8[63];
+    do {
+        *entry = empty;
+        i--;
+        entry--;
+    } while (i >= 0);
 }
