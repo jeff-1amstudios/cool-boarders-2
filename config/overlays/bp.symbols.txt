@@ -903,3 +903,4 @@ D_80096904 = 0x80096904; // size:0x9
 D_80097FBC = 0x80097FBC; // size:0x4
 Clip3FTP = 0x80022A18; // type:func
 SetPolyFT3 = 0x80028D84; // type:func
+func_80073470 = 0x80073470; // type:func

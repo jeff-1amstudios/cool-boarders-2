@@ -22165,3 +22165,12 @@ int func_80073420(BpPlayer *player)
     *D_8009FC84 = *(BpPlayerDataBlock *)&player->unknown_0200[0xABC];
     return sizeof(BpPlayerDataBlock);
 }
+
+// FUNCTION: BP.BIN:0x80073470
+int func_80073470(BpPlayer *player)
+{
+    BpPlayerDataBlock *snapshot = (BpPlayerDataBlock *)((unsigned char *)player + 0xCBC);
+
+    *snapshot = *D_8009FC84;
+    return sizeof(*snapshot);
+}
