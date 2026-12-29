@@ -859,4 +859,23 @@ typedef struct SbcCollisionWork {
     int partners[3];
 } SbcCollisionWork;
 
+/* The resource at +0x10 is a model on courses 3 and 4, or frame data on 9. */
+typedef union Sbc2CourseExtra {
+    BpModelHeader *model;
+    u_long *frames;
+} Sbc2CourseExtra;
+
+typedef struct Sbc2CourseResources {
+    BpModelResources base;
+    Sbc2CourseExtra extra;
+    BpModelHeader *model_14;
+    BpModelHeader *hud_model;
+} Sbc2CourseResources;
+
+typedef struct Sbc2Course13Resources {
+    Sbc2CourseResources base;
+    unsigned char unknown_1c[0x50];
+    u_long *frames;
+} Sbc2Course13Resources;
+
 #endif

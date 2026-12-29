@@ -790,12 +790,28 @@ extern SbcRenderPlayer *D_8009B594[2];
 extern void func_80060EB4(SbcRenderPlayer *player, unsigned int excluded_a,
                           unsigned int excluded_b, int mode);
 
-extern unsigned char D_8009A574[];
+extern GsDOBJ2 D_8009A574[1];
 extern GsCOORDINATE2 D_8009A584;
 
 extern int func_8006FB68(Sbc2CoursePlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
 extern int func_80070F40(Sbc2CoursePlayer *player, BpSurfaceState *previous, BpSurfaceState *current);
 extern DVECTOR D_8008F0A4[1];
+
+extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int func_8001EEE0(void *data);
+extern void func_800666A4(int slot, int selection, void **images, int flip);
+extern void func_80066614(int flip_first, int flip_second);
+extern int func_8008C864(unsigned int *entry);
+extern void func_800716A4(unsigned char *scene, SbcGeometryHeader *geometry);
+extern void func_8007EF60(BpPathRow *rows);
+extern int func_80064D64(void);
+extern int D_8009A554;
+extern Sbc2CourseResources *D_8009A558;
+extern SbcGeometryHeader *D_8009A564;
+extern BpAnimationHeader **D_8009A56C;
+extern BpModelHeader *D_8009A570;
+extern GsCOORDINATE2 *D_8009A578; /* D_8009A574[0].coord2 */
+extern BpModelHeader *D_8009B93C;
 
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -15440,4 +15456,120 @@ void func_8005F940(void)
         }
         i++;
     } while (i < 3);
+}
+
+// FUNCTION: SBC2.BIN:0x8006490C
+int func_8006490C(FileLoadState *files, SbcSelectionState *settings)
+{
+    SelectionSettings *riders = (SelectionSettings *)settings;
+    int i, offset, count;
+    int selection = settings->selection;
+    int rider = riders[0].values[0];
+    int board = riders[0].values[4] + 4;
+
+    /* Image and palette origins in VRAM. */
+    DVECTOR rider_image = {0x200, 0};
+    DVECTOR rider_clut = {0x300, 0x1ED};
+    DVECTOR board_image = {0x140, 0};
+    DVECTOR board_clut = {0x300, 0x1FD};
+    RECT rect;
+    int flip_first = -(D_80010CE4[rider] != 0);
+    int flip_second = -(D_80010CE4[riders[1].values[0]] != 0);
+    void **assets;
+
+    assets = (void **)((PlayerAssetLoadState *)files)->player_variants[0];
+    i = rider * 32;
+    func_8001EFE4(assets, rider_clut.vx, rider_clut.vy + rider * 2,
+                  rider_image.vx + i, rider_image.vy);
+    DrawSync(0);
+    func_8001F378(((PlayerAssetLoadState *)files)->player_variants[0]);
+    ((PlayerAssetLoadState *)files)->player_variants[0] = 0;
+    assets = (void **)((PlayerAssetLoadState *)files)->player_variants[1];
+    func_8001EEE0(assets);
+    DrawSync(0);
+    func_8001F378(((PlayerAssetLoadState *)files)->player_variants[1]);
+    ((PlayerAssetLoadState *)files)->player_variants[1] = 0;
+
+    assets = (void **)((PlayerAssetLoadState *)files)->common_data;
+    func_80086144(assets);
+    func_8001ED74(assets[board], board_clut.vx, board_clut.vy, board_image.vx, board_image.vy);
+    DrawSync(0);
+    for (offset = 0, i = 0; i < 8; i++, offset += 0xA8) {
+        if (i != rider)
+            func_800666A4(i, ((SbcResetView *)((char *)D_8009B794 + offset))->record.count,
+                          assets, flip_first);
+    }
+    func_8001F378(((PlayerAssetLoadState *)files)->common_data);
+    ((PlayerAssetLoadState *)files)->common_data = 0;
+    if (riders[0].values[4] == 23) {
+        rect.x = board_clut.vx;
+        rect.y = board_clut.vy;
+        rect.w = 256;
+        rect.h = 1;
+        LoadImage(&rect, (u_long *)0x801F1E00);
+        rect.x = board_image.vx;
+        rect.y = board_image.vy;
+        rect.w = 64;
+        rect.h = 64;
+        LoadImage(&rect, (u_long *)0x801F2000);
+    }
+    func_80066614(flip_first, flip_second);
+
+    D_8009A568 = (unsigned long **)((PlayerAssetLoadState *)files)->player_data[0];
+    func_80086144(D_8009A568);
+    D_8009A56C = (BpAnimationHeader **)((PlayerAssetLoadState *)files)->player_data[1];
+    func_80086144(D_8009A56C);
+    D_8009A554 = 0;
+    D_8009A550 = D_8009A56C;
+    if (D_8009A550 != 0) {
+        count = ((BpRelativeTableHeader *)D_8009A550)->count;
+        for (i = 1; i <= count; i++)
+            func_8008C864(&D_8009A550[i]->flags);
+    }
+
+    D_8009A558 = (Sbc2CourseResources *)((PlayerAssetLoadState *)files)->course_data;
+    func_80086144(D_8009A558);
+    D_8009A55C = D_8009A558->base.model;
+    D_8009A560 = (Sbc2SceneCountView *)D_8009A558->base.coordinates;
+    D_8009A564 = D_8009A558->base.data;
+    func_800716A4(D_8009A560->unknown_00, D_8009A564);
+
+    D_8009A570 = D_8009A558->hud_model;
+    GsMapModelingData((u_long *)&D_8009A570->unknown_04);
+    GsLinkObject4((u_long)(D_8009A570 + 1), D_8009A574, 0);
+    {
+        Sbc2CourseResources *course;
+
+        do {
+            course = D_8009A558;
+            D_8009A578 = &D_8009A584;
+            D_8009A574->attribute = 0;
+        } while (0);
+        D_8009B93C = course->model_14;
+    }
+    GsMapModelingData((u_long *)&D_8009B93C->unknown_04);
+    switch (selection) {
+    case 3:
+    case 4:
+        D_8009A5D4 = D_8009A558->extra.model;
+        D_8009B7AC = 0;
+        break;
+    /* func_80081674 takes the frame table's address as an int. */
+    case 9:
+        D_8009B7AC = (int)D_8009A558->extra.frames;
+        D_8009A5D4 = 0;
+        break;
+    case 13:
+        D_8009B7AC = (int)((Sbc2Course13Resources *)D_8009A558)->frames;
+        D_8009A5D4 = 0;
+        break;
+    default:
+        D_8009A5D4 = 0;
+        D_8009B7AC = 0;
+        break;
+    }
+    if (D_8009A5D4 != 0)
+        GsMapModelingData((u_long *)&D_8009A5D4->unknown_04);
+    func_8007EF60((BpPathRow *)((PlayerAssetLoadState *)files)->variant_data);
+    return func_80064D64();
 }
