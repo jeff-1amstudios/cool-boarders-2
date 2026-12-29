@@ -717,4 +717,33 @@ typedef struct Sbc2RacePlayer {
     SbcRenderProgress *progress;
 } Sbc2RacePlayer;
 
+typedef struct SbcStartPlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[4];
+    unsigned char unknown_0188[0x52];
+    short heading;
+    unsigned char unknown_01dc[8];
+    BpSetupState setup;
+    BpStartMotion *motion;
+    BpRiderTuning tuning;
+    short value_72c;
+    short tuning_mode;
+    unsigned char unknown_0730[0x510];
+    BpRiderProfile *profile;
+    unsigned char unknown_0c44[0x18];
+    short reverse;
+    unsigned char unknown_0c5e[0xA];
+    int progress;
+    unsigned char unknown_0c6c[0x3C84];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_4904[0x18];
+    struct CombEffects *effects;
+    unsigned char unknown_4920[4];
+    short variant;
+    unsigned char alternate;
+    unsigned char byte_4927;
+    BpRider *rider;
+} SbcStartPlayer;
+
 #endif

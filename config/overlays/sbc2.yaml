@@ -148,8 +148,8 @@ segments:
     - c
     - func_8005FD70
   - - 21104
-    - asm
-    - body_after_8005FD70
+    - c
+    - func_8005FDD8
   - - 22152
     - c
     - func_800601F0
