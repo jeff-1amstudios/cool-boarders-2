@@ -1130,4 +1130,7 @@ PACKET *func_80088568(GsOT_TAG *tag, PACKET *packet, int x, int y, int spacing);
 
 void func_8008FAA4(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
 
+int func_8006DDB4(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode);
+
 #endif

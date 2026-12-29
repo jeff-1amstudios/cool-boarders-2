@@ -920,6 +920,9 @@ extern PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
 extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                             int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
 
+extern int func_80070EEC(SVECTOR *edge_start, SVECTOR *edge_end, SVECTOR *start,
+                         SVECTOR *end, SVECTOR *intersection);
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -20165,4 +20168,172 @@ int func_800724F0(OmtPlayerResources *player, int second)
         score->total = 0;
     }
     return 6;
+}
+
+// FUNCTION: OMT.BIN:0x8006DDB4
+int func_8006DDB4(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode)
+{
+    SVECTOR intersection;
+    SVECTOR *edges[4];
+    unsigned char *primitive;
+    unsigned short *cursor;
+    SVECTOR *base;
+    unsigned int count;
+    unsigned int polygon;
+    int best = -1;
+    int i;
+    int distance;
+    int dx;
+    int dz;
+
+    primitive = (unsigned char *)((BpModelObject *)geometry)->primitives;
+    count = ((BpModelObject *)geometry)->primitive_count;
+    base = ((BpModelObject *)geometry)->vertices;
+    cursor = (unsigned short *)primitive + 2;
+    for (polygon = 0; polygon < count; polygon++) {
+        switch (primitive[3]) {
+        case 0x20:
+            edges[0] = &base[cursor[3]];
+            edges[1] = &base[cursor[4]];
+            edges[2] = &base[cursor[5]];
+            primitive += 16;
+            cursor += 8;
+            break;
+        case 0x24:
+            edges[0] = &base[cursor[7]];
+            edges[1] = &base[cursor[8]];
+            edges[2] = &base[cursor[9]];
+            primitive += 24;
+            cursor += 12;
+            break;
+        case 0x30:
+            edges[0] = &base[cursor[3]];
+            edges[1] = &base[cursor[5]];
+            edges[2] = &base[cursor[7]];
+            primitive += 20;
+            cursor += 10;
+            break;
+        case 0x34:
+            edges[0] = &base[cursor[7]];
+            edges[1] = &base[cursor[9]];
+            edges[2] = &base[cursor[11]];
+            primitive += 28;
+            cursor += 14;
+            break;
+        case 0x28:
+            edges[0] = &base[cursor[3]];
+            edges[1] = &base[cursor[4]];
+            edges[2] = &base[cursor[5]];
+            primitive += 20;
+            cursor += 10;
+            break;
+        case 0x2c:
+            edges[0] = &base[cursor[9]];
+            edges[1] = &base[cursor[10]];
+            edges[2] = &base[cursor[11]];
+            primitive += 32;
+            cursor += 16;
+            break;
+        case 0x38:
+            edges[0] = &base[cursor[3]];
+            edges[1] = &base[cursor[5]];
+            edges[2] = &base[cursor[7]];
+            primitive += 24;
+            cursor += 12;
+            break;
+        case 0x3c:
+            edges[0] = &base[cursor[7]];
+            edges[1] = &base[cursor[9]];
+            edges[2] = &base[cursor[11]];
+            primitive += 36;
+            cursor += 18;
+            break;
+        case 0x21:
+            edges[0] = &base[cursor[2]];
+            edges[1] = &base[cursor[3]];
+            edges[2] = &base[cursor[4]];
+            primitive += 16;
+            cursor += 8;
+            break;
+        case 0x25:
+            edges[0] = &base[cursor[8]];
+            edges[1] = &base[cursor[9]];
+            edges[2] = &base[cursor[10]];
+            primitive += 28;
+            cursor += 14;
+            break;
+        case 0x31:
+            edges[0] = &base[cursor[6]];
+            edges[1] = &base[cursor[7]];
+            edges[2] = &base[cursor[8]];
+            primitive += 24;
+            cursor += 12;
+            break;
+        case 0x35:
+            edges[0] = &base[cursor[12]];
+            edges[1] = &base[cursor[13]];
+            edges[2] = &base[cursor[14]];
+            primitive += 36;
+            cursor += 18;
+            break;
+        case 0x29:
+            edges[0] = &base[cursor[2]];
+            edges[1] = &base[cursor[3]];
+            edges[2] = &base[cursor[4]];
+            primitive += 16;
+            cursor += 8;
+            break;
+        case 0x2d:
+            edges[0] = &base[cursor[10]];
+            edges[1] = &base[cursor[11]];
+            edges[2] = &base[cursor[12]];
+            primitive += 32;
+            cursor += 16;
+            break;
+        case 0x39:
+            edges[0] = &base[cursor[8]];
+            edges[1] = &base[cursor[9]];
+            edges[2] = &base[cursor[10]];
+            primitive += 28;
+            cursor += 14;
+            break;
+        case 0x3d:
+            edges[0] = &base[cursor[16]];
+            edges[1] = &base[cursor[17]];
+            edges[2] = &base[cursor[18]];
+            primitive += 44;
+            cursor += 22;
+            break;
+        }
+        edges[3] = edges[0];
+        if (mode == 1) {
+            for (i = 0; i < 3; i++) {
+                if (func_80070EEC(edges[i], edges[i + 1], start, end, &intersection) == -1) {
+                    dx = edges[i]->vx - edges[i + 1]->vx;
+                    dz = edges[i]->vz - edges[i + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (best < distance || best < 0) {
+                        *hit_start = *edges[i];
+                        *hit_end = *edges[i + 1];
+                        best = distance;
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < 3; i++) {
+                if (func_80070EEC(edges[i + 1], edges[i], start, end, &intersection) == -1) {
+                    dx = edges[i]->vx - edges[i + 1]->vx;
+                    dz = edges[i]->vz - edges[i + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (distance < best || best < 0) {
+                        *hit_start = *edges[i + 1];
+                        *hit_end = *edges[i];
+                        best = distance;
+                    }
+                }
+            }
+        }
+    }
+    return best;
 }
