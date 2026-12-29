@@ -166,3 +166,5 @@ Reviewed 2026-12-29: [session 1798498774623455000](1798498774623455000.md), 21 n
 Reviewed 2026-12-29: [session 1798506712121181000](1798506712121181000.md), 42 pending notes (30 integrated, 12 deferred); one unchanged inherited review retained. Existing-topic corroboration, repaired shared Ghidra array-name failure and guarded-helper replay recovery recorded.
 
 Reviewed 2026-12-29: [session 1798521388813073000](1798521388813073000.md), 13 notes (five integrated, eight deferred). Existing-topic corroboration; parser repair verified by integrated feedback, SBC1 timer/table and OMT sentinel matches accepted, unrelated angle replay repair preserved.
+
+Reviewed 2026-12-29: [session 1798526492080157000](1798526492080157000.md), 11 notes (three integrated, eight deferred). Existing-topic corroboration; preserved ranking-symbol boundary, caller blockers and removal of unrelated historical local declarations for replay.
