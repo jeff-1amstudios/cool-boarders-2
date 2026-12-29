@@ -110,7 +110,7 @@ extern void *D_80090C14;
 extern void func_800803B0(GsOT *ot, short kind, short flags, int index,
                           int *position, int shift, u_long *scratch);
 
-extern void func_8007D7D0(int distance, short angle, int enabled, int mode, int value);
+extern int func_8007D7D0(int distance, short angle, int enabled, int mode, int value);
 
 extern int func_8006A860(GsOT *ot, int direction, int value, int fourth, int fifth);
 extern void func_8006B174(GsOT *ot, BpScore *score, void *work, int different, int value);
@@ -807,6 +807,13 @@ extern int D_8008FC8C;
 extern int D_8008FC90;
 extern int D_8008FC94;
 extern int D_8008FC98;
+
+extern SbcSoundTable D_8008BAB8;
+extern SbcSoundTable D_8008BACC;
+extern SbcSoundTable D_8008BAE0;
+extern SbcSoundTable D_8008BAF4;
+extern unsigned short D_800478D0;
+extern CardAudioSettings card_audio_settings;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -14531,4 +14538,144 @@ void func_8007D680(int unused, int kind)
     D_8008FC88 = 1486;
     D_8008FC8C = 0;
     D_8008FC90 = kind;
+}
+
+// FUNCTION: SBC1.BIN:0x8007D7D0
+int func_8007D7D0(int distance, short angle, int enabled, int mode, int boost)
+{
+    SpuVoiceAttr voice;
+    SbcSoundTable noise_scale;
+    SbcSoundTable noise_base;
+    SbcSoundTable noise_volume;
+    SbcSoundTable sample_volume;
+    int result;
+    int sine;
+    int scaled;
+    int amount;
+    unsigned int master;
+    short folded;
+    int absolute;
+    int signed_angle;
+
+    noise_scale = D_8008BAB8;
+    noise_base = D_8008BACC;
+    noise_volume = D_8008BAE0;
+    sample_volume = D_8008BAF4;
+
+    if (distance > 224) {
+        distance = 224;
+    }
+    signed_angle = angle;
+    absolute = (short)signed_angle;
+    if (signed_angle < 0) {
+        absolute = -absolute;
+    }
+    folded = absolute;
+    master = (unsigned char)card_audio_settings.music_volume;
+
+    result = 0;
+    if (enabled) {
+        sine = (rsin((short)absolute) >> 5) + 32;
+        if (mode == 1) {
+            short reflected;
+
+            if ((short)absolute < 1024) {
+                reflected = folded;
+            } else {
+                reflected = 2048 - absolute;
+            }
+            folded = reflected;
+
+            if (folded < 768) {
+                int n = folded * 3;
+
+                amount = n >> 2;
+                if (n < 0) {
+                    amount = (n + 3) >> 2;
+                }
+            } else if (folded < 819) {
+                amount = (folded - 819) * 5 / 3 + 614;
+            } else {
+                amount = folded * 2 - 1024;
+            }
+            scaled = amount * distance >> 5;
+            sine = distance * 2;
+        } else {
+            scaled = distance * 6;
+            sine = sine * distance >> 4;
+        }
+        amount = scaled + sine;
+        if (boost) {
+            amount = amount * 7 / 4;
+        }
+        result = amount;
+        D_8008FC8C = (D_8008FC8C + result) / 2;
+    } else {
+        D_8008FC8C -= D_8008FC8C / 4;
+        if (D_8008FC8C < 0) {
+            D_8008FC8C = 0;
+        }
+    }
+
+    voice.pitch = D_8008BA90[mode];
+    voice.voice = 0x200000;
+    if (D_800478D0 == 0) {
+        amount = (int)(master * (D_8008FC8C * sample_volume.values[mode])) >> 12;
+    } else {
+        amount = 0;
+    }
+    if (amount > 0x3fff) {
+        amount = 0x3fff;
+    }
+    voice.volume.right = voice.volume.left = amount;
+
+    if (mode == D_8008FC90) {
+        voice.mask = 0x13;
+        SpuSetVoiceAttr(&voice);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            voice.mask = 0x93;
+            voice.addr = sound_transfer_banks[0].transfer_start +
+                         sound_transfer_banks[0].offsets[D_8008BAA4[mode]];
+            SpuSetKeyOnWithAttr(&voice);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_8008FC90 = mode;
+    }
+
+    if (enabled) {
+        sine = (rsin(folded) >> 5) + 16;
+        amount = distance * 4 + (sine * distance >> 4);
+        if (boost) {
+            amount = amount * 7 / 4;
+        }
+        D_8008FC98 = (D_8008FC98 * 3 + amount) / 4;
+    } else {
+        D_8008FC98 -= D_8008FC98 / 4;
+    }
+
+    {
+        int noise_rate = distance * noise_scale.values[mode] / 224;
+
+        amount = noise_base.values[mode];
+        voice.mask = 3;
+        voice.voice = 0x400000;
+        amount += noise_rate;
+        D_8008FC94 = (D_8008FC94 + amount) / 2;
+
+        if (D_800478D0 != 0) {
+            amount = 0;
+        } else {
+            amount = (int)(master * (D_8008FC98 * noise_volume.values[mode])) >> 13;
+        }
+        if (amount > 0x3fff) {
+            amount = 0x3fff;
+        }
+        voice.volume.right = voice.volume.left = amount;
+        SpuSetVoiceAttr(&voice);
+        SpuSetNoiseClock(D_8008FC94);
+    }
+    return result;
 }

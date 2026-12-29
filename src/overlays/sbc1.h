@@ -531,4 +531,8 @@ typedef union SbcTextWork {
     int offset;
 } SbcTextWork;
 
+typedef struct SbcSoundTable {
+    int values[5];
+} SbcSoundTable;
+
 #endif
