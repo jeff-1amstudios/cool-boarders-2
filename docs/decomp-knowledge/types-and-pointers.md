@@ -95,3 +95,19 @@ full BP.BIN bytes; see its integration commit in the session
 `-O2 -G0 -mips1`, maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+Additional accepted TYPE-002 evidence, reviewed 2026-12-30:
+`MAIN_SEL.BIN:0x80063D18`, commit `4fa8dc79c63cf2c0ee0d87360f608fdc725e3f74`,
+[supervisor recovery review](reviews/1798577007961406000.md). A candidate
+unsigned-short parameter matched alone but introduced narrowing in an accepted
+caller. Restoring the established int interface removed that caller growth but
+lost the selected function's `s1` to `s0` copy in its second image-call delay
+slot (99.286%). A separate unsigned-short row local initialized after the calls
+used a late `v1` copy (98.673%). Initializing it before both calls, retaining the
+int input for table indices and the conditional and using the local only for
+row-coordinate shifts, recovers the copy and exact whole-image bytes. This
+verifies this source/lifetime arrangement, not original variable widths or a
+universal allocation rule. Recipe: old-gcc 0.17 gcc-2.7.2-psx `-O2 -G0 -mips1`,
+maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.

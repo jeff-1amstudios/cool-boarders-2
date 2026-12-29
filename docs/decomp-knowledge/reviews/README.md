@@ -184,3 +184,5 @@ Reviewed 2026-12-30: [session 1798555319728877000](1798555319728877000.md), 20 n
 Reviewed 2026-12-30: [session 1798566098128919000](1798566098128919000.md), 15 notes (four integrated, eleven deferred). Volatile spill/scheduling and typed resource corroboration, improved texture-loader hypothesis, caller blockers and bounded global-declaration replay recovery preserved.
 
 Reviewed 2026-12-30: [session 1798572210475730000](1798572210475730000.md), 13 notes (one integrated, eleven deferred, one interrupted). Caller/type repairs explicitly assigned to supervisor; volatile-parameter candidate preserved.
+
+Reviewed 2026-12-30: [supervisor caller/type recovery 1798577007961406000](1798577007961406000.md), twelve accepted matches. TYPE-002 early-halfword interface evidence, explicit caller conversions, SDK alias correction and opaque Ghidra model preservation verified.
