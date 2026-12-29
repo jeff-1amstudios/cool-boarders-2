@@ -562,6 +562,10 @@ D_80093448 = 0x80093448; // size:0x4
 D_80047DEC = 0x80047DEC;
 func_800862C4 = 0x800862C4; // type:func
 
+D_8009344C = 0x8009344C; // size:0x8
+D_80093454 = 0x80093454; // size:0x14
+card_game_results = 0x80057DE4; // size:0x138
+
 D_80093468 = 0x80093468; // size:0x1E
 D_80093488 = 0x80093488; // size:0x1C
 D_800934A4 = 0x800934A4; // size:0xE

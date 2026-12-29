@@ -855,6 +855,10 @@ extern SpriteTexture D_800933F8;
 extern SpriteTexture D_80093404;
 extern OmtResultColors D_80093410;
 
+extern OmtResultColors D_8009344C;
+extern BackgroundTextures D_80093454;
+extern CardGameResult card_game_results[3];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -9390,6 +9394,85 @@ unsigned char *func_800860A0(unsigned long *ordering_table, unsigned char *packe
     if (state[4] > 0) state[4]--;
     if (state[5] > 0) state[5]--;
     state[2] = next_mode;
+    return packet;
+}
+
+// FUNCTION: OMT.BIN:0x800862C4
+unsigned char *func_800862C4(unsigned long *ordering_table, unsigned char *packet,
+                            int result, int x, int y, int selection, int fade)
+{
+    typedef SPRT *(*DrawSprite)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char);
+    OmtResultColors colors = D_8009344C;
+    CVECTOR highlight;
+    BackgroundTextures textures = D_80093454;
+    int draw_x;
+    int draw_y;
+    int i;
+    int result_offset;
+    int value_offset;
+
+    draw_x = x + 24;
+    draw_y = y + 60;
+    packet = (unsigned char *)((DrawSprite)func_80012950)(
+        ordering_table, (SPRT *)packet, draw_x, draw_y, &textures.entries[0], 128);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+                                          textures.entries[0].tpage);
+    packet = (unsigned char *)((DrawSprite)func_80012950)(
+        ordering_table, (SPRT *)packet, textures.entries[0].w + draw_x, draw_y,
+        &textures.entries[1], 128);
+    packet = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+                                          textures.entries[1].tpage);
+    packet = func_8001DFCC(ordering_table, packet, draw_x, draw_y,
+                           textures.entries[0].w + textures.entries[1].w,
+                           textures.entries[0].h, 3, &colors.entries[0], 128, 0);
+
+    draw_y = y + 82;
+    packet = func_80086864(ordering_table, packet, draw_x, draw_y, 0,
+                           card_game_results[result].words, selection == 0);
+    packet = (unsigned char *)func_80086D0C(ordering_table, (SPRT *)packet, x + 60, draw_y,
+                                            card_game_results[result].words[0], selection == 0, 0);
+    highlight = colors.entries[0];
+    if (selection == 0) {
+        highlight.r += ((255 - highlight.r) * fade / 255);
+        highlight.g += ((255 - highlight.g) * fade / 255);
+        highlight.b += ((255 - highlight.b) * fade / 255);
+    }
+    packet = func_8001DFCC(ordering_table, packet, draw_x, draw_y, 272, 16,
+                           3, &highlight, 128, 0);
+
+    draw_y = y + 104;
+    i = 0;
+    do {
+        packet = func_80086C84(ordering_table, packet, x + 24, draw_y,
+                               (unsigned char *)&card_game_results[result] + 36 + i * 34);
+        packet = func_8001DFCC(ordering_table, packet, x + 24, draw_y, 272, 16,
+                               3, &colors.entries[1], 128, 0);
+        draw_y += 22;
+        i++;
+    } while (i < 2);
+
+    /* Each result starts with three 12-byte records, followed by two text rows. */
+    i = 1;
+    result_offset = result * 104;
+    do {
+        packet = func_80086864(
+            ordering_table, packet, x + 24, draw_y, i,
+            (unsigned int *)((int)card_game_results + result_offset + i * 12), selection == 0);
+        value_offset = result_offset + i * 12;
+        packet = (unsigned char *)func_80086D0C(
+            ordering_table, (SPRT *)packet, x + 60, draw_y,
+            *(unsigned int *)((unsigned char *)card_game_results + value_offset), selection == i, 0);
+        highlight = colors.entries[0];
+        if (selection == i) {
+            highlight.r += ((255 - highlight.r) * fade / 255);
+            highlight.g += ((255 - highlight.g) * fade / 255);
+            highlight.b += ((255 - highlight.b) * fade / 255);
+        }
+        packet = func_8001DFCC(ordering_table, packet, x + 24, draw_y, 272, 16,
+                               3, &highlight, 128, 0);
+        draw_y += 22;
+        i++;
+    } while (i < 3);
     return packet;
 }
 
