@@ -787,6 +787,9 @@ extern void func_80060C58(void);
 
 extern SbcRenderPlayer *D_8009B594[2];
 
+extern void func_80060EB4(SbcRenderPlayer *player, unsigned int excluded_a,
+                          unsigned int excluded_b, int mode);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14733,4 +14736,55 @@ void func_8006094C(void)
             }
         }
     }
+}
+
+// FUNCTION: SBC2.BIN:0x80060C58
+void func_80060C58(void)
+{
+    unsigned int others[2];
+    int i;
+    SbcInitPlayer **current;
+    SbcInitPlayer **players;
+    unsigned int *buffer;
+    unsigned int index;
+    int j;
+    unsigned int *out;
+    SbcInitPlayer **scan;
+    SbcRenderPlayer *player;
+    int elapsed;
+
+    i = 0;
+    players = D_8009B590;
+    buffer = others;
+    current = players;
+    do {
+        if (i != 0) {
+            scan = players;
+            j = 0;
+            out = buffer;
+            do {
+                player = (SbcRenderPlayer *)*scan;
+                if (j == i) {
+                    index = ((BpRider *)player->progress)->character;
+                } else {
+                    *out = ((BpRider *)player->progress)->character;
+                    out++;
+                }
+                j++;
+                scan++;
+            } while (j < 3);
+            player = (SbcRenderPlayer *)*current;
+            elapsed = player->progress->limit;
+            j = 0;
+            if (elapsed >= 0) {
+                j = D_8009103C - elapsed;
+            }
+            j = j < 31;
+            if (!j || D_80091020[index] > 2) {
+                func_80060EB4(player, others[0], others[1], -(j ^ 1));
+            }
+        }
+        i++;
+        current++;
+    } while (i < 3);
 }
