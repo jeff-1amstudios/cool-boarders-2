@@ -814,6 +814,9 @@ extern unsigned int func_8006CE54(BpModelObject *object, SVECTOR *position, BpSu
 
 extern OmtTriggerSounds D_80092A78;
 
+extern BpImpactTable D_80092BF8;
+extern BpImpactTable D_80092C18;
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -15196,4 +15199,251 @@ void func_80070A64(void)
         i--;
         entry--;
     } while (i >= 0);
+}
+
+// FUNCTION: OMT.BIN:0x800711EC
+void func_800711EC(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+{
+    BpImpactPlayer *state = (BpImpactPlayer *)player;
+    BpImpactMotion *impact;
+    BpImpactTable damping;
+    BpImpactTable thresholds;
+    short mode = state->view->state;
+    unsigned int volume = state->volume;
+    int control = state->control;
+    unsigned int character = state->rider->character;
+    int reversed;
+    long reflected;
+    long edge_angle, movement_angle;
+    long length, speed;
+    int difference;
+    int degrees;
+    int profile, sample;
+    int score, level;
+    unsigned int reaction;
+    int kmh, heading_mode;
+    long work;
+    int severity_angle;
+    int x, z;
+
+    damping = D_80092BF8;
+    thresholds = D_80092C18;
+    impact = &state->impact;
+
+    if (state->reverse == 0) {
+        work = ratan2(-movement->vx, -movement->vz);
+    } else {
+        work = ratan2(movement->vx, movement->vz);
+    }
+
+    /* Keep the angle and length calculations scoped for register reuse. */
+    do {
+        do {
+            x = work - state->heading;
+            work = (x << 20) >> 20;
+            reversed = -(((unsigned int)(work + 0x400) < 0x801) ^ 1);
+
+            work = movement->vx;
+            length = work * work;
+            work = movement->vz;
+            length = SquareRoot0(length + work * work) * 480;
+        } while (0);
+    } while (0);
+
+    do {
+        edge_angle = ratan2(edge->vx, edge->vz);
+        movement_angle = ratan2(movement->vx, movement->vz);
+        work = state->velocity.vx >> 6;
+        speed = work * work;
+        work = state->velocity.vz >> 6;
+        speed = SquareRoot12(speed + work * work);
+
+        /* Reflect the movement direction about the edge in 12-bit angle units. */
+        do {
+            do {
+                movement_angle -= edge_angle;
+                work = (movement_angle << 20) >> 20;
+                edge_angle -= work;
+            } while (0);
+        } while (0);
+        difference = (short)work;
+        if (work < 0) difference = -difference;
+        reflected = edge_angle;
+    } while (0);
+    if (difference > 0x400) work = 0x800 - difference;
+    else work = difference;
+
+    do {
+        switch (surface) {
+        case 5: case 7: case 0x1D: case 0x22: case 0x23:
+            profile = 1;
+            if (D_8009BF7C[10] != 5) goto normal_surface_sound;
+            sample = 30;
+            break;
+        case 3: case 9: case 10: case 0x1B: case 0x1E:
+            profile = 1;
+normal_surface_sound:
+            sample = 11;
+            break;
+        case 4: profile = 2; sample = 30; break;
+        case 11: case 12: case 0x1C: case 0x1F: case 0x21:
+        case 0x39: case 0x3A: case 0x3B:
+            profile = 3; sample = 30; break;
+        case 0x46: profile = 4; sample = 12; break;
+        case 1: case 2: default: profile = 0; sample = 10; break;
+        }
+        if (sample >= 0 && D_8009ADC0 == 0) {
+            if (control == 0 && mode != 3) {
+                func_80016860(sample, state->volume);
+                D_8009ADC0 = 15;
+            }
+            sample = -1;
+        }
+        kmh = ((length * 36 / 10) * 17) / 0xB000;
+        degrees = work * 90 / 1024;
+    } while (0);
+
+    severity_angle = D_8009BF30;
+    if (severity_angle == 0) severity_angle = degrees;
+    score = (kmh - 40) * 75 + (severity_angle - 15) * 100;
+    for (level = 0; level < 3; level++) {
+        if (score < thresholds.values[profile][level]) break;
+    }
+
+    do {
+        switch (level) {
+        case 0: reaction = 0; break;
+        case 1: reaction = 1; break;
+        case 2: reaction = 3; sample = 8; break;
+        default:
+            reaction = 4;
+            if (surface == 0x46) {
+                reaction = 3;
+                sample = 8;
+            } else {
+                sample = 7;
+            }
+            break;
+        }
+        if (kmh > 40 && degrees > 75 && surface != 0x46) {
+            sample = 9;
+            reaction = 5;
+        }
+        if (severity_angle < 16 || kmh < 40) reaction = 0;
+
+        level = kmh / 40;
+        if (level > 2) level = 2;
+    } while (0);
+
+    /* The profile index now holds retained speed in ten-thousandths. */
+    work = degrees / 5;
+    profile = 9000 - work * damping.values[profile][level];
+    if (profile < 100) profile = 100;
+
+    if (level != 2) {
+        if (degrees < 60) {
+            heading_mode = 2;
+            if (level == 0) heading_mode = 1;
+        } else heading_mode = 3;
+    } else {
+        heading_mode = 3;
+        if (degrees < 45) heading_mode = 2;
+    }
+
+    switch (heading_mode) {
+    case 1:
+        work = state->heading;
+        break;
+    case 2: case 3:
+        work = reflected;
+        if (heading_mode == 3) {
+            impact->timer = 90;
+            work -= 0x800;
+        }
+        if (state->reverse == 0) work -= 0x800;
+        if (reversed) work -= 0x800;
+        break;
+    }
+    if (impact->locked == 0) state->heading = (work << 20) >> 20;
+
+    /* Reuse the heading scratch for the optional rider sound. */
+    work = -1;
+    switch (reaction) {
+    case 0: default: break;
+    case 1:
+        impact->target_turn = difference > 0x400 ? -30 : 30;
+        goto set_turn;
+    case 2:
+        impact->target_turn = difference > 0x400 ? -15 : 15;
+set_turn:
+        work = 43;
+        impact->turn = impact->target_turn;
+        break;
+    case 3:
+        if (state->impact.active == 0) {
+            state->impact.active = 1;
+            if (difference <= 0x400) state->impact.kind = 2;
+            else state->impact.kind = 1;
+            state->saved_speed = state->speed;
+            if (state->active != 0 && state->view->state != 3) {
+                state->collision_count++;
+            }
+        }
+        if (state->volume) func_80016860(7, state->volume);
+        work = 43;
+        break;
+    case 4:
+        if (state->impact.active == 0) {
+            state->impact.active = 2;
+            state->impact.kind = 3;
+            state->saved_speed = state->speed;
+            if (state->active != 0 && state->view->state != 3) {
+                state->collision_count++;
+            }
+        }
+        goto heavy_sound;
+    case 5:
+        if (state->impact.active == 0) {
+            state->impact.active = 2;
+            state->impact.kind = 4;
+            state->saved_speed = state->speed;
+            if (state->active != 0 && state->view->state != 3) {
+                state->collision_count++;
+            }
+        }
+heavy_sound:
+        if (state->volume != 0)
+            func_80016860(8, state->volume);
+        break;
+    }
+    if (control == 0 && volume != 0 && mode != 3 && work >= 0) {
+        func_80068C64(work, character);
+    }
+
+    do {
+        do {
+            impact->rotation_step = 0;
+            impact->rotation = 0;
+            if (impact->locked == 0) impact->word_20 = 0;
+        } while (0);
+
+        speed = speed * profile / 10000;
+        if (speed < 0x3984) speed = 0x3983;
+        x = rsin(reflected);
+        state->velocity.vx = (speed >> 6) * (x >> 6);
+        z = rcos(reflected);
+        z = (speed >> 6) * (z >> 6);
+        work = state->velocity.vx >> 6;
+        length = work * work;
+        work = z >> 6;
+        state->velocity.vz = z;
+        state->speed = SquareRoot12(length + work * work);
+    } while (0);
+
+    if (sample >= 0 && D_8009ADC0 == 0 && control == 0 && mode != 3) {
+        func_80016860(sample, state->volume);
+        D_8009ADC0 = 15;
+    }
+    if (control < 1) D_8009ADC8 = 0;
+    impact->contact = -1;
 }
