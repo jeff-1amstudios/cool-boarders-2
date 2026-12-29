@@ -13802,3 +13802,92 @@ void func_8006A408(GsOT *ot, BpScore *score, void *work, int paused, int duratio
         }
     }
 }
+
+// FUNCTION: OMT.BIN:0x8006ACF4
+void func_8006ACF4(GsOT *ot, void *work, int count, BpRunScore *scores,
+                   int score_count, int x, int y, int mode, int penalty)
+{
+    int limit = count;
+    GsOT *dest = ot;
+    int kind = mode;
+    int value = penalty;
+    int *times = work;
+    int left;
+    int top;
+    int total;
+    int i;
+    int base;
+    int offset;
+
+    if (limit > 3) {
+        limit = 3;
+    }
+    top = -0x54;
+    total = 0;
+    left = -0x76;
+    offset = -0x98;
+    switch (kind) {
+    case 2:
+    case 3:
+    case 4:
+        switch (kind) {
+        case 2:
+            total = value;
+            break;
+        case 3:
+            do {
+                for (i = 0; i < score_count; i++) {
+                    total += scores[i].score.total;
+                }
+            } while (0);
+            break;
+        case 4:
+            for (i = 0; i < score_count; i++) {
+                total += scores[i].score.total;
+            }
+            total = func_8005F118(D_8009BF7C[10], total, times[limit] - times[0], value);
+            break;
+        }
+        base = offset + x;
+        func_800768A8(dest, base - 8, y - 0x1f, total, -1);
+        func_80074BD0(dest, base, y - 0x2c, kind);
+        break;
+    default:
+        func_80075FB8(dest, left + x, top + y, times[limit] - times[0]);
+        left = offset + 0x1c;
+        top += 0xd;
+        for (i = 0; i < 3; i++) {
+            do {
+                if (i < limit - 1 || count > 3 || i < limit) {
+                    do {
+                        func_80076738(dest, left, top, times[i + 1] - times[i]);
+                    } while (0);
+                } else {
+                    func_8008FA10(&dest->org[3], D_8009BF48, D_8009AD80, left, top, 0);
+                }
+            } while (0);
+            top += 9;
+        }
+        do {
+            for (i = 0; i < score_count; i++) {
+                total += scores[i].score.total;
+            }
+            func_800768A8(dest, -0x98, -0x1f, total, 0);
+            func_80074BD0(dest, -0x98, -0x1f, kind);
+        } while (0);
+        break;
+    case -1:
+    case 1:
+    case 5:
+        break;
+    }
+    limit--;
+    if (kind != -1) {
+        if (limit < 0) {
+            limit = 0;
+        }
+        func_80076CC4(dest, 0x4c, -0x53, D_8009BD30->words[3], D_8009BD30->words[limit],
+                      D_8009BD30->words[12]);
+        func_80074E68(dest, count);
+    }
+}

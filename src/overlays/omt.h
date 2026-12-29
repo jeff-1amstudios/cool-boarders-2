@@ -1004,4 +1004,7 @@ typedef struct OmtFinishDelays {
 
 void func_8006A408(GsOT *ot, BpScore *score, void *work, int paused, int duration);
 
+void func_8006ACF4(GsOT *ot, void *work, int count, BpRunScore *scores,
+                   int score_count, int x, int y, int mode, int penalty);
+
 #endif
