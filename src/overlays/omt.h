@@ -1093,4 +1093,10 @@ PACKET *func_80079950(GsOT_TAG *tag, PACKET *cursor, int frame);
 
 void func_8007C89C(int unused, int kind);
 
+typedef struct OmtAudioTable {
+    int values[5];
+} OmtAudioTable;
+
+int func_8007C9EC(int distance, short angle, int enabled, int mode, int boost);
+
 #endif
