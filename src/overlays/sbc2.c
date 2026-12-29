@@ -18,7 +18,7 @@ extern void func_8001827C(void);
 extern short D_80047CF8[10];
 extern int D_80047D14;
 extern SbcSelectionState *D_8009B7E4;
-extern int D_8009B7CC;
+extern BpRunRecord *D_8009B7CC;
 extern short D_8009B7D4[3];
 
 extern EndingSelectionView ending_selection_view;
@@ -196,7 +196,7 @@ extern int func_80015F68(void);
 extern void func_800172B8(void);
 extern int func_80015F98(void);
 extern void func_800173C0();
-extern void func_8007572C(SbcRenderPlayer *player);
+extern int func_8007572C(SbcRenderPlayer *player);
 extern long D_8009B7E8;
 extern long D_8009B7F0;
 
@@ -854,7 +854,7 @@ int func_8005AB6C(FileLoadState *state)
         state->file_5c = 0;
     }
     func_80012770(320, 240);
-    D_8009B7CC = state->unknown_04;
+    D_8009B7CC = (void *)state->unknown_04;
     saved_course = D_8009B7E4->course;
     switch (D_8009B7E4->mode) {
     case 0:
@@ -15752,4 +15752,11 @@ unsigned int func_8007EFB8(int player, int surface, int x, int z, int rider_mode
         if (!(flags & 0xA000)) flags &= 0xFF7F;
     }
     return flags;
+}
+
+// FUNCTION: SBC2.BIN:0x8007572C
+int func_8007572C(SbcRenderPlayer *player)
+{
+    *D_8009B7CC = ((Sbc2RunPlayer *)player)->record;
+    return sizeof(BpRunRecord);
 }
