@@ -922,3 +922,6 @@ GsTMDfastNF4 = 0x80025C90; // type:func
 GsTMDfastTNF4 = 0x80026ED0; // type:func
 GsTMDfastNG4 = 0x80026810; // type:func
 GsTMDfastTNG4 = 0x80027570; // type:func
+D_800924C8 = 0x800924C8; // size:0x4
+D_800924CC = 0x800924CC; // size:0x4
+D_80093FDC = 0x80093FDC; // size:0x6
