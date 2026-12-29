@@ -817,6 +817,8 @@ extern OmtTriggerSounds D_80092A78;
 extern BpImpactTable D_80092BF8;
 extern BpImpactTable D_80092C18;
 
+extern char D_80092D74[2];
+
 // FUNCTION: OMT.BIN:0x8005AEB8
 void func_8005AEB8(FileLoadState *state)
 {
@@ -15503,4 +15505,119 @@ void func_80072A10(OmtPlayerResources *player, int second_addr, int unused)
         func_8005E758(player, ((OmtRacePlayer *)player)->distance);
         func_8005D1CC(5, 5, -1);
     } while (((BpPlayerDefaults *)player)->word_07ec != -2);
+}
+
+// FUNCTION: OMT.BIN:0x800730D0
+static __inline__ void draw_menu_highlight(GsOT *ot, short x, int y, short width, short height)
+{
+    TILE tile;
+    DR_MODE mode;
+
+    if (D_800942F8 != 0) {
+        D_800942FA += 10;
+        if (D_800942FA > 255) {
+            D_800942FA = 255;
+            D_800942F8 = 0;
+        }
+    } else {
+        D_800942FA -= 10;
+        if (D_800942FA < 0) {
+            D_800942FA = 0;
+            D_800942F8 = -1;
+        }
+    }
+    ((GsOT_TAG *)&tile)->num = 3;
+    tile.code = 0x60;
+    tile.x0 = x;
+    tile.y0 = y;
+    tile.w = width;
+    tile.h = height;
+    tile.code |= 2;
+    tile.r0 = D_800942FA;
+    tile.g0 = D_800942FA;
+    tile.b0 = D_800942FA;
+    *(TILE *)D_80058ACC = tile;
+    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
+    ot->org->p = (unsigned long)D_80058ACC;
+    D_80058ACC += sizeof(TILE);
+    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    func_800908F8(ot->org, &mode);
+}
+
+int func_800730D0(GsOT *ot, char **options, unsigned short count, short x, short y,
+                  unsigned int buttons, unsigned int previous)
+{
+    short height;
+    short row_y;
+    short width;
+    int result;
+    int i;
+    short draw_x;
+    int draw_y;
+
+    width = D_8009BD58[D_8009BF54].sprite.w * 32;
+    row_y = y;
+    height = D_8009BD58[D_8009BF54].sprite.h;
+    if (options[D_8009AED8] == 0) {
+        for (i = 0; i < (short)count; i++) {
+            if (options[i] != 0) break;
+        }
+        D_8009AED8 = i;
+    }
+    if (((buttons ^ previous) & buttons) & 0x40) {
+        result = D_8009AED8;
+        if (ot != 0) func_80016860(0x12, 0x80);
+    } else if (((buttons ^ previous) & buttons) & 0x8B0) {
+        result = -2;
+    } else {
+        result = -1;
+        if (((buttons ^ previous) & buttons) & 0x1000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_8009AED8--;
+                if (D_8009AED8 < 0) D_8009AED8 = (short)count - 1;
+            } while (options[D_8009AED8] == 0);
+        }
+        if (((buttons ^ previous) & buttons) & 0x4000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_8009AED8++;
+                if (D_8009AED8 == (short)count) D_8009AED8 = 0;
+            } while (options[D_8009AED8] == 0);
+        }
+    }
+    if (options[D_8009AED8] == 0) {
+        for (i = 0; i < (short)count; i++) {
+            if (options[i] != 0) break;
+        }
+        D_8009AED8 = i;
+    }
+    if (ot != 0) {
+        func_8008FDCC(D_8009BF54, 0, 0x80, 0x80, 0x80);
+        i = 0;
+        if (i < (short)count) {
+            draw_x = x;
+            draw_y = 0;
+            do {
+                if (options[i] != 0) {
+                    if (i == D_8009AED8) {
+                        func_8008FDCC(D_8009BF54, 0, 0, 0xFF, 0);
+                        func_8008FAA4(&ot->org[3], D_8009BF54, options[i], draw_x, row_y + draw_y, 0);
+                        if (draw_x < 0) {
+                            draw_menu_highlight(ot, -width / 2,
+                                                (row_y + draw_y) * height - (D_80058E18 >> 1), width, height);
+                        } else {
+                            func_8008FAA4(&ot->org[3], D_8009BF54, D_80092D74, draw_x - 2, row_y + draw_y, 0);
+                        }
+                        func_8008FDCC(D_8009BF54, 0, 0x80, 0x80, 0x80);
+                    } else {
+                        func_8008FAA4(&ot->org[3], D_8009BF54, options[i], draw_x, row_y + draw_y, 0);
+                    }
+                    draw_y++;
+                }
+                i++;
+            } while (i < (short)count);
+        }
+    }
+    return result;
 }

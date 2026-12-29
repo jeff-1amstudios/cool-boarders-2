@@ -1084,4 +1084,7 @@ typedef struct OmtTriggerPlayer {
 
 void func_8006FC68(BpPlayer *base, VECTOR *start, VECTOR *end);
 
+int func_800730D0(GsOT *ot, char **options, unsigned short count, short x, short y,
+                  unsigned int buttons, unsigned int previous);
+
 #endif
