@@ -799,6 +799,15 @@ extern GsCOORDINATE2 D_8008F9E8;
 
 extern DVECTOR D_80090C90[4][16];
 
+extern SoundTransferBank sound_transfer_banks[2];
+extern long D_8008BA90[];
+extern long D_8008BAA4[];
+extern int D_8008FC88;
+extern int D_8008FC8C;
+extern int D_8008FC90;
+extern int D_8008FC94;
+extern int D_8008FC98;
+
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14477,4 +14486,49 @@ PACKET *func_8007A734(GsOT_TAG *tag, PACKET *buffer, int step)
     ((PrimitiveTag *)mode)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)mode;
     return buffer;
+}
+
+// FUNCTION: SBC1.BIN:0x8007D680
+void func_8007D680(int unused, int kind)
+{
+    SpuVoiceAttr voice;
+    long pitch;
+    long value;
+
+    if (kind != 2) {
+        pitch = D_8008BA90[kind];
+        value = 0xFF9F;
+        voice.mask = value;
+        voice.voice = 0x200000;
+        voice.a_mode = 1;
+        voice.s_mode = 1;
+        voice.r_mode = 3;
+        voice.sl = 15;
+        value = D_8008BAA4[kind];
+        do {
+            voice.volume.left = 0;
+            voice.volume.right = 0;
+            voice.volmode.left = 0;
+            voice.volmode.right = 0;
+            voice.ar = 0;
+            voice.dr = 0;
+            voice.sr = 0;
+            voice.rr = 0;
+            do { voice.pitch = pitch; } while (0);
+        } while (0);
+        voice.addr = sound_transfer_banks[0].transfer_start +
+                     sound_transfer_banks[0].offsets[value];
+        SpuSetKeyOnWithAttr(&voice);
+    }
+    voice.mask = 0xFF0F;
+    voice.voice = 0x400000;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseVoice(1, 0x400000);
+    D_8008FC94 = 50;
+    SpuSetNoiseClock(50);
+    D_8008FC98 = 0;
+    SpuSetKey(1, 0x400000);
+    D_8008FC88 = 1486;
+    D_8008FC8C = 0;
+    D_8008FC90 = kind;
 }
