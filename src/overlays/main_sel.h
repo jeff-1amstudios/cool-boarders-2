@@ -452,4 +452,16 @@ typedef union SelectionButtonWork {
 
 int func_80077A8C(int course, int rank);
 
+void func_80078BB4(int selection);
+
+static __inline__ unsigned int selection_prepare_buffer(RenderBuffer *buffer,
+                                                        unsigned int previous,
+                                                        unsigned int buttons)
+{
+    unsigned int pressed;
+    *(void **)buffer->unknown_78 = buffer->allocation;
+    pressed = buttons ^ (previous & buttons);
+    return pressed;
+}
+
 #endif

@@ -9938,3 +9938,47 @@ int func_80077A8C(int course, int rank)
     D_8004534C = buffer_index;
     return state[0];
 }
+
+// FUNCTION: MAIN_SEL.BIN:0x80078BB4
+void func_80078BB4(int selection)
+{
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    int state[4];
+    int index;
+    unsigned int buttons;
+    unsigned int pressed;
+    unsigned int current;
+    RenderBuffer *buffer;
+
+    func_80012868(buffers, 0x4000);
+    buttons = -1;
+    index = D_8004534C;
+    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    state[0] = 1;
+    state[3] = 0;
+    state[1] = selection;
+    do {
+        current = func_8001B320(0, 0);
+        pressed = buttons;
+        buttons = current;
+        buffer = &buffers[index];
+        pressed = selection_prepare_buffer(buffer, pressed, buttons);
+        ClearOTag(*(u_long **)buffer->unknown_70, 3);
+        *(unsigned char **)buffer->unknown_78 = func_80078D18(
+            *(u_long **)buffer->unknown_70, *(unsigned char **)buffer->unknown_78,
+            pressed, state, 0, 0);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(u_long **)buffer->unknown_70);
+        index = (index + 1) % 2;
+        D_80047DC0++;
+    } while (state[0] >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
+}
