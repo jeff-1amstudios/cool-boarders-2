@@ -944,6 +944,19 @@ extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
 
 extern int func_80074FD0(CombPlaybackResetView *player);
 
+extern BpRecordColors D_80099A38;
+extern BackgroundTextures D_80099A40;
+extern unsigned char D_80099A54[3];
+extern unsigned char D_80099A55;
+extern CardGameRecord card_game_records[10];
+extern unsigned int D_80057670[];
+extern PACKET *func_8008AFF8(unsigned long *ordering_table, PACKET *packet,
+    int x, int y, int index, unsigned int *record, int selected);
+extern DR_TPAGE *func_8008B418(unsigned long *ordering_table, SPRT *sprite,
+    int x, int y, int time, int highlighted);
+extern unsigned char *func_8008B604(unsigned long *ordering_table, unsigned char *packet,
+    int x, int y, unsigned char *text);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -14136,6 +14149,110 @@ unsigned char *func_80089C40(u_long *ot, unsigned char *packet, int value, int s
     }
     return func_8008AB98(ot + 1, packet, selection, offset_x + x,
                          offset_y + y, progress, mode, 0);
+}
+
+// FUNCTION: COMB.BIN:0x80089EB0
+unsigned char *func_80089EB0(u_long *ot, unsigned char *packet, int selection, int x,
+                            int y, int scale, int mode, int fade)
+{
+    BpRecordColors colors = D_80099A38;
+    CVECTOR color;
+    BackgroundTextures textures = D_80099A40;
+    int pulse;
+    int draw_y;
+    int remaining;
+    int row;
+    int column_x;
+    unsigned char *label = D_80099A54;
+
+    pulse = 32 - (D_80047DC0 & 31);
+    remaining = scale * 92 / 256;
+    draw_y = y + 60;
+
+    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[0], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    color = colors.entries[0];
+    if (mode) {
+        BpRecordHighlight *highlight = (BpRecordHighlight *)mode;
+        if (highlight->selected >= 0 || highlight->flags[0] ||
+            highlight->flags[1] || highlight->flags[2]) {
+            color.r += (200 - color.r) * pulse / 32;
+            color.g += (200 - color.g) * pulse / 32;
+            color.b += (200 - color.b) * pulse / 32;
+        }
+    }
+    packet = func_8001DFCC(
+        ot, packet, x + 24, draw_y, textures.entries[0].w, textures.entries[0].h,
+        3, &color, 128, 0);
+
+    draw_y += 22;
+    row = 0;
+    do {
+        /* D_80057670 addresses the first 12-byte row after the three split times. */
+        packet = func_8008AFF8(ot, packet, x + 24, draw_y, row,
+                    (unsigned int *)((unsigned char *)&card_game_records[selection].words[3] + row * 12),
+                    mode && row == ((BpRecordHighlight *)mode)->selected);
+        packet = (unsigned char *)func_8008B418(ot, (SPRT *)packet, x + 52, draw_y,
+                    *(unsigned int *)((unsigned char *)D_80057670 + row * 12 +
+                                      selection * sizeof(CardGameRecord)),
+                    mode && row == ((BpRecordHighlight *)mode)->selected);
+        color = colors.entries[0];
+        if (mode && row == ((BpRecordHighlight *)mode)->selected) {
+            color.r += (255 - color.r) * fade / 255;
+            color.g += (255 - color.g) * fade / 255;
+            color.b += (255 - color.b) * fade / 255;
+        }
+        packet = func_8001DFCC(
+            ot, packet, x + 24, draw_y, 272, 16, 3, &color, 128, 0);
+        if (remaining == 0) {
+            return packet;
+        }
+        if (remaining < 22) {
+            draw_y += remaining;
+            remaining = 0;
+        } else {
+            draw_y += 22;
+            remaining -= 22;
+        }
+        row++;
+    } while (row < 3);
+
+    if (remaining < 4) {
+        draw_y += remaining;
+        remaining = 0;
+    } else {
+        draw_y += 4;
+        remaining -= 4;
+    }
+    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[1], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = func_8001DFCC(
+        ot, packet, x + 24, draw_y, textures.entries[1].w, textures.entries[1].h,
+        3, &colors.entries[1], 128, 0);
+
+    if (remaining < 22) {
+        draw_y += remaining;
+    } else {
+        draw_y += 22;
+    }
+    column_x = x + 24;
+    row = 0;
+    do {
+        /* The second character of the label is the split number. */
+        D_80099A55 = row + '1';
+        packet = func_8008B604(ot, packet, column_x, draw_y, label);
+        column_x += 20;
+        packet = (unsigned char *)func_8008B418(ot, (SPRT *)packet, column_x, draw_y,
+                    card_game_records[selection].words[row],
+                    mode && ((BpRecordHighlight *)mode)->flags[row] != 0);
+        column_x += 74;
+        row++;
+    } while (row < 3);
+
+    return func_8001DFCC(
+        ot, packet, x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
 }
 
 // FUNCTION: COMB.BIN:0x8008AFF8

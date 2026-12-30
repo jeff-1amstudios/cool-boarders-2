@@ -954,3 +954,11 @@ GsTMDdivTF3L = 0x80024600; // type:func
 jtbl_80099E44 = 0x80099E44; // size:0x40
 
 func_80097A18 = 0x80097A18; // type:func
+
+card_game_records = 0x80057664; // size:0x780
+D_80057670 = 0x80057670;
+D_80099A38 = 0x80099A38; // size:0x8
+D_80099A40 = 0x80099A40; // size:0x14
+D_80099A54 = 0x80099A54; // size:0x3
+D_80099A55 = 0x80099A55; // size:0x1
+func_8008B604 = 0x8008B604; // type:func
