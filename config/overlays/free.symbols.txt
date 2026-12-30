@@ -951,3 +951,4 @@ func_8005F1EC = 0x8005F1EC; // type:func
 func_8006C99C = 0x8006C99C; // type:func
 SetRotMatrix = 0x800200DC; // type:func
 RotTransPers = 0x8002043C; // type:func
+func_8008CA04 = 0x8008CA04; // type:func
