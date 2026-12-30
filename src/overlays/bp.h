@@ -1892,4 +1892,9 @@ typedef struct BpScoreHighlight {
     int total;
 } BpScoreHighlight;
 
+typedef struct BpRecordSelection {
+    unsigned char unknown_00[0x14];
+    int row;
+} BpRecordSelection;
+
 #endif
