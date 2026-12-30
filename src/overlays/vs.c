@@ -171,7 +171,7 @@ extern void func_800173C0();
 extern long D_800A34BC;
 extern long D_800A34C4;
 
-extern void func_80093B7C(int *destination, int *source);
+extern void func_80093B7C(VECTOR *input, VECTOR *output);
 extern long func_80092E0C(short x, short z);
 
 extern VECTOR D_80095AA4;
@@ -2394,7 +2394,7 @@ int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
         position[0] = player->position[0] - point[0];
         position[1] = player->position[1] - point[1];
         position[2] = player->position[2] - point[2];
-        func_80093B7C(position, position);
+        func_80093B7C((void *)position, (void *)position);
         denominator = func_80092E0C((short)position[0], (short)position[2]);
         if (position[2] > 0) {
             denominator = -denominator;
@@ -11402,6 +11402,24 @@ void func_80093B28(int font, int translucent, unsigned char red,
         code = sprite->code & 0xFD;
     }
     sprite->code = code;
+}
+
+// FUNCTION: VS.BIN:0x80093B7C
+void func_80093B7C(VECTOR *input, VECTOR *output)
+{
+    if (D_800A3248.vx != D_800A34F0.vx ||
+        D_800A3248.vy != D_800A34F0.vy ||
+        D_800A3248.vz != D_800A34F0.vz) {
+        D_800A3610 = D_80058E20;
+        D_800A3248.vx = -D_800A34F0.vx;
+        D_800A3248.vy = -D_800A34F0.vy;
+        D_800A3248.vz = -D_800A34F0.vz;
+        RotMatrix(&D_800A3248, &D_800A3610);
+        D_800A3248 = D_800A34F0;
+    }
+    PushMatrix();
+    ApplyMatrixLV(&D_800A3610, input, output);
+    PopMatrix();
 }
 
 // FUNCTION: VS.BIN:0x80093CEC
