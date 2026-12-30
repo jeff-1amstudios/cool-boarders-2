@@ -1433,4 +1433,6 @@ typedef struct VsGaugeRects {
     RECT entries[2];
 } VsGaugeRects;
 
+void func_80094190(GsDOBJ3 *object);
+
 #endif

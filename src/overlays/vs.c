@@ -16538,3 +16538,217 @@ PACKET *func_80086B48(GsOT_TAG *tag, PACKET *packet, int different, int first, i
     tag->p = (unsigned long)tile;
     return (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet, 32);
 }
+
+// FUNCTION: VS.BIN:0x80094190
+void func_80094190(GsDOBJ3 *object)
+{
+    unsigned long *groups = object->base;
+    unsigned char *pmd = (unsigned char *)object->pmd;
+    int remaining = *groups++;
+    unsigned long *group;
+
+    while (--remaining != -1) {
+        int header;
+        int flags;
+        int type;
+
+        group = (unsigned long *)(pmd + *groups++);
+        header = *group++;
+        flags = ((unsigned int)header >> 16) & 0x10;
+        type = ((unsigned int)header >> 16) & 0xF;
+        switch (type) {
+        case 0: {
+            /* Reuse the selector as the FT3 command and the flag as the loop index. */
+            type = 0x25;
+            if (flags)
+                type = 0x24;
+            for (flags = 0; flags < (header & 0xFFFF); flags++) {
+                ((BpPmdFt3 *)group)->packets[0].code = type;
+                ((BpPmdFt3 *)group)->packets[1].code = type;
+                group += sizeof(BpPmdFt3) / sizeof(*group);
+            }
+            break;
+        }
+        case 1: {
+            int i;
+            int command = 0x2D;
+            if (flags)
+                command = 0x2C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdFt4 *)group)->packets[0].code = command;
+                ((BpPmdFt4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdFt4) / sizeof(*group);
+            }
+            break;
+        }
+        case 2: {
+            int i;
+            int command = 0x35;
+            if (flags)
+                command = 0x34;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdGt3 *)group)->packets[0].code = command;
+                ((BpPmdGt3 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdGt3) / sizeof(*group);
+            }
+            break;
+        }
+        case 3: {
+            int i;
+            int command = 0x3D;
+            if (flags)
+                command = 0x3C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdGt4 *)group)->packets[0].code = command;
+                ((BpPmdGt4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdGt4) / sizeof(*group);
+            }
+            break;
+        }
+        case 4: {
+            int i;
+            int command = 0x21;
+            if (flags)
+                command = 0x20;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdF3 *)group)->packets[0].code = command;
+                ((BpPmdF3 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdF3) / sizeof(*group);
+            }
+            break;
+        }
+        case 5: {
+            int i;
+            int command = 0x29;
+            if (flags)
+                command = 0x28;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdF4 *)group)->packets[0].code = command;
+                ((BpPmdF4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdF4) / sizeof(*group);
+            }
+            break;
+        }
+        case 6: {
+            int i;
+            int command = 0x31;
+            if (flags)
+                command = 0x30;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdG3 *)group)->packets[0].code = command;
+                ((BpPmdG3 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdG3) / sizeof(*group);
+            }
+            break;
+        }
+        case 7: {
+            int i;
+            int command = 0x39;
+            if (flags)
+                command = 0x38;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdG4 *)group)->packets[0].code = command;
+                ((BpPmdG4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdG4) / sizeof(*group);
+            }
+            break;
+        }
+        case 8: {
+            int i;
+            int command = 0x25;
+            if (flags)
+                command = 0x24;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvFt3 *)group)->packets[0].code = command;
+                ((BpPmdSvFt3 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvFt3) / sizeof(*group);
+            }
+            break;
+        }
+        case 9: {
+            int i;
+            int command = 0x2D;
+            if (flags)
+                command = 0x2C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvFt4 *)group)->packets[0].code = command;
+                ((BpPmdSvFt4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvFt4) / sizeof(*group);
+            }
+            break;
+        }
+        case 10: {
+            int i;
+            int command = 0x35;
+            if (flags)
+                command = 0x34;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvGt3 *)group)->packets[0].code = command;
+                ((BpPmdSvGt3 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvGt3) / sizeof(*group);
+            }
+            break;
+        }
+        case 11: {
+            int i;
+            int command = 0x3D;
+            if (flags)
+                command = 0x3C;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvGt4 *)group)->packets[0].code = command;
+                ((BpPmdSvGt4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvGt4) / sizeof(*group);
+            }
+            break;
+        }
+        case 12: {
+            int i;
+            int command = 0x21;
+            if (flags)
+                command = 0x20;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvF3 *)group)->packets[0].code = command;
+                ((BpPmdSvF3 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvF3) / sizeof(*group);
+            }
+            break;
+        }
+        case 13: {
+            int i;
+            int command = 0x29;
+            if (flags)
+                command = 0x28;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvF4 *)group)->packets[0].code = command;
+                ((BpPmdSvF4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvF4) / sizeof(*group);
+            }
+            break;
+        }
+        case 14: {
+            int i;
+            int command = 0x31;
+            if (flags)
+                command = 0x30;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvG3 *)group)->packets[0].code = command;
+                ((BpPmdSvG3 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvG3) / sizeof(*group);
+            }
+            break;
+        }
+        case 15: {
+            int i;
+            int command = 0x39;
+            if (flags)
+                command = 0x38;
+            for (i = 0; i < (header & 0xFFFF); i++) {
+                ((BpPmdSvG4 *)group)->packets[0].code = command;
+                ((BpPmdSvG4 *)group)->packets[1].code = command;
+                group += sizeof(BpPmdSvG4) / sizeof(*group);
+            }
+            break;
+        }
+        }
+    }
+}
