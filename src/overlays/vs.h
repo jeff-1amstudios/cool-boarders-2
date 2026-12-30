@@ -1160,4 +1160,18 @@ typedef struct VsCoursePlayer {
 
 void func_8006C868(VsSurfaceMotionPlayer *player);
 
+typedef struct VsPlayerResources {
+    unsigned char unknown_0000[0x1e4];
+    unsigned char primary_setup[0x10];
+    unsigned char *primary_data;
+    unsigned char *secondary_data;
+    unsigned char *detail_data;
+    unsigned char unknown_0200[0xa60];
+    unsigned char alternate_setup[0x3cb4];
+    VsEffects *effects;
+    unsigned char unknown_4918[0xc];
+} VsPlayerResources;
+
+int func_8005B5A8(void);
+
 #endif

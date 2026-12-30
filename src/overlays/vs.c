@@ -705,6 +705,16 @@ extern void func_80070B6C(VsCoursePlayer *player, VECTOR *previous, VECTOR *posi
 extern void func_800710A4(VsCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern void func_8006D26C(VsCoursePlayer *player, int fallback);
 
+extern unsigned char D_8009D750[];
+extern CVECTOR D_800959DC;
+extern void *D_8009D690;
+extern void *D_8009D694;
+extern unsigned char D_800979CC[];
+extern unsigned char D_800979CD[];
+extern unsigned char D_800979CE[];
+extern short D_80097A48[];
+extern short D_80097A4A[];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11438,4 +11448,91 @@ lean_done:
     }
     player->course_mode = mode;
     surface->kind = buttons;
+}
+
+// FUNCTION: VS.BIN:0x8005B5A8
+int func_8005B5A8(void)
+{
+    int i = 0;
+    VsPlayerResources **player = (VsPlayerResources **)D_800A3260;
+    int pointer_offset = 0;
+    unsigned char *base = D_8009D750;
+    unsigned char *detail = base + 0xD00;
+    unsigned char *primary = base;
+    int data_offset = 0;
+    int first_character = D_800A34B8->unknown_00[0];
+    int course = D_800A34B8->selection;
+    CVECTOR color = D_800959DC;
+    CVECTOR *effect_color;
+    void *allocation;
+    int special;
+    int value;
+    int second_player;
+    int option;
+    int color_offset;
+    int pitch;
+    register int course_index;
+    unsigned int buffer_size;
+    VsPlayerResources *current;
+
+    for (; i < 2; i++) {
+        *player = func_8001F1A0(sizeof(VsPlayerResources));
+        allocation = func_8001F1A0(0x1B8);
+        *(void **)((unsigned char *)D_8009D6C4 + pointer_offset) = allocation;
+        if (*player == 0) return 0;
+        if (allocation == 0) return 0;
+
+        effect_color = 0;
+        if (D_800A34B8->selection == 6) effect_color = &color;
+        (*player)->effects = func_80079C64(1, effect_color);
+        func_8007A728((*player)->effects);
+        (*player)->primary_data = primary;
+        {
+            unsigned char *secondary = base + 0x300;
+            (*player)->secondary_data = (unsigned char *)(data_offset + (unsigned int)secondary);
+        }
+        (*player)->detail_data = detail;
+
+        second_player = i != 0;
+        if (i == 0) {
+            special = first_character == 6;
+        } else {
+            value = D_800A34B8->unknown_00[5];
+            special = value == 6;
+        }
+        current = *player;
+        func_800654E4((VsSetupState *)current->primary_setup,
+                      current->alternate_setup, second_player, -special);
+        player++;
+        pointer_offset += sizeof(void *);
+        detail += 0x1288;
+        primary += 0x1288;
+        data_offset += 0x1288;
+    }
+
+    for (i = 0, buffer_size = 0x20C0; i < 2; i++) {
+        D_800A2140[i].first = func_8001F1A0(buffer_size);
+        if (D_800A2140[i].first == 0) return 0;
+        D_800A2140[i].second = func_8001F1A0(buffer_size);
+        if (D_800A2140[i].second == 0) return 0;
+    }
+    D_8009D690 = func_8001F1A0(0x40);
+    if (D_8009D690 == 0) return 0;
+    D_8009D694 = func_8001F1A0(0x40);
+    if (D_8009D694 == 0) return 0;
+    D_800A2174 = func_8001F1A0(0x50);
+    if (D_800A2174 == 0) return 0;
+
+    course_index = (short)course;
+    color_offset = course_index * 8;
+    D_800A2184 = course;
+    pitch = D_80097A4A[course_index * 2];
+    value = D_80097A48[course_index * 2];
+    func_800788E0(D_800979CC[color_offset], D_800979CD[color_offset],
+                  D_800979CE[color_offset], value, pitch);
+    /* Read VsSelectionOptionView.option before clearing the other state. */
+    option = *(short *)((unsigned char *)D_800A34B8 + 0x1C);
+    D_8009D664 = 0;
+    D_8009D660 = option;
+    return -1;
 }
