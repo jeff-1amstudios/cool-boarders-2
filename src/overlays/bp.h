@@ -1870,4 +1870,19 @@ typedef struct BpPlayerDataBlock {
     unsigned int words[0x3BF4 / sizeof(unsigned int)];
 } BpPlayerDataBlock;
 
+typedef struct BpRecordColors {
+    CVECTOR entries[2];
+} BpRecordColors;
+
+typedef struct BpRecordHighlight {
+    int unknown_00[3];
+    int selected;
+    int unknown_10[2];
+    int flags[3];
+} BpRecordHighlight;
+
+typedef SPRT *(*BpRecordDrawSprite)(u_long *, SPRT *, int, int, SpriteTexture *, unsigned char);
+typedef unsigned char *(*BpRecordDrawPanel)(u_long *, unsigned char *, int, int, int, int,
+                                              int, CVECTOR *, unsigned int, unsigned int);
+
 #endif
