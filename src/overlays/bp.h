@@ -1885,4 +1885,11 @@ typedef SPRT *(*BpRecordDrawSprite)(u_long *, SPRT *, int, int, SpriteTexture *,
 typedef unsigned char *(*BpRecordDrawPanel)(u_long *, unsigned char *, int, int, int, int,
                                               int, CVECTOR *, unsigned int, unsigned int);
 
+typedef struct BpScoreHighlight {
+    unsigned char unknown_00[0x10];
+    int row;
+    unsigned char unknown_14[0x10];
+    int total;
+} BpScoreHighlight;
+
 #endif

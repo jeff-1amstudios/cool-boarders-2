@@ -856,8 +856,11 @@ segments:
     - c
     - func_800876A4
   - - 184728
+    - c
+    - func_80087D00
+  - - 186404
     - asm
-    - body_2D198
+    - body_2D824
   - - 187524
     - c
     - func_800887EC
