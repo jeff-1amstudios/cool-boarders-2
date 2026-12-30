@@ -103,7 +103,7 @@ extern void func_8007E090(int distance, short angle, int enabled, int mode, int 
 extern int func_80069B34(GsOT *ot, int direction, int position, int unused, int value);
 extern void func_8006AB04(GsOT *ot, int kind, void *position, int changing, int value);
 extern void func_8006AAAC(GsOT *ot, int kind, void *position, int changing, int value);
-extern void func_8006A448(GsOT *ot, void *entry, void *position, int changing, int value);
+extern void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int changing, int limit);
 extern void func_8006B1A0(GsOT *ot, void *position, int changing, int value, int limit);
 extern void func_8006ADB4(GsOT *ot, void *position, int heading, void *entries,
                           int count, int unused, int x, int y, int flags);
@@ -809,6 +809,8 @@ extern BpModelHeader *D_800A1890;
 extern unsigned char *D_800A188C;
 extern BpModelHeader *D_800A1D7C;
 extern int D_8009C8DC;
+
+extern char D_80092818[2];
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -12605,4 +12607,84 @@ int func_80062818(FileLoadState *state, SbcSelectionState *selection)
         first = func_80062E7C();
         return first;
     } while (0);
+}
+
+// FUNCTION: TM.BIN:0x8006A448
+void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int changing, int limit)
+{
+    char lines[2][256];
+    int widths[2];
+    TILE tile;
+    DR_MODE mode;
+    GsOT_TAG *tag = ot->org + 3;
+    TmFont *font = &D_8009D998[D_8009DB94];
+    int height = D_8009D998[D_8009DB94].advance_y;
+    unsigned char red = font->sprite.r0;
+    unsigned char green = font->sprite.g0;
+    unsigned char blue = font->sprite.b0;
+    short shade;
+    int i;
+    int count;
+    int x;
+    int y;
+
+    if (*position >= 0) {
+        if (*position < limit / 2) {
+            shade = *position * 10;
+        } else {
+            shade = (limit - *position) * 10;
+        }
+        if (shade > 128) shade = 128;
+        if (shade < 0) shade = 0;
+        func_8008FFCC(D_8009DB94, -1, 128, 128, 128);
+        for (i = 0; i < 2; i++) {
+            widths[i] = func_8006A840(feedback, lines[i], i);
+        }
+        if (widths[0] + widths[1] >= 34) {
+            count = 2;
+        } else {
+            count = 1;
+            if (widths[1] != 0) {
+                if (widths[0] != 0) {
+                    strcat(lines[0], D_80092818);
+                    widths[0]++;
+                }
+                widths[0] += widths[1];
+                strcat(lines[0], lines[1]);
+            }
+        }
+        for (i = 0; i < count; i++) {
+            widths[i] *= 8;
+            x = -widths[i] / 2;
+            y = 72;
+            if (i != 0) y += height;
+            font->sprite.r0 = shade;
+            font->sprite.g0 = shade;
+            font->sprite.b0 = shade;
+            func_8008FC10(ot->org + 3, D_8009DB94, lines[i], x, y, 0);
+            SetTile(&tile);
+            tile.code |= 2;
+            SetDrawMode(&mode, 0, 0, GetTPage(0, 2, 0, 0), 0);
+            tile.x0 = x;
+            tile.y0 = y;
+            tile.w = widths[i];
+            tile.h = height;
+            tile.r0 = shade;
+            tile.g0 = shade;
+            tile.b0 = shade;
+            *(TILE *)D_80058ACC = tile;
+            ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+            tag->p = (unsigned long)D_80058ACC;
+            D_80058ACC += sizeof(TILE);
+            func_80090AF8(tag, &mode);
+        }
+        func_8008FFCC(D_8009DB94, 0, red, green, blue);
+        if (changing == 0) {
+            if (*position < limit) {
+                (*position)++;
+            } else {
+                *position = -1;
+            }
+        }
+    }
 }
