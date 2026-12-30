@@ -1880,6 +1880,20 @@ void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, 
     player->velocity = velocity;
 }
 
+// FUNCTION: VS.BIN:0x80060174
+void func_80060174(void *destination, void *object, void *progress)
+{
+    VsSetupState *state = destination;
+    VsObjectState *source = object;
+
+    state->values = source->values;
+    state->word_0c = source->word_0c;
+    state->value = source->value;
+    state->link = source->link;
+    state->link->value = state->value;
+    state->link->progress = progress;
+}
+
 // FUNCTION: VS.BIN:0x800601C0
 int func_800601C0(int total, int time)
 {
