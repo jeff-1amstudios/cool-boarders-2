@@ -821,3 +821,5 @@ D_800A2F08 = 0x800A2F08; // type:u32 size:0x4
 D_800A2F10 = 0x800A2F10; // type:u16 size:0x2
 D_800A2F14 = 0x800A2F14; // type:u16 size:0x2
 D_800A2F0C = 0x800A2F0C; // type:u16 size:0x2
+
+D_80097100 = 0x80097100; // size:0x10

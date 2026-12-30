@@ -1429,4 +1429,8 @@ typedef struct VsScriptPlayer {
 
 int func_80080E44(VsScriptPlayer *player);
 
+typedef struct VsGaugeRects {
+    RECT entries[2];
+} VsGaugeRects;
+
 #endif

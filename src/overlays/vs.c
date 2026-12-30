@@ -845,6 +845,8 @@ extern short D_800A2F10;
 extern short D_800A2F14;
 extern short D_800A2F0C;
 
+extern VsGaugeRects D_80097100;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -16109,4 +16111,54 @@ int func_80080E44(VsScriptPlayer *player)
 done:
     D_800A2F24++;
     return index;
+}
+
+// FUNCTION: VS.BIN:0x80086B48
+PACKET *func_80086B48(GsOT_TAG *tag, PACKET *packet, int different, int first, int second)
+{
+    int values[2];
+    VsGaugeRects rects = D_80097100;
+    int i;
+    TILE *tile;
+
+    values[0] = first;
+    values[1] = second;
+    for (i = 0; i < 2; i++) {
+        tile = (TILE *)packet;
+        packet += sizeof(TILE);
+        ((GsOT_TAG *)tile)->num = 3;
+        tile->code = 0x60;
+        if (different) {
+            int amount = values[i];
+            tile->y0 = i * 6 - 5;
+            tile->x0 = amount / 2 - 144;
+        } else {
+            tile->x0 = i * 6 - 5;
+            tile->y0 = 80 - values[i] / 2;
+        }
+        tile->w = 4;
+        tile->h = 4;
+        if (i != 0) tile->r0 = 255;
+        else tile->r0 = 0;
+        tile->g0 = 32;
+        if (i == 0) tile->b0 = 255;
+        else tile->b0 = 0;
+        ((GsOT_TAG *)tile)->p = tag->p;
+        tag->p = (unsigned long)tile;
+    }
+    tile = (TILE *)packet;
+    packet += sizeof(TILE);
+    ((GsOT_TAG *)tile)->num = 3;
+    tile->code = 0x60;
+    tile->x0 = rects.entries[different].x;
+    tile->y0 = rects.entries[different].y;
+    tile->w = rects.entries[different].w;
+    tile->h = rects.entries[different].h;
+    tile->b0 = 128;
+    tile->g0 = 128;
+    tile->r0 = 128;
+    tile->code |= 2;
+    ((GsOT_TAG *)tile)->p = tag->p;
+    tag->p = (unsigned long)tile;
+    return (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet, 32);
 }
