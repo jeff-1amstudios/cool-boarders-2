@@ -826,6 +826,12 @@ extern int func_80075204(void);
 
 extern DVECTOR D_8009DC08[4][16];
 
+extern TmProgressRange D_80096948[];
+extern int D_80096974;
+extern int D_8009697C;
+extern int D_8009698C;
+extern int D_80096994;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14337,4 +14343,37 @@ PACKET *func_8007AFF4(GsOT_TAG *tag, PACKET *packets, int frame)
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
     return packets;
+}
+
+// FUNCTION: TM.BIN:0x8007DAB0
+int func_8007DAB0(int mode, int value)
+{
+    int result;
+
+    if (value < 0) {
+        result = 0;
+    } else {
+        if (value > D_80096948[mode].maximum) {
+            result = 255;
+        } else {
+            switch (mode) {
+            case 5:
+                result = func_8007DBD8(value, D_80096974);
+                break;
+            case 6:
+                result = func_8007DC64(value, D_8009697C);
+                break;
+            case 8:
+                result = func_8007DCFC(value, D_8009698C);
+                break;
+            case 9:
+                result = func_8007DD90(value, D_80096994);
+                break;
+            default:
+                result = (value * 255) / D_80096948[mode].divisor;
+                break;
+            }
+        }
+    }
+    return result;
 }

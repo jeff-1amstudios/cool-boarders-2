@@ -862,4 +862,11 @@ void func_8007705C(GsOT *ot, int x, int y, unsigned int time);
 
 PACKET *func_8007AFF4(GsOT_TAG *tag, PACKET *packets, int frame);
 
+typedef struct TmProgressRange {
+    int maximum;
+    int divisor;
+} TmProgressRange;
+
+int func_8007DAB0(int mode, int value);
+
 #endif
