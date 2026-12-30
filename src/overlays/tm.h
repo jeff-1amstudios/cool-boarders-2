@@ -889,4 +889,6 @@ typedef struct TmSteeringPathRow {
     unsigned short flags[8];
 } TmSteeringPathRow;
 
+int func_800811DC(BpCameraPlayer *player);
+
 #endif

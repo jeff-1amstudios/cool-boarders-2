@@ -600,7 +600,7 @@ extern int D_8009D628;
 extern int D_8009D62C;
 extern short D_8009D630;
 extern short D_8009A35C;
-extern int D_8009D624;
+extern BpCameraRecord *D_8009D624;
 extern int D_8009D620;
 extern int D_8009A2DC[][2];
 extern int D_8009A2E0[][2];
@@ -843,6 +843,13 @@ extern int abs(int value);
 extern TmSteeringChances D_80093150;
 extern short D_8009CC1C[8];
 extern short D_8009CC2C[8];
+
+extern int D_8009D608;
+extern int D_8009D60C;
+extern int D_8009D610;
+extern short D_8009D614;
+extern short D_8009D618;
+extern short D_8009D61C;
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9564,7 +9571,7 @@ void func_80081168(short value)
     D_8009D628 = 0;
     D_8009D62C = 0;
     D_8009D630 = value;
-    D_8009D624 = D_8009A2E0[D_8009DBBC->selection][0];
+    D_8009D624 = (void *)D_8009A2E0[D_8009DBBC->selection][0];
     D_8009D620 = D_8009A2DC[D_8009DBBC->selection][0];
     D_8009A35C++;
 }
@@ -14636,4 +14643,1405 @@ unsigned int func_8007E9C0(int player, short row, int x, int z, int unused_5,
         if (!(buttons & 0xA000)) buttons &= 0xFF7F;
     }
     return buttons;
+}
+
+// FUNCTION: TM.BIN:0x800811DC
+int func_800811DC(BpCameraPlayer *player)
+{
+    BpCourseCamera *state = player->camera;
+    GsRVIEW2 *view = &state->camera.view;
+    VECTOR *pos = &player->position;
+    VECTOR *previous = &player->previous;
+    short heading = player->heading;
+    short section = player->section;
+    int ground = player->ground_y;
+    int reverse = player->reverse;
+    int scale = player->scale;
+    int score = player->current_score->score.total;
+    BpCameraRecord *record;
+    int index;
+
+    for (index = 0; index < D_8009D620; index++) {
+        if (D_8009D624[index].first <= section && section <= D_8009D624[index].last)
+            break;
+    }
+    if (index >= D_8009D620)
+        goto done;
+
+    record = &D_8009D624[index];
+    if (record->section == -1) {
+        state->motion.motion.timer = section;
+        state->motion.saved_height = section;
+    } else {
+        state->motion.motion.timer = record->section;
+        state->motion.saved_height = record->section;
+    }
+
+    switch (record->mode) {
+    case 0:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 1:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - 150;
+        view->vpz = record->z;
+        D_8009D628 = 0;
+        break;
+    case 2:
+        view->vpx = D_8009D630 * record->x;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z;
+        D_8009D628 = 0;
+        break;
+    case 3:
+        view->vpx = D_8009D630 * record->x;
+        view->vpy = record->y - 150;
+        view->vpz = record->z - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 4:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z;
+        D_8009D628 = 0;
+        break;
+    case 5:
+        view->vpx = D_8009D630 * record->x;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 6:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - 150;
+        view->vpz = record->z - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 7:
+        view->vpx = D_8009D630 * record->x;
+        view->vpy = record->y - 150;
+        view->vpz = record->z;
+        D_8009D628 = 0;
+        break;
+    case 8:
+        if (section < 9) {
+            view->vpx = (pos->vx - D_8009D630 * record->target_x) * record->x;
+            view->vpy = (pos->vy - record->target_y) * record->y;
+            view->vpz = (pos->vz - record->target_z) * record->z;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+            D_8009D628 = 0;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy - D_8009D628 * 40;
+            view->vpz = D_8009D610 - pos->vz;
+            if (D_8009D628 < 60)
+                D_8009D628++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_8009D618 = 0;
+        break;
+    case 9:
+        view->vpx = (D_8009D630 * record->target_x - pos->vx) / record->x;
+        view->vpy = (record->target_y - pos->vy) / record->y;
+        view->vpz = (record->target_z - pos->vz) / record->z;
+        view->vrx = 0;
+        view->vry = 0;
+        view->vrz = 0;
+        D_8009D628 = 0;
+        break;
+    case 10:
+        view->vpx = D_8009D628 * (D_8009D630 * record->x);
+        view->vpy = D_8009D628 * record->y - 550;
+        view->vpz = D_8009D628 * record->z;
+        D_8009D628++;
+        break;
+    case 18:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy - D_8009D628 * 10;
+        view->vpz = record->z - pos->vz;
+        D_8009D628++;
+        break;
+    case 25:
+        view->vpx = D_8009D630 * record->x - pos->vx + rcos(D_8009D62C * 18) * 4000 / 4096;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz - rsin(D_8009D62C * 32) * 4000 / 4096;
+        D_8009D628 = 0;
+        break;
+    case 26:
+        view->vpx = D_8009D630 * record->x * rcos(D_8009D62C * 36) / 4096;
+        view->vpy = record->y;
+        view->vpz = record->z * rsin(D_8009D62C * 12) / 4096;
+        D_8009D628 = 0;
+        break;
+    case 27:
+        view->vpx = D_8009D630 * record->x + rcos(D_8009D62C) * 3000 / 4096;
+        view->vpy = record->y;
+        view->vpz = record->z - rsin(D_8009D62C) * 3000 / 4096;
+        D_8009D628 = 0;
+        break;
+    case 30:
+        view->vpx = D_8009D630 * record->x - pos->vx + D_8009D630 * record->target_x * D_8009D628;
+        view->vpy = record->y - pos->vy + record->target_y * D_8009D628;
+        view->vpz = record->z - pos->vz + record->target_z * D_8009D628;
+        if (D_8009D628 < 121)
+            D_8009D628++;
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 41:
+        if (section == 1) {
+            D_8009D61C = score % 4;
+            D_8009D628 = 0;
+        }
+        if (previous->vx <= -3000 && pos->vx > -3000) {
+            D_8009D618 = 1;
+            D_8009D61C = D_8009D62C % 5;
+            D_8009D628 = 0;
+        }
+        if (previous->vx >= 3000 && pos->vx < 3000) {
+            D_8009D618 = -1;
+            D_8009D61C = D_8009D62C % 5;
+            D_8009D628 = 0;
+        }
+        if (D_8009D61C == 0) {
+            view->vpx = D_8009D618 * record->x - pos->vx;
+            D_8009D608 = view->vpx + pos->vx;
+            if (ground - pos->vy <= 1000) {
+                if (D_8009D628 <= 0) {
+                    view->vpy = ground - pos->vy + record->y;
+                    view->vpz = record->z;
+                    D_8009D60C = view->vpy + pos->vy;
+                    D_8009D610 = view->vpz + pos->vz;
+                    D_8009D614 = section;
+                    D_8009D628 = 0;
+                    state->motion.motion.timer = section;
+                    state->motion.saved_height = section;
+                } else {
+                    view->vpy = D_8009D60C - pos->vy + (pos->vy - ground) / 2;
+                    view->vpz = D_8009D610 - pos->vz;
+                    state->motion.motion.timer = D_8009D614 + 1;
+                    state->motion.saved_height = D_8009D614 + 1;
+                    if (section - D_8009D614 > 5) {
+                        D_8009D628 = 0;
+                        state->motion.motion.timer = section;
+                        state->motion.saved_height = section;
+                    }
+                }
+            } else {
+                view->vpy = D_8009D60C - pos->vy + (pos->vy - ground) / 2;
+                view->vpz = D_8009D610 - pos->vz;
+                state->motion.motion.timer = D_8009D614 + 1;
+                state->motion.saved_height = D_8009D614 + 1;
+                D_8009D628++;
+            }
+        }
+        else if (D_8009D61C == 2) {
+            view->vpx = D_8009D618 * 6000 - pos->vx;
+            D_8009D608 = view->vpx + pos->vx;
+            if (ground - pos->vy <= 1000) {
+                if (D_8009D628 <= 0) {
+                    view->vpy = ground - pos->vy - 3000;
+                    view->vpz = record->z;
+                    D_8009D60C = view->vpy + pos->vy;
+                    D_8009D610 = view->vpz + pos->vz;
+                    D_8009D614 = section;
+                    D_8009D628 = 0;
+                    state->motion.motion.timer = section;
+                    state->motion.saved_height = section;
+                } else {
+                    view->vpy = D_8009D60C - pos->vy + (pos->vy - ground) / 3;
+                    view->vpz = D_8009D610 - pos->vz;
+                    state->motion.motion.timer = D_8009D614 + 1;
+                    state->motion.saved_height = D_8009D614 + 1;
+                    if (section - D_8009D614 > 5) {
+                        D_8009D628 = 0;
+                        state->motion.motion.timer = section;
+                        state->motion.saved_height = section;
+                    }
+                }
+            } else {
+                view->vpy = D_8009D60C - pos->vy + (pos->vy - ground) / 3;
+                view->vpz = D_8009D610 - pos->vz;
+                state->motion.motion.timer = D_8009D614 + 1;
+                state->motion.saved_height = D_8009D614 + 1;
+                D_8009D628++;
+            }
+        }
+        else if (D_8009D61C == 1) {
+            view->vpx = D_8009D618 * 3000 - pos->vx;
+            D_8009D608 = view->vpx + pos->vx;
+            if (ground - pos->vy <= 1000) {
+                if (D_8009D628 <= 0) {
+                    view->vpy = ground - pos->vy + record->y;
+                    view->vpz = record->z;
+                    D_8009D60C = view->vpy + pos->vy;
+                    D_8009D610 = view->vpz + pos->vz;
+                    D_8009D614 = section;
+                    D_8009D628 = 0;
+                    state->motion.motion.timer = section;
+                    state->motion.saved_height = section;
+                } else {
+                    view->vpy = D_8009D60C - pos->vy + (pos->vy - ground) / 3;
+                    view->vpz = D_8009D610 - pos->vz;
+                    state->motion.motion.timer = D_8009D614 + 1;
+                    state->motion.saved_height = D_8009D614 + 1;
+                    if (section - D_8009D614 > 5) {
+                        D_8009D628 = 0;
+                        state->motion.motion.timer = section;
+                        state->motion.saved_height = section;
+                    }
+                }
+            } else {
+                view->vpy = D_8009D60C - pos->vy + (pos->vy - ground) / 3;
+                view->vpz = D_8009D610 - pos->vz;
+                state->motion.motion.timer = D_8009D614 + 1;
+                state->motion.saved_height = D_8009D614 + 1;
+                D_8009D628++;
+            }
+        }
+        else if (D_8009D61C == 3) {
+            if (ground - pos->vy <= 1000) {
+                if (D_8009D628 <= 0) {
+                    view->vpx = -pos->vx;
+                    view->vpy = ground - pos->vy - 3000;
+                    view->vpz = -2000;
+                    D_8009D608 = view->vpx + pos->vx;
+                    D_8009D60C = view->vpy + pos->vy;
+                    D_8009D610 = view->vpz + pos->vz;
+                    D_8009D614 = section;
+                    D_8009D628 = 0;
+                    state->motion.motion.timer = section;
+                    state->motion.saved_height = section;
+                } else {
+                    int offset;
+                    view->vpx = D_8009D608 - (D_8009D608 - pos->vx) / 80 * D_8009D628 - pos->vx;
+                    offset = D_8009D60C + (pos->vy - ground) / 2;
+                    view->vpy = offset - (offset - pos->vy) / 100 * D_8009D628 - pos->vy - D_8009D628 * 20;
+                    view->vpz = D_8009D610 - pos->vz;
+                    state->motion.motion.timer = D_8009D614 + 1;
+                    state->motion.saved_height = D_8009D614 + 1;
+                    if (section - D_8009D614 > 5) {
+                        D_8009D628 = 0;
+                        state->motion.motion.timer = section + 1;
+                        state->motion.saved_height = section + 1;
+                    }
+                }
+            } else {
+                int offset;
+                view->vpx = D_8009D608 - (D_8009D608 - pos->vx) / 80 * D_8009D628 - pos->vx;
+                offset = D_8009D60C + (pos->vy - ground) / 2;
+                view->vpy = offset - (offset - pos->vy) / 100 * D_8009D628 - pos->vy - D_8009D628 * 25;
+                view->vpz = D_8009D610 - pos->vz;
+                state->motion.motion.timer = D_8009D614 + 1;
+                state->motion.saved_height = D_8009D614 + 1;
+                if (D_8009D628 < 70)
+                    D_8009D628++;
+            }
+        }
+        else {
+            if (ground - pos->vy <= 1000) {
+                if (D_8009D628 <= 0) {
+                    view->vpx = -pos->vx;
+                    view->vpy = 1000;
+                    view->vpz = -6000;
+                    state->motion.motion.timer = section + 3;
+                    state->motion.saved_height = section + 3;
+                    D_8009D614 = section;
+                    D_8009D628 = 0;
+                } else {
+                    view->vpx = D_8009D608 - pos->vx;
+                    view->vpy = D_8009D60C - pos->vy;
+                    view->vpz = D_8009D610 - pos->vz;
+                    state->motion.motion.timer = D_8009D614;
+                    state->motion.saved_height = D_8009D614;
+                    if (section - D_8009D614 > 4) {
+                        D_8009D628 = 0;
+                        state->motion.motion.timer = D_8009D614;
+                        state->motion.saved_height = D_8009D614;
+                    }
+                }
+            } else {
+                if (pos->vy < previous->vy) {
+                    int offset = D_8009D628 * 100;
+                    view->vpx = D_8009D618 * offset - pos->vx;
+                    view->vpy = D_8009D628 * 40 + 1000;
+                    view->vpz = D_8009D628 * 200 - 6000;
+                    if (D_8009D628 < 41)
+                        D_8009D628++;
+                    D_8009D608 = view->vpx + pos->vx;
+                    D_8009D60C = view->vpy + pos->vy;
+                    D_8009D610 = view->vpz + pos->vz;
+                    D_8009D614 = section;
+                } else {
+                    view->vpx = D_8009D608 - pos->vx;
+                    view->vpy = D_8009D60C - pos->vy;
+                    view->vpz = D_8009D610 - pos->vz;
+                    state->motion.motion.timer = D_8009D614;
+                    state->motion.saved_height = D_8009D614;
+                }
+            }
+        }
+        if (section < 5) {
+            view->vpx = -1086 - pos->vx;
+            view->vpy = 540 - pos->vy;
+            view->vpz = -4639 - pos->vz;
+            D_8009D628 = 0;
+            state->motion.motion.timer = 2;
+            state->motion.saved_height = 2;
+        }
+        break;
+    case 49:
+        if (section < 7) {
+            if ((score & 1) == 0) {
+                view->vpx = -6719 - pos->vx;
+                view->vpy = -5782 - pos->vy;
+                view->vpz = -11911 - pos->vz;
+            } else {
+                view->vpx = 1822 - pos->vx;
+                view->vpy = 2928 - pos->vy;
+                view->vpz = -11011 - pos->vz;
+            }
+            state->motion.motion.timer = 3;
+            state->motion.saved_height = 3;
+            D_8009D618++;
+            break;
+        }
+        if (ground - pos->vy < 1500) {
+            if (D_8009D618 == 0)
+                goto restore_camera;
+            goto select_camera;
+        } else {
+            switch (D_8009D61C) {
+            case 0: {
+                int x = -8398 - pos->vx;
+                int y;
+                view->vpx = x + D_8009D628 * 90;
+                y = 18068 - pos->vy;
+                view->vpy = y - D_8009D628 * 49;
+                view->vpz = -31966 - pos->vz;
+                if (D_8009D628 < 70)
+                    D_8009D628++;
+                break;
+            }
+            case 1: {
+                int x = -1212 - pos->vx;
+                int z;
+                view->vpx = x - D_8009D628 * 87;
+                view->vpy = 15748 - pos->vy;
+                z = -34081 - pos->vz;
+                view->vpz = z + D_8009D628 * 29;
+                if (D_8009D628 < 70)
+                    D_8009D628++;
+                break;
+            }
+            }
+            D_8009D618 = 0;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+        }
+        goto camera_section;
+restore_camera:
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+
+camera_section:
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+            break;
+select_camera: {
+            switch ((short)((short)(D_8009A35C / 2) % 2)) {
+            case 0:
+                D_8009D61C = 0;
+                view->vpx = -8398 - pos->vx;
+                view->vpy = 18068 - pos->vy;
+                view->vpz = -31272 - pos->vz;
+                state->motion.motion.timer = 10;
+                state->motion.saved_height = 10;
+                break;
+            case 1:
+                D_8009D61C = 1;
+                view->vpx = -1212 - pos->vx;
+                view->vpy = 15748 - pos->vy;
+                view->vpz = -34081 - pos->vz;
+                state->motion.motion.timer = 9;
+                state->motion.saved_height = 9;
+                break;
+            }
+        }
+        break;
+    case 50:
+        switch ((short)(D_8009A35C % 7)) {
+        case 0:
+            if (section < 4) {
+                view->vpx = -1022 - pos->vx;
+                view->vpy = -2012 - pos->vy;
+                view->vpz = -3725 - pos->vz;
+                state->motion.motion.timer = 1;
+                state->motion.saved_height = 1;
+            } else {
+                view->vpx = -912 - pos->vx;
+                view->vpy = 7139 - pos->vy;
+                view->vpz = -24509 - pos->vz;
+                state->motion.motion.timer = 7;
+                state->motion.saved_height = 7;
+            }
+            break;
+        case 1:
+            if (section < 5) {
+                view->vpx = -1554 - pos->vx;
+                view->vpx -= view->vpx / 50 * 25;
+                view->vpy = -399 - pos->vy;
+                view->vpy -= view->vpy / 50 * 25;
+                view->vpz = -10371 - pos->vz;
+                view->vpz -= view->vpz / 50 * 25;
+                state->motion.motion.timer = section;
+                state->motion.saved_height = section;
+            } else {
+                view->vpx = 654 - pos->vx;
+                view->vpy = 9649 - pos->vy;
+                view->vpz = -25615 - pos->vz;
+                state->motion.motion.timer = 7;
+                state->motion.saved_height = 7;
+            }
+            break;
+        case 2:
+            if (section < 6) {
+                view->vpx = 1301 - pos->vx;
+                view->vpy = 2041 - pos->vy;
+                view->vpz = -13478 - pos->vz;
+                state->motion.motion.timer = 3;
+                state->motion.saved_height = 3;
+            } else {
+                view->vpx = -702 - pos->vx;
+                view->vpx -= view->vpx / 50 * 20;
+                view->vpy = 9467 - pos->vy;
+                view->vpy -= view->vpy / 50 * 20;
+                view->vpz = -24960 - pos->vz;
+                view->vpz -= view->vpz / 50 * 20;
+                state->motion.motion.timer = section;
+                state->motion.saved_height = section;
+            }
+            break;
+        case 3:
+            if (section < 4) {
+                view->vpx = 1779 - pos->vx;
+                view->vpy = 69 - pos->vy;
+                view->vpz = -7458 - pos->vz;
+                state->motion.motion.timer = 2;
+                state->motion.saved_height = 2;
+            } else {
+                view->vpx = 1734 - pos->vx;
+                view->vpx -= view->vpx / 50 * 35;
+                view->vpy = 7216 - pos->vy;
+                view->vpy -= view->vpy / 50 * 35;
+                view->vpz = -30119 - pos->vz;
+                view->vpz -= view->vpz / 50 * 35;
+                state->motion.motion.timer = section;
+                state->motion.saved_height = section;
+            }
+            break;
+        case 4:
+            if (pos->vy <= 6010) {
+                view->vpx = 170 - pos->vx;
+                view->vpy = 1500;
+                view->vpz = -25011 - pos->vz;
+                state->motion.motion.timer = 7;
+                state->motion.saved_height = 7;
+            } else {
+                view->vpx = 170 - pos->vx;
+                view->vpy = 7510 - pos->vy;
+                view->vpz = -25011 - pos->vz;
+                state->motion.motion.timer = 7;
+                state->motion.saved_height = 7;
+            }
+            break;
+        case 5:
+            if (section == 1) {
+
+                view->vpx = 0 - (0 - pos->vx) / 60 * 56 - pos->vx;
+                view->vpy = 7000 - pos->vy;
+                view->vpy -= view->vpy / 60 * 56;
+                view->vpz = -48000 - pos->vz;
+                view->vpz -= view->vpz / 60 * 56;
+                D_8009D628 = 4;
+                state->motion.motion.timer = 2;
+                state->motion.saved_height = 2;
+            }
+            else if (section < 4) {
+                if (D_8009D628 < 60) {
+                    view->vpx = 0 - (0 - pos->vx) / 60 * (60 - D_8009D628) - pos->vx;
+                    view->vpy = 7000 - pos->vy;
+                    view->vpy -= view->vpy / 60 * (60 - D_8009D628);
+                    view->vpz = -48000 - pos->vz;
+                    view->vpz -= view->vpz / 60 * (60 - D_8009D628);
+                    state->motion.motion.timer = D_8009D628 / 5;
+                    state->motion.saved_height = D_8009D628 / 5;
+                    D_8009D628++;
+                } else {
+                    view->vpx = -pos->vx;
+                    view->vpy = 7000 - pos->vy;
+                    view->vpz = -48000 - pos->vz;
+                    state->motion.motion.timer = 11;
+                    state->motion.saved_height = 11;
+                }
+            } else {
+                view->vpx = 0 - (0 - pos->vx) / 70 * (D_8009D628 - 60) - pos->vx;
+                view->vpy = 7000 - pos->vy;
+                view->vpy -= view->vpy / 70 * (D_8009D628 - 60);
+                view->vpz = -48000 - pos->vz;
+                view->vpz -= view->vpz / 70 * (D_8009D628 - 60);
+                state->motion.motion.timer = section;
+                state->motion.saved_height = section;
+                if (D_8009D628 < 125)
+                    D_8009D628++;
+            }
+            break;
+        case 6:
+            if (section < 6) {
+                if (section < 3) {
+                    view->vpx = -pos->vx;
+                    view->vpy = -5563 - pos->vy;
+                    view->vpz = -1822 - pos->vz;
+                    state->motion.motion.timer = 0;
+                    state->motion.saved_height = 0;
+                } else {
+                    view->vpx = 0 - (0 - pos->vx) / 80 * D_8009D628 - pos->vx;
+                    view->vpy = -5563 - pos->vy;
+                    view->vpy -= view->vpy / 80 * D_8009D628;
+                    view->vpz = -1822 - pos->vz;
+                    view->vpz -= view->vpz / 80 * D_8009D628;
+                    D_8009D608 = view->vpx + pos->vx;
+                    D_8009D60C = view->vpy + pos->vy;
+                    D_8009D610 = view->vpz + pos->vz;
+                    state->motion.motion.timer = section;
+                    state->motion.saved_height = section;
+                    if (D_8009D628 < 75)
+                        D_8009D628++;
+                }
+            } else {
+                view->vpx = D_8009D608 - (D_8009D608 - 2026) / 40 * (D_8009D628 - 75) - pos->vx;
+                view->vpy = D_8009D60C - (D_8009D60C - 10070) / 40 * (D_8009D628 - 75) - pos->vy;
+                view->vpz = D_8009D610 - (D_8009D610 + 30529) / 40 * (D_8009D628 - 75) - pos->vz;
+                if (D_8009D628 < 115)
+                    D_8009D628++;
+            }
+            break;
+        }
+        break;
+    case 51:
+        switch ((short)(D_8009A35C % 7)) {
+        case 1:
+            view->vpx = -2000 - pos->vx;
+            view->vpy = 0;
+            if (section >= 9) {
+                int offset = -65050 - pos->vz;
+                view->vpz = offset - offset / 100 * (80 + D_8009D628 / 2);
+                if (D_8009D628 < 31)
+                    D_8009D628++;
+            } else {
+                int offset = -65050 - pos->vz;
+                view->vpz = offset - offset / 100 * 80;
+            }
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+            break;
+        case 0:
+            if (section < 6) {
+                view->vpx = -931 - pos->vx;
+                view->vpy = 4071 - pos->vy;
+                view->vpz = -12023 - pos->vz;
+                state->motion.motion.timer = 3;
+                state->motion.saved_height = 3;
+            } else {
+                view->vpx = 1407 - pos->vx;
+                view->vpy = 20895 - pos->vy;
+                view->vpz = -40584 - pos->vz;
+                state->motion.motion.timer = 11;
+                state->motion.saved_height = 11;
+            }
+            break;
+        case 2:
+            if (section < 9) {
+                view->vpx = 2732 - pos->vx;
+                view->vpx -= view->vpx / 50 * 35;
+                view->vpy = 3433 - pos->vy;
+                view->vpy -= view->vpy / 50 * 35;
+                view->vpz = -15918 - pos->vz;
+                view->vpz -= view->vpz / 50 * 35;
+                state->motion.motion.timer = section;
+                state->motion.saved_height = section;
+            } else {
+                view->vpx = -2415 - pos->vx;
+                view->vpy = 23185 - pos->vy;
+                view->vpz = -41941 - pos->vz;
+                state->motion.motion.timer = 11;
+                state->motion.saved_height = 11;
+            }
+            break;
+        case 3:
+            if (pos->vy >= 22010) {
+                view->vpx = -pos->vx;
+                view->vpy = 23510 - pos->vy;
+                view->vpz = -39500 - pos->vz;
+            } else {
+                view->vpx = -pos->vx;
+                view->vpy = 1500;
+                view->vpz = -39500 - pos->vz;
+            }
+            state->motion.motion.timer = 11;
+            state->motion.saved_height = 11;
+            break;
+        case 4:
+            if (section < 10) {
+                view->vpx = 2135 - pos->vx;
+                view->vpx -= view->vpx / 50 * 30;
+                view->vpy = 13375 - pos->vy;
+                view->vpy -= view->vpy / 50 * 30;
+                view->vpz = -39457 - pos->vz;
+                view->vpz -= view->vpz / 50 * 30;
+            } else {
+                int offset;
+                view->vpx = 2135 - pos->vx;
+                view->vpx -= view->vpx / 50 * 30;
+                offset = 13375 - pos->vy;
+                view->vpy = offset - offset / 50 * 30 + D_8009D628 * 80;
+                view->vpz = -39457 - pos->vz;
+                view->vpz -= view->vpz / 50 * (D_8009D628 + 30);
+                if (D_8009D628 < 41)
+                    D_8009D628++;
+            }
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+            break;
+        case 5:
+            if (section < 10) {
+                if (section < 5) {
+                    view->vpx = -pos->vx;
+                    view->vpy = -5499 - pos->vy;
+                    view->vpz = -1174 - pos->vz;
+                    state->motion.motion.timer = 0;
+                    state->motion.saved_height = 0;
+                } else {
+                    view->vpx = 0 - (0 - pos->vx) / 80 * D_8009D628 - pos->vx;
+                    view->vpy = -5499 - pos->vy;
+                    view->vpy -= view->vpy / 80 * D_8009D628;
+                    view->vpz = -1174 - pos->vz;
+                    view->vpz -= view->vpz / 80 * D_8009D628;
+                    D_8009D608 = view->vpx + pos->vx;
+                    D_8009D60C = view->vpy + pos->vy;
+                    D_8009D610 = view->vpz + pos->vz;
+                    state->motion.motion.timer = section;
+                    state->motion.saved_height = section;
+                    if (D_8009D628 < 75)
+                        D_8009D628++;
+                }
+            } else {
+                view->vpx = D_8009D608 - (D_8009D608 + 2000) / 30 * (D_8009D628 - 75) - pos->vx;
+                view->vpy = D_8009D60C - (D_8009D60C - 23379) / 30 * (D_8009D628 - 75) - pos->vy;
+                view->vpz = D_8009D610 - (D_8009D610 + 44527) / 30 * (D_8009D628 - 75) - pos->vz;
+                if (D_8009D628 < 105)
+                    D_8009D628++;
+            }
+            break;
+        case 6:
+            if (section < 9) {
+                view->vpx = -3420 - pos->vx;
+                view->vpy = 3338 - pos->vy;
+                view->vpz = -16114 - pos->vz;
+                state->motion.motion.timer = 4;
+                state->motion.saved_height = 4;
+            } else {
+                view->vpx = -630 - pos->vx;
+                view->vpx -= view->vpx / 50 * 10;
+                view->vpy = 23613 - pos->vy;
+                view->vpy -= view->vpy / 50 * 10;
+                view->vpz = -39998 - pos->vz;
+                view->vpz -= view->vpz / 50 * 10;
+                state->motion.motion.timer = 11;
+                state->motion.saved_height = 11;
+            }
+            break;
+        }
+        break;
+    case 167:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz;
+        view->vrx = D_8009D630 * record->target_x;
+        view->vry = record->target_y - pos->vy;
+        view->vrz = record->target_z;
+        if (D_8009D628 < 101)
+            D_8009D628++;
+        break;
+    case 168:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / 50 * 20 - pos->vx;
+        view->vpy = record->y;
+        view->vpz = record->z - (record->z - pos->vz) / 50 * 20 - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 169:
+        if (section < 170) {
+            view->vpx = D_8009D630 * record->x * rcos(D_8009D62C * 36) / 4096;
+            view->vpy = record->y;
+            view->vpz = record->z * rsin(D_8009D62C * 12) / 4096;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+            D_8009D628 = 0;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy - D_8009D628 * 30;
+            view->vpz = D_8009D610 - pos->vz;
+            if (D_8009D628 < 51)
+                D_8009D628++;
+            state->motion.motion.timer = 170;
+            state->motion.saved_height = 170;
+        }
+        break;
+    case 171:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz;
+        view->vrx = 0;
+        view->vry = 0;
+        view->vrz = 4000 - rsin(D_8009D62C * 48) * 4000 / 4096;
+        D_8009D628 = 0;
+        break;
+    case 172:
+        if (section < 10) {
+            view->vpx = D_8009D630 * record->x;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+        }
+        D_8009D628 = 0;
+        break;
+    case 173:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / 50 * 30 - pos->vx;
+        view->vpy = record->y - (record->y - pos->vy) / 50 * 30 - pos->vy - 1000;
+        view->vpz = record->z - (record->z - pos->vz) / 50 * 30 - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 174:
+        if (section < 37) {
+            view->vpx = D_8009D630 * record->x;
+            view->vpy = record->y - 150;
+            view->vpz = record->z - pos->vz;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+        }
+        D_8009D628 = 0;
+        break;
+    case 175:
+        if (section <= 77) {
+            view->vpx = D_8009D628 * (D_8009D630 * record->x) + 300;
+            view->vpy = D_8009D628 * record->y - 750;
+            view->vpz = D_8009D628 * record->z - 300;
+            if (D_8009D628 < 151)
+                D_8009D628++;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+        }
+        break;
+    case 176:
+        if (section < 14) {
+            view->vpx = D_8009D630 * record->x;
+            view->vpy = record->y - 150;
+            view->vpz = record->z - pos->vz;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+            state->motion.motion.timer = 13;
+            state->motion.saved_height = 13;
+        }
+        D_8009D628 = 0;
+        break;
+    case 177:
+        if (section < 19) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - 150;
+            view->vpz = record->z;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+            state->motion.motion.timer = 19;
+            state->motion.saved_height = 19;
+        }
+        D_8009D628 = 0;
+        break;
+    case 180:
+        if (ground - pos->vy > 800) {
+            view->vpx = record->target_x * rsin(record->target_z) / 4096;
+            view->vpz = record->target_x * rcos(record->target_z) / 4096;
+            view->vpy = record->target_y - 150;
+        } else {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+        }
+        view->vrx = 5 * scale / 4096 * rcos(D_8009D62C * 48) / 4096;
+        view->vry = 5 * scale / 4096 * rsin(D_8009D62C * 36) / 4096 - 150;
+        view->vrz = 5 * scale / 4096 * rsin(D_8009D62C * 32) / 4096;
+        D_8009D628 = 0;
+        break;
+    case 181:
+        if (pos->vy <= record->y) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = 0;
+            view->vpz = record->z - pos->vz;
+        } else {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+        }
+        view->vrx = 0;
+        view->vry = D_8009D628 * 120 - 7350;
+        view->vrz = (720 - D_8009D628 * 12) * scale / 4096 * rcos(D_8009D62C * 30) / 4096;
+        if (D_8009D628 < 60)
+            D_8009D628++;
+        break;
+    case 182:
+        if (section < record->section) {
+            view->vpx = D_8009D630 * record->x;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+            D_8009D608 = view->vpx + pos->vx;
+            D_8009D60C = view->vpy + pos->vy;
+            D_8009D610 = view->vpz + pos->vz;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+        }
+        D_8009D628 = 0;
+        break;
+    case 183:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz;
+        view->vrx = D_8009D630 * record->target_x * D_8009D628;
+        view->vry = record->target_y * D_8009D628 - 150;
+        view->vrz = record->target_z * D_8009D628;
+        if (section < 20 && D_8009D628 < 150)
+            D_8009D628++;
+        if (section == 146 && D_8009D628 < 50)
+            D_8009D628++;
+        if (section > 170 && D_8009D628 < 150)
+            D_8009D628++;
+        break;
+    case 185:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / 100 * 70 - pos->vx;
+        view->vpy = record->y - (record->y - pos->vy) / 100 * 70 - pos->vy;
+        view->vpz = record->z - (record->z - pos->vz) / 100 * 70 - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 186:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / 100 * D_8009D628 - pos->vx;
+        view->vpy = record->y - (record->y - pos->vy) / 100 * D_8009D628 - pos->vy;
+        view->vpz = record->z - (record->z - pos->vz) / 100 * D_8009D628 - pos->vz;
+        if (D_8009D628 < 80)
+            D_8009D628++;
+        break;
+    case 187:
+        if (pos->vz <= -76000) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+            state->motion.motion.timer = 58;
+            state->motion.saved_height = 58;
+        } else {
+            view->vpx = D_8009D630 * record->target_x - pos->vx;
+            view->vpy = record->target_y - pos->vy;
+            view->vpz = record->target_z - pos->vz;
+            state->motion.motion.timer = 54;
+            state->motion.saved_height = 54;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_8009D628 = 0;
+        break;
+    case 188:
+        if (pos->vy <= record->y) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = 1000;
+            view->vpz = record->z - pos->vz;
+        } else {
+            int offset;
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            offset = pos->vy - 1000;
+            view->vpy = record->y - offset;
+            view->vpz = record->z - pos->vz;
+        }
+        D_8009D628 = 0;
+        break;
+    case 189:
+        view->vpx = D_8009D630 * 3000;
+        view->vpy = 0;
+        view->vpz = 0;
+        switch (section) {
+        case 35:
+            if (pos->vx > D_8009D630 * 15000) {
+                view->vpx = D_8009D630 * 13253 - pos->vx;
+                view->vpy = 62651 - pos->vy;
+                view->vpz = -161907 - pos->vz;
+                state->motion.motion.timer = 36;
+                state->motion.saved_height = 36;
+            } else {
+                view->vry = -450;
+            }
+            break;
+        case 36:
+            if (pos->vx > D_8009D630 * 18650) {
+                view->vry = -450;
+                view->vpx = D_8009D630 * 13253 - pos->vx;
+                view->vpy = 62651 - pos->vy;
+                view->vpz = -161907 - pos->vz;
+                state->motion.motion.timer = 36;
+                state->motion.saved_height = 36;
+            } else {
+                view->vry = -450;
+            }
+            break;
+        case 37:
+            if (pos->vx <= D_8009D630 * 20690) {
+                view->vry = -450;
+            } else {
+                view->vpx = D_8009D630 * 13253 - pos->vx;
+                view->vpy = 62651 - pos->vy;
+                view->vpz = -161907 - pos->vz;
+                state->motion.motion.timer = 36;
+                state->motion.saved_height = 36;
+            }
+            break;
+        }
+        D_8009D628 = 0;
+        break;
+    case 190:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / 70 * (70 - D_8009D628) - pos->vx;
+        view->vpy = record->y - (record->y - pos->vy) / 70 * (70 - D_8009D628) - pos->vy;
+        view->vpz = record->z - (record->z - pos->vz) / 70 * (70 - D_8009D628) - pos->vz;
+        view->vrx = D_8009D630 * record->target_x;
+        view->vry = record->target_y + D_8009D628 * 20 - 150;
+        view->vrz = record->target_z;
+        if (D_8009D628 < 70)
+            D_8009D628++;
+        break;
+    case 191:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz;
+        view->vrx = D_8009D630 * record->target_x;
+        view->vry = D_8009D628 * record->target_y - 150;
+        view->vrz = record->target_z;
+        if (D_8009D628 < 80)
+            D_8009D628++;
+        break;
+    case 192:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / 50 * 30 - pos->vx;
+        view->vpy = record->y - (record->y - pos->vy) / 50 * 30 - pos->vy;
+        view->vpz = record->z - (record->z - pos->vz) / 50 * 30 - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 193:
+        if (section < 154) {
+            if (reverse == 0) {
+                view->vpx = D_8009D630 * 3000 + record->x * rsin(heading * rcos(D_8009D62C * 12) / 4096) / 4096;
+                view->vpz = record->x * rcos(heading * rcos(D_8009D62C * 12) / 4096) / 4096 + 100;
+                view->vpy = record->y - 150;
+            } else {
+                view->vpx = D_8009D630 * 3000 + record->x * rsin(heading * rcos(D_8009D62C * 12) / 4096 + 2047) / 4096;
+                view->vpz = record->x * rcos(heading * rcos(D_8009D62C * 12) / 4096 + 2047) / 4096 + 100;
+                view->vpy = record->y - 150;
+            }
+            view->vrx = record->target_x * scale / 4096 * rcos(D_8009D62C * 48) / 4096;
+            view->vry = record->target_x * scale / 4096 * rsin(D_8009D62C * 36) / 4096 - 150;
+            view->vrz = record->target_z * scale / 4096 * rsin(D_8009D62C * 32) / 4096;
+            D_8009D608 = pos->vx + view->vpx;
+            D_8009D60C = pos->vy + view->vpy;
+            D_8009D610 = pos->vz + view->vpz;
+            D_8009D628 = 0;
+        } else {
+            view->vpx = D_8009D608 - (D_8009D608 + D_8009D630 * 234724) / 50 * D_8009D628 - pos->vx;
+            view->vpy = D_8009D60C - (D_8009D60C - 267511) / 50 * D_8009D628 - pos->vy;
+            view->vpz = D_8009D610 - (D_8009D610 + 226176) / 50 * D_8009D628 - pos->vz;
+            if (D_8009D628 < 50)
+                D_8009D628++;
+            view->vrx = record->target_x * scale / 4096 * rcos(D_8009D62C * 48) / 4096;
+            view->vry = (record->target_x - D_8009D628 / 2) * scale / 4096 * rsin(D_8009D62C * 36) / 4096 - 150;
+            view->vrz = record->target_z * scale / 4096 * rsin(D_8009D62C * 32) / 4096;
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+        }
+        break;
+    case 194:
+        if (pos->vy <= record->y) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = 0;
+            view->vpz = record->z - pos->vz;
+        } else {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+        }
+        D_8009D628 = 0;
+        break;
+    case 195:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / record->target_x * D_8009D628 - pos->vx;
+        view->vpy = record->y - (record->y - pos->vy) / record->target_x * D_8009D628 - pos->vy;
+        view->vpz = record->z - (record->z - pos->vz) / record->target_x * D_8009D628 - pos->vz;
+        if (D_8009D628 < record->target_y) {
+            D_8009D628++;
+        } else {
+            view->vrx = 0;
+        }
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 196:
+        if (D_8009D628 < 90 || D_8009D628 > 135)
+            D_8009D628 = 90;
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - D_8009D630 * record->target_x) / 45 * (D_8009D628 % 45) - pos->vx;
+        view->vpy = record->y - (record->y - record->target_y) / 45 * (D_8009D628 % 45) - pos->vy;
+        view->vpz = record->z - (record->z - record->target_z) / 45 * (D_8009D628 % 45) - pos->vz;
+        if (D_8009D628 < 134)
+            D_8009D628++;
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 197:
+        if (D_8009D628 < 45 || D_8009D628 > 90)
+            D_8009D628 = 45;
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - D_8009D630 * record->target_x) / 45 * (D_8009D628 % 45) - pos->vx;
+        view->vpy = record->y - (record->y - record->target_y) / 45 * (D_8009D628 % 45) - pos->vy;
+        view->vpz = record->z - (record->z - record->target_z) / 45 * (D_8009D628 % 45) - pos->vz;
+        if (D_8009D628 < 89)
+            D_8009D628++;
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 198:
+        if (D_8009D628 < 0 || D_8009D628 > 45)
+            D_8009D628 = 0;
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - D_8009D630 * record->target_x) / 45 * (D_8009D628 % 45) - pos->vx;
+        view->vpy = record->y - (record->y - record->target_y) / 45 * (D_8009D628 % 45) - pos->vy;
+        view->vpz = record->z - (record->z - record->target_z) / 45 * (D_8009D628 % 45) - pos->vz;
+        if (D_8009D628 < 44)
+            D_8009D628++;
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 199:
+        if (pos->vy <= record->y) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = 2000;
+            view->vpz = record->z - pos->vz;
+            D_8009D628 = 0;
+        } else {
+            view->vpx = D_8009D630 * record->x - pos->vx + D_8009D630 * record->target_x * D_8009D628;
+            view->vpy = record->y - pos->vy + record->target_y * D_8009D628 + 2000;
+            view->vpz = record->z - pos->vz + record->target_z * D_8009D628;
+            if (D_8009D628 < 80)
+                D_8009D628++;
+        }
+        view->rz = rsin(D_8009D62C * 30) * 30 / 4096 * 4096;
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 201:
+        if (section <= 80) {
+            view->vpx = D_8009D630 * record->x;
+            view->vpy = record->y;
+            view->vpz = record->z - pos->vz;
+            D_8009D628 = 0;
+        } else {
+            view->vpx = D_8009D630 * record->x;
+            view->vpy = record->y - D_8009D628 * 100;
+            view->vpz = record->z - pos->vz - D_8009D628 * 80;
+            if (D_8009D628 < 120)
+                D_8009D628++;
+        }
+        break;
+    case 202:
+        view->vpx = record->x - pos->vx;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz;
+        view->rz = rcos(D_8009D628 * 48) * 30 / 4096 * 4096;
+        D_8009D628 = 1;
+        break;
+    case 203:
+        if (pos->vy < record->y) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->target_y;
+            view->vpz = record->z;
+            D_8009D610 = pos->vz;
+        } else {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - pos->vy + record->target_y;
+            view->vpz = D_8009D610 - pos->vz + record->z;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_8009D628 = 0;
+        break;
+    case 204:
+        if (pos->vx < -400) {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+        } else {
+            view->vpx = D_8009D630 * record->target_x - pos->vx;
+            view->vpy = record->target_y - pos->vy;
+            view->vpz = record->target_z - pos->vz;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_8009D628 = 0;
+        break;
+    case 205:
+        view->vpx = (record->x - D_8009D628 * 10) * D_8009D630 - (D_8009D630 * 3000 - D_8009D628 * 6) * rcos(D_8009D628 * 30) / 4096;
+        view->vpy = record->y;
+        view->vpz = record->z + 300;
+        if (D_8009D628 < 400)
+            D_8009D628++;
+        break;
+    case 206:
+        if (pos->vy <= record->y) {
+            view->vpy = -150;
+        } else {
+            view->vpy = record->y - pos->vy - 150;
+        }
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpz = record->z - pos->vz;
+        D_8009D628 = 0;
+        break;
+    case 207:
+        if (pos->vy - ground < -400) {
+            view->vpx = D_8009D630 * record->target_x;
+            view->vpy = record->target_y;
+            view->vpz = record->target_z;
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+        } else {
+            view->vpx = D_8009D630 * record->x - pos->vx;
+            view->vpy = record->y - pos->vy;
+            view->vpz = record->z - pos->vz;
+            state->motion.motion.timer = record->section;
+            state->motion.saved_height = record->section;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_8009D628 = 0;
+        break;
+    case 208:
+        view->vpx = D_8009D630 * record->x;
+        view->vpy = record->y - pos->vy + D_8009D628 * 60;
+        view->vpz = record->z - pos->vz - D_8009D628 * 100;
+        if (D_8009D628 < 100)
+            D_8009D628++;
+        break;
+    case 209:
+        view->vpx = D_8009D630 * record->x - (D_8009D630 * record->x - pos->vx) / 100 * D_8009D628 - pos->vx;
+        view->vpy = record->y - (record->y - pos->vy) / 100 * D_8009D628 - pos->vy;
+        view->vpz = record->z - (record->z - pos->vz) / 100 * D_8009D628 - pos->vz;
+        if (D_8009D628 < 80)
+            D_8009D628++;
+        break;
+    case 210:
+        view->vpx = (D_8009D630 * 300 + rsin(D_8009D628 * 40) * 2000 / 4096 * rsin(record->z * D_8009D628 + D_8009D62C)) / 4096;
+        view->vpz = (rcos(D_8009D628 * 40) * 2000 / 4096 * rcos(record->z * D_8009D628 + D_8009D62C) + 300) / 4096 + 4000;
+        view->vpy = record->y - 150;
+        D_8009D628++;
+        break;
+    case 211:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy + D_8009D628 * 40;
+        view->vpz = record->z - pos->vz;
+        if (D_8009D628 < 151)
+            D_8009D628++;
+        break;
+    case 213:
+        if (section <= 22) {
+            view->vpx = D_8009D630 * record->x;
+            view->vpy = record->y * D_8009D628 - 300;
+            view->vpz = record->z - pos->vz;
+            D_8009D608 = pos->vx + view->vpx;
+            D_8009D60C = pos->vy + view->vpy;
+            D_8009D610 = pos->vz + view->vpz;
+            if (D_8009D628 < 100)
+                D_8009D628++;
+            state->motion.motion.timer = section;
+            state->motion.saved_height = section;
+        } else {
+            int offset = (D_8009D628 - 100) * 40;
+            view->vpx = D_8009D608 - pos->vx - D_8009D630 * offset;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz - (D_8009D628 - 100) * 60;
+            if (D_8009D628 < 200)
+                D_8009D628++;
+            state->motion.motion.timer = 23;
+            state->motion.saved_height = 23;
+        }
+        break;
+    case 214: {
+        int offset = rcos(D_8009D62C * 20) * 3000;
+        view->vpx = D_8009D630 * record->x - D_8009D630 * offset / 4096;
+        view->vpy = record->y;
+        view->vpz = record->z;
+        D_8009D628++;
+        break;
+    }
+    case 215:
+        view->vpx = D_8009D630 * record->x - pos->vx + rcos(D_8009D62C * 8) * 1500 / 4096;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz - rcos(D_8009D62C * 12) * 1500 / 4096;
+        D_8009D628 = 0;
+        break;
+    case 216:
+        view->vpx = D_8009D630 * record->x - pos->vx + rsin(D_8009D62C * 28) * 6000 / 4096;
+        view->vpy = record->y - pos->vy;
+        view->vpz = record->z - pos->vz - rcos(D_8009D62C * 18) * 2500 / 4096;
+        D_8009D628 = 0;
+        break;
+    case 217:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy + D_8009D628;
+        view->vpz = record->z * D_8009D628;
+        if (D_8009D628 <= 200 && section != 20)
+            D_8009D628++;
+        break;
+    case 218:
+        view->vpx = D_8009D628 * (D_8009D630 * record->x) + 300;
+        view->vpy = D_8009D628 * record->y - 750;
+        view->vpz = D_8009D628 * record->z - 300;
+        if (D_8009D628 < 151)
+            D_8009D628++;
+        break;
+    case 219:
+        if (D_8009D628 <= 120) {
+            view->vpx = D_8009D628 * D_8009D628 * D_8009D630 * record->x;
+            view->vpy = D_8009D628 * D_8009D628 * record->y - 150;
+            view->vpz = D_8009D628 * D_8009D628 * record->z - 300;
+            D_8009D628++;
+            D_8009D608 = pos->vx + view->vpx;
+            D_8009D60C = pos->vy + view->vpy;
+            D_8009D610 = pos->vz + view->vpz;
+        } else {
+            view->vpx = D_8009D608 - pos->vx;
+            view->vpy = D_8009D60C - pos->vy;
+            view->vpz = D_8009D610 - pos->vz;
+        }
+        break;
+    case 220:
+        view->vpx = D_8009D630 * record->x - pos->vx - D_8009D628 * 50;
+        view->vpy = record->y - pos->vy + D_8009D628 * 100;
+        view->vpz = record->z - (record->z - pos->vz) / 50 * D_8009D628 - pos->vz;
+        D_8009D628++;
+        break;
+    case 221:
+        view->vpx = D_8009D630 * record->x - pos->vx;
+        view->vpy = record->y - pos->vy + D_8009D628 * 100;
+        view->vpz = record->z - (record->z - pos->vz) / 50 * D_8009D628 - pos->vz;
+        if (D_8009D628 < 101)
+            D_8009D628++;
+        break;
+    case 222:
+        view->vpx = D_8009D630 * -3000 + D_8009D628 * 5;
+        view->vpy = record->y - (record->y - pos->vy) / 200 * D_8009D628 - pos->vy - 200;
+        view->vpz = record->z - (record->z - pos->vz) / 60 * D_8009D628 - pos->vz;
+        D_8009D628++;
+        break;
+    }
+
+    switch (record->aim) {
+    case 0:
+        view->vrx = D_8009D630 * record->target_x - pos->vx;
+        view->vry = record->target_y - pos->vy;
+        view->vrz = record->target_z - pos->vz;
+        break;
+    case 7:
+        view->vrx = D_8009D630 * record->target_x;
+        view->vry = record->target_y - 150;
+        view->vrz = record->target_z;
+        break;
+    case 12:
+        view->vrx = record->target_x * scale / 4096 * rcos(D_8009D62C * 48) / 4096;
+        view->vry = record->target_y * scale / 4096 * rsin(D_8009D62C * 36) / 4096 - 150;
+        view->vrz = record->target_z * scale / 4096 * rsin(D_8009D62C * 32) / 4096;
+        break;
+    case 13: {
+        int offset;
+        view->vrx = record->target_x * scale / 4096 * rcos(D_8009D62C * 48) / 4096;
+        offset = record->target_x * scale / 4096 * rsin(D_8009D62C * 36) / 4096 - 150;
+        view->vry = record->target_y + offset;
+        view->vrz = record->target_z * scale / 4096 * rsin(D_8009D62C * 32) / 4096;
+        break;
+    }
+    case 14:
+        view->vrx = record->target_x * scale / 4096 * rcos(D_8009D62C * 48) / 4096;
+        view->vry = record->target_y * scale / 4096 * rsin(D_8009D62C * 36) / 4096 - 150;
+        view->vrz = record->target_z + record->target_x * scale / 4096 * rsin(D_8009D62C * 32) / 4096;
+        break;
+    case 15:
+        view->vrx = record->target_x * scale / 4096 * rcos(D_8009D62C * 48) / 4096;
+        view->vry = record->target_y * scale / 4096 * rsin(D_8009D62C * 36) / 4096 - 450;
+        view->vrz = record->target_z * scale / 4096 * rsin(D_8009D62C * 32) / 4096;
+        break;
+    }
+
+    state->camera.position[0] = pos->vx + view->vpx;
+    state->camera.position[1] = pos->vy + view->vpy;
+    state->camera.position[2] = pos->vz + view->vpz;
+    state->camera.view.super = 0;
+    index++;
+done:
+    D_8009D62C++;
+    return index;
 }

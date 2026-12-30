@@ -871,8 +871,8 @@ segments:
     - c
     - func_80081168
   - - 157300
-    - asm
-    - body_26674
+    - c
+    - func_800811DC
   - - 180872
     - c
     - func_80086DF0
@@ -1176,6 +1176,10 @@ segments:
   - - 230652
     - data
     - data_384FC
+  - start: 231000
+    type: .rodata
+    name: func_800811DC
+    linker_section_order: .data
   - start: 232024
     type: .rodata
     name: func_8008745C
