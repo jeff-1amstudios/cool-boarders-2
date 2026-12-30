@@ -1304,4 +1304,6 @@ typedef struct VsPlayerReset {
     unsigned char byte_4913;
 } VsPlayerReset;
 
+unsigned int func_8006E290(BpModelObject *object, SVECTOR *point, BpSurfaceState *surface);
+
 #endif

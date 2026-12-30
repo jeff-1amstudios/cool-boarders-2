@@ -435,6 +435,9 @@ segments:
   - - 75524
     - asm
     - body_12704
+  - - 79656
+    - c
+    - func_8006E290
   - - 82736
     - c
     - func_8006EE98
@@ -1098,6 +1101,13 @@ segments:
   - - 243972
     - data
     - data_3b904
+  - start: 243980
+    type: .rodata
+    name: func_8006E290
+    linker_section_order: .data
+  - - 244100
+    - data
+    - data_3b984
   - start: 245596
     type: .rodata
     name: func_80075EDC
