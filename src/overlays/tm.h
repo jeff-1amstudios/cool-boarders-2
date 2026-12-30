@@ -989,4 +989,8 @@ typedef struct TmCompactGouraudQuad {
 
 void func_80090634(GsDOBJ3 *object);
 
+void func_80090D28(BpAnimationState *state, GsDOBJ3 *objects,
+                   GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                   int object_count, unsigned long *pmd);
+
 #endif

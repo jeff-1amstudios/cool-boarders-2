@@ -197,8 +197,6 @@ extern TmSetupRecord **D_8009C8BC;
 extern int D_80093ED0[];
 extern int D_80093F00[];
 extern unsigned char D_80093FA0[];
-extern void func_80090D28(BpSetupState *first, void *a, void *b, void *c,
-                          int count, unsigned int coordinate);
 extern void func_800644B4(BpAnimationState *state, GsCOORDINATE2 *parent, int animation,
                           int offset, int extent);
 
@@ -3308,8 +3306,8 @@ void func_80064304(BpSetupState *first, void *second, int player, int special)
     ((TmSetupWork *)first)->word_0c = coordinate;
     ((TmSetupWork *)first)->order = order;
     ((TmSetupWork *)first)->progress = 0;
-    func_80090D28(first, ((TmSetupWork *)first)->inputs.first, ((TmSetupWork *)first)->inputs.second,
-                   ((TmSetupWork *)first)->inputs.third, 32, ((TmSetupWork *)first)->word_0c);
+    func_80090D28((void *)first, ((TmSetupWork *)first)->inputs.first, ((TmSetupWork *)first)->inputs.second,
+                   ((TmSetupWork *)first)->inputs.third, 32, (unsigned long *)((TmSetupWork *)first)->word_0c);
     for (i = 1; i < 101; i++) {
         ((TmSetupWork *)first)->counts[i] = ((TmSetupWork *)first)->records[i]->count;
         ((TmSetupWork *)first)->data[i] = ((TmSetupWork *)first)->records[i]->next->data;
@@ -11327,6 +11325,39 @@ void func_80090B68(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     sprite->v0 = rect.y;
     SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
     LoadImage(&rect, tim + 3);
+}
+
+// FUNCTION: TM.BIN:0x80090D28
+void func_80090D28(BpAnimationState *state, GsDOBJ3 *objects,
+                   GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
+                   int object_count, unsigned long *pmd)
+{
+    GsDOBJ3 *object;
+    int i;
+
+    i = 0;
+    state->active_count = 0;
+    state->objects = objects;
+    state->object_count = object_count;
+    object = objects;
+    for (; i < object_count; i++) {
+        object->attribute = 0x80000000;
+        object->coord2 = coordinates;
+        coordinates->param = parameters;
+        object->pmd = 0;
+        object->base = 0;
+        object->sv = 0;
+        object->id = -1;
+        object++;
+        coordinates++;
+        parameters++;
+    }
+    GsLinkObject3((unsigned long)pmd, objects);
+    for (i = 0; i < object_count; i++) {
+        if (objects[i].pmd != 0) {
+            func_80090634(&objects[i]);
+        }
+    }
 }
 
 // FUNCTION: TM.BIN:0x80090DF4

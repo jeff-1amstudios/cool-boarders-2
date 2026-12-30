@@ -1045,8 +1045,8 @@ segments:
     - c
     - func_80090B68
   - - 221632
-    - asm
-    - body_361C0
+    - c
+    - func_80090D28
   - - 221836
     - c
     - func_80090DF4
