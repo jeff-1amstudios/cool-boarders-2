@@ -1176,4 +1176,28 @@ int func_8005B5A8(void);
 
 void func_8005AF34(int course, int mode, int selection, int flags, int option);
 
+typedef struct VsResultPlayerView {
+    unsigned char unknown_000[0x850];
+    VsResultEntry *records;
+    unsigned char unknown_854[0x34];
+    short record_count;
+    unsigned char unknown_88a[0x448];
+    short finished;
+    unsigned char unknown_cd4[2];
+    short penalty;
+    unsigned char unknown_cd8[0x138];
+    int start_time;
+    unsigned char unknown_e14[8];
+    int finish_time;
+    unsigned char unknown_e20[0x3afc];
+    short result;
+    unsigned char unknown_491e[2];
+    VsSpawn *spawn;
+} VsResultPlayerView;
+
+typedef union VsResultWork {
+    VsResultEntry *entry;
+    int value;
+} VsResultWork;
+
 #endif

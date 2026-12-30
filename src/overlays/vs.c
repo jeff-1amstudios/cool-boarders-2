@@ -773,6 +773,8 @@ extern char D_800959D4[7];
 
 extern int func_8005FCF4(int selection, int score, int elapsed, int value);
 
+extern void func_8001E468(int bank, int category, int row);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12664,4 +12666,128 @@ int func_8005F440(VsResourceAllocation *resource)
         rank = ((VsSpawnPlayerView *)resource)->spawn_index;
     }
     return rank;
+}
+
+// FUNCTION: VS.BIN:0x80060400
+static __inline__ int vs_result_score(int selection, int value, int elapsed, int penalty)
+{
+    int result;
+
+    value += 2500;
+    value += (D_80097A8C[selection] - elapsed) / 20;
+    if (penalty != 0)
+        result = value - penalty * 10;
+    else
+        result = value + 500;
+    if (result < 0)
+        result = 0;
+    return result;
+}
+
+void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, int outcome)
+{
+    int first_total = 0;
+    int second_total = 0;
+    int i = 0;
+    int bank = D_800A34B8->mode != 3;
+    int first_time = ((VsResultPlayerView *)first)->finish_time - ((VsResultPlayerView *)first)->start_time;
+    int second_time = ((VsResultPlayerView *)second)->finish_time - ((VsResultPlayerView *)second)->start_time;
+    int first_finished = ((VsResultPlayerView *)first)->finished;
+    int second_finished = ((VsResultPlayerView *)second)->finished;
+    int count = ((VsResultPlayerView *)first)->record_count;
+    int selection = D_800A34B8->selection;
+    VsResultWork work;
+    VsResultEntry *second_record;
+    int first_score;
+    int second_score;
+    int tied;
+    int first_rank;
+    int second_rank;
+
+    if (count > 0) {
+        second_record = ((VsResultPlayerView *)second)->records;
+        work.entry = ((VsResultPlayerView *)first)->records;
+        do {
+            second_total += second_record->score;
+            first_total += work.entry->score;
+            second_record++;
+            work.entry++;
+            i++;
+        } while (i < count);
+    }
+    {
+        int score;
+        int penalty;
+
+        work.value = first_total + 2500;
+        work.value += (D_80097A8C[selection] - first_time) / 20;
+        penalty = ((VsResultPlayerView *)first)->penalty;
+        if (penalty != 0)
+            score = work.value - penalty * 10;
+        else
+            score = work.value + 500;
+        if (score < 0)
+            score = 0;
+        first_score = score;
+    }
+    second_score = vs_result_score(selection, second_total, second_time, ((VsResultPlayerView *)second)->penalty);
+
+    first_rank = 1;
+    second_rank = 1;
+    if (outcome == 0) {
+        switch (D_8009D660) {
+        case 0:
+        case 1:
+            if (first_finished == 0)
+                first_rank = 2;
+            else if (second_finished == 0)
+                second_rank = 2;
+            break;
+        case 2:
+            if (first_finished == 0)
+                first_rank = 2;
+            else if (second_finished == 0)
+                second_rank = 2;
+            else if (first_total != second_total) {
+                if (first_total > second_total)
+                    second_rank = 2;
+                else
+                    first_rank = 2;
+            }
+            break;
+        case 3:
+        default:
+            do {
+                tied = first_score == second_score;
+            } while (0);
+            if (!tied) {
+                if (first_score > second_score) {
+                    first_rank = 1;
+                    second_rank = 2;
+                } else {
+                    first_rank = 2;
+                    second_rank = 1;
+                }
+            }
+            break;
+        }
+    } else if (outcome == 1) {
+        first_rank = 2;
+    } else if (outcome == 2) {
+        second_rank = 2;
+    }
+
+    ((VsResultPlayerView *)first)->result = first_rank;
+    ((VsResultPlayerView *)first)->spawn->index = first_rank;
+    ((VsResultPlayerView *)second)->result = second_rank;
+    ((VsResultPlayerView *)second)->spawn->index = second_rank;
+    if (first_rank != second_rank) {
+        if (first_rank == 1)
+            D_8009D664 = 0;
+        else
+            D_8009D664 = 1;
+    } else {
+        D_8009D664 = -1;
+    }
+    func_8001E468(bank, D_8009D660, D_8009D664);
 }
