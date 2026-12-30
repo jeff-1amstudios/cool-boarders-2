@@ -889,6 +889,8 @@ extern PACKET *func_8009230C(BpTexturedTriangle *primitive, SVECTOR *vertices, S
 extern VsResponseTable D_80096944;
 extern VsResponseTable D_80096964;
 
+extern VsTriggerSamples D_800967C4;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -17600,4 +17602,202 @@ int func_80073804(VsResourceAllocation *first_player, VsResourceAllocation *seco
     }
     SpuSetKey(0, 0x100000);
     return -1;
+}
+
+// FUNCTION: VS.BIN:0x800710A4
+void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
+{
+    VsTriggerPlayer *player = (VsTriggerPlayer *)course_player;
+    VsTriggerSamples samples;
+    VECTOR first, second, hit;
+    unsigned short count;
+    BpScoreMotion *motion;
+    short initial_kind;
+    int player_kind;
+    VsTriggerList *list;
+    unsigned short *initial_edges;
+    unsigned short *edges;
+    unsigned int initial_volume;
+    unsigned int volume;
+    int index_or_mode;
+    BpCourseEdge *edge;
+    BpCourseVertex *a, *b;
+    int kind, result;
+    int i;
+    int record_index;
+    int sentinel;
+    int play_sample;
+
+    index_or_mode = 0;
+    initial_kind = (signed char)player->player_kind;
+    initial_edges = player->course->edges;
+    count = player->course->edge_count;
+    initial_volume = player->volume;
+    samples = D_800967C4;
+    motion = &player->motion;
+    list = &player->triggers;
+
+    if (count != 0) {
+        sentinel = -1;
+        player_kind = initial_kind;
+        volume = initial_volume;
+        edges = initial_edges;
+        do {
+            edge = &((BpCourseEdge *)D_800A22D4)[*edges];
+            if (D_80097BEC != sentinel) {
+                a = &((BpCourseVertex *)D_800A22D0)[edge->first];
+                b = &((BpCourseVertex *)D_800A22D0)[edge->second];
+            } else {
+                a = &((BpCourseVertex *)D_800A22D0)[edge->second];
+                b = &((BpCourseVertex *)D_800A22D0)[edge->first];
+            }
+            kind = edge->value;
+            switch (kind) {
+            case 0x19: case 0x1a: case 0x1b: case 0x1c:
+            case 0x1d: case 0x1e: case 0x1f:
+            case 0x21: case 0x22: case 0x23: case 0x24:
+            case 0x29: case 0x2a: case 0x2b:
+            case 0x31: case 0x32: case 0x33: case 0x34:
+            case 0x35: case 0x36: case 0x37:
+                first.vx = a->x;
+                first.vy = 0;
+                first.vz = a->z;
+                second.vx = b->x;
+                second.vy = 0;
+                second.vz = b->z;
+                result = func_80072054(&first, &second, start, end, &hit);
+                if (result == sentinel) {
+                    switch (kind) {
+                    case 0x31:
+                        if (player->checkpoint == 1)
+                            player->checkpoint++;
+                        break;
+                    case 0x32:
+                        if (player->checkpoint == 2)
+                            player->checkpoint++;
+                        break;
+                    case 0x34:
+                        if (player->checkpoint == 3)
+                            player->checkpoint++;
+                        break;
+                    case 0x33:
+                        if (player_kind > 0) break;
+                        /* Reuse the intersection result for the crossed edge index. */
+                        result = *edges;
+                        for (i = 0; i < list->count; i++) {
+                            if (list->visited[i] == result) break;
+                        }
+                        if (i != list->count) break;
+                        if (player->record_state == 0 &&
+                            player->record_count < player->record_capacity) {
+                            if (player->airborne != 0 && motion->reduced_score == 0) {
+                                player->record_state = sentinel;
+                            } else {
+                                record_index = player->record_count++;
+                                func_80074C70(&player->records[record_index]);
+                                ((BpRunScore *)&player->records[record_index])->score.origin_x = start->vx;
+                                ((BpRunScore *)&player->records[record_index])->score.origin_z = start->vz;
+                                ((BpRunScore *)&player->records[record_index])->score.unknown_26 = 0;
+                                player->state_7d8 = 0;
+                                player->state_7dc = 0;
+                                if (player_kind == 0 && volume != 0 && motion->reduced_score == 0)
+                                    func_80069F20(-1);
+                            }
+                        }
+                        i = list->count;
+                        list->visited[i] = result;
+                        if (i < 11)
+                            list->count = ++i;
+                        break;
+                    case 0x29: player->mode = 2; break;
+                    case 0x2a: player->mode = 1; break;
+                    case 0x2b: player->mode = 3; break;
+                    case 0x37:
+                        if (player_kind > 0) break;
+                        switch (D_800A34B8->selection) {
+                        case 2:
+                            if (list->collected_count < 5) {
+                                result = *edges;
+                                for (i = 0; i < list->collected_count; i++) {
+                                    if (list->collected[i] == result) break;
+                                }
+                                if (i == list->collected_count) {
+                                    list->collected[i] = result;
+                                    list->collected_count++;
+                                }
+                                if (player_kind == 0 && volume != 0 && list->collected_count == 5) {
+                                    func_80069F20(7);
+                                    i = 0x20;
+                                    break;
+                                }
+                            }
+                            /* fall through */
+                        case 6:
+                            i = 0x20;
+                            break;
+                        case 8:
+                            i = samples.sample[rand() % 3];
+                            break;
+                        default:
+                            i = 0x20;
+                            break;
+                        }
+                        play_sample = i >= 0;
+                        if (play_sample)
+                            func_80016860(i, player->volume);
+                        break;
+                    case 0x35:
+                        if (player_kind > 0) break;
+                        D_800A22E8 = sentinel;
+                        D_800A22E4 = 0x1000;
+                        break;
+                    case 0x36:
+                        if (player_kind != 0 || volume == 0) break;
+                        if (D_800A22F0[D_800A22EC].value < D_800A22E4 &&
+                            D_800A22E8 != 0 && D_800A22F0[D_800A22EC].active != 0)
+                            func_80069F20(D_800A22F0[D_800A22EC].unknown_02);
+                        D_800A22F0[D_800A22EC].active = 0;
+                        D_800A22EC++;
+                        if (D_800A22EC > 1) D_800A22EC = 1;
+                        break;
+                    case 0x19: case 0x1a: case 0x1b: case 0x1c:
+                    case 0x1d: case 0x1e: case 0x1f:
+                        player->surface = kind;
+                        break;
+                    case 0x21: case 0x22: case 0x23: case 0x24:
+                        player->secondary_surface = kind;
+                        break;
+                    }
+                } else if (result == -2) {
+                    switch (kind) {
+                    case 0x29: case 0x2a: case 0x2b:
+                        player->mode = 0;
+                        break;
+                    case 0x36:
+                        if (player_kind > 0) break;
+                        D_800A22EC--;
+                        if (D_800A22EC < 0) D_800A22EC = 0;
+                        break;
+                    case 0x19: case 0x1a: case 0x1b: case 0x1c:
+                    case 0x1d: case 0x1e: case 0x1f:
+                        player->surface = D_800A3478;
+                        break;
+                    case 0x21: case 0x22: case 0x23: case 0x24:
+                        player->secondary_surface = D_800A3488;
+                        break;
+                    }
+                }
+                break;
+            }
+            edges++;
+            index_or_mode++;
+        } while (index_or_mode < count);
+    }
+
+    if (player->airborne == 0) {
+        index_or_mode = func_80065E98(&player->parameters.kind, player->mode);
+        player->heading = index_or_mode;
+    }
+    if (D_800A22E0 != 0 && initial_kind <= 0)
+        D_800A22E0--;
 }

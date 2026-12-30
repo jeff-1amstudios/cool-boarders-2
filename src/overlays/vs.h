@@ -1500,4 +1500,38 @@ typedef struct VsFinishSequenceState {
     int timers[2];
 } VsFinishSequenceState;
 
+typedef struct VsTriggerSamples {
+    short sample[3];
+} VsTriggerSamples;
+
+typedef struct VsTriggerList {
+    short visited[12];
+    short count;
+    short collected[5];
+    short collected_count;
+} VsTriggerList;
+
+typedef struct VsTriggerPlayer {
+    BpTriggerCourse *course;
+    unsigned char unknown_0004[0x3a];
+    short airborne;
+    unsigned char unknown_0040[0x69c];
+    VsObjectParameters parameters;
+    short mode, heading, surface, secondary_surface;
+    BpScoreMotion motion;
+    unsigned char unknown_075c[0x7c];
+    int state_7d8, state_7dc;
+    unsigned char unknown_07e0[0x48];
+    VsTriggerList triggers;
+    unsigned char unknown_084e[2];
+    VsResultEntry *records;
+    unsigned char unknown_0854[0x34];
+    short record_capacity, record_count;
+    int record_state;
+    unsigned char unknown_0890[0x426];
+    short checkpoint;
+    unsigned char unknown_0cb8[0x3c66];
+    unsigned char player_kind, volume;
+} VsTriggerPlayer;
+
 #endif
