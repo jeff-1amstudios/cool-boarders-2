@@ -23232,3 +23232,95 @@ int func_8006BBA8(GsOT *ot, void *state, int frozen, FreeObject *hud_player,
     GsSetProjection((unsigned short)surface[5]);
     return angle;
 }
+
+// FUNCTION: FREE.BIN:0x8005F1EC
+void func_8005F1EC(void)
+{
+    SVECTOR motion;
+    SVECTOR other_motion;
+    int partners[2];
+    int distance;
+    int initial_distance;
+    int unpaired;
+    int i, j;
+    VECTOR *position;
+    VECTOR *previous;
+    int angle;
+    int heading; /* Also holds vertical separation during the pair scan. */
+    int magnitude;
+    int scaled;
+    int limit;
+    FreePlayerCollisionView *candidate;
+    FreePlayerCollisionView *player;
+    FreePlayerCollisionView *other;
+
+    /* Keep the threshold read separate from the copy used by the pair scan. */
+    initial_distance = ((volatile FreePlayerCollisionView *)D_800A39C8[0])->collision_distance;
+    unpaired = -1;
+    i = 1;
+    distance = initial_distance;
+    do {
+        partners[i] = unpaired;
+        i--;
+    } while (i >= 0);
+
+    for (i = 0; i < 2; i++) {
+        player = (FreePlayerCollisionView *)D_800A39C8[i];
+        position = &player->position;
+        previous = &player->previous_position;
+        for (j = 0; j < 2; j++) {
+            if (i != j && partners[j] < 0) {
+                other = (FreePlayerCollisionView *)D_800A39C8[j];
+                heading = position->vy - other->position.vy;
+                if (heading < 0) heading = -heading;
+                if (heading < distance &&
+                    func_800721EC((FreeObject *)player, previous, position,
+                                  &other->position, 60)) {
+                    partners[i] = j;
+                    partners[j] = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < 2; i++) {
+        j = partners[i];
+        if (j >= 0) {
+            candidate = (FreePlayerCollisionView *)D_800A39C8[i];
+            if (candidate->object->value_64 < 0) {
+                player = candidate;
+                other = (FreePlayerCollisionView *)D_800A39C8[j];
+                motion.vx = player->position.vx - player->previous_position.vx;
+                motion.vy = player->position.vy - player->previous_position.vy;
+                motion.vz = player->position.vz - player->previous_position.vz;
+                other_motion.vx = other->position.vx - other->previous_position.vx;
+                other_motion.vy = other->position.vy - other->previous_position.vy;
+                other_motion.vz = other->position.vz - other->previous_position.vz;
+
+                heading = ratan2(motion.vx, motion.vz);
+                angle = ratan2(other_motion.vx, other_motion.vz);
+                angle = (heading - angle) << 20 >> 20;
+                if (angle > 0) {
+                    other_motion.vx = -other_motion.vx;
+                    other_motion.vy = -other_motion.vy;
+                    other_motion.vz = -other_motion.vz;
+                }
+                if (angle < 0) angle = -angle;
+                magnitude = angle <= 1024 ? angle * 90 : (2048 - angle) * 90;
+                scaled = magnitude >= 0 ? magnitude >> 10 : (magnitude + 1023) >> 10;
+                angle = scaled + player->surface->angle;
+                angle = angle < 0 ? 0 : angle;
+                limit = 90;
+                if (angle < 91) limit = angle;
+                D_800A3BC8 = limit;
+                func_800730A0((FreeObject *)player, &motion, &other_motion, 70);
+                D_800A3BC8 = 0;
+
+                angle = ratan2(player->motion.vx, player->motion.vz);
+                if (player->forward_order == 0) angle = (angle - 2048) << 20 >> 20;
+                player->heading = angle;
+            }
+        }
+    }
+}

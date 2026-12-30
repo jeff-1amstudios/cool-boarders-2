@@ -947,3 +947,4 @@ SetPolyGT4 = 0x80028DFC; // type:func
 func_80095824 = 0x80095824; // type:func
 func_8009592C = 0x8009592C; // type:func
 ScaleMatrix = 0x8001FFAC; // type:func
+func_8005F1EC = 0x8005F1EC; // type:func
