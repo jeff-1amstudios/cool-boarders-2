@@ -964,8 +964,8 @@ segments:
     - c
     - func_8008AF6C
   - - 197720
-    - asm
-    - body_after_8008AF6C
+    - c
+    - func_8008AFC0
   - - 198088
     - c
     - func_8008B130
