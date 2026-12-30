@@ -110,7 +110,7 @@ extern void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
 extern short D_8009C850;
 
 extern void func_8006AA70(GsOT *ot, void *position, int changing);
-extern PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packets, int value, void *position);
+extern PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packets, int value, int *position);
 extern void func_80069A5C(GsOT *ot, unsigned int value, int unused, int flags);
 extern void func_80069AB4(GsOT *ot, int changing);
 extern int D_8009B564;
@@ -850,6 +850,12 @@ extern int D_8009D610;
 extern short D_8009D614;
 extern short D_8009D618;
 extern short D_8009D61C;
+
+extern SpriteTexture D_80093628;
+extern TmStripTextures D_80093634;
+extern POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
+                              SpriteTexture *texture, int x, int y, int angle,
+                              int scale, CVECTOR *color);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -16044,4 +16050,101 @@ select_camera: {
 done:
     D_8009D62C++;
     return index;
+}
+
+// FUNCTION: TM.BIN:0x80087C70
+PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packet, int value, int *state)
+{
+    int angle = 0;
+    int shade = 128;
+    CVECTOR color;
+    SpriteTexture background = D_80093628;
+    TmStripTextures textures = D_80093634;
+    int frame = *state;
+    int i;
+    int x;
+    int scale;
+    int elapsed;
+    int center;
+    POLY_G4 *polygon;
+    POLY_G4 *bottom;
+    TILE *tile;
+
+    if (frame >= 0) {
+        if (frame >= 301) {
+            *state = -1;
+        } else {
+            x = -(textures.entries[value].w + 96) / 2;
+            for (i = 0; i < 4; ++i) {
+                elapsed = frame - 2 * i - 47;
+                if (elapsed >= 0) {
+                    if (elapsed < 12) {
+                        scale = (12 - elapsed) * 128 + 256;
+                        angle = (12 - elapsed) * 240;
+                    } else {
+                        scale = 256;
+                    }
+                    color.r = color.g = color.b = (4 - i) * 32;
+                    color.cd = i > 0;
+                    center = textures.entries[value].w / 2 + 96;
+                    packet = (PACKET *)func_80013340((unsigned long *)tag,
+                        (POLY_FT4 *)packet, &textures.entries[value], x + center,
+                        -42, angle, scale, &color);
+                }
+            }
+            if (frame < 15) {
+                x += (15 - frame) * (15 - frame);
+                shade = frame * 128 / 15;
+            }
+            packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                func_80012950)((unsigned long *)tag, (SPRT *)packet, x, -48, &background, 128);
+            packet = (PACKET *)func_80012B6C((unsigned long *)tag,
+                (DR_TPAGE *)packet, background.tpage);
+            polygon = (POLY_G4 *)packet;
+            packet += sizeof(POLY_G4);
+            ((PrimitiveTag *)polygon)->length = 8;
+            polygon->code = 0x38;
+            polygon->x0 = -160; polygon->y0 = -64;
+            polygon->x1 = 160; polygon->y1 = -64;
+            polygon->x2 = -160; polygon->y2 = -56;
+            polygon->x3 = 160; polygon->y3 = -56;
+            polygon->r0 = polygon->g0 = polygon->b0 = 0;
+            polygon->r1 = polygon->g1 = polygon->b1 = 0;
+            polygon->r2 = polygon->g2 = polygon->b2 = shade;
+            polygon->r3 = polygon->g3 = polygon->b3 = shade;
+            polygon->code |= 2;
+            ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+            bottom = (POLY_G4 *)packet;
+            packet += sizeof(POLY_G4);
+            ((PrimitiveTag *)bottom)->length = 8;
+            bottom->code = 0x38;
+            bottom->x0 = -160; bottom->y0 = -24;
+            bottom->x1 = 160; bottom->y1 = -24;
+            bottom->x2 = -160; bottom->y2 = -16;
+            bottom->x3 = 160; bottom->y3 = -16;
+            bottom->r0 = bottom->g0 = bottom->b0 = shade;
+            bottom->r1 = bottom->g1 = bottom->b1 = shade;
+            bottom->r2 = bottom->g2 = bottom->b2 = 0;
+            bottom->r3 = bottom->g3 = bottom->b3 = 0;
+            bottom->code |= 2;
+            ((PrimitiveTag *)bottom)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)bottom;
+            tile = (TILE *)packet;
+            packet += sizeof(TILE);
+            ((PrimitiveTag *)tile)->length = 3;
+            tile->code = 0x60;
+            tile->x0 = -160; tile->y0 = -56;
+            tile->w = 320; tile->h = 32;
+            tile->r0 = tile->g0 = tile->b0 = shade;
+            tile->code |= 2;
+            ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)tile;
+            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet, 64);
+            if (*state >= 0) {
+                ++*state;
+            }
+        }
+    }
+    return packet;
 }

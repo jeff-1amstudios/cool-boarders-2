@@ -891,4 +891,6 @@ typedef struct TmSteeringPathRow {
 
 int func_800811DC(BpCameraPlayer *player);
 
+PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packet, int value, int *state);
+
 #endif
