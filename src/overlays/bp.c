@@ -942,6 +942,15 @@ extern int D_80058004[2][4];
 extern PACKET *func_8008C17C(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int scale, CVECTOR *color, int value);
 
+extern BpResultBarLimits D_8009744C;
+extern POLY_FT4 *func_8008E598(u_long *ordering_table, POLY_FT4 *cursor,
+                              u_long *model, SVECTOR *rotation, short variant);
+extern SPRT *func_8008DB48(u_long *ordering_table, SPRT *cursor);
+extern SPRT *func_8008DC20(u_long *ordering_table, SPRT *cursor, int selection);
+extern SPRT *func_8008DF44(u_long *ordering_table, SPRT *cursor);
+extern void *func_8008E114(u_long *ordering_table, void *cursor, short x, short y,
+                          short width, CVECTOR *colors);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -11461,6 +11470,75 @@ unsigned int func_8008D664(int mode, int value)
     func_8001F378(buffers[1].allocation);
     D_8004534C = index;
     return frame;
+}
+
+// FUNCTION: BP.BIN:0x8008D888
+DR_OFFSET *func_8008D888(u_long *ordering_table, void *cursor,
+                        int value, int mode, unsigned int frame)
+{
+    BpResultBarLimits limits = D_8009744C;
+    CVECTOR colors[6];
+    SVECTOR rotation;
+    SPRT *sprite;
+    DR_TPAGE *page;
+    unsigned short index;
+    unsigned short width;
+    u_long command;
+    u_long tag;
+
+    rotation.vx = 0;
+    rotation.vz = 0;
+
+    colors[0].r = 0x40;
+    colors[1].r = 0;
+    colors[0].g = 0x7f;
+    colors[1].g = 0;
+    colors[0].b = 0x7f;
+    colors[1].b = 0x7f;
+
+    colors[2].r = 0x60;
+    colors[3].r = 0;
+    colors[2].g = 0x7f;
+    colors[3].g = 0x7f;
+    colors[2].b = 0x60;
+    colors[3].b = 0;
+
+    colors[4].r = 0xc0;
+    colors[5].r = 0x7f;
+    colors[4].g = 0x40;
+    colors[5].g = 0;
+    colors[4].b = 0x40;
+    colors[5].b = 0;
+
+    rotation.vy = frame * 48;
+    sprite = (SPRT *)func_8008E598(ordering_table, cursor, (u_long *)value,
+                                  &rotation, (short)mode);
+    sprite = func_8008DB48(ordering_table, sprite);
+    sprite = func_8008DC20(ordering_table, sprite, mode);
+    cursor = func_8008DF44(ordering_table, sprite);
+
+    for (index = 0; index < 3; index++) {
+        width = (unsigned short)frame * 3 / 2;
+        if (width > limits.entries[mode][index] * 9) {
+            width = limits.entries[mode][index] * 9;
+        }
+        cursor = func_8008E114(ordering_table, cursor, 220,
+                              (short)(index * 46 + 112), (short)width, &colors[index * 2]);
+    }
+
+    page = cursor;
+    cursor = page + 1;
+    ((PrimitiveTag *)page)->length = 1;
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        command = 0xe1001000 | (GetTPage(0, 1, 320, 0) & 0x27ff);
+    } else {
+        command = 0xe1000400 | (GetTPage(0, 1, 320, 0) & 0x9ff);
+    }
+    tag = page->tag;
+    page->code[0] = command;
+    page->tag = (tag & 0xff000000) | (*ordering_table & 0xffffff);
+    *ordering_table = (*ordering_table & 0xff000000) | ((unsigned int)page & 0xffffff);
+    return cursor;
 }
 
 // FUNCTION: BP.BIN:0x8008DB48

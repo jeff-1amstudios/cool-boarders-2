@@ -1935,4 +1935,8 @@ typedef struct BpScoreHeadingPositions {
     int entries[2][2];
 } BpScoreHeadingPositions;
 
+typedef struct BpResultBarLimits {
+    unsigned short entries[3][3];
+} BpResultBarLimits;
+
 #endif
