@@ -190,3 +190,5 @@ Reviewed 2026-12-30: [supervisor caller/type recovery 1798577007961406000](17985
 Reviewed 2026-12-30: [interrupted session 1798580018621453000](1798580018621453000.md), one deferred texture-loader note; no new insight. Stopped and preserved the active SBC2 candidate for boundary recovery.
 
 Reviewed 2026-12-30: [seven remaining switch-body repairs](switch-boundaries-20261230.md), nineteen pinned jump tables, unchanged memory/signatures and reopened decompiler verification. All seven original split blockers cleared; no C acceptance claimed.
+
+Reviewed 2026-12-30: [interrupted deferred batch 1798581974484245000](1798581974484245000.md), accepted donor/table matches and recent caller-scope, Ghidra type and remaining code mismatches. Exact acceptances verified; hypotheses remain function-specific.
