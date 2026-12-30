@@ -1027,4 +1027,20 @@ typedef struct Sbc2UpdatePlayer {
     BpRider *rider;
 } Sbc2UpdatePlayer;
 
+typedef struct Sbc2ResultLabels {
+    SpriteTexture entries[8];
+} Sbc2ResultLabels;
+
+typedef struct Sbc2PanelColors {
+    CVECTOR entries[2];
+} Sbc2PanelColors;
+
+typedef struct Sbc2ColumnOffsets {
+    int entries[5];
+} Sbc2ColumnOffsets;
+
+/* The results screen passes full-word coordinates to these drawing routines. */
+typedef unsigned char *(*Sbc2ResultPanelFn)(unsigned long *, unsigned char *, int, int,
+    int, int, int, CVECTOR *, unsigned int, unsigned int);
+
 #endif

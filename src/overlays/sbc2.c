@@ -912,6 +912,39 @@ extern int D_8008D7F8;
 extern int D_8008D7FC;
 extern short D_8008EFBC[3];
 
+extern Sbc2ResultLabels D_8008E258;
+extern SpriteTexture D_8008E2A8;
+extern BackgroundTextures D_8008E2B4;
+extern SpriteTexture D_8008E2C8;
+extern SpriteTexture D_8008E2D4;
+extern RECT D_8008E2E0;
+extern Sbc2PanelColors D_8008E2E8;
+extern Sbc2ColumnOffsets D_8008E2F0;
+extern BackgroundTextures D_8008E304;
+extern int D_80090FA4;
+extern int D_80090FA8;
+extern short card_extra_mode;
+extern int func_80015B70(int sample, int volume);
+extern int func_80017DE8(void);
+extern unsigned char *func_8001DFCC(unsigned long *, unsigned char *, short, short,
+    short, int, int, CVECTOR *, unsigned int, unsigned int);
+extern SPRT *func_800853EC(unsigned long *, SPRT *, int, int, int, int *);
+extern SPRT *func_800856E4(unsigned long *, SPRT *, int, int, int, int *, int);
+extern unsigned char *func_80085AD8(unsigned long *, unsigned char *, int, int, int);
+extern int func_80085B68(void);
+extern int func_80085C04(int *selection);
+extern unsigned char *func_800842A0(unsigned long *, unsigned char *, int, int,
+    int, int, int, int, Sbc2ResultRow *, int, int, int, int);
+extern unsigned char D_8008E318[18];
+extern unsigned char D_8008E32C[14];
+extern unsigned char D_8008E33C[27];
+extern unsigned char D_8008E358[30];
+extern unsigned char D_8008E378[23];
+extern unsigned char D_8008E390[16];
+extern unsigned char D_8008E3A0[14];
+extern unsigned char D_8008E3B0[15];
+extern unsigned char D_8008E3C0[5];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -18384,4 +18417,551 @@ update_action:
     index_or_flag--;
   } while (index_or_flag != 0);
   return;
+}
+
+// FUNCTION: SBC2.BIN:0x8008244C
+void *func_8008244C(u_long *ot, void *packet, unsigned int input,
+        Sbc2ResultScreenState *state, void *time_order, void *point_order, int x, int y)
+{
+    int i, phase;
+    int progress;
+    int row_motion;
+    int duration, remaining;
+    int next_mode;
+    int next_timer = -1;
+    int brightness = 128;
+    int time_x = 0;
+    int panels = 1;
+    int slide = 0;
+    int score_x = 0;
+    int reveal = 0;
+    int layout = 0;
+    int row_offset = 0;
+    int header_offset = 0;
+    int retry_phase = -1;
+    int save_phase = -1;
+    int line_shade = 0;
+    int line_y;
+    int loading = 0;
+    CVECTOR color;
+    int row_y[8];
+    CVECTOR row_colors[8];
+    Sbc2ResultLabels labels = D_8008E258;
+    SpriteTexture score_label = D_8008E2A8;
+    BackgroundTextures round_labels = D_8008E2B4;
+    SpriteTexture round_number = D_8008E2C8;
+    SpriteTexture final_round = D_8008E2D4;
+    RECT digits = D_8008E2E0;
+    Sbc2PanelColors panel_colors = D_8008E2E8;
+    Sbc2ColumnOffsets offsets = D_8008E2F0;
+    BackgroundTextures buttons = D_8008E304;
+
+    /* Slide each row from time order to point order, staggered by its new rank. */
+    next_mode = state->mode;
+    switch (state->mode) {
+    case 4:
+        for (i = 0; i < 8; i++) {
+            int remaining, scale;
+            phase = state->timer_reset - state->timer - ((int *)point_order)[i] * 5;
+            if (phase < 0) progress = 0;
+            else if (phase > 15) progress = 15;
+            else progress = phase;
+            remaining = 15 - progress;
+            row_motion = remaining * remaining;
+            scale = row_motion * 16;
+            row_y[i] = ((int *)point_order)[i] * 16 + 77 +
+                    (((int *)time_order)[i] - ((int *)point_order)[i]) * scale / 225;
+            row_colors[i].r = remaining * 32 / 15 +
+                    ((7 - ((int *)point_order)[i]) * 128 / 7 + 32) * progress / 15;
+            row_colors[i].g = (((int *)time_order)[i] * 64 / 7 + 64) * remaining / 15 +
+                    progress * 32 / 15;
+            row_colors[i].b = ((7 - ((int *)time_order)[i]) * 128 / 7 + 32) * remaining / 15 +
+                    (((int *)point_order)[i] * 64 / 7 + 64) * progress / 15;
+        }
+        break;
+    case 2:
+    case 5:
+    case 8:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        for (i = 0; i < 8; i++) {
+            row_y[i] = ((int *)point_order)[i] * 16 + 77;
+            row_colors[i].b = ((int *)point_order)[i] * 64 / 7 + 64;
+            row_colors[i].r = (7 - ((int *)point_order)[i]) * 128 / 7 + 32;
+            row_colors[i].g = 32;
+        }
+        break;
+    case 0:
+    case 1:
+    case 3:
+    case 6:
+    case 7:
+    default:
+        for (i = 0; i < 8; i++) {
+            row_y[i] = ((int *)time_order)[i] * 16 + 77;
+            row_colors[i].g = ((int *)time_order)[i] * 64 / 7 + 64;
+            row_colors[i].b = (7 - ((int *)time_order)[i]) * 128 / 7 + 32;
+            row_colors[i].r = 32;
+        }
+        break;
+    }
+
+    /* Locate the cutoff line. A negative position uses the rider index as the tie break. */
+    if (state->position >= 0 && state->position < 7) {
+        int cutoff;
+        progress = 9;
+        cutoff = 9;
+        for (i = 0; i < 8; i++) {
+            int place = ((int *)time_order)[i];
+            int position = ((int *)time_order)[place + 8];
+            if (position >= 0) {
+                if (state->position < position && place < cutoff) {
+                    progress = i;
+                    cutoff = place;
+                }
+            } else if (place < progress) {
+                progress = i;
+                cutoff = place;
+            }
+        }
+        line_y = row_y[progress] - 2;
+    } else {
+        line_y = -1;
+    }
+
+    /* Input selects the next mode. Draw the current mode until the end of this frame. */
+    switch (state->mode) {
+    case 0:
+        if (input & 0x840) {
+            func_80015B70(1, 128);
+            next_mode = 4;
+            next_timer = 55;
+        }
+        break;
+    case 5:
+        if (input & 0x840) {
+            func_80015B70(1, 128);
+            if (*state->selection < card_extra_mode - 1) {
+                next_mode = 8;
+                next_timer = 15;
+                D_80090FA4 = 0;
+            } else {
+                next_mode = -1;
+                state->result = -1;
+                loading = 128;
+                next_timer = 0;
+            }
+        }
+        break;
+    case 3:
+        if (state->timer_reset - state->timer < 60 && (input & 0x840)) {
+            state->timer = state->timer_reset - 60;
+        } else if (state->timer == 0) {
+            next_mode = 0;
+            next_timer = 0;
+        }
+        if (state->position >= 0 && state->timer == state->timer_reset - 60) {
+            int position = ((int *)time_order)[((int *)time_order)[state->player] + 8];
+            if (state->position < position || position < 0) {
+                next_mode = 6;
+                next_timer = 30;
+                func_800166DC(10);
+                func_800166DC(15);
+            }
+        }
+        break;
+    case 1:
+        if (state->timer == 0 || (input & 0x800)) {
+            next_mode = 3;
+            next_timer = 96;
+        }
+        break;
+    case 4:
+        if (state->timer == 0) {
+            next_mode = 5;
+            next_timer = 0;
+            if (*state->selection < card_extra_mode - 1)
+                ((int (*)(int))func_800166DC)(rand() % 4 + 11);
+        }
+        break;
+    case 2:
+    case 7:
+        if (state->timer == 0) {
+            next_mode = -1;
+            next_timer = 0;
+        }
+        break;
+    case 6:
+        if (state->timer == 0) {
+            if ((input & 0x1000) && state->unknown_38) {
+                func_80015B70(0, 128);
+                state->unknown_38 = 0;
+            } else if ((input & 0x4000) && !state->unknown_38) {
+                func_80015B70(0, 128);
+                state->unknown_38 = 1;
+            } else if (input & 0x840) {
+                func_80015B70(1, 128);
+                next_mode = 7;
+                next_timer = 30;
+                if (state->unknown_38)
+                    state->result = -1;
+                else
+                    state->result = 3;
+            }
+        }
+        break;
+    case 8:
+        if (state->timer == 0) {
+            if ((input & 0x1000) && state->unknown_38) {
+                func_80015B70(0, 128);
+                state->unknown_38--;
+            } else if ((input & 0x4000) && state->unknown_38 < state->special + 1) {
+                func_80015B70(0, 128);
+                state->unknown_38++;
+            } else if (input & 0x840) {
+                func_80015B70(1, 128);
+                if (state->unknown_38 == 2) {
+                    next_mode = 11;
+                    D_80090FA8 = 1;
+                    next_timer = 2;
+                } else {
+                    next_mode = 10;
+                    next_timer = 15;
+                    if (state->unknown_38)
+                        state->result = 1;
+                    else
+                        state->result = 0;
+                }
+            }
+        }
+        break;
+    case 9:
+        break;
+    case 10:
+        if (state->timer == 0) {
+            next_mode = -1;
+            next_timer = 0;
+        }
+        break;
+    case 11:
+        if (state->timer == 3 && func_80017DE8()) {
+            D_80090FA4 = -6;
+            next_mode = 8;
+            next_timer = 0;
+        }
+        if (state->timer == 0) {
+            if (D_80090FA8) {
+                phase = func_80085B68();
+                if (phase == -2) {
+                    next_mode = 12;
+                    next_timer = 0;
+                    D_80090FA4 = phase;
+                    break;
+                }
+                if (phase < 0) {
+                    D_80090FA4 = phase;
+                    next_mode = 8;
+                    next_timer = 0;
+                    break;
+                }
+                if (phase == 1) {
+                    next_mode = 13;
+                    next_timer = 0;
+                    break;
+                }
+            }
+            phase = func_80085C04((int *)state->selection);
+            if (phase == -2) {
+                next_mode = 12;
+                next_timer = 0;
+                D_80090FA4 = phase;
+            } else {
+                if (phase < 0) {
+                    D_80090FA4 = phase;
+                } else {
+                    state->special = 0;
+                    state->unknown_38 = 0;
+                    D_80090FA4 = -7;
+                }
+                next_mode = 8;
+                next_timer = 0;
+            }
+        }
+        break;
+    case 12:
+        if (input & 0x40) {
+            next_mode = 11;
+            next_timer = 5;
+            D_80090FA4 = 0;
+        } else if (input & 0x30) {
+            next_mode = 8;
+            next_timer = 0;
+            D_80090FA4 = 0;
+        }
+        break;
+    case 13:
+        if (input & 0x40) {
+            next_mode = 11;
+            next_timer = 2;
+            D_80090FA4 = 0;
+            D_80090FA8 = 0;
+        } else if (input & 0x30) {
+            next_mode = 8;
+            next_timer = 0;
+            D_80090FA4 = 0;
+        }
+        break;
+    }
+
+    /* Compute the panel offsets and draw any memory card prompts. */
+    switch (state->mode) {
+    case 1:
+        slide = state->timer * state->timer * 320 / (state->timer_reset * state->timer_reset);
+        line_shade = (32 - (D_80047DC0 & 31)) * 95 / 32 + 160;
+        break;
+    case 3:
+        if (state->timer_reset - state->timer <= 60) {
+            reveal = 0;
+        } else {
+            reveal = (state->timer_reset - state->timer - 60) / 4;
+            if (((state->timer_reset - state->timer - 60) & 3) == 0)
+                func_80015B70(0, 80);
+        }
+        line_shade = (32 - (D_80047DC0 & 31)) * 95 / 32 + 160;
+        break;
+    case 0:
+        reveal = 9;
+        line_shade = (32 - (D_80047DC0 & 31)) * 95 / 32 + 160;
+        break;
+    case 5:
+        reveal = 9;
+        layout = 2;
+        row_offset = -120;
+        header_offset = -142;
+        panels = 2;
+        score_x = 0;
+        break;
+    case 4:
+        duration = state->timer_reset * state->timer_reset;
+        time_x = (state->timer_reset - state->timer) * 320 * (state->timer_reset - state->timer) / duration;
+        remaining = state->timer * state->timer;
+        reveal = 9;
+        layout = 1;
+        panels = 3;
+        row_offset = -120 - remaining * -120 / duration;
+        header_offset = -142 - remaining * -142 / duration;
+        score_x = remaining * -320 / duration;
+        break;
+    case 2:
+        slide = (state->timer_reset - state->timer + 1) * (state->timer_reset - state->timer + 1) * 320 / (state->timer_reset * state->timer_reset);
+        reveal = 9;
+        layout = 2;
+        row_offset = -120;
+        header_offset = -142;
+        panels = 2;
+        score_x = 0;
+        break;
+    case 6:
+        brightness = state->timer * 80 / state->timer_reset + 48;
+        reveal = 0;
+        retry_phase = state->timer;
+        line_shade = ((32 - (D_80047DC0 & 31)) * 95 / 32 + 160) * brightness / 128;
+        break;
+    case 7:
+        slide = (state->timer_reset - state->timer + 1) * (state->timer_reset - state->timer + 1) * 320 / (state->timer_reset * state->timer_reset);
+        brightness = 48;
+        reveal = 0;
+        retry_phase = 0;
+        break;
+    case 8:
+        brightness = state->timer * 80 / state->timer_reset + 48;
+        reveal = 9;
+        layout = 2;
+        row_offset = -120;
+        header_offset = -142;
+        panels = 2;
+        save_phase = state->timer;
+        break;
+    case 10:
+        if (state->timer > 2)
+            brightness = 128 - state->timer * 80 / (state->timer_reset - 2);
+        reveal = 9;
+        layout = 2;
+        row_offset = -120;
+        header_offset = -142;
+        panels = 2;
+        score_x = 0;
+        loading = 128;
+        break;
+    case 11:
+        brightness = 48;
+        reveal = 9;
+        layout = 2;
+        row_offset = -120;
+        header_offset = -142;
+        save_phase = -1;
+        panels = 2;
+        if (state->timer >= 3)
+            packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 96, 160, D_8008E318,
+                &D_80090FA0, 0);
+        else
+            packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 112, 160, D_8008E32C,
+                &D_80090FA0, 0);
+        packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 60, 180, D_8008E33C, &D_80090FA0,
+            0);
+        break;
+    case 12:
+        brightness = 48;
+        reveal = 9;
+        layout = 2;
+        row_offset = -120;
+        header_offset = -142;
+        save_phase = -1;
+        panels = 2;
+        packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 44, 140, D_8008E358, &D_80090FA0,
+            0);
+        packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 72, 160, D_8008E378, &D_80090FA0,
+            0);
+        packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 100, 180, D_8008E390, &D_80090FA0,
+            0);
+        packet = func_80012950(ot, packet, 100, 178, &buttons.entries[1], 128);
+        packet = func_80012950(ot, packet, 156, 178, &buttons.entries[0], 128);
+        packet = func_80012B6C(ot, packet, buttons.entries[1].tpage);
+        break;
+    case 13:
+        brightness = 48;
+        reveal = 9;
+        layout = 2;
+        row_offset = -120;
+        header_offset = -142;
+        save_phase = -1;
+        panels = 2;
+        packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 108, 160, D_8008E3A0, &D_80090FA0,
+            0);
+        packet = func_80012C30(ot, packet, &D_80090F90, 0x733E, 100, 180, D_8008E390, &D_80090FA0,
+            0);
+        packet = func_80012950(ot, packet, 100, 178, &buttons.entries[1], 128);
+        packet = func_80012950(ot, packet, 156, 178, &buttons.entries[0], 128);
+        packet = func_80012B6C(ot, packet, buttons.entries[1].tpage);
+        break;
+    }
+
+    if (loading > 0) {
+        packet = func_80012C30(ot, packet, &D_80090F90, 0x733e, 0x68, 0x2b,
+            D_8008E3B0, &D_80090FA0, 0);
+    }
+    if (retry_phase >= 0) {
+        packet = func_800853EC(ot, packet, x, y, retry_phase, (int *)state);
+    }
+    if (save_phase >= 0) {
+        packet = func_800856E4(ot, packet, x, y, save_phase, (int *)state, D_80090FA4);
+    }
+    if (line_shade > 0 && line_y > 0) {
+        packet = func_80085AD8(ot, packet, x, line_y + y, line_shade);
+    }
+    if (panels & 1) {
+        packet = ((Sbc2DrawSprite)func_80012950)(ot, packet, 16 + slide + time_x + x, y + 0x11,
+            &labels.entries[0], (unsigned char)brightness);
+        packet = func_80012B6C(ot, packet, labels.entries[0].tpage);
+        packet = ((Sbc2ResultPanelFn)func_8001DFCC)(ot, packet, 16 + slide + time_x + x, y + 0x11,
+            labels.entries[0].w, (int)labels.entries[0].h, 2, &panel_colors.entries[0], brightness,
+            0);
+    }
+    if (panels & 2) {
+        packet = ((Sbc2DrawSprite)func_80012950)(ot, packet, 16 + slide + score_x + x, y + 0x11,
+            &score_label, (unsigned char)brightness);
+        packet = func_80012B6C(ot, packet, score_label.tpage);
+        packet = ((Sbc2ResultPanelFn)func_8001DFCC)(ot, packet, 16 + slide + score_x + x, y + 0x11,
+            score_label.w, (int)score_label.h, 2, &panel_colors.entries[0], brightness, 0);
+    }
+    packet = ((Sbc2DrawSprite)func_80012950)(ot, packet, 176 + slide + x, y + 17,
+        &labels.entries[1], (unsigned char)brightness);
+    packet = func_80012B6C(ot, packet, labels.entries[1].tpage);
+    color.r = color.g = color.b = brightness;
+    packet = func_80012EA0(ot, packet, &digits, 0x7472, 228 + slide + x, y + 0x11,
+        *state->selection + 1, &color);
+    i = 0x10;
+    if (*state->selection < 9) {
+        i = 8;
+    }
+    packet = ((Sbc2ResultPanelFn)func_8001DFCC)(ot, packet, 176 + slide + x, y + 17,
+        labels.entries[1].w + i + 4, (int)labels.entries[1].h, 2, &panel_colors.entries[0],
+        brightness, 0);
+    if (panels & 1) {
+        packet = ((Sbc2DrawSprite)func_80012950)(ot, packet, 0x10 + x - slide - time_x,
+            y + 0x27, &round_labels.entries[0], (unsigned char)brightness);
+        packet = func_80012B6C(ot, packet, round_labels.entries[0].tpage);
+        if (state->position >= 0) {
+            if (state->position < 6) {
+                round_number.u += state->position * 16;
+                packet = ((Sbc2DrawSprite)func_80012950)(ot, packet, 0x66 + x - slide - time_x,
+                    y + 0x27, &round_number, (unsigned char)brightness);
+                packet = func_80012B6C(ot, packet, round_number.tpage);
+            } else {
+                packet = ((Sbc2DrawSprite)func_80012950)(ot, packet, 0x66 + x - slide - time_x,
+                    y + 0x27, &final_round, (unsigned char)brightness);
+                packet = func_80012B6C(ot, packet, final_round.tpage);
+            }
+            packet = ((Sbc2DrawSprite)func_80012950)(ot, packet, 0x7c + x - slide - time_x,
+                y + 0x27, &round_labels.entries[1], (unsigned char)brightness);
+            packet = func_80012B6C(ot, packet, round_labels.entries[1].tpage);
+        } else {
+            packet = func_80012C30(ot, packet, &D_80090F90, 0x733e, 0x66 + x - slide - time_x,
+                y + 0x29, D_8008E3C0, &D_80090FA0, 0);
+        }
+        packet = ((Sbc2ResultPanelFn)func_8001DFCC)(ot, packet, 0x10 - slide + x - time_x, y + 0x27,
+            0x7c, 0x10, 2, &panel_colors.entries[0], brightness, 0);
+    }
+
+    for (i = 0; layout ? i < 2 : i < 5; i++) {
+        packet = ((Sbc2DrawSprite)func_80012950)(ot, packet,
+            16 + offsets.entries[i] + slide + x, y + 61, &labels.entries[i + 3],
+            (unsigned char)brightness);
+        packet = func_80012B6C(ot, packet, labels.entries[i + 3].tpage);
+    }
+    packet = ((Sbc2DrawSprite)func_80012950)(ot, packet,
+        16 + offsets.entries[4] + slide + header_offset + x, y + 61, &labels.entries[7],
+        (unsigned char)brightness);
+    packet = func_80012B6C(ot, packet, labels.entries[7].tpage);
+    packet = ((Sbc2ResultPanelFn)func_8001DFCC)(ot, packet, 16 + slide + x, y + 61, 288, 12, 2,
+        &panel_colors.entries[0], brightness, 0);
+    for (i = 0; i < 8; i++) {
+        int place;
+        if (state->mode == 1 || state->mode == 7)
+            place = ((int *)time_order)[i];
+        else
+            place = ((int *)point_order)[i];
+        do {
+            row_motion = (place & 1) ? slide : -slide;
+        } while (0);
+        packet = func_800842A0(ot, packet, x + row_motion, row_y[i] + y,
+            ((int *)time_order)[((int *)time_order)[i] + 8],
+            ((int *)point_order)[((int *)point_order)[i] + 8], i, *state->selection,
+            (Sbc2ResultRow *)((char *)state->selection + 12 + i * 168),
+            reveal, layout, row_offset, brightness);
+        color = row_colors[i];
+        if (i == state->player) {
+            phase = 31 - (D_80047DC0 & 31);
+            color.r += (192 - color.r) * phase / 32;
+            color.g += (192 - color.g) * phase / 32;
+            color.b += (192 - color.b) * phase / 32;
+        }
+        packet = ((Sbc2ResultPanelFn)func_8001DFCC)(ot, packet, 16 + row_motion + x, row_y[i] + y,
+            288, 12, 2, &color, brightness, 0);
+    }
+
+    if (state->timer > 0) {
+        state->timer--;
+    }
+    if (next_timer >= 0) {
+        if (next_timer != 0)
+            state->timer_reset = next_timer;
+        else
+            state->timer_reset = 1;
+        state->timer = next_timer;
+    }
+    state->mode = next_mode;
+    return packet;
 }
