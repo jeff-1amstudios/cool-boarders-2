@@ -818,4 +818,6 @@ void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int chan
 void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
                    int count, int x, int y, int mode, int penalty);
 
+void func_8006B1A0(GsOT *ot, int *counter, int different, int value, int direction);
+
 #endif

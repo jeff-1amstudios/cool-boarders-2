@@ -104,7 +104,7 @@ extern int func_80069B34(GsOT *ot, int direction, int position, int unused, int 
 extern void func_8006AB04(GsOT *ot, unsigned int flags, int *state, int paused, int value);
 extern void func_8006AAAC(GsOT *ot, int value, int *state, int paused, int selection);
 extern void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int changing, int limit);
-extern void func_8006B1A0(GsOT *ot, void *position, int changing, int value, int limit);
+extern void func_8006B1A0(GsOT *ot, int *counter, int different, int value, int direction);
 extern void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
                           int count, int x, int y, int mode, int penalty);
 extern short D_8009C850;
@@ -811,6 +811,7 @@ extern BpModelHeader *D_800A1D7C;
 extern int D_8009C8DC;
 
 extern char D_80092818[2];
+extern char D_80092920[6];
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -4516,6 +4517,41 @@ void func_8006B110(GsOT *ot, int *state, int frozen, int value)
     frame %= 48;
     func_80078114(ot, -152, 88, value, frame / 6);
     *state = frame;
+}
+
+// FUNCTION: TM.BIN:0x8006B1A0
+void func_8006B1A0(GsOT *ot, int *counter, int different, int value, int direction)
+{
+    char text[16];
+    int clamped = 0;
+    int x;
+    int y = -32;
+
+    if (*counter > 0) {
+        x = *counter * -8 + 176;
+        if (x < 96) {
+            x = 96;
+            clamped = -1;
+        }
+        sprintf(text, D_80092920, value);
+        func_8008FFCC(D_8009DB94, 0, 96, 96, 0);
+        func_8008FC10(&ot->org[3], D_8009DB94, text, x, y, 0);
+        func_8008FFCC(D_8009DB94, 0, 128, 128, 128);
+    } else {
+        *counter = 0;
+    }
+
+    if (different == 0) {
+        if (direction == -1) {
+            if (clamped == -1) {
+                *counter = 60;
+            } else if (*counter < 60) {
+                ++*counter;
+            }
+        } else {
+            --*counter;
+        }
+    }
 }
 
 // FUNCTION: TM.BIN:0x8006B2F4
