@@ -728,4 +728,6 @@ BpAnimationFrame *func_80091918(unsigned int frame_index, BpAnimationFrame *fram
 
 void func_8005B6E8(void);
 
+int func_8005B46C(void);
+
 #endif

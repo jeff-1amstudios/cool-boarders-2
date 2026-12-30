@@ -726,6 +726,12 @@ extern SVECTOR D_8009B558;
 extern int D_8009C89C[5];
 #include "omt.h"
 
+extern CVECTOR D_80091E88;
+/* D_8009B57C[0].unknown_0080, addressed by its own symbol. */
+extern unsigned char D_8009B5FC[0x1200];
+extern CVECTOR D_80093DE8[31];
+extern DVECTOR D_80093E64[16];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11025,4 +11031,95 @@ void func_8005B6E8(void)
     } while (offset < 1);
     func_8001F378(D_8009C84C);
     func_80079A88();
+}
+
+// FUNCTION: TM.BIN:0x8005B46C
+int func_8005B46C(void)
+{
+    int angle_offset = 0;
+    int player = angle_offset;
+    BpPlayer **work = &D_8009D978;
+    int allocation_offset = 0;
+    unsigned char *buffer_base = D_8009B5FC;
+    unsigned char *third_buffer = buffer_base + 0xD00;
+    unsigned char *first_buffer = buffer_base;
+    int buffer_offset = 0;
+    int first_selection = ((BpInputEntry *)D_8009DBBC)[0].value;
+    int selection = D_8009DBBC->selection;
+    CVECTOR color = D_80091E88;
+    BpStartMotion *motion;
+    CVECTOR *color_pointer;
+    int special;
+    int value;
+    int size;
+    int color_offset;
+    int index;
+    int offset;
+    int second_player;
+    unsigned char *middle_buffer;
+
+    do {
+        *work = func_8001F1A0(sizeof(BpPlayer));
+        motion = func_8001F1A0(0x1B8);
+        *(BpStartMotion **)((unsigned char *)D_8009B574 + allocation_offset) = motion;
+        if (*work == 0) goto failure;
+        if (motion == 0) return 0;
+        color_pointer = 0;
+        if (D_8009DBBC->selection == 6) color_pointer = &color;
+        (*work)->effects = func_80079FFC(8, color_pointer);
+        func_8007AAC0((*work)->effects);
+
+        (*work)->buffer_1f4 = first_buffer;
+        middle_buffer = buffer_base + 0x300;
+        (*work)->buffer_1f8 = (void *)(buffer_offset + (unsigned int)middle_buffer);
+        (*work)->buffer_1fc = third_buffer;
+        second_player = player != 0;
+        if (player == 0) {
+            special = first_selection == 6;
+        } else {
+            value = ((BpInputEntry *)D_8009DBBC)[1].value;
+            special = value == 6;
+        }
+        func_80064304(&((BpPlayerInit *)*work)->setup, &((BpPlayerInit *)*work)->progress,
+                      second_player, -special);
+        work++;
+        allocation_offset += sizeof(*D_8009B574);
+        third_buffer += sizeof(BpRider);
+        first_buffer += sizeof(BpRider);
+        buffer_offset += sizeof(BpRider);
+        player++;
+    } while (player < 1);
+
+    index = 0;
+    size = 0x20C0;
+    offset = 0;
+    do {
+        GsOT_TAG *tags;
+
+        tags = func_8001F1A0(size);
+        *(GsOT_TAG **)((unsigned char *)&D_8009C82C + offset) = tags;
+        if (tags == 0) return 0;
+        tags = func_8001F1A0(size);
+        *(GsOT_TAG **)((unsigned char *)&D_8009C830 + offset) = tags;
+        index++;
+        if (tags == 0) goto failure;
+        offset += 2 * sizeof(GsOT_TAG *);
+    } while (index < 1);
+    D_8009C84C = func_8001F1A0(20 * sizeof(*D_8009C84C));
+    if (D_8009C84C == 0) goto failure;
+
+    /* Each selection has a pair of colors. D_80093DE8 starts at the second. */
+    angle_offset = selection;
+    color_offset = angle_offset * (2 * sizeof(CVECTOR));
+    angle_offset *= sizeof(DVECTOR);
+    D_8009C85C = selection;
+    value = ((DVECTOR *)((unsigned char *)D_80093E64 + angle_offset))->vx;
+    func_80078C78(((CVECTOR *)((unsigned char *)D_80093DE8 + color_offset))->r,
+                  ((CVECTOR *)((unsigned char *)D_80093DE8 + color_offset))->g,
+                  ((CVECTOR *)((unsigned char *)D_80093DE8 + color_offset))->b,
+                  value, ((DVECTOR *)((unsigned char *)D_80093E64 + angle_offset))->vy);
+    return -1;
+
+failure:
+    return 0;
 }
