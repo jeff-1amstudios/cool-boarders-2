@@ -1200,4 +1200,42 @@ typedef union VsResultWork {
     int value;
 } VsResultWork;
 
+typedef struct VsCameraUpdateState {
+    short mode;
+    unsigned char unknown_002[6];
+    short transition;
+    unsigned short projection;
+    GsRVIEW2 view;
+    SVECTOR rotation;
+    GsCOORDINATE2 coordinate;
+    short height, distance;
+    unsigned char unknown_088[0x108];
+    int active;
+    unsigned char unknown_194[0x10];
+    int saved_height;
+} VsCameraUpdateState;
+
+typedef struct VsCameraUpdatePlayer {
+    unsigned char unknown_000[0x24];
+    int steering;
+    unsigned char unknown_028[0x14];
+    short height;
+    unsigned char unknown_03e[0x19a];
+    SVECTOR rotation;
+    unsigned char unknown_1e0[0x4e4];
+    int state;
+    unsigned char unknown_6c8[0x10];
+    VsCameraUpdateState *camera;
+    unsigned char unknown_6dc[0x64];
+    short lean, previous_lean;
+    unsigned char unknown_744[0x510];
+    short reverse;
+    unsigned char unknown_c56[0x5a];
+    short pitch, adjusted_pitch;
+    unsigned char unknown_cb4[0x3c34];
+    VECTOR velocity;
+    unsigned char unknown_48f8[0x28];
+    BpPoseInput *pose;
+} VsCameraUpdatePlayer;
+
 #endif

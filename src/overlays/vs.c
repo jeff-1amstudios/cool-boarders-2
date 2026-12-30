@@ -86,7 +86,7 @@ extern void func_80016AEC(void);
 extern void func_8005EFFC(GsOT *, VsResourceAllocation *, int, int);
 extern void func_800609AC(VsResourceAllocation *);
 extern void func_80060A18(VsResourceAllocation *, int);
-extern void func_80061FBC(VsResourceAllocation *, int);
+extern int func_80061FBC(VsResourceAllocation *, int);
 extern void func_8005E238(GsOT *, short *, void *, int, int);
 extern int func_8005E194(int, int);
 extern void func_80078B0C(GsOT *, void *, int);
@@ -12790,4 +12790,138 @@ void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, in
         D_8009D664 = -1;
     }
     func_8001E468(bank, D_8009D660, D_8009D664);
+}
+
+// FUNCTION: VS.BIN:0x80061FBC
+int func_80061FBC(VsResourceAllocation *player, int frozen)
+{
+    VsCameraUpdateState *camera = ((VsCameraUpdatePlayer *)player)->camera;
+    int previous_lean = ((VsCameraUpdatePlayer *)player)->previous_lean;
+    int lean = ((VsCameraUpdatePlayer *)player)->lean;
+    int mode = camera->mode;
+    int result = 0;
+    int roll;
+    int timer;
+    int state;
+    int saved_z;
+    int saved_x;
+    int angle;
+    int steering;
+    VsCameraUpdateState *reset;
+
+    if (((VsCameraUpdatePlayer *)player)->pose->amount >= 0) {
+        func_80061D94((VsPosePlayer *)player);
+        roll = 0;
+        goto apply_view;
+    }
+    timer = camera->transition;
+    if (timer >= 0) {
+        timer++;
+        if (timer < 4) {
+            roll = 150;
+            if (mode == 0) {
+                camera->height = timer * roll / 4 + 250;
+                camera->view.vpz = timer * 585 / 4;
+                camera->view.vrz = 0;
+            } else {
+                state = 4 - timer;
+                camera->height = state * roll / 4 + 250;
+                camera->view.vpz = state * 585 / 4;
+                camera->view.vrz = 0;
+            }
+            camera->distance = camera->height;
+            mode = 1;
+        } else {
+            func_80060A18((VsResourceAllocation *)player, mode);
+            timer = -1;
+        }
+        camera->transition = timer;
+    }
+    state = ((VsCameraUpdatePlayer *)player)->state;
+    if (state >= 44) state -= 42;
+    result = -1;
+    switch (mode) {
+    case 2:
+        reset = ((VsCameraUpdatePlayer *)player)->camera;
+        reset->coordinate.coord = D_80058E20;
+        RotMatrixX(1024, &reset->coordinate.coord);
+        reset->coordinate.coord.t[1] = -1000;
+        reset->coordinate.super = 0;
+        reset->coordinate.flg = 0;
+        reset->saved_height = ((VsCameraUpdatePlayer *)player)->height;
+        camera->active = 0;
+        break;
+    case 5:
+        camera->active = 0;
+        break;
+    case 1:
+        if (state == 7) {
+            state = ((VsCameraUpdatePlayer *)player)->adjusted_pitch;
+            if (((VsCameraUpdatePlayer *)player)->reverse == 0) {
+                ((VsCameraUpdatePlayer *)player)->adjusted_pitch = state + 170;
+            } else {
+                ((VsCameraUpdatePlayer *)player)->adjusted_pitch = state - 170;
+            }
+        } else if (state == 8) {
+            ((VsCameraUpdatePlayer *)player)->adjusted_pitch = ((VsCameraUpdatePlayer *)player)->pitch + ((VsCameraUpdatePlayer *)player)->adjusted_pitch -
+                ((((VsCameraUpdatePlayer *)player)->pitch + ((VsCameraUpdatePlayer *)player)->adjusted_pitch) >> 2);
+        } else {
+            ((VsCameraUpdatePlayer *)player)->adjusted_pitch = ((VsCameraUpdatePlayer *)player)->pitch;
+        }
+        timer = ((VsCameraUpdatePlayer *)player)->pitch;
+        angle = ((VsCameraUpdatePlayer *)player)->adjusted_pitch;
+        saved_x = (unsigned short)((VsCameraUpdatePlayer *)player)->rotation.vx;
+        saved_z = (unsigned short)((VsCameraUpdatePlayer *)player)->rotation.vz;
+        ((VsCameraUpdatePlayer *)player)->rotation.vx = 0;
+        ((VsCameraUpdatePlayer *)player)->rotation.vz = 0;
+        ((VsCameraUpdatePlayer *)player)->adjusted_pitch = (angle << 20) >> 20;
+        ((VsCameraUpdatePlayer *)player)->pitch = ((VsCameraUpdatePlayer *)player)->adjusted_pitch;
+        func_80093F84(&((VsCameraUpdatePlayer *)player)->rotation);
+        ((VsCameraUpdatePlayer *)player)->rotation.vx = saved_x;
+        ((VsCameraUpdatePlayer *)player)->rotation.vz = saved_z;
+        camera->active = func_80060F88((VsPlayerCameraView *)player, camera->active, frozen);
+        ((VsCameraUpdatePlayer *)player)->pitch = timer;
+        break;
+    case 0:
+        roll = ((VsCameraUpdatePlayer *)player)->velocity.vx >> 6;
+        timer = roll * roll;
+        roll = ((VsCameraUpdatePlayer *)player)->velocity.vz >> 6;
+        timer = SquareRoot12(timer + roll * roll);
+        func_800615B4((VsPlayerCameraView *)player, ((timer * 36 / 10) * 17) / 11, frozen);
+        camera->active = 0;
+        break;
+    case 6:
+        roll = ((VsCameraUpdatePlayer *)player)->velocity.vx >> 6;
+        timer = roll * roll;
+        roll = ((VsCameraUpdatePlayer *)player)->velocity.vz >> 6;
+        timer = SquareRoot12(timer + roll * roll);
+        func_800615B4((VsPlayerCameraView *)player, ((timer * 36 / 10) * 17) / 11, frozen);
+        camera->active = 0;
+        camera->coordinate.coord.t[1] += 50;
+        break;
+    }
+    if (frozen == 0) {
+        if (camera->mode == 1) {
+            if (((VsCameraUpdatePlayer *)player)->reverse != 0) steering = ((VsCameraUpdatePlayer *)player)->steering;
+            else steering = -((VsCameraUpdatePlayer *)player)->steering;
+            roll = steering * 360;
+            if (lean != 0) {
+                timer = (previous_lean - lean) * (90 - roll / 4096) * 128;
+                roll += timer;
+            }
+            camera->view.rz = roll;
+            goto apply_view;
+        }
+        roll = 0;
+        if (camera->mode != 5) {
+            camera->view.rz = 0;
+            goto apply_view;
+        }
+    }
+    roll = camera->view.rz;
+apply_view:
+    camera->view.super->flg = 0;
+    GsSetRefView2L(&camera->view);
+    camera->view.rz = roll;
+    return result;
 }
