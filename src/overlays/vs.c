@@ -128,7 +128,7 @@ extern int func_8006AE00(GsOT *, int, int, int, int);
 extern void func_8006BDB0(GsOT *, int, int *, int, int);
 extern void func_8006BD58(GsOT *, int, int *, int, int);
 extern void func_8006C46C(GsOT *, int *, int, int, int);
-extern void func_8006C0F0(GsOT *, void *, int, VsHudRecord *, int, int, int, int, int);
+extern void func_8006C0F0(GsOT *, int *, int, VsHudRecord *, int, int, int, int, int);
 extern void func_8006B4BC(GsOT *, VsHudRecord *, int *, int, int, int);
 extern void func_8006BEFC(GsOT *, int, int, int, int);
 
@@ -803,6 +803,11 @@ extern char D_80096374[2];
 extern int func_8006BB1C(BpScore *score, char *text, int moves);
 
 extern void func_80075E6C(GsOT *ot, int offset);
+
+extern void func_80077BB4(GsOT *ot, int x, int y, int value, int mode);
+extern void func_800772C4(GsOT *ot, int x, int y, unsigned int time);
+extern void func_80077A44(GsOT *ot, int x, int y, unsigned int time);
+extern void func_80075EDC(GsOT *ot, int x, int y, int mode);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1572,7 +1577,7 @@ void func_8005EFFC(GsOT *ot, VsResourceAllocation *resource, int first, int seco
         }
         magnitude = D_8009D6A4;
         value = magnitude == 4 ? (int)player->value_cd6 : (int)motion->value;
-        func_8006C0F0(ot, player->state_e10, player->value_cb6, player->records,
+        func_8006C0F0(ot, (int *)player->state_e10, player->value_cb6, player->records,
                       player->record_count, x, y, magnitude, value);
         if (D_8009D6A4 == 1 && display->record_state >= 0) {
             display->record_state = -1;
@@ -13310,5 +13315,77 @@ void func_8006B724(GsOT *ot, BpScore *score, int *timer, int paused, int duratio
         } else {
             *timer = -1;
         }
+    }
+}
+
+// FUNCTION: VS.BIN:0x8006C0F0
+void func_8006C0F0(GsOT *ot, int *times, int completed, VsHudRecord *hud_records,
+                   int count, int x, int y, int mode, int penalty)
+{
+    VsResultEntry *records = (VsResultEntry *)hud_records;
+    int limit = completed;
+    int label_y;
+    int total;
+    int label_x;
+    int i;
+    int base_x = -152;
+    int style;
+
+    if (limit > 3) limit = 3;
+    label_y = -84;
+    total = 0;
+    label_x = base_x + 34;
+    switch (mode) {
+    case -1:
+    case 1:
+    case 5:
+        break;
+    case 2:
+    case 3:
+    case 4:
+        switch (mode) {
+        case 2:
+            total = penalty;
+            style = -1;
+            break;
+        case 3:
+            for (i = 0; i < count; i++)
+                total += records[i].score;
+            style = -1;
+            break;
+        case 4:
+            for (i = 0; i < count; i++)
+                total += records[i].score;
+            total = func_8005FCF4(D_800A34B8->selection, total,
+                                 times[limit] - times[0], penalty);
+            style = -1;
+            break;
+        default:
+            style = -1;
+            break;
+        }
+        func_80077BB4(ot, base_x + x - 8, y - 31, total, style);
+        func_80075EDC(ot, base_x + x, y - 44, mode);
+        break;
+    default:
+        func_800772C4(ot, label_x + x, label_y + y, times[limit] - times[0]);
+        label_x = base_x + 28;
+        label_y += 13;
+        for (i = 0; i < 3; i++) {
+            if (i < limit - 1 || completed > 3 || i < limit) {
+                do {
+                    func_80077A44(ot, label_x, label_y, times[i + 1] - times[i]);
+                } while (0);
+            } else {
+                func_8009376C(ot->org + 3, D_800A3480, D_800A22A0,
+                              label_x, label_y, 0);
+            }
+            label_y += 9;
+        }
+        for (i = 0; i < count; i++)
+            total += records[i].score;
+        func_80077BB4(ot, -152, -31, total, 0);
+        func_80075EDC(ot, -152, -31, mode);
+        break;
     }
 }
