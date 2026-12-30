@@ -907,4 +907,86 @@ typedef struct TmProgressVertices {
 
 PACKET *func_8008A6E0(unsigned long *ot, PACKET *packet, int x, int progress);
 
+typedef struct TmTexturedTriangle {
+    POLY_FT3 packets[2];
+    unsigned char geometry[0x18];
+} TmTexturedTriangle;
+
+typedef struct TmTexturedQuad {
+    POLY_FT4 packets[2];
+    unsigned char geometry[0x20];
+} TmTexturedQuad;
+
+typedef struct TmTexturedGouraudTriangle {
+    POLY_GT3 packets[2];
+    unsigned char geometry[0x18];
+} TmTexturedGouraudTriangle;
+
+typedef struct TmTexturedGouraudQuad {
+    POLY_GT4 packets[2];
+    unsigned char geometry[0x20];
+} TmTexturedGouraudQuad;
+
+typedef struct TmFlatTriangle {
+    POLY_F3 packets[2];
+    unsigned char geometry[0x18];
+} TmFlatTriangle;
+
+typedef struct TmFlatQuad {
+    POLY_F4 packets[2];
+    unsigned char geometry[0x20];
+} TmFlatQuad;
+
+typedef struct TmGouraudTriangle {
+    POLY_G3 packets[2];
+    unsigned char geometry[0x18];
+} TmGouraudTriangle;
+
+typedef struct TmGouraudQuad {
+    POLY_G4 packets[2];
+    unsigned char geometry[0x20];
+} TmGouraudQuad;
+
+typedef struct TmCompactTexturedTriangle {
+    POLY_FT3 packets[2];
+    unsigned char geometry[0xc];
+} TmCompactTexturedTriangle;
+
+typedef struct TmCompactTexturedQuad {
+    POLY_FT4 packets[2];
+    unsigned char geometry[0x10];
+} TmCompactTexturedQuad;
+
+typedef struct TmCompactTexturedGouraudTriangle {
+    POLY_GT3 packets[2];
+    unsigned char geometry[0xc];
+} TmCompactTexturedGouraudTriangle;
+
+typedef struct TmCompactTexturedGouraudQuad {
+    POLY_GT4 packets[2];
+    unsigned char geometry[0x10];
+} TmCompactTexturedGouraudQuad;
+
+typedef struct TmCompactFlatTriangle {
+    POLY_F3 packets[2];
+    unsigned char geometry[0xc];
+} TmCompactFlatTriangle;
+
+typedef struct TmCompactFlatQuad {
+    POLY_F4 packets[2];
+    unsigned char geometry[0x10];
+} TmCompactFlatQuad;
+
+typedef struct TmCompactGouraudTriangle {
+    POLY_G3 packets[2];
+    unsigned char geometry[0xc];
+} TmCompactGouraudTriangle;
+
+typedef struct TmCompactGouraudQuad {
+    POLY_G4 packets[2];
+    unsigned char geometry[0x10];
+} TmCompactGouraudQuad;
+
+void func_80090634(GsDOBJ3 *object);
+
 #endif

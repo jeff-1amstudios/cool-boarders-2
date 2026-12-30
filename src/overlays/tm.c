@@ -17180,3 +17180,248 @@ PACKET *func_8008A6E0(unsigned long *ot, PACKET *packet, int x, int progress)
     return func_80012C30(ot, packet, &font, 0x7330,
                          x + 48, 210, D_800938C0, &color, 0);
 }
+
+// FUNCTION: TM.BIN:0x80090634
+void func_80090634(GsDOBJ3 *object)
+{
+    unsigned long *offsets = object->base;
+    unsigned char *data = (unsigned char *)object->pmd;
+    int remaining = *offsets++;
+    unsigned long header;
+    int flag_or_index;
+    int kind_or_code;
+    unsigned long attributes;
+    unsigned long *batch;
+
+    while (--remaining != -1) {
+        batch = (unsigned long *)(data + *offsets++);
+        header = *batch++;
+        attributes = header >> 16;
+        flag_or_index = attributes & 0x10;
+        kind_or_code = attributes & 15;
+
+        /* The first two formats reuse the decoded fields for the index and GPU code. */
+        switch (kind_or_code) {
+        case 0: {
+            kind_or_code = 0x25;
+            if (flag_or_index != 0) {
+                kind_or_code = 0x24;
+            }
+            for (flag_or_index = 0; flag_or_index < (int)(header & 0xFFFF); flag_or_index++) {
+                ((TmTexturedTriangle *)batch)->packets[0].code = kind_or_code;
+                ((TmTexturedTriangle *)batch)->packets[1].code = kind_or_code;
+                batch = (unsigned long *)((TmTexturedTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 1: {
+            kind_or_code = 0x2d;
+            if (flag_or_index != 0) {
+                kind_or_code = 0x2c;
+            }
+            for (flag_or_index = 0; flag_or_index < (int)(header & 0xFFFF); flag_or_index++) {
+                ((TmTexturedQuad *)batch)->packets[0].code = kind_or_code;
+                ((TmTexturedQuad *)batch)->packets[1].code = kind_or_code;
+                batch = (unsigned long *)((TmTexturedQuad *)batch + 1);
+            }
+            break;
+        }
+        case 2: {
+            int i;
+            int code;
+            code = 0x35;
+            if (flag_or_index != 0) {
+                code = 0x34;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmTexturedGouraudTriangle *)batch)->packets[0].code = code;
+                ((TmTexturedGouraudTriangle *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmTexturedGouraudTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 3: {
+            int i;
+            int code;
+            code = 0x3d;
+            if (flag_or_index != 0) {
+                code = 0x3c;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmTexturedGouraudQuad *)batch)->packets[0].code = code;
+                ((TmTexturedGouraudQuad *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmTexturedGouraudQuad *)batch + 1);
+            }
+            break;
+        }
+        case 4: {
+            int i;
+            int code;
+            code = 0x21;
+            if (flag_or_index != 0) {
+                code = 0x20;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmFlatTriangle *)batch)->packets[0].code = code;
+                ((TmFlatTriangle *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmFlatTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 5: {
+            int i;
+            int code;
+            code = 0x29;
+            if (flag_or_index != 0) {
+                code = 0x28;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmFlatQuad *)batch)->packets[0].code = code;
+                ((TmFlatQuad *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmFlatQuad *)batch + 1);
+            }
+            break;
+        }
+        case 6: {
+            int i;
+            int code;
+            code = 0x31;
+            if (flag_or_index != 0) {
+                code = 0x30;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmGouraudTriangle *)batch)->packets[0].code = code;
+                ((TmGouraudTriangle *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmGouraudTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 7: {
+            int i;
+            int code;
+            code = 0x39;
+            if (flag_or_index != 0) {
+                code = 0x38;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmGouraudQuad *)batch)->packets[0].code = code;
+                ((TmGouraudQuad *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmGouraudQuad *)batch + 1);
+            }
+            break;
+        }
+        case 8: {
+            int i;
+            int code;
+            code = 0x25;
+            if (flag_or_index != 0) {
+                code = 0x24;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactTexturedTriangle *)batch)->packets[0].code = code;
+                ((TmCompactTexturedTriangle *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactTexturedTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 9: {
+            int i;
+            int code;
+            code = 0x2d;
+            if (flag_or_index != 0) {
+                code = 0x2c;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactTexturedQuad *)batch)->packets[0].code = code;
+                ((TmCompactTexturedQuad *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactTexturedQuad *)batch + 1);
+            }
+            break;
+        }
+        case 10: {
+            int i;
+            int code;
+            code = 0x35;
+            if (flag_or_index != 0) {
+                code = 0x34;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactTexturedGouraudTriangle *)batch)->packets[0].code = code;
+                ((TmCompactTexturedGouraudTriangle *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactTexturedGouraudTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 11: {
+            int i;
+            int code;
+            code = 0x3d;
+            if (flag_or_index != 0) {
+                code = 0x3c;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactTexturedGouraudQuad *)batch)->packets[0].code = code;
+                ((TmCompactTexturedGouraudQuad *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactTexturedGouraudQuad *)batch + 1);
+            }
+            break;
+        }
+        case 12: {
+            int i;
+            int code;
+            code = 0x21;
+            if (flag_or_index != 0) {
+                code = 0x20;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactFlatTriangle *)batch)->packets[0].code = code;
+                ((TmCompactFlatTriangle *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactFlatTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 13: {
+            int i;
+            int code;
+            code = 0x29;
+            if (flag_or_index != 0) {
+                code = 0x28;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactFlatQuad *)batch)->packets[0].code = code;
+                ((TmCompactFlatQuad *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactFlatQuad *)batch + 1);
+            }
+            break;
+        }
+        case 14: {
+            int i;
+            int code;
+            code = 0x31;
+            if (flag_or_index != 0) {
+                code = 0x30;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactGouraudTriangle *)batch)->packets[0].code = code;
+                ((TmCompactGouraudTriangle *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactGouraudTriangle *)batch + 1);
+            }
+            break;
+        }
+        case 15: {
+            int i;
+            int code;
+            code = 0x39;
+            if (flag_or_index != 0) {
+                code = 0x38;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((TmCompactGouraudQuad *)batch)->packets[0].code = code;
+                ((TmCompactGouraudQuad *)batch)->packets[1].code = code;
+                batch = (unsigned long *)((TmCompactGouraudQuad *)batch + 1);
+            }
+            break;
+        }
+        }
+    }
+}
