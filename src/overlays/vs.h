@@ -1352,4 +1352,9 @@ typedef struct VsRespawnPlayer {
     unsigned char spawn_kind;
 } VsRespawnPlayer;
 
+typedef struct VsValueScale {
+    int limit;
+    int divisor;
+} VsValueScale;
+
 #endif

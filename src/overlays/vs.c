@@ -816,6 +816,16 @@ extern char D_80096AC0[2];
 
 #include "vs_menu.h"
 
+extern VsValueScale D_80099C10[];
+extern int D_80099C3C;
+extern int D_80099C44;
+extern int D_80099C54;
+extern int D_80099C5C;
+extern int func_8007D840(int value, int divisor);
+extern int func_8007D8CC(int value, int divisor);
+extern int func_8007D964(int value, int divisor);
+extern int func_8007D9F8(int value, int divisor);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14213,4 +14223,35 @@ void func_8007A1A8(GsOT *ot, VsEffects *state, GsCOORDINATE2 *coordinate)
     }
     D_80058ACC = (PACKET *)packet;
     PopMatrix();
+}
+
+// FUNCTION: VS.BIN:0x8007D718
+int func_8007D718(int selection, int value)
+{
+    int result;
+
+    if (value < 0) {
+        result = 0;
+    } else if (value > D_80099C10[selection].limit) {
+        result = 255;
+    } else {
+        switch (selection) {
+        case 5:
+            result = func_8007D840(value, D_80099C3C);
+            break;
+        case 6:
+            result = func_8007D8CC(value, D_80099C44);
+            break;
+        case 8:
+            result = func_8007D964(value, D_80099C54);
+            break;
+        case 9:
+            result = func_8007D9F8(value, D_80099C5C);
+            break;
+        default:
+            result = value * 255 / D_80099C10[selection].divisor;
+            break;
+        }
+    }
+    return result;
 }
