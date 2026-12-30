@@ -811,4 +811,6 @@ typedef union TmCameraWork {
     TmCameraState *camera;
 } TmCameraWork;
 
+void func_8006B5F4(BpPlayer *player);
+
 #endif

@@ -789,6 +789,10 @@ extern void func_800732CC(int course);
 extern void func_80074008(void);
 extern void func_800166A4(void);
 
+extern void func_8006F6F8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern void func_8006FC30(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
+extern void func_8006BFF8(BpCoursePlayer *player, int mode);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12170,4 +12174,238 @@ finished:
     func_8007F9B0((short)D_80094008);
     func_800166A4();
     func_80016804();
+}
+
+// FUNCTION: TM.BIN:0x8006B5F4
+void func_8006B5F4(BpPlayer *rider)
+{
+    BpCoursePlayer *player = (BpCoursePlayer *)rider;
+    BpSurfaceState *previous;
+    int speed;
+    long heading;
+    long velocity_heading;
+    unsigned int buttons;
+    unsigned int previous_buttons;
+    int state = player->course_state;
+    int reduced_score = player->motion.reduced_score;
+    int blocked = player->value_0740;
+    int offset;
+    VECTOR *start;
+    VECTOR *end;
+    BpSurfaceState *surface;
+    BpSurfaceState *query;
+    int angle;
+    unsigned int pressed;
+    int velocity_delta, entry_delta, turn_delta;
+
+    speed = player->speed;
+    velocity_heading = ratan2(player->velocity.vx, player->velocity.vz);
+    buttons = player->surface.kind;
+    start = 0;
+    previous_buttons = player->previous.kind;
+    end = 0;
+    func_80070A4C();
+    previous = &player->previous;
+    surface = &player->surface;
+    query = &player->probe;
+    player->contacts = 0;
+
+    if (state == 0) {
+        /* Find the segment that contains the previous position. */
+        if (previous->word_50 != -2 || previous->mode != 0 || reduced_score != 0 || blocked != 0)
+            goto update;
+        angle = previous->surface;
+        for (offset = 0; offset < D_8009C98C; offset++) {
+            if (D_8009C990[offset]->index <= angle &&
+                angle <= D_8009C990[offset][D_8009C998[offset] - 1].index) {
+                int point = func_8006BEE8((BpPlayer *)player, D_8009C990[offset],
+                                          (VECTOR *)&previous->x, offset, angle);
+                if (point >= 0) {
+                    player->course_list = offset;
+                    player->course_segment = point;
+                    break;
+                }
+            }
+        }
+        if (offset >= D_8009C98C) goto update;
+
+        start = &D_8009C990[player->course_list][player->course_segment].position;
+        end = &D_8009C990[player->course_list][player->course_segment + 1].position;
+        heading = ratan2(end->vx - start->vx, end->vz - start->vz);
+
+        /* Wrap differences to signed 12-bit angles. */
+        angle = (int)((unsigned int)(heading - velocity_heading) << 20) >> 20;
+        offset = 1;
+        if (angle > 0) offset = -1;
+        if (angle < 0) velocity_delta = -angle;
+        else velocity_delta = angle;
+        if (velocity_delta > 0x155) goto update;
+
+        angle = (int)((unsigned int)(heading - player->rotation.vy) << 20) >> 20;
+        if (angle < 0) entry_delta = -angle;
+        else entry_delta = angle;
+        angle = entry_delta;
+        if (angle <= 0x400) entry_delta = angle;
+        else entry_delta = 0x800 - angle;
+        if (entry_delta >= 0x155) {
+            state = func_8006F048(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+        } else if (player->course_input == 0) {
+            pressed = (buttons ^ previous_buttons) & buttons;
+            if ((pressed & D_8009B54A) || (pressed & D_8009B546)) {
+                state = func_8006F048(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+                if (state == 3) {
+                    if (pressed & D_8009B54A) {
+                        state = 1;
+                        player->course_input = 1;
+                    } else {
+                        state = 2;
+                        player->course_input = 2;
+                    }
+                }
+            }
+        }
+        if (state != 0) {
+            player->course_timer = 0;
+            player->course_offset = offset;
+        }
+    } else {
+        start = &D_8009C990[player->course_list][player->course_segment].position;
+        end = &D_8009C990[player->course_list][player->course_segment + 1].position;
+        heading = ratan2(end->vx - start->vx, end->vz - start->vz);
+    }
+update:
+    if (state != 0) {
+        surface->word_50 = 0;
+        query->y = 0x800;
+        query->surface = -1;
+        query->mode = 2;
+        query->kind = 0;
+        query->x = 0;
+        query->z = 0;
+        query->height = 0;
+        query->word_18 = 0;
+        query->word_54 = 0;
+        query->word_50 = 0;
+
+        if (state == 3) {
+            offset = player->course_offset;
+            angle = offset / 32;
+            if (offset != 0) {
+                if (offset < 0) angle -= 2;
+                else angle += 2;
+            }
+            if (buttons & D_8009B534) {
+                angle--;
+                if (offset >= 0) goto step_left;
+                offset += angle;
+                goto save_offset;
+            } else if (buttons & D_8009B536) {
+                angle++;
+                if (offset <= 0) goto step_right;
+                offset += angle;
+                goto save_offset;
+            } else if (angle == 0) {
+                if (previous_buttons & D_8009B534) {
+step_left:
+                    angle = -1;
+                } else if (previous_buttons & D_8009B536) {
+step_right:
+                    angle = 1;
+                }
+            }
+            offset += angle;
+save_offset:
+            player->course_offset = offset;
+        }
+
+        /* Advance along the segment and resolve the new surface. */
+        {
+            VECTOR *position = (VECTOR *)&surface->x;
+            player->course_heading = heading;
+            angle = func_8006F2A4(start, end, position, position, speed);
+            player->speed = speed;
+            player->velocity.vx = (speed >> 6) * (rsin(angle) >> 6);
+            player->velocity.vz = (speed >> 6) * (rcos(angle) >> 6);
+
+            func_8006E39C(position, surface->surface, surface, 0);
+            if (surface->surface >= 0) {
+                angle = func_8006E39C(position, surface->surface, query, 1);
+                if (query->surface >= 0) {
+                    if (surface->mode != 0) {
+                        offset = player->acceleration.vy;
+                        player->velocity.vy += offset / 30;
+                        surface->y += (player->velocity.vy >> 4) / 30;
+                        if (surface->y >= angle) surface->mode = 0;
+                    }
+                    if (surface->mode == 0) {
+                        surface->y = angle;
+                        player->velocity.vy = 0;
+                    }
+                    surface->word_50 = -2;
+                    query->word_18 = -1;
+                } else {
+                    int limit = 100;
+                    offset = surface->height - surface->y;
+                    if ((unsigned int)(surface->mode - 1) < 2) {
+                        if (offset <= 0) surface->mode = 0;
+                    } else if (offset <= limit) {
+                        surface->mode = 0;
+                        if (offset > 0) surface->y = surface->height - (offset >> 1);
+                    } else surface->mode = 2;
+                    surface->word_50 = 0;
+                    player->velocity.vy = 0;
+                }
+                query->y = surface->y;
+                query->mode = surface->mode;
+                func_8006F6F8(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x, surface->height);
+                func_8006FC30(player, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+            } else {
+                query->word_18 = 0;
+                *surface = *previous;
+            }
+        }
+
+        if (surface->x == end->vx && surface->z == end->vz) {
+            if (surface->mode == 0 && player->course_segment < D_8009C998[player->course_list] - 2)
+                player->course_segment++;
+            else state = 0;
+        } else if (surface->mode == 0) {
+            if (state == 3) state = 0;
+            angle = (int)((unsigned int)(heading - player->rotation.vy) << 20) >> 20;
+            if (angle < 0) {
+                angle = -angle;
+                player->turn_side = 0;
+            } else player->turn_side = -1;
+            if (angle <= 0x400) turn_delta = angle;
+            else turn_delta = 0x800 - angle;
+            if (turn_delta >= 0x155) {
+                offset = -0x400;
+                if (player->turn_side == 0) offset = 0x400;
+                state = 3;
+                player->rotation.vy = (int)((unsigned int)(heading + offset) << 20) >> 20;
+            }
+        }
+        player->acceleration.vx = 0;
+        player->acceleration.vy = 0;
+        player->acceleration.vz = 0;
+    } else {
+        func_8006BFF8(player, player->slow);
+    }
+
+    player->previous_contacts = player->contacts;
+    ((BpSurfacePlayer *)player)->surface = surface->surface;
+    player->location.entry = &D_8009D958[surface->surface];
+    player->location.related[0] = player->location.entry->related[0];
+    player->location.related[1] = player->location.entry->related[1];
+    player->location.related[2] = player->location.entry->related[2];
+    player->location.x = ((int *)player->location.entry->unknown_00)[0];
+    player->location.y = ((int *)player->location.entry->unknown_00)[1];
+    player->location.z = ((int *)player->location.entry->unknown_00)[2];
+    if (surface->word_50 == 0) {
+        state = 0;
+        player->course_heading = 0;
+        player->course_offset = 0;
+    }
+    player->course_state = state;
+    surface->kind = buttons;
 }
