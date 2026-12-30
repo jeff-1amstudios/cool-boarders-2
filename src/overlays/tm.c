@@ -68,7 +68,7 @@ extern unsigned char D_80093DE6;
 extern void func_8005E7D8(GsOT *ot, BpPlayer *player, int mode, int next_mode);
 extern void func_8005F998(BpPlayer *player);
 extern void func_8005FA04(BpPlayer *player, int state);
-extern void func_80060FCC(BpPlayer *player, int changing);
+extern int func_80060FCC(BpPlayer *player, int changing);
 extern void func_800748E4(BpPlayer *player, GsOT *ot, int *position, int mode, void *data);
 extern void GsScaleScreen(SVECTOR *scale);
 extern int func_8005D92C(int selection, int mode);
@@ -144,6 +144,8 @@ extern void func_80090020(int *source, int *destination);
 extern long func_8008F2B0(short x, short z);
 
 extern VECTOR D_80091F50;
+extern void func_800605C4(BpMotionPlayer *player, int progress, int unchanged);
+extern int GsSetRefView2L(GsRVIEW2 *view);
 
 extern int D_80091F80;
 extern int D_80091F84;
@@ -11735,4 +11737,137 @@ normal_update:
         SpuSetKey(0, 0x7f80ff);
         return result;
     }
+}
+
+// FUNCTION: TM.BIN:0x80060FCC
+int func_80060FCC(BpPlayer *player, int changing)
+{
+    TmCameraState *camera = (TmCameraState *)((TmFramePlayer *)player)->motion;
+    int state = camera->setup.state;
+    int result = 0;
+    int roll;
+    TmCameraWork scratch;
+    long speed;
+    int pitch;
+    int value;
+    int lean;
+    int animation;
+    int current = ((BpPlayerReset *)player)->value_0742;
+    int previous = ((BpPlayerReset *)player)->value_0740;
+
+    if (((BpPosePlayer *)player)->pose->amount >= 0) {
+        roll = 0;
+        func_80060DA4((BpPosePlayer *)player);
+        goto finish;
+    }
+
+    scratch.value = ((BpViewState *)camera)->timer;
+    if (scratch.value >= 0) {
+        scratch.value++;
+        if (scratch.value < 4) {
+            roll = 100;
+            if (state == 0) {
+                camera->setup.distance = (scratch.value * roll) / 4 + 250;
+                camera->setup.view.vpz = scratch.value << 7;
+                camera->setup.view.vrz = 0;
+            } else {
+                int remaining = 4 - scratch.value;
+                camera->setup.distance = (remaining * roll) / 4 + 250;
+                camera->setup.view.vpz = remaining << 7;
+                camera->setup.view.vrz = 0;
+            }
+            camera->setup.height = camera->setup.distance;
+            state = 1;
+        } else {
+            func_8005FA04(player, state);
+            scratch.value = -1;
+        }
+        ((BpViewState *)camera)->timer = scratch.value;
+    }
+
+    animation = ((TmFramePlayer *)player)->animation;
+    if (animation > 43) animation -= 42;
+    result = -1;
+    switch (state) {
+    case 2: {
+        do {
+            scratch.camera = (TmCameraState *)((TmFramePlayer *)player)->motion;
+            scratch.camera->setup.coordinate.coord = D_80058E20;
+            RotMatrixX(1024, &scratch.camera->setup.coordinate.coord);
+            scratch.camera->setup.coordinate.coord.t[1] = -1000;
+            scratch.camera->setup.coordinate.super = 0;
+            scratch.camera->setup.coordinate.flg = 0;
+            scratch.camera->saved_height = ((BpMotionPlayer *)player)->height;
+        } while (0);
+        camera->active = 0;
+        break;
+    }
+    case 5:
+        camera->active = 0;
+        break;
+    case 1: {
+        if (animation == 7) {
+            pitch = ((SbcBoardPlayer *)player)->unknown_caa;
+            if (((SbcBoardPlayer *)player)->reverse == 0) value = pitch + 170;
+            else value = pitch - 170;
+            ((SbcBoardPlayer *)player)->unknown_caa = value;
+        } else if (animation == 8) {
+            ((SbcBoardPlayer *)player)->unknown_caa = ((SbcBoardPlayer *)player)->secondary_pitch + ((SbcBoardPlayer *)player)->unknown_caa
+                - ((((SbcBoardPlayer *)player)->secondary_pitch + ((SbcBoardPlayer *)player)->unknown_caa) >> 2);
+        } else {
+            ((SbcBoardPlayer *)player)->unknown_caa = ((SbcBoardPlayer *)player)->secondary_pitch;
+        }
+        scratch.value = ((SbcBoardPlayer *)player)->secondary_pitch;
+        ((SbcBoardPlayer *)player)->unknown_caa = (int)((unsigned int)((SbcBoardPlayer *)player)->unknown_caa << 20) >> 20;
+        ((SbcBoardPlayer *)player)->secondary_pitch = ((SbcBoardPlayer *)player)->unknown_caa;
+        camera->active = func_8005FF98((SbcBoardPlayer *)player, camera->active, changing);
+        ((SbcBoardPlayer *)player)->secondary_pitch = scratch.value;
+        break;
+    }
+    case 0:
+        roll = ((TmFramePlayer *)player)->velocity.vx >> 6;
+        scratch.value = roll * roll;
+        roll = ((TmFramePlayer *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(scratch.value + roll * roll);
+        func_800605C4((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, changing);
+        camera->active = 0;
+        break;
+    case 6:
+        roll = ((TmFramePlayer *)player)->velocity.vx >> 6;
+        scratch.value = roll * roll;
+        roll = ((TmFramePlayer *)player)->velocity.vz >> 6;
+        speed = SquareRoot12(scratch.value + roll * roll);
+        func_800605C4((BpMotionPlayer *)player, ((speed * 36 / 10) * 17) / 11, changing);
+        camera->active = 0;
+        camera->setup.coordinate.coord.t[1] += 50;
+        break;
+    }
+
+    if (!changing) {
+        if (camera->setup.state == 1) {
+            if (((SbcBoardPlayer *)player)->reverse)
+                lean = ((BpPlayerReset *)player)->word_0024;
+            else
+                lean = -((BpPlayerReset *)player)->word_0024;
+            roll = lean * 360;
+            if (previous) {
+                scratch.value = (current - previous) * (90 - roll / 4096) * 128;
+                roll += scratch.value;
+            }
+            camera->setup.view.rz = roll;
+            goto finish;
+        }
+        roll = 0;
+        if (camera->setup.state != 5) {
+            camera->setup.view.rz = 0;
+            goto finish;
+        }
+    }
+    roll = camera->setup.view.rz;
+
+finish:
+    camera->setup.view.super->flg = 0;
+    GsSetRefView2L(&camera->setup.view);
+    camera->setup.view.rz = roll;
+    return result;
 }

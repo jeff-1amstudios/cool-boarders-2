@@ -798,4 +798,17 @@ typedef struct TmGameplayPlayer {
     BpRider *rider;
 } TmGameplayPlayer;
 
+typedef struct TmCameraState {
+    SbcCameraSetup setup;
+    unsigned char unknown_088[0x108];
+    int active;
+    unsigned char unknown_194[0x10];
+    int saved_height;
+} TmCameraState;
+
+typedef union TmCameraWork {
+    int value;
+    TmCameraState *camera;
+} TmCameraWork;
+
 #endif
