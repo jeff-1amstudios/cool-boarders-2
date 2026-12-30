@@ -16530,3 +16530,270 @@ unsigned char *func_800842A0(unsigned long *ot, unsigned char *packet, int x, in
     }
     return packet;
 }
+
+// FUNCTION: SBC2.BIN:0x8008B5D4
+void func_8008B5D4(GsDOBJ3 *object)
+{
+    SbcPmdWork work;
+    unsigned long *offsets;
+    unsigned char *base;
+    int remaining;
+    unsigned long header;
+    unsigned char *packets;
+    int code;
+
+    work.object = object;
+    offsets = work.object->base;
+    base = (unsigned char *)work.object->pmd;
+    remaining = *offsets++;
+
+    while (--remaining != -1) {
+        packets = base + *offsets++;
+        header = *(unsigned long *)packets;
+        work.flags = (header >> 16) & 0x10;
+        code = (header >> 16) & 0xF;
+        packets += sizeof(header);
+        switch (code) {
+        case 0: {
+            int i;
+
+            code = 0x25;
+
+            if (work.flags) {
+                code = 0x24;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdFT3 *)packets)->packets[0].code = code;
+                ((SbcPmdFT3 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdFT3);
+            }
+            break;
+        }
+        case 1: {
+            int i;
+
+            code = 0x2D;
+
+            if (work.flags) {
+                code = 0x2C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdFT4 *)packets)->packets[0].code = code;
+                ((SbcPmdFT4 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdFT4);
+            }
+            break;
+        }
+        case 2: {
+            int i;
+
+            code = 0x35;
+
+            if (work.flags) {
+                code = 0x34;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdGT3 *)packets)->packets[0].code = code;
+                ((SbcPmdGT3 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdGT3);
+            }
+            break;
+        }
+        case 3: {
+            int i;
+
+            code = 0x3D;
+
+            if (work.flags) {
+                code = 0x3C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdGT4 *)packets)->packets[0].code = code;
+                ((SbcPmdGT4 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdGT4);
+            }
+            break;
+        }
+        case 4: {
+            int i;
+
+            code = 0x21;
+
+            if (work.flags) {
+                code = 0x20;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdF3 *)packets)->packets[0].code = code;
+                ((SbcPmdF3 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdF3);
+            }
+            break;
+        }
+        case 5: {
+            int i;
+
+            code = 0x29;
+
+            if (work.flags) {
+                code = 0x28;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdF4 *)packets)->packets[0].code = code;
+                ((SbcPmdF4 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdF4);
+            }
+            break;
+        }
+        case 6: {
+            int i;
+
+            code = 0x31;
+
+            if (work.flags) {
+                code = 0x30;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdG3 *)packets)->packets[0].code = code;
+                ((SbcPmdG3 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdG3);
+            }
+            break;
+        }
+        case 7: {
+            int i;
+
+            code = 0x39;
+
+            if (work.flags) {
+                code = 0x38;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdG4 *)packets)->packets[0].code = code;
+                ((SbcPmdG4 *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdG4);
+            }
+            break;
+        }
+        case 8: {
+            int i;
+
+            code = 0x25;
+
+            if (work.flags) {
+                code = 0x24;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdFT3Compact *)packets)->packets[0].code = code;
+                ((SbcPmdFT3Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdFT3Compact);
+            }
+            break;
+        }
+        case 9: {
+            int i;
+
+            code = 0x2D;
+
+            if (work.flags) {
+                code = 0x2C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdFT4Compact *)packets)->packets[0].code = code;
+                ((SbcPmdFT4Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdFT4Compact);
+            }
+            break;
+        }
+        case 10: {
+            int i;
+
+            code = 0x35;
+
+            if (work.flags) {
+                code = 0x34;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdGT3Compact *)packets)->packets[0].code = code;
+                ((SbcPmdGT3Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdGT3Compact);
+            }
+            break;
+        }
+        case 11: {
+            int i;
+
+            code = 0x3D;
+
+            if (work.flags) {
+                code = 0x3C;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdGT4Compact *)packets)->packets[0].code = code;
+                ((SbcPmdGT4Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdGT4Compact);
+            }
+            break;
+        }
+        case 12: {
+            int i;
+
+            code = 0x21;
+
+            if (work.flags) {
+                code = 0x20;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdF3Compact *)packets)->packets[0].code = code;
+                ((SbcPmdF3Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdF3Compact);
+            }
+            break;
+        }
+        case 13: {
+            int i;
+
+            code = 0x29;
+
+            if (work.flags) {
+                code = 0x28;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdF4Compact *)packets)->packets[0].code = code;
+                ((SbcPmdF4Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdF4Compact);
+            }
+            break;
+        }
+        case 14: {
+            int i;
+
+            code = 0x31;
+
+            if (work.flags) {
+                code = 0x30;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdG3Compact *)packets)->packets[0].code = code;
+                ((SbcPmdG3Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdG3Compact);
+            }
+            break;
+        }
+        case 15: {
+            int i;
+
+            code = 0x39;
+
+            if (work.flags) {
+                code = 0x38;
+            }
+            for (i = 0; i < (int)(header & 0xFFFF); i++) {
+                ((SbcPmdG4Compact *)packets)->packets[0].code = code;
+                ((SbcPmdG4Compact *)packets)->packets[1].code = code;
+                packets += sizeof(SbcPmdG4Compact);
+            }
+            break;
+        }
+        }
+    }
+}
