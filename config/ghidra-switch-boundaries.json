@@ -1049,6 +1049,123 @@
           ]
         }
       ]
+    },
+    {
+      "identity": "SBC2.BIN:0x80065124",
+      "image": "SBC2.BIN",
+      "address": "0x80065124",
+      "end_exclusive": "0x80065450",
+      "previous_ranges": [
+        [
+          "0x80065124",
+          "0x80065288"
+        ],
+        [
+          "0x80065340",
+          "0x80065450"
+        ]
+      ],
+      "reference_sha256": "1837f2d8ca994310346c7ed6644d995c85280dcf4043f2621766416b12fa157b",
+      "instruction_sha256": "2d7d51b8d7a06c844535d6ca7390258720152108c74e9df218ca37dd255d1c2d",
+      "reviewed": true,
+      "evidence": [
+        "The six-entry dispatch at 0x80065280 branches into the omitted cases. The loop advances the table pointer by four bytes and checks the six-case bound. All handlers share the 88-byte frame and return at 0x80065448.",
+        "Pinned table edges and delay slots account for every nonzero instruction in the gap. The complete extent fits retained assembly with no other function, SDK entry, accepted C overlap or external direct interior transfer."
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80065280",
+          "table": "0x8008D23C",
+          "entries": 6,
+          "table_sha256": "0602c660ed6157a246fe175b29a06a9c2a491a6e57fe88b91e97a9ed21fc8e61",
+          "destinations": [
+            "0x80065288",
+            "0x800652A4",
+            "0x800652C4",
+            "0x800652E4",
+            "0x80065304",
+            "0x80065324"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "TM.BIN:0x8006319C",
+      "image": "TM.BIN",
+      "address": "0x8006319C",
+      "end_exclusive": "0x800634C8",
+      "previous_ranges": [
+        [
+          "0x8006319C",
+          "0x80063300"
+        ],
+        [
+          "0x800633B8",
+          "0x800634C8"
+        ]
+      ],
+      "reference_sha256": "86a2ad48d483eabbffaafdc6b321ad3ab4cd5f11807befd5bb164647c441a927",
+      "instruction_sha256": "8cee93187df197a4629809158fb1b397a171014e1659a24e4c2b169e3a68162b",
+      "reviewed": true,
+      "evidence": [
+        "The six-entry dispatch at 0x800632F8 branches into the omitted cases. The loop advances the table pointer by four bytes and checks the six-case bound. All handlers share the 88-byte frame and return at 0x800634C0.",
+        "Pinned table edges and delay slots account for every nonzero instruction in the gap. The complete extent fits retained assembly with no other function, SDK entry, accepted C overlap or external direct interior transfer."
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x800632F8",
+          "table": "0x800920E4",
+          "entries": 6,
+          "table_sha256": "146d3b7178e205ec3c67231657f1207ca89d7867e2a26f35af32a4f5ba70f956",
+          "destinations": [
+            "0x80063300",
+            "0x8006331C",
+            "0x8006333C",
+            "0x8006335C",
+            "0x8006337C",
+            "0x8006339C"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "VS.BIN:0x80064358",
+      "image": "VS.BIN",
+      "address": "0x80064358",
+      "end_exclusive": "0x80064684",
+      "previous_ranges": [
+        [
+          "0x80064358",
+          "0x800644BC"
+        ],
+        [
+          "0x80064574",
+          "0x80064684"
+        ]
+      ],
+      "reference_sha256": "034388773372b829104acb024fe4f846bd998553fcad414e89a57a281c092642",
+      "instruction_sha256": "18f5905090010687b601990e97a5c61ea094f9a016245c8aff2d1e95c83064c2",
+      "reviewed": true,
+      "evidence": [
+        "The six-entry dispatch at 0x800644B4 branches into the omitted cases. The loop advances the table pointer by four bytes and checks the six-case bound. All handlers share the 88-byte frame and return at 0x8006467C.",
+        "Pinned table edges and delay slots account for every nonzero instruction in the gap. The complete extent fits retained assembly with no other function, SDK entry, accepted C overlap or external direct interior transfer."
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x800644B4",
+          "table": "0x80095C38",
+          "entries": 6,
+          "table_sha256": "331fcd3c970e728a0c5a0a5930cacf7bc4e5cbb82e7a21b2d93d3bfa4a1c079e",
+          "destinations": [
+            "0x800644BC",
+            "0x800644D8",
+            "0x800644F8",
+            "0x80064518",
+            "0x80064538",
+            "0x80064558"
+          ]
+        }
+      ]
     }
   ]
 }
