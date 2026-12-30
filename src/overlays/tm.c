@@ -190,7 +190,7 @@ extern BpRiderCourseScales D_8009265C;
 extern BpRiderProfile D_80093F1C[8];
 extern int D_8009400C;
 
-extern unsigned int D_8009C8D0;
+extern TmRelativeTableHeader *D_8009C8D0;
 extern unsigned int D_8009C8D8;
 extern TmSetupRecord **D_8009C8B8;
 extern TmSetupRecord **D_8009C8BC;
@@ -792,6 +792,22 @@ extern void func_800166A4(void);
 extern void func_8006F6F8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_8006FC30(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern void func_8006BFF8(BpCoursePlayer *player, int mode);
+
+extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int func_80062E7C(void);
+extern TmRelativeTableHeader *D_8009C8D4;
+extern TmRelativeTableHeader *D_8009C8C0;
+extern int D_8009DD28[];
+extern int D_8009DD24[];
+extern unsigned int D_8009E1AC[];
+extern unsigned int D_8009E1B0[];
+extern unsigned int D_8009E1B4[];
+extern BpModelHeader *D_8009C8C4;
+extern BpModelHeader *D_800A1890;
+extern unsigned char *D_800A188C;
+extern BpModelHeader *D_800A1D7C;
+extern int D_8009C8DC;
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3155,7 +3171,7 @@ void func_80064304(BpSetupState *first, void *second, int player, int special)
 
     switch (player) {
     case 0:
-        coordinate = D_8009C8D0;
+        coordinate = (unsigned int)D_8009C8D0;
         break;
     case 1:
         coordinate = D_8009C8D8;
@@ -12408,4 +12424,161 @@ save_offset:
     }
     player->course_state = state;
     surface->kind = buttons;
+}
+
+// FUNCTION: TM.BIN:0x80062818
+int func_80062818(FileLoadState *state, SbcSelectionState *selection)
+{
+    SelectionSettings *players = (SelectionSettings *)selection;
+    int course = selection->selection;
+    int first = players[0].values[0];
+    int selected1 = players[0].values[4];
+    int second = players[1].values[0];
+    int selected2 = players[1].values[4];
+    DVECTOR image = {0x240, 0}, clut = {0x300, 0x1ed};
+    DVECTOR image1 = {0x200, 0}, image2 = {0x200, 0x40};
+    DVECTOR clut1 = {0x300, 0x1ef}, clut2 = {0x300, 0x1f6};
+    short variant1 = players[0].values[1], variant2 = players[1].values[1];
+    DVECTOR image3 = {0x200, 0x80};
+    int texture1 = selected1 + 4;
+    int texture2 = selected2 + 4;
+    int board1 = (short)(variant1 / 3) + 1;
+    DVECTOR image4 = {0x220, 0x80};
+    DVECTOR clut3 = {0x300, 0x1f0}, clut4 = {0x300, 0x1f7};
+    int board2 = (short)(variant2 / 3) + 1;
+    RECT rect;
+    TmRelativeTableHeader *archive = (TmRelativeTableHeader *)state->unknown_20[0];
+    int i, count;
+    unsigned int offset, dest;
+    BpRenderEntry *src;
+    int flip_first = -(D_80010CE4[first] != 0);
+    int flip_second = -(D_80010CE4[players[1].values[0]] != 0);
+
+    do {
+        func_8001EFE4(archive, clut.vx, clut.vy, image.vx, image.vy);
+    } while (0);
+    DrawSync(0);
+    func_8001F378((void *)state->unknown_20[0]);
+    archive = (TmRelativeTableHeader *)state->file_18;
+    state->unknown_20[0] = 0;
+    func_8008B1A4(archive);
+    if (first != 5) {
+        func_8001ED74(((void **)archive)[texture1], clut1.vx, clut1.vy, image1.vx, image1.vy);
+        DrawSync(0);
+        if (board1 < 4) {
+            do {
+                func_8001ED74(((void **)archive)[board1], clut3.vx, clut3.vy, image3.vx, image3.vy);
+            } while (0);
+            DrawSync(0);
+        }
+    }
+    if (second != 5) {
+        func_8001ED74(((void **)archive)[texture2], clut2.vx, clut2.vy, image2.vx, image2.vy);
+        DrawSync(0);
+        if (board2 < 4) {
+            func_8001ED74(((void **)archive)[board2], clut4.vx, clut4.vy, image4.vx, image4.vy);
+            DrawSync(0);
+        }
+    }
+    func_8001F378(state->file_18);
+    state->file_18 = 0;
+    if (players[0].values[4] == 23) {
+        rect.w = 256;
+        rect.h = 1;
+        rect.x = clut1.vx;
+        rect.y = clut1.vy;
+        LoadImage(&rect, (unsigned long *)0x801F1E00);
+        rect.w = 64;
+        rect.h = 64;
+        rect.x = image1.vx;
+        rect.y = image1.vy;
+        LoadImage(&rect, (unsigned long *)0x801F2000);
+    }
+    func_80064690(flip_first, flip_second);
+
+    D_8009C8D0 = (TmRelativeTableHeader *)state->file_14;
+    func_8008B1A4(D_8009C8D0);
+    D_8009C8D4 = (TmRelativeTableHeader *)state->mode;
+    if (D_8009C8D4) {
+        func_8008B1A4(D_8009C8D4);
+    }
+    D_8009C8BC = (TmSetupRecord **)state->file_17;
+    if (D_8009C8BC) {
+        func_8008B1A4((TmRelativeTableHeader *)D_8009C8BC);
+    }
+    D_8009C8B8 = (TmSetupRecord **)D_8009C8D4;
+    if (D_8009C8B8) {
+        count = ((TmRelativeTableHeader *)D_8009C8B8)->count;
+        for (i = 1; i <= count; i++) {
+            func_800918C4(&D_8009C8B8[i]->word_00);
+        }
+    }
+    if (D_8009C8BC) {
+        count = ((TmRelativeTableHeader *)D_8009C8BC)->count;
+        for (i = 1; i <= count; i++) {
+            func_800918C4(&D_8009C8BC[i]->word_00);
+        }
+    }
+
+    /* Each pair in the table supplies a model and its scene. */
+    i = 0;
+    D_8009C8C0 = (TmRelativeTableHeader *)state->file_13;
+    func_8008B1A4(D_8009C8C0);
+    do {
+        offset = i * sizeof(TmCourseResources);
+        *(BpModelHeader **)((char *)&D_8009DD20 + offset) = ((BpModelHeader **)D_8009C8C0)[i * 2 + 1];
+        *(unsigned char *volatile *)((char *)D_8009DD1C + offset) =
+            ((unsigned char **)D_8009C8C0)[i * 2 + 2];
+        *(int *)((char *)D_8009DD24 + offset) = 19666;
+        *(int *)((char *)D_8009DD28 + offset) = -33748;
+        func_8006F560(D_8009DD1C[i * (sizeof(TmCourseResources) / 4)], 0);
+        count = 0;
+        src = D_8009D958;
+        *(TmCourseSegment **)((char *)&D_8009DD18 + offset) = (TmCourseSegment *)src;
+        do {
+            unsigned int *words = (unsigned int *)src[count].unknown_00;
+            dest = offset + count * 12;
+            *(unsigned int *)((char *)D_8009E1AC + dest) = words[0];
+            *(unsigned int *)((char *)D_8009E1B0 + dest) = words[1];
+            *(unsigned int *)((char *)D_8009E1B4 + dest) = words[2];
+            count++;
+        } while (count < 8);
+        i++;
+    } while (i < 13);
+
+    D_8009C8CC = 0;
+    D_8009C8C4 = D_800A1890;
+    D_8009C8C8 = D_800A188C;
+    func_8006F560(D_800A188C, 0);
+    D_800A1D7C = ((BpModelHeader **)D_8009C8C0)[5];
+    D_8009C8DC = 0;
+    GsMapModelingData((unsigned long *)&D_800A1D7C->unknown_04);
+
+    do {
+        switch (course) {
+        case 3:
+        case 4:
+            D_8009C940 = ((BpModelHeader **)D_8009C8C0)[4];
+            D_8009DB8C = 0;
+            break;
+        case 9:
+            D_8009DB8C = ((void **)D_8009C8C0)[4];
+            D_8009C940 = 0;
+            break;
+        case 13:
+            D_8009DB8C = ((void **)D_8009C8C0)[27];
+            D_8009C940 = 0;
+            break;
+        default:
+            D_8009C940 = 0;
+            D_8009DB8C = 0;
+        }
+    } while (0);
+    if (D_8009C940) {
+        GsMapModelingData((unsigned long *)&D_8009C940->unknown_04);
+    }
+    do {
+        first = func_80062E7C();
+        return first;
+    } while (0);
 }
