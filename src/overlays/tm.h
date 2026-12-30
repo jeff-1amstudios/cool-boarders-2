@@ -828,4 +828,11 @@ typedef struct TmTriggerChoices {
 
 void func_8006FC30(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 
+typedef struct TmFinishAnimation {
+    int animations[2];
+    int index;
+    int step;
+    int unused;
+} TmFinishAnimation;
+
 #endif

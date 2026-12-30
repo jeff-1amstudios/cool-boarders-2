@@ -755,7 +755,7 @@ extern void func_8005F7B4(void);
 extern void func_8005F7EC(void);
 extern void func_80064FCC(BpPlayer *player, int side, int mode);
 extern int func_80068C08(int sample_index);
-extern int func_8007219C(BpPlayer *player, int mode);
+extern int func_8007219C(BpPlayer *player, BpPlayer *second);
 extern void func_800725D8(BpPlayer *player, int side, int mode);
 extern void func_800727F0(void);
 extern int func_80072D10(GsOT *ot, char **labels, int count, int x, int y,
@@ -13647,4 +13647,140 @@ void func_800711D4(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int surface
     if (mode <= 0)
         D_8009C9B8 = 0;
     motion->event = -1;
+}
+
+// FUNCTION: TM.BIN:0x8007219C
+int func_8007219C(BpPlayer *player, BpPlayer *second)
+{
+    int delay;
+    int volume;
+    int rank;
+    int timer;
+    unsigned int buttons;
+    unsigned int input;
+    unsigned int previous;
+    int i;
+    int sample;
+    int sound_mode;
+    BpSamplePlayer *current;
+    TmFinishAnimation finish[1];
+    short *airborne = &((BpMotionPlayer *)player)->airborne;
+
+    delay = 0;
+    volume = 0x80;
+    rank = func_80074238();
+    ((TmGameplayPlayer *)player)->action = 0;
+    ((BpPlayerReset *)player)->word_0754 = 0;
+    ((BpPlayerReset *)player)->value_001a = 0;
+    ((BpPlayerInit *)player)->byte_4917 = 0;
+    ((TmGameplayPlayer *)player)->velocity.vx /= 2;
+    ((TmGameplayPlayer *)player)->velocity.vz /= 2;
+    timer = 30;
+    do {
+        func_8005B7AC();
+        buttons = func_80074028();
+        func_800740DC(buttons);
+        if (delay != 0) {
+            delay--;
+            buttons = 0;
+            input = 0;
+        } else {
+            if (*airborne == 0) {
+                buttons = D_8009B534 | D_8009B53C;
+                timer--;
+            } else {
+                buttons = D_8009B53C;
+            }
+            input = buttons;
+        }
+        ((TmGameplayPlayer *)player)->surfaces[0].kind = buttons;
+        if (second != 0) {
+            ((TmGameplayPlayer *)second)->surfaces[0].kind = input;
+        }
+        func_80064FCC(player, 0, 0);
+        if (second != 0) {
+            func_80064FCC(second, 0, 0);
+        }
+        func_8005F084(2, 0);
+        func_8005E6BC(player, ((TmGameplayPlayer *)player)->render_state);
+        func_8005D28C(5, 5, -1);
+    } while (timer != 0);
+    func_8007E06C(0);
+    func_80068C08(14);
+    ((BpPlayerDefaults *)player)->word_07f4 = 0;
+    ((BpPlayerDefaults *)player)->word_07f8 = rank;
+    ((TmGameplayPlayer *)player)->opponent.status.remaining = -1;
+    timer = 75;
+    do {
+        func_8005B7AC();
+        buttons = func_80074028();
+        func_800740DC(buttons);
+        for (i = 0; i < 1; i++) {
+            func_80071E3C((BpMotionPlayer *)(&D_8009D978)[i], 0x24, 2, 0);
+        }
+        func_8005F084(2, 0);
+        func_8005D28C(5, 5, -1);
+        timer--;
+    } while (timer > 0);
+    if (rank < 3) {
+        sample = 13;
+        rand();
+        sound_mode = -1;
+        finish[0].animations[0] = 0x5A;
+        finish[0].animations[1] = 0x5B;
+    } else if (rank < 8) {
+        sound_mode = -1;
+        sample = 13;
+        finish[0].animations[0] = 0x5C;
+        finish[0].animations[1] = 0x5D;
+    } else {
+        sample = 14;
+        rand();
+        sound_mode = -1;
+        finish[0].animations[0] = 0x5E;
+        finish[0].animations[1] = 0x5F;
+    }
+    finish[0].unused = 0;
+    finish[0].index = 0;
+    finish[0].step = 1;
+    func_80015C8C(0x5CE, 0x100000, sample, volume);
+    func_80068C4C(sound_mode, *(short *)D_8009DBBC->unknown_00);
+    timer = 120;
+    D_8009DBF0 = 0;
+    do {
+        previous = buttons;
+        func_8005B7AC();
+        buttons = func_80074028();
+        func_800740DC(buttons);
+        func_8005B904(D_8009DB6C, D_8009DBF0);
+        for (i = 0; i < 1; i++) {
+            TmFinishAnimation *record = &finish[i];
+            current = (BpSamplePlayer *)(&D_8009D978)[i];
+            if (current->playback.animation.word_4e0 == record->animations[0] &&
+                current->playback.animation.word_4dc == -1) {
+                record->index = 1;
+                record->step = 2;
+            }
+            func_80071E3C((BpMotionPlayer *)(&D_8009D978)[i],
+                          record->animations[record->index], record->step, 0);
+        }
+        func_8005F084(2, 0);
+        func_8005D28C(5, 5, -1);
+        if (((buttons ^ previous) & buttons & D_8009B54E) != 0) {
+            timer = timer > 0 ? 0 : timer;
+        }
+        if (timer == 0) {
+            i = D_8009DBF0 + 5;
+            if (i < 256) D_8009DBF0 = i;
+            else D_8009DBF0 = 255;
+        }
+        if (D_8009DBF0 != 0 && volume != 0) {
+            func_80015D84(0x100000, volume);
+            volume -= 3;
+            if (volume < 0) volume = 0;
+        }
+        if (timer > 0) timer--;
+    } while (D_8009DBF0 != 255);
+    SpuSetKey(0, 0x100000);
+    return 6;
 }
