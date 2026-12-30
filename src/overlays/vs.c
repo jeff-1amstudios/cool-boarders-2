@@ -707,8 +707,8 @@ extern void func_8006D26C(VsCoursePlayer *player, int fallback);
 
 extern unsigned char D_8009D750[];
 extern CVECTOR D_800959DC;
-extern void *D_8009D690;
-extern void *D_8009D694;
+extern GsOT_TAG *D_8009D690;
+extern GsOT_TAG *D_8009D694;
 extern unsigned char D_800979CC[];
 extern unsigned char D_800979CD[];
 extern unsigned char D_800979CE[];
@@ -729,7 +729,7 @@ extern short *D_8009D6CC;
 extern short D_800A2178;
 extern BpMenuEntry *D_800A217C;
 extern unsigned char D_800A34E8;
-extern int D_800A3638;
+extern char *D_800A3638[6];
 extern void func_8001742C(int fade_step);
 extern unsigned char func_8001BCB4(int countdown, unsigned char value);
 extern void func_8001E414(void);
@@ -758,6 +758,18 @@ extern SVECTOR D_8009D650;
 extern int func_8005ED74(VECTOR *, MATRIX *, VECTOR *);
 extern void func_8008EE8C(GsDOBJ2 *, GsOT *, int, u_long *);
 #include "vs_render.h"
+
+extern unsigned int func_8005BA10(unsigned int value, int mode);
+extern void func_8005BAB0(int value);
+extern void func_8005BC80(int mode);
+extern void func_800642D8(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void func_80064D2C(VsResourceAllocation *player, VsSurfaceState *surface, int mode,
+                          int count, int side, int option);
+extern void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, int reset_position);
+extern BpMenuEntry D_800975C8[];
+extern int D_800A2180;
+extern char D_800959C8[9];
+extern char D_800959D4[7];
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -12403,4 +12415,187 @@ void func_8005E388(GsOT *ot, short *state, void *position,
             }
         }
     }
+}
+
+// FUNCTION: VS.BIN:0x8005AF34
+void func_8005AF34(int course, int mode, int selection, int flags, int option)
+{
+    int i;
+    int load_mode = option;
+    int tag_offset;
+    int offset;
+    GsOT *ot;
+    GsOT *ot_base;
+    BpInputEntry *input;
+    int value;
+    GsOT *other_ot;
+    VsObjectState *base;
+    unsigned char *third;
+    int first_offset = 0x80;
+    int second_offset = 0x380;
+    VsObjectState *data;
+    unsigned int character_index;
+    unsigned int buffer_index;
+    int character;
+    int variant;
+    int side;
+    int player_mode;
+    BpMenuEntry *entry;
+
+    D_8009D6B8 = 0;
+    func_8005BA10(0, 0);
+    D_8009D6BC = 0;
+    func_8005BAB0(2);
+    i = 0;
+    ot_base = D_800A20F0[0];
+    other_ot = ot_base + 1;
+    tag_offset = 0;
+    ot = ot_base;
+    D_800975C4 = 0;
+    do {
+        func_800642D8(ot, ((VsAllocationPair *)((char *)D_800A2140 + tag_offset))->first, 11);
+        ot += 2;
+        i++;
+        func_800642D8(other_ot, ((VsAllocationPair *)((char *)D_800A2140 + tag_offset))->second, 11);
+        other_ot += 2;
+        tag_offset += sizeof(*D_800A2140);
+    } while (i < 2);
+
+    D_800A3234 = 1;
+    func_8005BC80(1);
+    /* Keep the setup phases scoped separately for register allocation. */
+    do {
+        func_800642D8(D_8009D668, D_8009D690, 4);
+        func_800642D8(D_8009D668 + 1, D_8009D694, 4);
+        i = 0;
+        base = (VsObjectState *)D_8009D6D0;
+        third = &base->unknown_0080[0xd00];
+        data = base;
+        offset = 0;
+    } while (0);
+    /* Each reverse object shares the second and third buffers with its player. */
+    do {
+        character_index = 0;
+        if (i != 0) character_index = i != 2;
+        input = (BpInputEntry *)D_800A34B8 + character_index;
+        character = input->value;
+        variant = input->mode;
+        value = -1;
+        switch (i) {
+        case 2: buffer_index = 0; break;
+        case 3: buffer_index = 1; break;
+        default: buffer_index = i; break;
+        }
+        if ((unsigned int)i >= 2) character = ~character;
+        func_800647E8(data, i, character, variant, value,
+            offset + (int)((unsigned char *)base + first_offset),
+            buffer_index * sizeof(*data) + (int)((unsigned char *)base + second_offset),
+            buffer_index * sizeof(*data) + (int)third);
+        if ((unsigned int)i < 2)
+            ((VsObjectState *)(D_8009D6D0 + offset))->flag_5b = 0x80;
+        data++;
+        i++;
+        offset += sizeof(*data);
+    } while (i < 4);
+
+    i = 0;
+    D_8009D6CC = D_8009D6C4[0];
+    do {
+        side = 1;
+        if (i == 0) side = -1;
+        do {
+            player_mode = mode;
+            if (i == 1) player_mode = -(D_80010CE4[D_800A34B8->unknown_00[5]] != 0);
+        } while (0);
+        func_80064D2C(D_800A3260[i], D_8009D6C4[i], player_mode, 6, side, load_mode);
+        func_8005FD5C((VsSpawnPlayerView *)D_800A3260[i],
+                      (VsSpawn *)(D_8009D6D0 + i * sizeof(*data)), 0, 0);
+        i++;
+    } while (i < 2);
+
+    do {
+        D_800A217C = D_800975C8 + course * 10;
+    } while (0);
+    i = 0;
+    entry = D_800A217C;
+    do {
+        entry->enabled = ~entry->value >> 31;
+        i++;
+        entry++;
+    } while (i < 10);
+
+    D_800A2180 = -1;
+    D_800A34E8 = 0;
+    ((unsigned char *)&D_800A2188.tag)[3] = 3;
+    D_800A2188.code = 0x60;
+    D_800A2188.r0 = 0;
+    D_800A2188.g0 = 0;
+    D_800A2188.b0 = 0;
+    D_800A2188.code = 0x62;
+    D_800A2188.x0 = -D_80058E10 / 2;
+    D_800A2188.y0 = -D_80058E18 / 2;
+    D_800A2188.w = D_80058E10;
+    D_800A2188.h = D_80058E18;
+    SetDrawMode(&D_800A21A8, 0, 0, GetTPage(0, 1, 0, 0), 0);
+
+    D_800A34B4 = 0;
+    ((unsigned char *)&D_800A2198.tag)[3] = 3;
+    D_800A2198.code = 0x60;
+    D_800A2198.r0 = 0;
+    D_800A2198.g0 = 0;
+    D_800A2198.b0 = 0;
+    D_800A2198.code = 0x62;
+    D_800A2198.x0 = -D_80058E10 / 2;
+    D_800A2198.y0 = -D_80058E18 / 2;
+    D_800A2198.w = D_80058E10;
+    D_800A2198.h = D_80058E18;
+    SetDrawMode(&D_800A21B4, 0, 0, GetTPage(0, 2, 0, 0), 0);
+
+    for (i = 0; i < 6; i++) {
+        D_800A3638[i] = 0;
+    }
+    do {
+        D_800A3638[2] = D_800959C8;
+        D_800A3638[3] = D_800959D4;
+        D_800A2178 = (short)selection;
+    } while (0);
+    do {
+        D_800A21C0 = flags;
+        /* The menu loop already ended at 6. This redundant assignment and
+         * switch keep GCC's loop-exit load while all paths store 5. */
+        if (mode) i = 6;
+        switch (i) {
+        case 1: D_800A34C0 = 5; break;
+        case 2: D_800A34C0 = 5; break;
+        default: D_800A34C0 = 5; break;
+        }
+    } while (0);
+
+    i = 0;
+    D_8009D648.vx = 0x1000;
+    D_8009D648.vy = 0x1000;
+    D_8009D648.vz = 0x1000;
+    D_8009D650.vx = 0x1000 >> D_800975C0;
+    D_8009D650.vy = D_8009D650.vx;
+    D_8009D650.vz = D_8009D650.vx;
+    do {
+        if (((VsSpawnPlayerView *)D_800A3260[i])->spawn->variant == 5)
+            (&D_8009D658)[i] = 0xc00;
+        else
+            (&D_8009D658)[i] = 0x1000;
+        i++;
+    } while (i < 2);
+
+    for (i = 0; i < 5; i++) {
+        D_800A21C4[i] = 0;
+    }
+    D_8009D6B0 = 0;
+    switch (((VsSelectionOptionView *)D_800A34B8)->option) {
+    case 0: D_8009D6A4 = 2; break;
+    case 1: D_8009D6A4 = 1; break;
+    case 2: D_8009D6A4 = 3; break;
+    default: D_8009D6A4 = 4; break;
+    }
+    D_8009D6AC = 0;
+    D_8009D6A8 = ((short *)D_800A34B8)[15] != 0;
 }

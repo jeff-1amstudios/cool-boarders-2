@@ -1174,4 +1174,6 @@ typedef struct VsPlayerResources {
 
 int func_8005B5A8(void);
 
+void func_8005AF34(int course, int mode, int selection, int flags, int option);
+
 #endif
