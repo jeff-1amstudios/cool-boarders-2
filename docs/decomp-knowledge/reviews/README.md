@@ -202,3 +202,5 @@ Reviewed 2026-12-30: [shared TM caller rejections 1798609094491033000](179860909
 - [Interrupted TM continuation, 2026-12-30](1798614662489633000.md): 28 notes, 25 exact acceptances, three preserved deferrals and bounded popup replay repair.
 
 - [Interrupted VS replay continuation, 2026-12-30](1798626501078736000.md): nineteen notes, fifteen exact acceptances and a REG-W001 delay-scheduling refinement.
+
+- [Caller donor replay recovery, 2026-12-30](1798636297205645000.md): two notes and exact acceptances, including SBC1:0x80062B68; two bounded caller branch repairs.
