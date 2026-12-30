@@ -812,6 +812,9 @@ extern void func_80075EDC(GsOT *ot, int x, int y, int mode);
 
 extern int D_80097FFC;
 extern char D_80096AB4[9];
+extern char D_80096AC0[2];
+
+#include "vs_menu.h"
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -13850,5 +13853,92 @@ int func_800740F4(GsOT *ot, unsigned char *text, int column, int line,
     vs_draw_choice(ot, D_80097FFC,
                    line * D_800A3288[D_800A348C].sprite.h - (D_80058E18 >> 1),
                    width, D_800A3288[D_800A348C].sprite.h);
+    return result;
+}
+
+// FUNCTION: VS.BIN:0x80074454
+int func_80074454(GsOT *ot, void *menu, int item_count, int column, int y,
+                   unsigned int buttons, unsigned int previous)
+{
+    unsigned short count = item_count;
+    short x = column;
+    unsigned short start_y;
+    int cell_width = D_800A3288[D_800A348C].sprite.w;
+    short width = cell_width << 5;
+    unsigned short height;
+    int result;
+    int i;
+    int row;
+
+    start_y = y;
+    height = D_800A3288[D_800A348C].sprite.h;
+
+    if (((char **)menu)[D_800A23F8] == 0) {
+        for (i = 0; i < (short)count; i++) {
+            if (((char **)menu)[i] != 0)
+                break;
+        }
+        D_800A23F8 = i;
+    }
+    if (((buttons ^ previous) & buttons) & 0x40) {
+        result = D_800A23F8;
+        if (ot)
+            func_80016860(0x12, 0x80);
+    } else if (((buttons ^ previous) & buttons) & 0x8B0) {
+        result = -2;
+    } else {
+        result = -1;
+        if (((buttons ^ previous) & buttons) & 0x1000) {
+            if (ot)
+                func_80016860(0x11, 0x80);
+            do {
+                D_800A23F8--;
+                if (D_800A23F8 < 0)
+                    D_800A23F8 = (short)count - 1;
+            } while (((char **)menu)[D_800A23F8] == 0);
+        }
+        if (((buttons ^ previous) & buttons) & 0x4000) {
+            if (ot)
+                func_80016860(0x11, 0x80);
+            do {
+                D_800A23F8++;
+                if (D_800A23F8 == (short)count)
+                    D_800A23F8 = 0;
+            } while (((char **)menu)[D_800A23F8] == 0);
+        }
+    }
+    if (((char **)menu)[D_800A23F8] == 0) {
+        for (i = 0; i < (short)count; i++) {
+            if (((char **)menu)[i] != 0)
+                break;
+        }
+        D_800A23F8 = i;
+    }
+    if (ot) {
+        func_80093B28(D_800A348C, 0, 128, 128, 128);
+        row = 0;
+        for (i = 0; i < (short)count; i++) {
+            if (((char **)menu)[i]) {
+                if (i == D_800A23F8) {
+                    func_80093B28(D_800A348C, 0, 0, 255, 0);
+                    func_80093800(&ot->org[3], D_800A348C,
+                                   (unsigned char *)((char **)menu)[i], x, (short)start_y + row, 0);
+                    if (x < 0) {
+                        vs_menu_highlight(ot, -width / 2,
+                                          ((short)start_y + row) * (short)height - (D_80058E18 >> 1),
+                                          width, height);
+                    } else {
+                        func_80093800(&ot->org[3], D_800A348C, (unsigned char *)D_80096AC0,
+                                       x - 2, (short)start_y + row, 0);
+                    }
+                    func_80093B28(D_800A348C, 0, 128, 128, 128);
+                } else {
+                    func_80093800(&ot->org[3], D_800A348C,
+                                   (unsigned char *)((char **)menu)[i], x, (short)start_y + row, 0);
+                }
+                row++;
+            }
+        }
+    }
     return result;
 }
