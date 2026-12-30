@@ -833,6 +833,11 @@ extern VsSoundTable D_80096C7C;
 extern unsigned short D_800478D0;
 extern CardAudioSettings card_audio_settings;
 
+extern int abs(int value);
+extern VsSteeringChances D_80096C90;
+extern short D_800A2514[8];
+extern short D_800A2524[8];
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14387,4 +14392,150 @@ int func_8007DCF8(int speed, short angle, int active, int mode, int extra)
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseClock(D_800A24BC);
     return result;
+}
+
+// FUNCTION: VS.BIN:0x8007E628
+unsigned int func_8007E628(int lane, short row, int x, int z, int unused,
+                          short heading, int speed, int maximum_speed, short disabled,
+                          int unused2, int direction, short reverse)
+{
+    short angles[2];
+    short difference;
+    short error;
+    unsigned int turn;
+    unsigned int buttons;
+    short previous_heading;
+    short next;
+    unsigned short flags;
+    short speed_percent;
+    int dx, dz;
+    short offset_x;
+    int distance_squared;
+    VsSteeringChances chances = D_80096C90;
+
+    buttons = 0;
+    /* Both route orientations use the stored world coordinates here. */
+    if (reverse != 0) {
+        previous_heading = func_8007EDE0(D_800A24D4[lane], D_800A24F4[lane], x, z);
+    } else {
+        previous_heading = func_8007EDE0(D_800A24D4[lane], D_800A24F4[lane], x, z);
+    }
+    D_800A24D4[lane] = x;
+    D_800A24F4[lane] = z;
+    if (disabled != 0) {
+        return 0;
+    }
+
+    if (D_800A2514[lane] == direction) {
+        if (D_800A2524[lane] != 0) {
+            if (direction < 0) {
+                return 0x2000;
+            }
+            if (direction > 0) {
+                return 0x8000;
+            }
+        }
+    } else {
+        D_800A2514[lane] = direction;
+        if (rand() % 100 < chances.values[lane]) {
+            D_800A2524[lane] = 1;
+        } else {
+            D_800A2524[lane] = 0;
+        }
+    }
+
+    offset_x = ((VsControlPathRow *)D_800A24D0)[row].offset_x[lane];
+    if (offset_x != 0 || ((VsControlPathRow *)D_800A24D0)[row].offset_z[lane] != 0) {
+        if (reverse != 0) {
+            dx = x - (-D_800A24D0[row].x[lane] - offset_x);
+        } else {
+            dx = x - (D_800A24D0[row].x[lane] + offset_x);
+        }
+        dx *= dx;
+        dz = z - (D_800A24D0[row].z[lane] +
+                  ((VsControlPathRow *)D_800A24D0)[row].offset_z[lane]);
+        dz *= dz;
+        distance_squared = dx + dz;
+        if (distance_squared < 12000000) {
+            buttons |= 0x40;
+            if (distance_squared < 800000) {
+                return 0;
+            }
+            return buttons;
+        }
+    }
+
+    flags = ((VsControlPathRow *)D_800A24D0)[row].flags[lane];
+    if (flags & 1) {
+        buttons |= 0x1000;
+    } else if (flags & 2) {
+        buttons |= 0x4000;
+    }
+    if (abs(heading - previous_heading) > 0x300) {
+        buttons |= 0x80;
+    }
+
+    if (reverse != 0) {
+        angles[0] = func_8007EDE0(x, z, -D_800A24D0[row].x[lane], D_800A24D0[row].z[lane]);
+        next = ((VsControlPathRow *)D_800A24D0)[row].next[lane];
+        angles[1] = func_8007EDE0(x, z, -D_800A24D0[next].x[lane], D_800A24D0[next].z[lane]);
+    } else {
+        angles[0] = func_8007EDE0(x, z, D_800A24D0[row].x[lane], D_800A24D0[row].z[lane]);
+        next = ((VsControlPathRow *)D_800A24D0)[row].next[lane];
+        angles[1] = func_8007EDE0(x, z, D_800A24D0[next].x[lane], D_800A24D0[next].z[lane]);
+    }
+
+    difference = abs(angles[0] - heading);
+    if (difference > 0x600) {
+        error = abs(angles[1] - heading);
+    } else {
+        error = (difference + abs(angles[1] - heading)) / 2;
+    }
+
+    if (angles[1] > 0) {
+        if (heading > 0) {
+            turn = 0x8000;
+            if (heading < angles[1]) {
+                turn = 0x2000;
+            }
+        } else {
+            turn = 0x2000;
+            if (error > 0x800) {
+                turn = 0x8000;
+            }
+        }
+    } else {
+        if (heading < 0) {
+            turn = 0x8000;
+            if (heading < angles[1]) {
+                turn = 0x2000;
+            }
+        } else {
+            turn = 0x8000;
+            if (error > 0x800) {
+                turn = 0x2000;
+            }
+        }
+    }
+
+    if (error > 0x30) {
+        if (error > 0xC0) {
+            buttons &= 0xBFFF;
+        }
+        if (error > 0x300) {
+            buttons |= 0x80;
+        }
+        buttons |= turn;
+    }
+
+    speed_percent = ((VsControlPathRow *)D_800A24D0)[row].speed_percent[lane];
+    if (speed_percent != 100 && maximum_speed / 100 * speed_percent < speed) {
+        buttons |= 0x80;
+    }
+    if (buttons & 0x80) {
+        if ((buttons & 0xA000) == 0) {
+            buttons &= 0xFF7F;
+        }
+    }
+    return buttons;
 }

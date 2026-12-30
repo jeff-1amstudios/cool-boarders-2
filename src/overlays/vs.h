@@ -1366,4 +1366,18 @@ typedef union VsSoundWork {
     SpuVoiceAttr *voice;
 } VsSoundWork;
 
+typedef struct VsSteeringChances {
+    short values[8];
+} VsSteeringChances;
+
+typedef struct VsControlPathRow {
+    int x[8];
+    int z[8];
+    short offset_x[8];
+    short offset_z[8];
+    short next[8];
+    short speed_percent[8];
+    unsigned short flags[8];
+} VsControlPathRow;
+
 #endif
