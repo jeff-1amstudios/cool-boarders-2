@@ -799,6 +799,9 @@ extern void func_80075D60(void);
 extern GsCOORDINATE2 *func_800657A4(BpAnimationState *state, GsCOORDINATE2 *parent,
                                     int offset, int extent);
 
+extern char D_80096374[2];
+extern int func_8006BB1C(BpScore *score, char *text, int moves);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -13188,4 +13191,94 @@ cleanup:
     default: i = 1; break;
     }
     return i;
+}
+
+// FUNCTION: VS.BIN:0x8006B724
+void func_8006B724(GsOT *ot, BpScore *score, int *timer, int paused, int duration)
+{
+    char lines[2][256];
+    int widths[2];
+    TILE tile;
+    DR_MODE mode;
+    GsOT_TAG *tag = ot->org + 3;
+    SPRT *sprite = &D_800A3288[D_800A348C].sprite;
+    int height = D_800A3288[D_800A348C].height;
+    unsigned char red = sprite->r0;
+    unsigned char green = sprite->g0;
+    unsigned char blue = sprite->b0;
+    short fade;
+    int count;
+    int i;
+    int x, y;
+
+    if (*timer < 0) {
+        return;
+    }
+    if (*timer < duration / 2) {
+        fade = *timer * 10;
+    } else {
+        fade = (duration - *timer) * 10;
+    }
+    if (fade > 128) {
+        fade = 128;
+    }
+    if (fade < 0) {
+        fade = 0;
+    }
+
+    func_80093B28(D_800A348C, -1, 128, 128, 128);
+    for (i = 0; i < 2; i++) {
+        widths[i] = func_8006BB1C(score, lines[i], i);
+    }
+    if (widths[0] + widths[1] >= 34) {
+        count = 2;
+    } else {
+        count = 1;
+        if (widths[1] != 0) {
+            if (widths[0] != 0) {
+                strcat(lines[0], D_80096374);
+                widths[0]++;
+            }
+            widths[0] += widths[1];
+            strcat(lines[0], lines[1]);
+        }
+    }
+
+    for (i = 0; i < count; i++) {
+        widths[i] *= 8;
+        x = -widths[i] / 2;
+        y = 72;
+        if (i != 0) {
+            y += height;
+        }
+        sprite->r0 = fade;
+        sprite->g0 = fade;
+        sprite->b0 = fade;
+        func_8009376C(ot->org + 3, D_800A348C, lines[i], x, y, 0);
+
+        SetTile(&tile);
+        tile.code |= 2;
+        SetDrawMode(&mode, 0, 0, GetTPage(0, 2, 0, 0), 0);
+        tile.x0 = x;
+        tile.y0 = y;
+        tile.w = widths[i];
+        tile.h = height;
+        tile.r0 = fade;
+        tile.g0 = fade;
+        tile.b0 = fade;
+        *(TILE *)D_80058ACC = tile;
+        ((GsOT_TAG *)D_80058ACC)->p = tag->p;
+        tag->p = (unsigned long)D_80058ACC;
+        D_80058ACC += sizeof(TILE);
+        func_80094654(tag, &mode);
+    }
+
+    func_80093B28(D_800A348C, 0, red, green, blue);
+    if (paused == 0) {
+        if (*timer < duration) {
+            (*timer)++;
+        } else {
+            *timer = -1;
+        }
+    }
 }
