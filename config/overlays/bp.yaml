@@ -898,8 +898,11 @@ segments:
     - c
     - func_8008B2FC
   - - 199512
+    - c
+    - func_8008B6C0
+  - - 202260
     - asm
-    - body_30B58
+    - body_31614
   - - 202812
     - c
     - func_8008C3A4

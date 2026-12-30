@@ -1927,4 +1927,12 @@ typedef struct BpResultMenuChoices {
     int entries[4][2];
 } BpResultMenuChoices;
 
+typedef struct BpScoreLabelPositions {
+    int entries[6][2];
+} BpScoreLabelPositions;
+
+typedef struct BpScoreHeadingPositions {
+    int entries[2][2];
+} BpScoreHeadingPositions;
+
 #endif

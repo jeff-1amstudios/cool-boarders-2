@@ -931,6 +931,17 @@ extern void func_8005F790(const unsigned char *source);
 extern SPRT *func_8008ADA4(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                           int selection, int *values, int show_second);
 
+extern DisplayTextureSet4 D_800972F8;
+extern DisplayTextureSet4 D_80097320;
+extern BpMessageTextures D_80097348;
+extern BpScoreLabelPositions D_80097384;
+extern DisplayTextureSet4 D_800973B4;
+extern BpScoreHeadingPositions D_800973DC;
+extern int D_80057FE0[2][4];
+extern int D_80058004[2][4];
+extern PACKET *func_8008C17C(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                            int scale, CVECTOR *color, int value);
+
 // FUNCTION: BP.BIN:0x8005B4A4
 int func_8005B4A4(void)
 {
@@ -23141,4 +23152,155 @@ int func_8008A6D0(int kind, SelectionRecord *model, unsigned int frame, int cour
     func_8001F378(buffers[1].allocation);
     D_8004534C = index;
     return choices.entries[selection][alternate];
+}
+
+// FUNCTION: BP.BIN:0x8008B6C0
+PACKET *func_8008B6C0(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                      int offset_x, int offset_y, int submenu, int selection,
+                      int *value, int active, int phase)
+{
+    /* This caller passes both coordinates as full words. */
+    BpRecordDrawSprite draw_sprite = (BpRecordDrawSprite)func_80012950;
+    CVECTOR color;
+    int scores[2][4];
+    DisplayTextureSet4 main_textures;
+    DisplayTextureSet4 sub_textures;
+    BpMessageTextures labels;
+    BpScoreLabelPositions positions;
+    DisplayTextureSet4 headings;
+    BpScoreHeadingPositions heading_positions;
+    int i, j;
+    int pulse, scale;
+    int (*source)[4];
+    int row_y;
+    CVECTOR *highlight;
+    int draw_scale;
+    TILE *tile;
+
+    main_textures = D_800972F8;
+    sub_textures = D_80097320;
+    labels = D_80097348;
+    positions = D_80097384;
+    headings = D_800973B4;
+    heading_positions = D_800973DC;
+
+    pulse = __builtin_abs(phase % 32 - 16);
+    scale = (pulse - 4) * 192 + 4096;
+    color.r = 128;
+    color.g = color.b = 128 - pulse * 4;
+
+    for (i = 0; i < 6; i++) {
+        packet = (PACKET *)draw_sprite(
+            (unsigned long *)tag, (SPRT *)packet,
+            positions.entries[i][0] + x + offset_x,
+            positions.entries[i][1] + offset_y, &labels.entries[i], 128);
+        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            labels.entries[i].tpage);
+    }
+    for (i = 0; i < 2; i++) {
+        packet = (PACKET *)draw_sprite(
+            (unsigned long *)tag, (SPRT *)packet,
+            heading_positions.entries[i][0] + x + offset_x,
+            heading_positions.entries[i][1] + offset_y,
+            &headings.entries[active > 0 ? i + 2 : i], 128);
+        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            headings.entries[active > 0 ? i + 2 : i].tpage);
+    }
+
+    row_y = 48;
+    if (submenu == 0) {
+        for (i = 0; i < 4; i++) {
+            packet = (PACKET *)draw_sprite(
+                (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
+                y + row_y + offset_y, &main_textures.entries[i], 128);
+            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                main_textures.entries[i].tpage);
+            if (i == selection) {
+                int marker_x = main_textures.entries[i].w / 2 + 240;
+                int marker_y = row_y + main_textures.entries[i].h / 2 - 8;
+                int spacing = phase % 16 / 2 - 22;
+
+                packet = (PACKET *)func_800891D0((unsigned long *)tag, (SPRT_16 *)packet,
+                    marker_x, marker_y, main_textures.entries[i].w - spacing);
+            }
+            row_y += 16 + main_textures.entries[i].h;
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            packet = (PACKET *)draw_sprite(
+                (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
+                y + row_y + offset_y, &sub_textures.entries[i], 128);
+            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                sub_textures.entries[i].tpage);
+            if (i == selection) {
+                int marker_x = sub_textures.entries[i].w / 2 + 240;
+                int marker_y = row_y + sub_textures.entries[i].h / 2 - 8;
+                int spacing = phase % 16 / 2 - 22;
+
+                packet = (PACKET *)func_800891D0((unsigned long *)tag, (SPRT_16 *)packet,
+                    marker_x, marker_y, sub_textures.entries[i].w - spacing);
+            }
+            row_y += 16 + sub_textures.entries[i].h;
+        }
+    }
+
+    source = D_80058004;
+    if (active == 0) {
+        /* One four-byte counter separates D_80057FE0 from D_80058004. */
+        source = (int (*)[4])((unsigned long)source - sizeof(D_80057FE0) - sizeof(int));
+    }
+    for (i = 0; i < 2; i++) {
+        scores[i][0] = source[i][0];
+        scores[i][1] = source[i][1];
+        scores[i][2] = source[i][2];
+        scores[i][3] = source[i][3];
+    }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            if (value[0] == j && value[1] == i) {
+                draw_scale = scale;
+                highlight = &color;
+            } else {
+                draw_scale = 4096;
+                highlight = 0;
+            }
+            packet = func_8008C17C(tag, packet, x + (116 + i * 56) + offset_x,
+                96 + j * 26 + offset_y, draw_scale, highlight, scores[i][j]);
+        }
+    }
+
+    /* Highlight only the higher of the two column totals. */
+    i = scores[0][0] + scores[0][1] + scores[0][2] + scores[0][3];
+    j = scores[1][0] + scores[1][1] + scores[1][2] + scores[1][3];
+    packet = func_8008C17C(tag, packet, x + 116 + offset_x, offset_y + 200,
+        i > j ? scale : 4096, i > j ? &color : 0, i);
+    packet = func_8008C17C(tag, packet, x + 172 + offset_x, offset_y + 200,
+        j > i ? scale : 4096, j > i ? &color : 0, j);
+
+    for (i = 0; i < 4; i++) {
+        tile = (TILE *)packet;
+        packet += sizeof(TILE);
+        ((PrimitiveTag *)tile)->length = 3;
+        tile->code = 0x60;
+        tile->w = 12;
+        tile->h = 3;
+        tile->x0 = x + 148 + offset_x;
+        tile->y0 = i * 26 + 95 + offset_y;
+        tile->r0 = tile->g0 = tile->b0 = 240;
+        ((PrimitiveTag *)tile)->address = tag->p;
+        tag->p = (unsigned long)tile;
+    }
+
+    tile = (TILE *)packet;
+    packet += sizeof(TILE);
+    ((PrimitiveTag *)tile)->length = 3;
+    tile->code = 0x60;
+    tile->w = 180;
+    tile->h = 2;
+    tile->x0 = x + 20 + offset_x;
+    tile->y0 = offset_y + 187;
+    tile->r0 = tile->g0 = tile->b0 = 240;
+    ((PrimitiveTag *)tile)->address = tag->p;
+    tag->p = (unsigned long)tile;
+    return packet;
 }
