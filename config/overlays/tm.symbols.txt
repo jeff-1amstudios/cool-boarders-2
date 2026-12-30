@@ -995,3 +995,6 @@ Clip3FP = 0x80020F24; // type:func
 func_80091798 = 0x80091798; // type:func
 func_80012AE8 = 0x80012AE8; // type:func
 D_800938D0 = 0x800938D0; // size:0x8
+D_800926B8 = 0x800926B8; // type:s32 size:0x4
+D_800926BC = 0x800926BC; // type:s32 size:0x4
+D_800940F8 = 0x800940F8; // size:0x6

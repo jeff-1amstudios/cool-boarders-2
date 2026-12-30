@@ -926,6 +926,12 @@ extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
                              short x, short y, Sprite16Texture *texture, unsigned char shade);
 extern BpMarkerTextures D_800938D0;
 
+extern int D_800926B8;
+extern int D_800926BC;
+extern short D_800940F8[3];
+extern void func_8005FC9C(BpMotionState *state, int *position);
+extern void func_80061D84(BpMotionPlayer *player, int alternate);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -17645,4 +17651,1422 @@ PACKET *func_8008AD74(unsigned long *ordering_table, PACKET *packet,
         i++;
     } while (i < 2);
     return (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x17);
+}
+
+// FUNCTION: TM.BIN:0x80064FCC
+void func_80064FCC(BpPlayer *player, int side, int mode)
+{
+  BpMotionState *motion;
+  BpAnimationPlayback *playback;
+  BpRiderTuning *tuning;
+  BpControlFlags *flags;
+  BpControlEffects *control_effects;
+  BpRiderProfile *profile;
+  int *position;
+  int *previous_position;
+  short volume;
+  short player_mode;
+  short character;
+  int previous_animation;
+  int move_phase;
+  int move_group;
+  unsigned short pitch;
+  int speed;
+  int move_slot;
+  int move_id;
+  int crashed;
+  int turn_frames;
+  int brake_frames;
+  short *airborne;
+  short *previous_airborne;
+  unsigned int previous_input;
+  int playback_mode;
+  int end_frame;
+  BpPlayerControl *control;
+  BpScore *score;
+  int body_pitch;
+  unsigned int animation;
+  int action_work;
+  int roll_step;
+  int alias_index;
+  int turn;
+  int camera_roll;
+  unsigned int input;
+  short tuning_mode;
+  unsigned int angles;
+  int index_or_flag;
+  short stance_state;
+  int work;
+  short state;
+  int rider_limit;
+  int turn_limit;
+  int high_speed;
+  BpRider *rider;
+  int initial_stance;
+
+  crashed = 0;
+  playback_mode = 1;
+  end_frame = 0;
+  pitch = ((BpPlayerReset *)player)->rotation.vx;
+  move_slot = ((BpPlayerDefaults *)player)->value_0c46;
+  turn_frames = ((BpPlayerInit *)player)->tuning.word_44;
+  brake_frames = ((BpPlayerInit *)player)->tuning.word_48;
+  initial_stance = ((BpPlayerDefaults *)player)->value_0730;
+  player_mode = (unsigned short)(signed char)player->unknown_4910[6];
+  rider = ((BpPlayerInit *)player)->rider;
+  character = rider->character;
+  roll_step = 0;
+  turn = 0;
+  *(int *)(player->unknown_0000 + 0x40) = 0;
+  ((BpPlayerDefaults *)player)->value_48b8 = 0;
+  motion = ((BpMotionPlayer *)player)->motion;
+  ((BpPlayerReset *)player)->rotation.vx = 0;
+  ((BpPlayerReset *)player)->rotation.vz = 0;
+  ((BpPlayerDefaults *)player)->previous_checkpoint = ((BpPlayerDefaults *)player)->checkpoint;
+  ((BpPlayerReset *)player)->value_4900 = ((BpPlayerReset *)player)->value_48fe;
+  ((BpPlayerReset *)player)->word_073c = ((BpPlayerReset *)player)->word_0738;
+  profile = ((BpPlayerInit *)player)->profile;
+  volume = player->unknown_4910[7];
+  speed = ((BpSpeedPlayer *)player)->speed;
+  action_work = -(initial_stance == 0x1e);
+  input = ((BpMovePlayer *)player)->input;
+  previous_input = ((BpMovePlayer *)player)->previous_input;
+  func_80090428(&((BpPlayerReset *)player)->rotation);
+  animation = 0x24;
+  playback = (BpAnimationPlayback *)(player->unknown_0000 + 0x1e4);
+  previous_animation = playback->animation.word_4e0;
+  control = (BpPlayerControl *)(player->unknown_0200 + 0x534);
+  tuning = &((BpPlayerInit *)player)->tuning;
+  flags = (BpControlFlags *)(player->unknown_0200 + 0x5ac);
+  control_effects = (BpControlEffects *)(player->unknown_0200 + 0x5c8);
+  score = &((BpPlayerDefaults *)player)->score;
+  position = ((BpMotionPlayer *)player)->position;
+  previous_position = (int *)(player->unknown_0000 + 0x84);
+  airborne = &((BpMotionPlayer *)player)->airborne;
+  previous_airborne = (short *)(player->unknown_0000 + 0x96);
+  if (0x2b < previous_animation) {
+    previous_animation -= 0x2a;
+  }
+  work = previous_animation - 0x26;
+  move_phase = work % 2;
+  move_group = work / 2;
+  /* The move reader is also passed the currently selected move. */
+  move_id = ((int (*)(BpMovePlayer *, int))func_80069118)
+      ((BpMovePlayer *)player,
+       ((BpScorePlayer *)player)->selections[move_slot].fallback);
+  flags->reverse =
+       -(unsigned short)((int)((BpMotionPlayer *)player)->reverse !=
+                ((BpPlayerDefaults *)player)->initial_reverse);
+  if (((input & D_8009B53C) == 0) && (1U < (unsigned short)((BpPlayerReset *)player)->value_001a - 1U)) {
+    if (((BpMotionPlayer *)player)->airborne == 0) {
+      if (input & D_8009B530) {
+        if (((BpPlayerDefaults *)player)->word_0c54 >= 0) {
+          ((BpPlayerDefaults *)player)->word_0c54 += 1;
+        } else {
+          ((BpPlayerDefaults *)player)->word_0c54 = 1;
+        }
+      } else if (input & D_8009B532) {
+        if (((BpPlayerDefaults *)player)->word_0c54 <= 0) {
+          ((BpPlayerDefaults *)player)->word_0c54 -= 1;
+        } else {
+          ((BpPlayerDefaults *)player)->word_0c54 = -1;
+        }
+      } else {
+        ((BpPlayerDefaults *)player)->word_0c54 = 0;
+      }
+    }
+  } else {
+    ((BpPlayerDefaults *)player)->word_0c54 = 0;
+  }
+  if (((((BpPlayerReset *)player)->value_001a == 2) && (control->jump_time != 0)) &&
+     ((input & D_8009B53A) == 0)) {
+    ((BpPlayerReset *)player)->value_001a = 3;
+    ((BpPlayerReset *)player)->value_001c = 0;
+  }
+  switch (((BpPlayerReset *)player)->value_001a) {
+  case 2:
+    if (control->jump_time != 0) {
+      if (input & D_8009B53A) {
+        control->jump_time++;
+      } else {
+        ((BpPlayerReset *)player)->value_001a = 3;
+        ((BpPlayerReset *)player)->value_001c = 0;
+      }
+    } else {
+      ((BpPlayerReset *)player)->value_001a = 0;
+    }
+    break;
+  case 3:
+    if (*previous_airborne == 0) {
+      if (((short)action_work == 0) && (speed < 0x8fc9)) {
+        func_80061F7C((BpMotionPlayer *)player, 0);
+        func_80061F7C((BpMotionPlayer *)player, 0);
+      }
+      if (((BpPlayerReset *)player)->value_001c == 0) {
+        func_80061D84((BpMotionPlayer *)player, 0);
+        ((BpPlayerReset *)player)->value_001c = -1;
+        if (player_mode <= 0) {
+          func_80016860(3, volume);
+        }
+      }
+      *airborne = 2;
+      if ((control->spin_input != 0) ||
+         (control->roll_input != 0)) {
+        work = D_800940F8[rand() % 3];
+        if ((player_mode == 0) && (volume != 0)) {
+          func_80068C4C(work, (unsigned int)character);
+        }
+      }
+    }
+    break;
+  case 4:
+    if (((short)action_work == 0) && (speed < 0x8fc9)) {
+      func_80061F7C((BpMotionPlayer *)player, 0);
+      func_80061F7C((BpMotionPlayer *)player, 0);
+    }
+    func_80061D84((BpMotionPlayer *)player, 1);
+    *airborne = 1;
+    ((BpPlayerReset *)player)->value_001a = 0;
+    if (player_mode <= 0) {
+      func_80016860(3, volume);
+    }
+    break;
+  }
+
+  /* Update motion before accumulating held inputs for a jump. */
+  func_8006143C(player);
+  /* Start with reverse braking disabled. The unsigned comparison treats
+     either sign of the rider adjustment as enabled. */
+  work = 0;
+  if ((unsigned int)((BpRiderTuningValues *)tuning)->word_40 > work) {
+    work = -(unsigned int)(flags->reverse != 0);
+  }
+  /* The speed update also receives both forwarded stack arguments. */
+  ((void (*)(SbcSpeedPlayer *, int, int, unsigned int, int, int))func_800617F8)(
+      (SbcSpeedPlayer *)player, *airborne, work, (input ^ previous_input) & D_8009B53A, side, mode);
+  if ((*airborne == 0) && ((action_work = ((BpCoursePlayer *)player)->course_state) == 3)) {
+    int course_angle;
+    work = ((BpCoursePlayer *)player)->course_offset;
+    work = work * 4096 / 360;
+    course_angle = work;
+    if (work < 0) {
+      course_angle = -work;
+    }
+    if (course_angle > 0x355) {
+      func_80061DE8((BpMotionPlayer *)player, 0);
+      ((BpCoursePlayer *)player)->course_state = 0;
+      if (((BpPlayerReset *)player)->word_0738 == 0) {
+        ((BpPlayerReset *)player)->word_0738 = 3;
+        ((BpPlayerReset *)player)->word_0734 = 0;
+        ((BpSpeedPlayer *)player)->friction = ((BpSpeedPlayer *)player)->speed;
+        if (((BpPlayerDefaults *)player)->value_4910 != 0 && **(short **)(player->unknown_0200 + 0x4d8) != 3) {
+          ++*(short *)(player->unknown_0200 + 0xace);
+        }
+      }
+      if (player->unknown_4910[7] != '\0') {
+        func_80016860(7, player->unknown_4910[7]);
+      }
+    }
+  }
+  func_8006B5F4(player);
+  func_80069388((SbcInputPlayer *)player, 0);
+  if ((((BpPlayerReset *)player)->value_001a == 2) && ((input & D_8009B53A) != 0)) {
+    if ((input & D_8009B536) && (previous_input & D_8009B536)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->spin_input++;
+      }
+    } else if (0 < control->spin_input) {
+      control->spin_input = 0;
+    }
+    if ((input & D_8009B534) && (previous_input & D_8009B534)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->spin_input--;
+      }
+    } else if (control->spin_input < 0) {
+      control->spin_input = 0;
+    }
+    if ((input & D_8009B530) && (previous_input & D_8009B530)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->roll_input++;
+      }
+    } else if (0 < control->roll_input) {
+      control->roll_input = 0;
+    }
+    if ((input & D_8009B532) && (previous_input & D_8009B532)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->roll_input--;
+      }
+    } else if (control->roll_input < 0) {
+      control->roll_input = 0;
+    }
+  }
+
+  /* Resolve ground steering and airborne rotation. */
+  if (!((control->action_time == 0) &&
+     ((((((BpPlayerDefaults *)player)->value_0c38 != 0 || (previous_animation != 2)) &&
+       (((BpPlayerReset *)player)->value_001a != 2)) &&
+      (((BpCoursePlayer *)player)->course_input == 0))))) {
+    turn_frames = 0;
+    brake_frames = 0;
+    if (*airborne == 0) {
+      if (input & D_8009B53C) {
+        work = func_80061A68((BpMotionPlayer *)player, ((BpRiderTuningValues *)tuning)->word_34,
+                                ((BpRiderTuningValues *)tuning)->word_38);
+        if (((BpMotionPlayer *)player)->reverse ? work : !work) {
+          control->reverse_timer--;
+        } else {
+          control->reverse_timer = 15;
+        }
+      } else {
+        work = func_80061A68((BpMotionPlayer *)player, ((BpRiderTuningValues *)tuning)->word_2c,
+                                ((BpRiderTuningValues *)tuning)->word_30);
+        if (((BpMotionPlayer *)player)->reverse ? work : !work) {
+          control->reverse_timer--;
+        } else {
+          control->reverse_timer = 15;
+        }
+      }
+    }
+  } else {
+    if (input & D_8009B53C) {
+      if (turn_frames > 0) {
+        if (input & D_8009B536) {
+          end_frame = 6;
+        }
+      } else if (turn_frames < 0 && (input & D_8009B534)) {
+        end_frame = 6;
+      }
+      turn_frames = 0;
+      if (((BpPlayerDefaults *)player)->value_0c34 >= 0 && (input & D_8009B536) &&
+          !(previous_input & D_8009B534)) {
+        if (brake_frames > 0) {
+          turn = brake_frames * D_800926BC;
+          turn = turn > 0x71 ? 0x71 : turn;
+        }
+        brake_frames++;
+      } else if (brake_frames > 0) {
+        brake_frames = 0;
+      }
+      if (((BpPlayerDefaults *)player)->value_0c34 <= 0 && (input & D_8009B534) &&
+          !(previous_input & D_8009B536)) {
+        if (brake_frames < 0) {
+          turn = brake_frames * D_800926BC;
+          turn = turn < -0x71 ? -0x71 : turn;
+        }
+        brake_frames--;
+      } else if (brake_frames < 0) {
+        brake_frames = 0;
+      }
+    } else {
+      if (brake_frames > 0) {
+        if (input & D_8009B536) {
+          end_frame = 6;
+        }
+      } else if (brake_frames < 0 && (input & D_8009B534)) {
+        end_frame = 6;
+      }
+      brake_frames = 0;
+      if (((BpPlayerDefaults *)player)->value_0c34 >= 0 && (input & D_8009B536) &&
+          !(previous_input & D_8009B534)) {
+        if (turn_frames > 0) {
+          turn = turn_frames * D_800926B8;
+          rider_limit = ((BpRiderTuningValues *)tuning)->word_28;
+          if (speed < rider_limit) {
+            work = 0x71;
+          } else {
+            high_speed = ((BpRiderTuningValues *)tuning)->word_24;
+            if (speed < high_speed) {
+              turn_limit = ((BpRiderTuningValues *)tuning)->word_2c;
+              action_work = 0x71 - turn_limit;
+              if (action_work < 0) {
+                action_work = 0;
+              }
+              action_work *= (high_speed - speed) >> 6;
+              work = high_speed - rider_limit;
+              work = action_work / (work >> 6) + turn_limit;
+            } else {
+              work = ((BpRiderTuningValues *)tuning)->word_2c;
+            }
+          }
+          turn = turn > work ? work : turn;
+        }
+        turn_frames++;
+      } else if (turn_frames > 0) {
+        turn_frames = 0;
+      }
+      if (((BpPlayerDefaults *)player)->value_0c34 <= 0 && (input & D_8009B534) &&
+          !(previous_input & D_8009B536)) {
+        if (turn_frames < 0) {
+          turn = turn_frames * D_800926B8;
+          rider_limit = ((BpRiderTuningValues *)tuning)->word_28;
+          if (speed < rider_limit) {
+            work = 0x71;
+          } else {
+            high_speed = ((BpRiderTuningValues *)tuning)->word_24;
+            if (speed < high_speed) {
+              turn_limit = ((BpRiderTuningValues *)tuning)->word_2c;
+              action_work = 0x71 - turn_limit;
+              if (action_work < 0) {
+                action_work = 0;
+              }
+              action_work *= (high_speed - speed) >> 6;
+              work = high_speed - rider_limit;
+              work = action_work / (work >> 6) + turn_limit;
+            } else {
+              work = ((BpRiderTuningValues *)tuning)->word_2c;
+            }
+          }
+          turn = turn < -work ? -work : turn;
+        }
+        turn_frames--;
+      } else if (turn_frames < 0) {
+        turn_frames = 0;
+      }
+    }
+    if (*airborne == 0) {
+      action_work = ((BpPlayerReset *)player)->word_0024;
+      if (((BpMotionPlayer *)player)->reverse == 0) {
+        action_work = -action_work;
+      }
+      if (((action_work < 0) && (turn < 0)) || ((0 < action_work && (0 < turn)))) {
+        if (action_work < 0) {
+          action_work = -action_work;
+        }
+        if (action_work > 0x200) {
+          action_work = 0x200;
+        }
+        turn += (turn * action_work) >> 9;
+      }
+      if (((BpPlayerDefaults *)player)->word_0c54 < 0) {
+        turn = turn >> 2;
+      }
+    } else {
+      if (control->spin_input != 0) {
+        action_work = control->spin_input;
+        if (action_work < -100 || action_work > 100) {
+          if (action_work >= 0) {
+            action_work = SquareRoot0(action_work);
+          } else {
+            action_work = -SquareRoot0(-action_work);
+          }
+        } else {
+          action_work /= 10;
+        }
+        action_work = action_work * *(int *)(profile->bytes + 4) / 4096;
+        if (((BpPlayerReset *)player)->value_0ca8 != 0) {
+          turn += action_work * 12;
+        } else {
+          turn += action_work * 28;
+        }
+        if (control->spin_input > 0 ? turn < 0 : turn > 0) {
+          turn = control->spin_input > 0 ? 1 : -1;
+        }
+        ((BpPlayerReset *)player)->word_07a4 += turn;
+        control->spin_count = (((BpPlayerReset *)player)->word_07a4 + 0x200) >> 11;
+      }
+    }
+    if (((BpCoursePlayer *)player)->course_state == 0) {
+      ((BpMotionPlayer *)player)->heading =
+           ((BpMotionPlayer *)player)->heading + (short)turn;
+    }
+    if (*airborne != 0) {
+      if (control->roll_input != 0) {
+        roll_step = control->roll_input;
+        if (roll_step >= 0) {
+          roll_step = SquareRoot0(roll_step);
+        } else {
+          roll_step = -SquareRoot0(-roll_step);
+        }
+        if (((BpMotionPlayer *)player)->reverse != 0) {
+          roll_step = -roll_step;
+        }
+        roll_step *= 12;
+        rider_limit = *(int *)(profile->bytes + 4);
+        roll_step = roll_step * rider_limit / 4096;
+        ((BpPlayerReset *)player)->word_07a8 +=
+            ((BpMotionPlayer *)player)->reverse ? -roll_step : roll_step;
+        if (((BpPlayerReset *)player)->word_07a8 >= 0) {
+          control->roll_count = (((BpPlayerReset *)player)->word_07a8 + 0x400) >> 12;
+        } else {
+          work = ((BpPlayerReset *)player)->word_07a8 - 0x400;
+          control->roll_count = -((-work) >> 12);
+        }
+      }
+      ((BpPlayerReset *)player)->value_0ca8 =
+           ((BpPlayerReset *)player)->value_0ca8 + (short)roll_step;
+    }
+    ((BpPlayerReset *)player)->value_0ca8 =
+         (short)(((int)((BpPlayerReset *)player)->value_0ca8 << 0x14) >> 0x14);
+    if ((*airborne == 0) && (((BpCoursePlayer *)player)->course_state == 0)) {
+      if (input & D_8009B53C) {
+        func_80061A68((BpMotionPlayer *)player, ((BpRiderTuningValues *)tuning)->word_34, ((BpRiderTuningValues *)tuning)->word_38);
+      } else {
+        func_80061A68((BpMotionPlayer *)player, ((BpRiderTuningValues *)tuning)->word_2c, ((BpRiderTuningValues *)tuning)->word_30);
+      }
+    }
+
+  }
+  work = ((BpPlayerDefaults *)player)->value_0c34;
+  if ((input & D_8009B534) && work <= 0) {
+    work--;
+  } else if ((input & D_8009B536) && work >= 0) {
+    work++;
+  } else if (work != 0) {
+    work = work > 0 ? work - 1 : work + 1;
+  }
+  {
+    rider_limit = *(short *)(profile->bytes + 0xc);
+    if (work > rider_limit) work = rider_limit;
+    else if (work < -rider_limit) work = -rider_limit;
+  }
+  ((BpPlayerDefaults *)player)->value_0c34 = work;
+
+  /* Compare the board heading to the horizontal velocity on landing. */
+  work = ((BpSpeedPlayer *)player)->velocity.vx;
+  action_work = ((BpSpeedPlayer *)player)->velocity.vz;
+  if (((BpMotionPlayer *)player)->reverse == 0) {
+    turn = ratan2(-work, -action_work);
+  } else {
+    turn = ratan2(work, action_work);
+  }
+  roll_step = (turn - ((BpMotionPlayer *)player)->heading) * 0x100000 >> 0x14;
+  if (*airborne == 0) {
+    if ((((BpCoursePlayer *)player)->course_input == 0) &&
+       (((input ^ previous_input) & input & (unsigned int)D_8009B53A) != 0)) {
+      ((BpPlayerReset *)player)->value_001a = 1;
+    }
+    if (roll_step < -0x400 || roll_step > 0x400) {
+      if (*previous_airborne != 0) {
+        if (control->action != 4) {
+          ((BpMotionPlayer *)player)->reverse =
+              ((BpMotionPlayer *)player)->reverse == 0 ? 42 : 0;
+          turn -= 0x800;
+          flags->reverse = ~flags->reverse;
+        }
+      } else {
+        control->reverse_timer--;
+      }
+    } else {
+      control->reverse_timer = 15;
+    }
+    if (((control->reverse_timer < 1) &&
+        (((BpRiderTuningValues *)tuning)->word_28 / 2 < speed)) &&
+       (playback->animation.word_4e8 != 3)) {
+      ((BpMotionPlayer *)player)->reverse =
+           -(unsigned short)(((BpMotionPlayer *)player)->reverse == 0) & 0x2a;
+      playback->animation.word_4e8 = 1;
+    }
+    if ((*previous_airborne != 0) && (*airborne == 0)) {
+      if ((playback->animation.word_4e8 != 3) && (previous_animation - 0x17U < 0xd)) {
+        ((BpMotionPlayer *)player)->heading = turn;
+        control_effects->timer = 60;
+        if (crashed == 0) {
+          if (((BpPlayerReset *)player)->word_0738 == 0) {
+            ((BpPlayerReset *)player)->word_0738 = 3;
+            ((BpPlayerReset *)player)->word_0734 = 0;
+            ((BpSpeedPlayer *)player)->friction = ((BpSpeedPlayer *)player)->speed;
+            if (((BpPlayerDefaults *)player)->value_4910 != 0 && **(short **)(player->unknown_0200 + 0x4d8) != 3) {
+              ++*(short *)(player->unknown_0200 + 0xace);
+            }
+          }
+          if (player->unknown_4910[7] != 0) {
+            func_80016860(7, player->unknown_4910[7]);
+          }
+          crashed = -1;
+        }
+      }
+      work = ((BpSpeedPlayer *)player)->speed;
+      if (((BpPlayerDefaults *)player)->value_0c36 >= 31 &&
+          work > ((BpRiderTuningValues *)tuning)->word_28) {
+        work = abs(roll_step);
+        if (work > 0x400) {
+          work = 0x800 - work;
+        }
+        rider_limit = *(short *)(profile->bytes + 8);
+        work += rider_limit;
+        if (work >= ((BpRiderTuningValues *)tuning)->word_3c) {
+          control_effects->timer = 60;
+          if (crashed == 0) {
+            if (((BpPlayerReset *)player)->word_0738 == 0) {
+              ((BpPlayerReset *)player)->word_0738 = 3;
+              ((BpPlayerReset *)player)->word_0734 = 0;
+              ((BpSpeedPlayer *)player)->friction = ((BpSpeedPlayer *)player)->speed;
+              if (((BpPlayerDefaults *)player)->value_4910 != 0 && **(short **)(player->unknown_0200 + 0x4d8) != 3) {
+                ++*(short *)(player->unknown_0200 + 0xace);
+              }
+            }
+            if (player->unknown_4910[7] != '\0') {
+              func_80016860(7, player->unknown_4910[7]);
+            }
+            crashed = -1;
+          }
+          ((BpMotionPlayer *)player)->heading = turn;
+          ((BpSpeedPlayer *)player)->velocity.vx = (((BpSpeedPlayer *)player)->velocity.vx * 0x23) / 100;
+          ((BpSpeedPlayer *)player)->velocity.vy = (((BpSpeedPlayer *)player)->velocity.vy * 0x23) / 100;
+          ((BpSpeedPlayer *)player)->velocity.vz = (((BpSpeedPlayer *)player)->velocity.vz * 0x23) / 100;
+          ((BpSpeedPlayer *)player)->speed =
+               (((BpSpeedPlayer *)player)->speed * 0x23) / 100;
+        }
+        ((BpPlayerDefaults *)player)->value_0c38 = 0;
+      } else {
+        ((BpPlayerDefaults *)player)->value_0c38 = -1;
+      }
+      if ((control->turn_timer != 0) ||
+         (0x800 < (unsigned short)(((BpPlayerReset *)player)->value_0ca8 + 0x400U))) {
+        control_effects->timer = 60;
+        if (crashed == 0) {
+          if (control->turn_timer != 0) {
+            if (((BpPlayerReset *)player)->word_0738 == 0) {
+              ((BpPlayerReset *)player)->word_0738 = 1;
+              ((BpPlayerReset *)player)->word_0734 = control->turn_timer > 0 ? 2 : 1;
+              ((BpSpeedPlayer *)player)->friction = ((BpSpeedPlayer *)player)->speed;
+              if (((BpPlayerDefaults *)player)->value_4910 != 0 && **(short **)(player->unknown_0200 + 0x4d8) != 3) {
+                ++*(short *)(player->unknown_0200 + 0xace);
+              }
+            }
+          } else {
+            if (((BpPlayerReset *)player)->word_0738 == 0) {
+              ((BpPlayerReset *)player)->word_0738 = 3;
+              ((BpPlayerReset *)player)->word_0734 = 0;
+              ((BpSpeedPlayer *)player)->friction = ((BpSpeedPlayer *)player)->speed;
+              if (((BpPlayerDefaults *)player)->value_4910 != 0 && **(short **)(player->unknown_0200 + 0x4d8) != 3) {
+                ++*(short *)(player->unknown_0200 + 0xace);
+              }
+            }
+          }
+          if (player->unknown_4910[7] != 0) {
+            func_80016860(7, player->unknown_4910[7]);
+          }
+          crashed = -1;
+        }
+        ((BpMotionPlayer *)player)->heading = turn;
+        ((BpSpeedPlayer *)player)->velocity.vx = (((BpSpeedPlayer *)player)->velocity.vx * 0x23) / 100;
+        ((BpSpeedPlayer *)player)->velocity.vy = (((BpSpeedPlayer *)player)->velocity.vy * 0x23) / 100;
+        ((BpSpeedPlayer *)player)->velocity.vz = (((BpSpeedPlayer *)player)->velocity.vz * 0x23) / 100;
+        ((BpSpeedPlayer *)player)->speed =
+             (((BpSpeedPlayer *)player)->speed * 0x23) / 100;
+      }
+
+      /* Record the completed jump before clearing its trick inputs. */
+      score->total = func_80068C90((BpPlayerReset *)player, (TmPlayerFeedback *)score);
+      if (((BpPlayerDefaults *)player)->word_0884 != 0) {
+        if (control->action_time != 0) {
+          action_work = -1;
+          control_effects->word_14 = -1;
+        } else if (score->move_bonus[0] || score->rotation_bonus[0] ||
+                   score->rotation_bonus[1]) {
+          work = score->total;
+          if (work < 600) {
+            action_work = 3;
+          } else if (work < 700) {
+            action_work = 4;
+          } else if (work < 800) {
+            action_work = 5;
+          } else {
+            action_work = work < 900 ? 6 : 7;
+          }
+          control_effects->word_14 = 1;
+        } else {
+          action_work = 8;
+          control_effects->word_14 = 0;
+          score->total = 0;
+          score->unknown_26 = 0;
+        }
+        if (func_8007428C(D_8009DB6C, (TmPlayerFeedback *)score, volume) == -1) {
+          func_8005B844(10000, 1);
+        } else if (action_work >= 0) {
+          action_work = 8;
+        }
+        if (action_work >= 0 && player_mode == 0 && volume != 0) {
+          func_80068C08(action_work);
+        }
+        flags->popup_timer = 90;
+        flags->value_08 = 64512;
+        if (((int)((BpPlayerDefaults *)player)->value_0882 <
+             (int)((BpPlayerDefaults *)player)->value_0880) &&
+           (*(int *)(player->unknown_0200 + 0x648) != 0)) {
+          if (player_mode >= 0) {
+            *(BpRunScore *)(*(int *)(player->unknown_0200 + 0x648) +
+                ((BpPlayerDefaults *)player)->value_0882 * sizeof(BpRunScore)) =
+                    *(BpRunScore *)score;
+            control->score_total =
+                 control->score_total +
+                 (short)score->total;
+          }
+          ((BpPlayerDefaults *)player)->value_0882 = ((BpPlayerDefaults *)player)->value_0882 + 1;
+          control_effects->word_10 = 0;
+          control_effects->word_44 = 0;
+          func_80069738((TmRunScoreBuffer *)player);
+        }
+        ((BpPlayerDefaults *)player)->word_0884 = 0;
+      }
+      flags->move_finished = 0;
+      control->jump_time = 0;
+      control->spin_input = 0;
+      control->roll_input = 0;
+      ((BpPlayerReset *)player)->value_0ca8 = 0;
+      ((BpPlayerReset *)player)->word_07a4 = 0;
+      ((BpPlayerReset *)player)->word_07a8 = 0;
+      ((BpPlayerReset *)player)->value_001a = 0;
+      control->spin_timer = -1;
+      control->roll_timer = -1;
+      for (index_or_flag = 0; index_or_flag < 2; index_or_flag++) {
+        for (work = 0; work < 2; work++) {
+          ((BpPlayerReset *)player)->entries[index_or_flag][work].value_0a = 0;
+        }
+      }
+      ((BpPlayerReset *)player)->value_48fc = 0;
+      if (*previous_airborne == 2) {
+        motion->word_190 = 30;
+      }
+      tuning_mode = func_80064C18(tuning, ((BpPlayerInit *)player)->value_72c);
+      ((BpPlayerInit *)player)->tuning_mode = tuning_mode;
+      rider_limit = ((BpPlayerDefaults *)player)->value_0c36 * 4;
+      work = rider_limit + 0x30;
+      work = work > 255 ? 255 : work;
+      if ((player_mode <= 0) && (volume != 0)) {
+        /* The caller passes the full clamped value in a1. */
+        ((int (*)(int, int))func_80016860)(((BpRiderTuningValues *)tuning)->mode_group, work);
+      }
+    }
+    if ((((BpPlayerDefaults *)player)->word_48b0 != 0) &&
+       (*(int *)(player->unknown_0000 + 0x148) == 0)) {
+      ((BpPlayerDefaults *)player)->value_48b8 = -1;
+    }
+    move_slot = 0;
+    control_effects->word_40 = 0;
+    ((BpPlayerDefaults *)player)->value_0c36 = 0;
+    ((BpPlayerDefaults *)player)->value_0c48 = 0;
+    for (index_or_flag = 0; index_or_flag < 2; index_or_flag++) {
+      ((BpScorePlayer *)player)->selections[index_or_flag].fallback = 0;
+      ((BpScorePlayer *)player)->selections[index_or_flag].override = 0;
+      *(short *)(player->unknown_0200 + index_or_flag * 2 + 0xa42) = 0;
+    }
+    ((BpPlayerReset *)player)->value_0cac = ((BpMotionPlayer *)player)->heading;
+  } else {
+    if (*previous_airborne == 0) {
+      flags->value_0a = 60;
+      flags->value_0c = 1024;
+      flags->value_18 = 0;
+      control->spin_count = 0;
+      control->roll_count = 0;
+      control->move_duration = 0;
+      /* The entry flags are zero or -1. Compare the first one against
+         the initially clear combined flag as an unsigned value. */
+      index_or_flag = 0;
+      if (((unsigned int)((BpPlayerReset *)player)->entries[0][0].value_0a > index_or_flag) ||
+         (((BpPlayerReset *)player)->entries[0][1].value_0a != 0)) {
+        work = control->spin_input;
+        if (work > 0) {
+          if (work < 30) {
+            work = 30;
+          }
+        } else if (work > -30) {
+          work = -30;
+        }
+        control->spin_input = work;
+        work = abs(work);
+        control->spin_timer = work != 0 ? work / 10 + 1 : -1;
+        index_or_flag = -1;
+      }
+      if ((((BpPlayerReset *)player)->entries[1][0].value_0a != 0) ||
+         (((BpPlayerReset *)player)->entries[1][1].value_0a != 0)) {
+        work = control->roll_input;
+        if (work > 0) {
+          if (work < 30) {
+            work = 30;
+          }
+        } else if (work > -30) {
+          work = -30;
+        }
+        control->roll_input = work;
+        work = abs(work);
+        control->roll_timer = work != 0 ? work / 10 + 1 : -1;
+        index_or_flag = -1;
+      }
+      playback->animation.word_4e8 = 1;
+      if (((BpCoursePlayer *)player)->course_input == 0) {
+        ((BpPlayerReset *)player)->value_001a = 3;
+        ((BpPlayerReset *)player)->value_001c = -1;
+      }
+      score->move_bonus[0] = 0;
+      score->move_bonus[1] = 0;
+      score->duration_bonus = '\0';
+      score->heading_bonus = '\0';
+      score->reverse_bonus = '\0';
+      score->unknown_07 = 0;
+      score->unknown_08[0] = 0;
+      score->rotation_bonus[0] = 0;
+      score->rotation_bonus[1] = 0;
+      score->combined_bonus = 0;
+      score->distance_bonus = 0;
+      score->total = 0;
+      score->height = speed;
+      score->move_index[0] = -1;
+      score->move_index[1] = -1;
+      score->rotations[0] = 0;
+      score->rotations[1] = 0;
+      ((BpRunScore *)score)->value_30 = 0;
+      score->combined_flag = index_or_flag;
+      score->unknown_26 = -1;
+      score->origin_x = position[0];
+      score->origin_z = position[2];
+      score->reverse =
+           -((int)((BpMotionPlayer *)player)->reverse !=
+            ((BpPlayerDefaults *)player)->initial_reverse) & 0x28;
+    }
+    if ((player_mode < 0) && (((BpPlayerDefaults *)player)->word_0884 != 0)) {
+      if ((((BpPlayerDefaults *)player)->value_0882 < ((BpPlayerDefaults *)player)->value_0880) &&
+         (*(int *)(player->unknown_0200 + 0x648) != 0)) {
+        ((BpPlayerDefaults *)player)->value_0882 = ((BpPlayerDefaults *)player)->value_0882 + 1;
+        control_effects->word_10 = 0;
+        control_effects->word_44 = 0;
+      }
+      ((BpPlayerDefaults *)player)->word_0884 = 0;
+    }
+    if (((BpPlayerReset *)player)->value_001a != 3) {
+      ((BpPlayerReset *)player)->value_001a = 0;
+    }
+    if (previous_animation == 6) {
+      control->spin_timer = -1;
+      control->roll_timer = -1;
+    }
+    control_effects->word_40 = -1;
+    if (((BpCoursePlayer *)player)->course_state == 0) {
+      ((BpPlayerDefaults *)player)->value_0c36 = ((BpPlayerDefaults *)player)->value_0c36 + 1;
+    }
+  }
+  if ((control->action_time != 0) ||
+     (control->turn_timer != 0)) {
+    ((BpPlayerReset *)player)->value_001a = 0;
+    control->jump_time = 0;
+    ((BpPlayerReset *)player)->word_07a4 = 0;
+    ((BpPlayerReset *)player)->word_07a8 = 0;
+  }
+
+  /* Choose the animation for the updated jump and action states. */
+  if (((BpPlayerReset *)player)->value_001a == 3 && *airborne != 0 &&
+      move_id != 0 && control->action_time == 0 && control->turn_timer == 0) {
+    ((BpPlayerReset *)player)->value_001a = *airborne == 1 ? 4 : 5;
+  }
+  switch (((BpPlayerReset *)player)->value_001a) {
+  case 1:
+    animation = 4;
+    break;
+  case 2:
+    animation = 0xffffffff;
+    break;
+  case 3:
+    animation = 5;
+    work = control->spin_input;
+    if (work != 0 && control->spin_timer >= 0 && (animation = 0x10, work > 0)) {
+      animation = 0x11;
+    }
+    work = control->roll_input;
+    if (((work != 0) && (-1 < control->roll_timer)) &&
+       (animation = 0x13, 0 < work)) {
+      animation = 0x12;
+    }
+    playback_mode = playback->animation.word_4e8;
+    break;
+  case 0:
+  case 4:
+  case 5:
+    if (control->action_time != 0) {
+      switch (control->action) {
+      case 1:
+        animation = 10;
+        if (player_mode == 0 && volume != 0 && previous_animation == 10 && playback->animation.word_4e4 == 20) {
+          func_80068C4C(21, character);
+        }
+        break;
+      case 2:
+        animation = 11;
+        if (player_mode == 0 && volume != 0 && previous_animation == 11 && playback->animation.word_4e4 == 20) {
+          func_80068C4C(21, character);
+        }
+        break;
+      case 3:
+      case 4:
+        if (*airborne == 0 && control->action_time == 1) {
+          animation = 15;
+          if (player_mode == 0 && volume != 0 && playback->animation.word_4e4 == 1) {
+            func_80068C4C(24, character);
+          }
+        } else {
+          animation = control->action == 3 ? 9 : 14;
+        }
+        break;
+      case 0:
+      default:
+        animation = 7;
+        if (*airborne == 0 && control->action_time == 1) {
+          animation = 8;
+        } else {
+          playback_mode = 2;
+        }
+        break;
+      }
+      control->jump_time = 0;
+      control->spin_input = 0;
+      control->roll_input = 0;
+      control->turn_timer = 0;
+      control->turn_direction = 0;
+      break;
+    }
+    if (control->turn_timer != 0) {
+      if (control->turn_timer > 0) {
+        if (((input ^ previous_input) & input & D_8009B534) != 0) {
+          control->turn_timer = 0;
+          control->turn_direction = 0;
+          if (*airborne != 0 && ((BpScorePlayer *)player)->selections[move_slot].fallback != 0) {
+            ((BpPlayerDefaults *)player)->value_0c4a = 0;
+            ((BpPlayerDefaults *)player)->value_0c48 = 1;
+            animation = 6;
+          }
+        } else if (--control->turn_timer != 0) {
+          animation = 13;
+        } else {
+          control_effects->timer = 60;
+          animation = 11;
+          if (crashed == 0) {
+            if (((BpPlayerReset *)player)->word_0738 == 0) {
+              ((BpPlayerReset *)player)->word_0738 = 1;
+              ((BpPlayerReset *)player)->word_0734 = 2;
+              ((BpSpeedPlayer *)player)->friction = ((BpSpeedPlayer *)player)->speed;
+              if (((BpPlayerDefaults *)player)->value_4910 != 0 && **(short **)(player->unknown_0200 + 0x4d8) != 3) {
+                ++*(short *)(player->unknown_0200 + 0xace);
+              }
+            }
+            if (player->unknown_4910[7] != 0) {
+              func_80016860(7, player->unknown_4910[7]);
+            }
+          }
+        }
+      } else {
+        if (((input ^ previous_input) & input & D_8009B536) != 0) {
+          control->turn_timer = 0;
+          control->turn_direction = 0;
+          if (*airborne != 0 && ((BpScorePlayer *)player)->selections[move_slot].fallback != 0) {
+            ((BpPlayerDefaults *)player)->value_0c4a = 0;
+            ((BpPlayerDefaults *)player)->value_0c48 = 1;
+            animation = 6;
+          }
+        } else if (++control->turn_timer != 0) {
+          animation = 12;
+        } else {
+          control_effects->timer = 60;
+          animation = 10;
+          if (crashed == 0) {
+            if (((BpPlayerReset *)player)->word_0738 == 0) {
+              ((BpPlayerReset *)player)->word_0738 = 1;
+              ((BpPlayerReset *)player)->word_0734 = 1;
+              ((BpSpeedPlayer *)player)->friction = ((BpSpeedPlayer *)player)->speed;
+              if (((BpPlayerDefaults *)player)->value_4910 != 0 && **(short **)(player->unknown_0200 + 0x4d8) != 3) {
+                ++*(short *)(player->unknown_0200 + 0xace);
+              }
+            }
+            if (player->unknown_4910[7] != 0) {
+              func_80016860(7, player->unknown_4910[7]);
+            }
+          }
+        }
+      }
+      break;
+    }
+    if (*airborne != 0) {
+      int current_move = ((BpScorePlayer *)player)->selections[move_slot].fallback;
+      if (current_move == 0) {
+        if (move_id != 0) {
+          ((BpScorePlayer *)player)->selections[move_slot].fallback = (short)move_id;
+          ((BpPlayerDefaults *)player)->value_0c4a = -1;
+          animation = move_id;
+          if ((player_mode == 0) && (volume != 0)) {
+            work = rand() % 3 + 16;
+            func_80068C4C(work, (unsigned int)character);
+          }
+        } else {
+          animation = 6;
+          work = control->spin_input;
+          if (work != 0 && control->spin_timer >= 0) {
+            animation = 0x10;
+            if (work > 0) {
+              animation = 0x11;
+            }
+            playback_mode = playback->animation.word_4e8;
+            if ((playback_mode == 0) || (playback_mode == 2)) {
+              playback_mode = 1;
+            }
+          }
+          work = control->roll_input;
+          if ((work != 0) && (-1 < control->roll_timer)) {
+            animation = 0x13;
+            if (0 < work) {
+              animation = 0x12;
+            }
+            playback_mode = playback->animation.word_4e8;
+            if ((playback_mode == 0) || (playback_mode == 2)) {
+              playback_mode = 1;
+            }
+          }
+        }
+      } else if (((BpPlayerDefaults *)player)->value_0c4a != 0) {
+        if (move_id != current_move) {
+          ((BpPlayerDefaults *)player)->value_0c4a = 0;
+        }
+        animation = playback->animation.word_4dc;
+        if ((int)animation < 0) {
+          control->move_duration++;
+        }
+
+      } else {
+        if (move_id != 0 && ((BpPlayerDefaults *)player)->value_0c48 == 0) {
+          action_work = 0;
+          if (((BpScorePlayer *)player)->selections[move_slot].override == 0) {
+            work = current_move;
+            for (alias_index = 0; D_80094074[alias_index].id != 0; alias_index++) {
+              if (D_80094074[alias_index].alias == move_id) {
+                if (D_80094074[alias_index].id == work) {
+                  ((BpScorePlayer *)player)->selections[move_slot].override = move_id;
+                  action_work = -1;
+                  if (player_mode == 0 && volume != 0) {
+                    func_80068C4C(rand() % 2 + 19, character);
+                  }
+                }
+                break;
+              }
+            }
+          }
+          if (action_work == 0 && move_slot == 0 &&
+              move_id != ((BpPlayerDefaults *)player)->value_0c3a &&
+              move_id != ((BpPlayerDefaults *)player)->value_0c3c) {
+            if (((BpPlayerDefaults *)player)->value_0c3e == 0) {
+              ((BpPlayerDefaults *)player)->value_0c3e = move_id;
+              if (player_mode == 0 && volume != 0) {
+                func_80068C4C(rand() % 3 + 16, character);
+              }
+            } else if (((BpPlayerDefaults *)player)->value_0c40 == 0) {
+              work = ((BpPlayerDefaults *)player)->value_0c3e;
+              for (alias_index = 0; D_80094074[alias_index].id != 0; alias_index++) {
+                if (D_80094074[alias_index].alias == move_id) {
+                  if (D_80094074[alias_index].id == work) {
+                    ((BpPlayerDefaults *)player)->value_0c40 = move_id;
+                    if (player_mode == 0 && volume != 0) {
+                      func_80068C4C(rand() % 2 + 19, character);
+                    }
+                  }
+                  break;
+                }
+              }
+            }
+          }
+        }
+        work = *(short *)(player->unknown_0200 + move_slot * 2 + 0xa42);
+        if (previous_animation == *(short *)(player->unknown_0200 + move_slot * 4 + 0xa3a + work * 2) &&
+            playback->animation.word_4dc == -1) {
+          if (((BpPlayerDefaults *)player)->value_0c48 == 0 && work == 0 &&
+              ((BpScorePlayer *)player)->selections[move_slot].override != 0) {
+            *(short *)(player->unknown_0200 + move_slot * 2 + 0xa42) = 1;
+            control->move_duration = 0;
+          } else if (((BpPlayerDefaults *)player)->value_0c48 == 0 && move_slot == 0 &&
+                     ((BpPlayerDefaults *)player)->value_0c3e != 0) {
+            move_slot = 1;
+            ((BpPlayerDefaults *)player)->value_0c42 = 0;
+            control->move_duration = 0;
+          } else if (((BpPlayerDefaults *)player)->value_0c48 == 0) {
+            if (move_id != *(short *)(player->unknown_0200 + move_slot * 4 + 0xa3a + work * 2)) {
+              ++((BpPlayerDefaults *)player)->value_0c48;
+            }
+          } else if (work != 0) {
+            *(short *)(player->unknown_0200 + move_slot * 2 + 0xa42) = 0;
+          } else {
+            ++((BpPlayerDefaults *)player)->value_0c48;
+          }
+        }
+        if ((((BpPlayerDefaults *)player)->value_0c48 == 0) &&
+           (playback->animation.word_4dc < 0)) {
+          control->move_duration++;
+        }
+        if (((playback->animation.word_4e8 == 3) && (previous_animation == 0x18)) &&
+           (playback->animation.word_4e4 == 4)) {
+          ((BpPlayerDefaults *)player)->value_0c48 = 2;
+        }
+        if (((BpPlayerDefaults *)player)->value_0c48 != 0) {
+          if (((BpPlayerDefaults *)player)->value_0c48 != 1) {
+            animation = 6;
+            goto finish_move;
+          }
+          playback_mode = 3;
+        }
+        work = *(short *)(player->unknown_0200 + move_slot * 2 + 0xa42);
+        animation = *(short *)(player->unknown_0200 + move_slot * 4 + 0xa3a + work * 2);
+        break;
+finish_move:
+        flags->move_finished = 0;
+      }
+    } else if (*previous_airborne != 0) {
+      animation = 2;
+    } else if (previous_animation == 2 && ((BpPlayerDefaults *)player)->value_0c38 == 0) {
+      int finished = playback->animation.word_4dc == -1;
+      animation = finished + 2;
+    } else if (turn_frames != 0) {
+      animation = 40 + ((unsigned int)~turn_frames >> 31);
+    } else if (brake_frames != 0) {
+      animation = 38 + ((unsigned int)~brake_frames >> 31);
+    } else if (previous_animation == 2) {
+      int finished = playback->animation.word_4dc == -1;
+      animation = finished + 2;
+    } else if (previous_animation == 3 && playback->animation.word_4dc != -1) {
+      animation = 3;
+      break;
+    } else if (((BpPlayerDefaults *)player)->word_0c54 != 0) {
+      animation = ((BpPlayerDefaults *)player)->word_0c54 > 0 ? 42 : 43;
+      playback_mode = 1;
+    } else if (move_phase >= 0 && move_group >= 0) {
+      if (playback->animation.word_4dc != -1 || (playback->animation.word_4e8 != 3 && previous_animation != 3)) {
+        playback_mode = 3;
+        animation = previous_animation;
+      }
+    } else if ((unsigned short)((BpCoursePlayer *)player)->course_state - 1U > 1U) {
+      switch (((BpCoursePlayer *)player)->course_input) {
+      case 0:
+      case 3:
+      case 4:
+        if (((input ^ previous_input) & input & D_8009B54A) && ((BpCoursePlayer *)player)->course_input != 4) {
+          ((BpCoursePlayer *)player)->course_input = 1;
+        }
+        if (((input ^ previous_input) & input & D_8009B546) && ((BpCoursePlayer *)player)->course_input != 3) {
+          ((BpCoursePlayer *)player)->course_input = 2;
+        }
+        break;
+      case 1:
+        if ((input ^ previous_input) & input & D_8009B546) {
+          ((BpCoursePlayer *)player)->course_input = 3;
+        }
+        break;
+      case 2:
+      default:
+        if ((input ^ previous_input) & input & D_8009B54A) {
+          ((BpCoursePlayer *)player)->course_input = 4;
+        }
+        break;
+      }
+    }
+    break;
+  }
+  if ((((control->previous_action_time == 0) &&
+       (control->action_time != 0)) && (player_mode == 0)) && (volume != 0)) {
+    switch(control->action) {
+    case 0:
+      work = 21;
+      action_work = 8;
+      break;
+    case 1:
+    case 2:
+      work = 0;
+      action_work = 9;
+      break;
+    case 3:
+    case 4:
+      work = 23;
+      action_work = 10;
+    }
+    if (work != 0) {
+      func_80068C4C(work, (unsigned int)character);
+    }
+    func_80068C08(action_work);
+  }
+  if ((unsigned int)animation < 2) animation = 2;
+
+  /* The high and low halfwords carry the two body angles. */
+  angles = func_80061C1C((BpMotionPlayer *)player);
+  body_pitch = (int)angles >> 0x10;
+  action_work = (int)(short)angles;
+  if ((*airborne == 0) && (((BpCoursePlayer *)player)->course_state == 3)) {
+    work = 0;
+    if (((input ^ previous_input) & input & (unsigned int)D_8009B54A) != 0) {
+      playback->animation.word_4e0 = 1;
+      work = 0x58;
+      if (((BpCoursePlayer *)player)->turn_side == 0) {
+        work = 0x56;
+        animation = 0x14;
+        end_frame = 8;
+        playback_mode = 1;
+        ((BpMotionPlayer *)player)->reverse = 0;
+        stance_state = 1;
+      } else {
+        animation = 0x16;
+        end_frame = 0;
+        ((BpMotionPlayer *)player)->reverse = 42;
+        func_800649D8(playback, 0x16, 1, playback->animation.frame_counts[22]);
+        playback_mode = 3;
+        stance_state = 4;
+        playback->animation.word_4e0 = 22;
+      }
+      ((BpCoursePlayer *)player)->course_input = stance_state;
+      ((BpCoursePlayer *)player)->course_state = 1;
+    }
+    if (((input ^ previous_input) & input & (unsigned int)D_8009B546) != 0) {
+      playback->animation.word_4e0 = 1;
+      work = 0x59;
+      if (((BpCoursePlayer *)player)->turn_side == 0) {
+        work = 0x57;
+        animation = 0x3f;
+        end_frame = 8;
+        playback_mode = 1;
+        ((BpMotionPlayer *)player)->reverse = 42;
+        stance_state = 2;
+      } else {
+        animation = 0x40;
+        end_frame = 0;
+        ((BpMotionPlayer *)player)->reverse = 0;
+        func_800649D8(playback, 0x40, 1, playback->animation.frame_counts[64]);
+        playback_mode = 3;
+        stance_state = 3;
+        playback->animation.word_4e0 = 64;
+      }
+      ((BpCoursePlayer *)player)->course_input = stance_state;
+      ((BpCoursePlayer *)player)->course_state = 2;
+    }
+    if (work != 0) {
+      if (((BpCoursePlayer *)player)->turn_side == 0) {
+        if (((BpMotionPlayer *)player)->reverse == 0) {
+          index_or_flag = ((BpCoursePlayer *)player)->course_heading + 0x800;
+        } else {
+          index_or_flag = ((BpCoursePlayer *)player)->course_heading;
+        }
+      } else if (((BpMotionPlayer *)player)->reverse != 0) {
+        index_or_flag = ((BpCoursePlayer *)player)->course_heading + 0x800;
+      } else {
+        index_or_flag = ((BpCoursePlayer *)player)->course_heading;
+      }
+      ((BpMotionPlayer *)player)->heading = (index_or_flag << 20) >> 20;
+    }
+  }
+  state = ((BpCoursePlayer *)player)->course_input;
+  if (state != 0) {
+    switch (state) {
+    case 1:
+      if (((BpCoursePlayer *)player)->course_state == 0 ||
+          (animation = 64, ((BpMotionPlayer *)player)->reverse == 0)) {
+        animation = 20;
+      }
+      playback_mode = 1;
+      break;
+    case 2:
+      if (((BpCoursePlayer *)player)->course_state == 0) {
+        animation = 21;
+      } else {
+        animation = 21;
+        if (((BpMotionPlayer *)player)->reverse == 0) {
+          animation = 22;
+        }
+      }
+      playback_mode = 1;
+      break;
+    default:
+      animation = playback->animation.word_4e0;
+      playback_mode = 3;
+      break;
+    }
+    body_pitch = 0;
+    func_80069704((BpMotionPlayer *)player);
+  }
+  switch (animation) {
+  case 0x24:
+    work = ((BpRiderTuningValues *)tuning)->word_24 < speed;
+    animation = 0x24 + work;
+    playback_mode = 2;
+    break;
+  case 6:
+    playback_mode = 2;
+    break;
+  }
+  if ((3 < animation - 0x26U) && (1U < (unsigned short)((BpCoursePlayer *)player)->course_state - 1U)) {
+    end_frame = 0;
+  }
+  if ((animation - 2U < 0x2a) && ((playback_mode != 3 || ((animation != 0x16 && (animation != 0x40)))))) {
+    animation = animation + ((BpMotionPlayer *)player)->reverse;
+  }
+  if ((((((BpPlayerReset *)player)->value_001a == 0) && (*airborne == 0)) &&
+      (((BpCoursePlayer *)player)->course_state == 3)) &&
+     ((control->action_time == 0 &&
+      (control->turn_timer == 0)))) {
+    if (((BpCoursePlayer *)player)->turn_side == 0) {
+      if (((BpCoursePlayer *)player)->course_offset < 0) {
+        ((BpMotionPlayer *)player)->reverse = 0;
+        animation = 0x57;
+      } else {
+        ((BpMotionPlayer *)player)->reverse = 42;
+        animation = 0x56;
+      }
+    } else {
+      animation = 0x58;
+      if (((BpCoursePlayer *)player)->course_offset < 0) {
+        ((BpMotionPlayer *)player)->reverse = 42;
+        animation = 0x59;
+      } else {
+        ((BpMotionPlayer *)player)->reverse = 0;
+      }
+    }
+    if ((input & (((BpCoursePlayer *)player)->course_offset < 0 ? D_8009B536 : D_8009B534)) ||
+        ((BpCoursePlayer *)player)->course_timer == 0) {
+      if (((playback->animation.word_4e8 == 3) &&
+          (0 < playback->animation.word_4dc)) ||
+         ((playback->animation.word_4e8 == 1 &&
+          (playback->animation.word_4dc < 0)))) {
+        playback_mode = 3;
+      } else {
+        playback_mode = 1;
+        ((BpCoursePlayer *)player)->course_timer = -1;
+      }
+      if (animation != playback->animation.word_4e0) {
+        playback->animation.word_4dc = -1;
+        playback_mode = 1;
+      }
+    } else {
+      playback_mode = 0;
+    }
+    end_frame = 0;
+  }
+  func_800649D8(playback, animation, playback_mode, end_frame);
+  if ((animation != -1) && (playback_mode != 0)) {
+    playback->animation.word_4e0 = animation;
+  }
+  camera_roll = 0;
+  if (*airborne == 0) {
+    if (((BpCoursePlayer *)player)->course_state != 0 &&
+        ((BpCoursePlayer *)player)->course_state == 3) {
+      work = ((BpCoursePlayer *)player)->course_offset;
+      work = work * 4096 / 360;
+      pitch = work;
+      if (((BpCoursePlayer *)player)->turn_side == 0) {
+        work = -work;
+        pitch = work;
+      }
+    } else {
+      pitch = body_pitch;
+    }
+    camera_roll = action_work;
+  }
+  ((BpPlayerReset *)player)->rotation.vx = (short)pitch / 2;
+  ((BpPlayerReset *)player)->rotation.vz = (short)camera_roll / 2;
+  func_80068868((BpPlayerCoordinates *)player);
+  work = (int)((BpCoursePlayer *)player)->course_input;
+  ((BpPlayerReset *)player)->rotation.vx = pitch;
+  ((BpPlayerReset *)player)->rotation.vz = (short)camera_roll;
+  if (work != 0 && (animation - 0x14U < 2 || animation - 0x3eU < 2 ||
+                      animation == 0x16 || animation == 0x40)) {
+    if (playback->animation.word_4dc == -1) {
+      if (((work - 1U < 2) || (animation == 0x16)) || (animation == 0x40)) {
+        ((BpMotionPlayer *)player)->reverse =
+             -(unsigned short)(((BpMotionPlayer *)player)->reverse == 0) & 0x2a;
+        if (work - 1U < 2) {
+          ((BpMotionPlayer *)player)->heading =
+               (short)((((BpMotionPlayer *)player)->heading + 0x800) * 0x10) >> 4;
+        }
+        if (*airborne != 0) {
+          ((BpPlayerReset *)player)->value_0cac =
+               ((BpMotionPlayer *)player)->heading;
+        }
+      }
+      ((BpCoursePlayer *)player)->course_input = 0;
+      ((BpCoursePlayer *)player)->course_state = 0;
+      goto update_action;
+    }
+    if (((1U < (unsigned short)((BpCoursePlayer *)player)->course_state - 1U) ||
+        (playback->animation.word_4e8 != 1)) ||
+       (playback->animation.word_4e4 != 7)) goto update_action;
+    switch ((int)animation) {
+    case 0x14:
+    case 0x3f:
+      work = 0x400;
+      break;
+    case 0x16:
+    case 0x40:
+      work = -0x400;
+      break;
+    }
+    ((BpCoursePlayer *)player)->course_state = 3;
+    ((BpCoursePlayer *)player)->course_input = 0;
+    ((BpCoursePlayer *)player)->course_timer = 0;
+    ((BpMotionPlayer *)player)->heading = (short)((((BpCoursePlayer *)player)->course_heading + work) * 0x100000 >> 0x14);
+  } else {
+    ((BpCoursePlayer *)player)->course_input = 0;
+  }
+update_action:
+  if (((*airborne == 0) && (playback->animation.word_4dc == -1)) &&
+     control->action_time != 0) {
+    if ((control->action == 3) && (1 < control->action_time)) {
+      if (((BpSpeedPlayer *)player)->speed < 0x3983) {
+        control->action_time--;
+      }
+    } else {
+      control->action_time--;
+    }
+  }
+  switch (((BpPlayerReset *)player)->value_001a) {
+  case 1:
+    if (playback->animation.word_4dc == -1) {
+      ((BpPlayerReset *)player)->value_001a = 2;
+      control->jump_time = 1;
+    } else if (((previous_input ^ input) & previous_input & (unsigned int)D_8009B53A) != 0) {
+      ((BpPlayerReset *)player)->value_001a = 4;
+    }
+    break;
+  case 3:
+    if ((playback->animation.word_4dc == -1) &&
+          (((BpCoursePlayer *)player)->course_input == 0)) {
+      if ((playback->animation.word_4e8 == 1) && (previous_animation != 5)) {
+        if (0 < control->spin_timer) {
+          control->spin_timer--;
+        }
+        if (0 < control->roll_timer) {
+          control->roll_timer--;
+        }
+        if ((control->spin_timer < 1) &&
+           (control->roll_timer < 1)) {
+          playback->animation.word_4e8 = 3;
+        }
+      } else {
+        ((BpPlayerReset *)player)->value_001a = 5;
+      }
+    }
+    break;
+  }
+  if (((input & D_8009B544) != 0) && ((input & D_8009B54E) != 0)) {
+    D_8009D954 = 0;
+    D_8009DBA0 = 0;
+    D_8009DC00 = 0;
+  }
+  func_8005FC9C(((BpMotionPlayer *)player)->motion, position);
+  ((BpPlayerReset *)player)->word_0020 = body_pitch;
+  ((BpPlayerReset *)player)->word_0024 = action_work;
+  ((BpPlayerDefaults *)player)->value_0c46 = move_slot;
+  tuning->word_44 = turn_frames;
+  tuning->word_48 = brake_frames;
+  if (control->cooldown != 0) {
+    control->cooldown--;
+  }
+  if (((BpMovePlayer *)player)->airborne == 0) {
+    work = 1;
+  } else {
+    work = 1;
+    if (((BpMovePlayer *)player)->airborne >= 0) {
+      work = ((BpMovePlayer *)player)->airborne > 2;
+    }
+  }
+  func_8007A110((TmEffects *)player->effects, position[0] - previous_position[0],
+                position[1] - previous_position[1], position[2] - previous_position[2], work);
+
+  /* Advance the frame counters and shift the surface history. */
+  ((BpRunPlayer *)player)->word_0cb8++;
+  ((BpRunPlayer *)player)->word_0cb4++;
+  index_or_flag = 2;
+  do {
+    ((BpPlayerInit *)player)->surfaces[index_or_flag] =
+        ((BpPlayerInit *)player)->surfaces[index_or_flag - 1];
+    index_or_flag--;
+  } while (index_or_flag != 0);
+  return;
 }
