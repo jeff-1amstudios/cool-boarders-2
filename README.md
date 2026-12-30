@@ -27,8 +27,8 @@ Snapshot: **31 December 2026**. Counts cover non-SDK function instances across a
 | `SBC1.BIN` | 299 / 316 | 94.62% | 0 |
 | `SBC2.BIN` | 318 / 330 | 96.36% | 0 |
 | `TM.BIN` | 329 / 349 | 94.27% | 1 |
-| `VS.BIN` | 310 / 346 | 89.60% | 7 |
-| **Total** | **3,430 / 3,553** | **96.54%** | **8** |
+| `VS.BIN` | 314 / 346 | 90.75% | 3 |
+| **Total** | **3,434 / 3,553** | **96.65%** | **4** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 0 curated holds remain outside the deferred count.
 
