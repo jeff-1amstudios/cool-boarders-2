@@ -700,8 +700,8 @@ segments:
     - c
     - func_8007A734
   - - 130916
-    - asm
-    - body_1ff64
+    - c
+    - func_8007AACC
   - - 131992
     - c
     - func_8007AF00
