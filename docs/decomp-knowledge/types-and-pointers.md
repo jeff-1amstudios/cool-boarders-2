@@ -111,3 +111,19 @@ universal allocation rule. Recipe: old-gcc 0.17 gcc-2.7.2-psx `-O2 -G0 -mips1`,
 maspsx `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+Independent TYPE-002 interface/local-width evidence, 2026-12-30:
+`VS.BIN:0x800808D8`, accepted `65fb1a1318a13f9293d9165ff5a24a4f170604f6`,
+[review](reviews/1798638104513562000.md). A selected 100% object with an
+unsigned-short public parameter changed accepted caller 0x8005ED0C from
+`addu a1,t0,zero` to `andi a1,t0,0xffff`, producing four differing file bytes.
+Restoring `int kind_input` and initializing `unsigned short kind = kind_input`
+before the MATRIX locals preserved the full-width caller and all 608 selected
+bytes; int input without the local changed prologue allocation. Complete
+VS.BIN equality and saved feedback verify this candidate. This supports
+separating an established caller interface from the callee's evidenced narrow
+interpretation, not arbitrary signature guessing. Same old-gcc 0.17 GCC 2.7.2
+PSX `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
