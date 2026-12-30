@@ -1306,4 +1306,7 @@ typedef struct VsPlayerReset {
 
 unsigned int func_8006E290(BpModelObject *object, SVECTOR *point, BpSurfaceState *surface);
 
+int func_8006F1F0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode);
+
 #endif

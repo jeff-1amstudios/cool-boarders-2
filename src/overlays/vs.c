@@ -13625,3 +13625,155 @@ unsigned int func_8006E290(BpModelObject *object, SVECTOR *point, BpSurfaceState
     PopMatrix();
     return ((unsigned int)height << 16) | (index & 0xFFFF);
 }
+
+// FUNCTION: VS.BIN:0x8006F1F0
+int func_8006F1F0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode)
+{
+    BpModelObject *object = (BpModelObject *)geometry;
+    SVECTOR intersection;
+    SVECTOR *edges[4];
+    unsigned int *primitive;
+    SVECTOR *vertices;
+    unsigned int count;
+    unsigned int primitive_index;
+    int best = -1;
+    int side;
+    int dx, dz, distance;
+
+    primitive = object->primitives;
+    count = object->primitive_count;
+    vertices = object->vertices;
+
+    for (primitive_index = 0; primitive_index < count; primitive_index++) {
+        switch (*primitive >> 24) {
+        case 0x20:
+            edges[0] = &vertices[((unsigned short *)primitive)[5]];
+            edges[1] = &vertices[((unsigned short *)primitive)[6]];
+            edges[2] = &vertices[((unsigned short *)primitive)[7]];
+            primitive += 4;
+            break;
+        case 0x24:
+            edges[0] = &vertices[((unsigned short *)primitive)[9]];
+            edges[1] = &vertices[((unsigned short *)primitive)[10]];
+            edges[2] = &vertices[((unsigned short *)primitive)[11]];
+            primitive += 6;
+            break;
+        case 0x30:
+            edges[0] = &vertices[((unsigned short *)primitive)[5]];
+            edges[1] = &vertices[((unsigned short *)primitive)[7]];
+            edges[2] = &vertices[((unsigned short *)primitive)[9]];
+            primitive += 5;
+            break;
+        case 0x34:
+            edges[0] = &vertices[((unsigned short *)primitive)[9]];
+            edges[1] = &vertices[((unsigned short *)primitive)[11]];
+            edges[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 7;
+            break;
+        case 0x28:
+            edges[0] = &vertices[((unsigned short *)primitive)[5]];
+            edges[1] = &vertices[((unsigned short *)primitive)[6]];
+            edges[2] = &vertices[((unsigned short *)primitive)[7]];
+            primitive += 5;
+            break;
+        case 0x2C:
+            edges[0] = &vertices[((unsigned short *)primitive)[11]];
+            edges[1] = &vertices[((unsigned short *)primitive)[12]];
+            edges[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 8;
+            break;
+        case 0x38:
+            edges[0] = &vertices[((unsigned short *)primitive)[5]];
+            edges[1] = &vertices[((unsigned short *)primitive)[7]];
+            edges[2] = &vertices[((unsigned short *)primitive)[9]];
+            primitive += 6;
+            break;
+        case 0x3C:
+            edges[0] = &vertices[((unsigned short *)primitive)[9]];
+            edges[1] = &vertices[((unsigned short *)primitive)[11]];
+            edges[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 9;
+            break;
+        case 0x21:
+            edges[0] = &vertices[((unsigned short *)primitive)[4]];
+            edges[1] = &vertices[((unsigned short *)primitive)[5]];
+            edges[2] = &vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x25:
+            edges[0] = &vertices[((unsigned short *)primitive)[10]];
+            edges[1] = &vertices[((unsigned short *)primitive)[11]];
+            edges[2] = &vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x31:
+            edges[0] = &vertices[((unsigned short *)primitive)[8]];
+            edges[1] = &vertices[((unsigned short *)primitive)[9]];
+            edges[2] = &vertices[((unsigned short *)primitive)[10]];
+            primitive += 6;
+            break;
+        case 0x35:
+            edges[0] = &vertices[((unsigned short *)primitive)[14]];
+            edges[1] = &vertices[((unsigned short *)primitive)[15]];
+            edges[2] = &vertices[((unsigned short *)primitive)[16]];
+            primitive += 9;
+            break;
+        case 0x29:
+            edges[0] = &vertices[((unsigned short *)primitive)[4]];
+            edges[1] = &vertices[((unsigned short *)primitive)[5]];
+            edges[2] = &vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x2D:
+            edges[0] = &vertices[((unsigned short *)primitive)[12]];
+            edges[1] = &vertices[((unsigned short *)primitive)[13]];
+            edges[2] = &vertices[((unsigned short *)primitive)[14]];
+            primitive += 8;
+            break;
+        case 0x39:
+            edges[0] = &vertices[((unsigned short *)primitive)[10]];
+            edges[1] = &vertices[((unsigned short *)primitive)[11]];
+            edges[2] = &vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x3D:
+            edges[0] = &vertices[((unsigned short *)primitive)[18]];
+            edges[1] = &vertices[((unsigned short *)primitive)[19]];
+            edges[2] = &vertices[((unsigned short *)primitive)[20]];
+            primitive += 11;
+            break;
+        }
+
+        /* Even for quads, the first three vertices form the triangle tested here. */
+        edges[3] = edges[0];
+        if (mode == 1) {
+            for (side = 0; side < 3; side++) {
+                if (func_80072348(edges[side], edges[side + 1], start, end, &intersection) == -1) {
+                    dx = edges[side]->vx - edges[side + 1]->vx;
+                    dz = edges[side]->vz - edges[side + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (best < distance || best < 0) {
+                        *hit_start = *edges[side];
+                        *hit_end = *edges[side + 1];
+                        best = distance;
+                    }
+                }
+            }
+        } else {
+            for (side = 0; side < 3; side++) {
+                if (func_80072348(edges[side + 1], edges[side], start, end, &intersection) == -1) {
+                    dx = edges[side]->vx - edges[side + 1]->vx;
+                    dz = edges[side]->vz - edges[side + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (distance < best || best < 0) {
+                        *hit_start = *edges[side + 1];
+                        *hit_end = *edges[side];
+                        best = distance;
+                    }
+                }
+            }
+        }
+    }
+    return best;
+}
