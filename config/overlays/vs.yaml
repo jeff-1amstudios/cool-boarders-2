@@ -808,8 +808,8 @@ segments:
     - c
     - func_80080610
   - - 154992
-    - asm
-    - body_25d70
+    - c
+    - func_800808D8
   - - 155600
     - c
     - func_80080B38

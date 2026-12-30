@@ -119,8 +119,8 @@ extern void func_8005EEA0(VsResourceAllocation *player);
 extern void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift);
 
 extern int D_80097BEC;
-extern void func_800808D8(GsOT *ot, int kind, int flags, int index,
-                          int *position, int shift, void *scratch);
+extern void func_800808D8(GsOT *ot, int kind, short active, int unused,
+                          int *position, int shift, u_long *scratch);
 
 extern int func_8007DCF8(int value, short angle, int active, int mode, int extra);
 
@@ -14538,4 +14538,35 @@ unsigned int func_8007E628(int lane, short row, int x, int z, int unused,
         }
     }
     return buttons;
+}
+
+// FUNCTION: VS.BIN:0x800808D8
+void func_800808D8(GsOT *ot, int kind_input, short active, int unused,
+                   int *position, int shift, u_long *scratch)
+{
+    unsigned short kind = kind_input;
+    MATRIX local_screen;
+    MATRIX local = D_80058E20;
+    VECTOR translation;
+
+    if (active) {
+        if (++D_800A28FC[(short)kind] > D_800A28E8[(short)kind]) {
+            D_800A28FC[(short)kind] = D_800A28E8[(short)kind];
+        }
+    } else {
+        D_800A28FC[(short)kind] = 0;
+    }
+    RotMatrix(&D_800A28EC + (short)kind, &local);
+    translation.vx = D_800A2870[(short)kind] +
+        D_800A2858[(short)kind] * D_800A28FC[(short)kind] - position[0];
+    translation.vy = D_800A2878[(short)kind] +
+        D_800A2860[(short)kind] * D_800A28FC[(short)kind] - position[1];
+    translation.vz = D_800A2880[(short)kind] +
+        D_800A2868[(short)kind] * D_800A28FC[(short)kind] - position[2];
+    TransMatrix(&local, &translation);
+    D_800A2888.coord = local;
+    D_800A2888.flg = 0;
+    GsGetLs(&D_800A2888, &local_screen);
+    GsSetLsMatrix(&local_screen);
+    GsSortObject4(&D_800A28D8, ot, shift, scratch);
 }
