@@ -792,7 +792,7 @@ extern void func_800166A4(void);
 
 extern void func_8006F6F8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_8006FC30(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
-extern void func_8006BFF8(BpCoursePlayer *player, int mode);
+extern int func_8006BFF8(BpCoursePlayer *player, int mode);
 
 extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
 extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
@@ -12806,4 +12806,249 @@ void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
         func_80075C74(ot, -152, -31, mode);
         break;
     }
+}
+
+// FUNCTION: TM.BIN:0x8006BFF8
+int func_8006BFF8(BpCoursePlayer *player, int mode)
+{
+    VECTOR acceleration;
+    VECTOR velocity;
+    VECTOR adjusted;
+    VECTOR displacement;
+    VECTOR start;
+    VECTOR end;
+    SVECTOR step;
+    SVECTOR actual;
+    SVECTOR movement;
+    SVECTOR edge;
+    int saved_mode = mode;
+    int old_height;
+    int saved_kind;
+    int old_mode;
+    int result;
+    short collision;
+    BpSurfaceState *old = &player->previous;
+    BpSurfaceState *surface = &player->surface;
+    BpSurfaceState *probe = &player->probe;
+    long work;
+    int height;
+    int limit;
+    long delta;
+    long z_product;
+    long accumulator;
+    long length;
+    int cosine;
+    long scale;
+
+    acceleration = player->acceleration;
+    velocity = player->velocity;
+    start = *(VECTOR *)&old->x;
+    result = 0;
+    collision = 0;
+    old_height = old->height;
+    player->acceleration.vx = 0;
+    player->acceleration.vy = 0;
+    player->acceleration.vz = 0;
+    saved_kind = surface->kind;
+    old_mode = surface->mode;
+    if (old->word_18 == 0) {
+        old_height = func_8006CA34(&start, old->surface, old, 0);
+    }
+
+    velocity.vx += acceleration.vx / 30;
+    velocity.vy += acceleration.vy / 30;
+    velocity.vz += acceleration.vz / 30;
+    step.vx = (velocity.vx >> 4) / 30;
+    step.vy = (velocity.vy >> 4) / 30;
+    step.vz = (velocity.vz >> 4) / 30;
+    actual = step;
+    movement = step;
+    displacement.vx = step.vx * 16;
+    displacement.vy = step.vy * 16;
+    displacement.vz = step.vz * 16;
+    end.vx = start.vx + movement.vx;
+    end.vy = start.vy + movement.vy;
+    end.vz = start.vz + movement.vz;
+
+    height = func_8006E39C(&end, old->surface, surface, 0);
+    work = -1;
+    if (surface->surface < 0) {
+        func_8006D940((BpPlayer *)player, &start, &end, old->surface, 0);
+        *surface = *old;
+        work = 0;
+    }
+    if (work != -1) {
+        goto done;
+    }
+
+    if (height < end.vy) {
+        collision = -1;
+        surface->y += (height - end.vy) / 4;
+        func_8006E574(surface, &end);
+        height = func_8006E39C(&end, surface->surface, surface, 0);
+        if (surface->surface < 0) {
+            height = old_height;
+            if (height >= end.vy) {
+                height = end.vy;
+            }
+            end = start;
+            *surface = *old;
+        }
+        end.vy = height;
+        surface->y = height;
+        if (height < start.vy) {
+            /* Compare the requested and projected directions using their dot product. */
+            work = movement.vx * (end.vx - start.vx);
+            accumulator = movement.vx * movement.vx;
+            work += movement.vy * (end.vy - start.vy);
+            z_product = movement.vz * (end.vz - start.vz);
+            work += z_product;
+            accumulator += movement.vy * movement.vy;
+            accumulator += movement.vz * movement.vz;
+            scale = SquareRoot0(accumulator);
+
+            delta = end.vx - start.vx;
+            accumulator = delta * delta;
+            delta = end.vy - start.vy;
+            accumulator += delta * delta;
+            delta = end.vz - start.vz;
+            accumulator += delta * delta;
+            length = SquareRoot0(accumulator);
+            scale *= length;
+            cosine = rcos(0x2AA);
+            scale = (scale >> 6) * (cosine >> 6);
+            if (work < scale) {
+                collision = -2;
+                edge.vx = -old->normal[2];
+                edge.vy = 0;
+                edge.vz = old->normal[0];
+                func_800711D4((BpPlayer *)player, &movement, &edge, 2);
+                if (((BpPlayerDefaults *)player)->word_48b0 == -1) {
+                    ((BpPlayerDefaults *)player)->value_48b8 = -1;
+                }
+            }
+        }
+    }
+
+    if (collision != -2) {
+        work = func_8006EDFC((BpPlayer *)player, old, surface);
+    } else {
+        work = 0;
+    }
+    if (work != 0 || collision == -2) {
+        *surface = *old;
+        goto done;
+    }
+
+    limit = 100;
+    if (probe->word_18 == -1) {
+        delta = height - end.vy;
+        if (saved_mode > 0) {
+            limit = 250;
+        }
+        if ((unsigned int)(old_mode - 1) < 2) {
+            if (delta <= 0) {
+                probe->mode = 0;
+            }
+        } else if (delta <= limit) {
+            probe->mode = 0;
+            if (delta > 0) {
+                probe->y = probe->height - (delta >> 1);
+            }
+        } else {
+            probe->mode = 2;
+        }
+        surface->mode = probe->mode;
+        end.vy = probe->y;
+        if (height < end.vy) {
+            end.vy = height;
+        }
+    } else {
+        delta = height - end.vy;
+        if (saved_mode > 0) {
+            limit = 250;
+        }
+        if ((unsigned int)(old_mode - 1) < 2) {
+            if (delta <= 0) {
+                surface->mode = 0;
+            }
+        } else if (delta <= limit) {
+            surface->mode = 0;
+            if (delta > 0) {
+                surface->y = surface->height - (delta >> 1);
+            }
+        } else {
+            surface->mode = 2;
+        }
+        end.vy = surface->y;
+    }
+
+    /* Recompute velocity only on axes where the surface changed the step. */
+    actual.vx = end.vx - start.vx;
+    accumulator = start.vy;
+    actual.vy = end.vy - accumulator;
+    actual.vz = end.vz - start.vz;
+    if (actual.vx == step.vx) {
+        limit = velocity.vx;
+    } else {
+        limit = actual.vx * 480;
+    }
+    adjusted.vx = limit;
+    if (actual.vy == step.vy) {
+        limit = velocity.vy;
+    } else {
+        limit = actual.vy * 480;
+    }
+    adjusted.vy = limit;
+    if (actual.vz == step.vz) {
+        limit = velocity.vz;
+    } else {
+        limit = actual.vz * 480;
+    }
+    adjusted.vz = limit;
+
+    /* Scale the adjusted vector by the ratio of the horizontal speeds. */
+    delta = velocity.vx >> 6;
+    accumulator = delta * delta;
+    delta = velocity.vz >> 6;
+    accumulator += delta * delta;
+    work = SquareRoot12(accumulator);
+    delta = adjusted.vx >> 6;
+    accumulator = delta * delta;
+    delta = adjusted.vz >> 6;
+    accumulator += delta * delta;
+    length = SquareRoot12(accumulator);
+    scale = length;
+    if ((length >> 6) != 0) {
+        work >>= 6;
+        scale = length >> 6;
+    }
+    if (scale != 0) {
+        adjusted.vx = adjusted.vx * work / scale;
+        adjusted.vy = adjusted.vy * work / scale;
+        adjusted.vz = adjusted.vz * work / scale;
+    } else {
+        length = 0;
+        adjusted.vx = 0;
+        adjusted.vz = 0;
+    }
+
+    player->velocity.vx = adjusted.vx;
+    player->velocity.vy = adjusted.vy;
+    player->velocity.vz = adjusted.vz;
+    player->speed = length;
+    result = -1;
+    surface->y = end.vy;
+
+    if (old->surface == 7 && surface->surface == 0) {
+        D_8009600C++;
+        work = D_80096010[D_8009600C];
+        func_8006F560(D_8009DD1C[work * (sizeof(TmCourseResources) / 4)], 0);
+    }
+
+done:
+    func_80071C9C();
+    surface->kind = saved_kind;
+    surface->word_18 = -1;
+    return result;
 }

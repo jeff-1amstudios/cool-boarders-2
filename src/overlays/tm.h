@@ -820,4 +820,6 @@ void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
 
 void func_8006B1A0(GsOT *ot, int *counter, int different, int value, int direction);
 
+int func_8006BFF8(BpCoursePlayer *player, int mode);
+
 #endif
