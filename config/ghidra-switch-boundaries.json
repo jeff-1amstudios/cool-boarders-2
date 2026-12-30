@@ -893,6 +893,162 @@
           ]
         }
       ]
+    },
+    {
+      "identity": "TM.BIN:0x80064FCC",
+      "image": "TM.BIN",
+      "address": "0x80064FCC",
+      "end_exclusive": "0x800686DC",
+      "previous_ranges": [
+        [
+          "0x80064FCC",
+          "0x80066ECC"
+        ],
+        [
+          "0x80067B98",
+          "0x800686DC"
+        ]
+      ],
+      "reference_sha256": "86a2ad48d483eabbffaafdc6b321ad3ab4cd5f11807befd5bb164647c441a927",
+      "instruction_sha256": "3f6a63e525e6a52e0fbb8b5c07d149454cbd0ac82f550dbfb1aa0c098b4d8967",
+      "reviewed": true,
+      "evidence": [
+        "The six-entry dispatch at 0x80066EC4 branches into the omitted cases. Three further five-entry dispatches share the 352-byte frame and common return at 0x800686D4.",
+        "Pinned table edges and delay slots account for every nonzero instruction in the gap. The complete extent fits retained assembly with no other function, SDK entry, accepted C overlap or external direct interior transfer."
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x80066EC4",
+          "table": "0x800926C0",
+          "entries": 6,
+          "table_sha256": "2b439e2a1f4c22b8a7a1e23fdaf99c4a78657724a8f4c2467f56e570f2491fd2",
+          "destinations": [
+            "0x80066F48",
+            "0x80066ECC",
+            "0x80066ED4",
+            "0x80066EDC",
+            "0x80066F48",
+            "0x80066F48"
+          ]
+        },
+        {
+          "jump": "0x80066F7C",
+          "table": "0x800926D8",
+          "entries": 5,
+          "table_sha256": "b26cd64158169c6754b6caa701b378a45407b310c38a08822cacaaaa3b52f7d4",
+          "destinations": [
+            "0x800670CC",
+            "0x80066F84",
+            "0x80066FDC",
+            "0x8006703C",
+            "0x8006703C"
+          ]
+        },
+        {
+          "jump": "0x80067AD8",
+          "table": "0x800926F0",
+          "entries": 5,
+          "table_sha256": "241afc4f2c150018377ecaa57d769004d4d0e07e46987708e98d4e7e294a8e97",
+          "destinations": [
+            "0x80067AE0",
+            "0x80067B4C",
+            "0x80067B74",
+            "0x80067AE0",
+            "0x80067AE0"
+          ]
+        },
+        {
+          "jump": "0x80067C00",
+          "table": "0x80092708",
+          "entries": 5,
+          "table_sha256": "230c15dc491790b98e058f015ed4441ee0a8fb6936f44f4cc2e7571e17edac35",
+          "destinations": [
+            "0x80067C08",
+            "0x80067C14",
+            "0x80067C14",
+            "0x80067C20",
+            "0x80067C20"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "VS.BIN:0x8006624C",
+      "image": "VS.BIN",
+      "address": "0x8006624C",
+      "end_exclusive": "0x8006988C",
+      "previous_ranges": [
+        [
+          "0x8006624C",
+          "0x800680C8"
+        ],
+        [
+          "0x80068D94",
+          "0x8006988C"
+        ]
+      ],
+      "reference_sha256": "034388773372b829104acb024fe4f846bd998553fcad414e89a57a281c092642",
+      "instruction_sha256": "2a4b4c3809b6f5c414bff5878ac18ece9d5c00fc1c97764adbda75435aab15b9",
+      "reviewed": true,
+      "evidence": [
+        "The six-entry dispatch at 0x800680C0 branches into the omitted cases. Three further five-entry dispatches share the 344-byte frame and common return at 0x80069884.",
+        "Pinned table edges and delay slots account for every nonzero instruction in the gap. The complete extent fits retained assembly with no other function, SDK entry, accepted C overlap or external direct interior transfer."
+      ],
+      "switch_tables": [
+        {
+          "jump": "0x800680C0",
+          "table": "0x8009621C",
+          "entries": 6,
+          "table_sha256": "dc05f6b8c5fd5089f8716c5b41166a99f3e669d2eacff38cf4fe92cf12cd16b9",
+          "destinations": [
+            "0x80068144",
+            "0x800680C8",
+            "0x800680D0",
+            "0x800680D8",
+            "0x80068144",
+            "0x80068144"
+          ]
+        },
+        {
+          "jump": "0x80068178",
+          "table": "0x80096234",
+          "entries": 5,
+          "table_sha256": "53725a49c70fba6b9dbea939f7d23e5dfdf8a1d7163198c0e4585cf444ded8d7",
+          "destinations": [
+            "0x800682C8",
+            "0x80068180",
+            "0x800681D8",
+            "0x80068238",
+            "0x80068238"
+          ]
+        },
+        {
+          "jump": "0x80068CD4",
+          "table": "0x8009624C",
+          "entries": 5,
+          "table_sha256": "815f5b57b8232b64200caa022f59f33bfe583e8acf6e8dd6ef55f23da38534d2",
+          "destinations": [
+            "0x80068CDC",
+            "0x80068D48",
+            "0x80068D70",
+            "0x80068CDC",
+            "0x80068CDC"
+          ]
+        },
+        {
+          "jump": "0x80068DFC",
+          "table": "0x80096264",
+          "entries": 5,
+          "table_sha256": "47caa8537e2fa1b5b6fd863a80a4d1ba6211bfefdc9bd70f410cd23817d60d50",
+          "destinations": [
+            "0x80068E04",
+            "0x80068E10",
+            "0x80068E10",
+            "0x80068E1C",
+            "0x80068E1C"
+          ]
+        }
+      ]
     }
   ]
 }
