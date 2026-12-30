@@ -1312,4 +1312,44 @@ int func_8006F1F0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
 int func_800740F4(GsOT *ot, unsigned char *text, int column, int line,
                   unsigned int buttons, unsigned int previous_buttons);
 
+typedef struct VsRespawnPlayer {
+    unsigned char unknown_0000[0x28];
+    VsMotionState motion[4];
+    unsigned char unknown_0188[0x50];
+    SVECTOR rotation;
+    unsigned char unknown_01e0[4];
+    BpAnimationPlayback playback;
+    VsSurfaceState *surface;
+    unsigned char unknown_06dc[0x50];
+    short placement;
+    unsigned char unknown_072e[0x7e];
+    unsigned char opacity;
+    unsigned char unknown_07ad[0xa3];
+    BpRunScore *scores;
+    unsigned char unknown_0854[0x28];
+    int origin_x, origin_z;
+    unsigned char unknown_0884[4];
+    short score_limit;
+    short score_count;
+    int score_pending;
+    unsigned char unknown_0890[0x3c4];
+    short forward_order;
+    unsigned char unknown_0c56[0x66];
+    int input_count;
+    unsigned char unknown_0cc0[0x160];
+    unsigned short inputs[7500];
+    unsigned char unknown_48b8[4];
+    int countdown;
+    unsigned char unknown_48c0[4];
+    VECTOR position;
+    int start_entry;
+    unsigned char unknown_48d8[0x10];
+    VECTOR velocity;
+    int saved_speed;
+    unsigned char unknown_48fc[0x18];
+    VsEffects *effects;
+    unsigned char unknown_4918[6];
+    unsigned char spawn_kind;
+} VsRespawnPlayer;
+
 #endif

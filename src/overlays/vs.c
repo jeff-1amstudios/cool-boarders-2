@@ -13956,3 +13956,134 @@ int func_80074454(GsOT *ot, void *menu, int item_count, int column, int y,
     }
     return result;
 }
+
+// FUNCTION: VS.BIN:0x80074EB4
+void func_80074EB4(VsImpactPlayer *impact_player, int side)
+{
+    VsRespawnPlayer *player = (VsRespawnPlayer *)impact_player;
+    int work;
+    unsigned int changed;
+    VsSurfaceState *surface;
+    short old_kind;
+    VECTOR *position;
+    short *state;
+    int entry;
+    int remaining;
+    int z_squared;
+
+    work = (player->velocity.vx >> 6) * (player->velocity.vx >> 6);
+    z_squared = (player->velocity.vz >> 6) * (player->velocity.vz >> 6);
+    old_kind = (signed char)player->spawn_kind;
+    changed = player->motion[0].unknown_00 ^ player->motion[1].unknown_00;
+    surface = player->surface;
+    work = SquareRoot12(work + z_squared);
+    player->saved_speed = work;
+
+    func_8006246C((VsSurfaceMotionPlayer *)player);
+    func_80062828((VsSpeedPlayer *)player, player->motion[1].state, -1,
+                  changed & ((unsigned int)D_8009D632 << (side << 4)), 0, 0);
+    func_8006C868((VsSurfaceMotionPlayer *)player);
+
+    work = player->forward_order + 7;
+    player->playback.animation.word_4e0 = work;
+    func_80065C58(&player->playback, work, 2, 0);
+
+    state = &player->motion[1].state;
+    position = &player->motion[0].position;
+    switch (surface->value_02) {
+    case 1:
+        func_80061C24((BpMotionPlayer *)player, (int *)&player->position);
+        break;
+    case 5:
+        func_80061C70((BpMotionPlayer *)player, (int *)&player->position);
+        break;
+    default:
+        func_80061BD8((BpMotionPlayer *)player, (int *)&player->position);
+        break;
+    }
+    *((VsManualControlMotion *)surface)->reset_value = 0;
+
+    remaining = player->countdown - 1;
+    player->countdown = remaining;
+    if (remaining < 30 && old_kind <= 0 && (signed char)player->spawn_kind <= 0) {
+        work = ((40 - remaining) * 256) / 40;
+        if (work < 256) {
+            player->opacity = work;
+        } else {
+            player->opacity = 255;
+        }
+    }
+
+    if (player->countdown == 0) {
+        short *record;
+        int heading;
+        int start;
+        int angle;
+
+        func_80064BF0(player, player->forward_order);
+        func_80060A18((VsResourceAllocation *)player, 4);
+
+        work = 0;
+        while (D_800A2400.entries[work * 6] >= 0) {
+            if (player->start_entry == D_800A2400.entries[work * 6]) {
+                break;
+            }
+            work++;
+        }
+        record = (short *)(work * 12 + (unsigned int)D_800A2400.entries);
+        entry = work;
+        if (record[0] >= 0) {
+            start = record[1];
+            if (start < 0) {
+                start = player->start_entry;
+            }
+            func_80069CAC((VsSpawnPlayerView *)player, start, record[4], 0, record[5]);
+            player->rotation.vy = D_800A2400.entries[work * 6 + 3] +
+                                  (player->forward_order ? 0x800 : 0);
+            player->placement = (signed char)((unsigned char *)D_800A2400.entries)[work * 12 + 4];
+        } else {
+            start = player->start_entry;
+            func_80069CAC((VsSpawnPlayerView *)player, start, 0, 0, 0);
+        }
+
+        player->playback.animation.word_4e4 = -1;
+        player->playback.animation.word_4e0 = player->forward_order + 0x24;
+        angle = (catan(0x800) * 3600) >> 12;
+        heading = player->rotation.vy;
+        if (player->forward_order != 0) {
+            heading += 0x800;
+        }
+        /* The caller supplies a full-width angle. The callee uses the low halfword. */
+        ((void (*)(VsSurfaceState *, int, int, int, int, int))func_8006088C)(
+            surface, angle, heading, position->vx, position->vy, position->vz);
+
+        work = 0;
+        do {
+            func_800615B4((VsPlayerCameraView *)player, 0, 0);
+            work++;
+        } while (work < 4);
+        *state = 0;
+
+        if (player->score_pending != 0) {
+            player->score_pending = 0;
+            if (player->score_count < player->score_limit && player->scores != 0) {
+                player->scores[player->score_count].score.origin_x = player->origin_x;
+                player->scores[player->score_count].score.origin_z = player->origin_z;
+                player->score_count++;
+            }
+        }
+
+        func_80075384((VsFrameUpdatePlayer *)player, side, entry);
+        func_8007A728(player->effects);
+    } else {
+        int count = player->input_count;
+
+        if (count < 7500) {
+            player->input_count = count + 1;
+            player->inputs[count] = player->motion[0].unknown_00;
+        }
+        for (work = 2; work != 0; work--) {
+            player->motion[work] = player->motion[work - 1];
+        }
+    }
+}
