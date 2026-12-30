@@ -822,6 +822,8 @@ extern char D_80092F80[2];
 
 extern int func_80075204(void);
 
+#include "tm_time.h"
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14052,4 +14054,71 @@ void func_800752F8(GsOT *ot, short reverse)
         changing = 0;
     }
     func_8006A448(ot, (TmPlayerFeedback *)&run, &D_8009CB3C, changing, D_8009CB40);
+}
+
+// FUNCTION: TM.BIN:0x8007705C
+void func_8007705C(GsOT *ot, int x, int y, unsigned int time)
+{
+    int separator_zero = 0;
+    int separator_one = 1;
+    int width;
+    DVECTOR *size;
+    GsOT_TAG *tag;
+    SPRT *sprite;
+    unsigned char original_u;
+    unsigned char separator_u;
+    int leading;
+    int value;
+
+    y -= 4;
+    tag = ot->org + 3;
+    size = D_8009CB70;
+    sprite = D_8009CB68;
+    width = size->vx;
+    original_u = sprite->u0;
+    separator_u = original_u + sprite->w * 10;
+    D_8009CB68->r0 = 0x60;
+    D_8009CB68->g0 = 0x80;
+    D_8009CB68->b0 = 0x60;
+
+    value = (time / 6000000) % 10;
+    if (value > 0) {
+        /* This redundant sign check preserves the first digit loop's blez on PSX GCC. */
+        if (value < 0) {
+            value = -value;
+        }
+        TmDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+        x += width;
+        leading = -1;
+    } else {
+        leading = 0;
+    }
+    value = (time / 600000) % 10;
+    if (value > 0 || leading == -1) {
+        TmDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+        x += width;
+    }
+    value = (time / 60000) % 10;
+    TmDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
+    x += width;
+
+    sprite->u0 = separator_u;
+    TmDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = original_u;
+    value = (time / 1000) % 60;
+    TmDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
+    x += width * 2;
+
+    sprite->u0 = separator_u;
+    TmDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
+    x += width;
+    sprite->u0 = original_u;
+    value = time % 1000;
+    TmDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
+
+    func_80090AF8(tag, D_8009CB6C);
+    D_8009CB68->r0 = 0x80;
+    D_8009CB68->g0 = 0x80;
+    D_8009CB68->b0 = 0x80;
 }

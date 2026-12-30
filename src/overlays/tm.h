@@ -858,4 +858,6 @@ typedef struct TmTransitionPlayer {
 
 void func_800752F8(GsOT *ot, short reverse);
 
+void func_8007705C(GsOT *ot, int x, int y, unsigned int time);
+
 #endif
