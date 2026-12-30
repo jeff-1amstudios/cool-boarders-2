@@ -445,4 +445,11 @@ typedef struct SelectionCardSlotSummary {
 
 PACKET *func_8007467C(GsOT *tables, PACKET *cursor, int selection);
 
+typedef union SelectionButtonWork {
+    unsigned int value;
+    unsigned int mask;
+} SelectionButtonWork;
+
+int func_80077A8C(int course, int rank);
+
 #endif

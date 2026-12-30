@@ -534,3 +534,4 @@ D_8007A88C = 0x8007A88C; // size:0x7
 D_8007A894 = 0x8007A894; // size:0x7
 D_8007A89C = 0x8007A89C; // size:0x2
 sprintf = 0x80044A28; // type:func
+func_80077A8C = 0x80077A8C; // type:func
