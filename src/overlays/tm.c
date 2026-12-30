@@ -765,7 +765,7 @@ extern void func_800741FC(void);
 extern int func_80062818(FileLoadState *state, SbcSelectionState *selection);
 extern int func_80075AB0(void);
 extern void func_8006319C(BpModelHeader *model, TmCourseSegment *segments, int count);
-extern void func_80062594(SbcSelectionState *selection, int mode, int flag, short extra);
+extern void func_80062594(SbcSelectionState *settings, int mode, int active, int special);
 extern int func_8005BCA8(int mode, int frame_limit);
 extern void func_80079FD4(void);
 extern void func_80062E84(void);
@@ -777,6 +777,17 @@ extern BpModelHeader *D_8009DD20;
 extern GsDOBJ2 D_8009DD2C[];
 extern unsigned char *D_8009C8C8;
 extern SbcGeometryHeader *D_8009C8CC;
+
+extern short D_80010CE4[];
+extern BpModelHeader *D_8009C940;
+extern int D_80093F9C;
+extern void func_80062E8C(void);
+extern void func_80062ED4(int course);
+extern void func_8005AF44(int selection, int reverse, int mode, int state, int active);
+extern void func_80064C10(void);
+extern void func_800732CC(int course);
+extern void func_80074008(void);
+extern void func_800166A4(void);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -12046,4 +12057,95 @@ finished:
     default: duration = 1; break;
     }
     return duration;
+}
+
+// FUNCTION: TM.BIN:0x80062594
+void func_80062594(SbcSelectionState *settings, int mode, int active, int special)
+{
+    int reverse;
+    int selection;
+    CardGameSettings *options;
+    short option_flag;
+    int load_mode;
+    int index;
+    int initial;
+    short setup_mode;
+    BpRunPlayer **player;
+    BpRunPlayer **base;
+
+    reverse = -(D_80010CE4[*(short *)settings] != 0);
+    selection = settings->selection;
+    load_mode = -1;
+
+    /* Both phases use the same settings in TM. Keeping the two paths
+       lets GCC fold the loads after allocating the phase and mode. */
+    setup_mode = 0;
+    if ((unsigned int)active > setup_mode) {
+        options = D_8009DBB0;
+    } else {
+        options = D_8009DBB0;
+    }
+    option_flag = -(options->values[1] != 0);
+
+    /* The reset and the phase stub both ignore their incoming a0. */
+    ((void (*)())func_80062E8C)(selection);
+    func_80062ED4(selection);
+    func_80090DF4(&D_8009DB38[0], &D_8009DB38[1], &D_8009DB38[2]);
+
+    switch (mode) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+        base = (BpRunPlayer **)&D_8009D978;
+        index = 0;
+        initial = 'U';
+        player = base;
+        /* TM runs only the first iteration of the player setup loop. */
+        for (; index < 1; index++, player++) {
+            if (index == 0) {
+                func_80073374(*base, (short *)settings, 0);
+                ((char *)&(*base)->record.signature)[0] = initial;
+                ((char *)&(*base)->record.signature)[1] = 'S';
+                ((char *)&(*base)->record.signature)[2] = 'E';
+                ((char *)&(*base)->record.signature)[3] = 'R';
+            } else {
+                func_80073374(*player, (short *)settings + 5, 0);
+                ((char *)&(*player)->record.signature)[0] = 'C';
+                ((char *)&(*player)->record.signature)[1] = 'P';
+                ((char *)&(*player)->record.signature)[2] = initial;
+                ((char *)&(*player)->record.signature)[3] = ' ';
+            }
+        }
+        break;
+    case 6:
+        load_mode = 0;
+        break;
+    }
+
+    func_8006F5AC();
+    func_8005AF44(selection, reverse, setup_mode, special, load_mode);
+    ((void (*)())func_80064C10)(active);
+    func_800697C4(option_flag);
+    func_800727F0();
+    func_800732CC(selection);
+    func_80074008();
+    func_800740E4(D_8009DB8C);
+    *(short *)&D_8009D97C = 0;
+    func_80080830(0);
+
+    if (selection >= 5) goto finished;
+    if (selection < 3) goto finished;
+    if (D_8009C940 != 0) {
+        func_800809A8(D_8009C940, selection, (short)D_80093F9C,
+                      (short)D_80094008);
+        D_80093F9C = 1;
+    }
+finished:
+    func_8007F9B0((short)D_80094008);
+    func_800166A4();
+    func_80016804();
 }
