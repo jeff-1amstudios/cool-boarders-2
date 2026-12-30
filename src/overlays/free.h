@@ -2472,4 +2472,16 @@ typedef struct FreePlayerCollisionView {
     FreeObjectState *object;
 } FreePlayerCollisionView;
 
+typedef struct FreeScoreMenuLabels {
+    SpriteTexture entries[6];
+} FreeScoreMenuLabels;
+
+typedef struct FreeScoreLabelPositions {
+    int entries[6][2];
+} FreeScoreLabelPositions;
+
+typedef struct FreeScoreHeadingPositions {
+    int entries[2][2];
+} FreeScoreHeadingPositions;
+
 #endif
