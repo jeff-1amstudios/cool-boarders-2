@@ -406,7 +406,11 @@ field layouts, packing and nested anonymous types determine stable names under
 header-order collisions such as unrelated layouts both called `_struct_527`.
 An empty forward declaration may acquire its first complete definition, including
 through pointer/typedef wrappers. A later opaque declaration keeps the complete
-saved type. Two incompatible complete layouts still fail planning and roll back.
+saved type. This also applies to forwards nested inside complete parsed owners:
+the importer reuses an equivalent copy of the saved complete dependency before
+comparing the owner, and reports its path in `reused_saved_forward_layouts`. It
+does not replace complete proposed definitions. Two incompatible complete layouts
+still fail planning and roll back.
 Completion reports record anonymous-name mappings and completed forward declarations.
 After anonymous/callback renaming, parsed array wrappers are rebuilt when their
 cached derived names are stale. Element types, counts, sizes and alignment remain
