@@ -993,3 +993,5 @@ SetPolyF3 = 0x80028D70; // type:func
 Clip3FP = 0x80020F24; // type:func
 
 func_80091798 = 0x80091798; // type:func
+func_80012AE8 = 0x80012AE8; // type:func
+D_800938D0 = 0x800938D0; // size:0x8

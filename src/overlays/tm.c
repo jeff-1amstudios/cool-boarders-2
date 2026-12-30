@@ -922,6 +922,10 @@ extern GsDOBJ3 *func_800916FC(BpAnimationState *state, unsigned long id);
 extern void func_80091798(BpAnimationState *state, const int *indices,
                           unsigned long id, int target_index);
 
+extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
+                             short x, short y, Sprite16Texture *texture, unsigned char shade);
+extern BpMarkerTextures D_800938D0;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -17603,4 +17607,27 @@ void *func_80090F40(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: TM.BIN:0x8008AD74
+PACKET *func_8008AD74(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int spacing)
+{
+    BpMarkerTextures textures;
+    int i;
+    int shade;
+
+    textures = D_800938D0;
+    i = 0;
+    shade = 0x80;
+    x = x - spacing / 2 - 8;
+    do {
+        /* This caller passes both coordinates in full registers. */
+        packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int,
+                                          Sprite16Texture *, unsigned char))func_80012AE8)(
+            ordering_table, (SPRT_16 *)packet, x, y, &textures.entries[i], shade);
+        x += spacing;
+        i++;
+    } while (i < 2);
+    return (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x17);
 }
