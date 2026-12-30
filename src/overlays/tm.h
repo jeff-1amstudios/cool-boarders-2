@@ -730,4 +730,72 @@ void func_8005B6E8(void);
 
 int func_8005B46C(void);
 
+typedef struct TmOpponentInfo {
+    unsigned short kind;
+    short player;
+} TmOpponentInfo;
+
+typedef union TmOpponentStatus {
+    TmOpponentInfo other;
+    int remaining;
+} TmOpponentStatus;
+
+typedef struct TmOpponent {
+    int timer;
+    TmOpponentStatus status;
+} TmOpponent;
+
+typedef struct TmGameplayPlayer {
+    BpStartLocation location;
+    unsigned char unknown_001c[0xC];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0xAA];
+    short heading;
+    unsigned char unknown_01dc[0x4];
+    int render_state;
+    unsigned char unknown_01e4[0x4F4];
+    BpViewState *event_state;
+    unsigned char unknown_06dc[0x20];
+    int speed_limit;
+    unsigned char unknown_0700[0x68];
+    short control_lock;
+    short intro_state;
+    unsigned char unknown_076c[0x40];
+    unsigned char fade;
+    unsigned char unknown_07ad[0x27];
+    int checkpoint_timer;
+    unsigned char unknown_07d8[0x24];
+    TmOpponent opponent;
+    unsigned char unknown_0804[0x44];
+    BpRunScore *replay_data;
+    unsigned char unknown_084c[0x36];
+    short replay_index;
+    unsigned char unknown_0884[0x424];
+    short rotation;
+    unsigned char unknown_0caa[0x4];
+    short lap;
+    unsigned char unknown_0cb0[0x4];
+    int frame;
+    unsigned char unknown_0cb8[0x4];
+    int replay;
+    unsigned char unknown_0cc0[0xA];
+    short end_frame;
+    short saved_frame;
+    unsigned char unknown_0cce[0x13A];
+    int lap_times[4];
+    unsigned short input_history[7500];
+    unsigned char unknown_48b0[8];
+    short effect_active;
+    unsigned char unknown_48ba[0x26];
+    VECTOR velocity;
+    int speed;
+    unsigned char unknown_48f4[0x18];
+    TmEffects *intro_object;
+    short action;
+    unsigned char unknown_4912[0x4];
+    signed char action_phase;
+    unsigned char unknown_4917[0x1];
+    BpRider *rider;
+} TmGameplayPlayer;
+
 #endif
