@@ -609,12 +609,12 @@ extern u_long D_800A2C00[];
 extern unsigned int D_800A2538;
 extern short D_800A253C;
 
-extern unsigned int D_800A2F20;
-extern unsigned int D_800A2F24;
-extern unsigned short D_800A2F28;
+extern int D_800A2F20;
+extern int D_800A2F24;
+extern short D_800A2F28;
 extern short D_8009D624;
-extern unsigned int D_800A2F1C;
-extern unsigned int D_800A2F18;
+extern VsCameraScriptKey *D_800A2F1C;
+extern int D_800A2F18;
 extern unsigned int D_8009D5A4[][2];
 extern unsigned int D_8009D5A8[][2];
 
@@ -837,6 +837,13 @@ extern int abs(int value);
 extern VsSteeringChances D_80096C90;
 extern short D_800A2514[8];
 extern short D_800A2524[8];
+
+extern int D_800A2F00;
+extern int D_800A2F04;
+extern int D_800A2F08;
+extern short D_800A2F10;
+extern short D_800A2F14;
+extern short D_800A2F0C;
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -9513,7 +9520,7 @@ void func_80080DD0(unsigned short value)
     D_800A2F20 = 0;
     D_800A2F24 = 0;
     D_800A2F28 = value;
-    D_800A2F1C = D_8009D5A8[D_800A34B8->selection][0];
+    D_800A2F1C = (void *)D_8009D5A8[D_800A34B8->selection][0];
     D_8009D624++;
     D_800A2F18 = D_8009D5A4[D_800A34B8->selection][0];
 }
@@ -14569,4 +14576,1537 @@ void func_800808D8(GsOT *ot, int kind_input, short active, int unused,
     GsGetLs(&D_800A2888, &local_screen);
     GsSetLsMatrix(&local_screen);
     GsSortObject4(&D_800A28D8, ot, shift, scratch);
+}
+
+// FUNCTION: VS.BIN:0x80080E44
+int func_80080E44(VsScriptPlayer *player)
+{
+    int reverse;
+    short heading;
+    short frame;
+    int height;
+    int flags;
+    GsRVIEW2 *view;
+    int *position;
+    int *previous;
+    VsCameraScriptKey *key;
+    VsScriptCamera *camera;
+    int speed;
+    int index;
+
+    position = player->position;
+    previous = player->previous_position;
+    camera = player->camera;
+    heading = player->heading;
+    frame = player->frame;
+    height = player->value_cc;
+    reverse = player->reverse;
+    speed = player->speed;
+    flags = player->resource->flags;
+    view = &camera->view;
+
+    /* Script entries cover inclusive frame ranges. */
+    for (index = 0; index < D_800A2F18; index++) {
+        if (frame >= D_800A2F1C[index].first_frame && frame <= D_800A2F1C[index].last_frame)
+            break;
+    }
+    if (index >= D_800A2F18) {
+        goto done;
+    }
+
+    key = &D_800A2F1C[index];
+    if (key->heading == -1) {
+        camera->heading = frame;
+        camera->heading_copy = frame;
+    } else {
+        camera->heading = key->heading;
+        camera->heading_copy = key->heading;
+    }
+
+    /* Eye coordinates are relative to the player. Some modes also set the target. */
+    switch (key->eye_mode) {
+    case 0:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 1:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - 150;
+        view->vpz = key->eye[2];
+        D_800A2F20 = 0;
+        break;
+    case 2:
+        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2];
+        D_800A2F20 = 0;
+        break;
+    case 3:
+        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpy = key->eye[1] - 150;
+        view->vpz = key->eye[2] - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 4:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2];
+        D_800A2F20 = 0;
+        break;
+    case 5:
+        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 6:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - 150;
+        view->vpz = key->eye[2] - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 7:
+        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpy = key->eye[1] - 150;
+        view->vpz = key->eye[2];
+        D_800A2F20 = 0;
+        break;
+    case 8:
+        if (frame < 9) {
+            view->vpx = (position[0] - D_800A2F28 * key->target[0]) * key->eye[0];
+            view->vpy = (position[1] - key->target[1]) * key->eye[1];
+            view->vpz = (position[2] - key->target[2]) * key->eye[2];
+            D_800A2F20 = 0;
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1] - D_800A2F20 * 40;
+            view->vpz = D_800A2F08 - position[2];
+            if (D_800A2F20 < 60) {
+                D_800A2F20++;
+            }
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A2F10 = 0;
+        break;
+    case 9:
+        view->vpx = (D_800A2F28 * key->target[0] - position[0]) / key->eye[0];
+        view->vpy = (key->target[1] - position[1]) / key->eye[1];
+        view->vpz = (key->target[2] - position[2]) / key->eye[2];
+        D_800A2F20 = 0;
+        view->vrx = 0;
+        view->vry = 0;
+        view->vrz = 0;
+        break;
+    case 10:
+        view->vpx = D_800A2F20 * (D_800A2F28 * key->eye[0]);
+        view->vpy = D_800A2F20 * key->eye[1] - 550;
+        view->vpz = D_800A2F20 * key->eye[2];
+        D_800A2F20++;
+        break;
+    case 18:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] - D_800A2F20 * 10;
+        view->vpz = key->eye[2] - position[2];
+        D_800A2F20++;
+        break;
+    case 25:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0] + 4000 * rcos(D_800A2F24 * 18) / 4096;
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2] - 4000 * rsin(D_800A2F24 * 32) / 4096;
+        D_800A2F20 = 0;
+        break;
+    case 26:
+        view->vpx = D_800A2F28 * key->eye[0] * rcos(D_800A2F24 * 36) / 4096;
+        view->vpy = key->eye[1];
+        view->vpz = key->eye[2] * rsin(D_800A2F24 * 12) / 4096;
+        D_800A2F20 = 0;
+        break;
+    case 27:
+        view->vpx = D_800A2F28 * key->eye[0] + 3000 * rcos(D_800A2F24) / 4096;
+        view->vpy = key->eye[1];
+        view->vpz = key->eye[2] - 3000 * rsin(D_800A2F24) / 4096;
+        D_800A2F20 = 0;
+        break;
+    case 30:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0] + D_800A2F28 * key->target[0] * D_800A2F20;
+        view->vpy = key->eye[1] - position[1] + key->target[1] * D_800A2F20;
+        view->vpz = key->eye[2] - position[2] + key->target[2] * D_800A2F20;
+        if (D_800A2F20 < 121) {
+            D_800A2F20++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+
+    /* Choose a new camera path when the player crosses either X threshold. */
+    case 41:
+        if (frame == 1) {
+            D_800A2F14 = flags % 4;
+            D_800A2F20 = 0;
+        }
+        if (previous[0] <= -3000 && position[0] > -3000) {
+            D_800A2F20 = 0;
+            D_800A2F10 = 1;
+            D_800A2F14 = D_800A2F24 % 5;
+        }
+        if (previous[0] >= 3000 && position[0] < 3000) {
+            D_800A2F20 = 0;
+            D_800A2F10 = -1;
+            D_800A2F14 = D_800A2F24 % 5;
+        }
+        if (D_800A2F14 == 0) {
+            view->vpx = D_800A2F10 * key->eye[0] - position[0];
+            D_800A2F00 = view->vpx + position[0];
+            if (height - position[1] <= 1000) {
+                if (D_800A2F20 <= 0) {
+                    view->vpy = height - position[1] + key->eye[1];
+                    view->vpz = key->eye[2];
+                    D_800A2F0C = frame;
+                    D_800A2F20 = 0;
+                    D_800A2F04 = view->vpy + position[1];
+                    D_800A2F08 = view->vpz + position[2];
+                    camera->heading = frame;
+                    camera->heading_copy = frame;
+                } else {
+                    view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 2;
+                    view->vpz = D_800A2F08 - position[2];
+                    camera->heading = D_800A2F0C + 1;
+                    camera->heading_copy = D_800A2F0C + 1;
+                    if (frame - D_800A2F0C > 5) {
+                        D_800A2F20 = 0;
+                        camera->heading = frame;
+                        camera->heading_copy = frame;
+                    }
+                }
+            } else {
+                view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 2;
+                view->vpz = D_800A2F08 - position[2];
+                D_800A2F20++;
+                camera->heading = D_800A2F0C + 1;
+                camera->heading_copy = D_800A2F0C + 1;
+            }
+        } else if (D_800A2F14 == 2) {
+            view->vpx = D_800A2F10 * 6000 - position[0];
+            D_800A2F00 = view->vpx + position[0];
+            if (height - position[1] <= 1000) {
+                if (D_800A2F20 <= 0) {
+                    view->vpy = height - position[1] - 3000;
+                    view->vpz = key->eye[2];
+                    D_800A2F0C = frame;
+                    D_800A2F20 = 0;
+                    D_800A2F04 = view->vpy + position[1];
+                    D_800A2F08 = view->vpz + position[2];
+                    camera->heading = frame;
+                    camera->heading_copy = frame;
+                } else {
+                    view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 3;
+                    view->vpz = D_800A2F08 - position[2];
+                    camera->heading = D_800A2F0C + 1;
+                    camera->heading_copy = D_800A2F0C + 1;
+                    if (frame - D_800A2F0C > 5) {
+                        D_800A2F20 = 0;
+                        camera->heading = frame;
+                        camera->heading_copy = frame;
+                    }
+                }
+            } else {
+                view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 3;
+                view->vpz = D_800A2F08 - position[2];
+                D_800A2F20++;
+                camera->heading = D_800A2F0C + 1;
+                camera->heading_copy = D_800A2F0C + 1;
+            }
+        } else if (D_800A2F14 == 1) {
+            view->vpx = D_800A2F10 * 3000 - position[0];
+            D_800A2F00 = view->vpx + position[0];
+            if (height - position[1] <= 1000) {
+                if (D_800A2F20 <= 0) {
+                    view->vpy = height - position[1] + key->eye[1];
+                    view->vpz = key->eye[2];
+                    D_800A2F0C = frame;
+                    D_800A2F20 = 0;
+                    D_800A2F04 = view->vpy + position[1];
+                    D_800A2F08 = view->vpz + position[2];
+                    camera->heading = frame;
+                    camera->heading_copy = frame;
+                } else {
+                    view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 3;
+                    view->vpz = D_800A2F08 - position[2];
+                    camera->heading = D_800A2F0C + 1;
+                    camera->heading_copy = D_800A2F0C + 1;
+                    if (frame - D_800A2F0C > 5) {
+                        D_800A2F20 = 0;
+                        camera->heading = frame;
+                        camera->heading_copy = frame;
+                    }
+                }
+            } else {
+                view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 3;
+                view->vpz = D_800A2F08 - position[2];
+                D_800A2F20++;
+                camera->heading = D_800A2F0C + 1;
+                camera->heading_copy = D_800A2F0C + 1;
+            }
+        } else if (D_800A2F14 == 3) {
+            if (height - position[1] <= 1000) {
+                if (D_800A2F20 <= 0) {
+                    view->vpx = -position[0];
+                    view->vpy = height - position[1] - 3000;
+                    view->vpz = -2000;
+                    D_800A2F0C = frame;
+                    D_800A2F20 = 0;
+                    D_800A2F00 = view->vpx + position[0];
+                    D_800A2F04 = view->vpy + position[1];
+                    D_800A2F08 = view->vpz + position[2];
+                    camera->heading = frame;
+                    camera->heading_copy = frame;
+                } else {
+                    view->vpx = D_800A2F00 - (D_800A2F00 - position[0]) / 80 * D_800A2F20 - position[0];
+                    {
+                        int adjusted_y = D_800A2F04 + (position[1] - height) / 2;
+                        view->vpy = adjusted_y
+                            - (adjusted_y - position[1]) / 100 * D_800A2F20 - position[1] - D_800A2F20 * 20;
+                    }
+                    view->vpz = D_800A2F08 - position[2];
+                    camera->heading = D_800A2F0C + 1;
+                    camera->heading_copy = D_800A2F0C + 1;
+                    if (frame - D_800A2F0C > 5) {
+                        D_800A2F20 = 0;
+                        camera->heading = frame + 1;
+                        camera->heading_copy = frame + 1;
+                    }
+                }
+            } else {
+                view->vpx = D_800A2F00 - (D_800A2F00 - position[0]) / 80 * D_800A2F20 - position[0];
+                {
+                    int adjusted_y = D_800A2F04 + (position[1] - height) / 2;
+                    view->vpy = adjusted_y
+                        - (adjusted_y - position[1]) / 100 * D_800A2F20 - position[1] - D_800A2F20 * 25;
+                }
+                view->vpz = D_800A2F08 - position[2];
+                camera->heading = D_800A2F0C + 1;
+                camera->heading_copy = D_800A2F0C + 1;
+                if (D_800A2F20 < 70) {
+                    D_800A2F20++;
+                }
+            }
+        } else if (height - position[1] <= 1000) {
+            if (D_800A2F20 <= 0) {
+                view->vpx = -position[0];
+                view->vpy = 1000;
+                view->vpz = -6000;
+                D_800A2F0C = frame;
+                D_800A2F20 = 0;
+                camera->heading = frame + 3;
+                camera->heading_copy = frame + 3;
+            } else {
+                view->vpx = D_800A2F00 - position[0];
+                view->vpy = D_800A2F04 - position[1];
+                view->vpz = D_800A2F08 - position[2];
+                camera->heading = D_800A2F0C;
+                camera->heading_copy = D_800A2F0C;
+                if (frame - D_800A2F0C > 4) {
+                    D_800A2F20 = 0;
+                    camera->heading = D_800A2F0C;
+                    camera->heading_copy = D_800A2F0C;
+                }
+            }
+        } else if (position[1] < previous[1]) {
+            {
+                int pan_x = D_800A2F20 * 100;
+                view->vpx = D_800A2F10 * pan_x - position[0];
+            }
+            view->vpy = D_800A2F20 * 40 + 1000;
+            view->vpz = D_800A2F20 * 200 - 6000;
+            if (D_800A2F20 < 41) {
+                D_800A2F20++;
+            }
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+            D_800A2F0C = frame;
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+            camera->heading = D_800A2F0C;
+            camera->heading_copy = D_800A2F0C;
+        }
+        if (frame < 5) {
+            view->vpx = -1086 - position[0];
+            view->vpy = 540 - position[1];
+            view->vpz = -4639 - position[2];
+            camera->heading = 2;
+            camera->heading_copy = 2;
+            D_800A2F20 = 0;
+        }
+        break;
+    case 49:
+        if (frame < 7) {
+            if ((flags & 1) == 0) {
+                view->vpx = -6719 - position[0];
+                view->vpy = -5782 - position[1];
+                view->vpz = -11911 - position[2];
+            } else {
+                view->vpx = 1822 - position[0];
+                view->vpy = 2928 - position[1];
+                view->vpz = -11011 - position[2];
+            }
+            camera->heading = 3;
+            camera->heading_copy = 3;
+            D_800A2F10++;
+        } else if (height - position[1] >= 1500 || D_800A2F10 == 0) {
+            if (height - position[1] >= 1500) {
+                switch (D_800A2F14) {
+                case 0:
+                    {
+                        int delta = -8398 - position[0];
+                        view->vpx = delta + D_800A2F20 * 90;
+                    }
+                    {
+                        int delta = 18068 - position[1];
+                        view->vpy = delta - D_800A2F20 * 49;
+                    }
+                    view->vpz = -31966 - position[2];
+                    if (D_800A2F20 < 70) {
+                        D_800A2F20++;
+                    }
+                    break;
+                case 1:
+                    {
+                        int delta = -1212 - position[0];
+                        view->vpx = delta - D_800A2F20 * 87;
+                    }
+                    view->vpy = 15748 - position[1];
+                    {
+                        int delta = -34081 - position[2];
+                        view->vpz = delta + D_800A2F20 * 29;
+                    }
+                    if (D_800A2F20 < 70) {
+                        D_800A2F20++;
+                    }
+                    break;
+                }
+                D_800A2F00 = view->vpx + position[0];
+                D_800A2F04 = view->vpy + position[1];
+                D_800A2F08 = view->vpz + position[2];
+                D_800A2F10 = 0;
+            } else {
+                view->vpx = D_800A2F00 - position[0];
+                view->vpy = D_800A2F04 - position[1];
+                view->vpz = D_800A2F08 - position[2];
+            }
+            camera->heading = frame;
+            camera->heading_copy = frame;
+        } else {
+            switch ((short)((short)(D_8009D624 / 2) % 2)) {
+            case 0:
+                view->vpx = -8398 - position[0];
+                view->vpy = 18068 - position[1];
+                view->vpz = -31272 - position[2];
+                D_800A2F14 = 0;
+                camera->heading = 10;
+                camera->heading_copy = 10;
+                break;
+            case 1:
+                view->vpx = -1212 - position[0];
+                view->vpy = 15748 - position[1];
+                view->vpz = -34081 - position[2];
+                D_800A2F14 = 1;
+                camera->heading = 9;
+                camera->heading_copy = 9;
+                break;
+            }
+        }
+        break;
+
+    /* Each of the next two modes cycles through seven camera paths. */
+    case 50:
+        switch ((short)(D_8009D624 % 7)) {
+        case 0:
+            if (frame < 4) {
+                view->vpx = -1022 - position[0];
+                view->vpy = -2012 - position[1];
+                view->vpz = -3725 - position[2];
+                camera->heading = 1;
+                camera->heading_copy = 1;
+            } else {
+                view->vpx = -912 - position[0];
+                view->vpy = 7139 - position[1];
+                view->vpz = -24509 - position[2];
+                camera->heading = 7;
+                camera->heading_copy = 7;
+            }
+            break;
+        case 1:
+            if (frame < 5) {
+                {
+                    int delta = -1554 - position[0];
+                    view->vpx = delta - delta / 50 * 25;
+                }
+                {
+                    int delta = -399 - position[1];
+                    view->vpy = delta - delta / 50 * 25;
+                }
+                {
+                    int delta = -10371 - position[2];
+                    view->vpz = delta - delta / 50 * 25;
+                }
+                camera->heading = frame;
+                camera->heading_copy = frame;
+            } else {
+                view->vpx = 654 - position[0];
+                view->vpy = 9649 - position[1];
+                view->vpz = -25615 - position[2];
+                camera->heading = 7;
+                camera->heading_copy = 7;
+            }
+            break;
+        case 2:
+            if (frame < 6) {
+                view->vpx = 1301 - position[0];
+                view->vpy = 2041 - position[1];
+                view->vpz = -13478 - position[2];
+                camera->heading = 3;
+                camera->heading_copy = 3;
+            } else {
+                {
+                    int delta = -702 - position[0];
+                    view->vpx = delta - delta / 50 * 20;
+                }
+                {
+                    int delta = 9467 - position[1];
+                    view->vpy = delta - delta / 50 * 20;
+                }
+                {
+                    int delta = -24960 - position[2];
+                    view->vpz = delta - delta / 50 * 20;
+                }
+                camera->heading = frame;
+                camera->heading_copy = frame;
+            }
+            break;
+        case 3:
+            if (frame < 4) {
+                view->vpx = 1779 - position[0];
+                view->vpy = 69 - position[1];
+                view->vpz = -7458 - position[2];
+                camera->heading = 2;
+                camera->heading_copy = 2;
+            } else {
+                {
+                    int delta = 1734 - position[0];
+                    view->vpx = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = 7216 - position[1];
+                    view->vpy = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = -30119 - position[2];
+                    view->vpz = delta - delta / 50 * 35;
+                }
+                camera->heading = frame;
+                camera->heading_copy = frame;
+            }
+            break;
+        case 4:
+            if (position[1] < 6011) {
+                view->vpx = 170 - position[0];
+                view->vpy = 1500;
+                view->vpz = -25011 - position[2];
+                camera->heading = 7;
+                camera->heading_copy = 7;
+            } else {
+                view->vpx = 170 - position[0];
+                view->vpy = 7510 - position[1];
+                view->vpz = -25011 - position[2];
+                camera->heading = 7;
+                camera->heading_copy = 7;
+            }
+            break;
+        case 5:
+            if (frame == 1) {
+                view->vpx = -(-position[0] / 60 * 56) - position[0];
+                {
+                    int delta = 7000 - position[1];
+                    view->vpy = delta - delta / 60 * 56;
+                }
+                {
+                    int delta = -48000 - position[2];
+                    view->vpz = delta - delta / 60 * 56;
+                }
+                D_800A2F20 = 4;
+                camera->heading = 2;
+                camera->heading_copy = 2;
+            } else if (frame < 4) {
+                if (D_800A2F20 < 60) {
+                    view->vpx = -(-position[0] / 60 * (60 - D_800A2F20)) - position[0];
+                    {
+                        int delta = 7000 - position[1];
+                        view->vpy = delta - delta / 60 * (60 - D_800A2F20);
+                    }
+                    {
+                        int delta = -48000 - position[2];
+                        view->vpz = delta - delta / 60 * (60 - D_800A2F20);
+                    }
+                    camera->heading = D_800A2F20 / 5;
+                    camera->heading_copy = D_800A2F20 / 5;
+                    D_800A2F20++;
+                } else {
+                    view->vpx = -position[0];
+                    view->vpy = 7000 - position[1];
+                    view->vpz = -48000 - position[2];
+                    camera->heading = 11;
+                    camera->heading_copy = 11;
+                }
+            } else {
+                view->vpx = -(-position[0] / 70 * (D_800A2F20 - 60)) - position[0];
+                {
+                    int delta = 7000 - position[1];
+                    view->vpy = delta - delta / 70 * (D_800A2F20 - 60);
+                }
+                {
+                    int delta = -48000 - position[2];
+                    view->vpz = delta - delta / 70 * (D_800A2F20 - 60);
+                }
+                camera->heading = frame;
+                camera->heading_copy = frame;
+                if (D_800A2F20 < 125) {
+                    D_800A2F20++;
+                }
+            }
+            break;
+        case 6:
+            if (frame < 6) {
+                if (frame < 3) {
+                    view->vpx = -position[0];
+                    view->vpy = -5563 - position[1];
+                    view->vpz = -1822 - position[2];
+                    camera->heading = 0;
+                    camera->heading_copy = 0;
+                } else {
+                    view->vpx = -(-position[0] / 80 * D_800A2F20) - position[0];
+                    {
+                        int delta = -5563 - position[1];
+                        view->vpy = delta - delta / 80 * D_800A2F20;
+                    }
+                    {
+                        int delta = -1822 - position[2];
+                        view->vpz = delta - delta / 80 * D_800A2F20;
+                    }
+                    D_800A2F00 = view->vpx + position[0];
+                    D_800A2F04 = view->vpy + position[1];
+                    D_800A2F08 = view->vpz + position[2];
+                    camera->heading = frame;
+                    camera->heading_copy = frame;
+                    if (D_800A2F20 < 75) {
+                        D_800A2F20++;
+                    }
+                }
+            } else {
+                view->vpx = D_800A2F00 - (D_800A2F00 - 2026) / 40 * (D_800A2F20 - 75) - position[0];
+                view->vpy = D_800A2F04 - (D_800A2F04 - 10070) / 40 * (D_800A2F20 - 75) - position[1];
+                view->vpz = D_800A2F08 - (D_800A2F08 + 30529) / 40 * (D_800A2F20 - 75) - position[2];
+                if (D_800A2F20 < 115) {
+                    D_800A2F20++;
+                }
+            }
+            break;
+        }
+        break;
+    case 51:
+        switch ((short)(D_8009D624 % 7)) {
+        case 1:
+            view->vpx = -2000 - position[0];
+            view->vpy = 0;
+            if (frame >= 9) {
+                {
+                    int delta = -65050 - position[2];
+                    view->vpz = delta - delta / 100 * (D_800A2F20 / 2 + 80);
+                }
+                if (D_800A2F20 < 31) {
+                    D_800A2F20++;
+                }
+            } else {
+                {
+                    int delta = -65050 - position[2];
+                    view->vpz = delta - delta / 100 * 80;
+                }
+            }
+            camera->heading = frame;
+            camera->heading_copy = frame;
+            break;
+        case 0:
+            if (frame < 6) {
+                view->vpx = -931 - position[0];
+                view->vpy = 4071 - position[1];
+                view->vpz = -12023 - position[2];
+                camera->heading = 3;
+                camera->heading_copy = 3;
+            } else {
+                view->vpx = 1407 - position[0];
+                view->vpy = 20895 - position[1];
+                view->vpz = -40584 - position[2];
+                camera->heading = 11;
+                camera->heading_copy = 11;
+            }
+            break;
+        case 2:
+            if (frame < 9) {
+                {
+                    int delta = 2732 - position[0];
+                    view->vpx = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = 3433 - position[1];
+                    view->vpy = delta - delta / 50 * 35;
+                }
+                {
+                    int delta = -15918 - position[2];
+                    view->vpz = delta - delta / 50 * 35;
+                }
+                camera->heading = frame;
+                camera->heading_copy = frame;
+            } else {
+                view->vpx = -2415 - position[0];
+                view->vpy = 23185 - position[1];
+                view->vpz = -41941 - position[2];
+                camera->heading = 11;
+                camera->heading_copy = 11;
+            }
+            break;
+        case 3:
+            if (position[1] >= 22010) {
+                view->vpx = -position[0];
+                view->vpy = 23510 - position[1];
+                view->vpz = -39500 - position[2];
+            } else {
+                view->vpx = -position[0];
+                view->vpy = 1500;
+                view->vpz = -39500 - position[2];
+            }
+            camera->heading = 11;
+            camera->heading_copy = 11;
+            break;
+        case 4:
+            if (frame < 10) {
+                {
+                    int delta = 2135 - position[0];
+                    view->vpx = delta - delta / 50 * 30;
+                }
+                {
+                    int delta = 13375 - position[1];
+                    view->vpy = delta - delta / 50 * 30;
+                }
+                {
+                    int delta = -39457 - position[2];
+                    view->vpz = delta - delta / 50 * 30;
+                }
+            } else {
+                {
+                    int delta = 2135 - position[0];
+                    view->vpx = delta - delta / 50 * 30;
+                }
+                {
+                    int delta = 13375 - position[1];
+                    view->vpy = delta - delta / 50 * 30 + D_800A2F20 * 80;
+                }
+                {
+                    int delta = -39457 - position[2];
+                    view->vpz = delta - delta / 50 * (D_800A2F20 + 30);
+                }
+                if (D_800A2F20 < 41) {
+                    D_800A2F20++;
+                }
+            }
+            camera->heading = frame;
+            camera->heading_copy = frame;
+            break;
+        case 5:
+            if (frame < 10) {
+                if (frame < 5) {
+                    view->vpx = -position[0];
+                    view->vpy = -5499 - position[1];
+                    view->vpz = -1174 - position[2];
+                    camera->heading = 0;
+                    camera->heading_copy = 0;
+                } else {
+                    view->vpx = -(-position[0] / 80 * D_800A2F20) - position[0];
+                    {
+                        int delta = -5499 - position[1];
+                        view->vpy = delta - delta / 80 * D_800A2F20;
+                    }
+                    {
+                        int delta = -1174 - position[2];
+                        view->vpz = delta - delta / 80 * D_800A2F20;
+                    }
+                    D_800A2F00 = view->vpx + position[0];
+                    D_800A2F04 = view->vpy + position[1];
+                    D_800A2F08 = view->vpz + position[2];
+                    camera->heading = frame;
+                    camera->heading_copy = frame;
+                    if (D_800A2F20 < 75) {
+                        D_800A2F20++;
+                    }
+                }
+            } else {
+                view->vpx = D_800A2F00 - (D_800A2F00 + 2000) / 30 * (D_800A2F20 - 75) - position[0];
+                view->vpy = D_800A2F04 - (D_800A2F04 - 23379) / 30 * (D_800A2F20 - 75) - position[1];
+                view->vpz = D_800A2F08 - (D_800A2F08 + 44527) / 30 * (D_800A2F20 - 75) - position[2];
+                if (D_800A2F20 < 105) {
+                    D_800A2F20++;
+                }
+            }
+            break;
+        case 6:
+            if (frame < 9) {
+                view->vpx = -3420 - position[0];
+                view->vpy = 3338 - position[1];
+                view->vpz = -16114 - position[2];
+                camera->heading = 4;
+                camera->heading_copy = 4;
+            } else {
+                {
+                    int delta = -630 - position[0];
+                    view->vpx = delta - delta / 50 * 10;
+                }
+                {
+                    int delta = 23613 - position[1];
+                    view->vpy = delta - delta / 50 * 10;
+                }
+                {
+                    int delta = -39998 - position[2];
+                    view->vpz = delta - delta / 50 * 10;
+                }
+                camera->heading = 11;
+                camera->heading_copy = 11;
+            }
+            break;
+        }
+        break;
+    case 167:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2];
+        view->vrx = D_800A2F28 * key->target[0];
+        view->vry = key->target[1] - position[1];
+        view->vrz = key->target[2];
+        if (D_800A2F20 < 101) {
+            D_800A2F20++;
+        }
+        break;
+    case 168:
+        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 50 * 20 - position[0];
+        view->vpy = key->eye[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * 20 - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 169:
+        if (frame < 170) {
+            view->vpx = D_800A2F28 * key->eye[0] * rcos(D_800A2F24 * 36) / 4096;
+            view->vpy = key->eye[1];
+            view->vpz = key->eye[2] * rsin(D_800A2F24 * 12) / 4096;
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+            camera->heading = frame;
+            camera->heading_copy = frame;
+            D_800A2F20 = 0;
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1] - D_800A2F20 * 30;
+            view->vpz = D_800A2F08 - position[2];
+            if (D_800A2F20 < 51) {
+                D_800A2F20++;
+            }
+            camera->heading = 170;
+            camera->heading_copy = 170;
+        }
+        break;
+    case 171:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2];
+        view->vrx = 0;
+        view->vry = 0;
+        view->vrz = 4000 - 4000 * rsin(D_800A2F24 * 48) / 4096;
+        D_800A2F20 = 0;
+        break;
+    case 172:
+        if (frame < 10) {
+            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+        }
+        D_800A2F20 = 0;
+        break;
+    case 173:
+        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 50 * 30 - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 50 * 30 - position[1] - 1000;
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * 30 - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 174:
+        if (frame < 37) {
+            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpy = key->eye[1] - 150;
+            view->vpz = key->eye[2] - position[2];
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+        }
+        D_800A2F20 = 0;
+        break;
+    case 175:
+        if (frame < 78) {
+            view->vpx = D_800A2F20 * (D_800A2F28 * key->eye[0]) + 300;
+            view->vpy = D_800A2F20 * key->eye[1] - 750;
+            view->vpz = D_800A2F20 * key->eye[2] - 300;
+            if (D_800A2F20 < 151) {
+                D_800A2F20++;
+            }
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+        }
+        break;
+    case 176:
+        if (frame < 14) {
+            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpy = key->eye[1] - 150;
+            view->vpz = key->eye[2] - position[2];
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+            camera->heading = frame;
+            camera->heading_copy = frame;
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+            camera->heading = 13;
+            camera->heading_copy = 13;
+        }
+        D_800A2F20 = 0;
+        break;
+    case 177:
+        if (frame < 19) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - 150;
+            view->vpz = key->eye[2];
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+            camera->heading = frame;
+            camera->heading_copy = frame;
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+            camera->heading = 19;
+            camera->heading_copy = 19;
+        }
+        D_800A2F20 = 0;
+        break;
+    case 180:
+        if (height - position[1] > 800) {
+            view->vpx = key->target[0] * rsin(key->target[2]) / 4096;
+            view->vpz = key->target[0] * rcos(key->target[2]) / 4096;
+            view->vpy = key->target[1] - 150;
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+        }
+        view->vrx = 5 * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+        view->vry = 5 * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
+        view->vrz = 5 * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        D_800A2F20 = 0;
+        break;
+    case 181:
+        if (position[1] <= key->eye[1]) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = 0;
+            view->vpz = key->eye[2] - position[2];
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+        }
+        view->vrx = 0;
+        view->vry = D_800A2F20 * 120 - 7350;
+        view->vrz = (720 - D_800A2F20 * 12) * speed / 4096 * rcos(D_800A2F24 * 30) / 4096;
+        if (D_800A2F20 < 60) {
+            D_800A2F20++;
+        }
+        break;
+    case 182:
+        if (frame < key->heading) {
+            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+            D_800A2F00 = view->vpx + position[0];
+            D_800A2F04 = view->vpy + position[1];
+            D_800A2F08 = view->vpz + position[2];
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+        }
+        D_800A2F20 = 0;
+        break;
+    case 183:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2];
+        view->vrx = D_800A2F28 * key->target[0] * D_800A2F20;
+        view->vry = key->target[1] * D_800A2F20 - 150;
+        view->vrz = key->target[2] * D_800A2F20;
+        if (frame < 20 && D_800A2F20 < 150) {
+            D_800A2F20++;
+        }
+        if (frame == 146 && D_800A2F20 < 50) {
+            D_800A2F20++;
+        }
+        if (frame > 170 && D_800A2F20 < 150) {
+            D_800A2F20++;
+        }
+        break;
+    case 185:
+        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 100 * 70 - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * 70 - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * 70 - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 186:
+        view->vpx = D_800A2F28 * key->eye[0]
+            - (D_800A2F28 * key->eye[0] - position[0]) / 100 * D_800A2F20 - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * D_800A2F20 - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * D_800A2F20 - position[2];
+        if (D_800A2F20 < 80) {
+            D_800A2F20++;
+        }
+        break;
+    case 187:
+        if (position[2] <= -76000) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+            camera->heading = 58;
+            camera->heading_copy = 58;
+        } else {
+            view->vpx = D_800A2F28 * key->target[0] - position[0];
+            view->vpy = key->target[1] - position[1];
+            view->vpz = key->target[2] - position[2];
+            camera->heading = 54;
+            camera->heading_copy = 54;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A2F20 = 0;
+        break;
+    case 188:
+        if (position[1] <= key->eye[1]) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = 1000;
+            view->vpz = key->eye[2] - position[2];
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            {
+                int offset_y = position[1] - 1000;
+                view->vpy = key->eye[1] - offset_y;
+            }
+            view->vpz = key->eye[2] - position[2];
+        }
+        D_800A2F20 = 0;
+        break;
+    case 189:
+        view->vpx = D_800A2F28 * 3000;
+        view->vpy = 0;
+        view->vpz = 0;
+        switch (frame) {
+        case 35:
+            if (position[0] > D_800A2F28 * 15000) {
+                view->vpx = D_800A2F28 * 13253 - position[0];
+                view->vpy = 62651 - position[1];
+                view->vpz = -161907 - position[2];
+                camera->heading = 36;
+                camera->heading_copy = 36;
+            } else {
+                view->vry = -450;
+            }
+            break;
+        case 36:
+            if (position[0] > D_800A2F28 * 18650) {
+                view->vry = -450;
+                view->vpx = D_800A2F28 * 13253 - position[0];
+                view->vpy = 62651 - position[1];
+                view->vpz = -161907 - position[2];
+                camera->heading = 36;
+                camera->heading_copy = 36;
+            } else {
+                view->vry = -450;
+            }
+            break;
+        case 37:
+            if (position[0] <= D_800A2F28 * 20690) {
+                view->vry = -450;
+            } else {
+                view->vpx = D_800A2F28 * 13253 - position[0];
+                view->vpy = 62651 - position[1];
+                view->vpz = -161907 - position[2];
+                camera->heading = 36;
+                camera->heading_copy = 36;
+            }
+            break;
+        }
+        D_800A2F20 = 0;
+        break;
+    case 190:
+        view->vpx = D_800A2F28 * key->eye[0]
+            - (D_800A2F28 * key->eye[0] - position[0]) / 70 * (70 - D_800A2F20) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 70 * (70 - D_800A2F20) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 70 * (70 - D_800A2F20) - position[2];
+        view->vrx = D_800A2F28 * key->target[0];
+        view->vry = key->target[1] + D_800A2F20 * 20 - 150;
+        view->vrz = key->target[2];
+        if (D_800A2F20 < 70) {
+            D_800A2F20++;
+        }
+        break;
+    case 191:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2];
+        view->vrx = D_800A2F28 * key->target[0];
+        view->vry = D_800A2F20 * key->target[1] - 150;
+        view->vrz = key->target[2];
+        if (D_800A2F20 < 80) {
+            D_800A2F20++;
+        }
+        break;
+    case 192:
+        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 50 * 30 - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 50 * 30 - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * 30 - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 193:
+        if (frame < 154) {
+            if (reverse == 0) {
+                view->vpx = D_800A2F28 * 3000 + key->eye[0] * rsin(heading * rcos(D_800A2F24 * 12) / 4096) / 4096;
+                view->vpz = key->eye[0] * rcos(heading * rcos(D_800A2F24 * 12) / 4096) / 4096 + 100;
+                view->vpy = key->eye[1] - 150;
+            } else {
+                view->vpx = D_800A2F28 * 3000
+                    + key->eye[0] * rsin(heading * rcos(D_800A2F24 * 12) / 4096 + 2047) / 4096;
+                view->vpz = key->eye[0] * rcos(heading * rcos(D_800A2F24 * 12) / 4096 + 2047) / 4096 + 100;
+                view->vpy = key->eye[1] - 150;
+            }
+            view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+            view->vry = key->target[0] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
+            view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+            D_800A2F00 = position[0] + view->vpx;
+            D_800A2F04 = position[1] + view->vpy;
+            D_800A2F08 = position[2] + view->vpz;
+            D_800A2F20 = 0;
+        } else {
+            view->vpx = D_800A2F00 - (D_800A2F00 + D_800A2F28 * 234724) / 50 * D_800A2F20 - position[0];
+            view->vpy = D_800A2F04 - (D_800A2F04 - 267511) / 50 * D_800A2F20 - position[1];
+            view->vpz = D_800A2F08 - (D_800A2F08 + 226176) / 50 * D_800A2F20 - position[2];
+            if (D_800A2F20 < 50) {
+                D_800A2F20++;
+            }
+            view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+            view->vry = (key->target[0] - D_800A2F20 / 2) * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
+            view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+            camera->heading = frame;
+            camera->heading_copy = frame;
+        }
+        break;
+    case 194:
+        if (position[1] <= key->eye[1]) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = 0;
+            view->vpz = key->eye[2] - position[2];
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+        }
+        D_800A2F20 = 0;
+        break;
+    case 195:
+        view->vpx = D_800A2F28 * key->eye[0]
+            - (D_800A2F28 * key->eye[0] - position[0]) / key->target[0] * D_800A2F20 - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / key->target[0] * D_800A2F20 - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / key->target[0] * D_800A2F20 - position[2];
+        if (D_800A2F20 < key->target[1]) {
+            D_800A2F20++;
+        } else {
+            view->vrx = 0;
+        }
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 196:
+        if (D_800A2F20 < 90 || D_800A2F20 > 135) {
+            D_800A2F20 = 90;
+        }
+        view->vpx =
+            D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - D_800A2F28 * key->target[0]) / 45 * (D_800A2F20 % 45) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (D_800A2F20 % 45) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (D_800A2F20 % 45) - position[2];
+        if (D_800A2F20 < 134) {
+            D_800A2F20++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 197:
+        if (D_800A2F20 < 45 || D_800A2F20 > 90) {
+            D_800A2F20 = 45;
+        }
+        view->vpx =
+            D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - D_800A2F28 * key->target[0]) / 45 * (D_800A2F20 % 45) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (D_800A2F20 % 45) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (D_800A2F20 % 45) - position[2];
+        if (D_800A2F20 < 89) {
+            D_800A2F20++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 198:
+        if (D_800A2F20 < 0 || D_800A2F20 > 45) {
+            D_800A2F20 = 0;
+        }
+        view->vpx =
+            D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - D_800A2F28 * key->target[0]) / 45 * (D_800A2F20 % 45) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (D_800A2F20 % 45) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (D_800A2F20 % 45) - position[2];
+        if (D_800A2F20 < 44) {
+            D_800A2F20++;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 199:
+        if (position[1] <= key->eye[1]) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = 2000;
+            view->vpz = key->eye[2] - position[2];
+            D_800A2F20 = 0;
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0] + D_800A2F28 * key->target[0] * D_800A2F20;
+            view->vpy = key->eye[1] - position[1] + key->target[1] * D_800A2F20 + 2000;
+            view->vpz = key->eye[2] - position[2] + key->target[2] * D_800A2F20;
+            if (D_800A2F20 < 80) {
+                D_800A2F20++;
+            }
+        }
+        view->rz = 30 * rsin(D_800A2F24 * 30) / 4096 * 4096;
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        break;
+    case 201:
+        if (frame < 81) {
+            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpy = key->eye[1];
+            view->vpz = key->eye[2] - position[2];
+            D_800A2F20 = 0;
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpy = key->eye[1] - D_800A2F20 * 100;
+            view->vpz = key->eye[2] - position[2] - D_800A2F20 * 80;
+            if (D_800A2F20 < 120) {
+                D_800A2F20++;
+            }
+        }
+        break;
+    case 202:
+        view->vpx = key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2];
+        view->rz = 30 * rcos(D_800A2F20 * 48) / 4096 * 4096;
+        D_800A2F20 = 1;
+        break;
+    case 203:
+        if (position[1] < key->eye[1]) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->target[1];
+            view->vpz = key->eye[2];
+            D_800A2F08 = position[2];
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - position[1] + key->target[1];
+            view->vpz = D_800A2F08 - position[2] + key->eye[2];
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A2F20 = 0;
+        break;
+    case 204:
+        if (position[0] < -400) {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+        } else {
+            view->vpx = D_800A2F28 * key->target[0] - position[0];
+            view->vpy = key->target[1] - position[1];
+            view->vpz = key->target[2] - position[2];
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A2F20 = 0;
+        break;
+    case 205:
+        view->vpx = (key->eye[0] - D_800A2F20 * 10) * D_800A2F28
+            - (D_800A2F28 * 3000 - D_800A2F20 * 6) * rcos(D_800A2F20 * 30) / 4096;
+        view->vpy = key->eye[1];
+        view->vpz = key->eye[2] + 300;
+        if (D_800A2F20 < 400) {
+            D_800A2F20++;
+        }
+        break;
+    case 206:
+        if (position[1] <= key->eye[1]) {
+            view->vpy = -150;
+        } else {
+            view->vpy = key->eye[1] - position[1] - 150;
+        }
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpz = key->eye[2] - position[2];
+        D_800A2F20 = 0;
+        break;
+    case 207:
+        if (position[1] - height < -400) {
+            view->vpx = D_800A2F28 * key->target[0];
+            view->vpy = key->target[1];
+            view->vpz = key->target[2];
+            camera->heading = frame;
+            camera->heading_copy = frame;
+        } else {
+            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpy = key->eye[1] - position[1];
+            view->vpz = key->eye[2] - position[2];
+            camera->heading = key->heading;
+            camera->heading_copy = key->heading;
+        }
+        view->vrx = 0;
+        view->vry = -150;
+        view->vrz = 0;
+        D_800A2F20 = 0;
+        break;
+    case 208:
+        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 60;
+        view->vpz = key->eye[2] - position[2] - D_800A2F20 * 100;
+        if (D_800A2F20 < 100) {
+            D_800A2F20++;
+        }
+        break;
+    case 209:
+        view->vpx = D_800A2F28 * key->eye[0]
+            - (D_800A2F28 * key->eye[0] - position[0]) / 100 * D_800A2F20 - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * D_800A2F20 - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * D_800A2F20 - position[2];
+        if (D_800A2F20 < 80) {
+            D_800A2F20++;
+        }
+        break;
+    case 210:
+        view->vpx = (D_800A2F28 * 300
+            + 2000 * rsin(D_800A2F20 * 40) / 4096 * rsin(key->eye[2] * D_800A2F20 + D_800A2F24)) / 4096;
+        view->vpz =
+            (300 + 2000 * rcos(D_800A2F20 * 40) / 4096 * rcos(key->eye[2] * D_800A2F20 + D_800A2F24)) / 4096 + 4000;
+        view->vpy = key->eye[1] - 150;
+        D_800A2F20++;
+        break;
+    case 211:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 40;
+        view->vpz = key->eye[2] - position[2];
+        if (D_800A2F20 < 151) {
+            D_800A2F20++;
+        }
+        break;
+    case 213:
+        if (frame < 23) {
+            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpy = key->eye[1] * D_800A2F20 - 300;
+            view->vpz = key->eye[2] - position[2];
+            D_800A2F00 = position[0] + view->vpx;
+            D_800A2F04 = position[1] + view->vpy;
+            D_800A2F08 = position[2] + view->vpz;
+            if (D_800A2F20 < 100) {
+                D_800A2F20++;
+            }
+            camera->heading = frame;
+            camera->heading_copy = frame;
+        } else {
+            {
+                int pan_x = (D_800A2F20 - 100) * 40;
+                view->vpx = D_800A2F00 - position[0] - D_800A2F28 * pan_x;
+            }
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2] - (D_800A2F20 - 100) * 60;
+            if (D_800A2F20 < 200) {
+                D_800A2F20++;
+            }
+            camera->heading = 23;
+            camera->heading_copy = 23;
+        }
+        break;
+    case 214:
+        {
+            int swing = 3000 * rcos(D_800A2F24 * 20);
+            view->vpx = D_800A2F28 * key->eye[0] - D_800A2F28 * swing / 4096;
+        }
+        view->vpy = key->eye[1];
+        view->vpz = key->eye[2];
+        D_800A2F20++;
+        break;
+    case 215:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0] + 1500 * rcos(D_800A2F24 * 8) / 4096;
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2] - 1500 * rcos(D_800A2F24 * 12) / 4096;
+        D_800A2F20 = 0;
+        break;
+    case 216:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0] + 6000 * rsin(D_800A2F24 * 28) / 4096;
+        view->vpy = key->eye[1] - position[1];
+        view->vpz = key->eye[2] - position[2] - 2500 * rcos(D_800A2F24 * 18) / 4096;
+        D_800A2F20 = 0;
+        break;
+    case 217:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] + D_800A2F20;
+        view->vpz = key->eye[2] * D_800A2F20;
+        if (D_800A2F20 < 201 && frame != 20) {
+            D_800A2F20++;
+        }
+        break;
+    case 218:
+        view->vpx = D_800A2F20 * (D_800A2F28 * key->eye[0]) + 300;
+        view->vpy = D_800A2F20 * key->eye[1] - 750;
+        view->vpz = D_800A2F20 * key->eye[2] - 300;
+        if (D_800A2F20 < 151) {
+            D_800A2F20++;
+        }
+        break;
+    case 219:
+        if (D_800A2F20 < 121) {
+            view->vpx = D_800A2F20 * D_800A2F20 * D_800A2F28 * key->eye[0];
+            view->vpy = D_800A2F20 * D_800A2F20 * key->eye[1] - 150;
+            view->vpz = D_800A2F20 * D_800A2F20 * key->eye[2] - 300;
+            D_800A2F00 = position[0] + view->vpx;
+            D_800A2F04 = position[1] + view->vpy;
+            D_800A2F08 = position[2] + view->vpz;
+            D_800A2F20++;
+        } else {
+            view->vpx = D_800A2F00 - position[0];
+            view->vpy = D_800A2F04 - position[1];
+            view->vpz = D_800A2F08 - position[2];
+        }
+        break;
+    case 220:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0] - D_800A2F20 * 50;
+        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 100;
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * D_800A2F20 - position[2];
+        D_800A2F20++;
+        break;
+    case 221:
+        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 100;
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * D_800A2F20 - position[2];
+        if (D_800A2F20 < 101) {
+            D_800A2F20++;
+        }
+        break;
+    case 222:
+        view->vpx = D_800A2F28 * -3000 + D_800A2F20 * 5;
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 200 * D_800A2F20 - position[1] - 200;
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 60 * D_800A2F20 - position[2];
+        D_800A2F20++;
+        break;
+    }
+
+    /* Other target modes keep the reference point set by the eye mode. */
+    switch (key->target_mode) {
+    case 0:
+        view->vrx = D_800A2F28 * key->target[0] - position[0];
+        view->vry = key->target[1] - position[1];
+        view->vrz = key->target[2] - position[2];
+        break;
+    case 7:
+        view->vrx = D_800A2F28 * key->target[0];
+        view->vry = key->target[1] - 150;
+        view->vrz = key->target[2];
+        break;
+    case 12:
+        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+        view->vry = key->target[1] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
+        view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        break;
+    case 13:
+        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+        {
+            int swing = key->target[0] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
+            view->vry = key->target[1] + swing;
+        }
+        view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        break;
+    case 14:
+        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+        view->vry = key->target[1] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
+        view->vrz = key->target[2] + key->target[0] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        break;
+    case 15:
+        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+        view->vry = key->target[1] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 450;
+        view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        break;
+    }
+
+    camera->absolute_position[0] = position[0] + view->vpx;
+    camera->absolute_position[1] = position[1] + view->vpy;
+    camera->absolute_position[2] = position[2] + view->vpz;
+    camera->view.super = 0;
+    index++;
+
+done:
+    D_800A2F24++;
+    return index;
 }

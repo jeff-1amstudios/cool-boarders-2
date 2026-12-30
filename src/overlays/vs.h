@@ -1380,4 +1380,53 @@ typedef struct VsControlPathRow {
     unsigned short flags[8];
 } VsControlPathRow;
 
+typedef struct VsCameraScriptKey {
+    short first_frame, last_frame;
+    unsigned char eye_mode;
+    signed char target_mode;
+    short unknown_06;
+    int eye[3];
+    int target[3];
+    short heading;
+    short unknown_22;
+} VsCameraScriptKey;
+
+typedef struct VsScriptCamera {
+    unsigned char unknown_000[0xC];
+    GsRVIEW2 view;
+    unsigned char unknown_02c[0xF4];
+    int heading;
+    unsigned char unknown_124[0x80];
+    int heading_copy;
+    int absolute_position[3];
+} VsScriptCamera;
+
+typedef struct VsScriptResource {
+    unsigned char unknown_00[0x14];
+    int flags;
+} VsScriptResource;
+
+typedef struct VsScriptPlayer {
+    unsigned char unknown_0000[0x84];
+    int position[3];
+    unsigned char unknown_0090[4];
+    short frame;
+    unsigned char unknown_0096[0x36];
+    int value_cc;
+    unsigned char unknown_00d0[0xC];
+    int previous_position[3];
+    unsigned char unknown_00e8[0xF2];
+    short heading;
+    unsigned char unknown_01dc[0x4FC];
+    VsScriptCamera *camera;
+    unsigned char unknown_06dc[0x174];
+    VsScriptResource *resource;
+    unsigned char unknown_0854[0x400];
+    short reverse;
+    unsigned char unknown_0c56[0x3CA2];
+    int speed;
+} VsScriptPlayer;
+
+int func_80080E44(VsScriptPlayer *player);
+
 #endif
