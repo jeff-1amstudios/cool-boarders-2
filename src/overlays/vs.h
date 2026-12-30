@@ -1238,4 +1238,13 @@ typedef struct VsCameraUpdatePlayer {
     BpPoseInput *pose;
 } VsCameraUpdatePlayer;
 
+typedef struct VsPhasePlayerView {
+    unsigned char unknown_0000[0xcbc];
+    int elapsed_time;
+    unsigned char unknown_0cc0[0x14];
+    short time_limit;
+    unsigned char unknown_0cd6[0x3c48];
+    signed char state;
+} VsPhasePlayerView;
+
 #endif

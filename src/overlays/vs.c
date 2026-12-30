@@ -775,6 +775,28 @@ extern int func_8005FCF4(int selection, int score, int elapsed, int value);
 
 extern void func_8001E468(int bank, int category, int row);
 
+extern int D_80047D58[];
+extern int D_800A2274;
+extern int func_800638B4(FileLoadState *state, VsSelectionStateView *selection);
+extern int func_8005B5A8(void);
+extern int func_80075D18(void);
+extern int func_80076A58(void);
+extern void func_80080428(void);
+extern void func_80065ACC(void);
+extern void func_800757B0(void);
+extern void func_800763C4(void);
+extern void func_800658B8(unsigned char *state, int alternate, int mode);
+extern void func_80064358(VsAllocationCounts *resource, VsRenderEntry *entries, int count);
+extern void func_80063600(short *settings, int mode, int active, int fourth);
+extern void func_80092D24(int near_limit, int distance);
+extern void func_80079718(int count);
+extern int func_8005BECC(int mode, int frame_limit);
+extern void func_80079C3C(void);
+extern void func_8005B87C(void);
+extern void func_80063FF0(void);
+extern void func_80076AB8(void);
+extern void func_80075D60(void);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -12924,4 +12946,128 @@ apply_view:
     GsSetRefView2L(&camera->view);
     camera->view.rz = roll;
     return result;
+}
+
+// FUNCTION: VS.BIN:0x800631B4
+int func_800631B4(FileLoadState *state, int mode)
+{
+    short ready;
+    int i, j;
+    int initial_state;
+    short saved_record;
+    int first_option;
+    int second_option;
+    CardAudioSettings *audio;
+    VsSelectionStateView *selection;
+
+    SetDispMask(1);
+    if (mode < 0)
+        D_800A2274 = D_80047D58[-mode];
+    selection = D_800A34B8;
+    audio = D_800A34AC;
+    first_option = ((short *)selection)[18];
+    second_option = ((short *)selection)[19];
+    audio->cd_volume = 0;
+    audio->effect_volume = 0;
+    first_option = first_option != 0;
+    second_option = -(second_option != 0);
+    D_80097BF0 = first_option;
+    D_80097BEC = second_option;
+
+    ready = func_800638B4(state, selection);
+    ready &= func_8005B5A8();
+    ready &= func_80075D18();
+    ready &= func_80076A58();
+    func_80080428();
+    func_80065ACC();
+    func_800757B0();
+    func_800763C4();
+
+    for (i = 0; i < 2; i++) {
+        int selection_offset = i * sizeof(SelectionSettings);
+        func_800658B8(D_800A3260[i]->unknown_00, i,
+            -(*(short *)((char *)D_800A34B8 + selection_offset) == 6));
+    }
+
+    if (ready) {
+        func_80064358(D_800A21EC, D_800A323C, D_800A21F0->count);
+        if (mode == 0)
+            mode = 4;
+        else if (mode > 0) {
+            if (mode == 2)
+                mode = 9;
+            else
+                mode = 7;
+        } else
+            mode = 8;
+    } else {
+        mode = 0;
+    }
+    initial_state = mode;
+    if ((unsigned)mode < 2) goto cleanup;
+    if ((unsigned)(mode - 10) < 2) goto cleanup;
+    for (;;) {
+        if ((unsigned)(mode - 12) < 2) goto cleanup;
+        saved_record = 0;
+        func_80063600(D_800A34B8->unknown_00, mode, 0, 0);
+        func_80092D24(D_800A3650, 400);
+        func_80079718(300);
+        if (mode < 6) {
+            if (mode >= 2)
+                mode = func_8005BECC(2, 0);
+        }
+        if (mode >= 6) {
+            if (mode < 9 || (saved_record = -1, mode == 9)) {
+                func_80063600(D_800A34B8->unknown_00, mode, -1, saved_record);
+                saved_record = D_800A34B8->record;
+                switch (mode) {
+                case 6:
+                case 7:
+                    i = ((VsPhasePlayerView *)D_800A3260[0])->time_limit;
+                    D_800A34B8->record = 16;
+                    break;
+                case 8:
+                    i = 1800;
+                    j = rand();
+                    func_80060A18(D_800A3260[0], -((j & 1) == 0) & 5);
+                    break;
+                case 9:
+                    i = ((VsPhasePlayerView *)D_800A3260[0])->time_limit;
+                    break;
+                }
+                for (j = 0; j < 2; j++)
+                    ((VsPhasePlayerView *)D_800A3260[j])->elapsed_time = 0;
+                ((VsPhasePlayerView *)D_800A3260[0])->state = -1;
+                mode = func_8005BECC(mode, i);
+                switch (initial_state) {
+                case 7: mode = 1; break;
+                case 8:
+                case 9:
+                    mode = -(((VsPhasePlayerView *)D_800A3260[0])->elapsed_time < i) & 13;
+                    break;
+                }
+                D_800A34B8->record = saved_record;
+            }
+        }
+        func_80079C3C();
+        if ((unsigned)mode < 2) goto cleanup;
+        if ((unsigned)(mode - 10) < 2) break;
+    }
+
+cleanup:
+    VSync(0);
+    SpuSetKey(0, 0x7f80ff);
+    func_8005B87C();
+    func_80063FF0();
+    func_80076AB8();
+    func_80075D60();
+    switch (mode) {
+    case 1: i = 2; break;
+    case 10: i = 3; break;
+    case 11: i = 4; break;
+    case 12: i = 5; break;
+    case 13: i = 0; break;
+    default: i = 1; break;
+    }
+    return i;
 }
