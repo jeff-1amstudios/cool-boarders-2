@@ -818,6 +818,8 @@ extern TmTriggerChoices D_80092C84;
 extern SbcImpactTable D_80092E04;
 extern SbcImpactTable D_80092E24;
 
+extern char D_80092F80[2];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -13856,4 +13858,81 @@ void func_800725D8(BpPlayer *player, int other_address, int mode)
         }
         timer++;
     }
+}
+
+// FUNCTION: TM.BIN:0x80072D10
+int func_80072D10(GsOT *ot, char **items, int item_count, int column, int y,
+                  unsigned int buttons, unsigned int previous_buttons)
+{
+    short count = item_count;
+    short x = column;
+    short saved_y = y;
+    short width;
+    short height;
+    int result;
+    unsigned int pressed;
+    int i;
+    int draw_y;
+
+    width = D_8009D998[D_8009DB94].sprite.w * 32;
+    height = D_8009D998[D_8009DB94].sprite.h;
+    if (items[D_8009CAC8] == 0) {
+        for (i = 0; i < count; i++) {
+            if (items[i] != 0) break;
+        }
+        D_8009CAC8 = i;
+    }
+    pressed = (buttons ^ previous_buttons) & buttons;
+    if (pressed & 0x40) {
+        result = D_8009CAC8;
+        if (ot != 0) func_80016860(0x12, 0x80);
+    } else if (pressed & 0x8B0) {
+        result = -2;
+    } else {
+        result = -1;
+        if (pressed & 0x1000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_8009CAC8--;
+                if (D_8009CAC8 < 0) D_8009CAC8 = count - 1;
+            } while (items[D_8009CAC8] == 0);
+        }
+        if (((buttons ^ previous_buttons) & buttons) & 0x4000) {
+            if (ot != 0) func_80016860(0x11, 0x80);
+            do {
+                D_8009CAC8++;
+                if (D_8009CAC8 == count) D_8009CAC8 = 0;
+            } while (items[D_8009CAC8] == 0);
+        }
+    }
+    if (items[D_8009CAC8] == 0) {
+        for (i = 0; i < count; i++) {
+            if (items[i] != 0) break;
+        }
+        D_8009CAC8 = i;
+    }
+    if (ot != 0) {
+        func_8008FFCC(D_8009DB94, 0, 128, 128, 128);
+        draw_y = 0;
+        for (i = 0; i < count; i++) {
+            if (items[i] != 0) {
+                if (i == D_8009CAC8) {
+                    func_8008FFCC(D_8009DB94, 0, 0, 255, 0);
+                    func_8008FCA4(&ot->org[3], D_8009DB94, items[i], x, saved_y + draw_y, 0);
+                    if (x < 0) {
+                        tm_draw_choice(ot, -width / 2,
+                            (saved_y + draw_y) * height - (D_80058E18 >> 1), width, height);
+                    } else {
+                        func_8008FCA4(&ot->org[3], D_8009DB94, D_80092F80,
+                                      x - 2, saved_y + draw_y, 0);
+                    }
+                    func_8008FFCC(D_8009DB94, 0, 128, 128, 128);
+                } else {
+                    func_8008FCA4(&ot->org[3], D_8009DB94, items[i], x, saved_y + draw_y, 0);
+                }
+                draw_y++;
+            }
+        }
+    }
+    return result;
 }

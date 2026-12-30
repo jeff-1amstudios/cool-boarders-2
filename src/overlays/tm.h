@@ -835,4 +835,7 @@ typedef struct TmFinishAnimation {
     int unused;
 } TmFinishAnimation;
 
+int func_80072D10(GsOT *ot, char **items, int count, int x, int y,
+                  unsigned int buttons, unsigned int previous_buttons);
+
 #endif
