@@ -656,4 +656,15 @@ static __inline__ int sbc_menu_position(int origin, int offset)
     return position;
 }
 
+typedef union SbcLoadWork {
+    short *settings;
+    int animation_count;
+} SbcLoadWork;
+
+/* The image and the relocated texture table share a local pointer. */
+typedef union SbcTextureSource {
+    void *image;
+    void **entries;
+} SbcTextureSource;
+
 #endif

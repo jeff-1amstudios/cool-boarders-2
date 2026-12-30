@@ -105,7 +105,7 @@ extern void func_800806FC(void);
 extern void func_800807BC(void *data);
 extern short D_8008A698[8];
 extern int D_8008C514;
-extern void *D_80090C14;
+extern u_long *D_80090C14;
 
 extern void func_800803B0(GsOT *ot, short kind, short flags, int index,
                           int *position, int shift, u_long *scratch);
@@ -162,7 +162,7 @@ extern void func_80088B2C(SVECTOR *input, SVECTOR *output);
 extern short D_80010CE4[];
 extern GsF_LIGHT D_80090BC0[3];
 extern int D_80090A04;
-extern void *D_8008FA38;
+extern BpModelHeader *D_8008FA38;
 extern int D_8008C4A8;
 extern void func_80063158();
 extern void func_800631A0(int selection);
@@ -891,6 +891,16 @@ extern void func_8006A4C0(BpMotionPlayer *player);
 extern int D_8008AF04;
 extern int D_8008AF08;
 extern short D_8008C604[3];
+
+extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern void func_80064938(int flip_first, int flip_second);
+extern void func_80070304(unsigned char *scene, SbcGeometryHeader *geometry);
+extern int func_800630A8(void);
+extern BpAnimationHeader **D_8008F9CC;
+extern SbcGeometryHeader *D_8008F9C4;
+extern BpModelHeader *D_8008F9D4;
+extern BpModelHeader *D_80090D9C;
 
 // FUNCTION: SBC1.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -17448,4 +17458,185 @@ update_action:
     index_or_flag--;
   } while (index_or_flag != 0);
   return;
+}
+
+// FUNCTION: SBC1.BIN:0x80062B68
+int func_80062B68(FileLoadState *state, short *settings)
+{
+    CourseLoadState *assets = (CourseLoadState *)state;
+    SbcLoadWork work = {settings};
+    SelectionSettings *riders = (SelectionSettings *)work.settings;
+    int load_second_detail;
+    int selection = ((SbcSelectionState *)work.settings)->selection;
+
+    /* Each rider has five settings. Board slots start after detail slots 1 to 3. */
+    int first_rider_or_status = riders[0].values[0];
+    int first_board_or_flip = riders[0].values[4];
+    int second_board_or_flip = riders[1].values[4];
+    int first_slot = first_board_or_flip + 4;
+    int second_slot = second_board_or_flip + 4;
+
+    /* VRAM origins for the shared image and both riders. */
+    DVECTOR image_pos = {0x240, 0};
+    DVECTOR image_clut = {0x300, 0x1ed};
+    DVECTOR first_pos = {0x200, 0};
+    short second_y_or_board = 0x40;
+    DVECTOR second_pos = {0x200, second_y_or_board};
+    DVECTOR first_clut = {0x300, 0x1ef};
+    DVECTOR second_clut = {0x300, 0x1f6};
+
+    /* Three adjacent variants share a detail texture. GCC 2.7.2 reuses
+     * this initializer for both signed divisions below. Keeping the
+     * reciprocal in a union leaves a3 free for the first rider. */
+    CourseSelectionScratch reciprocal = {0x55555556};
+    int first_detail = (short)(riders[0].values[1] / 3) + 1;
+    int second_detail = (short)(riders[1].values[1] / 3) + 1;
+    DVECTOR first_detail_pos = {0x200, 0x80};
+    DVECTOR second_detail_pos = {0x220, 0x80};
+    DVECTOR first_detail_clut = {0x300, 0x1f0};
+    DVECTOR second_detail_clut = {0x300, 0x1f7};
+    RECT rect;
+    int flip_first = 0;
+    SbcTextureSource source;
+    int flip_second;
+
+    /* The flip routine expects -1 for a mirrored rider and 0 otherwise. */
+    flip_first -= (D_80010CE4[first_rider_or_status] != 0);
+    flip_second = -(D_80010CE4[riders[1].values[0]] != 0);
+
+    /* Keep the single-pass scopes for register allocation during the uploads. */
+    source.image = assets->variant_data;
+    do {
+        func_8001EFE4(source.image, image_clut.vx, image_clut.vy,
+                      image_pos.vx, image_pos.vy);
+    } while (0);
+    DrawSync(0);
+    func_8001F378(assets->variant_data);
+    source.entries = (void **)assets->common_data;
+    assets->variant_data = 0;
+    func_800839D0(source.entries);
+    func_8001ED74(source.entries[first_slot],
+                  first_clut.vx, first_clut.vy,
+                  first_pos.vx, first_pos.vy);
+    DrawSync(0);
+    func_8001ED74(source.entries[second_slot],
+                  second_clut.vx, second_clut.vy,
+                  second_pos.vx, second_pos.vy);
+    do {
+        DrawSync(0);
+        do {
+            if (first_detail < 4) {
+                func_8001ED74(source.entries[first_detail],
+                              first_detail_clut.vx, first_detail_clut.vy,
+                              first_detail_pos.vx, first_detail_pos.vy);
+                DrawSync(0);
+            }
+            do {
+                load_second_detail = second_detail < 4;
+            } while (0);
+        } while (0);
+    } while (0);
+    if (load_second_detail) {
+        second_slot = second_detail;
+        func_8001ED74(source.entries[second_slot],
+                      second_detail_clut.vx, second_detail_clut.vy,
+                      second_detail_pos.vx, second_detail_pos.vy);
+        DrawSync(0);
+    }
+    do {
+        func_8001F378(assets->common_data);
+        assets->common_data = 0;
+    } while (0);
+
+    /* Board 23 uses a custom palette and image kept in high RAM. */
+    first_slot = riders[0].values[4];
+    second_y_or_board = first_slot;
+    if (second_y_or_board == 23) {
+        rect.w = 0x100;
+        rect.h = 1;
+        rect.x = first_clut.vx;
+        rect.y = first_clut.vy;
+        LoadImage(&rect, (u_long *)0x801F1E00);
+        rect.w = 0x40;
+        rect.h = 0x40;
+        rect.x = first_pos.vx;
+        rect.y = first_pos.vy;
+        LoadImage(&rect, (u_long *)0x801F2000);
+    }
+
+    /* The board indices are free to hold the two VRAM flip flags. */
+    first_board_or_flip = flip_first;
+    second_board_or_flip = flip_second;
+    func_80064938(first_board_or_flip, second_board_or_flip);
+
+    do {
+        /* Relocate the geometry and the one-based animation table. */
+        D_8008F9C8 = (u_long *)assets->geometry;
+        func_800839D0(D_8008F9C8);
+        D_8008F9CC = (BpAnimationHeader **)assets->workspace;
+        func_800839D0(D_8008F9CC);
+        D_8008F9B4 = 0;
+        D_8008F9B0 = D_8008F9CC;
+        if (D_8008F9CC != 0) {
+            BpRelativeTableHeader *table = (BpRelativeTableHeader *)D_8008F9CC;
+            int i;
+
+            work.animation_count = table->count;
+            for (i = 1; i <= work.animation_count; i++) {
+                func_8008A0F0(&D_8008F9B0[i]->flags);
+            }
+        }
+
+        do {
+            D_8008F9B8 = (BpModelResources *)((CourseLoadState *)state)->course_data;
+            func_800839D0(D_8008F9B8);
+            D_8008F9BC = D_8008F9B8->model;
+            D_8008F9C0 = D_8008F9B8->coordinates;
+            D_8008F9C4 = D_8008F9B8->data;
+            func_80070304((unsigned char *)D_8008F9C0, D_8008F9C4);
+        } while (0);
+
+        /* Map the models in directory slots 6 and 5. The object table
+         * starts just past the three-word model header. */
+        D_8008F9D4 = ((BpModelHeader **)D_8008F9B8)[6];
+        GsMapModelingData((u_long *)&D_8008F9D4->unknown_04);
+        GsLinkObject4((u_long)(D_8008F9D4 + 1), &D_8008F9D8, 0);
+        D_8008F9D8.coord2 = &D_8008F9E8;
+        D_8008F9D8.attribute = 0;
+        D_80090D9C = ((BpModelHeader **)D_8008F9B8)[5];
+        GsMapModelingData((u_long *)&D_80090D9C->unknown_04);
+
+        /* Slot 4 holds a model on courses 3 and 4 and frame data on 9.
+         * Course 13 stores its frame data in slot 27 instead. */
+        do {
+            switch (selection) {
+            case 3:
+            case 4:
+                D_8008FA38 = ((BpModelHeader **)D_8008F9B8)[4];
+                D_80090C14 = 0;
+                break;
+            case 9:
+                D_80090C14 = ((u_long **)D_8008F9B8)[4];
+                D_8008FA38 = 0;
+                break;
+            case 13:
+                D_80090C14 = ((u_long **)D_8008F9B8)[27];
+                D_8008FA38 = 0;
+                break;
+            default:
+                D_8008FA38 = 0;
+                D_80090C14 = 0;
+                break;
+            }
+        } while (0);
+        if (D_8008FA38 != 0) {
+            GsMapModelingData((u_long *)&D_8008FA38->unknown_04);
+        }
+
+        /* The caller combines this allocation status with the other load results. */
+        do {
+            first_rider_or_status = func_800630A8();
+            return first_rider_or_status;
+        } while (0);
+    } while (0);
 }
