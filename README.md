@@ -26,9 +26,9 @@ Snapshot: **30 December 2026**. Counts cover non-SDK function instances across a
 | `OMT.BIN` | 321 / 326 | 98.47% | 0 |
 | `SBC1.BIN` | 298 / 316 | 94.30% | 1 |
 | `SBC2.BIN` | 318 / 330 | 96.36% | 0 |
-| `TM.BIN` | 289 / 349 | 82.81% | 41 |
+| `TM.BIN` | 314 / 349 | 89.97% | 16 |
 | `VS.BIN` | 278 / 346 | 80.35% | 39 |
-| **Total** | **3,357 / 3,553** | **94.48%** | **81** |
+| **Total** | **3,382 / 3,553** | **95.19%** | **56** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 0 curated holds remain outside the deferred count.
 
