@@ -762,6 +762,22 @@ extern int func_80072D10(GsOT *ot, char **labels, int count, int x, int y,
 extern void func_80073630(OmtImpactPlayer *player, int value, VECTOR *vector);
 extern void func_800741FC(void);
 
+extern int func_80062818(FileLoadState *state, SbcSelectionState *selection);
+extern int func_80075AB0(void);
+extern void func_8006319C(BpModelHeader *model, TmCourseSegment *segments, int count);
+extern void func_80062594(SbcSelectionState *selection, int mode, int flag, short extra);
+extern int func_8005BCA8(int mode, int frame_limit);
+extern void func_80079FD4(void);
+extern void func_80062E84(void);
+extern int D_80047D58[];
+extern int D_8009C944;
+extern GsDOBJ2 *D_8009D974;
+extern GsCOORDINATE2 *D_8009DB78;
+extern BpModelHeader *D_8009DD20;
+extern GsDOBJ2 D_8009DD2C[];
+extern unsigned char *D_8009C8C8;
+extern SbcGeometryHeader *D_8009C8CC;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11870,4 +11886,164 @@ finish:
     GsSetRefView2L(&camera->setup.view);
     camera->setup.view.rz = roll;
     return result;
+}
+
+// FUNCTION: TM.BIN:0x80062110
+int func_80062110(FileLoadState *state, int mode)
+{
+    short ready;
+    short special;
+    short saved_course;
+    int initial_mode;
+    int duration;
+    int offset;
+    int index;
+    unsigned char *objects;
+    unsigned char *coordinates;
+    BpPlayer **players;
+    BpPlayer **player_base;
+    int first_flag, second_flag;
+    SbcSelectionState *selection;
+    CardGameSettings *settings;
+
+    SetDispMask(1);
+    duration = 440;
+    if (mode < 0) {
+        D_8009C944 = D_80047D58[-mode];
+    }
+
+    selection = D_8009DBBC;
+    first_flag = ((short *)selection)[18];
+    second_flag = ((short *)selection)[19];
+    settings = D_8009DBB0;
+    settings->values[0] = 0;
+    settings->values[1] = 0;
+    first_flag = first_flag != 0;
+    second_flag = second_flag != 0;
+    D_8009400C = first_flag;
+    D_80094008 = -second_flag;
+
+    ready = func_80062818(state, selection);
+    ready &= func_8005B46C();
+    ready &= func_80075AB0();
+    ready &= func_800767F0();
+    func_800807C0();
+    func_80064868();
+    func_80075548();
+    func_8007615C();
+
+    if (ready) {
+        unsigned char *start;
+
+        duration = 0;
+        start = (unsigned char *)D_8009DD2C;
+        coordinates = start + 0x200;
+        objects = start;
+        for (offset = 0; duration < 13;) {
+            BpModelHeader *model;
+            TmCourseSegment *segments;
+            BpCoordinateHeader *scene;
+
+            D_8009DB78 = (GsCOORDINATE2 *)coordinates;
+            coordinates += sizeof(TmCourseResources);
+            D_8009D974 = (GsDOBJ2 *)objects;
+            objects += sizeof(TmCourseResources);
+            model = *(BpModelHeader **)((unsigned char *)&D_8009DD20 + offset);
+            segments = *(TmCourseSegment **)((unsigned char *)&D_8009DD18 + offset);
+            scene = *(BpCoordinateHeader **)((unsigned char *)D_8009DD1C + offset);
+            offset += sizeof(TmCourseResources);
+            duration++;
+            func_8006319C(model, segments, scene->coordinate_count);
+        }
+        func_8006F560(D_8009C8C8, D_8009C8CC);
+
+        if (mode == 0) {
+            mode = 4;
+        } else if (mode > 0) {
+            if (mode == 2) mode = 9;
+            else mode = 7;
+        } else {
+            mode = 8;
+        }
+    } else {
+        mode = 0;
+    }
+
+    initial_mode = mode;
+    if ((unsigned int)mode < 2 || (unsigned int)(mode - 10) < 2)
+        goto finished;
+
+    player_base = &D_8009D978;
+    do {
+        if ((unsigned int)(mode - 12) < 2)
+            goto finished;
+
+        special = -(D_8009DBBC->selection == 1);
+        if (D_8009DBBC->selection == 6) special = -1;
+        if (D_8009DBBC->selection == 15) special = -1;
+        func_80062594(D_8009DBBC, mode, 0, special);
+        func_8008F1C8(D_800A1DC0, 400);
+        func_80079AB0(300);
+
+        if (mode < 6) {
+            if (mode >= 2) mode = func_8005BCA8(2, 0);
+        }
+        if (mode >= 6 && (mode < 9 || (special = -1, mode == 9))) {
+            func_80062594(D_8009DBBC, mode, -1, special);
+            saved_course = D_8009DBBC->course;
+            switch (mode) {
+            case 6:
+            case 7:
+                duration = ((TmGameplayPlayer *)D_8009D978)->saved_frame;
+                D_8009DBBC->course = 16;
+                break;
+            case 8:
+                duration = 1800;
+                index = rand();
+                func_8005FA04(D_8009D978, -((index & 1) == 0) & 5);
+                break;
+            case 9:
+                duration = ((TmGameplayPlayer *)D_8009D978)->saved_frame;
+                break;
+            }
+
+            index = 0;
+            players = player_base;
+            do {
+                ((TmGameplayPlayer *)players[index])->frame = 0;
+                index++;
+            } while (index < 1);
+            ((TmGameplayPlayer *)D_8009D978)->action_phase = -1;
+
+            mode = func_8005BCA8(mode, duration);
+            switch (initial_mode) {
+            case 7:
+                mode = 1;
+                break;
+            case 8:
+            case 9:
+                mode = -(((TmGameplayPlayer *)D_8009D978)->frame < duration) & 13;
+                break;
+            }
+            D_8009DBBC->course = saved_course;
+        }
+        func_80079FD4();
+    } while ((unsigned int)mode >= 2 && (unsigned int)(mode - 10) >= 2);
+
+finished:
+    VSync(0);
+    SpuSetKey(0, 0x7F80FF);
+    func_8005B6E8();
+    func_80062E84();
+    func_80076850();
+    func_80075AF8();
+    switch (mode) {
+    case 1: duration = 2; break;
+    case 10: duration = 3; break;
+    case 11: duration = 4; break;
+    case 12: duration = 5; break;
+    case 13: duration = 0; break;
+    default: duration = 1; break;
+    }
+    return duration;
 }
