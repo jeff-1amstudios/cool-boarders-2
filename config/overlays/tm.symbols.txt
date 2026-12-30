@@ -901,3 +901,6 @@ D_8009C8DC = 0x8009C8DC;
 
 D_80092818 = 0x80092818; // type:char size:0x2
 func_8006A840 = 0x8006A840; // type:func
+
+func_80077C08 = 0x80077C08; // type:func
+func_80075C74 = 0x80075C74; // type:func

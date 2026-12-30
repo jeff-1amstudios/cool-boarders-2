@@ -105,8 +105,8 @@ extern void func_8006AB04(GsOT *ot, unsigned int flags, int *state, int paused, 
 extern void func_8006AAAC(GsOT *ot, int value, int *state, int paused, int selection);
 extern void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int changing, int limit);
 extern void func_8006B1A0(GsOT *ot, void *position, int changing, int value, int limit);
-extern void func_8006ADB4(GsOT *ot, void *position, int heading, void *entries,
-                          int count, int unused, int x, int y, int flags);
+extern void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
+                          int count, int x, int y, int mode, int penalty);
 extern short D_8009C850;
 
 extern void func_8006AA70(GsOT *ot, void *position, int changing);
@@ -12700,5 +12700,74 @@ void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int chan
                 *position = -1;
             }
         }
+    }
+}
+
+// FUNCTION: TM.BIN:0x8006ADB4
+void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
+                   int count, int x, int y, int mode, int penalty)
+{
+    int left = -152;
+    int last = laps;
+    int dx;
+    int dy;
+    int total;
+    int i;
+    int second;
+
+    if (last > 3) last = 3;
+    dy = -84;
+    total = 0;
+    dx = left + 34;
+    switch (mode) {
+    case -1:
+    case 1:
+        break;
+    case 2:
+    case 3:
+    case 4:
+        switch (mode) {
+        case 2:
+            total = penalty;
+            break;
+        case 3:
+            for (i = 0; i < count; i++)
+                total += entries[i].score.total;
+            break;
+        case 4:
+            for (i = 0; i < count; i++)
+                total += entries[i].score.total;
+            total = func_8005F150(D_8009DBBC->selection, total,
+                                  times[last] - times[0], penalty);
+            break;
+        }
+        func_80077C08(ot, left + x - 8, y - 31, total, -1);
+        func_80075C74(ot, left + x, y - 44, mode);
+        break;
+    case 5:
+        i = func_80074218();
+        second = func_80074228();
+        func_800784D0(ot, dx + x, dy + y, times[last] - times[0], i, second);
+        func_80075C74(ot, left + x, dy + y, mode);
+        break;
+    default:
+        func_8007705C(ot, dx + x, dy + y, times[last] - times[0]);
+        i = 0;
+        dx = left + 28;
+        dy += 13;
+        do {
+            if (i < last - 1 || laps > 3 || i < last) {
+                func_80077A98(ot, dx, dy, times[i+1] - times[i]);
+            } else {
+                func_8008FC10(ot->org + 3, D_8009DB88, D_8009C970, dx, dy, 0);
+            }
+            dy += 9;
+            i++;
+        } while (i < 3);
+        for (i = 0; i < count; i++)
+            total += entries[i].score.total;
+        func_80077C08(ot, -152, -31, total, 0);
+        func_80075C74(ot, -152, -31, mode);
+        break;
     }
 }
