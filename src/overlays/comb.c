@@ -942,6 +942,8 @@ extern u_long *RCpolyGT3(POLY_GT3 *packet, DIVPOLYGON3 *divp);
 extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                             int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
 
+extern int func_80074FD0(CombPlaybackResetView *player);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -2184,6 +2186,19 @@ void func_80060728(void)
     if (selected >= 0) {
         func_800173C0(selected, 2);
     }
+}
+
+// FUNCTION: COMB.BIN:0x8006076C
+void func_8006076C(const unsigned char *name)
+{
+    int i = 0;
+    CombPlaybackResetView *player = (CombPlaybackResetView *)D_800A5B10[0];
+
+    do {
+        ((CombPlayerNameView *)player)->name[i] = name[i];
+        i++;
+    } while (i < 4);
+    func_80074FD0(player);
 }
 
 // FUNCTION: COMB.BIN:0x800607B4
