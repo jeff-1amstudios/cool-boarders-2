@@ -715,6 +715,45 @@ extern unsigned char D_800979CE[];
 extern short D_80097A48[];
 extern short D_80097A4A[];
 
+extern int D_8005AB5C;
+extern volatile short D_800959B4;
+extern short D_800959B6;
+extern char D_800959E0[7];
+extern char D_800959E8[31];
+extern short D_80097990;
+extern short D_80097992;
+extern int D_8009D6A8;
+extern int D_8009D6AC;
+extern int D_8009D6B8;
+extern short *D_8009D6CC;
+extern short D_800A2178;
+extern BpMenuEntry *D_800A217C;
+extern unsigned char D_800A34E8;
+extern int D_800A3638;
+extern void func_8001742C(int fade_step);
+extern unsigned char func_8001BCB4(int countdown, unsigned char value);
+extern void func_8001E414(void);
+extern void func_8005D8BC(int first, int second, int mode);
+extern void func_8005F440(VsResourceAllocation *player);
+extern void func_8005F5EC(void);
+extern void func_8005F894(void);
+extern void func_8005FBF0(int mode, int active);
+extern int func_800601C0(int total, int time);
+extern void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, int result);
+extern int func_80060680(void);
+extern int func_80060738(VsTimingPlayerView *player);
+extern void func_800607C8(void);
+extern void func_80060800(void);
+extern int func_80069F20(int sample_index);
+extern int func_80073804(VsResourceAllocation *first, VsResourceAllocation *second);
+extern int func_80074454(GsOT *ot, void *menu, int count, int x, int y, unsigned int buttons, unsigned int previous);
+extern void func_80074EB4(VsImpactPlayer *player, int mode);
+extern void func_80076374(GsOT *ot);
+extern void func_8007DBA8(int unused, int mode);
+extern void func_8007DCD4(int value);
+extern void func_80093800(GsOT_TAG *tag, int font, unsigned char *text,
+                   int column, int row, int wrap);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -11535,4 +11574,669 @@ int func_8005B5A8(void)
     D_8009D664 = 0;
     D_8009D660 = option;
     return -1;
+}
+
+// FUNCTION: VS.BIN:0x8005BECC
+int func_8005BECC(int mode, int frame_limit)
+{
+    int limit;
+    unsigned int previous_second_buttons;
+    unsigned short checkpoint;
+    short result;
+    unsigned int buttons;
+    /* After input handling this word holds saved flags, a nearby slot or a sound ID. */
+    unsigned int previous_buttons;
+    unsigned int pressed;
+    BpViewState *control;
+    int end_frame;
+    BpMenuEntry *event;
+    int index;
+    VsResourceAllocation *player;
+    GsOT *ot;
+    BpNearbyPlayer *nearby;
+    unsigned char shade;
+    int position;
+    int scratch;
+    int inner;
+    short section;
+    unsigned int second_buttons;
+    VsResourceAllocation *first;
+    VsResourceAllocation *second;
+    void *table;
+    int pause_enabled;
+    int running_phase;
+    int phase;
+    int pause_choice;
+    int pause_player;
+    int previous_remaining;
+    int idle_countdown;
+    unsigned short ambient_volume;
+    int fade_step;
+    int fade_start;
+
+    pause_choice = -1;
+    second_buttons = 0;
+    pause_player = -1;
+    previous_remaining = 0;
+    idle_countdown = 150;
+    {
+        short finish_countdown[2];
+        int simulation_state[2];
+
+        short countdown;
+        do {
+            countdown = 150;
+            ambient_volume = 0;
+            finish_countdown[0] = countdown;
+        } while (0);
+        finish_countdown[1] = countdown;
+        fade_step = 5;
+        fade_start = frame_limit - 255 / fade_step;
+        end_frame = frame_limit;
+        buttons = 0;
+        simulation_state[0] = 0;
+        simulation_state[1] = 0;
+        table = D_800A3260;
+        first = ((VsResourceAllocation **)table)[0];
+        second = ((VsResourceAllocation **)table)[1];
+        if (fade_start == frame_limit) {
+            fade_start = frame_limit - 1;
+        }
+        D_8009D6B4 = mode;
+        func_80015C8C(0x5ce, 0x100000, 0x21, 0);
+        func_8007DBA8(4, 0);
+        table = D_800A3230;
+        D_80097A88 = ((VsTimingPlayerView *)first)->checkpoint_times[0] + *(int *)table;
+        D_800A2168[0] = func_8001F1A0(80000);
+        if (D_800A2168[0] != 0) {
+            D_800A2168[1] = func_8001F1A0(80000);
+        }
+        func_8001BCB4(-1, 2);
+        if (frame_limit == 0) {
+            D_8009D6B4 = 2;
+        }
+
+        if (D_8009D6B4 == 2) {
+            phase = 0;
+            func_80073110((VsFinishPlayer *)first, (VsFinishPlayer *)second, 4);
+            for (index = 0; index < 2; index++) {
+                player = D_800A3260[index];
+                checkpoint = ((VsTimingPlayerView *)player)->checkpoint + 1;
+                ((VsTimingPlayerView *)player)->checkpoint = checkpoint;
+                ((VsTimingPlayerView *)player)->checkpoint_times[(short)checkpoint] = 0;
+                for (inner = 0; inner < 3; inner++)
+                    ((VsFrameUpdatePlayer *)player)->surfaces[inner].kind = 0;
+            }
+        } else {
+            phase = 3;
+            if (D_8009D6B4 != 8)
+                func_80060A18(first, 5);
+            func_80073110((VsFinishPlayer *)first, (VsFinishPlayer *)second, 3);
+            for (index = 0; index < 2; index++) {
+                player = D_800A3260[index];
+                for (inner = 0; inner < 3; inner++)
+                    ((VsFrameUpdatePlayer *)player)->surfaces[inner].kind = 0;
+            }
+            fade_step = 255 / (end_frame - fade_start);
+        }
+        D_8009D6CC[1] = *D_8009D6CC;
+        pause_enabled = -(unsigned int)(phase != 3);
+        running_phase = phase;
+        if (-1 < D_800A34B8->record) {
+            func_80017074((int)D_800A34B8->record, 2);
+        }
+
+        /* Each frame has two player ordering tables and one shared table. */
+        while (D_8009D6B8 == 0) {
+            {
+                index = 0;
+                limit = GsGetActiveBuff();
+                GsSetWorkBase(D_800A2168[limit]);
+                do {
+                    D_800A3460[index] = &D_800A20F0[index][limit];
+                    ClearOTagR((u_long *)D_800A3460[index]->org, 0x800);
+                    index++;
+                } while (index < 2);
+                D_800A34A0 = &D_8009D668[limit];
+                ClearOTagR((u_long *)D_800A34A0->org, 0x10);
+            }
+            do {
+                previous_buttons = buttons;
+            } while (0);
+            buttons = func_800756F4();
+            previous_second_buttons = second_buttons;
+            second_buttons = func_800757A8(buttons);
+
+            /* Modes 6 through 8 use recorded inputs. */
+            if (D_8009D6B4 < 9) {
+                if (D_8009D6B4 <= 5)
+                    goto use_controller;
+                for (index = 0; index < 2; index++) {
+                    player = D_800A3260[index];
+                    inner = ((VsInputHistoryPlayer *)player)->input_count;
+                    ((VsManualControlPlayer *)player)->buttons = ((VsInputHistoryPlayer *)player)->input_history[inner];
+                }
+            } else {
+use_controller:
+                for (index = 0; index < 2; index++) {
+                    if (index == 0)
+                        ((VsManualControlPlayer *)D_800A3260[index])->buttons = buttons;
+                    else
+                        ((VsManualControlPlayer *)D_800A3260[index])->buttons = second_buttons;
+                }
+            }
+
+            /* Draw the shared fade, then apply each viewport intensity. */
+            ot = D_800A34A0;
+            shade = D_800A34E8;
+            if (shade != 0) {
+                D_800A2188.r0 = shade;
+                D_800A2188.g0 = shade;
+                D_800A2188.b0 = shade;
+                *(TILE *)D_80058ACC = D_800A2188;
+                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_80094654(&ot->org[3], &D_800A21A8);
+            }
+            ot = D_800A3460[0];
+            shade = ((VsFrameUpdatePlayer *)first)->active;
+            if (shade != 0) {
+                D_800A2188.r0 = shade;
+                D_800A2188.g0 = shade;
+                D_800A2188.b0 = shade;
+                *(TILE *)D_80058ACC = D_800A2188;
+                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_80094654(&ot->org[3], &D_800A21A8);
+            }
+            ot = D_800A3460[1];
+            shade = ((VsFrameUpdatePlayer *)second)->active;
+            if (shade != 0) {
+                D_800A2188.r0 = shade;
+                D_800A2188.g0 = shade;
+                D_800A2188.b0 = shade;
+                *(TILE *)D_80058ACC = D_800A2188;
+                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)D_80058ACC;
+                D_80058ACC += sizeof(TILE);
+                func_80094654(&ot->org[3], &D_800A21A8);
+            }
+
+            if (D_8009D6B4 == 2) {
+                if ((buttons & 0x20) != 0) {
+                    if ((D_800A34AC->effect_volume != 0) && (((buttons ^ previous_buttons) & buttons & 1) != 0)) {
+                        D_800A347C = -(unsigned int)(D_800A347C == 0);
+                    }
+                    if ((D_800A34AC->cd_volume != 0) && (((buttons ^ previous_buttons) & buttons & 2) != 0)) {
+                        D_800A2178 = -(unsigned short)(D_800A2178 != -1);
+                    }
+                }
+            } else {
+                index = 0;
+                if (D_800A34E8 == 0) {
+                    if (D_8009D6B4 == 8) {
+                        index = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x8f0) != 0);
+                    } else if ((((buttons ^ previous_buttons) & buttons & 0x800) != 0) ||
+                        (((second_buttons ^ previous_second_buttons) & second_buttons & 0x800) != 0)) {
+                        index = -1;
+                    }
+                }
+                if (index == -1) {
+                    fade_start = ((VsTimingPlayerView *)first)->elapsed_time;
+                    end_frame = fade_start + 255 / fade_step;
+                    if (((VsTimingPlayerView *)first)->finished_time < end_frame)
+                        fade_step = 255 / (((VsTimingPlayerView *)first)->finished_time - fade_start);
+                }
+                if (fade_start <= ((VsTimingPlayerView *)first)->elapsed_time) {
+                    if (((VsTimingPlayerView *)first)->elapsed_time == fade_start) {
+                        func_8001742C(4);
+                    }
+                    limit = D_800A34E8 + fade_step;
+                    limit = limit > 255 ? 255 : limit;
+                    D_800A34E8 = limit;
+                    if (limit == 255) {
+                        D_8009D6B8 = 3;
+                    }
+                }
+            }
+            if ((((D_800A3604 != 0) || (D_800A3608 != 0)) && (phase == 0)) &&
+                ((((VsImpactPlayer *)first)->camera->mode != 3 &&
+                (((VsImpactPlayer *)second)->camera->mode != 3)))) {
+                running_phase = 0;
+                phase = 2;
+                pause_choice = -1;
+                pause_player = -(unsigned int)(D_800A3604 == 0);
+                func_800607C8();
+            }
+
+            switch (phase) {
+            case 0:
+            case 3:
+                if ((pause_enabled != 0) && (*D_8009D6CC != 3)) {
+                    if ((((VsImpactPlayer *)second)->camera->mode != 3) &&
+                        (((buttons ^ previous_buttons) & buttons & 0x800) != 0 ||
+                        (((second_buttons ^ previous_second_buttons) & second_buttons & 0x800) != 0))) {
+                        running_phase = phase;
+                        phase = 2;
+                        pause_choice = -1;
+                        pause_player = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x800) != 0);
+                    }
+                    if (phase - 1U < 2) {
+                        func_80016860(0x16, 0x80);
+                        func_800607C8();
+                    }
+                }
+
+                /* Use the course sections to measure the lead between players. */
+                func_8005F894();
+                if (D_8009D6A8 != 0) {
+                    index = func_8007D718(D_800A34B8->selection, ((VsFrameUpdatePlayer *)first)->surfaces[1].surface);
+                    inner = func_8007D718(D_800A34B8->selection, ((VsFrameUpdatePlayer *)second)->surfaces[1].surface);
+                    limit = index - inner;
+                    if (limit < 0) {
+                        D_8009D6A8 = -1;
+                        limit = -limit;
+                    } else {
+                        D_8009D6A8 = -2;
+                    }
+                    if (limit < 3) {
+                        D_8009D6A8 = 1;
+                        D_8009D6AC = 0;
+                    } else if (limit < 5) {
+                        D_8009D6AC = 0x1199;
+                    } else {
+                        D_8009D6AC = 0x1266;
+                    }
+                } else {
+                    D_8009D6AC = 0;
+                }
+                for (index = 0; index < 2; index++) {
+                    player = D_800A3260[index];
+                    control = (BpViewState *)((VsImpactPlayer *)player)->camera;
+                    if (index != 0) {
+                        inner = D_800A3494;
+                        D_800A3494 = 0;
+                    }
+                    previous_buttons = (unsigned short)((VsImpactPlayer *)player)->count_impacts;
+
+                    switch (control->state) {
+                    case 3:
+                        ((VsImpactPlayer *)player)->count_impacts = 0;
+                        func_80074EB4((VsImpactPlayer *)player, 0);
+                        control->unknown_06 = -1;
+                        break;
+                    case 4:
+                        if (((VsImpactPlayer *)player)->secondary_view > 0)
+                            goto normal_motion;
+                        ((VsImpactPlayer *)player)->count_impacts = 0;
+                        func_80075384((VsFrameUpdatePlayer *)player, 0, -1);
+                        break;
+                    default:
+normal_motion:
+                        if (control->unknown_06 != 0) {
+                            func_80060A18(player, control->unknown_02);
+                            control->unknown_06 = 0;
+                        }
+                        control->unknown_02 = control->state;
+                        if (((VsTimingPlayerView *)player)->finished_time == 0) {
+                            limit = -(D_8009D6A4 == 2);
+
+                            switch (D_8009D6A8) {
+                            case -1:
+                                scratch = index == 0 ? D_8009D6AC : 0;
+                                break;
+                            case -2:
+                                scratch = index != 0 ? D_8009D6AC : 0;
+                                break;
+                            default:
+                                scratch = 0;
+                                break;
+                            }
+                            func_8006624C((VsInputHistoryPlayer *)player, limit, scratch);
+                        } else {
+                            simulation_state[index] = func_8006988C((VsInputHistoryPlayer *)player, simulation_state[index]);
+                        }
+                        if (*(short *)(player->unknown_00 + 0x48c0) != 0)
+                            func_80074D74((VsImpactPlayer *)player, 60, (VECTOR *)(player->unknown_00 + 0x2c));
+                    }
+                    if (index != 0)
+                        D_800A3494 = inner;
+                    ((VsImpactPlayer *)player)->count_impacts = previous_buttons;
+                    ((VsPlayerHeadingView *)player)->heading = ((VsPlayerHeadingView *)player)->heading << 20 >> 20;
+                    ((VsImpactPlayer *)player)->rotation_x = ((VsImpactPlayer *)player)->rotation_x << 20 >> 20;
+                }
+                if (D_8009D6BC >= 0)
+                    D_8009D6BC++;
+                break;
+            case 1:
+                if ((((buttons ^ previous_buttons) & buttons & 0x800) != 0) ||
+                    (((second_buttons ^ previous_second_buttons) & second_buttons & 0x800) != 0)) {
+                    phase = running_phase;
+                    func_80060800();
+                    pause_player = -1;
+                }
+                pressed = (buttons ^ previous_buttons) & buttons & 0x100;
+                if ((pressed != 0) || (((second_buttons ^ previous_second_buttons) & second_buttons & 0x100) != 0)) {
+                    phase = 2;
+                    pause_player = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x100) != 0);
+                }
+                break;
+            case 2:
+                func_80093B28(D_800A348C, 0, 0x80, 0x80, 0x80);
+                func_80093800(D_800A34A0->org + 3, D_800A348C, (unsigned char *)D_800959E0, -1, 13, 0);
+                if (pause_player == -1) {
+                    scratch = (unsigned short)D_800959B4;
+                    pause_choice = func_80074454(D_800A34A0, &D_800A3638, 6, (short)scratch, D_800959B6,
+                        buttons, previous_buttons);
+                } else if (pause_player == 0) {
+                    scratch = (unsigned short)D_800959B4;
+                    pause_choice = func_80074454(D_800A34A0, &D_800A3638, 6, (short)scratch, D_800959B6,
+                        second_buttons, previous_second_buttons);
+                }
+                if ((((D_800A3604 != 0) || (D_800A3608 != 0)) && (pause_choice != 3)) &&
+                    (pause_choice != 5)) {
+                    pause_choice = -1;
+                }
+
+                switch (pause_choice) {
+                case 3:
+                    if (((buttons ^ previous_buttons) & buttons & 0x40) != 0) {
+                        D_8009D6B8 = 6;
+                    } else {
+                        D_8009D6B8 = 7;
+                    }
+                    break;
+                case 5:
+                    D_8009D6B8 = 3;
+                    break;
+                case 4:
+                    D_8009D6B8 = 2;
+                    break;
+                case -2:
+                case 0:
+                case 1:
+                case 2:
+                default:
+                    func_80073F34();
+                    pause_choice = -1;
+                    pause_player = -1;
+                    phase = running_phase;
+                    func_80060800();
+                case -1:
+                    break;
+                }
+                break;
+            }
+
+            func_8005FBF0(D_8009D6B4, -1);
+            index = 0;
+            func_8005EEE0((VsPlayerHeadingView *)first, ((VsFinishSequencePlayer *)first)->camera_value);
+            func_8005F5EC();
+
+            /* The nearby list excludes the current player. */
+            do {
+                player = D_800A3260[index];
+                inner = 0;
+                do {
+                    limit = 30;
+                    if (index != inner) {
+                        previous_buttons = index < inner ? inner - 1 : inner;
+                        nearby = (BpNearbyPlayer *)(player->unknown_00 + (0x7fc + (short)previous_buttons * 8));
+                        position = ((VsFrameUpdatePlayer *)player)->surfaces[1].surface;
+                        if (position == ((VsFrameUpdatePlayer *)D_800A3260[inner])->surfaces[1].surface) {
+                            limit = 3;
+                            nearby->player = inner;
+                        } else if (position == ((VsFrameUpdatePlayer *)D_800A3260[inner])->surfaces[1].surface + 1) {
+                            limit = 7;
+                            nearby->player = inner;
+                        }
+                        nearby->range = limit;
+                        if (limit < 30) {
+                            if (nearby->time < 0)
+                                nearby->time = 0;
+                        } else {
+                            nearby->time = -1;
+                        }
+                    }
+                    inner++;
+                } while (inner < 2);
+                index++;
+            } while (index < 2);
+
+            switch (D_8009D6B4) {
+            case 2:
+                limit = (((((VsSpawnPlayerView *)first)->saved_speed * 36) / 10) * 17) / 11;
+                if (limit < ((VsSpawnPlayerView *)first)->speed >> 1) {
+                    if ((phase == running_phase) && (((VsSpawnPlayerView *)first)->spawn->placement < 1)) {
+                        idle_countdown--;
+                    }
+                } else {
+                    idle_countdown = 150;
+                }
+                if (idle_countdown == 0) {
+                    func_80069F20(-1);
+                    idle_countdown = 150;
+                }
+                if (D_8009D6BC >= 0) {
+                    D_80097A88 = func_800601C0(D_80097A88, D_8009D6BC * 33);
+                    if (((VsTimingPlayerView *)first)->finished_time > 0 &&
+                        ((VsTimingPlayerView *)second)->finished_time > 0)
+                        D_8009D6B8 = 5;
+                }
+                func_8005F440(first);
+                func_8005F440(second);
+                limit = 2;
+                for (index = 0; index < limit; ++index) {
+                    short lap_count, lap;
+                    player = D_800A3260[index];
+                    lap_count = ((VsTimingPlayerView *)player)->checkpoint;
+                    if (lap_count > 0) {
+                        scratch = D_80097A88;
+                        lap = lap_count;
+                        if (lap_count > 3)
+                            lap = 3;
+                        inner = scratch - ((VsTimingPlayerView *)player)->checkpoint_times[lap];
+                        if (inner >= 0) {
+                            ((VsHudSummaryView *)player)->time = inner;
+                            if (inner / 1000 == 10 && previous_remaining / 1000 != 10)
+                                func_80069F20(4);
+                            finish_countdown[index] = 30;
+                        } else {
+                            if (phase == running_phase) {
+                                control = (BpViewState *)((VsImpactPlayer *)player)->camera;
+                                if (1U < (unsigned int)((unsigned short)control->state - 3)) {
+                                    if (finish_countdown[index] > 0) {
+                                        ((VsPlayerHeadingView *)player)->motion_x /= 2;
+                                        ((VsPlayerHeadingView *)player)->motion_z /= 2;
+                                    } else if (index == 0) {
+                                        if (((VsTimingPlayerView *)first)->finished_time == 0)
+                                            D_8009D6B8 = 6;
+                                    } else if (((VsTimingPlayerView *)second)->finished_time == 0) {
+                                        if (D_8009D6B8 == 6)
+                                            D_8009D6B8 = 4;
+                                        else
+                                            D_8009D6B8 = 7;
+                                    }
+                                }
+                                finish_countdown[index]--;
+                            }
+                            ((VsHudSummaryView *)player)->time = 0;
+                        }
+                        if (index == limit - 1)
+                            previous_remaining = inner;
+                    }
+                }
+
+                /* Each course sound is triggered on entering its section. */
+                for (index = 0; index < 10; index++) {
+                    event = (BpMenuEntry *)(index * sizeof(*event) + (unsigned int)D_800A217C);
+                    if (event->enabled) {
+                        section = ((VsFrameUpdatePlayer *)first)->surfaces[1].surface;
+                        if (section == event->value && ((VsFrameUpdatePlayer *)first)->surfaces[2].surface != section) {
+                            previous_buttons = (unsigned short)event->unknown;
+                            event->enabled = 0;
+                            if ((short)previous_buttons != -1)
+                                func_80069F20((short)previous_buttons);
+                        }
+                    }
+                }
+                index = ((VsImpactPlayer *)first)->height;
+                if (D_800A34B8->selection == 2) {
+                    if (index >= D_80097990 && index <= D_80097992)
+                        ambient_volume++;
+                    else
+                        ambient_volume -= 5;
+                }
+                if (0x80 < (short)ambient_volume) {
+                    ambient_volume = 0x80;
+                }
+                if ((int)((unsigned int)ambient_volume << 0x10) < 0) {
+                    ambient_volume = 0;
+                }
+                if (phase == running_phase) {
+                    func_80015D84(0x100000, (int)(short)ambient_volume);
+                } else {
+                    func_80015D84(0x100000, 0);
+                }
+                break;
+            case 6:
+            case 7:
+            case 9:
+                if (frame_limit <= ((VsTimingPlayerView *)first)->elapsed_time) {
+                    D_8009D6B8 = 3;
+                }
+                break;
+            case 8:
+                if (frame_limit <= ((VsTimingPlayerView *)first)->elapsed_time) {
+                    D_8009D6B8 = 3;
+                }
+                func_80093B28(D_800A348C, 0, 0x40, 0x40, 0x80);
+                func_80093B28(D_800A348C, 0, 0x80, 0x80, 0x80);
+                if ((((VsTimingPlayerView *)first)->elapsed_time & 0x30) != 0) {
+                    func_80093B28(D_800A348C, 0, 0x40, 0x40, 0x80);
+                    func_80076374(D_800A34A0);
+                    func_80093800(D_800A34A0->org + 3, D_800A348C,
+                        (unsigned char *)D_800959E8, -1, 14, 0);
+                    func_80093B28(D_800A348C, 0, 0x80, 0x80, 0x80);
+                }
+            }
+
+            func_8005D8BC(phase, running_phase, -1);
+            if (0 < D_8009D6A4) {
+                if (D_8009D6A4 >= 3) {
+                    index = 0;
+                    if (D_8009D6A4 == 3) {
+                        do {
+                            player = D_800A3260[index];
+                            if (((int)((VsHudPlayerView *)player)->record_count ==
+                                *(short *)(player->unknown_00 + 0x888) - 1) &&
+                                (((VsTimingPlayerView *)player)->finished_time == 0)) {
+                                ((VsTimingPlayerView *)player)->finished_time =
+                                (short)((VsTimingPlayerView *)player)->elapsed_time;
+                            }
+                            index++;
+                        } while (index < 2);
+                    }
+                } else {
+                    if ((((VsTimingPlayerView *)first)->finished_time != 0) ||
+                        (((VsTimingPlayerView *)second)->finished_time != 0)) {
+                        D_8009D6B8 = 5;
+                    }
+                }
+            }
+
+            if (D_8005AB5C == -1) {
+                D_8009D6B8 = 3;
+                func_8001E414();
+            }
+        }
+
+        if (D_8009D6B4 == 6) {
+            D_8009D6B8 = 8;
+        }
+        func_8001742C(4);
+        SpuSetKey(0, 0x1880ff);
+
+        switch (D_8009D6B8) {
+        case 5:
+            func_80060400(first, second, 0);
+            result = func_80073804(first, second);
+            break;
+        case 4:
+        case 6:
+        case 7:
+            func_8007DCD4(0);
+
+            switch (D_8009D6B8) {
+            case 4:
+                inner = -1;
+                break;
+            case 6:
+                inner = 1;
+                break;
+            case 7:
+                inner = 2;
+                break;
+            }
+            func_80060400(first, second, inner);
+            if (D_8009D664 < 0) {
+                index = 0;
+            } else {
+                index = -1;
+                if (D_8009D664 == 0) {
+                    index = -2;
+                }
+            }
+            func_80073C50((VsFinishSequencePlayer *)first, (VsFinishSequencePlayer *)second, index);
+            index = 0;
+            limit = GsGetActiveBuff();
+            GsSetWorkBase(D_800A2168[limit]);
+            do {
+                D_800A3460[index] = &D_800A20F0[index][limit];
+                ClearOTagR((u_long *)D_800A3460[index]->org, 0x800);
+                index++;
+            } while (index < 2);
+            D_800A34A0 = &D_8009D668[limit];
+            ClearOTagR((u_long *)D_800A34A0->org, 0x10);
+            result = -2;
+            break;
+        case 8:
+            result = -1;
+            break;
+        case 1:
+            result = 2;
+            break;
+        case 2:
+            result = 1;
+            break;
+        default:
+            result = 0;
+            break;
+        }
+
+        if (D_8009D6B4 == 2) {
+            func_80074C70(&((VsPlaybackResetView *)first)->entries[((VsHudPlayerView *)first)->record_count]);
+        }
+        DrawSync(0);
+        func_8001F378(D_800A2168[0]);
+        func_8001F378(D_800A2168[1]);
+        func_8001728C();
+        SpuSetKey(0, 0x7f0000);
+        if (D_8009D6B8 == 5) {
+            for (index = 0; index < 2; index++)
+                *(short *)(D_800A3260[index]->unknown_00 + 0xcd4) = ((VsTimingPlayerView *)D_800A3260[index])->elapsed_time;
+        }
+        if (result == -1) {
+            /* The caller passes the player in a0 even though the callee ignores it. */
+            result = ((int (*)())func_80060680)(first);
+        } else if (result == -2) {
+            result = func_80060738((VsTimingPlayerView *)first);
+        }
+        func_8001728C();
+        func_80015F98();
+        SpuSetKey(0, 0x7f80ff);
+        return (int)result;
+    }
 }
