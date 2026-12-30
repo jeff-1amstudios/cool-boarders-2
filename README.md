@@ -19,22 +19,22 @@ Snapshot: **30 December 2026**. Counts cover non-SDK function instances across a
 | `COMB.BIN` | 337 / 349 | 96.56% | 0 |
 | `ENDING.BIN` | 44 / 44 | 100.00% | 0 |
 | `FREE.BIN` | 336 / 341 | 98.53% | 0 |
-| `HP.BIN` | 330 / 334 | 98.80% | 1 |
+| `HP.BIN` | 331 / 334 | 99.10% | 0 |
 | `INIT.BIN` | 8 / 8 | 100.00% | 0 |
 | `MAIN_SEL.BIN` | 124 / 126 | 98.41% | 0 |
 | `MODE_SEL.BIN` | 94 / 94 | 100.00% | 0 |
 | `OMT.BIN` | 321 / 326 | 98.47% | 0 |
 | `SBC1.BIN` | 298 / 316 | 94.30% | 1 |
-| `SBC2.BIN` | 317 / 330 | 96.06% | 1 |
-| `TM.BIN` | 284 / 349 | 81.38% | 46 |
+| `SBC2.BIN` | 318 / 330 | 96.36% | 0 |
+| `TM.BIN` | 289 / 349 | 82.81% | 41 |
 | `VS.BIN` | 278 / 346 | 80.35% | 39 |
-| **Total** | **3,350 / 3,553** | **94.29%** | **88** |
+| **Total** | **3,357 / 3,553** | **94.48%** | **81** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 0 curated holds remain outside the deferred count.
 
 The inventory contains **4,639** detected function instances, including **1,086 PsyQ entries** excluded from the table. Of these, 608 have typed `UNIMPL()` stubs. All SDK code remains in assembly. Boundaries are provisional and duplicate bodies are counted per image. Counts come from `reports/decomp/targets.json` and the persistent `reports/decomp/deferred.json`, excluding targets already covered by C.
 
-**Latest accepted-image rebuild: `HP.BIN`, `OMT.BIN`, `SBC1.BIN`, `SBC2.BIN`, `TM.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
+**Latest accepted-image rebuild: `TM.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
 <!-- progress:end -->
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
