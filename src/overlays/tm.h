@@ -822,4 +822,10 @@ void func_8006B1A0(GsOT *ot, int *counter, int different, int value, int directi
 
 int func_8006BFF8(BpCoursePlayer *player, int mode);
 
+typedef struct TmTriggerChoices {
+    short samples[3];
+} TmTriggerChoices;
+
+void func_8006FC30(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
+
 #endif
