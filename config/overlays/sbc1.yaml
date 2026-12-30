@@ -421,8 +421,11 @@ segments:
     - c
     - func_8006CA8C
   - - 73780
-    - asm
-    - body_12034
+    - c
+    - func_8006CB9C
+  - - 77140
+    - c
+    - func_8006D8BC
   - - 77912
     - c
     - func_8006DBC0
@@ -472,8 +475,8 @@ segments:
     - c
     - func_800709D4
   - - 91452
-    - asm
-    - body_1653C
+    - c
+    - func_800710A4
   - - 93288
     - c
     - func_800717D0
@@ -529,8 +532,11 @@ segments:
     - c
     - func_800746D0
   - - 105420
-    - asm
-    - body_19BCC
+    - c
+    - func_80074734
+  - - 105500
+    - c
+    - func_80074784
   - - 105580
     - c
     - func_800747D4
@@ -649,8 +655,8 @@ segments:
     - c
     - func_800783B8
   - - 121468
-    - asm
-    - body_1DA7C
+    - c
+    - func_800785E4
   - - 124512
     - c
     - func_800791C8
@@ -658,8 +664,8 @@ segments:
     - c
     - func_800791F0
   - - 124756
-    - asm
-    - body_1E754
+    - c
+    - func_800792BC
   - - 125868
     - c
     - func_80079714
@@ -670,8 +676,8 @@ segments:
     - c
     - func_80079850
   - - 127256
-    - asm
-    - body_1F118
+    - c
+    - func_80079C80
   - - 128664
     - c
     - func_8007A200
@@ -703,8 +709,8 @@ segments:
     - c
     - func_8007BB88
   - - 136120
-    - asm
-    - body_213b8
+    - c
+    - func_8007BF20
   - - 137196
     - c
     - func_8007C354
@@ -814,8 +820,11 @@ segments:
     - c
     - func_800808A8
   - - 155244
-    - asm
-    - body_25E6C
+    - c
+    - func_800809D4
+  - - 155816
+    - c
+    - func_80080C10
   - - 156488
     - c
     - func_80080EB0
@@ -862,8 +871,20 @@ segments:
     - c
     - func_800846A8
   - - 171244
-    - asm
-    - body_29CEC
+    - c
+    - func_80084854
+  - - 174096
+    - c
+    - func_80085378
+  - - 176856
+    - c
+    - func_80085E40
+  - - 178532
+    - c
+    - func_800864CC
+  - - 181364
+    - c
+    - func_80086FDC
   - - 183948
     - c
     - func_800879F4
@@ -883,8 +904,8 @@ segments:
     - c
     - func_80087B9C
   - - 184640
-    - asm
-    - body_2D140
+    - c
+    - func_80087CA8
   - - 185648
     - c
     - func_80088098
