@@ -200,3 +200,5 @@ Reviewed 2026-12-30: [interrupted continuation 1798605297939073000](179860529793
 Reviewed 2026-12-30: [shared TM caller rejections 1798609094491033000](1798609094491033000.md), three exact integrations, preserved mismatches and six exact-object source-scope rejects; bounded caller/branch recovery without audit relaxation.
 
 - [Interrupted TM continuation, 2026-12-30](1798614662489633000.md): 28 notes, 25 exact acceptances, three preserved deferrals and bounded popup replay repair.
+
+- [Interrupted VS replay continuation, 2026-12-30](1798626501078736000.md): nineteen notes, fifteen exact acceptances and a REG-W001 delay-scheduling refinement.

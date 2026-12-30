@@ -292,6 +292,21 @@ an allocator diagnostic example, not a general scope-to-register guarantee or
 proof of original source spelling. Same gcc-2.7.2-psx/maspsx recipe as above;
 [review and retained evidence](reviews/1798423310855269000.md).
 
+Independent diagnostic refinement, 2026-12-30: `TM.BIN:0x8007452C`,
+accepted `01ef8416f4a627a2be2920c78834384ed2c236c3`, exact containing
+TM.BIN plus saved feedback ([review](reviews/1798626501078736000.md)). A halfword
+store already used target `a0` through allocation and `sched2`, but `dbr`
+substituted `a1`. Compare `jump2` and `dbr` before blaming allocation.
+A forward label inside a single-pass scope moved a loop-begin note before
+the destination label and retained `sh a0`; the forward goto alone and
+the scope alone retained the mismatch. Compiler inspection is consistent
+with `mostly_true_jump` path choice and `fill_slots_from_thread` register
+substitution; it does not establish original syntax or a general scheduling
+rule. Same pinned old-gcc 0.17 GCC 2.7.2 PSX `-O2 -G0 -mips1`, maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
+`--aspsx-version 2.56 --expand-div -G0`, GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
 ## REG-003 — Verified: indexed traversal can change saved-register allocation
 
 Scope: `BP.BIN:0x8009479C`, accepted commit
