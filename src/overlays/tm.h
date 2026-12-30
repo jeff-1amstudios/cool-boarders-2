@@ -993,4 +993,7 @@ void func_80090D28(BpAnimationState *state, GsDOBJ3 *objects,
                    GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
                    int object_count, unsigned long *pmd);
 
+void *func_80090F40(void *command, BpAnimationState *state,
+                    const int *coordinate_indices, unsigned long *pmd, int mode);
+
 #endif
