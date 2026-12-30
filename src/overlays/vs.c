@@ -11648,6 +11648,43 @@ void func_800946C4(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     LoadImage(&rect, tim + 3);
 }
 
+// FUNCTION: VS.BIN:0x80094884
+void func_80094884(VsSetupState *setup, int object_address,
+                   int coordinate_address, int parameter_address,
+                   int object_count, VsSnapshot *snapshot)
+{
+    BpAnimationState *state = (BpAnimationState *)setup;
+    GsDOBJ3 *objects = (GsDOBJ3 *)object_address;
+    GsCOORDINATE2 *coordinates = (GsCOORDINATE2 *)coordinate_address;
+    GsCOORD2PARAM *parameters = (GsCOORD2PARAM *)parameter_address;
+    GsDOBJ3 *object;
+    int i;
+
+    i = 0;
+    state->active_count = 0;
+    state->objects = objects;
+    state->object_count = object_count;
+    object = objects;
+    for (; i < object_count; i++) {
+        object->attribute = 0x80000000;
+        object->coord2 = coordinates;
+        coordinates->param = parameters;
+        object->pmd = 0;
+        object->base = 0;
+        object->sv = 0;
+        object->id = -1;
+        object++;
+        coordinates++;
+        parameters++;
+    }
+    GsLinkObject3((unsigned long)snapshot, objects);
+    for (i = 0; i < object_count; i++) {
+        if (objects[i].pmd != 0) {
+            func_80094190(&objects[i]);
+        }
+    }
+}
+
 // FUNCTION: VS.BIN:0x80094950
 void func_80094950(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
 {
