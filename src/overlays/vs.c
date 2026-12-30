@@ -886,6 +886,9 @@ extern PACKET *GsTMDfastTNG4(TMD_P_TNG4 *primitive, VERT *vertices, PACKET *pack
 extern PACKET *func_8009230C(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
                              PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
 
+extern VsResponseTable D_80096944;
+extern VsResponseTable D_80096964;
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -17174,4 +17177,287 @@ unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *start, VECTOR *end, i
         }
     }
     return result;
+}
+
+// FUNCTION: VS.BIN:0x80072648
+void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
+{
+    VsResponsePlayer *player = (VsResponsePlayer *)base;
+    VsResponseMotion *motion;
+    VsResponseTable friction;
+    VsResponseTable thresholds;
+    short ground = *player->surface;
+    int volume = player->volume;
+    int muted = player->muted;
+    VsResponseWork first, second;
+    int category = player->course[3];
+    int surface;
+    int flipped;
+    int response_heading;
+    int x, angle;
+    int subtotal;
+    int speed;
+    int absolute_difference;
+    int velocity, effective_angle, level, severity, score, turn;
+    int speed_level, heading_mode;
+
+    first.vector = movement;
+    second.vector = edge;
+    surface = type;
+    friction = D_80096944;
+    thresholds = D_80096964;
+    motion = &player->motion;
+
+    /* The Z component scratch is reused for the effective impact angle. */
+    if (player->forward_order == 0) {
+        x = first.vector->vx;
+        effective_angle = first.vector->vz;
+        x = -x;
+        effective_angle = -effective_angle;
+        angle = ratan2(x, effective_angle);
+    } else {
+        x = first.vector->vx;
+        effective_angle = first.vector->vz;
+        angle = ratan2(x, effective_angle);
+    }
+    angle = (angle - player->heading) << 20 >> 20;
+    do {
+        flipped = -(((unsigned int)(angle + 0x400) < 0x801) ^ 1);
+        angle = first.vector->vx;
+        subtotal = angle * angle;
+        angle = first.vector->vz;
+        subtotal = SquareRoot0(subtotal + angle * angle);
+        subtotal *= 480;
+        second.heading = ratan2(second.vector->vx, second.vector->vz);
+    } while (0);
+    first.heading = ratan2(first.vector->vx, first.vector->vz);
+
+    angle = player->velocity.vx >> 6;
+    speed = angle * angle;
+    angle = player->velocity.vz >> 6;
+    speed = SquareRoot12(speed + angle * angle);
+
+    /* Reflect the movement heading about the edge, wrapping to signed 12 bits. */
+    do {
+        first.heading -= second.heading;
+        first.heading <<= 20;
+    } while (0);
+    angle = first.heading >> 20;
+    second.heading -= angle;
+    response_heading = second.heading;
+    absolute_difference = __builtin_abs(angle);
+
+    /* Keep each assignment pair in its own single-pass loop. Plain cases swap s1 and s2. */
+    do {
+        if (absolute_difference > 0x400) {
+            angle = 0x800 - absolute_difference;
+        } else {
+            angle = absolute_difference;
+        }
+
+        do {
+            switch (surface) {
+            case 5: case 7: case 29: case 34: case 35:
+                if (D_800A34B8->selection == 5) {
+                    do { first.group = 1; second.sample = 30; } while (0);
+                } else {
+                    do { first.group = 1; second.sample = 11; } while (0);
+                }
+                break;
+            case 3:
+                do { first.group = 1; second.sample = 11; } while (0);
+                break;
+            case 9:
+                do { first.group = 1; second.sample = 11; } while (0);
+                break;
+            case 10:
+                do { first.group = 1; second.sample = 11; } while (0);
+                break;
+            case 27:
+                do { first.group = 1; second.sample = 11; } while (0);
+                break;
+            case 30:
+                do { first.group = 1; second.sample = 11; } while (0);
+                break;
+            case 4:
+                do { first.group = 2; second.sample = 30; } while (0);
+                break;
+            case 11:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 12:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 28:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 31:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 33:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 57:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 58:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 59:
+                do { first.group = 3; second.sample = 30; } while (0);
+                break;
+            case 70:
+                do { first.group = 4; second.sample = 12; } while (0);
+                break;
+            case 1: case 2: default:
+                do { first.group = 0; second.sample = 10; } while (0);
+                break;
+            }
+
+            if (second.sample < 0 || D_800A22E0 != 0) break;
+            if (muted == 0 && ground != 3) {
+                func_80016860(second.sample, player->volume);
+                D_800A22E0 = 15;
+            }
+            second.sample = -1;
+        } while (0);
+    } while (0);
+    velocity = ((subtotal * 36 / 10) * 17) / 0xb000;
+    turn = angle * 90 / 1024;
+    effective_angle = D_800A3468;
+    if (effective_angle == 0) effective_angle = turn;
+    score = (velocity - 40) * 75 + (effective_angle - 15) * 100;
+    for (level = 0; level < 3; level++) {
+        if (score < thresholds.values[first.group][level]) break;
+    }
+    switch (level) {
+    case 0: severity = 0; break;
+    case 1: severity = 1; break;
+    case 2: severity = 3; second.sample = 8; break;
+    default:
+        severity = 4;
+        if (surface == 0x46) { severity = 3; second.sample = 8; }
+        else second.sample = 7;
+        break;
+    }
+    if (velocity > 40 && turn > 75 && surface != 0x46) {
+        second.sample = 9;
+        severity = 5;
+    }
+    if (effective_angle < 16 || velocity < 40) severity = 0;
+
+    speed_level = velocity / 40;
+    if (speed_level > 2) speed_level = 2;
+    angle = turn / 5;
+    first.scale = 9000 - angle * friction.values[first.group][speed_level];
+    if (first.scale < 100) first.scale = 100;
+
+    if (speed_level != 2) {
+        if (turn < 60) {
+            if (speed_level == 0) heading_mode = 1;
+            else heading_mode = 2;
+        } else heading_mode = 3;
+    } else {
+        heading_mode = 3;
+        if (turn < 45) heading_mode = 2;
+    }
+    switch (heading_mode) {
+    case 1: angle = player->heading; break;
+    case 2: case 3:
+        angle = response_heading;
+        if (heading_mode == 3) {
+            motion->timer = 90;
+            angle -= 0x800;
+        }
+        if (player->forward_order == 0) angle -= 0x800;
+        if (flipped != 0) angle -= 0x800;
+        break;
+    }
+    if (motion->locked == 0) player->heading = angle << 20 >> 20;
+
+    /* The angle scratch now holds an optional reaction sample. */
+    angle = -1;
+    switch (severity) {
+    case 0: default: break;
+    case 1:
+        if (absolute_difference > 0x400) motion->second_rotation = -30;
+        else motion->second_rotation = 30;
+        motion->first_rotation = motion->second_rotation;
+        angle = 21;
+        break;
+    case 2:
+        if (absolute_difference > 0x400) motion->second_rotation = -15;
+        else motion->second_rotation = 15;
+        motion->first_rotation = motion->second_rotation;
+        angle = 21;
+        break;
+    case 3:
+        if (player->motion.state == 0) {
+            player->motion.state = 1;
+            if (absolute_difference <= 0x400) player->motion.rotation = 2;
+            else player->motion.rotation = 1;
+            player->collision_speed = player->speed;
+            if (player->active != 0 && *player->surface != 3) {
+                player->collision_count++;
+            }
+        }
+        if (player->volume != 0) func_80016860(7, player->volume);
+        angle = 21;
+        break;
+    case 4:
+        if (player->motion.state == 0) {
+            player->motion.state = 2;
+            player->motion.rotation = 3;
+            player->collision_speed = player->speed;
+            if (player->active != 0 && *player->surface != 3) {
+                player->collision_count++;
+            }
+        }
+        if (player->volume != 0) func_80016860(8, player->volume);
+        break;
+    case 5:
+        if (player->motion.state == 0) {
+            player->motion.state = 2;
+            player->motion.rotation = 4;
+            player->collision_speed = player->speed;
+            if (player->active != 0 && *player->surface != 3) {
+                player->collision_count++;
+            }
+        }
+        if (player->volume != 0) func_80016860(8, player->volume);
+        break;
+    }
+    if (muted == 0 && volume != 0 && ground != 3 && angle >= 0) {
+        func_80069F64(angle, category);
+    }
+
+    /* Cancel acceleration and apply the surface's speed loss. */
+    do {
+        motion->second_acceleration = 0;
+        motion->first_acceleration = 0;
+        if (motion->locked == 0) motion->acceleration = 0;
+
+        do {
+            speed = speed * first.scale / 10000;
+            if (speed < 0x3984) speed = 0x3983;
+        } while (0);
+    } while (0);
+
+    first.component = speed >> 6;
+    player->velocity.vx = first.component * (rsin(response_heading) >> 6);
+    first.component *= rcos(response_heading) >> 6;
+    angle = player->velocity.vx >> 6;
+    do {
+        subtotal = angle * angle;
+        angle = first.component >> 6;
+        player->velocity.vz = first.component;
+        player->speed = SquareRoot12(subtotal + angle * angle);
+    } while (0);
+
+    if (second.sample >= 0 && D_800A22E0 == 0 && muted == 0 && ground != 3) {
+        func_80016860(second.sample, player->volume);
+        D_800A22E0 = 15;
+    }
+    if (muted <= 0) D_800A22E8 = 0;
+    motion->result = -1;
 }

@@ -1444,4 +1444,55 @@ typedef struct VsEdgeCollisionPlayer {
     short flag;
 } VsEdgeCollisionPlayer;
 
+typedef struct VsResponseTable {
+    short values[5][3];
+} VsResponseTable;
+
+typedef struct VsResponseMotion {
+    int rotation;
+    int state;
+    int unknown_08;
+    short first_rotation, second_rotation;
+    int first_acceleration, second_acceleration;
+    int unknown_18, unknown_1c;
+    int acceleration;
+    int unknown_24;
+    short unknown_28, unknown_2a;
+    short timer;
+    unsigned char unknown_2e[12];
+    short locked;
+    short result;
+} VsResponseMotion;
+
+typedef struct VsResponsePlayer {
+    unsigned char unknown_0000[0x1da];
+    short heading;
+    unsigned char unknown_01dc[0x4fc];
+    short *surface;
+    unsigned char unknown_06dc[0x58];
+    VsResponseMotion motion;
+    unsigned char unknown_0774[0x4e0];
+    short forward_order;
+    unsigned char unknown_0c56[0x80];
+    short collision_count;
+    unsigned char unknown_0cd8[0x3c10];
+    VECTOR velocity;
+    int speed, collision_speed;
+    unsigned char unknown_4900[0x18];
+    short active;
+    unsigned char unknown_491a[4];
+    signed char muted;
+    unsigned char volume;
+    unsigned char *course;
+} VsResponsePlayer;
+
+typedef union VsResponseWork {
+    SVECTOR *vector;
+    int heading;
+    int group;
+    int sample;
+    int scale;
+    int component;
+} VsResponseWork;
+
 #endif
