@@ -253,6 +253,42 @@ public class DecompGhidra extends GhidraScript {
         List<DataType> types = new ArrayList<>();
         for (DataType root : roots) collect(root, seen, types);
 
+        // CParser can leave an empty forward inside a complete parsed owner,
+        // even when saved analysis already has that dependency's full layout.
+        // Checking only the owner with isEquivalent then reports a false
+        // conflict. Reuse an unchanged copy of the established dependency in
+        // the parsed graph; never reconcile two complete definitions here.
+        Map<DataType, DataType> forwards = new IdentityHashMap<>();
+        JsonArray reusedForwards = new JsonArray();
+        for (DataType type : types) {
+            if (type.getDataTypeManager() != staging || !opaque(type)) continue;
+            DataType saved = currentProgram.getDataTypeManager().getDataType(type.getPathName());
+            if (saved == null || opaque(saved) ||
+                    !((type instanceof Structure && saved instanceof Structure) ||
+                      (type instanceof Union && saved instanceof Union))) continue;
+            DataType copy = saved.copy(staging);
+            if (!saved.isEquivalent(copy) || saved.getLength() != copy.getLength() ||
+                    saved.getAlignment() != copy.getAlignment())
+                throw new IllegalStateException("Forward reuse changed saved layout: " + type.getPathName());
+            for (DataType parent : new ArrayList<>(type.getParents())) {
+                if (parent.getDataTypeManager() != staging)
+                    throw new IllegalStateException("Parsed forward has a saved owner: " + type.getPathName());
+                parent.dataTypeReplaced(type, copy);
+            }
+            forwards.put(type, copy);
+            reusedForwards.add(type.getPathName());
+        }
+        for (var table : List.of(parser.getTypes(), parser.getComposites(), parser.getEnums(),
+                                  parser.getDeclarations(), parser.getFunctions()))
+            for (String name : new ArrayList<>(table.keySet())) {
+                DataType replacement = forwards.get(table.get(name));
+                if (replacement != null) table.put(name, replacement);
+            }
+        roots.replaceAll(type -> forwards.getOrDefault(type, type));
+        report.add("reused_saved_forward_layouts", reusedForwards);
+        seen.clear(); types.clear();
+        for (DataType root : roots) collect(root, seen, types);
+
         // CParser's _struct_N/_union_N counters depend on header order. They
         // are not authored identities: qualify only unnamed parsed composites
         // by their layout, leaving named owners subject to normal conflict checks.
