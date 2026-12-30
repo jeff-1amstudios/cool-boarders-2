@@ -840,6 +840,10 @@ extern unsigned short D_800478D0;
 extern CardAudioSettings card_audio_settings;
 extern int abs(int value);
 
+extern TmSteeringChances D_80093150;
+extern short D_8009CC1C[8];
+extern short D_8009CC2C[8];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -14504,4 +14508,132 @@ int func_8007E090(int distance, short angle, int enabled, int mode, int boosted)
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseClock(D_8009CBC4);
     return result;
+}
+
+// FUNCTION: TM.BIN:0x8007E9C0
+unsigned int func_8007E9C0(int player, short row, int x, int z, int unused_5,
+                         short heading, int speed, int max_speed, short disabled,
+                         int unused_10, int direction, short reverse)
+{
+    short angles[2];
+    short error;
+    short turn_error;
+    TmSteeringChances chances;
+    unsigned int buttons;
+    unsigned int turn;
+    short previous_heading;
+    int dx, dz, offset_x;
+    int difference;
+    int target_x, distance_squared;
+
+    chances = D_80093150;
+    buttons = 0;
+
+    /* Both paths use the actual positions, even on the mirrored course. */
+    if (reverse) {
+        previous_heading = func_8007F178(D_8009CBDC[player], D_8009CBFC[player], x, z);
+    } else {
+        previous_heading = func_8007F178(D_8009CBDC[player], D_8009CBFC[player], x, z);
+    }
+    D_8009CBDC[player] = x;
+    D_8009CBFC[player] = z;
+    if (disabled) return 0;
+
+    if (D_8009CC1C[player] == direction) {
+        if (D_8009CC2C[player]) {
+            if (direction < 0) return 0x2000;
+            if (direction > 0) return 0x8000;
+        }
+    } else {
+        D_8009CC1C[player] = direction;
+        if (rand() % 100 < chances.values[player]) {
+            D_8009CC2C[player] = 1;
+        } else {
+            D_8009CC2C[player] = 0;
+        }
+    }
+
+    offset_x = ((TmSteeringPathRow *)D_8009CBD8)[row].offset_x[player];
+    if (offset_x != 0 ||
+        ((TmSteeringPathRow *)D_8009CBD8)[row].offset_z[player] != 0) {
+        if (reverse) {
+            target_x = -D_8009CBD8[row].x[player] - offset_x;
+        } else {
+            target_x = D_8009CBD8[row].x[player] + offset_x;
+        }
+        dx = x - target_x;
+        dz = z - (D_8009CBD8[row].z[player] +
+                  ((TmSteeringPathRow *)D_8009CBD8)[row].offset_z[player]);
+        dx *= dx;
+        dz *= dz;
+        distance_squared = dx + dz;
+        if (distance_squared < 12000000) {
+            /* Reuse dx for the button mask once the distance is known. */
+            dx = buttons | 0x40;
+            if (distance_squared < 800000) return 0;
+            return dx;
+        }
+    }
+
+    if (((TmSteeringPathRow *)D_8009CBD8)[row].flags[player] & 1) {
+        buttons |= 0x1000;
+    } else if (((TmSteeringPathRow *)D_8009CBD8)[row].flags[player] & 2) {
+        buttons |= 0x4000;
+    }
+
+    difference = __builtin_abs(heading - previous_heading);
+    if (difference > 0x300) buttons |= 0x80;
+    if (reverse) {
+        angles[0] = func_8007F178(x, z, -D_8009CBD8[row].x[player], D_8009CBD8[row].z[player]);
+        angles[1] = func_8007F178(x, z,
+            -D_8009CBD8[((TmSteeringPathRow *)D_8009CBD8)[row].next[player]].x[player],
+            D_8009CBD8[((TmSteeringPathRow *)D_8009CBD8)[row].next[player]].z[player]);
+    } else {
+        angles[0] = func_8007F178(x, z, D_8009CBD8[row].x[player], D_8009CBD8[row].z[player]);
+        angles[1] = func_8007F178(x, z,
+            D_8009CBD8[((TmSteeringPathRow *)D_8009CBD8)[row].next[player]].x[player],
+            D_8009CBD8[((TmSteeringPathRow *)D_8009CBD8)[row].next[player]].z[player]);
+    }
+
+    difference = __builtin_abs(angles[0] - heading);
+    error = difference;
+    if (error > 0x600) {
+        difference = __builtin_abs(angles[1] - heading);
+        turn_error = difference;
+    } else {
+        difference = __builtin_abs(angles[1] - heading);
+        turn_error = (error + difference) / 2;
+    }
+
+    if (angles[1] > 0) {
+        if (heading > 0) {
+            if (heading < angles[1]) turn = 0x2000;
+            else turn = 0x8000;
+        } else {
+            if (turn_error > 0x800) turn = 0x8000;
+            else turn = 0x2000;
+        }
+    } else {
+        if (heading < 0) {
+            if (heading < angles[1]) turn = 0x2000;
+            else turn = 0x8000;
+        } else {
+            if (turn_error > 0x800) turn = 0x2000;
+            else turn = 0x8000;
+        }
+    }
+
+    if (turn_error > 0x30) {
+        if (turn_error > 0xC0) buttons &= 0xBFFF;
+        if (turn_error > 0x300) buttons |= 0x80;
+        buttons |= turn;
+    }
+    if (((TmSteeringPathRow *)D_8009CBD8)[row].speed_percent[player] != 100 &&
+        (max_speed / 100) * ((TmSteeringPathRow *)D_8009CBD8)[row].speed_percent[player] < speed) {
+        buttons |= 0x80;
+    }
+    if (buttons & 0x80) {
+        if (!(buttons & 0xA000)) buttons &= 0xFF7F;
+    }
+    return buttons;
 }

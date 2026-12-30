@@ -871,4 +871,22 @@ int func_8007DAB0(int mode, int value);
 
 int func_8007E090(int distance, short angle, int enabled, int mode, int boosted);
 
+typedef struct TmSteeringChances {
+    short values[8];
+} TmSteeringChances;
+
+unsigned int func_8007E9C0(int player, short row, int x, int z, int unused_5,
+                         short heading, int speed, int max_speed, short disabled,
+                         int unused_10, int direction, short reverse);
+
+typedef struct TmSteeringPathRow {
+    int x[8];
+    int z[8];
+    short offset_x[8];
+    short offset_z[8];
+    short next[8];
+    short speed_percent[8];
+    unsigned short flags[8];
+} TmSteeringPathRow;
+
 #endif
