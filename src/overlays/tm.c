@@ -333,8 +333,8 @@ extern short D_80096010[];
 extern short D_80096012[];
 extern void *D_8009DD1C[];
 
-extern unsigned char *D_8009C9A0;
-extern unsigned char *D_8009C9A4;
+extern BpCourseVertex *D_8009C9A0;
+extern BpCourseEdge *D_8009C9A4;
 extern unsigned short D_8009C9A8;
 extern unsigned short D_8009C9AC;
 
@@ -790,7 +790,7 @@ extern void func_800732CC(int course);
 extern void func_80074008(void);
 extern void func_800166A4(void);
 
-extern void func_8006F6F8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern int func_8006F6F8(BpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_8006FC30(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern int func_8006BFF8(BpCoursePlayer *player, int mode);
 
@@ -13050,5 +13050,167 @@ done:
     func_80071C9C();
     surface->kind = saved_kind;
     surface->word_18 = -1;
+    return result;
+}
+
+// FUNCTION: TM.BIN:0x8006F6F8
+int func_8006F6F8(BpCoursePlayer *course_player, VECTOR *start, VECTOR *end, int height)
+{
+    BpBarrierPlayer *player = (BpBarrierPlayer *)course_player;
+    VECTOR first;
+    VECTOR second;
+    VECTOR hit;
+    SVECTOR movement;
+    SVECTOR edge_delta;
+    unsigned short count;
+    short status;
+    int collision_state = 0;
+    int previous;
+    unsigned short *indices;
+    BpCourseEdge *edge;
+    BpCourseVertex *a;
+    BpCourseVertex *b;
+    BpBarrierState *motion;
+    unsigned int surface;
+    int result;
+    int distance;
+    int i;
+    int value;
+    int remaining;
+    int contact;
+    int limit;
+
+    previous = player->state;
+    indices = player->barriers->indices;
+    count = player->barriers->count;
+    status = player->secondary;
+    result = 0;
+    movement.vx = end->vx - start->vx;
+    movement.vy = 0;
+    movement.vz = end->vz - start->vz;
+    motion = &player->barrier;
+    if (player->reverse == 0)
+        ratan2(-movement.vx, -movement.vz);
+    else
+        ratan2(movement.vx, movement.vz);
+    distance = (func_8008F308(movement.vx, movement.vz) * 0x1A5E0) / 0x29A04;
+    if (distance < D_8009C9B4 && status <= 0)
+        D_8009C9B4 = distance;
+
+    for (i = 0; i < count; i++) {
+        edge = &D_8009C9A4[indices[i]];
+        if (D_80094008 != -1) {
+            a = &D_8009C9A0[edge->first];
+            b = &D_8009C9A0[edge->second];
+        } else {
+            a = &D_8009C9A0[edge->second];
+            b = &D_8009C9A0[edge->first];
+        }
+        surface = edge->value;
+
+        /* A single vertex is tested only once per pass. */
+        if (result == 0 && edge->first == edge->second) {
+            if (motion->timer != 0 && motion->last_index == indices[i])
+                continue;
+            contact = edge->first;
+            for (value = 0; value < D_8009C9C4; value++) {
+                if (contact == D_8009C9C8[value])
+                    break;
+            }
+            if (value < D_8009C9C4)
+                continue;
+
+            first.vx = a->x;
+            first.vy = height;
+            first.vz = a->z;
+            value = func_80070320((BpPlayer *)player, start, end, &first, surface);
+            D_8009C9C8[D_8009C9C4++] = edge->first;
+            if (value != 0) {
+                motion->timer = 300;
+                motion->last_index = indices[i];
+                result = surface;
+            }
+            continue;
+        }
+
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result != 0)
+                break;
+            /* fall through */
+        case 18: case 19:
+            first.vx = a->x;
+            first.vy = 0;
+            first.vz = a->z;
+            second.vx = b->x;
+            second.vy = 0;
+            second.vz = b->z;
+            contact = func_80070BE0(&first, &second, start, end, &hit);
+            if (contact != -1 && (contact != -2 || surface != 17))
+                break;
+
+            limit = 0;
+            switch (surface) {
+            case 9:
+                limit = 0x100;
+                /* fall through */
+            case 10:
+                limit = limit ? limit : 0x200;
+                /* fall through */
+            case 11:
+                limit = limit ? limit : 0x200;
+                /* fall through */
+            case 12:
+                limit = limit ? limit : 0x400;
+                value = player->height - start->vy;
+                if (value > limit)
+                    break;
+                contact = 0;
+                /* fall through */
+            case 17:
+                if (contact == -1) {
+                    collision_state = -1;
+                    break;
+                }
+                /* fall through */
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                first.vx = second.vx - first.vx;
+                first.vy = 0;
+                first.vz = second.vz - first.vz;
+                edge_delta.vx = first.vx;
+                edge_delta.vy = 0;
+                edge_delta.vz = first.vz;
+                func_800711D4((BpPlayer *)player, &movement, &edge_delta, surface);
+                result = surface;
+                break;
+            case 6: case 76:
+                first.vx = second.vx - first.vx;
+                first.vy = 0;
+                first.vz = second.vz - first.vz;
+                edge_delta.vx = first.vx;
+                edge_delta.vy = 0;
+                edge_delta.vz = first.vz;
+                func_80071B3C((BpPlayer *)player, &movement, &edge_delta, surface);
+                result = surface;
+                break;
+            case 18:
+                previous = -1;
+                break;
+            case 19:
+                previous = 0;
+                break;
+            }
+            break;
+        }
+    }
+
+    if (result == 0) {
+        remaining = D_8009C9B0;
+        player->flag = collision_state;
+        player->state = previous;
+        if (remaining != 0 && status <= 0)
+            D_8009C9B0 = remaining - 1;
+    }
     return result;
 }
