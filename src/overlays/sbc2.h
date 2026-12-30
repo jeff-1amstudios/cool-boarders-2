@@ -1043,4 +1043,53 @@ typedef struct Sbc2ColumnOffsets {
 typedef unsigned char *(*Sbc2ResultPanelFn)(unsigned long *, unsigned char *, int, int,
     int, int, int, CVECTOR *, unsigned int, unsigned int);
 
+extern int D_8009B5A4;
+extern int D_8009B5A8;
+extern int D_8009B5AC;
+extern int D_8009B5B0;
+extern int D_8005AB58;
+extern int D_80058E10;
+extern int D_80058E18;
+
+/* Inlined form of func_80086DA4. */
+static inline short Sbc2ClipCode(short x, short y)
+{
+    short code = x < D_8009B5A4;
+
+    if (D_8009B5AC < x) code |= 2;
+    if (y < D_8009B5A8) code |= 4;
+    if (D_8009B5B0 < y) code |= 8;
+    return code;
+}
+
+static inline void Sbc2SetupTNF3Division(BpGT3Division *divp, TMD_P_TNF3 *face,
+                                       CVECTOR *color, GsOT_TAG *tag)
+{
+    divp->level = D_8005AB58;
+    divp->width = D_80058E10;
+    divp->height = D_80058E18;
+    divp->clut = face->clut;
+    divp->tpage = face->tpage;
+    divp->color = *color;
+    divp->tag = tag;
+    divp->corners[0] = &divp->vertices[0];
+    divp->corners[1] = &divp->vertices[1];
+    divp->corners[2] = &divp->vertices[2];
+}
+
+static inline int Sbc2TriangleNeedsClip(DVECTOR *screen)
+{
+    short a, b, c;
+
+    a = Sbc2ClipCode(screen[0].vx, screen[0].vy);
+    b = Sbc2ClipCode(screen[1].vx, screen[1].vy);
+    c = Sbc2ClipCode(screen[2].vx, screen[2].vy);
+    if (!a || !b || !c ||
+        ((a & 3) != (b & 3) && (a & 12) != (b & 12)) ||
+        ((b & 3) != (c & 3) && (b & 12) != (c & 12)) ||
+        ((c & 3) != (a & 3) && (c & 12) != (a & 12)))
+        return -1;
+    return 0;
+}
+
 #endif
