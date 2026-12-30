@@ -17461,3 +17461,143 @@ void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
     if (muted <= 0) D_800A22E8 = 0;
     motion->result = -1;
 }
+
+// FUNCTION: VS.BIN:0x80073804
+int func_80073804(VsResourceAllocation *first_player, VsResourceAllocation *second_player)
+{
+    VsFinishSequenceState state;
+    VsFinishSequenceAnimation animations[2];
+    VsFinishSequencePlayer *player = (VsFinishSequencePlayer *)first_player;
+    VsFinishSequencePlayer *other = (VsFinishSequencePlayer *)second_player;
+    unsigned int previous_first;
+    unsigned int previous_second;
+    int volume = 128;
+    int sample = 13;
+    int i;
+    VsFinishSequencePlayer *current;
+    int index;
+    int selection = -1; /* The velocity test compares this value with itself. */
+    int sound;
+    int frame;
+    unsigned int first;
+    unsigned int second;
+
+    for (i = 0; i < 2; i++) {
+        index = ((VsSpawnPlayerView *)D_800A3260[i])->spawn->index;
+        current = (VsFinishSequencePlayer *)D_800A3260[i];
+        current->finish_flag = 0;
+        current->finish_counter = 0;
+        /* The offset readbacks keep GCC from hoisting animation 94. */
+        switch (index) {
+        case 1:
+            animations[i].animations[0] = 90;
+            animations[i].animations[1] = 91;
+            animations[i].offset = 0;
+            sound = animations[i].offset;
+            current->finish_state = 9;
+            if (i == 0)
+                rand();
+            break;
+        case 2:
+            animations[i].animations[0] = 94;
+            animations[i].animations[1] = 95;
+            animations[i].offset = 0;
+            sound = animations[i].offset;
+            current->finish_state = 10;
+            if (i == 0)
+                rand();
+            break;
+        default:
+            animations[i].animations[0] = 94;
+            animations[i].animations[1] = 95;
+            animations[i].offset = 0;
+            sound = animations[i].offset;
+            current->finish_state = 10;
+            if (i == 0) {
+                rand();
+                sample = 14;
+            }
+            break;
+        }
+
+        animations[i].selected = 0;
+        animations[i].mode = 1;
+        if (selection == -1) {
+            ((VsFinishPlayer *)current)->velocity.vx /= 2;
+            ((VsFinishPlayer *)current)->velocity.vz /= 2;
+        }
+        state.timers[i] = 30;
+        state.airborne[i] = &((VsInputPlayer *)current)->airborne;
+    }
+
+    sound = 7;
+    rand();
+    if (((VsSpawnPlayerView *)player)->spawn_index == ((VsSpawnPlayerView *)other)->spawn_index) {
+        sound = 8;
+        player->finish_state = 11;
+        other->finish_state = 11;
+    }
+    func_80015C8C(1486, 0x100000, sample, volume);
+    if (sound >= 0)
+        func_80069F20(sound);
+
+    frame = 0;
+    second = 0;
+    first = 0;
+    ((VsPlayerReset *)player)->word_0754 = 0;
+    ((VsPlayerReset *)player)->value_001a = 0;
+    for (;;) {
+        func_8005B948();
+        previous_first = first;
+        first = func_800756F4();
+        previous_second = second;
+        second = func_800757A8(first);
+        for (index = 0; index < 2; index++) {
+            if (state.timers[index] != 0) {
+                if (*state.airborne[index] == 0) {
+                    state.timers[index]--;
+                    first = D_8009D62C | D_8009D634;
+                } else {
+                    first = D_8009D634;
+                }
+                ((VsFinishSequencePlayer *)D_800A3260[index])->buttons = first;
+                if (index == 1)
+                    second = first;
+                func_8006624C((VsInputHistoryPlayer *)D_800A3260[index], 0, 0);
+                if (state.timers[index] == 0)
+                    func_80069F64(-1, D_800A34B8->unknown_00[0]);
+            } else {
+                VsFinishSequenceAnimation *animation = &animations[index];
+                if (((VsFinishAnimationPlayer *)D_800A3260[index])->playback.animation.word_4e0 ==
+                        animation->animations[0] &&
+                    ((VsFinishAnimationPlayer *)D_800A3260[index])->playback.animation.word_4dc == -1) {
+                    animation->selected = 1;
+                    animation->mode = 2;
+                }
+                func_800734F8((VsFinishPlayer *)D_800A3260[index],
+                              animation->animations[animation->selected], animation->mode, 0);
+            }
+        }
+        func_8005FBF0(2, -1);
+        func_8005EEE0((VsPlayerHeadingView *)player, player->camera_value);
+        func_8005D8BC(5, 5, -1);
+        if ((((first ^ previous_first) & first & D_8009D646) ||
+             ((second ^ previous_second) & second & D_8009D646)) &&
+            state.timers[0] == 0 && state.timers[1] == 0) {
+            frame = frame < 180 ? 180 : frame;
+        }
+        if (frame == 180)
+            player->finish_timer = 0;
+        if (player->finish_timer == -2)
+            break;
+
+        volume--;
+        if (volume > 0)
+            func_80015D84(0x100000, volume);
+        else
+            func_80015D84(0x100000, 0);
+        frame++;
+    }
+    SpuSetKey(0, 0x100000);
+    return -1;
+}

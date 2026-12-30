@@ -1495,4 +1495,9 @@ typedef union VsResponseWork {
     int component;
 } VsResponseWork;
 
+typedef struct VsFinishSequenceState {
+    short *airborne[2];
+    int timers[2];
+} VsFinishSequenceState;
+
 #endif
