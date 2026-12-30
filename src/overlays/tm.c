@@ -199,7 +199,8 @@ extern int D_80093F00[];
 extern unsigned char D_80093FA0[];
 extern void func_80090D28(BpSetupState *first, void *a, void *b, void *c,
                           int count, unsigned int coordinate);
-extern void func_800644B4(BpSetupState *first, void *second, int index, int start, int end);
+extern void func_800644B4(BpAnimationState *state, GsCOORDINATE2 *parent, int animation,
+                          int offset, int extent);
 
 extern void func_800139C4(unsigned char *buffer);
 extern void func_80013A20(unsigned char *data);
@@ -3207,6 +3208,29 @@ void func_80064304(BpSetupState *first, void *second, int player, int special)
         ((TmSetupWork *)first)->records[i] = (TmSetupRecord *)((unsigned char *)((TmSetupWork *)first)->records[i] + 8);
     }
     func_800644B4((void *)first, second, 1, start, end);
+}
+
+// FUNCTION: TM.BIN:0x800644B4
+void func_800644B4(BpAnimationState *state, GsCOORDINATE2 *parent, int animation,
+                   int offset, int extent)
+{
+    int i = 0;
+    BpAnimationFrame *frame = *(animation + state->animations)->frames;
+    int count = *(animation + state->frame_counts);
+    unsigned int start = *(animation + state->first_frame_starts);
+    GsCOORDINATE2 *coordinate;
+
+    if (i < count) {
+        do {
+            frame = func_80090E9C(i + start, frame, state, state->coordinate_indices,
+                                  state->pmd, 0);
+            i++;
+        } while (i < count);
+    }
+
+    coordinate = func_8006457C(state, parent, offset, extent);
+    ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
+    ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
 }
 
 // FUNCTION: TM.BIN:0x8006457C
