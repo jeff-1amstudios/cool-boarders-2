@@ -17,6 +17,33 @@ tools/.venv/bin/python tools/decomp.py start --limit 2
 
 The command blocks, prints each target's output to stdout, finishes that attempt, then moves to the next. Echoed compiler/assembler commands (`+ ...`) are hidden by default; use `--verbose` to show them. Full command echoes remain in the saved logs. `run` is an alias for `start`. Defaults are ten targets and a hard 900-second timeout per agent. Override with `--limit` and `--agent-seconds`. There is no batch time budget or `--minutes` option. `status` shows the current or last batch. Start on `main` with no pending game/source/config edits.
 
+## Grouped overlay donors
+
+```sh
+tools/.venv/bin/python tools/decomp.py start --per-overlay --limit 83 --model gpt-6.1-sol --effort medium --agent-seconds 5400 --agent-tokens 300000 --quiet
+```
+
+This mode selects up to the requested number of eligible copies with an accepted
+donor, including deferred copies. Each overlay gets one checkout and worker.
+Worker limits apply per overlay turn. Each member keeps its own function branch,
+donor snapshot, fresh export, notes, feedback and selected-object diagnostics.
+Matching inputs let the step command reuse assembly objects from the same verified
+reference link. It still recompiles each selected C unit.
+
+The supervisor checks the union of allowed changes against the integration
+baseline. It compares the whole image to its pinned bytes before committing
+the group. Each function branch advances to the accepted tree, keeping earlier
+WIP in its ancestry. Ghidra plans all feedback together and imports the group
+in a single transaction. Final validation repeats once per affected image.
+
+Run the same command to resume a stopped worker, recheck a repaired candidate
+or finish a pending group import. The supervisor leaves failed groups intact
+and stops on unexpected branch, index or integration states. Inspect the
+recorded phase in `reports/decomp/state.json` before intervening. Group
+worker logs live under the first member’s attempt in `overlay-worker-*`.
+
+## Quiet output
+
 For supervising a batch from chat, use `--quiet`:
 
 ```sh

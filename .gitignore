@@ -30,6 +30,7 @@
 !/tools/decomp.py
 !/tools/decomp_agent.py
 !/tools/decomp_run.py
+!/tools/decomp_overlay.py
 !/tools/recover_deferred.py
 !/tools/decomp_backlog.py
 !/tools/decomp_ghidra.py

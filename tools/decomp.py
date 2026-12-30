@@ -22,7 +22,7 @@ REVIEW = ROOT / "config/decomp.json"
 PROTECTED = ("FUNCTION_AGENTS.md", "config/usa-disc.json", "config/compiler.json", "tools/rebuild.py", "tools/c_sources.py",
              "tools/psyq_split.py", "tools/ghidra_scripts/NamePsyqFunctions.java",
              "tools/validate.py", "tools/objdiff.py", "tools/decomp.py", "tools/decomp_reuse.py", "tools/overlay_duplicates.py",
-             "tools/decomp_run.py", "tools/decomp_agent.py", "tools/readme_progress.py", "tools/decomp_ghidra.py", "tools/ghidra_scripts/DecompGhidra.java", "tools/boundary_audit.py",
+             "tools/decomp_run.py", "tools/decomp_overlay.py", "tools/decomp_agent.py", "tools/readme_progress.py", "tools/decomp_ghidra.py", "tools/ghidra_scripts/DecompGhidra.java", "tools/boundary_audit.py",
              "tools/ghidra_scripts/ExportBoundaryEvidence.java", "tools/ghidra_scripts/ReviewBoundaries.java",
              "tools/ghidra-docker.sh", "tools/ghidra.sh",
              "config/function-boundaries.json", "config/decomp.json", "config/psyq-sdk.json",
@@ -312,7 +312,7 @@ def choose(report, session, identity=None):
     raise NoTarget("No remaining targets for this batch")
 
 
-def next_target(session, address=None):
+def next_target(session, address=None, *, report=None, hashes=None):
     check_session(session)
     if session["active"]:
         raise RuntimeError("Finish or defer the active target first")
@@ -320,7 +320,7 @@ def next_target(session, address=None):
         raise RuntimeError("Session target limit reached")
     if changes():
         raise RuntimeError("Next target requires a clean checkout; preserve unfinished edits first")
-    report = inventory()
+    report = inventory() if report is None else report
     check_session(session)
     row = choose(report, session, address)
     from decomp_backlog import prepare, slug
@@ -334,7 +334,7 @@ def next_target(session, address=None):
     (directory / "target.s").write_text(row["body"] + "\n")
     if 'targets' in report:
         from decomp_reuse import prepare as prepare_reuse
-        reuse = prepare_reuse(ROOT, row, report, directory)
+        reuse = prepare_reuse(ROOT, row, report, directory, hashes=hashes)
         if reuse:
             row['reuse'] = reuse
             print(f"Accepted C donor: {reuse['donor']} ({reuse['match']})", flush=True)
@@ -380,7 +380,7 @@ def validate_completed_images(session):
     return reports
 
 
-def validate(session):
+def validate(session, *, timeout=300):
     check_session(session)
     active = session["active"]
     if not active:
@@ -399,7 +399,7 @@ def validate(session):
         path.unlink(missing_ok=True)
     try:
         # Validation has its own timeout, independent of the worker allowance.
-        command(validation_command(active), "validate", directory=attempt, timeout=300)
+        command(validation_command(active), "validate", directory=attempt, timeout=timeout)
     finally:
         if report_path.exists():
             shutil.copy2(report_path, directory / 'validation.json')
@@ -535,6 +535,8 @@ def main():
     targets.add_argument("--functions", help="Comma-separated identities/names/addresses, or quoted multiline identity,name CSV rows")
     targets.add_argument("--deferred", action="store_true",
                          help="Retry only deferred functions still eligible for C matching (default limit: 10)")
+    targets.add_argument("--per-overlay", action="store_true",
+                         help="Group accepted donor copies by overlay, including deferred copies")
     batch.add_argument("--effort", help="Main decomp worker reasoning effort (default: Codex configuration; repair workers always use medium)")
     batch.add_argument("--model", help="Main decomp worker model (default: Codex configuration; repair workers always use gpt-6.1-sol)")
     batch.add_argument("--agent-seconds", type=int, default=900, help="Hard timeout for the worker subprocess only; excludes supervisor Ghidra and validation")
@@ -590,7 +592,14 @@ def main():
         if args.verbose:
             os.environ["CB2_VERBOSE"] = "1"
         args.invocation = sys.orig_argv
-        from decomp_run import run_batch
+        if not args.per_overlay and STATE.exists():
+            previous = state()
+            if previous.get('per_overlay') and previous.get('phase') != 'finished':
+                raise RuntimeError('Resume the pending --per-overlay session before starting another batch')
+        if args.per_overlay:
+            from decomp_overlay import run_batch
+        else:
+            from decomp_run import run_batch
         with batch_output(args.quiet) as status:
             run_batch(args, sys.modules[__name__], status=status)
 

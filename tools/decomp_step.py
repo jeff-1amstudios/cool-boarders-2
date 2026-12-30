@@ -33,6 +33,21 @@ def selected_unit(context):
     return spans[0]['unit']
 
 
+def share_reference(context, directory, project, signature, unit):
+    """The verified assembly-only link built all sibling objects too."""
+    selected = project['units'][0]
+    target = Path(selected['target_path'])
+    entries = {}
+    for name in context['overlay_units']:
+        sibling = target.with_name(name + '.o')
+        if sibling.is_file():
+            entries[str(Path(unit).with_name(name))] = {
+                'target_path': str(sibling), 'target_sha256': digest(sibling),
+                'base_path': str(Path(selected['base_path']).with_name(name + '.o'))}
+    write(directory.parent / (context['image'] + '.references.json'),
+          {'inputs': signature, 'project': project, 'entries': entries})
+
+
 def check(context_path, full=False):
     context_path = context_path.resolve()
     context = json.loads(context_path.read_text())
@@ -48,6 +63,17 @@ def check(context_path, full=False):
     signature = {p: digest(ROOT / p) for p in inputs}
     cache_path = directory / 'object-reference.json'
     cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
+    shared = directory.parent / (context['image'] + '.references.json')
+    if context.get('overlay_units') and shared.is_file():
+        manifest = json.loads(shared.read_text())
+        entry = manifest['entries'].get(unit)
+        if manifest['inputs'] == signature and entry:
+            project = manifest['project']
+            project['units'][0].update(name=unit, target_path=entry['target_path'],
+                                       base_path=entry['base_path'])
+            write(directory / 'objdiff.json', project)
+            cache = dict(entry, unit=unit, inputs=signature)
+            write(cache_path, cache)
     target_path = Path(cache.get('target_path', '/nonexistent'))
     log_path = directory / 'object-check.log'
     with log_path.open('w') as log:
@@ -65,6 +91,8 @@ def check(context_path, full=False):
             target_path = Path(selected['target_path'])
             write(cache_path, {'inputs': signature, 'unit': unit, 'target_path': str(target_path),
                                'target_sha256': digest(target_path)})
+            if context.get('overlay_units'):
+                share_reference(context, directory, project, signature, unit)
         else:
             # The unchanged reference object is reused; source/headers are always compiled fresh.
             subprocess.run(['make', 'build/src/' + unit + '.o'], cwd=ROOT,

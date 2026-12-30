@@ -761,12 +761,12 @@ def review_shared_extension(before, after, *, selected_symbol=None, selected_sou
     Return the existing globals whose declarations changed. The supervisor also
     requires feedback evidence for these names before full-file validation.
     """
-    if selected_symbol is not None:
+    for symbol in ([selected_symbol] if isinstance(selected_symbol, str) else selected_symbol or []):
         # The selected definition may need corrected argument types, including
         # when reusing a donor. Its callers are still checked by full-file
         # validation. Preserve every unrelated declaration byte-for-byte.
         prototype = re.compile(r'^extern[ \t]+(?:[A-Za-z_]\w*[ \t*]+)+'
-                               + re.escape(selected_symbol)
+                               + re.escape(symbol)
                                + r'\s*\([^;{}]*\)\s*;[^\S\n]*\n?', re.M)
         before, after = prototype.sub('', before), prototype.sub('', after)
     # Match standalone data externs only. Keep complex declarations, helpers,
@@ -1510,7 +1510,7 @@ class Runner:
             return True
         return False
 
-    def review_candidate(self, session, tracked, before, old_symbols):
+    def review_candidate(self, session, tracked, before, old_symbols, *, group=None):
         active = session["active"]
         baseline = session["integration_head"]
         paths = self.paths(tracked, session["active"], baseline)
@@ -1518,13 +1518,18 @@ class Runner:
             raise Rejected("Agent left no candidate edits")
         try:
             after = yaml.safe_load((self.w.ROOT / session["active"].get("build_config", "scus_943.58.yaml")).read_text())
-            entry = review_split(before, after, session["active"])
+            if group:
+                from decomp_overlay import review_group_split
+                entry = review_group_split(before, after, group)
+            else:
+                entry = review_split(before, after, active)
         except (yaml.YAMLError, KeyError, TypeError, IndexError) as error:
             config = active.get('build_config', 'scus_943.58.yaml')
             raise Rejected(f"Invalid candidate split configuration ({config}): {error}") from error
         symbols = (self.w.ROOT / session["active"].get("symbol_file", "symbol_addrs.txt")).read_text()
         review_symbol_additions(old_symbols, symbols)
-        review_source(self.w.ROOT, paths, entry, session["active"]["name"])
+        selected = group or [active]
+        review_source(self.w.ROOT, paths, entry, active["name"])
         for name in paths:
             if name in tracked and Path(name).suffix == '.h':
                 previous_header = subprocess.check_output(['git', 'show', f'{baseline}:{name}'], cwd=self.w.ROOT).decode()
@@ -1537,19 +1542,21 @@ class Runner:
                 previous = subprocess.check_output(['git', 'show', f'{baseline}:{entry}'], cwd=self.w.ROOT).decode()
             shared, blocks = sections(previous)
             new_shared, new_blocks = sections(text)
-            refined = review_shared_extension(shared, new_shared, selected_symbol=active['name'],
-                                              selected_source=new_blocks.get(key(active), ''))
+            identities = {key(item) for item in selected}
+            refined = review_shared_extension(shared, new_shared,
+                                              selected_symbol=[item['name'] for item in selected],
+                                              selected_source='\n'.join(new_blocks.get(i, '') for i in identities))
             if refined:
-                proposal_path = self.w.ROOT / active['context'] / 'ghidra-update.json'
                 try:
-                    proposal = json.loads(proposal_path.read_text())
-                    evidenced = {g['name'] for g in proposal['globals'] if g['evidence'].strip()}
+                    evidenced = set()
+                    for item in selected:
+                        proposal = self.w.read(self.w.ROOT / item['context'] / 'ghidra-update.json')
+                        evidenced.update(g['name'] for g in proposal['globals'] if g['evidence'].strip())
                 except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                     raise Rejected('Global type refinements need ghidra-update.json evidence') from error
                 if refined - evidenced:
                     raise Rejected('Global type refinements need feedback evidence: '
                                    + ', '.join(sorted(refined - evidenced)))
-            identity = key(active)
             # Appending a FUNCTION marker can add separator whitespace to the
             # preceding block. Ignore only that trailing whitespace; preserve
             # exact comparisons except for provisional inserted casts below.
@@ -1558,18 +1565,21 @@ class Runner:
             changed = sorted(name for name in preserved
                              if proposed.get(name) != preserved[name]
                              and not review_cast_insertions(preserved[name], proposed.get(name, '')))
-            added = sorted(set(proposed) - set(preserved) - {identity})
-            if changed or added or identity in blocks:
+            added = sorted(set(proposed) - set(preserved) - identities)
+            if changed or added or identities.intersection(blocks):
                 details = []
                 if changed:
                     details.append('changed or removed: ' + ', '.join(changed))
                 if added:
                     details.append('unexpected additions: ' + ', '.join(added))
-                if identity in blocks:
-                    details.append('selected function already accepted: ' + identity)
+                if identities.intersection(blocks):
+                    details.append('selected function already accepted: ' + ', '.join(sorted(identities.intersection(blocks))))
                 raise Rejected('Existing overlay source or unrelated function blocks changed ('
                                + '; '.join(details) + ')')
-            function_source(text, identity)
+            for item in selected:
+                block = function_source(text, key(item))
+                if not re.search(r'\b' + re.escape(item['name']) + r'\s*\([^;{}]*\)\s*\{', block):
+                    raise Rejected('Missing selected definition: ' + key(item))
         except ValueError as error:
             raise Rejected(str(error)) from error
         return paths, after

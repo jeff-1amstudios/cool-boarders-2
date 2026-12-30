@@ -464,15 +464,14 @@ public class DecompGhidra extends GhidraScript {
         } finally { currentProgram.endTransaction(transaction, success); }
         return report;
     }
-    public void run() throws Exception {
-        Path directory = Path.of(getScriptArgs()[0]); String mode = getScriptArgs()[1];
-        if (!Set.of("export", "plan", "apply").contains(mode)) throw new IllegalArgumentException("Unknown mode");
+    private JsonObject process(Path directory, String mode, boolean grouped) throws Exception {
         byte[] payload = Files.readAllBytes(directory.resolve("request.json"));
         JsonObject request = JsonParser.parseString(new String(payload, StandardCharsets.UTF_8)).getAsJsonObject();
         verify(request);
         Function function = getFunctionAt(address(request.get("image").getAsString(), request.get("address").getAsString()));
         if (function == null) throw new IllegalStateException("Missing selected function");
-        JsonObject result = mode.equals("export") ? export(request, function, directory) : update(request, function, mode.equals("apply"));
+        JsonObject result = mode.equals("export") ? export(request, function, directory) : update(request, function, grouped || mode.equals("apply"));
+        if (mode.equals("plan")) result.addProperty("applied", false);
         verify(request);
         result.addProperty("request_sha256", sha(payload)); result.addProperty("mode", mode);
         JsonObject files = new JsonObject();
@@ -482,7 +481,33 @@ public class DecompGhidra extends GhidraScript {
                 files.addProperty("ghidra-types.h", sha(Files.readAllBytes(directory.resolve("ghidra-types.h"))));
         }
         result.add("files", files);
-        Files.writeString(directory.resolve("complete.json"), new GsonBuilder().setPrettyPrinting().create().toJson(result) + "\n");
+        return result;
+    }
+
+    public void run() throws Exception {
+        String[] args = getScriptArgs();
+        String mode = args[1];
+        if (!Set.of("export", "plan", "apply").contains(mode)) throw new IllegalArgumentException("Unknown mode");
+        List<Path> directories = new ArrayList<>();
+        directories.add(Path.of(args[0]));
+        for (int i = 2; i < args.length; i++) directories.add(Path.of(args[i]));
+
+        // Plan the same ordered imports as apply, including interactions
+        // between types. Roll back the entire group on dry runs or errors.
+        boolean grouped = directories.size() > 1 && !mode.equals("export");
+        int tx = grouped ? currentProgram.startTransaction("Overlay feedback") : -1;
+        Map<Path, JsonObject> results = new LinkedHashMap<>();
+        boolean success = false;
+        try {
+            for (Path directory : directories)
+                results.put(directory, process(directory, mode, grouped));
+            success = true;
+        } finally {
+            if (grouped) currentProgram.endTransaction(tx, success && mode.equals("apply"));
+        }
+        var gson = new GsonBuilder().setPrettyPrinting().create();
+        for (var entry : results.entrySet())
+            Files.writeString(entry.getKey().resolve("complete.json"), gson.toJson(entry.getValue()) + "\n");
         println("Decomp Ghidra " + mode + " complete");
     }
 }

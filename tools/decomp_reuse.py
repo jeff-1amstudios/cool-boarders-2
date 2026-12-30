@@ -130,11 +130,12 @@ def headers(root, path, seen=None):
     return seen
 
 
-def prepare(root, target, report, directory):
+def prepare(root, target, report, directory, *, hashes=None):
     """Snapshot donors on clean integration main, before switching to a WIP branch."""
     if target['image'] == 'SCUS_943.58':
         return None
-    hashes = fingerprints(root)
+    if hashes is None:
+        hashes = fingerprints(root)
     matches = donors(target, report['targets'], hashes)
     if not matches:
         return None

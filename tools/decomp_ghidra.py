@@ -22,21 +22,38 @@ def request(root, active):
 
 
 def invoke(worker, directory, payload, mode):
-    directory.mkdir(parents=True, exist_ok=True)
-    completion = directory / 'complete.json'
-    completion.unlink(missing_ok=True)
-    worker.write(directory / 'request.json', payload)
-    request_hash = digest((directory / 'request.json').read_bytes())
-    relative = directory.relative_to(worker.ROOT).as_posix()
-    if not relative.startswith('reports/'):
-        raise RuntimeError('Ghidra exchange must stay under ignored reports/')
+    return invoke_many(worker, [(directory, payload)], mode)[0]
+
+
+def invoke_many(worker, requests, mode):
+    """Use one headless process, checking each independently bound manifest."""
+    paths, hashes = [], []
+    for directory, payload in requests:
+        relative = directory.resolve().relative_to(worker.ROOT).as_posix()
+        if not relative.startswith('reports/') or '/' + relative in paths:
+            raise RuntimeError('Expected distinct Ghidra exchange directories under reports/')
+        paths.append('/' + relative)
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / 'complete.json').unlink(missing_ok=True)
+        worker.write(directory / 'request.json', payload)
+        hashes.append(digest((directory / 'request.json').read_bytes()))
+    first = requests[0][0]
     worker.command([str(worker.ROOT / 'tools/ghidra.sh'), 'headless', '/projects', 'CB2_USA',
                     '-process', 'SCUS_943.58', '-noanalysis', *(['-readOnly'] if mode != 'apply' else []),
                     '-scriptPath', '/scripts', '-postScript', 'DecompGhidra.java',
-                    '/' + relative, mode, '-log', '/' + relative + '/headless.log'],
-                   'ghidra-' + mode, directory=directory)
+                    paths[0], mode, *paths[1:], '-log', paths[0] + '/headless.log'],
+                   'ghidra-' + mode, directory=first, timeout=max(300, 60 * len(paths)))
+    log = first / ('ghidra-' + mode + '.log')
+    if mode == 'apply' and 'Save succeeded for processed file: /SCUS_943.58' not in log.read_text():
+        raise RuntimeError('Ghidra update ran but persistence was not confirmed; recover before continuing')
+    return [check_manifest(directory, payload, mode, sha, log)
+            for (directory, payload), sha in zip(requests, hashes)]
+
+
+def check_manifest(directory, payload, mode, request_hash, log):
+    completion = directory / 'complete.json'
     if not completion.is_file():
-        raise RuntimeError('Ghidra did not complete; inspect ' + str(directory / ('ghidra-' + mode + '.log')))
+        raise RuntimeError('Ghidra did not complete; inspect ' + str(log))
     result = json.loads(completion.read_text())
     if result.get('request_sha256') != request_hash or result.get('mode') != mode:
         raise RuntimeError('Stale Ghidra completion manifest')
@@ -46,8 +63,6 @@ def invoke(worker, directory, payload, mode):
     expected = {'target.ghidra.c'} | ({'ghidra-types.h'} if payload.get('sync_types', False) else set())
     if mode == 'export' and set(result.get('files', {})) != expected:
         raise RuntimeError('Incomplete Ghidra evidence bundle')
-    if mode == 'apply' and 'Save succeeded for processed file: /SCUS_943.58' not in (directory / 'ghidra-apply.log').read_text():
-        raise RuntimeError('Ghidra update ran but persistence was not confirmed; recover before continuing')
     return result
 
 
@@ -55,6 +70,10 @@ def export(worker, active, *, sync_types=False):
     directory = worker.ROOT / active['context']
     payload = request(worker.ROOT, active) | {'sync_types': sync_types}
     result = invoke(worker, directory / 'ghidra', payload, 'export')
+    store_export(worker, directory, result, sync_types)
+
+
+def store_export(worker, directory, result, sync_types=False):
     cache = worker.ROOT / 'reports/decomp/ghidra-types.h'
     manifest = cache.with_suffix('.json')
     catalog_hash = digest((worker.ROOT / 'config/psyq-sdk.json').read_bytes())
@@ -115,6 +134,12 @@ def declarations(root, active):
 
 
 def prepare_update(worker, active):
+    payload = update_request(worker, active)
+    invoke(worker, worker.ROOT / active['context'] / 'ghidra-feedback', payload, 'plan')
+    return payload
+
+
+def update_request(worker, active):
     directory = worker.ROOT / active['context']
     proposal_path = directory / 'ghidra-update.json'
     if not proposal_path.is_file():
@@ -150,7 +175,6 @@ def prepare_update(worker, active):
     payload = request(worker.ROOT, active) | {'name': active['name'], 'declarations': text,
         'globals': globals_, 'function_evidence': proposal['function_evidence'],
         'sequence': time.time_ns(), 'identity': active['identity']}
-    invoke(worker, directory / 'ghidra-feedback', payload, 'plan')
     return payload
 
 
