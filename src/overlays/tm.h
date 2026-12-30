@@ -856,4 +856,6 @@ typedef struct TmTransitionPlayer {
     unsigned char volume;
 } TmTransitionPlayer;
 
+void func_800752F8(GsOT *ot, short reverse);
+
 #endif

@@ -417,7 +417,7 @@ extern TmFeedbackRequirement D_80096040[19][10];
 extern short func_8007452C(int result, int buttons);
 extern int func_80016860();
 
-extern void func_800752F8(GsOT *ot, int reverse);
+extern void func_800752F8(GsOT *ot, short reverse);
 extern void func_80087148();
 extern void func_80074E80(BpPlayer *player);
 extern void func_80074B24(GsOT *ot, int *position, int segment, int course,
@@ -13998,4 +13998,58 @@ void func_80074E80(BpPlayer *base)
         func_8005FCE8(player->motion, -1);
     }
     func_80075030();
+}
+
+// FUNCTION: TM.BIN:0x800752F8
+void func_800752F8(GsOT *ot, short reverse)
+{
+    GsOT_TAG *tag = ot->org + 3;
+    TmFeedbackRequirement *requirement;
+    BpRunScore run;
+    BpScore *score;
+    int turn;
+    int changing;
+    int amount;
+    int value;
+
+    requirement = &D_80096040[D_8009CB2C][D_8009CB38];
+    score = &run.score;
+    if (D_8009CB44 == -1 && D_8009CB28 < 19) {
+        D_80058ACC = ((PACKET *(*)(GsOT_TAG *, PACKET *, short, short, short))func_80086DF0)(
+            tag, D_80058ACC, D_8009CB2C, D_8009CB38, reverse);
+    }
+    func_8007352C(&run);
+    run.score.move_index[0] = requirement->move_first;
+    run.score.move_index[1] = requirement->move_second;
+    turn = requirement->turn;
+    if (requirement->tilt == 0) {
+        run.score.rotations[0] = turn * D_8009CB54;
+    } else {
+        run.score.rotations[0] = turn * ((D_8009CB54 + 1) / 2);
+    }
+    run.score.rotations[1] = requirement->tilt;
+    run.score.unknown_26 = -1;
+    score->reverse = -(requirement->direction != 0) & 40;
+    score->reverse_bonus = -(requirement->reverse != 0) & 40;
+    score->move_bonus[0] = -(requirement->move_first != -1) & 40;
+    score->move_bonus[1] = -(requirement->move_second != -1) & 40;
+    amount = run.score.rotations[0];
+    if (amount < 0) {
+        amount = -amount;
+    }
+    score->rotation_bonus[0] = amount * 40;
+    amount = requirement->tilt;
+    if (amount < 0) {
+        amount = -amount;
+    }
+    value = amount * 5;
+    amount = value << 3;
+    score->rotation_bonus[1] = amount;
+    value = D_8009CB28;
+    if (value < 19) {
+        changing = -(D_8009CB3C < D_8009CB40 / 2 ^ 1);
+    } else {
+        changing = 0;
+    }
+    func_8006A448(ot, (TmPlayerFeedback *)&run, &D_8009CB3C, changing, D_8009CB40);
 }
