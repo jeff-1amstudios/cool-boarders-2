@@ -13784,3 +13784,76 @@ int func_8007219C(BpPlayer *player, BpPlayer *second)
     SpuSetKey(0, 0x100000);
     return 6;
 }
+
+// FUNCTION: TM.BIN:0x800725D8
+void func_800725D8(BpPlayer *player, int other_address, int mode)
+{
+    TmFinishAnimation animations[1];
+    BpPlayer *other = (BpPlayer *)other_address;
+    int i;
+    int timer;
+    unsigned int input;
+    unsigned int previous;
+    unsigned int other_input;
+    int fade;
+    TmFinishAnimation *entry;
+    BpSamplePlayer *rider;
+
+    ((TmGameplayPlayer *)player)->rotation = 0;
+    ((TmGameplayPlayer *)player)->action = 0;
+    if (other != 0) {
+        ((TmGameplayPlayer *)other)->rotation = 0;
+        ((TmGameplayPlayer *)other)->action = 0;
+    }
+    for (timer = 0; timer < 1; timer++) {
+        animations[timer].animations[0] = 94;
+        animations[timer].animations[1] = 95;
+        animations[timer].unused = 0;
+        animations[timer].index = 0;
+        animations[timer].step = 1;
+    }
+    timer = 0;
+    input = 0;
+    ((BpPlayerDefaults *)player)->word_07ec = 0;
+    D_8009DBB8 = 0;
+    func_80068C08(12);
+    while (1) {
+        previous = input;
+        func_8005B7AC();
+        input = func_80074028();
+        other_input = func_800740DC(input);
+        ((BpMovePlayer *)player)->input = input;
+        if (other != 0) {
+            ((BpMovePlayer *)other)->input = other_input;
+        }
+        func_8005B904(D_8009DB6C, D_8009DBB8);
+        for (i = 0; i < 1; i++) {
+            entry = &animations[i];
+            rider = (BpSamplePlayer *)(&D_8009D978)[i];
+            if (rider->playback.animation.word_4e0 == entry->animations[0] + entry->unused &&
+                rider->playback.animation.word_4dc == -1) {
+                entry->index = 1;
+                entry->step = 2;
+            }
+            func_80071E3C((BpMotionPlayer *)(&D_8009D978)[i],
+                          entry->animations[entry->index] + animations[0].unused, entry->step, 0);
+        }
+        func_8005F084(2, 0);
+        func_8005E6BC(player, ((TmGameplayPlayer *)player)->render_state);
+        func_8005D28C(5, 5, -1);
+        if ((input ^ previous) & input & D_8009B54E) {
+            timer = timer < 180 ? 180 : timer;
+        }
+        if (D_8009DBB8 == 255) {
+            break;
+        }
+        if (timer >= 180) {
+            fade = D_8009DBB8 + 5;
+            if (fade > 255) {
+                fade = 255;
+            }
+            D_8009DBB8 = fade;
+        }
+        timer++;
+    }
+}
