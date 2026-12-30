@@ -6521,6 +6521,13 @@ int func_80074CD4(VsPlaybackResetView *player)
     return sizeof(VsPlaybackRecord);
 }
 
+// FUNCTION: VS.BIN:0x80074D24
+int func_80074D24(VsPlaybackResetView *player)
+{
+    player->record = *D_800A34A8;
+    return sizeof(VsPlaybackRecord);
+}
+
 // FUNCTION: VS.BIN:0x80074D74
 void func_80074D74(VsImpactPlayer *player, int impact, VECTOR *position)
 {
