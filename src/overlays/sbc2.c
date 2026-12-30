@@ -246,7 +246,7 @@ extern BpModelHeader *D_8009A5D4;
 extern int D_8008EE60;
 extern void func_80064E14(int selection);
 extern void func_80064E5C(int selection);
-extern void func_8008BD94(void *first, void *second, void *third);
+extern void func_8008BD94(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
 extern void func_80075510(SbcInitPlayer *player, short *settings, BpRunRecord *saved);
 extern void func_800716F0(void);
 extern void func_8005AF6C(int course, int enabled, int option, int alternate, int load_mode);
@@ -3833,7 +3833,7 @@ void func_80064658(SbcSelectionState *settings, int mode, int active, int altern
     second_option = -(D_8009B7D0->values[1] != 0);
     func_80064E14(selection);
     func_80064E5C(selection);
-    func_8008BD94(D_8009B758[0], D_8009B758[1], D_8009B758[2]);
+    func_8008BD94((void *)D_8009B758[0], (void *)D_8009B758[1], (void *)D_8009B758[2]);
     switch (mode) {
     case 2:
     case 3:
@@ -16940,5 +16940,19 @@ void func_8008B5D4(GsDOBJ3 *object)
             break;
         }
         }
+    }
+}
+
+// FUNCTION: SBC2.BIN:0x8008BD94
+void func_8008BD94(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+{
+    if (first != 0) {
+        D_8009B538[0] = *first;
+    }
+    if (second != 0) {
+        D_8009B538[1] = *second;
+    }
+    if (third != 0) {
+        D_8009B538[2] = *third;
     }
 }
