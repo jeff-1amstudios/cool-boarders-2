@@ -1923,4 +1923,8 @@ typedef struct BpRecordResults {
     int after[3];
 } BpRecordResults;
 
+typedef struct BpResultMenuChoices {
+    int entries[4][2];
+} BpResultMenuChoices;
+
 #endif
