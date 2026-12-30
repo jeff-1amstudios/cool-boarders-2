@@ -638,7 +638,7 @@ extern PACKET *func_8007A778(GsOT_TAG *tag, PACKET *packet, int x, int y,
                              SpriteTexture *texture, int scale, int angle);
 extern PACKET *func_8007AB50(GsOT_TAG *tag, PACKET *packet, int x, int y, int score, int min_x);
 extern PACKET *func_8007ADA4(GsOT_TAG *tag, PACKET *packet, int score, int frame);
-extern PACKET *func_8007B13C(GsOT_TAG *tag, PACKET *packet, int score, int frame);
+extern POLY_FT4 *func_8007B13C(unsigned long *tag, POLY_FT4 *packet, int score, int frame);
 
 extern BpMessageTextures D_80092E58;
 extern DisplayTextureSet3 D_80092E94;
@@ -13090,7 +13090,7 @@ PACKET *func_80079E14(GsOT_TAG *tag, PACKET *packet, int score, int *state, int 
                                    (timings.entries[D_80095F08].enter - frame) * 386);
             break;
         case 5:
-            packet = func_8007B13C(tag, packet, D_80095F0C, frame);
+            packet = (void *)func_8007B13C((void *)tag, (void *)packet, D_80095F0C, frame);
             offset = timings.entries[D_80095F08].enter - frame - 2;
             packet = func_8007A778(tag, packet, 0, -offset * offset - 36,
                                    &textures.entries[D_80095F08],
@@ -21846,4 +21846,289 @@ int func_8006DDB4(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
         }
     }
     return best;
+}
+
+// FUNCTION: OMT.BIN:0x80073950
+int func_80073950(OmtPlayerResources *player)
+{
+    *(BpPlayerDataBlock *)D_8009BF6C = *(BpPlayerDataBlock *)&player->unknown_0000[0xCBC];
+    return sizeof(BpPlayerDataBlock);
+}
+
+
+// FUNCTION: OMT.BIN:0x800739A0
+int func_800739A0(OmtPlayerResources *player)
+{
+    BpPlayerDataBlock *snapshot = (BpPlayerDataBlock *)((unsigned char *)player + 0xCBC);
+
+    *snapshot = *(BpPlayerDataBlock *)D_8009BF6C;
+    return sizeof(*snapshot);
+}
+
+
+// FUNCTION: OMT.BIN:0x8007B13C
+POLY_FT4 *func_8007B13C(unsigned long *tag, POLY_FT4 *packet, int value, int frame)
+{
+    int delay = 8;
+    int scale;
+    int x;
+    int width, height;
+    int offset_x, offset_y;
+    int bounds[4]; /* Reserved local quad workspace; no surviving accesses. */
+    POLY_FT4 *polygon;
+
+    scale = frame - delay;
+    if (scale >= 0) {
+        if (scale < 6) {
+            int remaining = 6 - scale;
+            offset_y = remaining * remaining * 2;
+            scale = remaining * 6 + 8;
+            width = (scale * 24) >> 3;
+            height = (scale * 16) >> 3;
+            offset_x = remaining * remaining * 4;
+        } else {
+            scale = 8;
+            offset_y = 0;
+            width = 24;
+            height = 16;
+            offset_x = 0;
+        }
+        polygon = packet++;
+        ((PrimitiveTag *)polygon)->length = 9;
+        polygon->code = 0x2c;
+        polygon->x0 = polygon->x2 = (offset_x += 24) - width / 2;
+        polygon->x1 = polygon->x3 = (width + 1) / 2 + offset_x;
+        polygon->y0 = polygon->y1 = (offset_y -= 24) - (height >> 1);
+        offset_y = (short)((height + 1) / 2 + offset_y);
+        polygon->y2 = polygon->y3 = offset_y;
+        polygon->u0 = polygon->u2 = 0x90;
+        polygon->u1 = polygon->u3 = 0xa8;
+        polygon->v0 = polygon->v1 = 0x2c;
+        polygon->v2 = polygon->v3 = 0x3c;
+        if (scale > 8) {
+            polygon->u1--;
+            polygon->u3--;
+            polygon->v2--;
+            polygon->v3--;
+        }
+        polygon->clut = 0x7332;
+        polygon->tpage = 0x36;
+        polygon->r0 = polygon->g0 = polygon->b0 = 128;
+        polygon->code |= 2;
+        ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+        ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+    }
+    x = 6;
+    do {
+        delay -= 2;
+        scale = frame - delay;
+        if (scale >= 0) {
+            if (scale < 6) {
+                int remaining = 6 - scale;
+                offset_y = remaining * remaining * 2;
+                scale = remaining * 6 + 8;
+                width = (scale * 12) >> 3;
+                height = (scale * 16) >> 3;
+                offset_x = x * offset_y / 12;
+            } else {
+                scale = 8;
+                offset_y = 0;
+                width = 12;
+                height = 16;
+                offset_x = 0;
+            }
+            polygon = packet++;
+            ((PrimitiveTag *)polygon)->length = 9;
+            polygon->code = 0x2c;
+            polygon->x0 = polygon->x2 = x - width / 2 + offset_x;
+            polygon->x1 = polygon->x3 = x + (width + 1) / 2 + offset_x;
+            polygon->y0 = polygon->y1 = (offset_y -= 24) - (height >> 1);
+            height = (height + 1) / 2 + offset_y;
+            polygon->y2 = polygon->y3 = height;
+            offset_x = (value % 10) * 12;
+            offset_y = offset_x + 128;
+            polygon->u0 = polygon->u2 = offset_y;
+            offset_y = offset_x + 140;
+            polygon->u1 = polygon->u3 = offset_y;
+            polygon->v0 = polygon->v1 = 0xb0;
+            polygon->v2 = polygon->v3 = 0xc0;
+            if (scale > 8) {
+                polygon->u1--;
+                polygon->u3--;
+                polygon->v2--;
+                polygon->v3--;
+            }
+            polygon->clut = 0x7332;
+            polygon->tpage = 0x36;
+            polygon->r0 = polygon->g0 = polygon->b0 = 128;
+            ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+        }
+        value /= 10;
+        x -= 12;
+    } while (value > 0);
+    return packet;
+}
+
+
+// FUNCTION: OMT.BIN:0x800887DC
+void func_800887DC(CombRankingRecord *records, int *ranks)
+{
+    int values[8];
+    int i;
+    int *value;
+    short first;
+    short second;
+    int subtotal;
+    int *rank;
+    int previous;
+
+    i = 0;
+    value = values;
+    do {
+        first = records[i].score < 0 ? 0 : records[i].score;
+        subtotal = first;
+        second = records[i].second_score < 0 ? 0 : records[i].second_score;
+        *value++ = subtotal + second;
+        i++;
+    } while (i < 8);
+    rank = ranks + 1;
+    ((SbcScoreState *)records)->riders[*ranks].unknown_8e = 0;
+    previous = values[*ranks];
+    do {
+        previous = previous - values[*rank] + 200;
+        if (previous < 400) {
+            ((SbcScoreState *)records)->riders[*rank].unknown_8e =
+                ((SbcScoreState *)records)->riders[rank[-1]].unknown_8e + previous;
+            previous = values[*rank++];
+        } else {
+            ((SbcScoreState *)records)->riders[*rank].unknown_8e =
+                ((SbcScoreState *)records)->riders[rank[-1]].unknown_8e + 400;
+            previous = values[*rank++];
+        }
+    } while ((int)rank < (int)(ranks + 8));
+}
+
+
+// FUNCTION: OMT.BIN:0x8008F27C
+int func_8008F27C(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
+                  SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection)
+{
+    SVECTOR default_max, default_min;
+    SVECTOR *upper, *lower, *point;
+    int result = 0;
+
+    if ((side_start >= 0 && side_end <= 0) || (side_start <= 0 && side_end >= 0)) {
+        if (maximum)
+            upper = maximum;
+        else {
+            upper = &default_max;
+            upper->vx = 32767;
+            upper->vy = 32767;
+            upper->vz = 32767;
+        }
+        if (minimum)
+            lower = minimum;
+        else {
+            lower = &default_min;
+            lower->vx = -32768;
+            lower->vy = -32768;
+            lower->vz = -32768;
+        }
+
+        point = intersection;
+        if (side_start && side_end) {
+            int total, largest;
+            volatile SVECTOR *dest;
+            SVECTOR *out, *lo, *hi;
+            short x, y, z;
+
+            side_start = side_start < 0 ? -side_start : side_start;
+            side_end = side_end < 0 ? -side_end : side_end;
+            largest = side_start > side_end ? side_start : side_end;
+            while (largest > 65535 && side_start > 256 && side_end > 256) {
+                side_start /= 256;
+                side_end /= 256;
+                largest = side_start > side_end ? side_start : side_end;
+            }
+            total = side_start + side_end;
+            side_start = (side_start << 12) / total;
+            side_end = (side_end << 12) / total;
+            side_start = side_start < 1 ? 1 : side_start;
+            side_end = side_end < 1 ? 1 : side_end;
+
+            /* Weight each endpoint by the opposite distance. The tied
+             * halfwords keep the same scratch registers for GPF and GPL. */
+            __asm__ volatile ("mtc2 %0,$8"
+                              : : "r"(side_end),
+                                "r"(lower), "r"(upper), "r"(point));
+            __asm__ volatile ("mtc2 %3,$9\n\tmtc2 %4,$10\n\tmtc2 %5,$11"
+                              : "=r"(x), "=r"(y), "=r"(z)
+                              : "0"(start->vx), "1"(start->vy), "2"(start->vz),
+                                "r"(lower), "r"(upper), "r"(point)
+                              : "$2", "$3", "$7", "$11");
+
+            /* Carry the pointers across both GTE delay cycles and GPF.
+             * The bounds operands and conservative clobbers constrain
+             * register allocation. These instructions leave the pointers
+             * and the bounds unchanged. */
+            __asm__ volatile ("nop"
+                              : "=r"(lo), "=r"(hi), "=r"(out), "=r"(end)
+                              : "0"(lower), "1"(upper), "2"(point), "3"(end),
+                                "m"(*lower), "m"(*upper));
+            __asm__ volatile ("nop"
+                              : "=r"(lower), "=r"(upper), "=r"(point), "=r"(end)
+                              : "0"(lo), "1"(hi), "2"(out), "3"(end),
+                                "m"(*lo), "m"(*hi));
+            __asm__ volatile ("cop2 0x198003d"
+                              : "=r"(lo), "=r"(hi), "=r"(point), "=r"(end)
+                              : "0"(lower), "1"(upper), "2"(point), "3"(end),
+                                "m"(*lower), "m"(*upper));
+
+            __asm__ volatile ("mtc2 %0,$8"
+                              : : "r"(side_start),
+                                "r"(lo), "r"(hi), "r"(point));
+            __asm__ volatile ("mtc2 %4,$9\n\tmtc2 %5,$10\n\tmtc2 %6,$11\n\t"
+                              "nop\n\tnop\n\tcop2 0x1a8003e\n\t"
+                              "mfc2 %0,$9\n\tmfc2 %1,$10\n\tmfc2 %2,$11"
+                              : "=r"(x), "=r"(y), "=r"(z), "=r"(out)
+                              : "0"(end->vx), "1"(end->vy), "2"(end->vz),
+                                "r"(lo), "r"(hi), "3"(point)
+                              : "$2", "$3", "$4", "$6", "$7", "$11");
+
+            /* Store the entire intersection before checking its bounds. */
+            dest = out;
+            dest->vx = x;
+            dest->vy = y;
+            dest->vz = z;
+            point = out;
+            upper = hi;
+            lower = lo;
+
+            if (point->vx >= lower->vx && point->vx <= upper->vx &&
+                point->vy >= lower->vy && point->vy <= upper->vy &&
+                point->vz >= lower->vz && point->vz <= upper->vz) {
+                result = -1;
+            }
+        } else if (!side_end) {
+            if (end->vx >= lower->vx && end->vx <= upper->vx &&
+                end->vy >= lower->vy && end->vy <= upper->vy &&
+                end->vz >= lower->vz && end->vz <= upper->vz) {
+                point->vx = end->vx;
+                point->vy = end->vy;
+                point->vz = end->vz;
+                result = -1;
+            }
+        } else {
+            if (start->vx >= lower->vx && start->vx <= upper->vx &&
+                start->vy >= lower->vy && start->vy <= upper->vy &&
+                start->vz >= lower->vz && start->vz <= upper->vz) {
+                point->vx = start->vx;
+                point->vy = start->vy;
+                point->vz = start->vz;
+                result = -1;
+            }
+        }
+    }
+    return result;
 }

@@ -1214,4 +1214,13 @@ typedef struct OmtUpdatePlayer {
     BpRider *rider;
 } OmtUpdatePlayer;
 
+#include "comb.h"
+
+int func_80073950(OmtPlayerResources *player);
+int func_800739A0(OmtPlayerResources *player);
+POLY_FT4 *func_8007B13C(unsigned long *tag, POLY_FT4 *packet, int value, int frame);
+void func_800887DC(CombRankingRecord *records, int *ranks);
+int func_8008F27C(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
+                  SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
+
 #endif
