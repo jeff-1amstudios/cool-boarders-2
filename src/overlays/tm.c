@@ -16148,3 +16148,155 @@ PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packet, int value, int *state)
     }
     return packet;
 }
+
+// FUNCTION: TM.BIN:0x8006DC98
+int func_8006DC98(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+                  SVECTOR *hit_start, SVECTOR *hit_end, int mode)
+{
+    BpModelObject *object = (BpModelObject *)geometry;
+    SVECTOR intersection;
+    SVECTOR *points[4];
+    unsigned int *primitive;
+    SVECTOR *vertices;
+    unsigned int count;
+    unsigned int index;
+    int best = -1;
+    int i;
+    int dx, dz, distance;
+
+    primitive = object->primitives;
+    count = object->primitive_count;
+    vertices = object->vertices;
+
+    for (index = 0; index < count; index++) {
+        switch (*primitive >> 24) {
+        case 0x20:
+            points[0] = &vertices[((unsigned short *)primitive)[5]];
+            points[1] = &vertices[((unsigned short *)primitive)[6]];
+            points[2] = &vertices[((unsigned short *)primitive)[7]];
+            primitive += 4;
+            break;
+        case 0x24:
+            points[0] = &vertices[((unsigned short *)primitive)[9]];
+            points[1] = &vertices[((unsigned short *)primitive)[10]];
+            points[2] = &vertices[((unsigned short *)primitive)[11]];
+            primitive += 6;
+            break;
+        case 0x30:
+            points[0] = &vertices[((unsigned short *)primitive)[5]];
+            points[1] = &vertices[((unsigned short *)primitive)[7]];
+            points[2] = &vertices[((unsigned short *)primitive)[9]];
+            primitive += 5;
+            break;
+        case 0x34:
+            points[0] = &vertices[((unsigned short *)primitive)[9]];
+            points[1] = &vertices[((unsigned short *)primitive)[11]];
+            points[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 7;
+            break;
+        case 0x28:
+            points[0] = &vertices[((unsigned short *)primitive)[5]];
+            points[1] = &vertices[((unsigned short *)primitive)[6]];
+            points[2] = &vertices[((unsigned short *)primitive)[7]];
+            primitive += 5;
+            break;
+        case 0x2C:
+            points[0] = &vertices[((unsigned short *)primitive)[11]];
+            points[1] = &vertices[((unsigned short *)primitive)[12]];
+            points[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 8;
+            break;
+        case 0x38:
+            points[0] = &vertices[((unsigned short *)primitive)[5]];
+            points[1] = &vertices[((unsigned short *)primitive)[7]];
+            points[2] = &vertices[((unsigned short *)primitive)[9]];
+            primitive += 6;
+            break;
+        case 0x3C:
+            points[0] = &vertices[((unsigned short *)primitive)[9]];
+            points[1] = &vertices[((unsigned short *)primitive)[11]];
+            points[2] = &vertices[((unsigned short *)primitive)[13]];
+            primitive += 9;
+            break;
+        case 0x21:
+            points[0] = &vertices[((unsigned short *)primitive)[4]];
+            points[1] = &vertices[((unsigned short *)primitive)[5]];
+            points[2] = &vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x25:
+            points[0] = &vertices[((unsigned short *)primitive)[10]];
+            points[1] = &vertices[((unsigned short *)primitive)[11]];
+            points[2] = &vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x31:
+            points[0] = &vertices[((unsigned short *)primitive)[8]];
+            points[1] = &vertices[((unsigned short *)primitive)[9]];
+            points[2] = &vertices[((unsigned short *)primitive)[10]];
+            primitive += 6;
+            break;
+        case 0x35:
+            points[0] = &vertices[((unsigned short *)primitive)[14]];
+            points[1] = &vertices[((unsigned short *)primitive)[15]];
+            points[2] = &vertices[((unsigned short *)primitive)[16]];
+            primitive += 9;
+            break;
+        case 0x29:
+            points[0] = &vertices[((unsigned short *)primitive)[4]];
+            points[1] = &vertices[((unsigned short *)primitive)[5]];
+            points[2] = &vertices[((unsigned short *)primitive)[6]];
+            primitive += 4;
+            break;
+        case 0x2D:
+            points[0] = &vertices[((unsigned short *)primitive)[12]];
+            points[1] = &vertices[((unsigned short *)primitive)[13]];
+            points[2] = &vertices[((unsigned short *)primitive)[14]];
+            primitive += 8;
+            break;
+        case 0x39:
+            points[0] = &vertices[((unsigned short *)primitive)[10]];
+            points[1] = &vertices[((unsigned short *)primitive)[11]];
+            points[2] = &vertices[((unsigned short *)primitive)[12]];
+            primitive += 7;
+            break;
+        case 0x3D:
+            points[0] = &vertices[((unsigned short *)primitive)[18]];
+            points[1] = &vertices[((unsigned short *)primitive)[19]];
+            points[2] = &vertices[((unsigned short *)primitive)[20]];
+            primitive += 11;
+            break;
+        }
+
+        /* Close the triangle for the three directed edge tests. */
+        points[3] = points[0];
+        if (mode == 1) {
+            for (i = 0; i < 3; i++) {
+                if (func_80070ED4(points[i], points[i + 1], start, end, &intersection) == -1) {
+                    dx = points[i]->vx - points[i + 1]->vx;
+                    dz = points[i]->vz - points[i + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (best < distance || best < 0) {
+                        *hit_start = *points[i];
+                        *hit_end = *points[i + 1];
+                        best = distance;
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < 3; i++) {
+                if (func_80070ED4(points[i + 1], points[i], start, end, &intersection) == -1) {
+                    dx = points[i]->vx - points[i + 1]->vx;
+                    dz = points[i]->vz - points[i + 1]->vz;
+                    distance = dx * dx + dz * dz;
+                    if (distance < best || best < 0) {
+                        *hit_start = *points[i + 1];
+                        *hit_end = *points[i];
+                        best = distance;
+                    }
+                }
+            }
+        }
+    }
+    return best;
+}
