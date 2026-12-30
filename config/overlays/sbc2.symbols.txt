@@ -814,3 +814,10 @@ D_8009A8A4 = 0x8009A8A4; // size:0x2
 func_8007577C = 0x8007577C; // type:func
 
 D_80047DA0 = 0x80047DA0;
+
+func_80012868 = 0x80012868; // type:func
+func_8008244C = 0x8008244C; // type:func
+D_800570F0 = 0x800570F0; // type:s16
+card_game_settings = 0x800570F4;
+D_8004534C = 0x8004534C; // type:s16
+D_80047DC0 = 0x80047DC0; // type:u16

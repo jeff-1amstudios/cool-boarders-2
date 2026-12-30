@@ -822,6 +822,13 @@ extern short D_8009A8A4;
 
 extern int D_80047DA0[];
 
+extern void func_80012868(RenderBuffer *buffers, unsigned int size);
+extern void *func_8008244C(u_long *ot, void *cursor, unsigned int buttons,
+    Sbc2ResultScreenState *state, void *work, void *data, int arg6, int arg7);
+extern short D_800570F0;
+extern CardGameSettings card_game_settings;
+extern short D_8004534C;
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -15867,4 +15874,108 @@ void func_80081D98(int *time_order, int *point_order, volatile int *data, int pl
         }
         rank--;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x800820B8
+int func_800820B8(int mode, volatile int *selection, int player, int position,
+                    void *time_order, void *point_order)
+{
+    RenderBuffer buffers[2];
+    u_long tables[2][3];
+    Sbc2ResultScreenState state;
+    int rank;
+    int special;
+    short *setting;
+    short *extra;
+    CardGameSettings *settings;
+    unsigned int previous;
+    unsigned int input;
+    unsigned int buttons;
+    unsigned int old;
+    int buffer;
+    RenderBuffer *current;
+
+    rank = ((int *)time_order)[((int *)time_order)[player] + 8];
+    if (position >= 0 && (position < rank || rank < 0)) {
+        func_80017074(0x11, 1);
+        SpuSetKey(0, 0x800000);
+    } else {
+        extra = (short *)&card_extra_setting_5;
+        if (*extra == 0 && D_800570F0 == 0) {
+            /* The settings start eight bytes after the extra mode flag. */
+            settings = (CardGameSettings *)((char *)extra + 8);
+            setting = &settings->values[5];
+            if (*(short *)&card_extra_setting_6 == 0)
+                setting = &settings->values[4];
+            if (*(int *)selection == 2 && *setting < 6) {
+                *setting = 6;
+                D_80047D14 = 1;
+            }
+            if (*(int *)selection == 5 && *setting < 9) {
+                *setting = 9;
+                D_80047D14 = 1;
+            }
+        }
+    }
+    func_80016804();
+    func_800166A4();
+    state.selection = selection;
+    state.mode = mode;
+    state.player = player;
+    state.position = position;
+    state.unknown_38 = 0;
+    state.result = -1;
+    special = 0;
+    if (*(int *)selection == 2 || *(int *)selection == 5)
+        special = 1;
+    state.special = special;
+    switch (mode) {
+    case 3:
+        state.timer = 0;
+        state.timer_reset = 0;
+        break;
+    case 1:
+        state.timer = 30;
+        state.timer_reset = 30;
+        rank = ((int *)time_order)[((int *)time_order)[player] + 8];
+        if (rank == 0)
+            func_800166DC(0);
+        rank = rank < 0 ? 9 : rank + 1;
+        /* The caller passes a full word and the command queue stores its low byte. */
+        ((int (*)(int))func_800166DC)(rank);
+        break;
+    }
+    func_80012868(buffers, 0x2000);
+    buffer = D_8004534C;
+    *(u_long **)buffers[0].unknown_70 = tables[0];
+    *(u_long **)buffers[1].unknown_70 = tables[1];
+    previous = -1;
+    while (state.mode >= 0) {
+        input = func_8001B320(0, 0);
+        old = previous;
+        previous = input;
+        current = &buffers[buffer];
+        buttons = previous ^ (old & previous);
+        *(void **)current->unknown_78 = current->allocation;
+        ClearOTag(*(u_long **)current->unknown_70, 3);
+        *(void **)current->unknown_78 = func_8008244C(
+            *(u_long **)current->unknown_70, *(void **)current->unknown_78,
+            buttons, &state, time_order, point_order, 0, 0);
+        func_80016748();
+        func_80016AEC();
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(u_long **)current->unknown_70);
+        buffer = (buffer + 1) % 2;
+        D_80047DC0++;
+    }
+    DrawSync(0);
+    PutDispEnv(&buffers[buffer].disp);
+    D_8004534C = (buffer + 1) % 2;
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    func_8001728C();
+    return state.result;
 }

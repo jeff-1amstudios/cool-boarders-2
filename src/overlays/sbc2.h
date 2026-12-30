@@ -898,4 +898,18 @@ typedef struct Sbc2RankingRecord {
     short places[4];
 } Sbc2RankingRecord;
 
+typedef struct Sbc2ResultScreenState {
+    int mode;
+    volatile int *selection;
+    int player;
+    int position;
+    int unknown_10[5];
+    int timer;
+    int timer_reset;
+    int unknown_2c[2];
+    int special;
+    int unknown_38;
+    int result;
+} Sbc2ResultScreenState;
+
 #endif

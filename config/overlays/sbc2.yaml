@@ -859,8 +859,11 @@ segments:
     - c
     - func_80081D98
   - - 161104
+    - c
+    - func_800820B8
+  - - 162020
     - asm
-    - body_after_80081D98
+    - body_after_800820B8
   - - 173144
     - c
     - func_80084FC0
