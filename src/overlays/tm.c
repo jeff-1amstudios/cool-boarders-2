@@ -861,6 +861,9 @@ extern short D_80096018[20];
 extern void func_8005B89C(void);
 extern void func_80074854(int result, int volume);
 
+extern int func_80015B70(int sample, int volume);
+extern SpriteTexture D_800936A4;
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -9962,6 +9965,25 @@ void func_80088164(int mode)
     func_8001F378(buffers[0].allocation);
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
+}
+
+// FUNCTION: TM.BIN:0x800882C8
+PACKET *func_800882C8(unsigned long *ordering_table, PACKET *packet,
+                       unsigned int buttons, int *state, int x, int y)
+{
+    SpriteTexture texture = D_800936A4;
+    int selection = state[0];
+
+    if (buttons != -1 && (buttons & 0x870)) {
+        func_80015B70(18, 128);
+        selection = -1;
+    }
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+              func_80012950)(ordering_table, (SPRT *)packet, x + 16, y + 16, &texture, 128);
+    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+    packet = func_800883D0(ordering_table, packet, x, y, state[1], 0);
+    state[0] = selection;
+    return packet;
 }
 
 // FUNCTION: TM.BIN:0x800883D0
