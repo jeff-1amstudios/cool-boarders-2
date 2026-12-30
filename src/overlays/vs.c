@@ -19,7 +19,7 @@ extern CardAudioSettings *D_800A34AC;
 extern VsSelectionStateView *D_800A34B8;
 extern int *D_800A346C;
 extern CardGameRecord *D_800A3250;
-extern int D_800A34A8;
+extern VsPlaybackRecord *D_800A34A8;
 
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;
@@ -839,7 +839,7 @@ int func_8005AB6C(FileLoadState *state)
     if (D_800A34B8->mode == 0)
         state->file_5c = 0;
     func_80012770(320, 240);
-    D_800A34A8 = state->unknown_04;
+    D_800A34A8 = (void *)state->unknown_04;
     record = D_800A34B8->record;
     switch (D_800A34B8->mode) {
     case 0:
@@ -6512,6 +6512,13 @@ void func_80074C70(VsResultEntry *entry)
     score->origin_x = 0;
     score->origin_z = 0;
     score->reverse = 0;
+}
+
+// FUNCTION: VS.BIN:0x80074CD4
+int func_80074CD4(VsPlaybackResetView *player)
+{
+    *D_800A34A8 = player->record;
+    return sizeof(VsPlaybackRecord);
 }
 
 // FUNCTION: VS.BIN:0x80074D74

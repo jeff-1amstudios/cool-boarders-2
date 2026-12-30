@@ -538,8 +538,11 @@ segments:
     - c
     - func_80074C70
   - - 106860
+    - c
+    - func_80074CD4
+  - - 106940
     - asm
-    - body_1a16c
+    - body_1a1bc
   - - 107020
     - c
     - func_80074D74
