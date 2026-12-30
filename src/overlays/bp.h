@@ -1939,4 +1939,8 @@ typedef struct BpResultBarLimits {
     unsigned short entries[3][3];
 } BpResultBarLimits;
 
+typedef struct BpBarHeights {
+    unsigned short values[10];
+} BpBarHeights;
+
 #endif
