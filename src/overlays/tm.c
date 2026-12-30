@@ -820,6 +820,8 @@ extern SbcImpactTable D_80092E24;
 
 extern char D_80092F80[2];
 
+extern int func_80075204(void);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -13935,4 +13937,65 @@ int func_80072D10(GsOT *ot, char **items, int item_count, int column, int y,
         }
     }
     return result;
+}
+
+// FUNCTION: TM.BIN:0x80074E80
+void func_80074E80(BpPlayer *base)
+{
+    TmTransitionPlayer *player = (TmTransitionPlayer *)base;
+    int *position = &player->surfaces[0].x;
+    int i;
+    int offset;
+    int index;
+    int mode;
+    int z_delta;
+    short *dest;
+    short *src;
+
+    if (D_8009600C == 2) {
+        i = 0;
+        dest = D_80096010;
+        src = dest + 1;
+        do {
+            dest[i] = src[i];
+            i++;
+        } while (i < 3);
+        D_80096016 = func_80075204();
+        mode = *(short *)((unsigned char *)player + 0x3E);
+        D_8009600C = 1;
+        if (mode != 0) {
+            player->pending = -1;
+        } else {
+            if ((index = player->count) < player->capacity) {
+                i = (short)index;
+                player->count++;
+                func_8007352C(&player->scores[i]);
+                player->scores[(short)index].score.origin_x = position[0];
+                player->scores[(short)index].score.origin_z = position[2];
+                player->scores[(short)index].score.unknown_26 = 0;
+                player->feedback[0] = 0;
+                player->feedback[1] = 0;
+                if (player->status < 1) {
+                    func_80068C08(8);
+                    func_80016860(0x1B, player->volume);
+                }
+                func_8007452C(0, player->volume);
+                func_80068C08(8);
+                func_80069738((TmRunScoreBuffer *)player);
+            }
+        }
+        i = 0;
+        z_delta = 0x83D4;
+        offset = 0x28;
+        do {
+            int *surface = (int *)((unsigned char *)player + offset);
+            surface[1] = surface[1];
+            surface[2] -= 0x4CD2;
+            surface[3] += z_delta;
+            offset += 0x58;
+            i++;
+        } while (i < 3);
+        func_8005FCE8(player->motion, -1);
+    }
+    func_80075030();
 }

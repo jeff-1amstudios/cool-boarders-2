@@ -838,4 +838,22 @@ typedef struct TmFinishAnimation {
 int func_80072D10(GsOT *ot, char **items, int count, int x, int y,
                   unsigned int buttons, unsigned int previous_buttons);
 
+typedef struct TmTransitionPlayer {
+    unsigned char unknown_0000[0x28];
+    BpSurfaceState surfaces[3];
+    unsigned char unknown_0130[0x5A8];
+    BpMotionState *motion;
+    unsigned char unknown_06dc[0xFC];
+    int feedback[2];
+    unsigned char unknown_07e0[0x68];
+    BpRunScore *scores;
+    BpRunScore current_score;
+    short capacity;
+    short count;
+    int pending;
+    unsigned char unknown_0888[0x408E];
+    signed char status;
+    unsigned char volume;
+} TmTransitionPlayer;
+
 #endif
