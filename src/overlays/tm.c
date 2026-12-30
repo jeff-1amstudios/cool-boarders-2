@@ -644,7 +644,7 @@ extern unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char
 
 extern TmMenuRowTextures D_800936C4;
 extern PACKET *func_800888EC(unsigned long *ordering_table, PACKET *packet,
-                             int x, int y, unsigned int value);
+                             int x, int y, int value);
 extern PACKET *func_80088A60(unsigned long *ordering_table, PACKET *packet,
                              int x, int y, unsigned int value, int selected);
 extern PACKET *func_80088E38(unsigned long *ordering_table, PACKET *packet,
@@ -16398,4 +16398,55 @@ set_duration:
         D_8009CB50 = 0;
     }
     return changed;
+}
+
+// FUNCTION: TM.BIN:0x800888EC
+PACKET *func_800888EC(unsigned long *ot, PACKET *buffer, int x, int y, int value)
+{
+    SPRT *sprite;
+    int place;
+    int digit;
+    int time;
+    PACKET *packet;
+
+    do {
+        time = value;
+    } while (0);
+
+    packet = buffer;
+    for (place = 7; place >= -2; --place) {
+        if (place < 0 && time == 0)
+            break;
+        switch (place) {
+        case 4:
+            digit = 11;
+            break;
+        case 1:
+            digit = 10;
+            break;
+        case 2:
+            digit = time % 6;
+            time /= 6;
+            break;
+        default:
+            digit = time % 10;
+            time /= 10;
+            break;
+        }
+        sprite = (SPRT *)packet;
+        packet += sizeof(SPRT);
+        sprite->x0 = x + place * 8;
+        ((PrimitiveTag *)sprite)->length = 4;
+        sprite->code = 0x64;
+        sprite->y0 = y;
+        sprite->w = 8;
+        sprite->h = 16;
+        sprite->u0 = digit * 8 + 80;
+        sprite->v0 = 60;
+        sprite->clut = 0x7376;
+        sprite->r0 = sprite->g0 = sprite->b0 = 128;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
+        ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+    }
+    return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 22);
 }

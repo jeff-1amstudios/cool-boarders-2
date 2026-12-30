@@ -896,4 +896,7 @@ PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packet, int value, int *state);
 int func_8006DC98(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                   SVECTOR *hit_start, SVECTOR *hit_end, int mode);
 
+PACKET *func_800888EC(unsigned long *ordering_table, PACKET *packet,
+                      int x, int y, int time);
+
 #endif
