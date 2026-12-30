@@ -196,3 +196,5 @@ Reviewed 2026-12-30: [interrupted deferred batch 1798581974484245000](1798581974
 Reviewed 2026-12-30: [recent rejection recovery 1798604047071999000](1798604047071999000.md), four accepted matches with exact files and saved Ghidra feedback; nested parsed-forward normalization and complete-layout negative verification; four genuine code mismatches retained.
 
 Reviewed 2026-12-30: [interrupted continuation 1798605297939073000](1798605297939073000.md), four accepted matches, one deferred texture loader and bounded legacy local-declaration replay repair. Independent SCHED-007 timer-pair evidence retained.
+
+Reviewed 2026-12-30: [shared TM caller rejections 1798609094491033000](1798609094491033000.md), three exact integrations, preserved mismatches and six exact-object source-scope rejects; bounded caller/branch recovery without audit relaxation.
