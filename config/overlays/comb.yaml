@@ -940,8 +940,8 @@ segments:
     - c
     - func_80090750
   - - 220600
-    - asm
-    - body_35DB8
+    - c
+    - func_80090920
   - - 221756
     - c
     - func_80090DA4
