@@ -13125,6 +13125,40 @@ void func_8006C938(GsOT *ot, int value, int mode, int first, int second)
     func_800768C0(ot, first, second);
 }
 
+// FUNCTION: FREE.BIN:0x8006C99C
+int func_8006C99C(GsOT *ot, FreeObject *player, int shift, int limit)
+{
+    SVECTOR vertex;
+    SVECTOR projected;
+    long p, flag;
+    long depth;
+    int visible;
+
+    memset_800449E8((unsigned char *)&projected, 0, sizeof(projected));
+    projected.vx = 0;
+    projected.vy = -((FreePlayerReset *)player)->word_4900;
+    projected.vz = 0;
+    vertex = projected;
+    visible = 0;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    depth = RotTransPers(&vertex, (long *)&projected, &p, &flag);
+    depth >>= shift;
+    if (flag >= 0) {
+        if (depth > limit) {
+            depth = limit;
+        }
+        p = projected.vx;
+        flag = projected.vy;
+        if (p > -180 && p < 180 && flag > -120 && flag < 150) {
+            visible = -1;
+        }
+    }
+    PopMatrix();
+    return visible;
+}
+
+
 // FUNCTION: FREE.BIN:0x8006CAA0
 void func_8006CAA0(GsOT *ot, int *state, int frozen, int duration, int angle)
 {
