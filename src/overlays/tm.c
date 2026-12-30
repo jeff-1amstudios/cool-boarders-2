@@ -140,7 +140,7 @@ extern long D_8009DBC0;
 extern long D_8009DBC8;
 
 extern MATRIX D_80058E20;
-extern void func_80090020(int *source, int *destination);
+extern void func_80090020(VECTOR *input, VECTOR *output);
 extern long func_8008F2B0(short x, short z);
 
 extern VECTOR D_80091F50;
@@ -2180,7 +2180,7 @@ int func_8005FF98(SbcBoardPlayer *player, int active, int frozen)
         position[0] = player->position[0] - point[0];
         position[1] = player->position[1] - point[1];
         position[2] = player->position[2] - point[2];
-        func_80090020(position, position);
+        func_80090020((void *)position, (void *)position);
         denominator = func_8008F2B0((short)position[0], (short)position[2]);
         if (position[2] > 0) {
             denominator = -denominator;
@@ -11186,6 +11186,24 @@ void func_8008FFCC(int font, int translucent, unsigned char red,
         code = sprite->code & 0xFD;
     }
     sprite->code = code;
+}
+
+// FUNCTION: TM.BIN:0x80090020
+void func_80090020(VECTOR *input, VECTOR *output)
+{
+    if (D_8009D968.vx != D_8009DBF8.vx ||
+        D_8009D968.vy != D_8009DBF8.vy ||
+        D_8009D968.vz != D_8009DBF8.vz) {
+        D_800A1D80 = D_80058E20;
+        D_8009D968.vx = -D_8009DBF8.vx;
+        D_8009D968.vy = -D_8009DBF8.vy;
+        D_8009D968.vz = -D_8009DBF8.vz;
+        RotMatrix(&D_8009D968, &D_800A1D80);
+        D_8009D968 = D_8009DBF8;
+    }
+    PushMatrix();
+    ApplyMatrixLV(&D_800A1D80, input, output);
+    PopMatrix();
 }
 
 // FUNCTION: TM.BIN:0x80090190
