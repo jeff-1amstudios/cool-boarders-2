@@ -899,4 +899,6 @@ int func_8006DC98(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
 PACKET *func_800888EC(unsigned long *ordering_table, PACKET *packet,
                       int x, int y, int time);
 
+int func_80088FE0(int level, int first, int second, unsigned int difference);
+
 #endif

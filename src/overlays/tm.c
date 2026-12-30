@@ -126,7 +126,7 @@ extern int D_80093EA8[];
 extern int func_80074238(void);
 extern int func_80074218(void);
 extern int func_80074228(void);
-extern int func_80088FE0(int level, int first, int second, int difference);
+extern int func_80088FE0(int level, int first, int second, unsigned int difference);
 
 extern int func_80015F68(void);
 extern void func_800172B8(void);
@@ -863,6 +863,12 @@ extern void func_80074854(int result, int volume);
 
 extern int func_80015B70(int sample, int volume);
 extern SpriteTexture D_800936A4;
+
+extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
+extern void func_80015E18(unsigned long voices, int sample);
+extern void func_80089200(SelectionRecord *resource, CardGameEntry *entry, int index);
+extern CardGameSettings card_game_settings;
+extern char D_80093770[18];
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -16449,4 +16455,51 @@ PACKET *func_800888EC(unsigned long *ot, PACKET *buffer, int x, int y, int value
         ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
     }
     return (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, 22);
+}
+
+// FUNCTION: TM.BIN:0x80088FE0
+int func_80088FE0(int level, int first, int second, unsigned int difference)
+{
+    SelectionRecord *resource;
+    CardGameEntry *entries = card_game_entries;
+    CardGameEntry *cursor;
+    TmCardEntryRankingView *ranking;
+    int index;
+    int i;
+    int result;
+
+    index = func_8008918C(entries, level, first, difference);
+    if (index >= 0) {
+        D_80047D14 = 1;
+        i = 2;
+        if (index < i) {
+            cursor = &entries[2];
+            do {
+                *cursor = cursor[-1];
+                --i;
+                --cursor;
+            } while (index < i);
+        }
+        ranking = (TmCardEntryRankingView *)entries;
+        ranking[index].level = level;
+        ranking[index].first = first;
+        ranking[index].second = second;
+        ranking[index].time = difference;
+        entries[index].words[0] = 0x40404040;
+        func_8001E968(D_80093770, &resource, 0);
+        func_80017074(0x12, 2);
+        func_80015E18(0x20000, 0x19);
+        func_80089200(resource, &entries[index], index);
+        func_8001F378(resource);
+    } else {
+        func_80017074(0x12, 2);
+        func_80088164(-1);
+    }
+    if (level == 0 && !(card_game_settings.values[6] & 0x20)) {
+        card_game_settings.values[6] |= 0x20;
+        D_80047D14 = 1;
+    }
+    result = func_80089D44(index, level, first, second, difference);
+    func_8001728C();
+    return result;
 }
