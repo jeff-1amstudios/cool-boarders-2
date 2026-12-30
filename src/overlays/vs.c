@@ -734,7 +734,7 @@ extern void func_8001742C(int fade_step);
 extern unsigned char func_8001BCB4(int countdown, unsigned char value);
 extern void func_8001E414(void);
 extern void func_8005D8BC(int first, int second, int mode);
-extern void func_8005F440(VsResourceAllocation *player);
+extern int func_8005F440(VsResourceAllocation *player);
 extern void func_8005F5EC(void);
 extern void func_8005F894(void);
 extern void func_8005FBF0(int mode, int active);
@@ -770,6 +770,8 @@ extern BpMenuEntry D_800975C8[];
 extern int D_800A2180;
 extern char D_800959C8[9];
 extern char D_800959D4[7];
+
+extern int func_8005FCF4(int selection, int score, int elapsed, int value);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -12598,4 +12600,68 @@ void func_8005AF34(int course, int mode, int selection, int flags, int option)
     }
     D_8009D6AC = 0;
     D_8009D6A8 = ((short *)D_800A34B8)[15] != 0;
+}
+
+// FUNCTION: VS.BIN:0x8005F440
+int func_8005F440(VsResourceAllocation *resource)
+{
+    int scores[4]; /* Two raw totals followed by two adjusted scores. */
+    int *base;
+    int player_index;
+    int first_rank;
+    int entry_or_second_rank;
+    int rank;
+    int selection = D_800A34B8->selection;
+
+    if (D_8009D6A4 < 5 && (base = scores, D_8009D6A4 >= 3)) {
+        player_index = 0;
+        do {
+            VsHudPlayerView *player = (VsHudPlayerView *)D_800A3260[player_index];
+            short checkpoint = ((VsTimingPlayerView *)player)->checkpoint;
+            int penalty = player->value_cd6;
+            int *times = ((VsTimingPlayerView *)player)->checkpoint_times;
+            int count;
+            int time_index;
+            int adjusted;
+
+            if (checkpoint > 3)
+                checkpoint = 3;
+            time_index = checkpoint;
+            count = player->record_count;
+            base[player_index] = 0;
+            for (entry_or_second_rank = 0; entry_or_second_rank < count; ++entry_or_second_rank) {
+                base[player_index] +=
+                    ((VsPlaybackResetView *)player)->entries[entry_or_second_rank].score;
+            }
+            if (D_8009D6A4 == 4) {
+                adjusted = func_8005FCF4(selection, base[player_index],
+                                         times[time_index] - times[0], penalty);
+            } else {
+                adjusted = base[player_index];
+            }
+            base[player_index + 2] = adjusted;
+            ++player_index;
+        } while ((int)&base[player_index] < (int)&base[2]);
+
+        first_rank = 2;
+        if (scores[2] == scores[3]) {
+            first_rank = 1;
+            entry_or_second_rank = 1;
+        } else if (scores[2] >= scores[3]) {
+            first_rank = 1;
+            entry_or_second_rank = 2;
+        } else {
+            entry_or_second_rank = 1;
+        }
+
+        if (resource == D_800A3260[0])
+            rank = first_rank;
+        else
+            rank = entry_or_second_rank;
+        ((VsSpawnPlayerView *)resource)->spawn_index = rank;
+        ((VsSpawnPlayerView *)resource)->spawn->index = rank;
+    } else {
+        rank = ((VsSpawnPlayerView *)resource)->spawn_index;
+    }
+    return rank;
 }

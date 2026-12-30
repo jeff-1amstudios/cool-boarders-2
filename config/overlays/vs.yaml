@@ -130,8 +130,11 @@ segments:
     - c
     - func_8005F2A4
   - - 18648
+    - c
+    - func_8005F440
+  - - 19076
     - asm
-    - body_48d8
+    - body_4a84
   - - 20616
     - c
     - func_8005FBF0
