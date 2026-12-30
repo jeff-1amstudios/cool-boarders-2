@@ -804,3 +804,9 @@ D_80099C44 = 0x80099C44; // size:0x4
 D_80099C54 = 0x80099C54; // size:0x4
 D_80099C5C = 0x80099C5C; // size:0x4
 func_8007D8CC = 0x8007D8CC; // type:func
+
+D_80096C40 = 0x80096C40; // size:0x14
+D_80096C54 = 0x80096C54; // size:0x14
+D_80096C68 = 0x80096C68; // size:0x14
+D_80096C7C = 0x80096C7C; // size:0x14
+card_audio_settings = 0x80057FB8; // size:0xA

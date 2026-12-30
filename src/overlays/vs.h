@@ -1357,4 +1357,13 @@ typedef struct VsValueScale {
     int divisor;
 } VsValueScale;
 
+typedef struct VsSoundTable {
+    int values[5];
+} VsSoundTable;
+
+typedef union VsSoundWork {
+    int value;
+    SpuVoiceAttr *voice;
+} VsSoundWork;
+
 #endif

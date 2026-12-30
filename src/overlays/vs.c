@@ -122,7 +122,7 @@ extern int D_80097BEC;
 extern void func_800808D8(GsOT *ot, int kind, int flags, int index,
                           int *position, int shift, void *scratch);
 
-extern void func_8007DCF8(int value, short angle, int active, int mode, int extra);
+extern int func_8007DCF8(int value, short angle, int active, int mode, int extra);
 
 extern int D_8009D6A4;
 extern int func_8006AE00(GsOT *, int, int, int, int);
@@ -825,6 +825,13 @@ extern int func_8007D840(int value, int divisor);
 extern int func_8007D8CC(int value, int divisor);
 extern int func_8007D964(int value, int divisor);
 extern int func_8007D9F8(int value, int divisor);
+
+extern VsSoundTable D_80096C40;
+extern VsSoundTable D_80096C54;
+extern VsSoundTable D_80096C68;
+extern VsSoundTable D_80096C7C;
+extern unsigned short D_800478D0;
+extern CardAudioSettings card_audio_settings;
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -14253,5 +14260,131 @@ int func_8007D718(int selection, int value)
             break;
         }
     }
+    return result;
+}
+
+// FUNCTION: VS.BIN:0x8007DCF8
+int func_8007DCF8(int speed, short angle, int active, int mode, int extra)
+{
+    SpuVoiceAttr voice;
+    VsSoundTable clock_scale = D_80096C40;
+    VsSoundTable clock_base = D_80096C54;
+    VsSoundTable noise_volume = D_80096C68;
+    VsSoundTable sample_volume = D_80096C7C;
+    int volume, result, scaled;
+    int sine;
+    int level;
+    int abs_angle;
+    int folded;
+    short current_angle;
+
+    if (speed > 224) {
+        speed = 224;
+    }
+    abs_angle = __builtin_abs(angle);
+    current_angle = abs_angle;
+    volume = (unsigned char)card_audio_settings.music_volume;
+
+    /* Compute the sample level before smoothing and volume scaling. */
+    result = 0;
+    if (active) {
+        /* The nested scopes keep the signed angle in the result register. */
+        do {
+            do {
+                result = (short)current_angle;
+                sine = (rsin(result) >> 5) + 32;
+            } while (0);
+        } while (0);
+        if (mode == 1) {
+            do {
+                short mirror;
+
+                if (result < 1024) {
+                    mirror = current_angle;
+                } else {
+                    mirror = 2048 - abs_angle;
+                }
+                current_angle = mirror;
+            } while (0);
+            folded = (short)current_angle;
+            if (folded < 768) {
+                level = folded * 3 / 4;
+            } else if (folded < 819) {
+                level = (folded - 819) * 5 / 3 + 614;
+            } else {
+                level = folded * 2 - 1024;
+            }
+            sine = speed * 2;
+            scaled = level * speed >> 5;
+        } else {
+            scaled = speed * 6;
+            sine = sine * speed >> 4;
+        }
+        level = scaled + sine;
+        if (extra) {
+            level = level * 7 / 4;
+        }
+        result = level;
+        D_800A24B4 = (D_800A24B4 + result) / 2;
+    } else {
+        D_800A24B4 -= D_800A24B4 / 4;
+        if (D_800A24B4 < 0) {
+            D_800A24B4 = 0;
+        }
+    }
+
+    voice.voice = 0x200000;
+    voice.pitch = D_80096C18[mode];
+    if (D_800478D0 == 0) {
+        level = volume * (D_800A24B4 * sample_volume.values[mode]) >> 12;
+    } else {
+        level = 0;
+    }
+    if (level > 0x3FFF) {
+        level = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = level;
+    if (mode == D_800A24B8) {
+        voice.mask = 0x13;
+        SpuSetVoiceAttr(&voice);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            voice.mask = 0x93;
+            voice.addr = sound_transfer_banks[0].transfer_start +
+                sound_transfer_banks[0].offsets[D_80096C2C[mode]];
+            SpuSetKeyOnWithAttr(&voice);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_800A24B8 = mode;
+    }
+
+    /* Noise uses a slower envelope and a mode-dependent clock. */
+    if (active) {
+        sine = (rsin((short)current_angle) >> 5) + 16;
+        level = speed * 4 + (sine * speed >> 4);
+        if (extra) {
+            level = level * 7 / 4;
+        }
+        D_800A24C0 = (D_800A24C0 * 3 + level) / 4;
+    } else {
+        D_800A24C0 -= D_800A24C0 / 4;
+    }
+    level = clock_base.values[mode] + speed * clock_scale.values[mode] / 224;
+    voice.mask = 3;
+    voice.voice = 0x400000;
+    D_800A24BC = (D_800A24BC + level) / 2;
+    if (D_800478D0 == 0) {
+        level = volume * (D_800A24C0 * noise_volume.values[mode]) >> 13;
+    } else {
+        level = 0;
+    }
+    if (level > 0x3FFF) {
+        level = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = level;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseClock(D_800A24BC);
     return result;
 }
