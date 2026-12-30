@@ -864,6 +864,9 @@ segments:
   - - 162020
     - asm
     - body_after_800820B8
+  - - 169784
+    - c
+    - func_800842A0
   - - 173144
     - c
     - func_80084FC0

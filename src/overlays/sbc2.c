@@ -829,6 +829,27 @@ extern short D_800570F0;
 extern CardGameSettings card_game_settings;
 extern short D_8004534C;
 
+extern SbcResultTextures D_8008E470;
+extern DisplayTextureSet3 D_8008E4C0;
+extern SpriteTexture D_8008E4E0;
+extern SpriteTexture D_8008E4EC;
+extern SpriteTexture D_8008E4F8;
+extern SpriteTexture D_8008E504;
+extern unsigned char D_8008E510[4];
+extern unsigned char D_8008E514[4];
+extern unsigned char D_8008E518[4];
+extern unsigned char D_8008E51C[3];
+extern SbcResultLabels D_8008E520;
+extern Sbc2ResultColors D_8008E530;
+extern RECT D_8008E53C;
+extern RECT D_8008E544;
+extern RECT D_8008E54C;
+extern CVECTOR D_80090FA0;
+extern unsigned char *func_80012EA0(unsigned long *, unsigned char *, RECT *, unsigned short, int, int, unsigned int, CVECTOR *);
+extern unsigned char *func_800130F0(unsigned long *, unsigned char *, RECT *, unsigned short, int, int, unsigned int, int, CVECTOR *);
+extern SPRT *func_800129E8(unsigned long *, SPRT *, short, short, SpriteTexture *, CVECTOR *, int);
+extern SPRT *func_80084FC0(unsigned long *, SPRT *, RECT *, unsigned short, int, int, int, int);
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -15978,4 +15999,157 @@ int func_800820B8(int mode, volatile int *selection, int player, int position,
     func_8001F378(buffers[1].allocation);
     func_8001728C();
     return state.result;
+}
+
+// FUNCTION: SBC2.BIN:0x800842A0
+unsigned char *func_800842A0(unsigned long *ot, unsigned char *packet, int x, int y,
+    int rank, int alternate_rank, int index, int last_event, Sbc2ResultRow *row,
+    int score, int mode, int shift, int shade)
+{
+    CVECTOR color;
+    SbcResultTextures textures;
+    DisplayTextureSet3 badges;
+    SpriteTexture suffix;
+    SpriteTexture remaining;
+    SpriteTexture missing;
+    SpriteTexture separator;
+    SbcResultLabels labels;
+    Sbc2ResultColors colors;
+    RECT digits;
+    RECT time_digits;
+    RECT font;
+    int i;
+    unsigned int total;
+    unsigned int adjusted;
+    int column;
+    int position;
+    unsigned char brightness;
+
+    textures = D_8008E470;
+    badges = D_8008E4C0;
+    suffix = D_8008E4E0;
+    remaining = D_8008E4EC;
+    missing = D_8008E4F8;
+    separator = D_8008E504;
+    labels = D_8008E520;
+    colors = D_8008E530;
+    digits = D_8008E53C;
+    time_digits = D_8008E544;
+    font = D_8008E54C;
+
+    switch (mode) {
+    case 1:
+        break;
+    case 0:
+        if (rank >= 0) {
+            color = colors.entries[1];
+            sbc2_shade_result(&color, shade);
+            packet = func_80012EA0(ot, packet, &digits, 0x733e, x + 28, y, rank + 1, &color);
+        } else {
+            packet = (unsigned char *)((Sbc2DrawSprite)func_80012950)(
+                ot, (SPRT *)packet, x + 28, y, &missing, shade);
+            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, missing.tpage);
+        }
+        break;
+    case 2:
+        color = colors.entries[1];
+        sbc2_shade_result(&color, shade);
+        packet = func_80012EA0(ot, packet, &digits, 0x733e, x + 28, y, alternate_rank + 1, &color);
+        break;
+    }
+
+    packet = (unsigned char *)((Sbc2DrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x - sbc_result_center_offset(textures.entries[index].w, 72), y, &textures.entries[index], shade);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[index].tpage);
+
+    i = 0;
+    total = 0;
+    if (last_event >= 0) {
+        do {
+            if (row->places[i] >= 0)
+                total += D_80047DA0[row->places[i]];
+            i++;
+        } while (i <= last_event);
+    }
+    if (rank >= 0 && score <= D_80047DA0[rank])
+        adjusted = total - D_80047DA0[rank] + score;
+    else
+        adjusted = total;
+
+    color = colors.entries[0];
+    sbc2_shade_result(&color, shade);
+    packet = func_800130F0(ot, packet, &digits, 0x733e,
+        shift + sbc2_result_position(x, 218), y, adjusted, 2, &color);
+    color = colors.entries[2];
+    sbc2_shade_result(&color, shade);
+    packet = (unsigned char *)((Sbc2DrawTintedSprite)func_800129E8)(
+        ot, (SPRT *)packet, shift + sbc2_result_position(x, 235), y, &suffix, &color, 0);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+
+    switch (mode) {
+    case 0:
+        packet = (unsigned char *)func_80084FC0(ot, (SPRT *)packet, &time_digits, 0x7376,
+            x + 98, y, row->time, shade);
+        if ((short)(row->badge % 4) == 3)
+            i = D_80090F90.w / 2;
+        else
+            i = 0;
+        color = D_80090FA0;
+        sbc2_shade_result(&color, shade);
+        packet = func_80012C30(ot, packet, &font, 0x733e, i + sbc2_result_position(x, 176), y,
+            labels.entries[(short)(row->badge % 4)], &color, 0);
+        packet = (unsigned char *)((Sbc2DrawSprite)func_80012950)(
+            ot, (SPRT *)packet, x + 164, y, &badges.entries[row->badge / 4], shade);
+        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet,
+            badges.entries[row->badge / 4].tpage);
+
+        if (rank >= 0 && D_80047DA0[rank] - score > 0) {
+            color = colors.entries[2];
+            sbc2_shade_result(&color, shade);
+            packet = (unsigned char *)((Sbc2DrawTintedSprite)func_800129E8)(
+                ot, (SPRT *)packet, x + 253, y, &remaining, &color, 0);
+            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, remaining.tpage);
+            color = colors.entries[0];
+            sbc2_shade_result(&color, shade);
+            packet = func_800130F0(ot, packet, &digits, 0x733e,
+                x + 263, y, D_80047DA0[rank] - score, 2, &color);
+            color = colors.entries[2];
+            sbc2_shade_result(&color, shade);
+            packet = (unsigned char *)((Sbc2DrawTintedSprite)func_800129E8)(
+                ot, (SPRT *)packet, x + 280, y, &suffix, &color, 0);
+            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, suffix.tpage);
+        }
+        break;
+    case 2:
+        i = 0;
+        if (last_event >= 0) {
+            column = 0;
+            position = x + 138;
+            do {
+                if (row->places[i] >= 0) {
+                    color = colors.entries[0];
+                    sbc2_shade_result(&color, shade);
+                    packet = func_800130F0(ot, packet, &digits, 0x733e,
+                        position, y, D_80047DA0[row->places[i]], 1, &color);
+                } else {
+                    brightness = shade;
+                    packet = (unsigned char *)((Sbc2DrawSprite)func_80012950)(
+                        ot, (SPRT *)packet, position, y, &missing, brightness);
+                    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, missing.tpage);
+                }
+                if (i < last_event) {
+                    brightness = shade;
+                    packet = (unsigned char *)((Sbc2DrawSprite)func_80012950)(
+                        ot, (SPRT *)packet, column + sbc2_result_position(x, 146), y,
+                        &separator, brightness);
+                    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, separator.tpage);
+                }
+                column += 17;
+                position += 17;
+                i++;
+            } while (i <= last_event);
+        }
+        break;
+    }
+    return packet;
 }

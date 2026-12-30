@@ -912,4 +912,38 @@ typedef struct Sbc2ResultScreenState {
     int result;
 } Sbc2ResultScreenState;
 
+typedef struct Sbc2ResultColors {
+    CVECTOR entries[3];
+} Sbc2ResultColors;
+
+static __inline__ int sbc2_result_position(int x, int column)
+{
+    int position = x + column;
+    return position;
+}
+
+typedef union Sbc2ResultWork {
+    int index;
+    SpriteTexture *texture;
+    CVECTOR *color;
+} Sbc2ResultWork;
+
+/* Sprite calls here pass both coordinates at full register width. */
+typedef SPRT *(*Sbc2DrawSprite)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char);
+typedef SPRT *(*Sbc2DrawTintedSprite)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int);
+
+static __inline__ void sbc2_shade_result(CVECTOR *color, int shade)
+{
+    color->r = color->r * shade / 128;
+    color->g = color->g * shade / 128;
+    color->b = color->b * shade / 128;
+}
+
+typedef struct Sbc2ResultRow {
+    short badge;
+    unsigned char unknown_02[0x8E];
+    int time;
+    short places[4];
+} Sbc2ResultRow;
+
 #endif
