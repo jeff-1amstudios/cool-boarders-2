@@ -22002,3 +22002,107 @@ update_action:
   } while (index_or_flag != 0);
   return;
 }
+
+// FUNCTION: HP.BIN:0x8007C0B4
+POLY_FT4 *func_8007C0B4(unsigned long *tag, POLY_FT4 *packet, int value, int frame)
+{
+    int delay = 8;
+    int scale;
+    int x;
+    int width, height;
+    int offset_x, offset_y;
+    int bounds[4]; /* Reserved local quad workspace; no surviving accesses. */
+    POLY_FT4 *polygon;
+
+    scale = frame - delay;
+    if (scale >= 0) {
+        if (scale < 6) {
+            int remaining = 6 - scale;
+            offset_y = remaining * remaining * 2;
+            scale = remaining * 6 + 8;
+            width = (scale * 24) >> 3;
+            height = (scale * 16) >> 3;
+            offset_x = remaining * remaining * 4;
+        } else {
+            scale = 8;
+            offset_y = 0;
+            width = 24;
+            height = 16;
+            offset_x = 0;
+        }
+        polygon = packet++;
+        ((PrimitiveTag *)polygon)->length = 9;
+        polygon->code = 0x2c;
+        polygon->x0 = polygon->x2 = (offset_x += 24) - width / 2;
+        polygon->x1 = polygon->x3 = (width + 1) / 2 + offset_x;
+        polygon->y0 = polygon->y1 = (offset_y -= 24) - (height >> 1);
+        offset_y = (short)((height + 1) / 2 + offset_y);
+        polygon->y2 = polygon->y3 = offset_y;
+        polygon->u0 = polygon->u2 = 0x90;
+        polygon->u1 = polygon->u3 = 0xa8;
+        polygon->v0 = polygon->v1 = 0x2c;
+        polygon->v2 = polygon->v3 = 0x3c;
+        if (scale > 8) {
+            polygon->u1--;
+            polygon->u3--;
+            polygon->v2--;
+            polygon->v3--;
+        }
+        polygon->clut = 0x7332;
+        polygon->tpage = 0x36;
+        polygon->r0 = polygon->g0 = polygon->b0 = 128;
+        polygon->code |= 2;
+        ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+        ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+    }
+    x = 6;
+    do {
+        delay -= 2;
+        scale = frame - delay;
+        if (scale >= 0) {
+            if (scale < 6) {
+                int remaining = 6 - scale;
+                offset_y = remaining * remaining * 2;
+                scale = remaining * 6 + 8;
+                width = (scale * 12) >> 3;
+                height = (scale * 16) >> 3;
+                offset_x = x * offset_y / 12;
+            } else {
+                scale = 8;
+                offset_y = 0;
+                width = 12;
+                height = 16;
+                offset_x = 0;
+            }
+            polygon = packet++;
+            ((PrimitiveTag *)polygon)->length = 9;
+            polygon->code = 0x2c;
+            polygon->x0 = polygon->x2 = x - width / 2 + offset_x;
+            polygon->x1 = polygon->x3 = x + (width + 1) / 2 + offset_x;
+            polygon->y0 = polygon->y1 = (offset_y -= 24) - (height >> 1);
+            height = (height + 1) / 2 + offset_y;
+            polygon->y2 = polygon->y3 = height;
+            offset_x = (value % 10) * 12;
+            offset_y = offset_x + 128;
+            polygon->u0 = polygon->u2 = offset_y;
+            offset_y = offset_x + 140;
+            polygon->u1 = polygon->u3 = offset_y;
+            polygon->v0 = polygon->v1 = 0xb0;
+            polygon->v2 = polygon->v3 = 0xc0;
+            if (scale > 8) {
+                polygon->u1--;
+                polygon->u3--;
+                polygon->v2--;
+                polygon->v3--;
+            }
+            polygon->clut = 0x7332;
+            polygon->tpage = 0x36;
+            polygon->r0 = polygon->g0 = polygon->b0 = 128;
+            ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+        }
+        value /= 10;
+        x -= 12;
+    } while (value > 0);
+    return packet;
+}
