@@ -891,6 +891,14 @@ extern VsResponseTable D_80096964;
 
 extern VsTriggerSamples D_800967C4;
 
+extern int D_80096214;
+extern int D_80096218;
+extern short D_80097CDC[3];
+extern void func_80060D4C(BpMotionState *state, int *position);
+extern int func_80062B0C(VsPlayerHeadingView *player, int turn_step, int divisor);
+extern void func_80069F64(int sample_index, int category);
+extern void func_8006AA6C(BpMotionPlayer *player);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -17800,4 +17808,1423 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
     }
     if (D_800A22E0 != 0 && initial_kind <= 0)
         D_800A22E0--;
+}
+
+// FUNCTION: VS.BIN:0x8006624C
+void func_8006624C(VsInputHistoryPlayer *player, int timer_mode, int scale)
+{
+    VsPlayerUpdateView *rider = (VsPlayerUpdateView *)player;
+    BpMotionState *terrain;
+    BpAnimationPlayback *playback;
+    VsRideTuning *tuning;
+    BpControlFlags *feedback;
+    VsUpdateHud *hud;
+    VsSpeedSettings *parameters;
+    int *position;
+    short volume;
+    short secondary_view;
+    short voice_category;
+    int last_animation;
+    int animation_part;
+    int animation_group;
+    short pitch;
+    int speed;
+    int trick_group;
+    int move_id;
+    int crashed;
+    int steer_frames;
+    int brake_frames;
+    short *airborne;
+    short *was_airborne;
+    unsigned int previous_buttons;
+    int playback_mode;
+    int end_frame;
+    int animation;
+    BpPlayerControl *motion;
+    BpScore *score;
+    int slope;
+    int aux;
+    int pitch_delta;
+    int heading;
+    int angle;
+    int direction, steering_limit;
+    int work;
+    int i;
+    int offset;
+    short previous_lap;
+    short previous_rail_state;
+    int previous_active;
+    int old_mode;
+    unsigned int slopes;
+    VsResultEntry *result;
+    int divisor, step, turn;
+    int active;
+    int rail_heading;
+    int value;
+    unsigned int buttons;
+
+    /* Snapshot the previous frame before updating motion. */
+    crashed = 0;
+    pitch = rider->rotation.vx;
+    trick_group = rider->trick_group;
+    steer_frames = rider->tuning.value_44;
+    brake_frames = rider->tuning.value_48;
+    old_mode = rider->mode_730;
+    secondary_view = rider->secondary_view;
+    pitch_delta = 0;
+    voice_category = rider->spawn->variant;
+    previous_lap = rider->lap;
+    previous_rail_state = rider->rail_state;
+    previous_active = rider->motion.action_time;
+    heading = 0;
+    rider->surfaces[0].word_18 = 0;
+    rider->reset_48c0 = 0;
+    terrain = rider->terrain;
+    rider->rotation.vx = 0;
+    rider->rotation.vz = 0;
+    rider->previous_lap = previous_lap;
+    rider->previous_rail_state = previous_rail_state;
+    rider->motion.previous_action_time = previous_active;
+    parameters = rider->parameters;
+    volume = rider->volume;
+    speed = rider->speed;
+    aux = -(old_mode == 0x1e);
+    buttons = rider->surfaces[0].kind;
+    previous_buttons = rider->surfaces[1].kind;
+    func_80093F84(&rider->rotation);
+    playback_mode = 1;
+    end_frame = 0;
+    animation = 0x24;
+    playback = &rider->playback;
+    last_animation = playback->animation.word_4e0;
+    motion = &rider->motion;
+    tuning = &rider->tuning;
+    feedback = &rider->feedback;
+    hud = &rider->hud;
+    score = &rider->score;
+    position = &rider->surfaces[0].x;
+    airborne = &rider->surfaces[0].mode;
+    was_airborne = &rider->surfaces[1].mode;
+    if (0x2b < last_animation) {
+        last_animation = last_animation - 0x2a;
+    }
+    work = last_animation - 0x26;
+    animation_part = work / 2;
+    {
+        int group = animation_part;
+        work -= group * 2;
+        animation_part = work;
+        animation_group = group;
+    }
+
+    /* The original call also passes the current move in a1. */
+    move_id = ((int (*)(VsMovePlayer *, int))func_8006A480)(
+        (VsMovePlayer *)rider, rider->selections[trick_group].fallback);
+    feedback->reverse =
+    -(unsigned short)((int)rider->direction !=
+        rider->initial_direction);
+    if (((buttons & D_8009D634) == 0) && (1U < (unsigned short)rider->jump_state - 1U)) {
+        if (rider->surfaces[0].mode == 0) {
+            if ((buttons & D_8009D628) != 0) {
+                if (rider->slow >= 0) {
+                    rider->slow = rider->slow + 1;
+                } else {
+                    rider->slow = 1;
+                }
+            } else if ((buttons & D_8009D62A) != 0) {
+                if (rider->slow <= 0) {
+                    rider->slow = rider->slow - 1;
+                } else {
+                    rider->slow = -1;
+                }
+            } else {
+                goto clear_slow;
+            }
+        }
+    } else {
+clear_slow:
+        rider->slow = 0;
+    }
+
+    /* Crouching and release impulses. */
+    if (((rider->jump_state == 2) && (motion->jump_time != 0)) &&
+        ((buttons & D_8009D632) == 0)) {
+        rider->jump_state = 3;
+        rider->impulse_applied = 0;
+    }
+    switch (rider->jump_state) {
+    case 2:
+        if (motion->jump_time != 0) {
+            if (buttons & D_8009D632) {
+                motion->jump_time++;
+            } else {
+                rider->jump_state = 3;
+                rider->impulse_applied = 0;
+            }
+        } else {
+            rider->jump_state = 0;
+        }
+        break;
+    case 3:
+        if (*was_airborne == 0) {
+            if (((short)aux == 0) && (speed < 0x8fc9)) {
+                func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
+                func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
+            }
+            if (rider->impulse_applied == 0) {
+                func_80062E28((VsPlayerImpulseView *)rider, 0);
+                rider->impulse_applied = -1;
+                if (secondary_view < 1) {
+                    func_80016860(3, volume);
+                }
+            }
+            *airborne = 2;
+            if ((motion->spin_input != 0) || (motion->roll_input != 0)
+                ) {
+                work = D_80097CDC[rand() % 3];
+                if ((secondary_view == 0) && (volume != 0)) {
+                    func_80069F64(work, voice_category);
+                }
+            }
+        }
+        break;
+    case 4:
+        if (((short)aux == 0) && (speed < 0x8fc9)) {
+            func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
+            func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
+        }
+        func_80062E28((VsPlayerImpulseView *)rider, 1);
+        *airborne = 1;
+        rider->jump_state = 0;
+        if (secondary_view < 1) {
+            func_80016860(3, volume);
+        }
+        break;
+    }
+    func_8006246C((VsSurfaceMotionPlayer *)rider);
+    /* Either sign of the weight enables the reverse-stance check. */
+    work = 0;
+    if ((unsigned int)tuning->weight > work) {
+        work = -(unsigned int)(feedback->reverse != 0);
+    }
+    func_80062828((VsSpeedPlayer *)rider, (int)*airborne, work, (buttons ^ previous_buttons) & (unsigned int)D_8009D632, timer_mode,
+        scale);
+    if ((*airborne == 0) && ((aux = rider->rail_state) == 3)) {
+        work = rider->rail_angle;
+        work = work * 4096 / 360;
+        turn = work < 0 ? -work : work;
+        if (turn > 0x355) {
+            func_80062E8C((VsPlayerDirectionalImpulseView *)rider, 0);
+            rider->rail_state = 0;
+            if (rider->motion.action_time == 0) {
+                rider->motion.action_time = 3;
+                rider->motion.action = 0;
+                rider->deceleration = rider->speed;
+                if (rider->flags && *(short *)rider->terrain != 3) {
+                    rider->falls = rider->falls + 1;
+                }
+            }
+            if (rider->volume != 0) {
+                func_80016860(7, rider->volume);
+            }
+        }
+    }
+
+    /* Accumulate the steering and rotation inputs. */
+    func_8006C868((VsSurfaceMotionPlayer *)rider);
+    func_8006A6F0((VsInputPlayer *)rider, 0);
+    if ((rider->jump_state == 2) && ((buttons & D_8009D632) != 0)) {
+        if ((buttons & D_8009D62E) && (previous_buttons & D_8009D62E)) {
+            if (tuning->value_28 < speed) {
+                motion->spin_input++;
+            }
+        } else if (motion->spin_input > 0) {
+            motion->spin_input = 0;
+        }
+        if ((buttons & D_8009D62C) && (previous_buttons & D_8009D62C)) {
+            if (tuning->value_28 < speed) {
+                motion->spin_input--;
+            }
+        } else if (motion->spin_input < 0) {
+            motion->spin_input = 0;
+        }
+        if ((buttons & D_8009D628) && (previous_buttons & D_8009D628)) {
+            if (tuning->value_28 < speed) {
+                motion->roll_input++;
+            }
+        } else if (motion->roll_input > 0) {
+            motion->roll_input = 0;
+        }
+        if ((buttons & D_8009D62A) && (previous_buttons & D_8009D62A)) {
+            if (tuning->value_28 < speed) {
+                motion->roll_input--;
+            }
+        } else if (motion->roll_input < 0) {
+            motion->roll_input = 0;
+        }
+    }
+    if (!(((motion->action_time == 0) &&
+        ((((rider->short_jump != 0 || (last_animation != 2)) &&
+        (rider->jump_state != 2)) &&
+        (rider->transition == 0)))))) {
+        steer_frames = 0;
+        brake_frames = 0;
+        if (*airborne == 0) {
+            if ((buttons & D_8009D634) != 0) {
+                work = func_80062B0C((VsPlayerHeadingView *)rider,
+                    tuning->response_scale,
+                    tuning->value_38);
+                if (rider->direction) {
+                    if (work) goto decrease_timer;
+                    goto reset_timer;
+                }
+            } else {
+                work = func_80062B0C((VsPlayerHeadingView *)rider, tuning->response, tuning->value_30);
+            }
+            if (rider->direction == 0 ? !work : work) {
+decrease_timer:
+                motion->reverse_timer--;
+            } else {
+reset_timer:
+                motion->reverse_timer = 15;
+            }
+        }
+    } else {
+        if ((buttons & D_8009D634) != 0) {
+            if (steer_frames > 0) {
+                if (buttons & D_8009D62E) {
+                    end_frame = 6;
+                }
+            } else if (steer_frames < 0) {
+                if (buttons & D_8009D62C) {
+                    end_frame = 6;
+                }
+            }
+            steer_frames = 0;
+            if (rider->steering >= 0 && (buttons & D_8009D62E) &&
+                !(previous_buttons & D_8009D62C)) {
+                if (0 < brake_frames) {
+                    heading = brake_frames * D_80096218;
+                    heading = heading > 0x71 ? 0x71 : heading;
+                }
+                brake_frames = brake_frames + 1;
+            } else if (brake_frames > 0) {
+                brake_frames = 0;
+            }
+            if (((rider->steering < 1) && ((buttons & D_8009D62C) != 0)) &&
+                ((previous_buttons & D_8009D62E) == 0)) {
+                if (brake_frames < 0) {
+                    heading = brake_frames * D_80096218;
+                    heading = heading < -0x71 ? -0x71 : heading;
+                }
+                brake_frames = brake_frames - 1;
+            }
+            else if (brake_frames < 0) {
+                brake_frames = 0;
+            }
+        } else {
+            if (brake_frames > 0) {
+                if (buttons & D_8009D62E) {
+                    end_frame = 6;
+                }
+            } else if (brake_frames < 0) {
+                if (buttons & D_8009D62C) {
+                    end_frame = 6;
+                }
+            }
+            brake_frames = 0;
+            if (rider->steering >= 0 && (buttons & D_8009D62E) &&
+                !(previous_buttons & D_8009D62C)) {
+                if (0 < steer_frames) {
+                    value = tuning->value_28;
+                    heading = steer_frames * D_80096214;
+                    if (speed < value) {
+                        work = 0x71;
+                    } else {
+                        int limit = tuning->value_24;
+                        if (speed < limit) {
+                            aux = 0x71 - tuning->response;
+                            if (aux < 0) aux = 0;
+                            aux = aux * ((limit - speed) >> 6);
+                            work = limit - value;
+                            work = aux / (work >> 6) + tuning->response;
+                        } else {
+                            work = tuning->response;
+                        }
+                    }
+                    heading = heading > work ? work : heading;
+                }
+                steer_frames = steer_frames + 1;
+            } else if (steer_frames > 0) {
+                steer_frames = 0;
+            }
+            if (((rider->steering < 1) && ((buttons & D_8009D62C) != 0)) &&
+                ((previous_buttons & D_8009D62E) == 0)) {
+                if (steer_frames < 0) {
+                    value = tuning->value_28;
+                    heading = steer_frames * D_80096214;
+                    if (speed < value) {
+                        work = 0x71;
+                    } else {
+                        int limit = tuning->value_24;
+                        if (speed < limit) {
+                            aux = 0x71 - tuning->response;
+                            if (aux < 0) aux = 0;
+                            aux = aux * ((limit - speed) >> 6);
+                            work = limit - value;
+                            work = aux / (work >> 6) + tuning->response;
+                        } else {
+                            work = tuning->response;
+                        }
+                    }
+                    heading = heading < -work ? -work : heading;
+                }
+                steer_frames = steer_frames - 1;
+            }
+            else if (steer_frames < 0) {
+                steer_frames = 0;
+            }
+        }
+        if (*airborne == 0) {
+            aux = rider->slope_z;
+            if (rider->direction == 0) {
+                aux = -aux;
+            }
+            if (((aux < 0) && (heading < 0)) || ((0 < aux && (0 < heading)))) {
+                if (aux < 0) {
+                    aux = -aux;
+                }
+                if (aux > 512) aux = 512;
+                heading += (heading * aux) >> 9;
+            }
+            if (rider->slow < 0) {
+                heading = heading >> 2;
+            }
+        } else {
+            if (motion->spin_input != 0) {
+                aux = motion->spin_input;
+                if (aux > 100 || aux < -100) {
+                    if (aux >= 0) aux = SquareRoot0(aux);
+                    else aux = -SquareRoot0(-aux);
+                } else {
+                    aux /= 10;
+                }
+                aux = aux * *(int *)(parameters->unknown_00 + 4) / 4096;
+                if (rider->secondary_pitch != 0) {
+                    heading += aux * 12;
+                } else {
+                    heading += aux * 28;
+                }
+                if (motion->spin_input > 0 ? heading < 0 : heading > 0) {
+                    heading = motion->spin_input > 0 ? 1 : -1;
+                }
+                rider->motion.spin_total += heading;
+                motion->spin_count = (rider->motion.spin_total + 512) >> 11;
+            }
+        }
+        if (rider->rail_state == 0) {
+            rider->rotation.vy =
+            rider->rotation.vy + (short)heading;
+        }
+        if (*airborne != 0) {
+            int pitch_motion = motion->roll_input;
+            if (pitch_motion != 0) {
+                pitch_delta = pitch_motion;
+                if (pitch_delta >= 0) pitch_delta = SquareRoot0(pitch_delta);
+                else pitch_delta = -SquareRoot0(-pitch_delta);
+                direction = rider->direction;
+                if (direction != 0) pitch_delta = -pitch_delta;
+                pitch_delta = pitch_delta * 0xc;
+                pitch_delta = pitch_delta * *(int *)(parameters->unknown_00 + 4) / 4096;
+                turn = rider->motion.roll_total + (direction ? -pitch_delta : pitch_delta);
+                rider->motion.roll_total = turn;
+                if (turn >= 0) {
+                    motion->roll_count = (turn + 1024) >> 12;
+                } else {
+                    work = turn - 1024;
+                    motion->roll_count = -(-work >> 12);
+                }
+            }
+            rider->secondary_pitch =
+            rider->secondary_pitch + (short)pitch_delta;
+        }
+        rider->secondary_pitch =
+        (short)(((int)rider->secondary_pitch << 0x14) >> 0x14);
+        if ((*airborne == 0) && (rider->rail_state == 0)) {
+            if ((buttons & D_8009D634) != 0) {
+                step = tuning->response_scale;
+                divisor = tuning->value_38;
+            } else {
+                step = tuning->response;
+                divisor = tuning->value_30;
+            }
+            func_80062B0C((VsPlayerHeadingView *)rider, step, divisor);
+        }
+    }
+    work = rider->steering;
+    if ((buttons & D_8009D62C) && work <= 0) {
+        work--;
+    } else if ((buttons & D_8009D62E) && work >= 0) {
+        work++;
+    } else if (work != 0) {
+        work = work > 0 ? work - 1 : work + 1;
+    }
+    steering_limit = *(short *)(parameters->unknown_00 + 0xc);
+    if (work > steering_limit || (steering_limit = -steering_limit, work < steering_limit)) {
+        work = steering_limit;
+    }
+    rider->steering = work;
+    work = rider->velocity.vx;
+    aux = rider->velocity.vz;
+    if (rider->direction == 0) {
+        angle = ratan2(-work, -aux);
+    } else {
+        angle = ratan2(work, aux);
+    }
+    pitch_delta = (int)((unsigned int)(angle - rider->rotation.vy) << 20) >> 20;
+    if (*airborne == 0) {
+        if ((rider->transition == 0) &&
+            (((buttons ^ previous_buttons) & buttons & D_8009D632) != 0)) {
+            rider->jump_state = 1;
+        }
+        if (pitch_delta + 0x400U >= 0x801) {
+            if (*was_airborne != 0) {
+                if (motion->action != 4) {
+                    rider->direction = rider->direction ? 0 : 42;
+                    angle -= 0x800;
+                    feedback->reverse = ~feedback->reverse;
+                }
+            } else {
+                motion->reverse_timer--;
+            }
+        } else {
+            motion->reverse_timer = 15;
+        }
+        if (((motion->reverse_timer < 1) &&
+            (tuning->value_28 / 2 < speed)) &&
+            (playback->animation.word_4e8 != 3)) {
+            rider->direction =
+            -(unsigned short)(rider->direction == 0) & 0x2a;
+            playback->animation.word_4e8 = 1;
+        }
+
+        /* Resolve the landing and record any completed trick. */
+        if ((*was_airborne != 0) && (*airborne == 0)) {
+            if ((playback->animation.word_4e8 != 3) && (last_animation - 0x17U < 0xd)) {
+                rider->rotation.vy = angle;
+                hud->countdown = 0x3c;
+                if (crashed == 0) {
+                    if (rider->motion.action_time == 0) {
+                        rider->motion.action_time = 3;
+                        rider->motion.action = 0;
+                        rider->deceleration = rider->speed;
+                        if (rider->flags && *(short *)rider->terrain != 3) {
+                            rider->falls = rider->falls + 1;
+                        }
+                    }
+                    if (rider->volume != 0) {
+                        func_80016860(7, rider->volume);
+                    }
+                    crashed = -1;
+                }
+            }
+            work = rider->speed;
+            if (rider->air_time >= 31 && work > tuning->value_28) {
+                work = __builtin_abs(pitch_delta);
+                if (0x400 < work) {
+                    work = 0x800 - work;
+                }
+                work += *(short *)(parameters->unknown_00 + 8);
+                if (tuning->turn <= work)
+                    {
+                    hud->countdown = 0x3c;
+                    if (crashed == 0) {
+                        if (rider->motion.action_time == 0) {
+                            rider->motion.action_time = 3;
+                            rider->motion.action = 0;
+                            rider->deceleration = rider->speed;
+                            if (rider->flags && *(short *)rider->terrain != 3) {
+                                rider->falls =
+                                rider->falls + 1;
+                            }
+                        }
+                        if (rider->volume != 0) {
+                            func_80016860(7, rider->volume);
+                        }
+                        crashed = -1;
+                    }
+                    rider->rotation.vy = angle;
+                    rider->velocity.vx = rider->velocity.vx * 35 / 100;
+                    rider->velocity.vy = rider->velocity.vy * 35 / 100;
+                    rider->velocity.vz = rider->velocity.vz * 35 / 100;
+                    rider->speed = rider->speed * 35 / 100;
+                }
+                rider->short_jump = 0;
+            } else {
+                rider->short_jump = -1;
+            }
+            if ((motion->turn_timer != 0) ||
+                (0x800 < (unsigned short)(rider->secondary_pitch + 0x400U))) {
+                hud->countdown = 0x3c;
+                if (crashed == 0) {
+                    if (motion->turn_timer != 0) {
+                        if (rider->motion.action_time == 0) {
+                            int state;
+                            rider->motion.action_time = 1;
+                            state = 1;
+                            if (motion->turn_timer > 0) {
+                                state = 2;
+                            }
+                            rider->motion.action = state;
+                            rider->deceleration = rider->speed;
+                            if (rider->flags && *(short *)rider->terrain != 3) {
+                                rider->falls++;
+                            }
+                        }
+                    } else if (rider->motion.action_time == 0) {
+                        rider->motion.action_time = 3;
+                        rider->motion.action = 0;
+                        rider->deceleration = rider->speed;
+                        if (rider->flags && *(short *)rider->terrain != 3) {
+                            rider->falls++;
+                        }
+                    }
+                    if (rider->volume != 0) {
+                        func_80016860(7, rider->volume);
+                    }
+                    crashed = -1;
+                }
+                rider->rotation.vy = angle;
+                rider->velocity.vx = rider->velocity.vx * 35 / 100;
+                rider->velocity.vy = rider->velocity.vy * 35 / 100;
+                rider->velocity.vz = rider->velocity.vz * 35 / 100;
+                rider->speed = rider->speed * 35 / 100;
+            }
+            score->total = func_80069FF8((VsScorePlayer *)rider, score);
+            if (rider->score_pending != 0) {
+                aux = -1;
+                if (motion->action_time != 0) {
+                    hud->value_14 = -1;
+                } else {
+                    if (score->move_bonus[0] || score->rotation_bonus[0] ||
+                        score->rotation_bonus[1]) {
+                        /* VS disables every landing sample. Keeping the score
+                           bands used by BP and TM preserves the observed score
+                           reload, though the thresholds are not visible in VS. */
+                        work = score->total;
+                        if (work < 600) aux = -1;
+                        else if (work < 700) aux = -1;
+                        else if (work < 800) aux = -1;
+                        else if (work < 900) aux = -1;
+                        else aux = -1;
+                        hud->value_14 = 1;
+                    } else {
+                        hud->value_14 = 0;
+                        score->total = 0;
+                        score->unknown_26 = 0;
+                    }
+                }
+                if (((-1 < aux) && (secondary_view == 0)) && (volume != 0)) {
+                    func_80069F20(aux);
+                }
+                feedback->popup_timer = 0x5a;
+                feedback->value_08 = 0xfc00;
+                if (((int)rider->entry_index <
+                    (int)rider->entry_count) &&
+                    (rider->entries != 0)) {
+                    if (-1 < secondary_view) {
+                        result = (VsResultEntry *)(rider->entry_index * sizeof(VsResultEntry) + (unsigned int)rider->entries);
+                        *result = *(VsResultEntry *)score;
+                        motion->score_total = motion->score_total + (short)score->total;
+                    }
+                    rider->entry_index = rider->entry_index + 1;
+                    hud->value_10 = 0;
+                    hud->value_4c = 0;
+                }
+                rider->score_pending = 0;
+            }
+            feedback->move_finished = 0;
+            motion->jump_time = 0;
+            motion->spin_input = 0;
+            motion->roll_input = 0;
+            rider->secondary_pitch = 0;
+            rider->motion.spin_total = 0;
+            rider->motion.roll_total = 0;
+            rider->jump_state = 0;
+            motion->spin_timer = -1;
+            motion->roll_timer = -1;
+            for (i = 0; i < 2; i++) {
+                for (work = 0; work < 2; work++) {
+                    rider->motion.entries[i][work].value_0a = 0;
+                }
+            }
+            rider->value_4904 = 0;
+            if (*was_airborne == 2) {
+                terrain->word_190 = 30;
+            }
+            turn = func_80065E98((int *)tuning,
+                (int)rider->tuning_mode);
+            value = rider->air_time;
+            rider->tuning_result = (short)turn;
+            value *= 4;
+            work = value + 48;
+            work = work > 255 ? 255 : work;
+            if ((secondary_view < 1) && (volume != 0)) {
+                /* This call passes the full clamped volume in a1. */
+                ((int (*)(int, int))func_80016860)(tuning->unknown_4c, work);
+            }
+        }
+        if ((rider->reset_48b8 != 0) &&
+            (rider->state_148 == 0)) {
+            rider->reset_48c0 = -1;
+        }
+        trick_group = 0;
+        hud->value_48 = 0;
+        rider->air_time = 0;
+        rider->trick_phase = 0;
+        for (i = 0; i < 2; i++) {
+            rider->selections[i].fallback = 0;
+            rider->selections[i].override = 0;
+            rider->move_slot[i] = 0;
+        }
+        rider->last_heading = rider->rotation.vy;
+    } else {
+        if (*was_airborne == 0) {
+            feedback->value_0a = 0x3c;
+            feedback->value_0c = 0x400;
+            feedback->value_18 = 0;
+            motion->spin_count = 0;
+            motion->roll_count = 0;
+            motion->move_duration = 0;
+            /* A held input can be -1. Compare against the cleared combined flag. */
+            i = 0;
+            if (((unsigned int)rider->motion.entries[0][0].value_0a > i) ||
+                (rider->motion.entries[0][1].value_0a != 0)) {
+                work = motion->spin_input;
+                if (work > 0) {
+                    if (work < 30) {
+                        work = 30;
+                    }
+                } else if (work > -30) {
+                    work = -30;
+                }
+                motion->spin_input = work;
+                work = __builtin_abs(work);
+                motion->spin_timer = work ? work / 10 + 1 : -1;
+                i = -1;
+            }
+            if ((rider->motion.entries[1][0].value_0a != 0) ||
+                (rider->motion.entries[1][1].value_0a != 0)) {
+                work = motion->roll_input;
+                if (work > 0) {
+                    if (work < 30) {
+                        work = 30;
+                    }
+                } else if (work > -30) {
+                    work = -30;
+                }
+                motion->roll_input = work;
+                work = __builtin_abs(work);
+                motion->roll_timer = work ? work / 10 + 1 : -1;
+                i = -1;
+            }
+            playback->animation.word_4e8 = 1;
+            if (rider->transition == 0) {
+                rider->jump_state = 3;
+                rider->impulse_applied = -1;
+            }
+            score->move_bonus[0] = 0;
+            score->move_bonus[1] = 0;
+            score->duration_bonus = '\0';
+            score->heading_bonus = '\0';
+            score->reverse_bonus = '\0';
+            score->unknown_07 = 0;
+            score->unknown_08[0] = 0;
+            score->rotation_bonus[0] = 0;
+            score->rotation_bonus[1] = 0;
+            score->combined_bonus = 0;
+            score->distance_bonus = 0;
+            score->total = 0;
+            score->height = speed;
+            score->move_index[0] = -1;
+            score->move_index[1] = -1;
+            score->rotations[0] = 0;
+            score->rotations[1] = 0;
+            /* The result entry extends past the shared score. */
+            *(short *)(score + 1) = 0;
+            score->combined_flag = i;
+            score->unknown_26 = -1;
+            score->origin_x = position[0];
+            score->origin_z = position[2];
+            score->reverse =
+            -((int)rider->direction != rider->initial_direction
+                ) & 0x28;
+        }
+        if ((secondary_view < 0) && (rider->score_pending != 0)) {
+            if ((rider->entry_index < rider->entry_count) &&
+                (rider->entries != 0)) {
+                rider->entry_index = rider->entry_index + 1;
+                hud->value_10 = 0;
+                hud->value_4c = 0;
+            }
+            rider->score_pending = 0;
+        }
+        if (rider->jump_state != 3) {
+            rider->jump_state = 0;
+        }
+        if (last_animation == 6) {
+            motion->spin_timer = -1;
+            motion->roll_timer = -1;
+        }
+        hud->value_48 = -1;
+        if (rider->rail_state == 0) {
+            rider->air_time = rider->air_time + 1;
+        }
+    }
+    if ((motion->action_time != 0) || (motion->turn_timer != 0)) {
+        rider->jump_state = 0;
+        motion->jump_time = 0;
+        rider->motion.spin_total = 0;
+        rider->motion.roll_total = 0;
+    }
+
+    /* Select the animation for the current jump or crash state. */
+    if (rider->jump_state == 3 && *airborne != 0 &&
+        move_id != 0 && motion->action_time == 0 && motion->turn_timer == 0) {
+        rider->jump_state = *airborne == 1 ? 4 : 5;
+    }
+    switch (rider->jump_state) {
+    case 1:
+        animation = 4;
+        break;
+    case 2:
+        animation = -1;
+        break;
+    case 3:
+        animation = 5;
+        work = motion->spin_input;
+        if (((work != 0) &&
+            (-1 < motion->spin_timer)) &&
+            (animation = 0x10, 0 < work)) {
+            animation = 0x11;
+        }
+        work = motion->roll_input;
+        if (((work != 0) && (-1 < motion->roll_timer)) &&
+            (animation = 0x13, 0 < work)) {
+            animation = 0x12;
+        }
+        playback_mode = playback->animation.word_4e8;
+        break;
+    case 0:
+    case 4:
+    case 5:
+        if (motion->action_time != 0) {
+            switch (motion->action) {
+            case 1:
+                animation = 10;
+                if (secondary_view == 0 && volume != 0 && last_animation == 10 && playback->animation.word_4e4 == 20) {
+                    func_80069F64(20, voice_category);
+                }
+                break;
+            case 2:
+                animation = 11;
+                if (secondary_view == 0 && volume != 0 && last_animation == 11 && playback->animation.word_4e4 == 20) {
+                    func_80069F64(20, voice_category);
+                }
+                break;
+            case 3:
+            case 4:
+                if (*airborne == 0 && motion->action_time == 1) {
+                    animation = 15;
+                    if (secondary_view == 0 && volume != 0 && playback->animation.word_4e4 == 1) {
+                        func_80069F64(23, voice_category);
+                    }
+                } else {
+                    animation = motion->action == 3 ? 9 : 14;
+                }
+                break;
+            case 0:
+            default:
+                animation = 7;
+                if (*airborne == 0 && motion->action_time == 1) {
+                    animation = 8;
+                } else {
+                    playback_mode = 2;
+                }
+                break;
+            }
+            motion->jump_time = 0;
+            motion->spin_input = 0;
+            motion->roll_input = 0;
+            motion->turn_timer = 0;
+            motion->turn_direction = 0;
+            break;
+        } else {
+            int lean = motion->turn_timer;
+            if (lean != 0) {
+                if (lean > 0) {
+                    if (((buttons ^ previous_buttons) & buttons & D_8009D62C) != 0) {
+                        motion->turn_timer = 0;
+                        motion->turn_direction = 0;
+                        if (*airborne != 0 && rider->selections[trick_group].fallback != 0) {
+                            rider->move_started = 0;
+                            rider->trick_phase = 1;
+                            animation = 6;
+                        }
+                    } else if (--motion->turn_timer != 0) {
+                        animation = 13;
+                    } else {
+                        hud->countdown = 60;
+                        animation = 11;
+                        if (crashed == 0) {
+                            if (rider->motion.action_time == 0) {
+                                rider->motion.action_time = 1;
+                                rider->motion.action = 2;
+                                rider->deceleration = rider->speed;
+                                if (rider->flags && *(short *)rider->terrain != 3) {
+                                    rider->falls =
+                                    rider->falls + 1;
+                                }
+                            }
+                            if (rider->volume != 0) {
+                                func_80016860(7, rider->volume);
+                            }
+                        }
+                    }
+                } else {
+                    if (((buttons ^ previous_buttons) & buttons & D_8009D62E) != 0) {
+                        motion->turn_timer = 0;
+                        motion->turn_direction = 0;
+                        if (*airborne != 0 && rider->selections[trick_group].fallback != 0) {
+                            rider->move_started = 0;
+                            rider->trick_phase = 1;
+                            animation = 6;
+                        }
+                    } else if (++motion->turn_timer != 0) {
+                        animation = 12;
+                    } else {
+                        hud->countdown = 60;
+                        animation = 10;
+                        if (crashed == 0) {
+                            if (rider->motion.action_time == 0) {
+                                rider->motion.action_time = 1;
+                                rider->motion.action = 1;
+                                rider->deceleration = rider->speed;
+                                if (rider->flags && *(short *)rider->terrain != 3) {
+                                    rider->falls =
+                                    rider->falls + 1;
+                                }
+                            }
+                            if (rider->volume != 0) {
+                                func_80016860(7, rider->volume);
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+            if (*airborne != 0) {
+                int current_move = rider->selections[trick_group].fallback;
+                if (current_move == 0) {
+                    if (move_id != 0) {
+                        animation = move_id;
+                        rider->selections[trick_group].fallback = animation;
+                        rider->move_started = -1;
+                        if ((secondary_view == 0) && (volume != 0)) {
+                            work = rand() % 3 + 15;
+                            func_80069F64(work, voice_category);
+                        }
+                    } else {
+                        animation = 6;
+                        work = motion->spin_input;
+                        if ((work != 0) &&
+                            (-1 < motion->spin_timer)) {
+                            animation = 0x10;
+                            if (0 < work) {
+                                animation = 0x11;
+                            }
+                            playback_mode = playback->animation.word_4e8;
+                            if (playback_mode == 0 || playback_mode == 2) {
+                                playback_mode = 1;
+                            }
+                        }
+                        work = motion->roll_input;
+                        if ((work != 0) && (-1 < motion->roll_timer)) {
+                            animation = 0x13;
+                            if (0 < work) {
+                                animation = 0x12;
+                            }
+                            playback_mode = playback->animation.word_4e8;
+                            if (playback_mode == 0 || playback_mode == 2) {
+                                playback_mode = 1;
+                            }
+                        }
+                    }
+                }
+                else if (rider->move_started != 0) {
+                    if (move_id != current_move) {
+                        rider->move_started = 0;
+                    }
+                    animation = playback->animation.word_4dc;
+                    if ((int)animation < 0) {
+                        motion->move_duration = motion->move_duration + 1;
+                    }
+                } else {
+                    if ((move_id != 0) && (rider->trick_phase == 0)) {
+                        aux = 0;
+                        if (!rider->selections[trick_group].override) {
+                            work = current_move;
+                            for (offset = 0; D_80097C58[offset].id; offset++) {
+                                if (D_80097C58[offset].alias == move_id) {
+                                    if ((int)D_80097C58[offset].id == work) {
+                                        rider->selections[trick_group].override = move_id;
+                                        aux = -1;
+                                        if ((secondary_view == 0) && (volume != 0)) {
+                                            func_80069F64(rand() % 2 + 18, voice_category);
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        if ((((aux == 0) && (trick_group == 0)) &&
+                            (move_id != (int)rider->selections[0].fallback)) &&
+                            (move_id != (int)rider->selections[0].override)) {
+                            if (rider->selections[1].fallback == 0) {
+                                rider->selections[1].fallback = move_id;
+                                if ((secondary_view == 0) && (volume != 0)) {
+                                    func_80069F64(rand() % 3 + 15, voice_category);
+                                }
+                            }
+                            else if ((rider->selections[1].override == 0)) {
+                                work = rider->selections[1].fallback;
+                                for (offset = 0; D_80097C58[offset].id; offset++) {
+                                    if (D_80097C58[offset].alias == move_id) {
+                                        if (((D_80097C58[offset].id == work) &&
+                                            (rider->selections[1].override = move_id, secondary_view == 0)) &&
+                                            (volume != 0)) {
+                                            func_80069F64(rand() % 2 + 18, voice_category);
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    /* The two signed move IDs at 0xc42 form a pair per group. */
+                    work = rider->move_slot[trick_group];
+                    if ((last_animation != *(short *)(((VsInputHistoryPlayer *)rider)->unknown_06d8 +
+                                           trick_group * 4 + 0x56a + work * 2))
+                        || (playback->animation.word_4dc != -1)) goto update_trick;
+                    if (rider->trick_phase == 0 && work == 0 &&
+                        rider->selections[trick_group].override != 0) {
+                        rider->move_slot[trick_group] = 1;
+                        motion->move_duration = 0;
+                    } else if (rider->trick_phase == 0 && trick_group == 0 &&
+                               rider->selections[1].fallback != 0) {
+                        trick_group = 1;
+                        rider->move_slot[0] = 0;
+                        motion->move_duration = 0;
+                    } else if (rider->trick_phase == 0) {
+                        if (move_id != *(short *)(((VsInputHistoryPlayer *)rider)->unknown_06d8 +
+                                           trick_group * 4 + 0x56a + work * 2)) {
+                            rider->trick_phase++;
+                        }
+                    } else if (work != 0) {
+                        rider->move_slot[trick_group] = 0;
+                    } else {
+                        rider->trick_phase++;
+                    }
+update_trick:
+                    if ((rider->trick_phase == 0) &&
+                        (playback->animation.word_4dc < 0)) {
+                        motion->move_duration = motion->move_duration + 1;
+                    }
+                    if (((playback->animation.word_4e8 == 3) && (last_animation == 0x18)) &&
+                        (playback->animation.word_4e4 == 4)) {
+                        rider->trick_phase = 2;
+                    }
+                    if (rider->trick_phase != 0) {
+                        if (rider->trick_phase != 1) {
+                            animation = 6;
+                            goto reset_feedback;
+                        }
+                        playback_mode = 3;
+                    }
+                    work = rider->move_slot[trick_group];
+                    animation = *(short *)(((VsInputHistoryPlayer *)rider)->unknown_06d8 +
+                                           trick_group * 4 + 0x56a + work * 2);
+                    break;
+reset_feedback:
+                    feedback->move_finished = 0;
+                }
+            } else if (*was_airborne != 0) {
+                animation = 2;
+            } else {
+                if (last_animation == 2 && rider->short_jump == 0) {
+                    int finished = playback->animation.word_4dc == -1;
+                    animation = 2 + finished;
+                } else if (steer_frames != 0) {
+                    animation = 0x28 + ((unsigned int)~steer_frames >> 31);
+                } else if (brake_frames != 0) {
+                    animation = 0x26 + ((unsigned int)~brake_frames >> 31);
+                } else if (last_animation == 2) {
+                    int finished = playback->animation.word_4dc == -1;
+                    animation = 2 + finished;
+                } else {
+                    if ((last_animation == 3) && (playback->animation.word_4dc != -1)) {
+                        animation = 3;
+                        break;
+                    }
+                    if (rider->slow != 0) {
+                        animation = 0x2b;
+                        if (0 < rider->slow) {
+                            animation = 0x2a;
+                        }
+                        playback_mode = 1;
+                        break;
+                    }
+                    if (animation_part >= 0 && animation_group >= 0) {
+                        if ((playback->animation.word_4dc != -1) ||
+                            ((playback->animation.word_4e8 != 3 && (last_animation != 3)))) {
+                            playback_mode = 3;
+                            animation = last_animation;
+                        }
+                    } else {
+                        if (1U < (unsigned short)rider->rail_state - 1U) {
+                            switch ((int)rider->transition) {
+                            case 0:
+                            case 3:
+                            case 4:
+                                if ((((buttons ^ previous_buttons) & buttons & D_8009D642) != 0) &&
+                                    (rider->transition != 4)) {
+                                    rider->transition = 1;
+                                }
+                                if ((((buttons ^ previous_buttons) & buttons & D_8009D63E) != 0) &&
+                                    (rider->transition != 3)) {
+                                    rider->transition = 2;
+                                }
+                                break;
+                            case 1:
+                                if (((buttons ^ previous_buttons) & buttons & D_8009D63E) != 0) {
+                                    rider->transition = 3;
+                                }
+                                break;
+                            case 2:
+                            default:
+                                if (((buttons ^ previous_buttons) & buttons & D_8009D642) != 0) {
+                                    rider->transition = 4;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        }
+    }
+    if ((((motion->previous_action_time == 0) && (motion->action_time != 0)) && (secondary_view == 0)) &&
+        (volume != 0)) {
+        switch (motion->action) {
+        case 0:
+            work = 20;
+            aux = 12;
+            break;
+        case 1:
+        case 2:
+            work = 0;
+            aux = 13;
+            break;
+        case 3:
+        case 4:
+            work = 22;
+            aux = 3;
+        }
+        if (work != 0) {
+            func_80069F64(work, voice_category);
+        }
+        func_80069F20(aux);
+    }
+    if ((unsigned int)animation < 2) animation = 2;
+
+    /* Rail transitions can override the animation and slope. */
+    slopes = func_80062CC0((VsPlayerSlopeView *)rider);
+    slope = (int)slopes >> 0x10;
+    aux = (int)(short)slopes;
+    if ((*airborne == 0) && (rider->rail_state == 3)) {
+        work = 0;
+        if (((buttons ^ previous_buttons) & buttons & D_8009D642) != 0) {
+            int state;
+            playback->animation.word_4e0 = 1;
+            work = 0x58;
+            if (rider->rail_side == 0) {
+                work = 0x56;
+                animation = 0x14;
+                end_frame = 8;
+                playback_mode = 1;
+                rider->direction = 0;
+                state = 1;
+            } else {
+                animation = 0x16;
+                end_frame = 0;
+                rider->direction = 0x2a;
+                func_80065C58(playback, animation, 1, playback->animation.frame_counts[0x16]);
+                playback_mode = 3;
+                playback->animation.word_4e0 = 0x16;
+                state = 4;
+            }
+            rider->transition = state;
+            rider->rail_state = 1;
+        }
+        if (((buttons ^ previous_buttons) & buttons & D_8009D63E) != 0) {
+            int state;
+            playback->animation.word_4e0 = 1;
+            work = 0x59;
+            if (rider->rail_side == 0) {
+                work = 0x57;
+                animation = 0x3f;
+                end_frame = 8;
+                playback_mode = 1;
+                rider->direction = 0x2a;
+                state = 2;
+            } else {
+                animation = 0x40;
+                end_frame = 0;
+                rider->direction = 0;
+                func_80065C58(playback, animation, 1, playback->animation.frame_counts[0x40]);
+                playback_mode = 3;
+                playback->animation.word_4e0 = 0x40;
+                state = 3;
+            }
+            rider->transition = state;
+            rider->rail_state = 2;
+        }
+        if (work != 0) {
+            if (rider->rail_side == 0 ?
+                rider->direction == 0 : rider->direction != 0) {
+                i = rider->rail_heading + 0x800;
+            } else {
+                i = rider->rail_heading;
+            }
+            rider->rotation.vy = (int)((unsigned int)i << 20) >> 20;
+        }
+    }
+    if (rider->transition != 0) {
+        switch (rider->transition) {
+        case 1:
+            if (rider->rail_state == 0 || (animation = 0x40, rider->direction == 0)) {
+                animation = 0x14;
+            }
+            playback_mode = 1;
+            break;
+        case 2:
+            if (rider->rail_state == 0) {
+                animation = 0x15;
+            } else {
+                animation = 0x15;
+                if (rider->direction == 0) {
+                    animation = 0x16;
+                }
+            }
+            playback_mode = 1;
+            break;
+        default:
+            animation = playback->animation.word_4e0;
+            playback_mode = 3;
+            break;
+        }
+        slope = 0;
+        func_8006AA6C((BpMotionPlayer *)rider);
+    }
+    switch (animation) {
+    case 0x24:
+        work = tuning->value_24 < speed;
+        animation = work + 0x24;
+        playback_mode = 2;
+        break;
+    case 6:
+        playback_mode = 2;
+        break;
+    }
+    if ((3 < animation - 0x26U) && (1U < (unsigned short)rider->rail_state - 1U)) {
+        end_frame = 0;
+    }
+    if ((animation - 2U < 0x2a) && ((playback_mode != 3 || ((animation != 0x16 && (animation != 0x40)))))) {
+        animation = animation + rider->direction;
+    }
+    if ((((rider->jump_state == 0) && (*airborne == 0)) &&
+        (rider->rail_state == 3)) &&
+        ((motion->action_time == 0 && (motion->turn_timer == 0)))) {
+        if (rider->rail_side == 0) {
+            if (rider->rail_angle < 0) {
+                rider->direction = 0;
+                animation = 0x57;
+            } else {
+                rider->direction = 0x2a;
+                animation = 0x56;
+            }
+        } else {
+            animation = 0x58;
+            if (rider->rail_angle < 0) {
+                rider->direction = 0x2a;
+                animation = 0x59;
+            } else {
+                rider->direction = 0;
+            }
+        }
+        if ((buttons & (rider->rail_angle < 0 ? D_8009D62E : D_8009D62C)) != 0 ||
+            rider->rail_hold == 0) {
+            if (((playback->animation.word_4e8 == 3) &&
+                (0 < playback->animation.word_4dc)) ||
+                ((playback->animation.word_4e8 == 1 &&
+                (playback->animation.word_4dc < 0)))) {
+                playback_mode = 3;
+            } else {
+                playback_mode = 1;
+                rider->rail_hold = -1;
+            }
+            if (animation != playback->animation.word_4e0) {
+                playback->animation.word_4dc = -1;
+                playback_mode = 1;
+            }
+        } else {
+            playback_mode = 0;
+        }
+        end_frame = 0;
+    }
+    func_80065C58(playback, animation, playback_mode, end_frame);
+    if ((animation != -1) && (playback_mode != 0)) {
+        playback->animation.word_4e0 = animation;
+    }
+    heading = 0;
+    if (*airborne == 0) {
+        if (rider->rail_state != 0 && rider->rail_state == 3) {
+            work = rider->rail_angle;
+            work = work * 4096 / 360;
+            pitch = work;
+            if (rider->rail_side == 0) {
+                work = -work;
+                pitch = work;
+            }
+        } else {
+            pitch = slope;
+        }
+        heading = aux;
+    }
+    rider->rotation.vx = (short)pitch / 2;
+    rider->rotation.vz = (short)heading / 2;
+    func_80069B80((VsPlayerCoordinates *)rider);
+    work = (int)rider->transition;
+    rider->rotation.vx = pitch;
+    rider->rotation.vz = (short)heading;
+    if ((work == 0) ||
+        ((((1 < animation - 0x14U && (1 < animation - 0x3eU)) && (animation != 0x16)) && (animation != 0x40)))) {
+        goto clear_transition;
+    }
+    if (playback->animation.word_4dc == -1) {
+        if (((work - 1U < 2) || (animation == 0x16)) || (animation == 0x40)) {
+            rider->direction =
+            -(unsigned short)(rider->direction == 0) & 0x2a;
+            if (work - 1U < 2) {
+                rider->rotation.vy =
+                (short)((rider->rotation.vy + 0x800) * 0x10) >> 4;
+            }
+            if (*airborne != 0) {
+                rider->last_heading =
+                rider->rotation.vy;
+            }
+        }
+        rider->transition = 0;
+        rider->rail_state = 0;
+        goto finish_animation;
+    }
+    if (((1U < (unsigned short)rider->rail_state - 1U) ||
+        (playback->animation.word_4e8 != 1)) ||
+        (playback->animation.word_4e4 != 7)) goto finish_animation;
+    switch (animation) {
+    case 0x14:
+    case 0x3f:
+        work = 0x400;
+        break;
+    case 0x16:
+    case 0x40:
+        work = -0x400;
+        break;
+    }
+    rail_heading = rider->rail_heading;
+    rider->rail_state = 3;
+    rider->transition = 0;
+    rider->rail_hold = 0;
+    rider->rotation.vy = (short)((rail_heading + work) * 0x100000 >> 0x14);
+    goto finish_animation;
+clear_transition:
+    rider->transition = 0;
+finish_animation:
+    if (((*airborne == 0) && (playback->animation.word_4dc == -1)) &&
+        (active = motion->action_time, active != 0)) {
+        if ((motion->action == 3) && (1 < active)) {
+            if (rider->speed < 0x3983) {
+                motion->action_time = active - 1;
+            }
+        } else {
+            motion->action_time = motion->action_time - 1;
+        }
+    }
+    switch (rider->jump_state) {
+    case 1:
+        if (playback->animation.word_4dc == -1) {
+            rider->jump_state = 2;
+            motion->jump_time = 1;
+        }
+        else if (((previous_buttons ^ buttons) & previous_buttons & (unsigned int)D_8009D632) != 0) {
+            rider->jump_state = 0x4;
+        }
+        break;
+    case 3:
+        if (playback->animation.word_4dc == -1 &&
+            rider->transition == 0) {
+            if ((playback->animation.word_4e8 == 1) && (last_animation != 5)) {
+                if (0 < motion->spin_timer) {
+                    motion->spin_timer = motion->spin_timer - 1;
+                }
+                if (0 < motion->roll_timer) {
+                    motion->roll_timer = motion->roll_timer - 1;
+                }
+                if ((motion->spin_timer < 1) &&
+                    (motion->roll_timer < 1)) {
+                    playback->animation.word_4e8 = 3;
+                }
+            } else {
+                rider->jump_state = 0x5;
+            }
+        }
+        break;
+    }
+    if (((buttons & D_8009D63C) != 0) && ((buttons & D_8009D646) != 0)) {
+        D_800A3238 = 0;
+        D_800A3498 = 0;
+        D_800A34F8 = 0;
+    }
+
+    /* Update input history and the previous surface samples. */
+    func_80060D4C(rider->terrain, position);
+    rider->slope_x = slope;
+    rider->slope_z = aux;
+    rider->trick_group = trick_group;
+    tuning->value_44 = steer_frames;
+    tuning->value_48 = brake_frames;
+    if (motion->cooldown != 0) {
+        motion->cooldown = motion->cooldown - 1;
+    }
+    value = rider->history_count;
+    rider->frame_count = rider->frame_count + 1;
+    if (value < 0x1d4c) {
+        rider->history_count = value + 1;
+        rider->input_history[value] = (short)buttons;
+    }
+    for (i = 2; i != 0; --i) {
+        rider->surfaces[i] =
+        rider->surfaces[i - 1];
+    }
 }
