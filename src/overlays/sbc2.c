@@ -893,6 +893,25 @@ extern PACKET *GsTMDfastTNG4(TMD_P_TNG4 *primitive, VERT *vertices, PACKET *pack
 
 extern GsF_LIGHT D_8009B538[3];
 
+extern void func_80061E5C(BpMotionState *state, int *position);
+extern void func_8006355C(Sbc2SurfaceMotionPlayer *player);
+extern void func_80063918();
+extern int func_80063B88(SbcTurnPlayer *player, int turnLimit, int divisor);
+extern unsigned int func_80063D3C(Sbc2MotionHistoryPlayer *player);
+extern void func_80063EA4(Sbc2SpeedPlayer *player, int alternate);
+extern void func_80063F08(Sbc2ForcePlayer *player, int direction);
+extern void func_8006409C(Sbc2ForcePlayer *player, int direction);
+extern void func_800669BC(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+extern void func_8006A7B0(Sbc2PlayerCoordinates *player);
+extern int func_8006ABBC(Sbc2ScorePlayer *player, BpScore *score);
+extern int func_8006B044(Sbc2MovePlayer *player);
+extern void func_8006B2B4(SbcInputPlayer *player, unsigned int side);
+extern void func_8006B630(Sbc2MotionPlayer *player);
+extern void func_8006D538(Sbc2CoursePlayer *player);
+extern int D_8008D7F8;
+extern int D_8008D7FC;
+extern short D_8008EFBC[3];
+
 // FUNCTION: SBC2.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -16955,4 +16974,1414 @@ void func_8008BD94(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
     if (third != 0) {
         D_8009B538[2] = *third;
     }
+}
+
+// FUNCTION: SBC2.BIN:0x80066FB0
+void func_80066FB0(SbcTurnPlayer *base, int mode, int speed_flags)
+{
+  BpMotionState *motion;
+  BpAnimationPlayback *playback;
+  BpRiderTuning *tuning;
+  BpControlFlags *flags;
+  Sbc2HudSetup *hud;
+  BpRiderProfile *profile;
+  int *position;
+  int *previous_position;
+  short volume;
+  short player_mode;
+  short character;
+  int previous_animation;
+  int move_phase;
+  int move_group;
+  short pitch;
+  short roll;
+  int speed;
+  int move_slot;
+  int move_id;
+  int crashed;
+  int turn_frames;
+  int brake_frames;
+  short *airborne;
+  short *previous_airborne;
+  unsigned int previous_input;
+  int playback_mode;
+  int end_frame;
+  BpPlayerControl *control;
+  BpScore *score;
+  unsigned int animation;
+  int action_work;
+  int roll_step;
+  int alias_index;
+  int record_index;
+  int turn;
+  int heading;
+  int body_pitch;
+  unsigned int input;
+  short tuning_mode;
+  unsigned int angles;
+  int index_or_flag;
+  short stance_state;
+  int work;
+  short state;
+  int rider_limit;
+  int turn_limit;
+  int high_speed;
+  BpRider *rider;
+  int initial_stance;
+
+  /* Save the last surface and animation state before updating the rider. */
+  crashed = 0;
+  playback_mode = 1;
+  end_frame = 0;
+  pitch = ((Sbc2UpdatePlayer *)base)->rotation.vx;
+  move_slot = ((Sbc2UpdatePlayer *)base)->move_slot;
+  turn_frames = ((Sbc2UpdatePlayer *)base)->tuning.word_44;
+  brake_frames = ((Sbc2UpdatePlayer *)base)->tuning.word_48;
+  initial_stance = ((Sbc2UpdatePlayer *)base)->stance;
+  player_mode = (signed char)((Sbc2UpdatePlayer *)base)->status;
+  motion = ((Sbc2UpdatePlayer *)base)->motion;
+  playback = &((Sbc2UpdatePlayer *)base)->playback;
+  tuning = &((Sbc2UpdatePlayer *)base)->tuning;
+  control = &((Sbc2UpdatePlayer *)base)->control;
+  flags = &((Sbc2UpdatePlayer *)base)->flags;
+  hud = &((Sbc2UpdatePlayer *)base)->hud;
+  score = &((Sbc2UpdatePlayer *)base)->run.score;
+  profile = ((Sbc2UpdatePlayer *)base)->profile;
+  position = &((Sbc2UpdatePlayer *)base)->surfaces[0].x;
+  previous_position = &((Sbc2UpdatePlayer *)base)->surfaces[1].x;
+  airborne = &((Sbc2UpdatePlayer *)base)->surfaces[0].mode;
+  previous_airborne = &((Sbc2UpdatePlayer *)base)->surfaces[1].mode;
+  volume = ((Sbc2UpdatePlayer *)base)->volume;
+  rider = ((Sbc2UpdatePlayer *)base)->rider;
+  character = rider->character;
+  speed = ((Sbc2UpdatePlayer *)base)->speed;
+  action_work = -(initial_stance == 0x1e);
+  roll_step = 0;
+  turn = 0;
+  input = ((Sbc2UpdatePlayer *)base)->surfaces[0].kind;
+  previous_input = ((Sbc2UpdatePlayer *)base)->surfaces[1].kind;
+  ((Sbc2UpdatePlayer *)base)->surfaces[0].word_18 = 0;
+  ((Sbc2UpdatePlayer *)base)->impact = 0;
+  ((Sbc2UpdatePlayer *)base)->previous_checkpoint = ((Sbc2UpdatePlayer *)base)->checkpoint;
+  ((Sbc2UpdatePlayer *)base)->previous_course_state = ((Sbc2UpdatePlayer *)base)->course_state;
+  control->previous_action_time = control->action_time;
+  ((Sbc2UpdatePlayer *)base)->rotation.vx = 0;
+  ((Sbc2UpdatePlayer *)base)->rotation.vz = 0;
+  func_8008B3C8(&((Sbc2UpdatePlayer *)base)->rotation);
+  animation = 0x24;
+  previous_animation = playback->animation.word_4e0;
+  if (0x2b < previous_animation) {
+    previous_animation -= 0x2a;
+  }
+  work = previous_animation - 0x26;
+  move_phase = work / 2;
+  {
+    int group = move_phase;
+    work -= group * 2;
+    move_phase = work;
+    move_group = group;
+  }
+  /* The move reader is also passed the currently selected move. */
+  move_id = ((int (*)(Sbc2MovePlayer *, int))func_8006B044)
+      ((Sbc2MovePlayer *)((Sbc2UpdatePlayer *)base),
+       ((Sbc2UpdatePlayer *)base)->selections[move_slot].fallback);
+  flags->reverse = -(unsigned short)(((Sbc2UpdatePlayer *)base)->reverse != ((Sbc2UpdatePlayer *)base)->initial_reverse);
+  if (((input & D_80090FB8) == 0) && (1U < (unsigned short)((Sbc2UpdatePlayer *)base)->jump_state - 1U)) {
+    if (*airborne == 0) {
+      if (input & D_80090FAC) {
+        if (((Sbc2UpdatePlayer *)base)->direction_frames >= 0) {
+          ((Sbc2UpdatePlayer *)base)->direction_frames += 1;
+        } else {
+          ((Sbc2UpdatePlayer *)base)->direction_frames = 1;
+        }
+      } else if (input & D_80090FAE) {
+        if (((Sbc2UpdatePlayer *)base)->direction_frames <= 0) {
+          ((Sbc2UpdatePlayer *)base)->direction_frames -= 1;
+        } else {
+          ((Sbc2UpdatePlayer *)base)->direction_frames = -1;
+        }
+      } else {
+        ((Sbc2UpdatePlayer *)base)->direction_frames = 0;
+      }
+    }
+  } else {
+    ((Sbc2UpdatePlayer *)base)->direction_frames = 0;
+  }
+  if (((((Sbc2UpdatePlayer *)base)->jump_state == 2) && (control->jump_time != 0)) &&
+     ((input & D_80090FB6) == 0)) {
+    ((Sbc2UpdatePlayer *)base)->jump_state = 3;
+    ((Sbc2UpdatePlayer *)base)->jump_started = 0;
+  }
+  switch (((Sbc2UpdatePlayer *)base)->jump_state) {
+  case 2:
+    if (control->jump_time != 0) {
+      if (input & D_80090FB6) {
+        control->jump_time++;
+      } else {
+        ((Sbc2UpdatePlayer *)base)->jump_state = 3;
+        ((Sbc2UpdatePlayer *)base)->jump_started = 0;
+      }
+    } else {
+      ((Sbc2UpdatePlayer *)base)->jump_state = 0;
+    }
+    break;
+  case 3:
+    if (*previous_airborne == 0) {
+      if (((short)action_work == 0) && (speed < 0x8fc9)) {
+        func_8006409C((Sbc2ForcePlayer *)((Sbc2UpdatePlayer *)base), 0);
+        func_8006409C((Sbc2ForcePlayer *)((Sbc2UpdatePlayer *)base), 0);
+      }
+      if (((Sbc2UpdatePlayer *)base)->jump_started == 0) {
+        func_80063EA4((Sbc2SpeedPlayer *)((Sbc2UpdatePlayer *)base), 0);
+        ((Sbc2UpdatePlayer *)base)->jump_started = -1;
+        if (player_mode <= 0) {
+          func_80016860(3, volume);
+        }
+      }
+      *airborne = 2;
+      if ((control->spin_input != 0) ||
+         (control->roll_input != 0)) {
+        work = D_8008EFBC[rand() % 3];
+        if ((player_mode == 0) && (volume != 0)) {
+          func_8006AB94(work, (unsigned int)character);
+        }
+      }
+    }
+    break;
+  case 4:
+    if (((short)action_work == 0) && (speed < 0x8fc9)) {
+      func_8006409C((Sbc2ForcePlayer *)((Sbc2UpdatePlayer *)base), 0);
+      func_8006409C((Sbc2ForcePlayer *)((Sbc2UpdatePlayer *)base), 0);
+    }
+    func_80063EA4((Sbc2SpeedPlayer *)((Sbc2UpdatePlayer *)base), 1);
+    *airborne = 1;
+    ((Sbc2UpdatePlayer *)base)->jump_state = 0;
+    if (player_mode <= 0) {
+      func_80016860(3, volume);
+    }
+    break;
+  }
+
+  /* Update motion before accumulating held inputs for a jump. */
+  func_8006355C((Sbc2SurfaceMotionPlayer *)((Sbc2UpdatePlayer *)base));
+  /* Start with reverse braking disabled. The unsigned comparison treats
+     either sign of the rider adjustment as enabled. */
+  work = 0;
+  if ((unsigned int)((BpRiderTuningValues *)tuning)->word_40 > work) {
+    work = -(unsigned int)(flags->reverse != 0);
+  }
+  /* The speed update also receives both forwarded stack arguments. */
+  ((void (*)(Sbc2SpeedPlayer *, int, int, unsigned int, int, int))func_80063918)(
+      (Sbc2SpeedPlayer *)((Sbc2UpdatePlayer *)base), *airborne, work, (input ^ previous_input) & D_80090FB6, mode, speed_flags);
+  if ((*airborne == 0) && ((action_work = ((Sbc2UpdatePlayer *)base)->course_state) == 3)) {
+    int course_angle;
+    work = ((Sbc2UpdatePlayer *)base)->course_offset;
+    work = work * 4096 / 360;
+    course_angle = work;
+    if (work < 0) {
+      course_angle = -work;
+    }
+    if (course_angle > 0x355) {
+      func_80063F08((Sbc2ForcePlayer *)((Sbc2UpdatePlayer *)base), 0);
+      ((Sbc2UpdatePlayer *)base)->course_state = 0;
+      if (((Sbc2UpdatePlayer *)base)->control.action_time == 0) {
+        ((Sbc2UpdatePlayer *)base)->control.action_time = 3;
+        ((Sbc2UpdatePlayer *)base)->control.action = 0;
+        ((Sbc2UpdatePlayer *)base)->friction = ((Sbc2UpdatePlayer *)base)->speed;
+        if (((Sbc2UpdatePlayer *)base)->active != 0 && ((SbcRenderState *)((Sbc2UpdatePlayer *)base)->motion)->state != 3) {
+          ++((Sbc2UpdatePlayer *)base)->crash_count;
+        }
+      }
+      if (((Sbc2UpdatePlayer *)base)->volume != 0) {
+        func_80016860(7, ((Sbc2UpdatePlayer *)base)->volume);
+      }
+    }
+  }
+  func_8006D538((Sbc2CoursePlayer *)((Sbc2UpdatePlayer *)base));
+  func_8006B2B4((SbcInputPlayer *)((Sbc2UpdatePlayer *)base), 0);
+  if ((((Sbc2UpdatePlayer *)base)->jump_state == 2) && ((input & D_80090FB6) != 0)) {
+    if ((input & D_80090FB2) && (previous_input & D_80090FB2)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->spin_input++;
+      }
+    } else if (0 < control->spin_input) {
+      control->spin_input = 0;
+    }
+    if ((input & D_80090FB0) && (previous_input & D_80090FB0)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->spin_input--;
+      }
+    } else if (control->spin_input < 0) {
+      control->spin_input = 0;
+    }
+    if ((input & D_80090FAC) && (previous_input & D_80090FAC)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->roll_input++;
+      }
+    } else if (0 < control->roll_input) {
+      control->roll_input = 0;
+    }
+    if ((input & D_80090FAE) && (previous_input & D_80090FAE)) {
+      if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
+        control->roll_input--;
+      }
+    } else if (control->roll_input < 0) {
+      control->roll_input = 0;
+    }
+  }
+
+  /* Resolve ground steering and airborne rotation. */
+  if (control->action_time != 0 || (((Sbc2UpdatePlayer *)base)->landing == 0 && previous_animation == 2) ||
+      ((Sbc2UpdatePlayer *)base)->jump_state == 2 || ((Sbc2UpdatePlayer *)base)->course_input != 0) {
+    turn_frames = 0;
+    brake_frames = 0;
+    if (*airborne == 0) {
+      if (input & D_80090FB8) {
+        work = func_80063B88((SbcTurnPlayer *)((Sbc2UpdatePlayer *)base), ((BpRiderTuningValues *)tuning)->word_34,
+                                ((BpRiderTuningValues *)tuning)->word_38);
+        if (((Sbc2UpdatePlayer *)base)->reverse ? work : !work) {
+          control->reverse_timer--;
+        } else {
+          control->reverse_timer = 15;
+        }
+      } else {
+        work = func_80063B88((SbcTurnPlayer *)((Sbc2UpdatePlayer *)base), ((BpRiderTuningValues *)tuning)->word_2c,
+                                ((BpRiderTuningValues *)tuning)->word_30);
+        if (((Sbc2UpdatePlayer *)base)->reverse ? work : !work) {
+          control->reverse_timer--;
+        } else {
+          control->reverse_timer = 15;
+        }
+      }
+    }
+  } else {
+    if (input & D_80090FB8) {
+      if (turn_frames > 0) {
+        if (input & D_80090FB2) {
+          end_frame = 6;
+        }
+      } else if (turn_frames < 0 && (input & D_80090FB0)) {
+        end_frame = 6;
+      }
+      turn_frames = 0;
+      if (((Sbc2UpdatePlayer *)base)->steering >= 0 && (input & D_80090FB2) &&
+          !(previous_input & D_80090FB0)) {
+        if (brake_frames > 0) {
+          turn = brake_frames * D_8008D7FC;
+          turn = turn > 0x71 ? 0x71 : turn;
+        }
+        brake_frames++;
+      } else if (brake_frames > 0) {
+        brake_frames = 0;
+      }
+      if (((Sbc2UpdatePlayer *)base)->steering <= 0 && (input & D_80090FB0) &&
+          !(previous_input & D_80090FB2)) {
+        if (brake_frames < 0) {
+          turn = brake_frames * D_8008D7FC;
+          turn = turn < -0x71 ? -0x71 : turn;
+        }
+        brake_frames--;
+      } else if (brake_frames < 0) {
+        brake_frames = 0;
+      }
+    } else {
+      if (brake_frames > 0) {
+        if (input & D_80090FB2) {
+          end_frame = 6;
+        }
+      } else if (brake_frames < 0 && (input & D_80090FB0)) {
+        end_frame = 6;
+      }
+      brake_frames = 0;
+      if (((Sbc2UpdatePlayer *)base)->steering >= 0 && (input & D_80090FB2) &&
+          !(previous_input & D_80090FB0)) {
+        if (turn_frames > 0) {
+          turn = turn_frames * D_8008D7F8;
+          rider_limit = ((BpRiderTuningValues *)tuning)->word_28;
+          if (speed < rider_limit) {
+            work = 0x71;
+          } else {
+            high_speed = ((BpRiderTuningValues *)tuning)->word_24;
+            if (speed < high_speed) {
+              turn_limit = ((BpRiderTuningValues *)tuning)->word_2c;
+              action_work = 0x71 - turn_limit;
+              if (action_work < 0) {
+                action_work = 0;
+              }
+              action_work *= (high_speed - speed) >> 6;
+              work = high_speed - rider_limit;
+              work = action_work / (work >> 6) + turn_limit;
+            } else {
+              work = ((BpRiderTuningValues *)tuning)->word_2c;
+            }
+          }
+          turn = turn > work ? work : turn;
+        }
+        turn_frames++;
+      } else if (turn_frames > 0) {
+        turn_frames = 0;
+      }
+      if (((Sbc2UpdatePlayer *)base)->steering <= 0 && (input & D_80090FB0) &&
+          !(previous_input & D_80090FB2)) {
+        if (turn_frames < 0) {
+          turn = turn_frames * D_8008D7F8;
+          rider_limit = ((BpRiderTuningValues *)tuning)->word_28;
+          if (speed < rider_limit) {
+            work = 0x71;
+          } else {
+            high_speed = ((BpRiderTuningValues *)tuning)->word_24;
+            if (speed < high_speed) {
+              turn_limit = ((BpRiderTuningValues *)tuning)->word_2c;
+              action_work = 0x71 - turn_limit;
+              if (action_work < 0) {
+                action_work = 0;
+              }
+              action_work *= (high_speed - speed) >> 6;
+              work = high_speed - rider_limit;
+              work = action_work / (work >> 6) + turn_limit;
+            } else {
+              work = ((BpRiderTuningValues *)tuning)->word_2c;
+            }
+          }
+          turn = turn < -work ? -work : turn;
+        }
+        turn_frames--;
+      } else if (turn_frames < 0) {
+        turn_frames = 0;
+      }
+    }
+    if (*airborne == 0) {
+      action_work = ((Sbc2UpdatePlayer *)base)->body_roll;
+      if (((Sbc2UpdatePlayer *)base)->reverse == 0) {
+        action_work = -action_work;
+      }
+      if ((action_work < 0 && turn < 0) || (action_work > 0 && turn > 0)) {
+        if (action_work < 0) {
+          action_work = -action_work;
+        }
+        if (action_work > 0x200) {
+          action_work = 0x200;
+        }
+        turn += (turn * action_work) >> 9;
+      }
+      if (((Sbc2UpdatePlayer *)base)->direction_frames < 0) {
+        turn = turn >> 2;
+      }
+    } else {
+      if (control->spin_input != 0) {
+        action_work = control->spin_input;
+        if (action_work < -100 || action_work > 100) {
+          if (action_work >= 0) {
+            action_work = SquareRoot0(action_work);
+          } else {
+            action_work = -SquareRoot0(-action_work);
+          }
+        } else {
+          action_work /= 10;
+        }
+        action_work = action_work * *(int *)(profile->bytes + 4) / 4096;
+        if (((Sbc2UpdatePlayer *)base)->secondary_pitch != 0) {
+          turn += action_work * 12;
+        } else {
+          turn += action_work * 28;
+        }
+        if (control->spin_input > 0 ? turn < 0 : turn > 0) {
+          turn = control->spin_input > 0 ? 1 : -1;
+        }
+        ((Sbc2UpdatePlayer *)base)->control.spin_total += turn;
+        control->spin_count = (((Sbc2UpdatePlayer *)base)->control.spin_total + 0x200) >> 11;
+      }
+    }
+    if (((Sbc2UpdatePlayer *)base)->course_state == 0) {
+      ((Sbc2UpdatePlayer *)base)->rotation.vy =
+           ((Sbc2UpdatePlayer *)base)->rotation.vy + (short)turn;
+    }
+    if (*airborne != 0) {
+      if (control->roll_input != 0) {
+        roll_step = control->roll_input;
+        if (roll_step >= 0) {
+          roll_step = SquareRoot0(roll_step);
+        } else {
+          roll_step = -SquareRoot0(-roll_step);
+        }
+        if (((Sbc2UpdatePlayer *)base)->reverse != 0) {
+          roll_step = -roll_step;
+        }
+        roll_step *= 12;
+        rider_limit = *(int *)(profile->bytes + 4);
+        roll_step = roll_step * rider_limit / 4096;
+        ((Sbc2UpdatePlayer *)base)->control.roll_total +=
+            ((Sbc2UpdatePlayer *)base)->reverse ? -roll_step : roll_step;
+        if (((Sbc2UpdatePlayer *)base)->control.roll_total >= 0) {
+          control->roll_count = (((Sbc2UpdatePlayer *)base)->control.roll_total + 0x400) >> 12;
+        } else {
+          work = ((Sbc2UpdatePlayer *)base)->control.roll_total - 0x400;
+          control->roll_count = -((-work) >> 12);
+        }
+      }
+      ((Sbc2UpdatePlayer *)base)->secondary_pitch = ((Sbc2UpdatePlayer *)base)->secondary_pitch + (short)roll_step;
+    }
+    ((Sbc2UpdatePlayer *)base)->secondary_pitch = (short)(((int)((Sbc2UpdatePlayer *)base)->secondary_pitch << 0x14) >> 0x14);
+    if ((*airborne == 0) && (((Sbc2UpdatePlayer *)base)->course_state == 0)) {
+      if (input & D_80090FB8) {
+        func_80063B88((SbcTurnPlayer *)((Sbc2UpdatePlayer *)base), ((BpRiderTuningValues *)tuning)->word_34, ((BpRiderTuningValues *)tuning)->word_38);
+      } else {
+        func_80063B88((SbcTurnPlayer *)((Sbc2UpdatePlayer *)base), ((BpRiderTuningValues *)tuning)->word_2c, ((BpRiderTuningValues *)tuning)->word_30);
+      }
+    }
+
+  }
+  work = ((Sbc2UpdatePlayer *)base)->steering;
+  if ((input & D_80090FB0) && work <= 0) {
+    work--;
+  } else if ((input & D_80090FB2) && work >= 0) {
+    work++;
+  } else if (work != 0) {
+    work = work > 0 ? work - 1 : work + 1;
+  }
+  {
+    rider_limit = *(short *)(profile->bytes + 0xc);
+    if (work > rider_limit) work = rider_limit;
+    else if (work < -rider_limit) work = -rider_limit;
+  }
+  ((Sbc2UpdatePlayer *)base)->steering = work;
+
+  /* Compare the board heading to the horizontal velocity on landing. */
+  work = ((Sbc2UpdatePlayer *)base)->velocity.vx;
+  action_work = ((Sbc2UpdatePlayer *)base)->velocity.vz;
+  if (((Sbc2UpdatePlayer *)base)->reverse == 0) {
+    heading = ratan2(-work, -action_work);
+  } else {
+    heading = ratan2(work, action_work);
+  }
+  roll_step = (heading - ((Sbc2UpdatePlayer *)base)->rotation.vy) * 0x100000 >> 0x14;
+  if (*airborne == 0) {
+    if ((((Sbc2UpdatePlayer *)base)->course_input == 0) &&
+       (((input ^ previous_input) & input & (unsigned int)D_80090FB6) != 0)) {
+      ((Sbc2UpdatePlayer *)base)->jump_state = 1;
+    }
+    if (roll_step < -0x400 || roll_step > 0x400) {
+      if (*previous_airborne != 0) {
+        if (control->action != 4) {
+          ((Sbc2UpdatePlayer *)base)->reverse = ((Sbc2UpdatePlayer *)base)->reverse == 0 ? 42 : 0;
+          heading -= 0x800;
+          flags->reverse = ~flags->reverse;
+        }
+      } else {
+        control->reverse_timer--;
+      }
+    } else {
+      control->reverse_timer = 15;
+    }
+    if (((control->reverse_timer < 1) &&
+        (((BpRiderTuningValues *)tuning)->word_28 / 2 < speed)) &&
+       (playback->animation.word_4e8 != 3)) {
+      ((Sbc2UpdatePlayer *)base)->reverse = -(unsigned short)(((Sbc2UpdatePlayer *)base)->reverse == 0) & 0x2a;
+      playback->animation.word_4e8 = 1;
+    }
+    if ((*previous_airborne != 0) && (*airborne == 0)) {
+      if ((playback->animation.word_4e8 != 3) && (previous_animation - 0x17U < 0xd)) {
+        ((Sbc2UpdatePlayer *)base)->rotation.vy = heading;
+        hud->countdown = 60;
+        if (crashed == 0) {
+          if (((Sbc2UpdatePlayer *)base)->control.action_time == 0) {
+            ((Sbc2UpdatePlayer *)base)->control.action_time = 3;
+            ((Sbc2UpdatePlayer *)base)->control.action = 0;
+            ((Sbc2UpdatePlayer *)base)->friction = ((Sbc2UpdatePlayer *)base)->speed;
+            if (((Sbc2UpdatePlayer *)base)->active != 0 && ((SbcRenderState *)((Sbc2UpdatePlayer *)base)->motion)->state != 3) {
+              ++((Sbc2UpdatePlayer *)base)->crash_count;
+            }
+          }
+          if (((Sbc2UpdatePlayer *)base)->volume != 0) {
+            func_80016860(7, ((Sbc2UpdatePlayer *)base)->volume);
+          }
+          crashed = -1;
+        }
+      }
+      work = ((Sbc2UpdatePlayer *)base)->speed;
+      if (((Sbc2UpdatePlayer *)base)->airborne_frames >= 31 &&
+          work > ((BpRiderTuningValues *)tuning)->word_28) {
+        work = __builtin_abs(roll_step);
+        if (work > 0x400) {
+          work = 0x800 - work;
+        }
+        rider_limit = *(short *)(profile->bytes + 8);
+        work += rider_limit;
+        if (work >= ((BpRiderTuningValues *)tuning)->word_3c) {
+          hud->countdown = 60;
+          if (crashed == 0) {
+            if (((Sbc2UpdatePlayer *)base)->control.action_time == 0) {
+              ((Sbc2UpdatePlayer *)base)->control.action_time = 3;
+              ((Sbc2UpdatePlayer *)base)->control.action = 0;
+              ((Sbc2UpdatePlayer *)base)->friction = ((Sbc2UpdatePlayer *)base)->speed;
+              if (((Sbc2UpdatePlayer *)base)->active != 0 && ((SbcRenderState *)((Sbc2UpdatePlayer *)base)->motion)->state != 3) {
+                ++((Sbc2UpdatePlayer *)base)->crash_count;
+              }
+            }
+            if (((Sbc2UpdatePlayer *)base)->volume != 0) {
+              func_80016860(7, ((Sbc2UpdatePlayer *)base)->volume);
+            }
+            crashed = -1;
+          }
+          ((Sbc2UpdatePlayer *)base)->rotation.vy = heading;
+          ((Sbc2UpdatePlayer *)base)->velocity.vx = (((Sbc2UpdatePlayer *)base)->velocity.vx * 0x23) / 100;
+          ((Sbc2UpdatePlayer *)base)->velocity.vy = (((Sbc2UpdatePlayer *)base)->velocity.vy * 0x23) / 100;
+          ((Sbc2UpdatePlayer *)base)->velocity.vz = (((Sbc2UpdatePlayer *)base)->velocity.vz * 0x23) / 100;
+          ((Sbc2UpdatePlayer *)base)->speed = (((Sbc2UpdatePlayer *)base)->speed * 0x23) / 100;
+        }
+        ((Sbc2UpdatePlayer *)base)->landing = 0;
+      } else {
+        ((Sbc2UpdatePlayer *)base)->landing = -1;
+      }
+      if ((control->turn_timer != 0) ||
+         (0x800 < (unsigned short)(((Sbc2UpdatePlayer *)base)->secondary_pitch + 0x400U))) {
+        hud->countdown = 60;
+        if (crashed == 0) {
+          if (control->turn_timer != 0) {
+            if (((Sbc2UpdatePlayer *)base)->control.action_time == 0) {
+              ((Sbc2UpdatePlayer *)base)->control.action_time = 1;
+              ((Sbc2UpdatePlayer *)base)->control.action = control->turn_timer > 0 ? 2 : 1;
+              ((Sbc2UpdatePlayer *)base)->friction = ((Sbc2UpdatePlayer *)base)->speed;
+              if (((Sbc2UpdatePlayer *)base)->active != 0 && ((SbcRenderState *)((Sbc2UpdatePlayer *)base)->motion)->state != 3) {
+                ++((Sbc2UpdatePlayer *)base)->crash_count;
+              }
+            }
+          } else {
+            if (((Sbc2UpdatePlayer *)base)->control.action_time == 0) {
+              ((Sbc2UpdatePlayer *)base)->control.action_time = 3;
+              ((Sbc2UpdatePlayer *)base)->control.action = 0;
+              ((Sbc2UpdatePlayer *)base)->friction = ((Sbc2UpdatePlayer *)base)->speed;
+              if (((Sbc2UpdatePlayer *)base)->active != 0 && ((SbcRenderState *)((Sbc2UpdatePlayer *)base)->motion)->state != 3) {
+                ++((Sbc2UpdatePlayer *)base)->crash_count;
+              }
+            }
+          }
+          if (((Sbc2UpdatePlayer *)base)->volume != 0) {
+            func_80016860(7, ((Sbc2UpdatePlayer *)base)->volume);
+          }
+          crashed = -1;
+        }
+        ((Sbc2UpdatePlayer *)base)->rotation.vy = heading;
+        ((Sbc2UpdatePlayer *)base)->velocity.vx = (((Sbc2UpdatePlayer *)base)->velocity.vx * 0x23) / 100;
+        ((Sbc2UpdatePlayer *)base)->velocity.vy = (((Sbc2UpdatePlayer *)base)->velocity.vy * 0x23) / 100;
+        ((Sbc2UpdatePlayer *)base)->velocity.vz = (((Sbc2UpdatePlayer *)base)->velocity.vz * 0x23) / 100;
+        ((Sbc2UpdatePlayer *)base)->speed = (((Sbc2UpdatePlayer *)base)->speed * 0x23) / 100;
+      }
+
+      /* Record the completed jump before clearing its trick inputs. */
+      score->total = func_8006ABBC((Sbc2ScorePlayer *)((Sbc2UpdatePlayer *)base), score);
+      if (((Sbc2UpdatePlayer *)base)->record_pending != 0) {
+        action_work = -1;
+        if (control->action_time != 0) {
+          hud->unknown_14 = -1;
+        } else if (score->move_bonus[0] || score->rotation_bonus[0] ||
+                   score->rotation_bonus[1]) {
+          /* The shared scoring path reads the total here. SBC2 keeps the
+             sound disabled for every tier. The cutoffs come from BP. */
+          work = score->total;
+          if (work < 600) {
+            action_work = -1;
+          } else if (work < 700) {
+            action_work = -1;
+          } else if (work < 800) {
+            action_work = -1;
+          } else if (work < 900) {
+            action_work = -1;
+          } else {
+            action_work = -1;
+          }
+          hud->unknown_14 = 1;
+        } else {
+          action_work = -1;
+          hud->unknown_14 = 0;
+          score->total = 0;
+          score->unknown_26 = 0;
+        }
+        flags->popup_timer = 90;
+        flags->value_08 = -1024;
+        if (((int)((Sbc2UpdatePlayer *)base)->record_count <
+             (int)((Sbc2UpdatePlayer *)base)->record_capacity) &&
+           (((Sbc2UpdatePlayer *)base)->records != 0)) {
+          if (player_mode >= 0) {
+            ((Sbc2UpdatePlayer *)base)->records[((Sbc2UpdatePlayer *)base)->record_count] = *(BpRunScore *)score;
+            control->score_total = control->score_total +
+                 (short)score->total;
+          }
+          ((Sbc2UpdatePlayer *)base)->record_count++;
+          hud->word_10 = 0;
+          hud->word_54 = 0;
+        }
+        ((Sbc2UpdatePlayer *)base)->record_pending = 0;
+      }
+      flags->move_finished = 0;
+      control->jump_time = 0;
+      control->spin_input = 0;
+      control->roll_input = 0;
+      ((Sbc2UpdatePlayer *)base)->secondary_pitch = 0;
+      ((Sbc2UpdatePlayer *)base)->control.spin_total = 0;
+      ((Sbc2UpdatePlayer *)base)->control.roll_total = 0;
+      ((Sbc2UpdatePlayer *)base)->jump_state = 0;
+      control->spin_timer = -1;
+      control->roll_timer = -1;
+      for (index_or_flag = 0; index_or_flag < 2; index_or_flag++) {
+        for (work = 0; work < 2; work++) {
+          ((Sbc2UpdatePlayer *)base)->control.entries[index_or_flag][work].value_0a = 0;
+        }
+      }
+      ((Sbc2UpdatePlayer *)base)->value_490c = 0;
+      if (*previous_airborne == 2) {
+        motion->word_190 = 30;
+      }
+      tuning_mode = func_80066BFC(tuning, ((Sbc2UpdatePlayer *)base)->start_mode);
+      ((Sbc2UpdatePlayer *)base)->tuning_mode = tuning_mode;
+      rider_limit = ((Sbc2UpdatePlayer *)base)->airborne_frames * 4;
+      work = rider_limit + 0x30;
+      work = work > 255 ? 255 : work;
+      if ((player_mode <= 0) && (volume != 0)) {
+        /* The caller passes the full clamped value in a1. */
+        ((int (*)(int, int))func_80016860)(((BpRiderTuningValues *)tuning)->mode_group, work);
+      }
+    }
+    if ((((Sbc2UpdatePlayer *)base)->word_48c0 != 0) &&
+       (((Sbc2UpdatePlayer *)base)->surfaces[3].word_18 == 0)) {
+      ((Sbc2UpdatePlayer *)base)->impact = -1;
+    }
+    move_slot = 0;
+    hud->word_50 = 0;
+    ((Sbc2UpdatePlayer *)base)->airborne_frames = 0;
+    ((Sbc2UpdatePlayer *)base)->move_exit = 0;
+    for (index_or_flag = 0; index_or_flag < 2; index_or_flag++) {
+      ((Sbc2UpdatePlayer *)base)->selections[index_or_flag].fallback = 0;
+      ((Sbc2UpdatePlayer *)base)->selections[index_or_flag].override = 0;
+      ((Sbc2UpdatePlayer *)base)->move_phase[index_or_flag] = 0;
+    }
+    ((Sbc2UpdatePlayer *)base)->takeoff_heading = ((Sbc2UpdatePlayer *)base)->rotation.vy;
+  } else {
+    if (*previous_airborne == 0) {
+      flags->value_0a = 60;
+      flags->value_0c = 1024;
+      flags->value_18 = 0;
+      control->spin_count = 0;
+      control->roll_count = 0;
+      control->move_duration = 0;
+      /* The entry flags are zero or -1. Compare the first one against
+         the initially clear combined flag as an unsigned value. */
+      index_or_flag = 0;
+      if (((unsigned int)((Sbc2UpdatePlayer *)base)->control.entries[0][0].value_0a > index_or_flag) ||
+         (((Sbc2UpdatePlayer *)base)->control.entries[0][1].value_0a != 0)) {
+        work = control->spin_input;
+        if (work > 0) {
+          if (work < 30) {
+            work = 30;
+          }
+        } else if (work > -30) {
+          work = -30;
+        }
+        control->spin_input = work;
+        work = __builtin_abs(work);
+        control->spin_timer = work != 0 ? work / 10 + 1 : -1;
+        index_or_flag = -1;
+      }
+      if ((((Sbc2UpdatePlayer *)base)->control.entries[1][0].value_0a != 0) ||
+         (((Sbc2UpdatePlayer *)base)->control.entries[1][1].value_0a != 0)) {
+        work = control->roll_input;
+        if (work > 0) {
+          if (work < 30) {
+            work = 30;
+          }
+        } else if (work > -30) {
+          work = -30;
+        }
+        control->roll_input = work;
+        work = __builtin_abs(work);
+        control->roll_timer = work != 0 ? work / 10 + 1 : -1;
+        index_or_flag = -1;
+      }
+      playback->animation.word_4e8 = 1;
+      if (((Sbc2UpdatePlayer *)base)->course_input == 0) {
+        ((Sbc2UpdatePlayer *)base)->jump_state = 3;
+        ((Sbc2UpdatePlayer *)base)->jump_started = -1;
+      }
+      score->move_bonus[0] = 0;
+      score->move_bonus[1] = 0;
+      score->duration_bonus = '\0';
+      score->heading_bonus = '\0';
+      score->reverse_bonus = '\0';
+      score->unknown_07 = 0;
+      score->unknown_08[0] = 0;
+      score->rotation_bonus[0] = 0;
+      score->rotation_bonus[1] = 0;
+      score->combined_bonus = 0;
+      score->distance_bonus = 0;
+      score->total = 0;
+      score->height = speed;
+      score->move_index[0] = -1;
+      score->move_index[1] = -1;
+      score->rotations[0] = 0;
+      score->rotations[1] = 0;
+      ((BpRunScore *)score)->value_30 = 0;
+      score->combined_flag = index_or_flag;
+      score->unknown_26 = -1;
+      score->origin_x = position[0];
+      score->origin_z = position[2];
+      score->reverse =
+           -((int)((Sbc2UpdatePlayer *)base)->reverse !=
+            ((Sbc2UpdatePlayer *)base)->initial_reverse) & 0x28;
+    }
+    if ((player_mode < 0) && (((Sbc2UpdatePlayer *)base)->record_pending != 0)) {
+      if ((((Sbc2UpdatePlayer *)base)->record_count < ((Sbc2UpdatePlayer *)base)->record_capacity) &&
+         (((Sbc2UpdatePlayer *)base)->records != 0)) {
+        ((Sbc2UpdatePlayer *)base)->record_count++;
+        hud->word_10 = 0;
+        hud->word_54 = 0;
+      }
+      ((Sbc2UpdatePlayer *)base)->record_pending = 0;
+    }
+    if (((Sbc2UpdatePlayer *)base)->jump_state != 3) {
+      ((Sbc2UpdatePlayer *)base)->jump_state = 0;
+    }
+    if (previous_animation == 6) {
+      control->spin_timer = -1;
+      control->roll_timer = -1;
+    }
+    hud->word_50 = -1;
+    if (((Sbc2UpdatePlayer *)base)->course_state == 0) {
+      ((Sbc2UpdatePlayer *)base)->airborne_frames++;
+    }
+  }
+  if ((control->action_time != 0) ||
+     (control->turn_timer != 0)) {
+    ((Sbc2UpdatePlayer *)base)->jump_state = 0;
+    control->jump_time = 0;
+    ((Sbc2UpdatePlayer *)base)->control.spin_total = 0;
+    ((Sbc2UpdatePlayer *)base)->control.roll_total = 0;
+  }
+
+  /* Choose the animation for the updated jump and action states. */
+  if (((Sbc2UpdatePlayer *)base)->jump_state == 3 && *airborne != 0 &&
+      move_id != 0 && control->action_time == 0 && control->turn_timer == 0) {
+    ((Sbc2UpdatePlayer *)base)->jump_state = *airborne == 1 ? 4 : 5;
+  }
+  switch (((Sbc2UpdatePlayer *)base)->jump_state) {
+  case 1:
+    animation = 4;
+    break;
+  case 2:
+    animation = 0xffffffff;
+    break;
+  case 3:
+    animation = 5;
+    work = control->spin_input;
+    if (work != 0 && control->spin_timer >= 0 && (animation = 0x10, work > 0)) {
+      animation = 0x11;
+    }
+    work = control->roll_input;
+    if (((work != 0) && (-1 < control->roll_timer)) &&
+       (animation = 0x13, 0 < work)) {
+      animation = 0x12;
+    }
+    playback_mode = playback->animation.word_4e8;
+    break;
+  case 0:
+  case 4:
+  case 5:
+    if (control->action_time != 0) {
+      switch (control->action) {
+      case 1:
+        animation = 10;
+        if (player_mode == 0 && volume != 0 && previous_animation == 10 && playback->animation.word_4e4 == 20) {
+          func_8006AB94(44, character);
+        }
+        break;
+      case 2:
+        animation = 11;
+        if (player_mode == 0 && volume != 0 && previous_animation == 11 && playback->animation.word_4e4 == 20) {
+          func_8006AB94(44, character);
+        }
+        break;
+      case 3:
+      case 4:
+        if (*airborne == 0 && control->action_time == 1) {
+          animation = 15;
+          if (player_mode == 0 && volume != 0 && playback->animation.word_4e4 == 1) {
+            func_8006AB94(47, character);
+          }
+        } else {
+          animation = control->action == 3 ? 9 : 14;
+        }
+        break;
+      case 0:
+      default:
+        animation = 7;
+        if (*airborne == 0 && control->action_time == 1) {
+          animation = 8;
+        } else {
+          playback_mode = 2;
+        }
+        break;
+      }
+      control->jump_time = 0;
+      control->spin_input = 0;
+      control->roll_input = 0;
+      control->turn_timer = 0;
+      control->turn_direction = 0;
+      break;
+    }
+    if (control->turn_timer != 0) {
+      if (control->turn_timer > 0) {
+        if (((input ^ previous_input) & input & D_80090FB0) != 0) {
+          control->turn_timer = 0;
+          control->turn_direction = 0;
+          if (*airborne != 0 && ((Sbc2UpdatePlayer *)base)->selections[move_slot].fallback != 0) {
+            ((Sbc2UpdatePlayer *)base)->move_held = 0;
+            ((Sbc2UpdatePlayer *)base)->move_exit = 1;
+            animation = 6;
+          }
+        } else if (--control->turn_timer != 0) {
+          animation = 13;
+        } else {
+          hud->countdown = 60;
+          animation = 11;
+          if (crashed == 0) {
+            if (((Sbc2UpdatePlayer *)base)->control.action_time == 0) {
+              ((Sbc2UpdatePlayer *)base)->control.action_time = 1;
+              ((Sbc2UpdatePlayer *)base)->control.action = 2;
+              ((Sbc2UpdatePlayer *)base)->friction = ((Sbc2UpdatePlayer *)base)->speed;
+              if (((Sbc2UpdatePlayer *)base)->active != 0 && ((SbcRenderState *)((Sbc2UpdatePlayer *)base)->motion)->state != 3) {
+                ++((Sbc2UpdatePlayer *)base)->crash_count;
+              }
+            }
+            if (((Sbc2UpdatePlayer *)base)->volume != 0) {
+              func_80016860(7, ((Sbc2UpdatePlayer *)base)->volume);
+            }
+          }
+        }
+      } else {
+        if (((input ^ previous_input) & input & D_80090FB2) != 0) {
+          control->turn_timer = 0;
+          control->turn_direction = 0;
+          if (*airborne != 0 && ((Sbc2UpdatePlayer *)base)->selections[move_slot].fallback != 0) {
+            ((Sbc2UpdatePlayer *)base)->move_held = 0;
+            ((Sbc2UpdatePlayer *)base)->move_exit = 1;
+            animation = 6;
+          }
+        } else if (++control->turn_timer != 0) {
+          animation = 12;
+        } else {
+          hud->countdown = 60;
+          animation = 10;
+          if (crashed == 0) {
+            if (((Sbc2UpdatePlayer *)base)->control.action_time == 0) {
+              ((Sbc2UpdatePlayer *)base)->control.action_time = 1;
+              ((Sbc2UpdatePlayer *)base)->control.action = 1;
+              ((Sbc2UpdatePlayer *)base)->friction = ((Sbc2UpdatePlayer *)base)->speed;
+              if (((Sbc2UpdatePlayer *)base)->active != 0 && ((SbcRenderState *)((Sbc2UpdatePlayer *)base)->motion)->state != 3) {
+                ++((Sbc2UpdatePlayer *)base)->crash_count;
+              }
+            }
+            if (((Sbc2UpdatePlayer *)base)->volume != 0) {
+              func_80016860(7, ((Sbc2UpdatePlayer *)base)->volume);
+            }
+          }
+        }
+      }
+      break;
+    }
+    if (*airborne != 0) {
+      int current_move = ((Sbc2UpdatePlayer *)base)->selections[move_slot].fallback;
+      if (current_move == 0) {
+        if (move_id != 0) {
+          ((Sbc2UpdatePlayer *)base)->selections[move_slot].fallback = (short)move_id;
+          ((Sbc2UpdatePlayer *)base)->move_held = -1;
+          animation = move_id;
+          if ((player_mode == 0) && (volume != 0)) {
+            work = rand() % 3 + 39;
+            func_8006AB94(work, (unsigned int)character);
+          }
+        } else {
+          animation = 6;
+          work = control->spin_input;
+          if (work != 0 && control->spin_timer >= 0) {
+            animation = 0x10;
+            if (work > 0) {
+              animation = 0x11;
+            }
+            playback_mode = playback->animation.word_4e8;
+            if ((playback_mode == 0) || (playback_mode == 2)) {
+              playback_mode = 1;
+            }
+          }
+          work = control->roll_input;
+          if ((work != 0) && (-1 < control->roll_timer)) {
+            animation = 0x13;
+            if (0 < work) {
+              animation = 0x12;
+            }
+            playback_mode = playback->animation.word_4e8;
+            if ((playback_mode == 0) || (playback_mode == 2)) {
+              playback_mode = 1;
+            }
+          }
+        }
+      } else if (((Sbc2UpdatePlayer *)base)->move_held != 0) {
+        if (move_id != current_move) {
+          ((Sbc2UpdatePlayer *)base)->move_held = 0;
+        }
+        animation = playback->animation.word_4dc;
+        if ((int)animation < 0) {
+          control->move_duration++;
+        }
+
+      } else {
+        if (move_id != 0 && ((Sbc2UpdatePlayer *)base)->move_exit == 0) {
+          action_work = 0;
+          if (((Sbc2UpdatePlayer *)base)->selections[move_slot].override == 0) {
+            work = current_move;
+            /* A zero halfword following the five move pairs ends the scan. */
+            for (alias_index = 0; D_8008EF38[alias_index].id != 0; alias_index++) {
+              if (D_8008EF38[alias_index].alias == move_id) {
+                if (D_8008EF38[alias_index].id == work) {
+                  ((Sbc2UpdatePlayer *)base)->selections[move_slot].override = move_id;
+                  action_work = -1;
+                  if (player_mode == 0 && volume != 0) {
+                    func_8006AB94(rand() % 2 + 42, character);
+                  }
+                }
+                break;
+              }
+            }
+          }
+          if (action_work == 0 && move_slot == 0 &&
+              move_id != ((Sbc2UpdatePlayer *)base)->selections[0].fallback &&
+              move_id != ((Sbc2UpdatePlayer *)base)->selections[0].override) {
+            if (((Sbc2UpdatePlayer *)base)->selections[1].fallback == 0) {
+              ((Sbc2UpdatePlayer *)base)->selections[1].fallback = move_id;
+              if (player_mode == 0 && volume != 0) {
+                func_8006AB94(rand() % 3 + 39, character);
+              }
+            } else if (((Sbc2UpdatePlayer *)base)->selections[1].override == 0) {
+              work = ((Sbc2UpdatePlayer *)base)->selections[1].fallback;
+              for (alias_index = 0; D_8008EF38[alias_index].id != 0; alias_index++) {
+                if (D_8008EF38[alias_index].alias == move_id) {
+                  if (D_8008EF38[alias_index].id == work) {
+                    ((Sbc2UpdatePlayer *)base)->selections[1].override = move_id;
+                    if (player_mode == 0 && volume != 0) {
+                      func_8006AB94(rand() % 2 + 42, character);
+                    }
+                  }
+                  break;
+                }
+              }
+            }
+          }
+        }
+        /* Each selection contains a fallback followed by its override. */
+        work = ((Sbc2UpdatePlayer *)base)->move_phase[move_slot];
+        if (previous_animation == *(short *)(((BpPlayer *)((Sbc2UpdatePlayer *)base))->unknown_0200 + move_slot * 4 + 0xa4a + work * 2) &&
+            playback->animation.word_4dc == -1) {
+          if (((Sbc2UpdatePlayer *)base)->move_exit == 0 && work == 0 &&
+              ((Sbc2UpdatePlayer *)base)->selections[move_slot].override != 0) {
+            ((Sbc2UpdatePlayer *)base)->move_phase[move_slot] = 1;
+            control->move_duration = 0;
+          } else if (((Sbc2UpdatePlayer *)base)->move_exit == 0 && move_slot == 0 &&
+                     ((Sbc2UpdatePlayer *)base)->selections[1].fallback != 0) {
+            move_slot = 1;
+            ((Sbc2UpdatePlayer *)base)->move_phase[0] = 0;
+            control->move_duration = 0;
+          } else if (((Sbc2UpdatePlayer *)base)->move_exit == 0) {
+            if (move_id != *(short *)(((BpPlayer *)((Sbc2UpdatePlayer *)base))->unknown_0200 + move_slot * 4 + 0xa4a + work * 2)) {
+              ++((Sbc2UpdatePlayer *)base)->move_exit;
+            }
+          } else if (work != 0) {
+            ((Sbc2UpdatePlayer *)base)->move_phase[move_slot] = 0;
+          } else {
+            ++((Sbc2UpdatePlayer *)base)->move_exit;
+          }
+        }
+        if ((((Sbc2UpdatePlayer *)base)->move_exit == 0) &&
+           (playback->animation.word_4dc < 0)) {
+          control->move_duration++;
+        }
+        if (((playback->animation.word_4e8 == 3) && (previous_animation == 0x18)) &&
+           (playback->animation.word_4e4 == 4)) {
+          ((Sbc2UpdatePlayer *)base)->move_exit = 2;
+        }
+        if (((Sbc2UpdatePlayer *)base)->move_exit != 0) {
+          if (((Sbc2UpdatePlayer *)base)->move_exit != 1) {
+            animation = 6;
+            goto finish_move;
+          }
+          playback_mode = 3;
+        }
+        work = ((Sbc2UpdatePlayer *)base)->move_phase[move_slot];
+        animation = *(short *)(((BpPlayer *)((Sbc2UpdatePlayer *)base))->unknown_0200 + move_slot * 4 + 0xa4a + work * 2);
+        break;
+finish_move:
+        flags->move_finished = 0;
+      }
+    } else if (*previous_airborne != 0) {
+      animation = 2;
+    } else if (previous_animation == 2 && ((Sbc2UpdatePlayer *)base)->landing == 0) {
+      int finished = playback->animation.word_4dc == -1;
+      animation = finished + 2;
+    } else if (turn_frames != 0) {
+      animation = 40 + ((unsigned int)~turn_frames >> 31);
+    } else if (brake_frames != 0) {
+      animation = 38 + ((unsigned int)~brake_frames >> 31);
+    } else if (previous_animation == 2) {
+      int finished = playback->animation.word_4dc == -1;
+      animation = finished + 2;
+    } else if (previous_animation == 3 && playback->animation.word_4dc != -1) {
+      animation = 3;
+      break;
+    } else if (((Sbc2UpdatePlayer *)base)->direction_frames != 0) {
+      animation = ((Sbc2UpdatePlayer *)base)->direction_frames > 0 ? 42 : 43;
+      playback_mode = 1;
+    } else if (move_phase >= 0 && move_group >= 0) {
+      if (playback->animation.word_4dc != -1 || (playback->animation.word_4e8 != 3 && previous_animation != 3)) {
+        playback_mode = 3;
+        animation = previous_animation;
+      }
+    } else if ((unsigned short)((Sbc2UpdatePlayer *)base)->course_state - 1U > 1U) {
+      switch (((Sbc2UpdatePlayer *)base)->course_input) {
+      case 0:
+      case 3:
+      case 4:
+        if (((input ^ previous_input) & input & D_80090FC6) && ((Sbc2UpdatePlayer *)base)->course_input != 4) {
+          ((Sbc2UpdatePlayer *)base)->course_input = 1;
+        }
+        if (((input ^ previous_input) & input & D_80090FC2) && ((Sbc2UpdatePlayer *)base)->course_input != 3) {
+          ((Sbc2UpdatePlayer *)base)->course_input = 2;
+        }
+        break;
+      case 1:
+        if ((input ^ previous_input) & input & D_80090FC2) {
+          ((Sbc2UpdatePlayer *)base)->course_input = 3;
+        }
+        break;
+      case 2:
+      default:
+        if ((input ^ previous_input) & input & D_80090FC6) {
+          ((Sbc2UpdatePlayer *)base)->course_input = 4;
+        }
+        break;
+      }
+    }
+    break;
+  }
+  if (control->previous_action_time == 0 && control->action_time != 0 &&
+      player_mode == 0 && volume != 0) {
+    switch(control->action) {
+    case 0:
+      work = 44;
+      action_work = 31;
+      break;
+    case 1:
+    case 2:
+      work = 0;
+      action_work = 32;
+      break;
+    case 3:
+    case 4:
+      work = 46;
+      action_work = 5;
+    }
+    if (work != 0) {
+      func_8006AB94(work, (unsigned int)character);
+    }
+    func_8006AB50(action_work);
+  }
+  if ((unsigned int)animation < 2) animation = 2;
+
+  /* The high and low halfwords carry the two body angles. */
+  angles = func_80063D3C((Sbc2MotionHistoryPlayer *)((Sbc2UpdatePlayer *)base));
+  body_pitch = (int)angles >> 0x10;
+  action_work = (int)(short)angles;
+  if ((*airborne == 0) && (((Sbc2UpdatePlayer *)base)->course_state == 3)) {
+    work = 0;
+    if (((input ^ previous_input) & input & (unsigned int)D_80090FC6) != 0) {
+      playback->animation.word_4e0 = 1;
+      work = 0x58;
+      if (((Sbc2UpdatePlayer *)base)->turn_side == 0) {
+        work = 0x56;
+        animation = 0x14;
+        end_frame = 8;
+        playback_mode = 1;
+        ((Sbc2UpdatePlayer *)base)->reverse = 0;
+        stance_state = 1;
+      } else {
+        animation = 0x16;
+        end_frame = 0;
+        ((Sbc2UpdatePlayer *)base)->reverse = 42;
+        func_800669BC(playback, 0x16, 1, playback->animation.frame_counts[22]);
+        playback_mode = 3;
+        stance_state = 4;
+        playback->animation.word_4e0 = 22;
+      }
+      ((Sbc2UpdatePlayer *)base)->course_input = stance_state;
+      ((Sbc2UpdatePlayer *)base)->course_state = 1;
+    }
+    if (((input ^ previous_input) & input & (unsigned int)D_80090FC2) != 0) {
+      playback->animation.word_4e0 = 1;
+      work = 0x59;
+      if (((Sbc2UpdatePlayer *)base)->turn_side == 0) {
+        work = 0x57;
+        animation = 0x3f;
+        end_frame = 8;
+        playback_mode = 1;
+        ((Sbc2UpdatePlayer *)base)->reverse = 42;
+        stance_state = 2;
+      } else {
+        animation = 0x40;
+        end_frame = 0;
+        ((Sbc2UpdatePlayer *)base)->reverse = 0;
+        func_800669BC(playback, 0x40, 1, playback->animation.frame_counts[64]);
+        playback_mode = 3;
+        stance_state = 3;
+        playback->animation.word_4e0 = 64;
+      }
+      ((Sbc2UpdatePlayer *)base)->course_input = stance_state;
+      ((Sbc2UpdatePlayer *)base)->course_state = 2;
+    }
+    if (work != 0) {
+      if (((Sbc2UpdatePlayer *)base)->turn_side == 0) {
+        if (((Sbc2UpdatePlayer *)base)->reverse == 0) {
+          index_or_flag = ((Sbc2UpdatePlayer *)base)->course_heading + 0x800;
+        } else {
+          index_or_flag = ((Sbc2UpdatePlayer *)base)->course_heading;
+        }
+      } else if (((Sbc2UpdatePlayer *)base)->reverse != 0) {
+        index_or_flag = ((Sbc2UpdatePlayer *)base)->course_heading + 0x800;
+      } else {
+        index_or_flag = ((Sbc2UpdatePlayer *)base)->course_heading;
+      }
+      ((Sbc2UpdatePlayer *)base)->rotation.vy = (index_or_flag << 20) >> 20;
+    }
+  }
+  state = ((Sbc2UpdatePlayer *)base)->course_input;
+  if (state != 0) {
+    switch (state) {
+    case 1:
+      if (((Sbc2UpdatePlayer *)base)->course_state == 0 ||
+          (animation = 64, ((Sbc2UpdatePlayer *)base)->reverse == 0)) {
+        animation = 20;
+      }
+      playback_mode = 1;
+      break;
+    case 2:
+      if (((Sbc2UpdatePlayer *)base)->course_state == 0) {
+        animation = 21;
+      } else {
+        animation = 21;
+        if (((Sbc2UpdatePlayer *)base)->reverse == 0) {
+          animation = 22;
+        }
+      }
+      playback_mode = 1;
+      break;
+    default:
+      animation = playback->animation.word_4e0;
+      playback_mode = 3;
+      break;
+    }
+    body_pitch = 0;
+    func_8006B630((Sbc2MotionPlayer *)((Sbc2UpdatePlayer *)base));
+  }
+  /* Choose the animation variant for stance and course direction. */
+  switch (animation) {
+  case 0x24:
+    work = ((BpRiderTuningValues *)tuning)->word_24 < speed;
+    animation = 0x24 + work;
+    playback_mode = 2;
+    break;
+  case 6:
+    playback_mode = 2;
+    break;
+  }
+  if ((3 < animation - 0x26U) && (1U < (unsigned short)((Sbc2UpdatePlayer *)base)->course_state - 1U)) {
+    end_frame = 0;
+  }
+  if (animation - 2U < 0x2a &&
+      (playback_mode != 3 || (animation != 0x16 && animation != 0x40))) {
+    animation = animation + ((Sbc2UpdatePlayer *)base)->reverse;
+  }
+  if (((Sbc2UpdatePlayer *)base)->jump_state == 0 && *airborne == 0 && ((Sbc2UpdatePlayer *)base)->course_state == 3 &&
+      control->action_time == 0 && control->turn_timer == 0) {
+    if (((Sbc2UpdatePlayer *)base)->turn_side == 0) {
+      if (((Sbc2UpdatePlayer *)base)->course_offset < 0) {
+        ((Sbc2UpdatePlayer *)base)->reverse = 0;
+        animation = 0x57;
+      } else {
+        ((Sbc2UpdatePlayer *)base)->reverse = 42;
+        animation = 0x56;
+      }
+    } else {
+      animation = 0x58;
+      if (((Sbc2UpdatePlayer *)base)->course_offset < 0) {
+        ((Sbc2UpdatePlayer *)base)->reverse = 42;
+        animation = 0x59;
+      } else {
+        ((Sbc2UpdatePlayer *)base)->reverse = 0;
+      }
+    }
+    if ((input & (((Sbc2UpdatePlayer *)base)->course_offset < 0 ? D_80090FB2 : D_80090FB0)) ||
+        ((Sbc2UpdatePlayer *)base)->course_timer == 0) {
+      if (((playback->animation.word_4e8 == 3) &&
+          (0 < playback->animation.word_4dc)) ||
+         ((playback->animation.word_4e8 == 1 &&
+          (playback->animation.word_4dc < 0)))) {
+        playback_mode = 3;
+      } else {
+        playback_mode = 1;
+        ((Sbc2UpdatePlayer *)base)->course_timer = -1;
+      }
+      if (animation != playback->animation.word_4e0) {
+        playback->animation.word_4dc = -1;
+        playback_mode = 1;
+      }
+    } else {
+      playback_mode = 0;
+    }
+    end_frame = 0;
+  }
+  func_800669BC(playback, animation, playback_mode, end_frame);
+  if ((animation != -1) && (playback_mode != 0)) {
+    playback->animation.word_4e0 = animation;
+  }
+  roll = 0;
+  if (*airborne == 0) {
+    if (((Sbc2UpdatePlayer *)base)->course_state && ((Sbc2UpdatePlayer *)base)->course_state == 3) {
+      work = ((Sbc2UpdatePlayer *)base)->course_offset;
+      work = work * 4096 / 360;
+      pitch = work;
+      if (!((Sbc2UpdatePlayer *)base)->turn_side) {
+        pitch = -work;
+      }
+    } else {
+      pitch = body_pitch;
+    }
+    roll = action_work;
+  }
+  ((Sbc2UpdatePlayer *)base)->rotation.vx = pitch / 2;
+  ((Sbc2UpdatePlayer *)base)->rotation.vz = roll / 2;
+  func_8006A7B0((Sbc2PlayerCoordinates *)((Sbc2UpdatePlayer *)base));
+  work = ((Sbc2UpdatePlayer *)base)->course_input;
+  ((Sbc2UpdatePlayer *)base)->rotation.vx = pitch;
+  ((Sbc2UpdatePlayer *)base)->rotation.vz = roll;
+  if (work != 0 && (animation - 0x14U < 2 || animation - 0x3eU < 2 ||
+                      animation == 0x16 || animation == 0x40)) {
+    if (playback->animation.word_4dc == -1) {
+      if (((work - 1U < 2) || (animation == 0x16)) || (animation == 0x40)) {
+        ((Sbc2UpdatePlayer *)base)->reverse = -(unsigned short)(((Sbc2UpdatePlayer *)base)->reverse == 0) & 0x2a;
+        if (work - 1U < 2) {
+          ((Sbc2UpdatePlayer *)base)->rotation.vy =
+               (short)((((Sbc2UpdatePlayer *)base)->rotation.vy + 0x800) * 0x10) >> 4;
+        }
+        if (*airborne != 0) {
+          ((Sbc2UpdatePlayer *)base)->takeoff_heading = ((Sbc2UpdatePlayer *)base)->rotation.vy;
+        }
+      }
+      ((Sbc2UpdatePlayer *)base)->course_input = 0;
+      ((Sbc2UpdatePlayer *)base)->course_state = 0;
+      goto update_action;
+    }
+    if (((1U < (unsigned short)((Sbc2UpdatePlayer *)base)->course_state - 1U) ||
+        (playback->animation.word_4e8 != 1)) ||
+       (playback->animation.word_4e4 != 7)) goto update_action;
+    switch ((int)animation) {
+    case 0x14:
+    case 0x3f:
+      work = 0x400;
+      break;
+    case 0x16:
+    case 0x40:
+      work = -0x400;
+      break;
+    }
+    ((Sbc2UpdatePlayer *)base)->course_state = 3;
+    ((Sbc2UpdatePlayer *)base)->course_input = 0;
+    ((Sbc2UpdatePlayer *)base)->course_timer = 0;
+    ((Sbc2UpdatePlayer *)base)->rotation.vy = (short)((((Sbc2UpdatePlayer *)base)->course_heading + work) * 0x100000 >> 0x14);
+  } else {
+    ((Sbc2UpdatePlayer *)base)->course_input = 0;
+  }
+update_action:
+  if (((*airborne == 0) && (playback->animation.word_4dc == -1)) &&
+     control->action_time != 0) {
+    if ((control->action == 3) && (1 < control->action_time)) {
+      if (((Sbc2UpdatePlayer *)base)->speed < 0x3983) {
+        control->action_time--;
+      }
+    } else {
+      control->action_time--;
+    }
+  }
+  switch (((Sbc2UpdatePlayer *)base)->jump_state) {
+  case 1:
+    if (playback->animation.word_4dc == -1) {
+      ((Sbc2UpdatePlayer *)base)->jump_state = 2;
+      control->jump_time = 1;
+    } else if (((previous_input ^ input) & previous_input & (unsigned int)D_80090FB6) != 0) {
+      ((Sbc2UpdatePlayer *)base)->jump_state = 4;
+    }
+    break;
+  case 3:
+    if ((playback->animation.word_4dc == -1) &&
+          (((Sbc2UpdatePlayer *)base)->course_input == 0)) {
+      if ((playback->animation.word_4e8 == 1) && (previous_animation != 5)) {
+        if (0 < control->spin_timer) {
+          control->spin_timer--;
+        }
+        if (0 < control->roll_timer) {
+          control->roll_timer--;
+        }
+        if ((control->spin_timer < 1) &&
+           (control->roll_timer < 1)) {
+          playback->animation.word_4e8 = 3;
+        }
+      } else {
+        ((Sbc2UpdatePlayer *)base)->jump_state = 5;
+      }
+    }
+    break;
+  }
+  if (((input & D_80090FC0) != 0) && ((input & D_80090FCA) != 0)) {
+    D_8009B56C = 0;
+    D_8009B7C0 = 0;
+    D_8009B828 = 0;
+  }
+  func_80061E5C(((Sbc2UpdatePlayer *)base)->motion, position);
+  ((Sbc2UpdatePlayer *)base)->body_pitch = body_pitch;
+  ((Sbc2UpdatePlayer *)base)->body_roll = action_work;
+  ((Sbc2UpdatePlayer *)base)->move_slot = move_slot;
+  tuning->word_44 = turn_frames;
+  tuning->word_48 = brake_frames;
+  if (control->cooldown != 0) {
+    control->cooldown--;
+  }
+  if (((Sbc2UpdatePlayer *)base)->surfaces[0].mode == 0) {
+    work = 1;
+  } else {
+    work = 1;
+    if (((Sbc2UpdatePlayer *)base)->surfaces[0].mode >= 0) {
+      work = ((Sbc2UpdatePlayer *)base)->surfaces[0].mode > 2;
+    }
+  }
+  func_8007A708(((Sbc2UpdatePlayer *)base)->effects, position[0] - previous_position[0],
+                position[1] - previous_position[1], position[2] - previous_position[2], work);
+
+  /* Append the input sample and shift the surface history. */
+  record_index = ((Sbc2UpdatePlayer *)base)->input_count;
+  ((Sbc2UpdatePlayer *)base)->frame++;
+  if (record_index < 0x1d4c) {
+    ((Sbc2UpdatePlayer *)base)->input_count = record_index + 1;
+    ((Sbc2UpdatePlayer *)base)->input_history[record_index] = (short)input;
+  }
+  index_or_flag = 2;
+  do {
+    ((Sbc2UpdatePlayer *)base)->surfaces[index_or_flag] =
+        ((Sbc2UpdatePlayer *)base)->surfaces[index_or_flag - 1];
+    index_or_flag--;
+  } while (index_or_flag != 0);
+  return;
 }

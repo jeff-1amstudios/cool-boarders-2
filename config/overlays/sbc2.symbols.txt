@@ -862,3 +862,6 @@ GsTMDfastTNG4 = 0x80027570; // type:func
 SetPolyF3 = 0x80028D70; // type:func
 Clip3FP = 0x80020F24; // type:func
 D_8009B538 = 0x8009B538; // size:0x30
+D_8008D7F8 = 0x8008D7F8; // size:0x4
+D_8008D7FC = 0x8008D7FC; // size:0x4
+D_8008EFBC = 0x8008EFBC; // size:0x6
