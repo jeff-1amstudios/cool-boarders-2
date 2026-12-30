@@ -4026,6 +4026,28 @@ void func_800697C4(int mode)
     D_8009C948.u3 = u + 47;
 }
 
+// FUNCTION: TM.BIN:0x80069908
+int func_80069908(GsOT *ot, BpPlayer *resource, unsigned int draw, int x, int y)
+{
+    BpDistancePlayer *player = (BpDistancePlayer *)resource;
+    GsOT_TAG *tag = &ot->org[4];
+    int distance;
+    int value;
+    int number_x = x + 88;
+    int number_y = y + 80;
+
+    distance = func_8008F308((short)(player->x - player->previous_x),
+                             (short)(player->z - player->previous_z));
+    value = (distance * 108000) / 170500;
+    value = (value * 100) / 110;
+    value = (value * 100) / 160;
+    if (draw != 0) {
+        func_80076A54(tag, value, number_x, number_y);
+        func_80075BB8(tag, x + 112, number_y);
+    }
+    return distance;
+}
+
 // FUNCTION: TM.BIN:0x80069A5C
 void func_80069A5C(GsOT *ot, unsigned int value, int x, int y)
 {
