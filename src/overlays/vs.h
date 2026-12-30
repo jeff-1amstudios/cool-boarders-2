@@ -1435,4 +1435,13 @@ typedef struct VsGaugeRects {
 
 void func_80094190(GsDOBJ3 *object);
 
+typedef struct VsEdgeCollisionPlayer {
+    unsigned char unknown_0000[0x734];
+    BpBarrierState motion;
+    unsigned char unknown_0768[0x4150];
+    int state;
+    unsigned char unknown_48bc[4];
+    short flag;
+} VsEdgeCollisionPlayer;
+
 #endif

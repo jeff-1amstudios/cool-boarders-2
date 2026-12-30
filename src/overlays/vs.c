@@ -702,7 +702,7 @@ extern void *func_80095518(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
 extern int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
-extern void func_80070B6C(VsCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
+extern unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_800710A4(VsCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern void func_8006D26C(VsCoursePlayer *player, int fallback);
 
@@ -17018,4 +17018,160 @@ void *func_80094A9C(void *command, BpAnimationState *state,
         break;
     }
     return (unsigned int *)command + length;
+}
+
+// FUNCTION: VS.BIN:0x80070B6C
+unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *start, VECTOR *end, int height)
+{
+    VECTOR first;
+    VECTOR second;
+    VECTOR hit;
+    SVECTOR movement;
+    SVECTOR edge;
+    unsigned short count;
+    short muted;
+    int flag;
+    int state;
+    unsigned short *indices;
+    BpCourseEdge *record;
+    unsigned int surface;
+    unsigned int result;
+    int i;
+    BpBarrierState *motion;
+    BpCourseVertex *point;
+    BpCourseVertex *other;
+    int distance;
+    int contact;
+    int limit;
+    int value;
+
+    flag = 0;
+    state = ((VsEdgeCollisionPlayer *)player)->state;
+    indices = ((BpBarrierList *)player->location.entry)->indices;
+    count = ((BpBarrierList *)player->location.entry)->count;
+    result = 0;
+    muted = ((VsEdgePlayer *)player)->muted;
+    movement.vx = end->vx - start->vx;
+    movement.vy = 0;
+    movement.vz = end->vz - start->vz;
+    motion = &((VsEdgeCollisionPlayer *)player)->motion;
+    if (((VsPitchMotionPlayer *)player)->reverse == 0) {
+        ratan2(-movement.vx, -movement.vz);
+    } else {
+        ratan2(movement.vx, movement.vz);
+    }
+    distance = (func_80092E64(movement.vx, movement.vz) * 0x1A5E0) / 0x29A04;
+    if (distance < D_800A22E4 && muted <= 0) {
+        D_800A22E4 = distance;
+    }
+
+    for (i = 0; i < count; i++) {
+        record = &((BpCourseEdge *)D_800A22D4)[indices[i]];
+        if (D_80097BEC != -1) {
+            point = &((BpCourseVertex *)D_800A22D0)[record->first];
+            other = &((BpCourseVertex *)D_800A22D0)[record->second];
+        } else {
+            point = &((BpCourseVertex *)D_800A22D0)[record->second];
+            other = &((BpCourseVertex *)D_800A22D0)[record->first];
+        }
+        surface = record->value;
+
+        /* A single vertex is tested only once per pass. */
+        if (result == 0 && record->first == record->second) {
+            if (motion->timer == 0 || motion->last_index != indices[i]) {
+                contact = record->first;
+                for (value = 0; value < D_800A22F4; value++) {
+                    if (contact == D_800A22F8[value]) break;
+                }
+                if (value < D_800A22F4) continue;
+
+                first.vx = point->x;
+                first.vy = height;
+                first.vz = point->z;
+                value = func_80071794((VsEdgePlayer *)player, start, end, &first, surface);
+                D_800A22F8[D_800A22F4++] = record->first;
+                if (value != 0) {
+                    motion->timer = 300;
+                    motion->last_index = indices[i];
+                    result = surface;
+                }
+            }
+            continue;
+        }
+
+        switch (surface) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 9: case 10: case 11: case 12: case 17: case 76:
+            if (result != 0) break;
+            /* fall through */
+        case 18: case 19:
+            first.vx = point->x;
+            first.vy = 0;
+            first.vz = point->z;
+            second.vx = other->x;
+            second.vy = 0;
+            second.vz = other->z;
+            contact = func_80072054(&first, &second, start, end, &hit);
+            if (contact != -1 && (contact != -2 || surface != 17)) break;
+
+            limit = 0;
+            switch (surface) {
+            /* Surfaces 9 through 12 keep the first height limit set. */
+            case 9:
+                limit = 0x100;
+            case 10:
+                limit = limit ? limit : 0x200;
+            case 11:
+                limit = limit ? limit : 0x200;
+            case 12:
+                limit = limit ? limit : 0x400;
+                value = player->previous_surface.height - start->vy;
+                if (value > limit) break;
+                contact = 0;
+                /* fall through */
+            case 17:
+                if (contact == -1) {
+                    flag = -1;
+                    break;
+                }
+                /* fall through */
+            case 1: case 2: case 3: case 4: case 5: case 7:
+                first.vy = 0;
+                edge.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge.vx = first.vx;
+                edge.vz = first.vz;
+                func_80072648((BpPlayer *)player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 6: case 76:
+                first.vy = 0;
+                edge.vy = 0;
+                first.vx = second.vx - first.vx;
+                first.vz = second.vz - first.vz;
+                edge.vx = first.vx;
+                edge.vz = first.vz;
+                func_80072FB0((BpPlayer *)player, &movement, &edge, surface);
+                result = surface;
+                break;
+            case 18:
+                state = -1;
+                break;
+            case 19:
+                state = 0;
+                break;
+            }
+            break;
+        }
+    }
+
+    if (result == 0) {
+        ((VsEdgeCollisionPlayer *)player)->flag = flag;
+        ((VsEdgeCollisionPlayer *)player)->state = state;
+        if (D_800A22E0 != 0 && muted <= 0) {
+            D_800A22E0--;
+        }
+    }
+    return result;
 }
