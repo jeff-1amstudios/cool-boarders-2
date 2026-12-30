@@ -249,7 +249,7 @@ extern unsigned char D_80097AB4[];
 extern unsigned char D_80097AE4[];
 extern unsigned char D_80097B84[];
 extern void func_80094884(VsSetupState *, int, int, int, int, VsSnapshot *);
-extern void func_800656DC(VsSetupState *, void *, int, int, int);
+extern void func_800656DC(BpAnimationState *, GsCOORDINATE2 *, int, int, int);
 
 extern RECT D_800961C4;
 extern RECT D_800961CC;
@@ -796,6 +796,8 @@ extern void func_8005B87C(void);
 extern void func_80063FF0(void);
 extern void func_80076AB8(void);
 extern void func_80075D60(void);
+extern GsCOORDINATE2 *func_800657A4(BpAnimationState *state, GsCOORDINATE2 *parent,
+                                    int offset, int extent);
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -3508,7 +3510,30 @@ void func_800654E4(VsSetupState *setup, void *second, int player, int mode)
         ((VsSetupAnimationView *)setup)->streams[i] += 2;
         ((VsSetupAnimationView *)setup)->limits[i] = limit;
     }
-    func_800656DC(setup, second, 1, start, end);
+    func_800656DC((void *)setup, second, 1, start, end);
+}
+
+// FUNCTION: VS.BIN:0x800656DC
+void func_800656DC(BpAnimationState *state, GsCOORDINATE2 *parent, int animation,
+                   int offset, int extent)
+{
+    int i = 0;
+    BpAnimationFrame *frame = *(animation + state->animations)->frames;
+    int count = *(animation + state->frame_counts);
+    unsigned int start = *(animation + state->first_frame_starts);
+    GsCOORDINATE2 *coordinate;
+
+    if (i < count) {
+        do {
+            frame = func_800949F8(i + start, frame, state, state->coordinate_indices,
+                                  state->pmd, 0);
+            i++;
+        } while (i < count);
+    }
+
+    coordinate = func_800657A4(state, parent, offset, extent);
+    ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
+    ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
 }
 
 // FUNCTION: VS.BIN:0x800657A4
