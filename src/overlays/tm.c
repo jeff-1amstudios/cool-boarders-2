@@ -874,6 +874,12 @@ extern unsigned char D_80047D6C[49];
 extern PACKET *func_8001DB10(unsigned long *ot, PACKET *packet, TriangleImage *image,
                              int x, int y, int group, int scale, CVECTOR *color);
 
+extern TmProgressVertices D_8009388C;
+extern SpriteTexture D_800938A4;
+extern RECT D_800938B0;
+extern unsigned char D_800938B8[8];
+extern unsigned char D_800938C0[15];
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -16738,4 +16744,90 @@ int func_80089200(SelectionRecord *resource, CardGameEntry *entry, int row)
     func_8001F378(buffers[1].allocation);
     D_8004534C = buffer;
     return 0;
+}
+
+// FUNCTION: TM.BIN:0x8008A6E0
+PACKET *func_8008A6E0(unsigned long *ot, PACKET *packet, int x, int progress)
+{
+    TmProgressVertices vertices = D_8009388C;
+    SpriteTexture texture = D_800938A4;
+    RECT font = D_800938B0;
+    CVECTOR color = D_80093888;
+    POLY_F3 *tip;
+    POLY_F4 *quad;
+    POLY_G3 *background;
+    int value = progress;
+    int ahead = value + 32;
+    int label_width;
+    int label_height;
+
+    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+        func_80012950)(ot, (SPRT *)packet,
+        vertices.entries[0].x + (vertices.entries[1].x - vertices.entries[0].x) * ahead / 287 - (label_width = texture.w / 2 + 6) + x,
+        vertices.entries[0].y + (vertices.entries[1].y - vertices.entries[0].y) * ahead / 287 - (label_height = texture.h + 2), &texture, 128);
+    packet = (PACKET *)func_80012B6C(ot, (DR_TPAGE *)packet, texture.tpage);
+
+    tip = (POLY_F3 *)packet;
+    ((PrimitiveTag *)tip)->length = 4;
+    tip->code = 0x20;
+    tip->x0 = vertices.entries[0].x + (vertices.entries[1].x - vertices.entries[0].x) * ahead / 287 + (short)(x - 6);
+    tip->y0 = vertices.entries[0].y + (vertices.entries[1].y - vertices.entries[0].y) * ahead / 287 - 2;
+    tip->x1 = vertices.entries[0].x + (vertices.entries[1].x - vertices.entries[0].x) * value / 287 + x;
+    tip->y1 = vertices.entries[0].y + (vertices.entries[1].y - vertices.entries[0].y) * value / 287;
+    tip->r0 = 192; tip->g0 = 0; tip->b0 = 0;
+    tip->x2 = tip->x1 - 12;
+    tip->y2 = tip->y1 - 5;
+    ((GsOT_TAG *)tip)->p = ((GsOT_TAG *)ot)->p;
+    ((GsOT_TAG *)ot)->p = (unsigned long)tip;
+
+    quad = (POLY_F4 *)(tip + 1);
+    ((PrimitiveTag *)quad)->length = 5;
+    quad->code = 0x28;
+    quad->x0 = vertices.entries[0].x + (short)(x - 3);
+    quad->y0 = vertices.entries[0].y - 2;
+    quad->x1 = vertices.entries[0].x + (short)(x - 8);
+    quad->y1 = vertices.entries[0].y - 4;
+    value += 24;
+    quad->x2 = vertices.entries[0].x + (vertices.entries[1].x - vertices.entries[0].x) * value / 287 + (short)(x - 4);
+    quad->y2 = vertices.entries[0].y + (vertices.entries[1].y - vertices.entries[0].y) * value / 287 - 1;
+    quad->x3 = vertices.entries[0].x + (vertices.entries[1].x - vertices.entries[0].x) * value / 287 + (short)(x - 8);
+    quad->y3 = vertices.entries[0].y + (vertices.entries[1].y - vertices.entries[0].y) * value / 287 - 4;
+    quad->r0 = 192; quad->g0 = 0; quad->b0 = 0;
+    ((GsOT_TAG *)quad)->p = ((GsOT_TAG *)ot)->p;
+    ((GsOT_TAG *)ot)->p = (unsigned long)quad;
+
+    background = (POLY_G3 *)(quad + 1);
+    ((PrimitiveTag *)background)->length = 6;
+    background->code = 0x30;
+    background->x0 = vertices.entries[0].x + x;
+    background->y0 = vertices.entries[0].y;
+    background->x1 = vertices.entries[1].x + x;
+    background->y1 = vertices.entries[1].y;
+    background->x2 = vertices.entries[2].x + x;
+    background->y2 = vertices.entries[2].y;
+    background->r0 = 168; background->g0 = 168; background->b0 = 168;
+    background->r1 = 168; background->g1 = 168; background->b1 = 168;
+    background->r2 = 96; background->g2 = 96; background->b2 = 96;
+    ((GsOT_TAG *)background)->p = ((GsOT_TAG *)ot)->p;
+    ((GsOT_TAG *)ot)->p = (unsigned long)background;
+
+    quad = (POLY_F4 *)(background + 1);
+    ((PrimitiveTag *)quad)->length = 5;
+    quad->code = 0x28;
+    quad->x0 = vertices.entries[0].x + x;
+    quad->y0 = vertices.entries[0].y;
+    quad->x1 = vertices.entries[1].x + x;
+    quad->y1 = vertices.entries[1].y;
+    quad->x2 = vertices.entries[0].x + (short)(x - 12);
+    quad->y2 = vertices.entries[0].y - 5;
+    quad->x3 = vertices.entries[1].x + (short)(x - 12);
+    quad->y3 = vertices.entries[1].y - 5;
+    quad->r0 = 224; quad->g0 = 224; quad->b0 = 224;
+    ((GsOT_TAG *)quad)->p = ((GsOT_TAG *)ot)->p;
+    ((GsOT_TAG *)ot)->p = (unsigned long)quad;
+
+    packet = func_80012C30(ot, (PACKET *)(quad + 1), &font, 0x7330,
+                           x + 160, 114, D_800938B8, &color, 0);
+    return func_80012C30(ot, packet, &font, 0x7330,
+                         x + 48, 210, D_800938C0, &color, 0);
 }

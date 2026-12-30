@@ -901,4 +901,10 @@ PACKET *func_800888EC(unsigned long *ordering_table, PACKET *packet,
 
 int func_80088FE0(int level, int first, int second, unsigned int difference);
 
+typedef struct TmProgressVertices {
+    TmResultLabelPosition entries[3];
+} TmProgressVertices;
+
+PACKET *func_8008A6E0(unsigned long *ot, PACKET *packet, int x, int progress);
+
 #endif
