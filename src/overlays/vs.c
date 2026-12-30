@@ -14087,3 +14087,130 @@ void func_80074EB4(VsImpactPlayer *impact_player, int side)
         }
     }
 }
+
+// FUNCTION: VS.BIN:0x8007A1A8
+void func_8007A1A8(GsOT *ot, VsEffects *state, GsCOORDINATE2 *coordinate)
+{
+    VsEffects *effects = state;
+    MATRIX matrix;
+    DVECTOR screen;
+    SVECTOR position;
+    long depth;
+    void *transfer;
+    long sz;
+    int i;
+    int taper;
+    int phase;
+    int first, second;
+    long height, width;
+    int scale;
+    long half_width;
+    unsigned long *packet;
+    POLY_FT4 *quad;
+
+    PushMatrix();
+    GsGetLs(coordinate, &matrix);
+    i = 0;
+    SetRotMatrix(&D_80058EE0);
+    SetTransMatrix(&matrix);
+    taper = (effects->count * 2) / 3;
+    packet = (unsigned long *)D_80058ACC;
+    quad = (POLY_FT4 *)packet;
+    for (; i < effects->count - 1; i++) {
+        first = (effects->value_08 + i + 1) % effects->count;
+        second = (effects->value_08 + i + 2) % effects->count;
+        if (effects->entries[first].value_10 > 0) {
+            long scratch0, scratch1;
+            DVECTOR *screen_address, *dest;
+
+            /* Odd cursor positions draw halfway between consecutive samples. */
+            if (effects->value_08 & 1) {
+                position.vx = (effects->entries[first].position.vx + effects->entries[second].position.vx) / 2;
+                position.vy = (effects->entries[first].position.vy + effects->entries[second].position.vy) / 2;
+                position.vz = (effects->entries[first].position.vz + effects->entries[second].position.vz) / 2;
+                phase = i * 2 + 1;
+            } else {
+                position = effects->entries[first].position;
+                phase = i * 2;
+            }
+
+            /* The tied address and scratch outputs constrain register
+             * allocation around RTPS. Packet setup fills the delay. */
+            __asm__ volatile (
+                "lwc2 $0, 0(%0)\n\t"
+                "lwc2 $1, 4(%0)"
+                : "=r" (transfer) : "0" (&position)
+                : "memory");
+            __asm__ volatile (
+                "nop\n\t"
+                "nop\n\t"
+                "cop2 0x180001"
+                : "=r" (sz), "=r" (transfer), "=r" (scratch0), "=r" (scratch1)
+                : "1" (transfer), "m" (*(SVECTOR *)transfer)
+                : "$2", "$3", "$4", "$5", "$6", "$8", "$9", "$11",
+                  "$14", "$15", "$24", "$25", "memory");
+            do {
+                ((GsOT_TAG *)quad)->num = 9;
+                quad->code = 0x2C;
+                quad->u0 = 0;
+                quad->v0 = 0xBC;
+                quad->u1 = 0x3F;
+                quad->v1 = 0xBC;
+                quad->u2 = 0;
+                quad->v2 = 0xFB;
+                quad->u3 = 0x3F;
+                quad->v3 = 0xFB;
+                dest = &screen;
+            } while (0);
+
+            /* Keep both the screen address and its GTE transfer copy. */
+            __asm__ volatile ("swc2 $14, 0(%0)"
+                              : "=r" (transfer), "=r" (screen_address)
+                              : "0" (dest), "1" (dest)
+                              : "memory");
+            __asm__ volatile ("mfc2 %1, $19\n\tnop"
+                              : "=r" (transfer), "=r" (sz) : "0" (&depth)
+                              : "memory");
+            sz >>= 2;
+            *(long *)transfer = sz;
+
+            if (depth > 100) {
+                if (i < taper) {
+                    height = ReadGeomScreen();
+                    height = ((phase + 2) * 80 / (effects->count - taper)) * height / depth / 4;
+                } else {
+                    height = ReadGeomScreen();
+                    height = (((effects->count * 2 - phase) * 50 / taper) + 120) * height / depth / 4;
+                }
+                width = ReadGeomScreen();
+                width = ((effects->count * 2 - phase) * 35 + 120) * width / depth / 4;
+
+                /* Scale follows the loop index, independent of the ring cursor. */
+                scale = effects->entries[i].value_10;
+                width = (width * scale) >> 8;
+                height = (height * scale) >> 8;
+                half_width = width / 2;
+
+                quad->x0 = screen.vx - half_width;
+                quad->y0 = screen.vy - height;
+                quad->x1 = screen.vx - half_width + width;
+                quad->y1 = screen.vy - height;
+                quad->x2 = screen.vx - half_width;
+                quad->y2 = screen.vy;
+                quad->x3 = screen.vx - half_width + width;
+                quad->y3 = screen.vy;
+                quad->b0 = 0x40;
+                quad->g0 = 0x40;
+                quad->r0 = 0x40;
+                quad->clut = 0x7435;
+                quad->tpage = 0x36;
+                quad++;
+                ((GsOT_TAG *)packet)->p = ot->org[depth >> 4].p;
+                ot->org[depth >> 4].p = (unsigned long)packet;
+                packet += 10;
+            }
+        }
+    }
+    D_80058ACC = (PACKET *)packet;
+    PopMatrix();
+}

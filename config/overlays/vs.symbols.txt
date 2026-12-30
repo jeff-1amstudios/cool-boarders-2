@@ -795,3 +795,5 @@ D_80097FFC = 0x80097FFC; // size:0x4
 D_80096AB4 = 0x80096AB4; // type:char size:0x9
 
 D_80096AC0 = 0x80096AC0; // type:char size:0x2
+
+func_8007A1A8 = 0x8007A1A8; // type:func
