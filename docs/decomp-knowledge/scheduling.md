@@ -342,3 +342,13 @@ Recipe for both: old-gcc 0.17 gcc-2.7.2-psx cc1 `-O2 -G0 -mips1`, maspsx
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`;
 32-bit pointers/int/long, 16-bit shorts.
+
+Independent SCHED-007 pair evidence, reviewed 2026-12-30: `TM.BIN:0x8005BCA8`,
+accepted `b8f75e13d0ee1316cc5d73eb371564427f12537c`, uses a scoped existing
+`SbcExpiryFrames delays = { 150, 150 }` after scalar setup instead of two
+explicit element stores. This candidate preserves independent SP+0x28 reloads
+at 0x8005BD00/BD04/BD18 and the fade-threshold store at BD38. Only the final
+diagnostic is retained; intermediate scores are worker-reported. The entire
+291432-byte TM.BIN is identical and transactional feedback was saved. Same
+recipe and maspsx pin as above; no general rule about original struct syntax.
+See the [continuation review](reviews/1798605297939073000.md).

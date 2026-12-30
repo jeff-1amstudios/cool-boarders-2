@@ -194,3 +194,5 @@ Reviewed 2026-12-30: [seven remaining switch-body repairs](switch-boundaries-202
 Reviewed 2026-12-30: [interrupted deferred batch 1798581974484245000](1798581974484245000.md), accepted donor/table matches and recent caller-scope, Ghidra type and remaining code mismatches. Exact acceptances verified; hypotheses remain function-specific.
 
 Reviewed 2026-12-30: [recent rejection recovery 1798604047071999000](1798604047071999000.md), four accepted matches with exact files and saved Ghidra feedback; nested parsed-forward normalization and complete-layout negative verification; four genuine code mismatches retained.
+
+Reviewed 2026-12-30: [interrupted continuation 1798605297939073000](1798605297939073000.md), four accepted matches, one deferred texture loader and bounded legacy local-declaration replay repair. Independent SCHED-007 timer-pair evidence retained.
