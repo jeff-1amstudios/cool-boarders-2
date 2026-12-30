@@ -3,7 +3,7 @@
 
 extern void func_8001BF08(void);
 extern void SpuSetKey(long on_off, unsigned long voices);
-extern void func_80086144(void *data);
+extern unsigned int func_80086144(void *data);
 extern void func_80012770(int width, int height);
 extern int func_80064230(FileLoadState *state, int mode);
 extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
@@ -12416,6 +12416,33 @@ void func_80085F40(unsigned char *source, BpKidHeader *dest, unsigned int source
         input += blockSize;
     }
     dest->encodedSize = output - (unsigned char *)dest;
+}
+
+// FUNCTION: SBC2.BIN:0x80086144
+unsigned int func_80086144(void *data)
+{
+    BpRelativeTableHeader *table = data;
+    unsigned int *base = (unsigned int *)table;
+    unsigned int count = table->count;
+    unsigned int offset;
+    unsigned int *source;
+    unsigned int **destination;
+    int i;
+
+    if (table->relocation != 0 && table->relocation < 255) {
+        i = 1;
+        if (count != 0) {
+            source = (unsigned int *)(table + 1);
+            destination = (unsigned int **)table;
+            do {
+                offset = *source++;
+                destination[i] = base + offset;
+                i++;
+            } while (i <= (int)count);
+        }
+        table->relocation = 0;
+    }
+    return count;
 }
 
 // FUNCTION: SBC2.BIN:0x800861A0
