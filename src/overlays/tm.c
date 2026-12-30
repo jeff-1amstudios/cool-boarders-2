@@ -102,7 +102,7 @@ extern void func_8007E090(int distance, short angle, int enabled, int mode, int 
 
 extern int func_80069B34(GsOT *ot, int direction, int position, int unused, int value);
 extern void func_8006AB04(GsOT *ot, int kind, void *position, int changing, int value);
-extern void func_8006AAAC(GsOT *ot, int kind, void *position, int changing, int value);
+extern void func_8006AAAC(GsOT *ot, int value, int *state, int paused, int selection);
 extern void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int changing, int limit);
 extern void func_8006B1A0(GsOT *ot, void *position, int changing, int value, int limit);
 extern void func_8006ADB4(GsOT *ot, void *position, int heading, void *entries,
@@ -4415,6 +4415,13 @@ int func_8006A840(TmPlayerFeedback *feedback, char *text, int line)
 void func_8006AA70(GsOT *ot, void *data, int different)
 {
     D_80058ACC = func_8007AB68(&ot->org[3], D_80058ACC, data, different);
+}
+
+// FUNCTION: TM.BIN:0x8006AAAC
+void func_8006AAAC(GsOT *ot, int value, int *state, int paused, int selection)
+{
+    D_8009DD08 = selection - 1;
+    D_80058ACC = (PACKET *)func_8007CC14(&ot->org[3], (POLY_FT4 *)D_80058ACC, value, state, paused);
 }
 
 // FUNCTION: TM.BIN:0x8006AB54
