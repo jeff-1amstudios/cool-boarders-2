@@ -10210,6 +10210,44 @@ void func_80086EF8(int mode, int *ranks, CombRankingRecord *records)
     } while (work.index < 8);
 }
 
+// FUNCTION: COMB.BIN:0x80087080
+void func_80087080(CombRankingRecord *records, int *ranks)
+{
+    int values[8];
+    int i;
+    int *value;
+    short first;
+    short second;
+    int subtotal;
+    int *rank;
+    int previous;
+
+    i = 0;
+    value = values;
+    do {
+        first = records[i].score < 0 ? 0 : records[i].score;
+        subtotal = first;
+        second = records[i].second_score < 0 ? 0 : records[i].second_score;
+        *value++ = subtotal + second;
+        i++;
+    } while (i < 8);
+    rank = ranks + 1;
+    ((SbcScoreState *)records)->riders[*ranks].unknown_8e = 0;
+    previous = values[*ranks];
+    do {
+        previous = previous - values[*rank] + 200;
+        if (previous < 400) {
+            ((SbcScoreState *)records)->riders[*rank].unknown_8e =
+                ((SbcScoreState *)records)->riders[rank[-1]].unknown_8e + previous;
+            previous = values[*rank++];
+        } else {
+            ((SbcScoreState *)records)->riders[*rank].unknown_8e =
+                ((SbcScoreState *)records)->riders[rank[-1]].unknown_8e + 400;
+            previous = values[*rank++];
+        }
+    } while ((int)rank < (int)(ranks + 8));
+}
+
 // FUNCTION: COMB.BIN:0x800871EC
 int func_800871EC(int mode, CombRankingRecord *records, int *ranks, int player)
 {
