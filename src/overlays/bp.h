@@ -1897,4 +1897,30 @@ typedef struct BpRecordSelection {
     int row;
 } BpRecordSelection;
 
+typedef struct BpRecordEntry {
+    unsigned int value;
+    unsigned int name;
+    unsigned char character;
+    unsigned char option;
+    unsigned short unknown_0a;
+} BpRecordEntry;
+
+typedef struct BpGameRecord {
+    unsigned int splits[3];
+    BpRecordEntry tables[3][3];
+    unsigned int best;
+    char descriptions[2][34];
+} BpGameRecord;
+
+typedef struct BpRecordResults {
+    BpRecordEntry *tables[3];
+    int unused;
+    unsigned int values[3];
+    int ranks[3];
+    int improved[4];
+    char *descriptions[2];
+    int before[3];
+    int after[3];
+} BpRecordResults;
+
 #endif
