@@ -94,7 +94,7 @@ extern void func_800797E4(GsOT *, int, int, int, int, void *, int);
 extern void func_80060174(void *, void *, void *);
 extern void func_8005E9F8(GsOT *, VsResourceAllocation *, int);
 extern int func_8006BF30(GsOT *, VsResourceAllocation *, int, int);
-extern void func_8006C034(GsOT *, void *, int, int, int, int);
+extern void func_8006C034(GsOT *, int *, int, int, int, int);
 extern void func_8005EC34(GsOT *, VsResourceAllocation *);
 extern int D_800975C0;
 extern int D_800975C4;
@@ -802,6 +802,8 @@ extern GsCOORDINATE2 *func_800657A4(BpAnimationState *state, GsCOORDINATE2 *pare
 extern char D_80096374[2];
 extern int func_8006BB1C(BpScore *score, char *text, int moves);
 
+extern void func_80075E6C(GsOT *ot, int offset);
+
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -1251,7 +1253,7 @@ int func_8005DB44(GsOT *ot, int player, int first, int second, int mode)
                     angle = ratan2(*(int *)(other->unknown_00 + 0x84) - *(int *)(transform + 0x5c),
                                    *(int *)(other->unknown_00 + 0x8c) - *(int *)(transform + 0x64));
                     scratch.angle = (*(int *)(state + 0x8c) - angle) << 20 >> 20;
-                    func_8006C034(ot, work, different, *(short *)(work + 4),
+                    func_8006C034(ot, (int *)work, different, *(short *)(work + 4),
                         scratch.angle,
                         *(short *)((unsigned char *)other + 0x491c));
                 }
@@ -4869,6 +4871,34 @@ void func_8006BEC0(GsOT *ot, void *data, int different)
 void func_8006BEFC(GsOT *ot, int value, int mode, int x, int y)
 {
     func_800770A8(&ot->org[3], value, mode, x - 132, y + 80);
+}
+
+// FUNCTION: VS.BIN:0x8006C034
+void func_8006C034(GsOT *ot, int *state, int frozen, int duration, int angle, int unused)
+{
+    int scale;
+
+    if (*state >= 0) {
+        if (*state < duration) {
+            scale = -150;
+            if (angle >= 0) {
+                scale = 150;
+            } else {
+                angle = -angle;
+            }
+            if (angle > 1024) {
+                angle = 1024;
+            }
+            scale = scale * angle;
+            func_80075E6C(ot, scale / 1024);
+        }
+        if (frozen == 0) {
+            ++*state;
+            if (*state >= (duration << 1)) {
+                *state = 0;
+            }
+        }
+    }
 }
 
 // FUNCTION: VS.BIN:0x8006C3DC

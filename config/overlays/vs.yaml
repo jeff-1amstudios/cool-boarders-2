@@ -408,6 +408,12 @@ segments:
   - - 70600
     - asm
     - body_113c8
+  - - 70860
+    - c
+    - func_8006C034
+  - - 71048
+    - asm
+    - body_11588
   - - 71796
     - c
     - func_8006C3DC
