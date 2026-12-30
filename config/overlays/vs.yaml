@@ -520,8 +520,11 @@ segments:
     - c
     - func_80073F44
   - - 103820
+    - c
+    - func_800740F4
+  - - 104684
     - asm
-    - body_1958c
+    - body_198ec
   - - 106152
     - c
     - func_80074A10
