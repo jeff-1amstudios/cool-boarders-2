@@ -1482,23 +1482,23 @@ void func_8005E7D8(GsOT *ot, BpPlayer *player, int mode, int next_mode)
     } else {
         *(short *)((unsigned char *)player + 0x7BA) = 200;
     }
-    func_8006AB04(ot, 2, hud + 0x1C, changing, *(int *)(hud + 0x20));
-    func_8006AAAC(ot, *(int *)(hud + 8), hud + 4, changing,
+    func_8006AB04(ot, 2, (void *)hud + 0x1C, changing, *(int *)(hud + 0x20));
+    func_8006AAAC(ot, *(int *)(hud + 8), (void *)hud + 4, changing,
                   *(short *)((unsigned char *)player + 0x4914));
     value = 120;
     if (D_8009C850 != 0) {
-        func_8006A448(ot, index * 0x34 + *(unsigned char **)((unsigned char *)player + 0x848),
-                      hud + 0x44, changing, value);
+        func_8006A448(ot, index * 0x34 + (void *)*(unsigned char **)((unsigned char *)player + 0x848),
+                      (void *)hud + 0x44, changing, value);
     }
     if (next_mode != 3) {
         amount = stats[7];
         if (amount != 0) {
             value = amount * 180;
             if (value < 0) value = amount * -180;
-            func_8006B1A0(ot, hud + 0x3C, changing, value, *(int *)(hud + 0x40));
+            func_8006B1A0(ot, (void *)hud + 0x3C, changing, value, *(int *)(hud + 0x40));
         }
         value = 5;
-        func_8006ADB4(ot, (unsigned char *)player + 0xE08,
+        func_8006ADB4(ot, (void *)(unsigned char *)player + 0xE08,
                       *(short *)((unsigned char *)player + 0xCAE),
                       *(void **)((unsigned char *)player + 0x848),
                       *(short *)((unsigned char *)player + 0x882), 0, -8, value, flags);
@@ -3186,7 +3186,7 @@ void func_80064304(BpSetupState *first, void *second, int player, int special)
         ((TmSetupWork *)first)->data[i] = ((TmSetupWork *)first)->records[i]->next->data;
         ((TmSetupWork *)first)->records[i] = (TmSetupRecord *)((unsigned char *)((TmSetupWork *)first)->records[i] + 8);
     }
-    func_800644B4(first, second, 1, start, end);
+    func_800644B4((void *)first, second, 1, start, end);
 }
 
 // FUNCTION: TM.BIN:0x8006457C
