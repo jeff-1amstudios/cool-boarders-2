@@ -996,6 +996,11 @@ extern unsigned char *func_8001DB10(u_long *ot, unsigned char *packet, TriangleI
 extern unsigned char *func_8001DD60(u_long *ot, TILE_16 *tile, int row,
     int column, CVECTOR *color);
 
+extern BpResultMenuChoices D_80099B9C;
+extern short D_800570E8;
+extern SPRT *func_8008D5B0(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+                          int selection, int *values, int show_second);
+
 // FUNCTION: COMB.BIN:0x8005AEA4
 void func_8005AEA4(FileLoadState *state)
 {
@@ -23531,4 +23536,148 @@ int func_8008C29C(SelectionRecord *data, unsigned int *name, int category,
     func_8001F378(buffers[1].allocation);
     D_8004534C = index;
     return 0;
+}
+
+// FUNCTION: COMB.BIN:0x8008CEDC
+int func_8008CEDC(int kind, SelectionRecord *model, unsigned int frame, int course,
+                  unsigned int *results)
+{
+    int x = 0, y = 0;
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    RECT font;
+    SpriteTexture texture;
+    CVECTOR color;
+    BpResultMenuChoices choices;
+    unsigned short offset[2];
+    int next_state;
+    int next_delay;
+    int alternate;
+    unsigned int previous;
+    int delay, selection, state, index;
+    unsigned int buttons, pressed;
+    int phase;
+    RenderBuffer *buffer;
+    DR_OFFSET *packet;
+
+    font = D_80099B90;
+    texture = D_80099B84;
+    color = D_80099B98;
+    choices = D_80099B9C;
+    func_80012868(buffers, 0x2000);
+    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    func_80015B70(15, 200);
+    state = 0;
+    delay = 28;
+    selection = 0;
+    index = D_8004534C;
+    buttons = -1;
+    alternate = D_800570F0 == 0;
+    do {
+        next_state = state;
+        next_delay = -1;
+        previous = buttons;
+        buttons = func_8001B320(0, 0);
+        pressed = buttons ^ (previous & buttons);
+        switch (state) {
+        case 0:
+            if (delay < 3) {
+                x = (delay - 2) * (delay - 2) - 4;
+                y = -x;
+            } else if ((phase = delay - 3) < 7) {
+                x = (delay - 7) * (delay - 7) - 16;
+                y = -x;
+            } else {
+                phase = delay - 10;
+                x = phase * -256 / 19;
+                y = phase * 240 / 19;
+            }
+            if (delay == 0) {
+                next_state = 1;
+                next_delay = -1;
+            }
+            break;
+        case 1:
+            y = 0;
+            x = 0;
+            if (pressed & 0x40) {
+                func_80015B70(18, 128);
+                if (choices.entries[selection][alternate] == state) {
+                    selection = 0;
+                    func_8006076C((const unsigned char *)&D_800A5B08);
+                    alternate = 0;
+                    D_800570E8 = 1;
+                } else {
+                    next_state = -1;
+                }
+            } else if ((pressed & 0x1000) && selection > 0) {
+                func_80015B70(17, 128);
+                selection--;
+            } else if ((pressed & 0x4000) && selection < alternate + 2) {
+                func_80015B70(17, 128);
+                selection++;
+            }
+            break;
+        }
+        buffer = &buffers[index];
+        *(void **)buffer->unknown_78 = buffer->allocation;
+        ClearOTag(*(u_long **)buffer->unknown_70, 3);
+        if (state == 0) {
+            if (kind >= 0) {
+                packet = (*(DR_OFFSET **)buffer->unknown_78)++;
+                offset[0] = 0;
+                if (index == 0) offset[1] = 256;
+                else offset[1] = 0;
+                SetDrawOffset(packet, offset);
+                ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address;
+                ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address = (u_long)packet;
+                packet = func_80090094(*(u_long **)buffer->unknown_70,
+                    *(void **)buffer->unknown_78, (int)model, kind, frame);
+                *(DR_OFFSET **)buffer->unknown_78 = packet + 1;
+                offset[0] = 160;
+                if (index != 0) offset[1] = 120;
+                else offset[1] = 376;
+                SetDrawOffset(packet, offset);
+                ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address;
+                ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address = (u_long)packet;
+            } else {
+                *(SPRT **)buffer->unknown_78 = func_80012950(*(u_long **)buffer->unknown_70,
+                    *(SPRT **)buffer->unknown_78, 16, 16, &texture, 128);
+                *(DR_TPAGE **)buffer->unknown_78 = func_80012B6C(*(u_long **)buffer->unknown_70,
+                    *(DR_TPAGE **)buffer->unknown_78, texture.tpage);
+                *(unsigned char **)buffer->unknown_78 = func_80012C30(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, &font, 0x733e, 128, 24,
+                    D_80047DC4[course], &color, 0);
+                *(unsigned char **)buffer->unknown_78 = func_80089EB0(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, course, 0, 0, 0, (int)results, 0);
+                *(unsigned char **)buffer->unknown_78 = func_8008A50C(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, course, 0, 48, 0, (int)results, 0);
+                *(unsigned char **)buffer->unknown_78 = func_8008AB98(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, course, 0, 96, 0, (int)results, 0);
+            }
+        }
+        *(PACKET **)buffer->unknown_78 = func_8001DE20(
+            (GsOT_TAG *)(*(u_long **)buffer->unknown_70 + 1),
+            *(PACKET **)buffer->unknown_78, x, y, 0, 0);
+        *(SPRT **)buffer->unknown_78 = func_8008D5B0(*(u_long **)buffer->unknown_70 + 2,
+            *(SPRT **)buffer->unknown_78, x, y,
+            state == 0 ? -1 : choices.entries[selection][alternate], (int *)results, alternate);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(u_long **)buffer->unknown_70);
+        index = (index + 1) % 2;
+        if (delay >= 0) delay--;
+        state = next_state;
+        if (next_delay >= 0) delay = next_delay;
+        frame++;
+        D_80047DC0++;
+    } while (state >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
+    return choices.entries[selection][alternate];
 }
