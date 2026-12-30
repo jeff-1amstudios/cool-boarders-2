@@ -354,7 +354,7 @@ extern int func_8008F47C(SVECTOR *start, SVECTOR *end, int side_start, int side_
 
 extern void func_80071E3C(BpMotionPlayer *player, int animation, int mode, int end_frame);
 extern void func_800808EC(short value);
-extern void func_80090428(void *data);
+extern void func_80090428(SVECTOR *rotation);
 extern void func_80061DE8(BpMotionPlayer *player, int direction);
 extern unsigned int D_8009D97C;
 
@@ -5907,7 +5907,7 @@ int func_80071CC0(BpMotionPlayer *player, int timer, int hold)
     } else if (timer < 0x1F) {
         if (timer == 0x1E) {
             func_800808EC(*(short *)&D_8009D97C);
-            func_80090428(player->unknown_040 + 0x198);
+            func_80090428((void *)player->unknown_040 + 0x198);
             func_80061DE8(player, 0);
             if (flag << 16 <= 0) {
                 func_80016860(0x19, 0x80);
@@ -11245,6 +11245,21 @@ void func_80090300(SVECTOR *input, SVECTOR *output)
     PushMatrix();
     ApplyMatrixSV(&D_8009DBD0, input, output);
     PopMatrix();
+}
+
+// FUNCTION: TM.BIN:0x80090428
+void func_80090428(SVECTOR *rotation)
+{
+    D_8009DBF8.vx = 0;
+    D_8009DBF8.vy = 0;
+    D_8009DBF8.vz = 0;
+    D_8009D968 = D_8009DBF8;
+    D_8009DBD0 = D_80058E20;
+    D_800A1D80 = D_80058E20;
+    D_8009DBF8 = *rotation;
+    D_8009DBF8.vx = (D_8009DBF8.vx << 20) >> 20;
+    D_8009DBF8.vy = (D_8009DBF8.vy << 20) >> 20;
+    D_8009DBF8.vz = (D_8009DBF8.vz << 20) >> 20;
 }
 
 // FUNCTION: TM.BIN:0x8009056C
