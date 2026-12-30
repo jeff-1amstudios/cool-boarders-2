@@ -869,4 +869,6 @@ typedef struct TmProgressRange {
 
 int func_8007DAB0(int mode, int value);
 
+int func_8007E090(int distance, short angle, int enabled, int mode, int boosted);
+
 #endif

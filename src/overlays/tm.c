@@ -98,7 +98,7 @@ extern void func_8008107C(void *data);
 extern void func_80080C70(GsOT *ot, short kind, short flags, int index,
                           int *position, int shift, u_long *scratch);
 
-extern void func_8007E090(int distance, short angle, int enabled, int mode, int value);
+extern int func_8007E090(int distance, short angle, int enabled, int mode, int value);
 
 extern int func_80069B34(GsOT *ot, int direction, int position, int unused, int value);
 extern void func_8006AB04(GsOT *ot, unsigned int flags, int *state, int paused, int value);
@@ -831,6 +831,14 @@ extern int D_80096974;
 extern int D_8009697C;
 extern int D_8009698C;
 extern int D_80096994;
+
+extern const SbcSoundTable D_80093100;
+extern const SbcSoundTable D_80093114;
+extern const SbcSoundTable D_80093128;
+extern const SbcSoundTable D_8009313C;
+extern unsigned short D_800478D0;
+extern CardAudioSettings card_audio_settings;
+extern int abs(int value);
 
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -14375,5 +14383,125 @@ int func_8007DAB0(int mode, int value)
             }
         }
     }
+    return result;
+}
+
+// FUNCTION: TM.BIN:0x8007E090
+int func_8007E090(int distance, short angle, int enabled, int mode, int boosted)
+{
+    SpuVoiceAttr voice;
+    const SbcSoundTable clock_scale = D_80093100;
+    const SbcSoundTable clock_base = D_80093114;
+    const SbcSoundTable noise_volume = D_80093128;
+    const SbcSoundTable sample_volume = D_8009313C;
+    int result;
+    int absolute_angle;
+    short folded_angle;
+    int base_amount;
+    int turn;
+    int wave;
+    int clock_product;
+    int amount;
+    unsigned int music_volume;
+
+    if (distance > 224) {
+        distance = 224;
+    }
+    absolute_angle = abs(angle);
+    angle = absolute_angle;
+    music_volume = (unsigned char)card_audio_settings.music_volume;
+
+    result = 0;
+    if (enabled) {
+        wave = (rsin(angle) >> 5) + 32;
+        if (mode == 1) {
+            if (angle < 1024) {
+                folded_angle = angle;
+            } else {
+                folded_angle = 2048 - absolute_angle;
+            }
+            angle = folded_angle;
+            turn = angle;
+            if (turn < 768) {
+                amount = turn * 3 / 4;
+            } else if (turn < 819) {
+                amount = (turn - 819) * 5 / 3 + 614;
+            } else {
+                amount = turn * 2 - 1024;
+            }
+            base_amount = amount * distance >> 5;
+            wave = distance * 2;
+        } else {
+            base_amount = distance * 6;
+            wave = wave * distance >> 4;
+        }
+        amount = base_amount + wave;
+        if (boosted) {
+            amount = amount * 7 / 4;
+        }
+        result = amount;
+        D_8009CBBC = (D_8009CBBC + result) / 2;
+    } else {
+        D_8009CBBC -= D_8009CBBC / 4;
+        if (D_8009CBBC < 0) {
+            D_8009CBBC = 0;
+        }
+    }
+
+    voice.voice = 0x200000;
+    voice.pitch = D_800930D8[mode];
+    if (D_800478D0 == 0) {
+        amount = (int)(music_volume * (D_8009CBBC * sample_volume.values[mode])) >> 12;
+    } else {
+        amount = 0;
+    }
+    if (amount > 0x3FFF) {
+        amount = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = amount;
+    if (mode == D_8009CBC0) {
+        voice.mask = 0x13;
+        SpuSetVoiceAttr(&voice);
+    } else {
+        if (mode != 2) {
+            SpuSetKey(0, 0x200000);
+            voice.mask = 0x93;
+            voice.addr = sound_transfer_banks[0].transfer_start +
+                sound_transfer_banks[0].offsets[D_800930EC[mode]];
+            SpuSetKeyOnWithAttr(&voice);
+        } else {
+            SpuSetKey(0, 0x200000);
+        }
+        D_8009CBC0 = mode;
+    }
+
+    if (enabled) {
+        wave = (rsin(angle) >> 5) + 16;
+        amount = distance * 4 + (wave * distance >> 4);
+        if (boosted) {
+            amount = amount * 7 / 4;
+        }
+        D_8009CBC8 = (D_8009CBC8 * 3 + amount) / 4;
+    } else {
+        D_8009CBC8 -= D_8009CBC8 / 4;
+    }
+
+    clock_product = distance * clock_scale.values[mode];
+    amount = clock_base.values[mode];
+    voice.mask = 3;
+    voice.voice = 0x400000;
+    amount += clock_product / 224;
+    D_8009CBC4 = (D_8009CBC4 + amount) / 2;
+    if (D_800478D0 == 0) {
+        amount = (int)(music_volume * (D_8009CBC8 * noise_volume.values[mode])) >> 13;
+    } else {
+        amount = 0;
+    }
+    if (amount > 0x3FFF) {
+        amount = 0x3FFF;
+    }
+    voice.volume.right = voice.volume.left = amount;
+    SpuSetVoiceAttr(&voice);
+    SpuSetNoiseClock(D_8009CBC4);
     return result;
 }
