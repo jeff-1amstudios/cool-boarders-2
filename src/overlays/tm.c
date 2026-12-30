@@ -857,6 +857,10 @@ extern POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
                               SpriteTexture *texture, int x, int y, int angle,
                               int scale, CVECTOR *color);
 
+extern short D_80096018[20];
+extern void func_8005B89C(void);
+extern void func_80074854(int result, int volume);
+
 // FUNCTION: TM.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {
@@ -16299,4 +16303,77 @@ int func_8006DC98(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
         }
     }
     return best;
+}
+
+// FUNCTION: TM.BIN:0x8007452C
+short func_8007452C(int result, int buttons)
+{
+    short changed = 0;
+    int previous = D_8009CB28;
+    int count;
+    int choice;
+
+    if (result == -1 || previous == 0) {
+        D_8009CB34++;
+        changed = -1;
+        if (previous < 19) {
+            count = D_80096018[previous];
+        } else if (previous < 26) {
+            count = 7;
+        } else if (previous < 41) {
+            count = 8;
+        } else {
+            count = 10;
+        }
+        if (D_8009CB34 >= count) {
+            short level;
+            int duration;
+
+            if (D_8009CB28 == 0) {
+                func_8005B89C();
+            }
+            D_8009CB34 = 0;
+            level = ++D_8009CB28;
+            if (level <= D_8009CB30) {
+                goto set_duration;
+            }
+            level = D_8009CB30;
+            D_8009CB28 = level;
+
+            /* Keeping the label inside this single-pass loop makes PSX GCC
+               retain the store from a0 when filling the branch delay slot. */
+            do {
+set_duration:
+                duration = level < 26 ? 60 : 30;
+            } while (0);
+            D_8009CB40 = duration;
+        }
+        if (D_8009CB28 < 19) {
+            D_8009CB2C = D_8009CB28;
+            D_8009CB38 = D_8009CB34;
+        } else {
+            D_8009CB2C = rand() % 18 + 1;
+            do {
+                choice = rand() % D_80096018[D_8009CB2C];
+            } while (choice == D_8009CB38);
+            D_8009CB38 = choice;
+        }
+        D_8009CB54 = D_8009CB28 > 16 ? rand() % 8 + 1 : 1;
+    }
+    func_80074854(result, buttons);
+    if (D_8009CB28 == 0) {
+        D_8009CB44 = -1;
+        D_8009CB58 = D_8009CB38 != 0;
+    } else if (previous == 0) {
+        D_8009CB44 = 0;
+        D_8009CB58 = 2;
+    } else {
+        D_8009CB58 = 3;
+    }
+    if (result == -1) {
+        D_8009CB50++;
+    } else {
+        D_8009CB50 = 0;
+    }
+    return changed;
 }

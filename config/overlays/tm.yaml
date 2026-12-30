@@ -580,8 +580,8 @@ segments:
     - c
     - func_8007428C
   - - 104900
-    - asm
-    - body_199C4
+    - c
+    - func_8007452C
   - - 105708
     - c
     - func_80074854
