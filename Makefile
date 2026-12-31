@@ -96,3 +96,7 @@ native-headless: native-mac
 
 native-package: native-mac
 	$(PYTHON) tools/native_package.py
+
+.PHONY: native-link-play
+native-link-play: native-mac
+	$(PYTHON) tools/native_pair.py

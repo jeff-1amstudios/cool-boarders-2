@@ -69,8 +69,9 @@ icons, debug font and compressed movie decoder tables under ignored
 On Apple Silicon, run `make native-run` after the PS1 build to play the
 [Mac preview](docs/native-mac.md) using your local USA extraction.
 `make native-package` creates `build/native/Cool Boarders 2.app`.
-The original menus and single-player Free Style run. Saving, music and
-full mode coverage remain open.
+Free Style and Competition have verified race finishes. Split screen and
+two-console link play (`make native-link-play`) also reach gameplay.
+Saving, music and full championship verification remain open.
 
 Run `make portable-sdk-progress` after a full build for the
 [native SDK tracker](docs/portable-sdk.md). It compares the APIs referenced

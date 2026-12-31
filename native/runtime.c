@@ -30,14 +30,20 @@ static const Image *active;
 static uint32_t trace[512], depth, ticks, limit;
 static int verbose;
 static FILE *input;
-static uint32_t next_frame, buttons;
+static uint32_t next_frame, buttons, buttons2;
+static int two_pads;
 
 static void read_input(void)
 {
-    int status = fscanf(input, "%u %x", &next_frame, &buttons);
-    if (status == EOF) next_frame = UINT32_MAX;
-    else if (status != 2 || buttons > 65535 || next_frame <= ticks) {
-        fprintf(stderr,"Expected increasing VBlank numbers and hexadecimal button masks\n");
+    char line[128], extra;
+    if (!fgets(line, sizeof line, input)) {
+        next_frame = UINT32_MAX;
+        return;
+    }
+    int fields = sscanf(line, "%u %x %x %c", &next_frame, &buttons, &buttons2, &extra);
+    if (!ticks) two_pads = fields == 3;
+    if (fields != 2 + two_pads || buttons > 65535 || buttons2 > 65535 || next_frame <= ticks) {
+        fprintf(stderr,"Expected increasing VBlank numbers and one or two hexadecimal pad masks per row\n");
         exit(2);
     }
 }
@@ -143,6 +149,7 @@ static void advance(void)
     if (input && ticks == next_frame) {
         printf("tick %u: pad %04x\n",ticks,buttons);
         cb_devices_set_buttons(buttons);
+        if (two_pads) cb_devices_set_buttons2(buttons2);
         read_input();
     }
     cb_devices_tick();
@@ -209,6 +216,7 @@ int main(int argc, char **argv)
         stop("Resident image unavailable");
     if (!headless && cb_window_open("Cool Boarders 2")) stop("Cannot open window");
     if (headless || input) cb_devices_set_buttons(0);
+    if (two_pads) cb_devices_set_buttons2(0);
     cb_bind(invoke,advance);
     cb_audio_init(headless);
     cb_display_init(headless);

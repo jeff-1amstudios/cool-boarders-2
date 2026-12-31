@@ -29,6 +29,14 @@ def frontend(path):
     chosen = {k:adapt(v) for k,v in game.items()}
     if None in chosen.values(): raise ValueError("Unsupported COP2 transfer")
     source = PREAMBLE + DATA.sub('', prefix) + ''.join(chosen.values())
+    if image == 'sbc2':
+        # At all five call sites in SBC2:8005E16C the matching compiler
+        # leaves the scratch pointer in a3 for the adjacent draw paths.
+        # Clang cannot infer this argument from the K&R declaration.
+        call = 'func_800862D0(object, ot, shift);'
+        if source.count(call) != 5:
+            raise ValueError('Review SBC2 scratch argument sites')
+        source = source.replace(call, 'func_800862D0(object, ot, shift, scratch);')
     # GCC 2 accepts postincrement of a cast lvalue. Preserve the pointee
     # stride and postincrement in the four resident texture upload functions.
     source = re.sub(r'\*\(\((unsigned (?:short|long)) \*\)data\)\+\+',
@@ -82,6 +90,11 @@ def lower(image, ir, functions, addresses, resident):
             raise ValueError(f'{image}: unresolved address {name}')
         return f'inttoptr (i32 {address} to ptr)'
     output = []
+    ranking = False
+    ranking_arrays = {
+        '%1': (8, 0), '%2': (8, 32), '%3': (4, 64),
+        '%4': (8, 80), '%5': (2, 112), '%6': (2, 120),
+    }
     for num, s in enumerate(ir.splitlines()):
         if s.startswith(('target ', 'attributes ', '!', ';', 'source_filename')) or not s:
             continue
@@ -99,11 +112,23 @@ def lower(image, ir, functions, addresses, resident):
         if name:
             address = functions.get(name[1],0)
             s += f'\n  %frame = call i32 @cb_mark(i32 {address})'
+            # SBC2:8006094C allocates six adjacent arrays at sp+16..143.
+            # In last place, order[8] at sp+128 reads selected[0]. Preserve
+            # that overlap even though the native allocator grows downward.
+            ranking = image == 'sbc2' and address == 0x8006094C
+            if ranking:
+                s += '\n  %ranking = call ptr @cb_alloc(i32 128)'
         elif s.startswith('  ret '):
             s = '  call void @cb_restore(i32 %frame)\n'+s
         elif ' = alloca ' in s:
             var, typ = s.strip().split(' = alloca ')
             typ = layout(typ.split(', align')[0])
+            if ranking and var in ranking_arrays:
+                size, offset = ranking_arrays[var]
+                if typ != f'[{size} x i32]':
+                    raise ValueError('Review SBC2 ranking frame layout')
+                output.append(f'  {var} = getelementptr i8, ptr %ranking, i32 {offset}')
+                continue
             s = f'  {var} = call ptr @cb_alloc(i32 ptrtoint (ptr getelementptr ({typ}, ptr null, i32 1) to i32))'
         elif ' = load ' in s:
             m = re.fullmatch(r'  (%\w+) = load (?:volatile )?(\w+), ptr (.+), align \d+',s)

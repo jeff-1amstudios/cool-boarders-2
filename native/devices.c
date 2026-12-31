@@ -5,6 +5,11 @@
 #include "window.h"
 
 #include <stdbool.h>
+#include <errno.h>
+#include <stdlib.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
 #include <string.h>
 
 extern uint32_t cb_call(uint32_t address, uint32_t a, uint32_t b, uint32_t c, uint32_t d);
@@ -125,29 +130,41 @@ uint32_t psx_TestEvent(uint32_t id)
     return 1;
 }
 
-/* One digital controller. BIOS packets carry active-low bits in wire order.
- * The second port reports no response. Neither device accepts motor commands. */
+/* Both ports use digital controllers. BIOS packets carry active-low bits
+ * in wire order. The high half of PadRead belongs to the second port. */
 static uint32_t rx[2];
-static uint16_t buttons;
-static bool override_buttons, pad_running;
+static uint16_t buttons[2];
+static bool override_buttons[2], pad_running;
 
 void cb_devices_set_buttons(uint16_t value)
 {
-    buttons = value;
-    override_buttons = true;
+    buttons[0] = value;
+    override_buttons[0] = true;
+}
+
+void cb_devices_set_buttons2(uint16_t value)
+{
+    buttons[1] = value;
+    override_buttons[1] = true;
 }
 
 static void update_pad(void)
 {
-    if (rx[0]) {
-        uint8_t *p = cb_ptr(rx[0], 4);
+    for (unsigned port = 0; port < 2; ++port) {
+        if (!rx[port]) continue;
+        uint8_t *p = cb_ptr(rx[port], 4);
+        /* One-pad recordings preserve the original disconnected port.
+         * A zero mask in the second column of pad data means connected
+         * and idle, as does the second keyboard layout in windowed play. */
+        if (port == 1 && override_buttons[0] && !override_buttons[1]) {
+            p[0] = 0xff;
+            continue;
+        }
         p[0] = 0;
         p[1] = 0x41;
-        p[2] = (uint8_t)~(buttons >> 8);
-        p[3] = (uint8_t)~buttons;
+        p[2] = (uint8_t)~(buttons[port] >> 8);
+        p[3] = (uint8_t)~buttons[port];
     }
-    if (rx[1])
-        *(uint8_t *)cb_ptr(rx[1], 1) = 0xff;
 }
 
 uint32_t psx_InitPAD(uint32_t first, uint32_t n1, uint32_t second, uint32_t n2)
@@ -174,9 +191,13 @@ uint32_t psx_StopPAD(void) { pad_running = false; return 1; }
 uint32_t psx_ChangeClearPAD(uint32_t mode) { (void)mode; return 0; }
 uint32_t psx_PadInit(uint32_t mode) { (void)mode; return psx_StartPAD(); }
 uint32_t psx_PadStop(void) { return psx_StopPAD(); }
-uint32_t psx_PadRead(uint32_t id) { (void)id; return pad_running ? buttons : 0; }
+uint32_t psx_PadRead(uint32_t id)
+{
+    (void)id;
+    return pad_running ? buttons[0] | ((uint32_t)buttons[1] << 16) : 0;
+}
 
-/* No memory card, link cable or development host. Card requests must
+/* No memory card or development host. Card requests must
  * signal the timeout event even when no VBlank occurs during the poll. */
 uint32_t psx_InitCARD(uint32_t mode) { (void)mode; return 0; }
 uint32_t psx_StartCARD(void) { return 1; }
@@ -194,29 +215,80 @@ uint32_t psx__card_clear(uint32_t channel)
     return psx_DeliverEvent(0xf0000011, 0x100);
 }
 
-uint32_t psx_AddCOMB(void) { return 0; }
-uint32_t psx_DelCOMB(void) { return 0; }
+/* The cable joins two independent copies of the game. The launcher
+ * supplies an inherited socketpair and assigns the two handshake roles. */
+enum { SERIAL_IN = 100, SERIAL_OUT = 101 };
+static int cable = -1;
+static unsigned console_id, lines = 3;
+
+uint32_t psx_AddCOMB(void)
+{
+    const char *fd = getenv("CB2_SERIAL"), *id = getenv("CB2_CONSOLE");
+    if (!fd || !id) return 0;
+    struct timeval timeout = {5, 0};
+    int one = 1, sock = atoi(fd);
+    if (sock < 3 || (strcmp(id,"1") && strcmp(id,"2")) ||
+        setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one) ||
+        setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout) ||
+        setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout))
+        return 0;
+    cable = sock;
+    console_id = atoi(id);
+    return 0;
+}
+
+uint32_t psx_DelCOMB(void)
+{
+    if (cable >= 0) close(cable);
+    cable = -1;
+    return 0;
+}
+
 uint32_t psx__comb_control(uint32_t command, uint32_t arg, uint32_t value)
 {
-    (void)command; (void)arg; (void)value;
-    return 0;
+    if (cable < 0) return 0;
+    if (command == 1 && arg == 1) lines = value;
+    if (command != 0) return 0;
+    /* Active-low DSR and CTS as the two ends assert DTR and RTS. */
+    if (console_id == 1) return lines == 3 ? 0x180 : 0x80;
+    return lines == 3 ? 0x100 : 0;
 }
 
 uint32_t psx_open(uint32_t path, uint32_t mode)
 {
-    (void)path; (void)mode;
+    if (cable >= 0 && path && !memcmp(cb_ptr(path, 5), "sio:", 5)) {
+        if (mode == 1) return SERIAL_IN;
+        if (mode == 2) return SERIAL_OUT;
+    }
     return UINT32_MAX;
 }
 uint32_t psx_close(uint32_t fd) { (void)fd; return UINT32_MAX; }
+
+static uint32_t transfer_serial(uint32_t data, uint32_t size, bool sending)
+{
+    if (cable < 0) return UINT32_MAX;
+    uint8_t *bytes = cb_ptr(data, size);
+    for (size_t done = 0; done < size;) {
+        ssize_t n = sending ? send(cable, bytes + done, size - done, 0)
+                            : recv(cable, bytes + done, size - done, 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) {
+            psx_DelCOMB();
+            if (!sending) memset(bytes, 0, size);
+            return UINT32_MAX;
+        }
+        done += n;
+    }
+    return size;
+}
+
 uint32_t psx_read(uint32_t fd, uint32_t data, uint32_t size)
 {
-    (void)fd; (void)data; (void)size;
-    return UINT32_MAX;
+    return fd == SERIAL_IN ? transfer_serial(data, size, false) : UINT32_MAX;
 }
 uint32_t psx_write(uint32_t fd, uint32_t data, uint32_t size)
 {
-    (void)fd; (void)data; (void)size;
-    return UINT32_MAX;
+    return fd == SERIAL_OUT ? transfer_serial(data, size, true) : UINT32_MAX;
 }
 uint32_t psx_lseek(uint32_t fd, uint32_t offset, uint32_t origin)
 {
@@ -431,7 +503,8 @@ uint32_t psx_SpuGetKeyStatus(uint32_t mask)
 void cb_devices_tick(void)
 {
     if (pad_running) {
-        if (!override_buttons) buttons = cb_window_buttons();
+        if (!override_buttons[0]) buttons[0] = cb_window_buttons();
+        if (!override_buttons[1]) buttons[1] = override_buttons[0] ? 0 : cb_window_buttons2();
         update_pad();
     }
     for (unsigned i = 0; i < VOICES; ++i) {

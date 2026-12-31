@@ -85,6 +85,13 @@ uint32_t psx_OpenTMD(uint32_t model, uint32_t index)
     return obj.nfaces;
 }
 
+/* Unlit Gouraud faces store one RGB per vertex even when the gradation
+ * flag is clear. Lit Gouraud faces use a single base color and normals. */
+static int vertex_colors(unsigned mode, unsigned flags)
+{
+    return (flags & 4) || ((flags & 1) && (mode & 16));
+}
+
 /* The linked form overwrites the first face's two length bytes with a run
  * count. Recover the stride from the mode and lighting flags in both forms. */
 static unsigned face_size(uint32_t id)
@@ -94,7 +101,7 @@ static unsigned face_size(uint32_t id)
         invalid("unsupported TMD primitive", id);
     unsigned n = mode & 8 ? 4 : 3;
     unsigned uv = mode & 4 ? n : 0;
-    unsigned colors = (flags & 4) ? n : (!uv || (flags & 1));
+    unsigned colors = vertex_colors(mode, flags) ? n : (!uv || (flags & 1));
     unsigned indices = n + ((flags & 1) ? 0 : (mode & 16) ? n : 1);
     return (1 + uv + colors + (indices + 1) / 2) * 4;
 }
@@ -112,7 +119,7 @@ static unsigned decode_face(uint32_t addr, Primitive *p, uint32_t vertices,
         for (unsigned i = 0; i < n; ++i)
             p->uv[i] = *data++;
     }
-    if (flags & 4) {
+    if (vertex_colors(mode, flags)) {
         for (unsigned i = 0; i < n; ++i)
             p->color[i] = *data++;
     } else if (!(mode & 4) || (flags & 1)) {
@@ -291,7 +298,7 @@ static uint32_t emit(const Primitive *p, uint32_t scratch, uint32_t cursor, uint
     unsigned j = 1;
     for (unsigned i = 0; i < count; ++i) {
         if (!i || (mode & 16)) {
-            uint32_t color = p->color[flags & 4 ? i : 0];
+            uint32_t color = p->color[vertex_colors(mode, flags) ? i : 0];
             if (!(flags & 1)) {
                 if ((mode & 4) && !(flags & 4))
                     color = 0x808080;

@@ -109,3 +109,4 @@
 # Runtime/editor files.
 __pycache__/
 .DS_Store
+!/tools/native_pair.py

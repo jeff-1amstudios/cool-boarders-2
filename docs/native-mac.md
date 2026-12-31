@@ -26,18 +26,28 @@ Press Return to skip the opening movie and again at the title. Choose
 At rider selection, Return starts the default run on White Resort.
 Use Z to confirm a choice on the time-out screen.
 
-| Mac keyboard | PlayStation pad |
-| --- | --- |
-| Arrows | D-pad |
-| Return / Tab | Start / Select |
-| Z / X | Cross / Circle |
-| A / S | Square / Triangle |
-| Q / W | L1 / R1 |
-| 1 / 2 | L2 / R2 |
-| Escape | Close window |
+| PlayStation pad | Player 1 | Player 2 |
+| --- | --- | --- |
+| D-pad | Arrows | I / J / K / L |
+| Start / Select | Return / Tab | Space / B |
+| Cross / Circle | Z / X | C / V |
+| Square / Triangle | A / S | D / F |
+| L1 / R1 | Q / W | E / R |
+| L2 / R2 | 1 / 2 | 3 / 4 |
 
-The GameController backend accepts a digital pad or left stick on an
-extended controller. Only the first player is connected.
+Escape closes the window. The first two extended controllers can use
+a digital pad or left stick. Physical controller behavior still needs
+verification. For split screen, choose Free Style, then Right to select
+**2P**. Both players can confirm their riders with Start.
+
+For a link race, run `make native-link-play`. This launches two local
+consoles with independent memory and disc state, connected by a private
+socket pair. The game's serial driver exchanges its own packets. Start
+both consoles, choose riders and confirm on both. The focused window
+uses the player 1 keys. Each console also reads its corresponding gamepad
+in the background, so use a pad for console 1 and the keyboard in console
+2, or use two pads. Closing either window stops both consoles. The
+launcher supports local play only.
 
 ## How the port works
 
@@ -65,7 +75,8 @@ extended controller. Only the first player is connected.
 
 The following input recording goes through the normal controller path.
 Each row gives an increasing VBlank number and the active-high hexadecimal
-button mask held until the next change. It skips the movie, starts Free
+button mask held until the next change. Add a second mask to every row
+to connect pad two. A zero second mask represents an idle pad. It skips the movie, starts Free
 Style, steers, jumps, times out and chooses Retry.
 
 ```sh
@@ -102,17 +113,28 @@ an input file to watch the unskipped opening through the title in captures.
 
 ## Verification and remaining work
 
-The recorded run reached INIT, MODE_SEL, MAIN_SEL and FREE, rendered the
-rider preview, reached 61 mph, displayed Time Over and started a second
-race. In a separate run, the packaged app returned from FREE to MAIN_SEL
-at tick 8166 and reloaded FREE at tick 9284. The windowed startup was exercised separately. Physical controllers,
-speaker output and a successful finish still need verification.
+The following paths ran headlessly through the original menus. Finish
+times came from the game's own HUD. Steering sequences were selected
+offline and replayed through the pad interface on the packaged executable.
+No time, placement or physics values were injected.
 
-The platform currently reports a disconnected memory card, link cable and
-development host. Saving is unavailable. Audio includes one-shot ADPCM
+| Path | Observed result |
+| --- | --- |
+| Free Style, White Resort | Finished in 2:04.641. Reached replay and rankings. Also verified time-out, retry, rider selection and reloading FREE. |
+| Competition | Played the first event and finished the second stage in 2:28.830, seventh place, then advanced to Round 2 and reached its first-stage results. A separate retirement returned to rider selection. |
+| Split screen | VS drew both views. Steering only pad two changed the right viewport while the left remained identical. |
+| Link | Two local consoles loaded COMB and rendered the same race from separate perspectives. |
+| Big Air, Trick Master, Half Pipe, Board Park | Reached gameplay in OMT, TM, HP and BP respectively. |
+| Board Edit | Changed design and palette, drew on a board and reopened it in the same session. |
+| Options and attract mode | Navigated rankings, volume and name entry. The title ran two automatic demos. |
+
+Windowed startup was checked separately. Completing the championship,
+the ending, every course, challenge scoring, speaker output and physical
+controllers remain unverified. The memory card and development host
+report disconnected. Saving is unavailable. Audio includes one-shot ADPCM
 and noise. Music, movie audio, looping, envelopes and reverb remain open.
-Movie timing, synchronous GPU completion, GTE accuracy and CD interrupt
-timing need comparison with hardware. Other modes remain unverified.
+Movie timing, synchronous GPU completion, GTE accuracy, serial timing and
+CD interrupt timing need comparison with hardware.
 
 `reports/native/progress.json` records compiled function counts and
 platform imports, including generated helpers. An empty unsupported list

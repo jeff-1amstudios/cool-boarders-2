@@ -9,9 +9,10 @@
 #include <time.h>
 
 static NSWindow *window;
-static uint16_t pressed;
-static uint16_t taps;
+static uint32_t pressed, taps;
+static GCController *controllers[2];
 static uint64_t next_frame;
+static unsigned linked_console;
 
 static void start_application(void)
 {
@@ -89,7 +90,7 @@ int cb_window_choose_disc(char *path, size_t capacity)
 }
 
 /* Physical key codes mapped to func_8001B320's active-high button word. */
-static uint16_t button(unsigned key)
+static uint32_t button(unsigned key)
 {
     switch (key) {
     case 126: return 0x1000; /* Up */
@@ -106,6 +107,21 @@ static uint16_t button(unsigned key)
     case 13: return 0x0008;  /* W: R1 */
     case 18: return 0x0001;  /* 1: L2 */
     case 19: return 0x0002;  /* 2: R2 */
+    /* Port two occupies the upper half of the input word. */
+    case 34: return 0x10000000u; /* I: Up */
+    case 37: return 0x20000000u; /* L: Right */
+    case 40: return 0x40000000u; /* K: Down */
+    case 38: return 0x80000000u; /* J: Left */
+    case 49: return 0x08000000u; /* Space: Start */
+    case 11: return 0x01000000u; /* B: Select */
+    case 8:  return 0x00400000u; /* C: Cross */
+    case 9:  return 0x00200000u; /* V: Circle */
+    case 2:  return 0x00800000u; /* D: Square */
+    case 3:  return 0x00100000u; /* F: Triangle */
+    case 14: return 0x00040000u; /* E: L1 */
+    case 15: return 0x00080000u; /* R: R1 */
+    case 20: return 0x00010000u; /* 3: L2 */
+    case 21: return 0x00020000u; /* 4: R2 */
     default: return 0;
     }
 }
@@ -119,7 +135,7 @@ static uint16_t button(unsigned key)
         [self.window close];
         return;
     }
-    uint16_t mask = button(event.keyCode);
+    uint32_t mask = button(event.keyCode);
     pressed |= mask;
     taps |= mask;  /* Keep short key presses even if keyUp arrives in this pump. */
 }
@@ -136,7 +152,14 @@ int cb_window_open(const char *title)
         if (window || ![NSThread isMainThread])
             return -1;
         start_application();
-        NSRect frame = NSMakeRect(0, 0, CB_SCREEN_WIDTH * 3, CB_SCREEN_HEIGHT * 3);
+        const char *id = getenv("CB2_CONSOLE");
+        linked_console = id && !strcmp(id, "1") ? 1 : id && !strcmp(id, "2") ? 2 : 0;
+        if (linked_console) {
+            if (@available(macOS 11.3, *))
+                GCController.shouldMonitorBackgroundEvents = YES;
+        }
+        int scale = linked_console ? 2 : 3;
+        NSRect frame = NSMakeRect(0, 0, CB_SCREEN_WIDTH * scale, CB_SCREEN_HEIGHT * scale);
         NSWindowStyleMask style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
                                   NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
         window = [[NSWindow alloc] initWithContentRect:frame styleMask:style
@@ -158,9 +181,31 @@ int cb_window_open(const char *title)
         window.contentMinSize = NSMakeSize(CB_SCREEN_WIDTH, CB_SCREEN_HEIGHT);
         [window makeFirstResponder:view];
         [window center];
+        if (linked_console) {
+            window.title = [window.title stringByAppendingFormat:@" — Console %u", linked_console];
+            NSRect area = window.screen.visibleFrame;
+            NSPoint origin = window.frame.origin;
+            origin.x = linked_console == 1 ? NSMinX(area) : NSMaxX(area) - NSWidth(window.frame);
+            [window setFrameOrigin:origin];
+        }
         [window makeKeyAndOrderFront:nil];
         next_frame = 0;
         return 0;
+    }
+}
+
+/* Keep a pad on its assigned port while another pad is unplugged. */
+static void update_controllers(void)
+{
+    NSArray<GCController *> *connected = GCController.controllers;
+    for (unsigned port = 0; port < 2; ++port)
+        if (controllers[port] && ![connected containsObject:controllers[port]])
+            controllers[port] = nil;
+    for (GCController *device in connected) {
+        if (!device.extendedGamepad || device == controllers[0] || device == controllers[1])
+            continue;
+        if (!controllers[0]) controllers[0] = device;
+        else if (!controllers[1]) controllers[1] = device;
     }
 }
 
@@ -177,6 +222,7 @@ int cb_window_present(const uint8_t *rgba)
         }
         if (!window.isVisible && !window.isMiniaturized)
             return -1;
+        update_controllers();
         CBGameView *view = (CBGameView *)window.contentView;
         memcpy(view.framebuffer.bitmapData, rgba, CB_SCREEN_WIDTH * CB_SCREEN_HEIGHT * 4);
         view.needsDisplay = YES;
@@ -186,18 +232,17 @@ int cb_window_present(const uint8_t *rgba)
     }
 }
 
-uint16_t cb_window_buttons(void)
+static uint16_t port_buttons(unsigned port)
 {
     @autoreleasepool {
-        if (!window.isKeyWindow)
+        if ((!window.isKeyWindow && !linked_console) || (linked_console && port))
             return 0;
         /* Match physical button positions. MODE_SEL accepts Start or Cross
          * to confirm, Circle or Triangle to cancel. */
-        uint16_t result = pressed | taps;
-        for (GCController *controller in GCController.controllers) {
-            GCExtendedGamepad *pad = controller.extendedGamepad;
-            if (!pad)
-                continue;
+        uint16_t result = (pressed | taps) >> (16 * port);
+        unsigned index = linked_console ? linked_console - 1 : port;
+        GCExtendedGamepad *pad = controllers[index].extendedGamepad;
+        if (pad) {
             float x = pad.leftThumbstick.xAxis.value;
             float y = pad.leftThumbstick.yAxis.value;
             if (pad.dpad.up.pressed || y > 0.55f) result |= 0x1000;
@@ -214,11 +259,13 @@ uint16_t cb_window_buttons(void)
             if (pad.rightShoulder.pressed) result |= 0x0008;
             if (pad.leftTrigger.pressed) result |= 0x0001;
             if (pad.rightTrigger.pressed) result |= 0x0002;
-            break; /* First connected extended controller is player one. */
         }
         return result;
     }
 }
+
+uint16_t cb_window_buttons(void) { return port_buttons(0); }
+uint16_t cb_window_buttons2(void) { return port_buttons(1); }
 
 void cb_window_wait_frame(void)
 {
@@ -238,6 +285,7 @@ void cb_window_close(void)
     @autoreleasepool {
         [window close];
         window = nil;
+        controllers[0] = controllers[1] = nil;
         pressed = taps = 0;
     }
 }

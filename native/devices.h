@@ -7,6 +7,7 @@
  * the window controller until the next value is supplied. */
 void cb_devices_tick(void);
 void cb_devices_set_buttons(uint16_t buttons);
+void cb_devices_set_buttons2(uint16_t buttons);
 
 uint32_t psx_EnterCriticalSection(void);
 uint32_t psx_ExitCriticalSection(void);

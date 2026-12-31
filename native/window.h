@@ -12,6 +12,7 @@ void cb_window_title(const char *title);
 int cb_window_open(const char *title);
 int cb_window_present(const uint8_t *rgba);
 uint16_t cb_window_buttons(void);
+uint16_t cb_window_buttons2(void);
 void cb_window_wait_frame(void);
 void cb_window_close(void);
 
