@@ -148,7 +148,7 @@ The supervisor has grouped selected accepted donors in ONE overlay. Apply the
 per-function instructions to every listed member, in turn. Stop work on each
 member after it matches and continue with the next. You may use one reusable
 script in the supplied worker directory to adapt related donors. No new or
-modified macros. Accepted blocks must stay byte-for-byte unchanged except
+modified macros except a plain include guard on a new header. Accepted blocks must stay byte-for-byte unchanged except
 insertions of built-in scalar/pointer casts (e.g. (void *), never a typedef
 cast). Do not reformat any accepted lines or change locals. Prefer adapting
 selected signatures and expressions. Leave existing global types intact when
@@ -193,10 +193,23 @@ def audit(runner, session):
         if path.endswith(('.h', '.c')):
             old = w.git('show', 'HEAD:' + path) if path in tracked else ''
             text = (w.ROOT / path).read_text()
+            # A new header may define its own empty include guard. Keep all
+            # other macro definitions in the byte-for-byte comparison.
+            checked = text
+            if path not in tracked and path.endswith('.h') and text.rstrip().endswith('#endif'):
+                checked = re.sub(r'\A#ifndef[ \t]+([A-Za-z_]\w*)[ \t]*\n#define[ \t]+\1[ \t]*\n',
+                                 '', text, count=1)
+
             def macros(source):
                 return re.findall(r'^[ \t]*#[ \t]*define\b[^\n]*', source.replace('\\\n', ''), re.M)
-            if macros(old) != macros(text):
+            if macros(old) != macros(checked):
                 raise Rejected('Do not add or change macros in ' + path)
+            # Match the single-function supervisor's EOF normalization.
+            lines = text.splitlines(keepends=True)
+            while lines and not lines[-1].strip():
+                lines.pop()
+            if ''.join(lines) != text:
+                (w.ROOT / path).write_text(''.join(lines))
     w.git('diff', '--check')
     for item in group:
         directory = w.ROOT / item['context']
