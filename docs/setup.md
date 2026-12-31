@@ -25,6 +25,11 @@ All installed project tools, sources, build products and download caches stay un
 
    Extraction writes `orig/disc/inputs.json`, `manifest.json`, `extraction.log`, `layout.xml` and `files/`. It records track and extracted-file hashes, SYSTEM.CNF and PS-X EXE header fields. Recorded hashes are not independent dump verification. The command preserves the input image and refuses to overwrite an existing output directory; use a fresh `--out` for retries.
 
+   For the pinned USA disc, the importer drains dumpsxiso's automatic
+   audio exports through memory pipes and keeps the track metadata in
+   the layout. Preserve the original BIN files for native CD-DA playback.
+   An existing extraction with WAV files can be used unchanged.
+
 4. Install the local matching toolchain and validate:
 
    ```sh
@@ -54,4 +59,4 @@ Generated assembly goes under ignored `asm/`; linker files, extracted C blocks, 
 
 Ghidra projects belong under `orig/ghidra/`. Follow the [Docker guide](ghidra-docker.md) to restore or operate analysis, and the [overlay guide](overlays.md) to import overlays and regenerate their inventories. `make overlays` requires the project to be closed in the interactive GUI; `make overlay-report` summarizes completed analysis.
 
-Commit project-authored C, headers, analysis configuration, scripts, documentation and version/checksum locks. Keep game images, extracted assets, raw disassembly, generated outputs and downloaded third-party tools out of Git. The bootstrap pins mkpsxiso and its submodules; FLAC encoding is disabled, while WAV extraction remains available. The objdiff version and digest are pinned in `tools/objdiff.lock.json`.
+Commit project-authored C, headers, analysis configuration, scripts, documentation and version/checksum locks. Keep game images, extracted assets, raw disassembly, generated outputs and downloaded third-party tools out of Git. The bootstrap pins mkpsxiso and its submodules; FLAC encoding is disabled. The objdiff version and digest are pinned in `tools/objdiff.lock.json`.

@@ -1,4 +1,4 @@
-"""Compile matching C through Clang's ILP32 frontend and lower guest addresses for arm64.
+"""Compile matching C through Clang's ILP32 frontend and lower guest addresses for the host.
 
 Use the 32-bit frontend for record layouts, integer promotions and pointer
 arithmetic. No WebAssembly module is emitted or executed. Translate only
@@ -11,6 +11,7 @@ import subprocess as sp
 import sys
 
 from c_sources import DATA, sections
+from native_build import CLANG, target
 
 OUT = Path('build/native')
 SRC = Path('src')
@@ -48,7 +49,7 @@ def frontend(path):
     c = OUT / (image + '.c')
     ll = c.with_suffix('.ll')
     c.write_text(source)
-    run(['clang', '-target', 'wasm32', '-S', '-emit-llvm', '-ffreestanding',
+    run([CLANG, '-target', 'wasm32', '-S', '-emit-llvm', '-ffreestanding',
          '-std=gnu89', '-fwrapv', '-fno-strict-aliasing', '-O0', '-w',
          '-Wno-return-mismatch', '-Isrc', '-Isrc/overlays', str(c), '-o', str(ll)])
     ir = ll.read_text()
@@ -157,8 +158,8 @@ def lower(image, ir, functions, addresses, resident):
         output.append(s)
     declarations += ['declare void @cb_copy(ptr, ptr, i32, i1)', 'declare void @cb_fill(ptr, i8, i32, i1)',
                      'declare void @cb_copy_constant(ptr, ptr, i32, i1)']
-    # Apple arm64 packs arguments after x7 at their native width. At
-    # SDK boundaries use 32-bit slots for guest pointers on the stack.
+    # Use the SDK's 32-bit stack slots for guest pointers on all hosts.
+    # Apple arm64 in particular packs arguments after x7 by native width.
     text = '\n'.join(declarations + output) + '\n'
     # Overlay callers consume $v0 from the final jal in these resident
     # functions. Preserve it across the native guest-stack epilogue.
@@ -197,6 +198,7 @@ def lower(image, ir, functions, addresses, resident):
 def main():
     OUT.mkdir(exist_ok=True, parents=True)
     index = {}
+    host = target()
     for name in sys.argv[1:] or ['main', *[k.split('.')[0].lower() for k in IMAGES]]:
         path = SRC/'main.c' if name == 'main' else SRC/'overlays'/(name+'.c')
         ir, funcs, addresses, total = frontend(path)
@@ -204,11 +206,12 @@ def main():
             resident = funcs
             base = addresses
         lowered = lower(name,ir,funcs,base | addresses,resident)
-        out = OUT/(name+'.arm.ll')
+        out = OUT/(name+'.host.ll')
+        lowered = '; host: ' + host + '\n' + lowered
         if not out.exists() or out.read_text() != lowered or not (OUT/(name+'.o')).exists():
             (OUT/(name+'.o')).unlink(missing_ok=True)
             out.write_text(lowered)
-            run(['clang','-arch','arm64','-Wno-override-module','-O1','-c',str(out),'-o',str(OUT/(name+'.o'))])
+            run([CLANG, '-Wno-override-module', '-O1', '-c', out, '-o', OUT/(name+'.o')])
         index[name] = funcs
     (OUT/'functions.json').write_text(json.dumps(index,indent=2))
 

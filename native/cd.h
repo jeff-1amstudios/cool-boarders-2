@@ -5,6 +5,7 @@
 
 /* Pump once per elapsed NTSC frame on the guest execution thread. */
 void cb_cd_tick(void);
+void cb_cd_vblank(void);
 void cb_cd_destroy(void);
 
 /* PsyQ CD ABI. All addresses are guest addresses. */

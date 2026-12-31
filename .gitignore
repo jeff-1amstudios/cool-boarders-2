@@ -31,6 +31,7 @@
 !/tools/portable_sdk.py
 !/tools/native_disc.py
 !/tools/native_abi.py
+!/tools/native_build.py
 !/tools/native_game.py
 !/tools/native_link.py
 !/tools/native_package.py

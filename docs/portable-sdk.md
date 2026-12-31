@@ -12,12 +12,13 @@ the build first if game sources or splits have changed.
   Changing a pin requires reviewing its source paths, bodies and notices.
   A new API appears as `review` until assessed.
 
-## Mac integration
+## SDL3 integration
 
-The [Mac preview](native-mac.md) uses the project’s own platform layer.
+The [SDL3 preview](native-mac.md) uses the project’s platform layer and PsyZ’s SPU.
+See the [native reuse review](native-reuse.md) for subsystem decisions.
 The arm64 link resolves 206 of the 207 names directly through `psx_`
 bindings. The PS1 compiler startup hook `__main` has no native import.
-See `reports/native/progress.json` after `make native-mac` for the actual
+See `reports/native/progress.json` after `make native` for the actual
 imports, which also include platform helpers. Some bindings emulate
 disconnected devices or implement only the observed calls. The table below
 estimates third-party source coverage independently of that link.
@@ -27,7 +28,10 @@ estimates third-party source coverage independently of that link.
 The first scan checked 6,529 direct game-to-SDK jumps against the original
 PS1 instructions. Across 15 images they reach 207 distinct SDK names.
 The estimates below combine the three providers with identified licenses.
-**Native verification is 0/207.** No provider has been built with our game.
+**Native verification is 0/207.** All 16 SPU bindings are recorded as
+integrated. This includes local adapters and synchronous completion.
+The other subsystems still need individual integration evidence in the
+catalog even where the executable links.
 
 | Plan | APIs | What to do |
 | --- | ---: | --- |
@@ -80,7 +84,7 @@ memory at `0x8005AB6C` remain outside the inventory.
 
 | Project | Eligible candidates | Stubs | Treatment |
 | --- | ---: | ---: | --- |
-| PsyZ | 127 | 11 | [MIT decomp sources](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/decomp/LICENSE) and [MPL-2.0 runtime directories](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/LICENSE). Exclude unlicensed headers. |
+| PsyZ | 127 | 11 | [MIT decomp sources](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/decomp/LICENSE) and [MPL-2.0 runtime directories](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/LICENSE). The SPU build uses [top-level headers](native-reuse.md) labelled “Unlicensed” directly from the pinned checkout. |
 | PsyCross | 86 | 22 | [MIT](https://github.com/OpenDriver2/PsyCross/blob/20a3af486d01b494075f0e1fe3a473972f16128c/LICENSE) |
 | psxstack | 113 | 6 | [MIT](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/LICENSE). Review [dependencies](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/docs/THIRD_PARTY.md) separately. |
 | [CB2 Remastered](https://github.com/dkati/cool_boarders_2_remastered/tree/b523be6bb666c1d8f669044724689cfa2fb27f0a) | 0 | 28 | Reference only. 150 bodies or aliases and eight partials. |

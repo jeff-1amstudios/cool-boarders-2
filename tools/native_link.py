@@ -1,6 +1,8 @@
 """Build native bindings and explicit traps for unported SDK calls."""
 import json
 from pathlib import Path
+from native_build import CLANG, EXE, CFLAGS, platform_objects, symbols, pkg, libs
+import shlex
 import subprocess as sp
 
 OUT = Path('build/native')
@@ -29,23 +31,24 @@ def main():
             fields = f'"{path}",{spec["load_address"]},{spec["entrypoint"]},{spec["size"]},{{{digest}}}'
         rows.append(f'{{{fields},table_{image},{len(entries)}}}')
     lines.append('static const Image images[] = {\n'+',\n'.join(rows)+'\n};')
-    imports = set(sp.check_output(['nm','-uj',*objects],text=True).split())
-    exports = set(sp.check_output(['nm','-gjU',OUT/'libcb2platform.dylib'],text=True).split())
-    missing = sorted(n[1:] for n in imports - exports if n.startswith('_psx_'))
+    platform = platform_objects()
+    imports = {n for n in symbols(objects, 'U') if n.startswith('psx_')}
+    if not imports:
+        raise RuntimeError('Cannot read game imports with nm')
+    missing = sorted(imports - symbols(platform, 'T'))
     for n in missing:
         lines.append(f'void {n}(void) {{ stop("Unsupported {n}"); }}')
     (OUT/'registry.inc').write_text('\n'.join(lines)+'\n')
     print('Unported imports:',len(missing),flush=True)
     (OUT/'unsupported.txt').write_text('\n'.join(missing)+'\n')
-    sp.run(['clang','-arch','arm64','-std=c11','-Wall','-Wextra','-g','-O2','-Inative',
-            '-Ibuild/native','native/runtime.c',*objects,'-Lbuild/native','-lcb2platform',
-            '-Wl,-rpath,@executable_path','-Wl,-rpath,@executable_path/../Frameworks','-o',OUT/'cb2'],check=True)
+    sp.run([CLANG, *CFLAGS, *shlex.split(pkg('--cflags')), 'native/runtime.c',
+            *objects, *platform, *libs(), '-o', EXE], check=True)
 
     report = Path('reports/native')
     report.mkdir(parents=True, exist_ok=True)
     progress = {
         'compiled_functions': {k:len(v) for k,v in functions.items()},
-        'platform_imports': sorted(n[1:] for n in imports if n.startswith('_psx_')),
+        'platform_imports': sorted(imports),
         'unsupported_imports': missing,
     }
     (report/'progress.json').write_text(json.dumps(progress,indent=2)+'\n')

@@ -158,14 +158,14 @@ def report(counts, config, rows, uncatalogued):
              "jumps against the original files.", '',
              'Counts cover distinct APIs. Reuse assumes MIT or MPL-2.0 source candidates. '
              'Only native verification advances progress.', '',
-             '| Group | Used | Reuse | Host | Implement | Adapt | Platform | Review | Verified |',
-             '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
+             '| Group | Used | Reuse | Host | Implement | Adapt | Platform | Review | Integrated | Verified |',
+             '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
     for group in groups + ['Total']:
         s = stats if group == 'Total' else summary(
             {n: r for n, r in rows.items() if r['group'] == group}, providers)
         cells = [group, s['required'], *(s['actions'][k] for k in
                  ('reuse', 'host', 'implement', 'adapt', 'platform', 'review')),
-                 s['native']['verified']]
+                 s['native']['integrated'], s['native']['verified']]
         lines.append('| ' + ' | '.join(map(str, cells)) + ' |')
     lines.extend(['', '## Sources', '',
                   '| Project | Body or alias | Eligible | Partial or adapt | Stub | PS1 C | ASM |',

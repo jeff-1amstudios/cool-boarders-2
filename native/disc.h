@@ -12,6 +12,8 @@ int cb_disc_find(const char *psx_path, uint32_t *lba, uint32_t *size);
 uint32_t cb_disc_remaining(uint32_t lba);
 /* Byte offset from the file's LBA. Raw XA subheaders are excluded. */
 int cb_disc_read(uint32_t lba, uint32_t offset, void *dest, size_t size);
+/* Caller owns the verified BIN snapshot including its INDEX 00 pregap. */
+unsigned cb_disc_audio(uint32_t lba, uint32_t *start, uint32_t *sectors, int16_t **pcm);
 void cb_disc_destroy(void);
 
 #endif

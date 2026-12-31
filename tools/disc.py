@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager, ExitStack
+import os
+import select
+import threading
 import hashlib
 import json
 from pathlib import Path
@@ -66,6 +70,46 @@ def exe_header(path: Path) -> dict | None:
     return {k: f"0x{v:08X}" for k, v in fields.items()}
 
 
+@contextmanager
+def discard_audio_exports(out: Path, data_hash: str):
+    """Keep the original BINs as the only audio storage for the pinned disc.
+
+    dumpsxiso always exports audio while building the layout. Drain those
+    exports through bounded pipes, keeping the XML track offsets intact.
+    Only create pipes in the fresh output tree for our known USA image.
+    """
+    tracks = json.loads((ROOT / "config/usa-disc.json").read_text())["tracks"]
+    if data_hash != tracks[0]["sha256"]:
+        yield
+        return
+    directory = out / "files/CDDA"
+    directory.mkdir(parents=True)
+    with ExitStack() as cleanup:
+        pipes = []
+        for index in range(len(tracks) - 1):
+            path = directory / f"BGM{chr(ord('A') + index)}.WAV"
+            os.mkfifo(path, 0o600)
+            cleanup.callback(path.unlink)
+            fd = os.open(path, os.O_RDWR | os.O_NONBLOCK)
+            cleanup.callback(os.close, fd)
+            pipes.append(fd)
+
+        stop = threading.Event()
+
+        def drain():
+            while not stop.is_set():
+                for fd in select.select(pipes, [], [], 0.1)[0]:
+                    os.read(fd, 65536)
+
+        reader = threading.Thread(target=drain)
+        reader.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            reader.join()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path, help="CUE with all referenced BINs, or raw 2352-byte image")
@@ -82,7 +126,8 @@ def main() -> None:
     input_manifest = [{"path": str(p), **fingerprint(p)} for p in inputs]
     out.mkdir(parents=True)
     (out / "inputs.json").write_text(json.dumps(input_manifest, indent=2) + "\n")
-    with (out / "extraction.log").open("w") as log:
+    data_track = input_manifest[1 if image.suffix.lower() == ".cue" else 0]
+    with discard_audio_exports(out, data_track["sha256"]), (out / "extraction.log").open("w") as log:
         subprocess.run([str(extractor), str(image), "-x", str(out / "files"),
                         "-s", str(out / "layout.xml"), "--lba"],
                        cwd=out, stdout=log, stderr=subprocess.STDOUT, check=True)

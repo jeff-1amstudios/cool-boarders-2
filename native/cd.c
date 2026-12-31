@@ -1,4 +1,6 @@
 #include "cd.h"
+#include "audio.h"
+#include <stdio.h>
 #include "disc.h"
 #include "memory.h"
 
@@ -11,13 +13,15 @@ enum {
     SECTOR = 2048, HEADER = 12, RAW = 2340,
     MODE_RAW = 0x20, MODE_DOUBLE = 0x80,
     DATA_READY = 1, COMPLETE = 2, DISK_ERROR = 5,
-    MOTOR = 2, READING = 0x20
+    MOTOR = 2, READING = 0x20, PLAYING = 0x80, PCM_PER_SECTOR = 588
 };
 
 typedef struct {
     uint32_t lba, ready, sync, mode, credit;
     uint32_t read_result;
-    uint8_t mix[4], response[8], completion;
+    uint8_t response[8], completion;
+    int16_t *music;
+    unsigned track, start, sectors, origin, report;
     uint8_t *stream;
     size_t remaining, offset;
     uint8_t fifo[RAW];
@@ -29,6 +33,12 @@ static Drive cd;
 
 static void pause_read(void)
 {
+    if (cd.music) {
+        cb_audio_music(NULL, 0);
+        free(cd.music);
+        cd.music = NULL;
+        cd.track = 0;
+    }
     free(cd.stream);
     cd.stream = NULL;
     cd.pending_error = 0;
@@ -47,6 +57,7 @@ uint32_t psx_CdInit(void)
     cb_cd_destroy();
     cd.completion = COMPLETE;
     cd.response[0] = MOTOR;
+    cb_audio_matrix((uint8_t[]){128, 0, 128, 0});
     return 1;
 }
 
@@ -61,12 +72,16 @@ uint32_t psx_CdFlush(void)
 static uint8_t bcd(unsigned x) { return (uint8_t)((x / 10) * 16 + x % 10); }
 static unsigned decimal(uint8_t x) { return (x >> 4) * 10 + (x & 15); }
 
-static void position(uint8_t *p, uint32_t lba)
+static void msf(uint8_t *p, uint32_t frame)
 {
-    uint32_t frame = lba + 150;
     p[0] = bcd(frame / 4500);
     p[1] = bcd(frame / 75 % 60);
     p[2] = bcd(frame % 75);
+}
+
+static void position(uint8_t *p, uint32_t lba)
+{
+    msf(p, lba + 150);
 }
 
 uint32_t psx_CdIntToPos(uint32_t sector, uint32_t pos)
@@ -125,13 +140,13 @@ uint32_t psx_CdSyncCallback(uint32_t callback)
 
 uint32_t psx_CdMix(uint32_t volume)
 {
-    memcpy(cd.mix, cb_ptr(volume, sizeof cd.mix), sizeof cd.mix);
+    cb_audio_matrix(cb_ptr(volume, 4));
     return 1;
 }
 
 static uint8_t status(void)
 {
-    return MOTOR | (cd.stream ? READING : 0);
+    return MOTOR | (cd.stream ? READING : 0) | (cd.music ? PLAYING : 0);
 }
 
 static void notify(uint32_t callback, uint32_t event)
@@ -175,6 +190,27 @@ uint32_t psx_CdControl(uint32_t command, uint32_t param, uint32_t result)
         if (param)
             cd.lba = psx_CdPosToInt(param);
         break;
+    case 3: { /* The game supplies the absolute MSF to Play. */
+        pause_read();
+        if (param) cd.lba = psx_CdPosToInt(param);
+        cd.track = cb_disc_audio(cd.lba, &cd.start, &cd.sectors, &cd.music);
+        if (!cd.track) return 0;
+        cd.origin = cd.report = cd.lba;
+        unsigned skip = cd.lba - cd.start;
+        cb_audio_music(cd.music + (150 + skip) * PCM_PER_SECTOR * 2,
+                       (cd.sectors - skip) * PCM_PER_SECTOR);
+        printf("CD-DA track %u at sector %u\n", cd.track, cd.lba);
+        break;
+    }
+    case 0x11: /* GetlocP */
+        if (!cd.track) return 0;
+        cd.response[0] = bcd(cd.track);
+        cd.response[1] = 1;
+        msf(cd.response + 2, cd.lba - cd.start);
+        position(cd.response + 5, cd.lba);
+        if (result) memcpy(cb_ptr(result, 8), cd.response, 8);
+        cd.completion = COMPLETE;
+        return 1;
     case 6: /* ReadN */
         pause_read();
         if (param)
@@ -230,6 +266,30 @@ uint32_t psx_CdGetSector(uint32_t destination, uint32_t words)
     memcpy(cb_ptr(destination, words * 4), cd.fifo + cd.cursor, words * 4);
     cd.cursor += words * 4;
     return 1;
+}
+
+/* Only VBlank advances headless audio. Poll-loop CD ticks do not
+ * represent elapsed wall time. Run game callbacks on the game thread. */
+void cb_cd_vblank(void)
+{
+    if (!cd.music) return;
+    cd.lba = cd.origin + cb_audio_position() / PCM_PER_SECTOR;
+    int ended = cd.lba >= cd.start + cd.sectors;
+    if (!ended && cd.lba - cd.report < 10) return;
+    cd.report = cd.lba;
+    if (cd.ready && (cd.mode & 4)) {
+        uint32_t result = cb_stack_push(8);
+        uint8_t *p = cb_ptr(result, 8);
+        memset(p, 0, 8);
+        p[0] = status();
+        p[1] = bcd(cd.track);
+        p[2] = 1;
+        /* The game advances its playlist on the first report past EOF. */
+        position(p + 3, cd.lba + ended);
+        cb_call(cd.ready, DATA_READY, result, 0, 0);
+        cb_stack_pop(result);
+    }
+    if (ended && cd.music && cd.lba >= cd.start + cd.sectors) pause_read();
 }
 
 void cb_cd_tick(void)

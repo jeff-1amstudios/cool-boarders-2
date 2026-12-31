@@ -47,7 +47,23 @@ notes:
   DecDCTvlcBuild: "A decoder with private tables may bypass the builder."
   StartCARD: "psxstack records the started flag but does not gate card IO on it."
   StopCARD: "psxstack records the started flag but does not gate card IO on it."
-native: {}
+native:
+  SpuGetKeyStatus: {status: integrated, evidence: "native/spu.c via PsyZ SpuGetKeyStatus"}
+  SpuInit: {status: integrated, evidence: "native/spu.c via PsyZ reset and local register defaults"}
+  SpuIsTransferCompleted: {status: integrated, evidence: "native/spu.c via synchronous completion only"}
+  SpuQuit: {status: integrated, evidence: "native/spu.c via key off all voices"}
+  SpuRead: {status: integrated, evidence: "native/spu.c via PsyZ SpuWrite for the resident upload alias"}
+  SpuSetCommonAttr: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetCommonAttr"}
+  SpuSetKey: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetKey"}
+  SpuSetKeyOnWithAttr: {status: integrated, evidence: "native/spu.c via PsyZ voice attributes and key on under one lock"}
+  SpuSetMute: {status: integrated, evidence: "native/spu.c via SPUCNT bit 14"}
+  SpuSetNoiseClock: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetNoiseClock"}
+  SpuSetNoiseVoice: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetNoiseVoice"}
+  SpuSetTransferMode: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetTransferMode"}
+  SpuSetTransferStartAddr: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetTransferStartAddr"}
+  SpuSetVoiceAttr: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetVoiceAttr"}
+  SpuStart: {status: integrated, evidence: "native/spu.c via synchronous transfers require no DMA handler"}
+  SpuWritePartly: {status: integrated, evidence: "native/spu.c via PsyZ SpuWritePartly"}
 review:
   CD and streaming:
     CdControl: [body decomp/src/libcd/sys.c#L122, body src/psx/LIBCD.C#L332, body psyq/libcd.c#L475, body port/cdrom.c#L300, asm src/libraries/libcd/38-s_016/CdControl.c]

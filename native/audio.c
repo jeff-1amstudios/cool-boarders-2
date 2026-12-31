@@ -1,59 +1,85 @@
 #include "audio.h"
+#include <psyz.h>
 
-#include <AudioToolbox/AudioToolbox.h>
-#include <pthread.h>
+#include <SDL3/SDL_audio.h>
+#include <SDL3/SDL_init.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { SLOTS = 24, FRAMES = 512, UNITY = 4096, SPU_BYTES = 512 * 1024 };
-
-typedef struct {
-    int16_t *pcm;
-    unsigned count;
-} Sample;
-
-typedef struct {
-    Sample sound;
-    unsigned phase, step;
-    int level;
-} Voice;
-
-static Voice voices[SLOTS];
-static AudioQueueRef output;
-static unsigned noise_clock, noise_gain;
+enum { FRAMES = 512 };
+static SDL_AudioStream *output;
+/* The drive owns this snapshot. Detach it under the mixer lock before
+ * releasing it, so the audio thread never opens or reads a disc file. */
+static const int16_t *music;
+static unsigned music_frames, cursor;
+static uint8_t matrix[4] = {128, 0, 128, 0};
 static int noise_timer;
 static uint16_t noise_level;
-static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
-
-void cb_audio_noise(unsigned clock, unsigned gain)
+/* SDL holds its stream lock throughout the playback callback. The game
+ * thread takes the same lock when replacing source data. In headless mode
+ * there is no callback and all mixer access is on the game thread. */
+void cb_audio_lock(void)
 {
-    pthread_mutex_lock(&lock);
-    noise_clock = clock & 63;
-    noise_gain = gain;
-    pthread_mutex_unlock(&lock);
+    if (output) SDL_LockAudioStream(output);
+}
+
+void cb_audio_unlock(void)
+{
+    if (output) SDL_UnlockAudioStream(output);
+}
+
+void cb_audio_music(const int16_t *samples, unsigned frames)
+{
+    cb_audio_lock();
+    music = samples;
+    music_frames = frames;
+    cursor = 0;
+    cb_audio_unlock();
+}
+
+void cb_audio_matrix(const uint8_t mix[4])
+{
+    cb_audio_lock();
+    memcpy(matrix, mix, 4);
+    cb_audio_unlock();
+}
+
+void cb_audio_tick(void)
+{
+    if (!output) {
+        int16_t scratch[735 * 2];
+        Psyz_SpuPullSamples(scratch, 735);
+    }
+}
+
+unsigned cb_audio_position(void)
+{
+    cb_audio_lock();
+    unsigned position = cursor;
+    cb_audio_unlock();
+    return position;
 }
 
 /* The SPU advances one feedback shift register at 44.1 kHz regardless of
  * how many voices select noise. Keep its phase across key and clock changes.
  * https://psx-spx.consoledev.net/soundprocessingunitspu/#spu-noise-generator */
-static void mix_noise(int *mix)
+short cb_spu_noise(unsigned control)
 {
+    unsigned noise_clock = (control >> 8) & 63;
     int step = 4 + (noise_clock & 3);
     int period = 0x20000 >> (noise_clock >> 2);
-    for (unsigned i = 0; i < FRAMES; ++i) {
-        noise_timer -= step;
-        if (noise_timer < 0) {
-            unsigned bits = noise_level;
-            unsigned feedback = (bits >> 15) ^ (bits >> 12) ^ (bits >> 11) ^ (bits >> 10) ^ 1;
-            noise_level = (uint16_t)((bits << 1) | (feedback & 1));
+    noise_timer -= step;
+    if (noise_timer < 0) {
+        unsigned bits = noise_level;
+        unsigned feedback = (bits >> 15) ^ (bits >> 12) ^ (bits >> 11) ^ (bits >> 10) ^ 1;
+        noise_level = (uint16_t)((bits << 1) | (feedback & 1));
+        noise_timer += period;
+        if (noise_timer < 0)
             noise_timer += period;
-            if (noise_timer < 0)
-                noise_timer += period;
-        }
-        mix[i] += (int)(((int64_t)(int16_t)noise_level * noise_gain) >> 14);
     }
+    return (short)noise_level;
 }
 
 static int16_t clipped(int value)
@@ -65,136 +91,62 @@ static int16_t clipped(int value)
     return (int16_t)value;
 }
 
-/* SPU ADPCM: 14 data bytes per frame, low nibble first. Stop after the
- * end-marked frame, before the silent bank delimiter. */
-static int decode(Sample *sample, const uint8_t *data, uint32_t bytes)
+/* Supply only the frame being mixed. No queued data survives a track
+ * change, and the drive reports the playback position without read-ahead.
+ * SDL already holds the stream lock here. */
+size_t Psyz_CdPullSamples(short *out, size_t frames)
 {
-    static const int filter[5][2] = {{0, 0}, {60, 0}, {115, -52}, {98, -55}, {122, -60}};
-    int last = 0, older = 0;
-    sample->pcm = malloc((bytes / 16 * 28 + 1) * sizeof(int16_t));
-    if (!sample->pcm)
-        return -1;
-    for (uint32_t pos = 0; pos < bytes; pos += 16) {
-        const uint8_t *frame = data + pos;
-        unsigned shift = frame[0] & 15, predictor = frame[0] >> 4;
-        if (predictor >= 5 || shift > 12 || (frame[1] & 2))
-            return -1;
-        const int *coeff = filter[predictor];
-        for (unsigned i = 0; i < 28; ++i) {
-            int code = (frame[2 + i / 2] >> (4 * (i % 2))) & 15;
-            if (code >= 8)
-                code -= 16;
-            int value = code * (1 << (12 - shift));
-            value += (last * coeff[0] + older * coeff[1] + 32) >> 6;
-            older = last;
-            last = clipped(value);
-            sample->pcm[sample->count++] = (int16_t)last;
-        }
-        if (frame[1] & 1) {
-            sample->pcm[sample->count] = 0; /* interpolation guard */
-            return 0;
-        }
-    }
-    return -1;
+    if (!frames || cursor >= music_frames) return 0;
+    int left = music[2 * cursor], right = music[2 * cursor + 1];
+    ++cursor;
+    out[0] = clipped((left * matrix[0] + right * matrix[3]) >> 7);
+    out[1] = clipped((left * matrix[1] + right * matrix[2]) >> 7);
+    return 1;
 }
 
-void cb_audio_stop(uint32_t mask)
+/* The device may request a different number of source bytes each time,
+ * particularly when SDL converts from the SPU's 44.1 kHz to another rate. */
+static void SDLCALL fill(void *userdata, SDL_AudioStream *stream, int needed, int total)
 {
-    pthread_mutex_lock(&lock);
-    for (unsigned i = 0; i < SLOTS; ++i) {
-        if (!(mask & (1u << i))) continue;
-        free(voices[i].sound.pcm);
-        voices[i] = (Voice){0};
+    (void)userdata;
+    (void)total;
+    int16_t pcm[FRAMES * 2];
+    const int frame_bytes = 2 * sizeof(*pcm);
+    while (needed > 0) {
+        int frames = needed >= (int)sizeof pcm ? FRAMES : (needed + frame_bytes - 1) / frame_bytes;
+        Psyz_SpuPullSamples(pcm, frames);
+        if (!SDL_PutAudioStreamData(stream, pcm, frames * frame_bytes))
+            return;
+        needed -= frames * frame_bytes;
     }
-    pthread_mutex_unlock(&lock);
-}
-
-int cb_audio_play(unsigned voice, const uint8_t *data, uint32_t bytes,
-                  unsigned pitch, unsigned volume)
-{
-    if (voice >= SLOTS || !data || !bytes || bytes > SPU_BYTES || bytes % 16 ||
-        !pitch || pitch > 0x3fff || volume > 0x3fff)
-        return -1;
-    Voice next = {.step = pitch, .level = (int)volume};
-    if (decode(&next.sound, data, bytes)) {
-        free(next.sound.pcm);
-        return -1;
-    }
-    pthread_mutex_lock(&lock);
-    Voice old = voices[voice];
-    voices[voice] = next;
-    pthread_mutex_unlock(&lock);
-    free(old.sound.pcm);
-    return 0;
-}
-
-/* Linear interpolation at the game's 12-bit fractional pitch. The host
- * device receives 44.1 kHz mono PCM, with equal gain in both channels. */
-static OSStatus mix_buffer(AudioQueueRef queue, AudioQueueBufferRef buffer)
-{
-    int16_t *pcm = buffer->mAudioData;
-    int mix[FRAMES] = {0};
-    if (!pthread_mutex_trylock(&lock)) {
-        mix_noise(mix);
-        for (unsigned i = 0; i < SLOTS; ++i) {
-            Voice *v = &voices[i];
-            for (unsigned j = 0; j < FRAMES; ++j) {
-                unsigned index = v->phase >> 12;
-                if (index >= v->sound.count)
-                    break;
-                int fraction = v->phase & (UNITY - 1);
-                int a = v->sound.pcm[index], b = v->sound.pcm[index + 1];
-                int value = a + (((b - a) * fraction) >> 12);
-                mix[j] += (value * v->level) >> 14;
-                v->phase += v->step;
-            }
-        }
-        pthread_mutex_unlock(&lock);
-    }
-    for (unsigned j = 0; j < FRAMES; ++j)
-        pcm[j] = clipped(mix[j]);
-    buffer->mAudioDataByteSize = FRAMES * sizeof(*pcm);
-    return AudioQueueEnqueueBuffer(queue, buffer, 0, NULL);
-}
-
-static void fill(void *context, AudioQueueRef queue, AudioQueueBufferRef buffer)
-{
-    (void)context;
-    mix_buffer(queue, buffer);
 }
 
 void cb_audio_init(int headless)
 {
     noise_timer = noise_level = 0;
-    noise_clock = noise_gain = 0;
+    Psyz_SpuInit();
     if (headless)
         return;
-    AudioStreamBasicDescription format = {
-        .mSampleRate = 44100, .mFormatID = kAudioFormatLinearPCM,
-        .mFormatFlags = kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
-        .mBytesPerPacket = 2, .mFramesPerPacket = 1, .mBytesPerFrame = 2,
-        .mChannelsPerFrame = 1, .mBitsPerChannel = 16
-    };
-    OSStatus status = AudioQueueNewOutput(&format, fill, NULL, NULL, NULL, 0, &output);
-    for (int i = 0; !status && i < 3; ++i) {
-        AudioQueueBufferRef buffer;
-        status = AudioQueueAllocateBuffer(output, FRAMES * sizeof(int16_t), &buffer);
-        if (!status)
-            status = mix_buffer(output, buffer);
+
+    const SDL_AudioSpec format = {.format = SDL_AUDIO_S16, .channels = 2, .freq = 44100};
+    bool initialized = SDL_InitSubSystem(SDL_INIT_AUDIO);
+    if (initialized) {
+        output = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &format, fill, NULL);
+        if (output && SDL_ResumeAudioStreamDevice(output))
+            return;
     }
-    if (!status)
-        status = AudioQueueStart(output, NULL);
-    if (status) {
-        fprintf(stderr, "Audio device unavailable (%d), continuing silently\n", (int)status);
-        cb_audio_destroy();
-    }
+    fprintf(stderr, "Audio device unavailable (%s), continuing silently\n", SDL_GetError());
+    if (output) SDL_DestroyAudioStream(output);
+    output = NULL;
+    if (initialized) SDL_QuitSubSystem(SDL_INIT_AUDIO);
 }
 
 void cb_audio_destroy(void)
 {
     if (output) {
-        AudioQueueDispose(output, true);
+        SDL_DestroyAudioStream(output);
         output = NULL;
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
     }
-    cb_audio_stop(0xffffff);
+    cb_audio_music(NULL, 0);
 }

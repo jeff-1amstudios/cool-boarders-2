@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a relocatable index of the USA extraction's data track for native C."""
+"""Build a relocatable index of the USA extraction's data and virtual CD-DA files for native C."""
 import hashlib
 import json
 from pathlib import Path
@@ -29,7 +29,8 @@ def entries(directory, prefix=""):
 
 
 def main():
-    boot = json.loads((ROOT / "config/usa-disc.json").read_text())["boot_executable"]
+    disc = json.loads((ROOT / "config/usa-disc.json").read_text())
+    boot = disc["boot_executable"]
     overlays = json.loads((ROOT / "config/overlays.json").read_text())
     pinned = {boot["path"]: boot, **overlays["overlays"]}
     metadata = json.loads((DISC / "manifest.json").read_text())
@@ -69,16 +70,34 @@ def main():
         if key not in seen:
             raise ValueError(f"INIT path absent from extraction: {psx}")
 
+    # The pinned multi-BIN image includes INDEX 00 in each audio file.
+    # The ISO .DA entry starts at INDEX 01. Its size uses data-sector units.
+    tracks = disc["tracks"]
+    start = tracks[0]["size"] // 2352
+    audio = sorted(tree.findall(".//file[@type='da']"), key=lambda f: int(f.get("trackid")))
+    if len(audio) != len(tracks) - 1:
+        raise ValueError("Incomplete CD-DA layout")
+    for number, entry in enumerate(audio, 2):
+        track = tracks[number - 1]
+        sectors, partial = divmod(track["size"], 2352)
+        lba = int(entry.get("offs"))
+        if (partial or sectors <= 150 or int(entry.get("trackid")) != number
+                or lba != start + 150):
+            raise ValueError(f"Unexpected CD-DA extent for track {number}")
+        rows.append((lba, (sectors - 150) * 2048, 2352, track["sha256"],
+                     "CDDA/" + entry.get("name"), track["filename"]))
+        start += sectors
+
     rows.sort()
     end = 0
-    for lba, size, _, _, name in rows:
+    for lba, size, _, _, name, *_ in rows:
         if lba < end or size <= 0:
             raise ValueError(f"Invalid disc extent: {name}")
         end = lba + (size + 2047) // 2048
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     content = "".join("\t".join(map(str, row)) + "\n" for row in rows)
-    OUTPUT.write_text(content, encoding="ascii")
-    print(f"{OUTPUT.relative_to(ROOT)}: {len(rows)} files, {len(pinned)} pinned images, "
+    OUTPUT.write_bytes(content.encode("ascii"))
+    print(f"{OUTPUT.relative_to(ROOT)}: {len(seen)} files, {len(audio)} CD-DA tracks, {len(pinned)} pinned images, "
           f"{len(pointers)} INIT paths resolved")
 
 

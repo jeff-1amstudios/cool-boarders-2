@@ -1,25 +1,61 @@
-# Native Mac preview
+# Native SDL3 preview
 
-The Apple Silicon build runs the recovered game with its original menus,
-loader and race code. It needs the local USA disc extraction. Keep the
-executable and app bundle local.
+This build runs the recovered game with its original menus, loader and
+race code. SDL3 handles stereo output, presentation, timing, folder
+selection, keyboard input and gamepads. Keep game binaries and disc
+assets local.
 
-## Play
+## Build and play
 
-Use the repository setup and `make validate` first. The native compiler
-uses the PS1 linker maps from that build, the extracted files and the disc
-metadata. It uses Apple Clang and system frameworks.
+Use a 64-bit little-endian host, Clang with the wasm32 frontend, GNU Make,
+Python with the repository dependencies, `nm` or `llvm-nm`, and SDL3
+3.2 or newer with `pkg-config` metadata. Use existing prerequisites
+or keep additional tools in `tools/`. Set `CLANG` and `NM` if the tools
+have versioned names. Set `PKG_CONFIG_PATH` for a local SDL3 installation.
+
+Git fetches the [pinned PsyZ sources](native-reuse.md) into
+`tools/vendor/psyz` on the first native build. For offline builds, prepare
+that checkout at the revision in `config/sdk/portable.yaml` ahead of time.
+The build leaves an existing checkout in place and checks its revision.
+
+The native build consumes the validated PS1 linker maps and USA extraction.
+Run the [repository setup](setup.md) and `make validate` first. To build on
+another OS without bringing up the PS1 toolchain there, copy the following
+local inputs from a validated checkout of the same revision, preserving
+their relative paths.
+
+- `build/scus_943.58.map` and `build/overlays/*/overlay.map`
+- `orig/disc/files/`, `orig/disc/manifest.json` and `orig/disc/layout.xml`
+- The original track BINs for music
+
+Create the Python environment separately on each host. Keep generated
+objects and tool installations local to each machine. The disc importer
+uses POSIX pipes, so prepare the extraction on macOS or Linux.
 
 ```sh
-make native-package
-open "build/native/Cool Boarders 2.app"
+make native
+make native-run
 ```
 
-For a terminal launch use `make native-run`. The app looks for
-`orig/disc/files` relative to the build. If moved, choose the extracted
-folder containing `SCUS_943.58` and `INIT.BIN` when prompted. Set
-`CB2_DISC` or pass `--disc DIR` to specify it explicitly. The bundle
-includes a disc index. Disc files stay in the extraction.
+`make native-mac` remains an alias for `make native`. Run
+`make native-package` for a local package in `build/native/`.
+
+| Host | Additional requirements | Package |
+| --- | --- | --- |
+| macOS | Apple Clang and system CommonCrypto | `Cool Boarders 2.app` with SDL3 bundled and ad hoc signed |
+| Linux | OpenSSL development headers and libcrypto, SDL3 runtime | `cb2-linux/` |
+| Windows | MinGW-compatible Clang, e.g. MSYS2 CLANG64, with native Python and Windows CNG | `cb2-win32/` with SDL3.dll |
+
+The executable looks for `orig/disc/files` relative to the build. If moved,
+choose the extracted folder containing `SCUS_943.58` and `INIT.BIN` when
+prompted. Set `CB2_DISC` or pass `--disc DIR` to specify it explicitly.
+Keep the packaged `disc.tsv` with the executable.
+
+For music, keep the original USA multi-BIN image in
+`orig/images/Cool_Boarders_2_USA/` alongside the standard extraction.
+Set `CB2_IMAGE_DIR` to the folder containing the original track BINs
+if they are elsewhere. The game can still run silently for CD-DA when
+the image is missing. Existing WAV exports are ignored.
 
 Press Return to skip the opening movie and again at the title. Choose
 **Free Style** with Down, confirm with Return, then confirm **1P**.
@@ -51,11 +87,12 @@ launcher supports local play only.
 
 ## How the port works
 
-- `make native-platform` builds the platform library. `make native-audit`
+- `make native-platform` compiles the platform objects. `make native-audit`
   checks layouts and exports, validates the image hashes and indexes 325
-  disc files. The disc adapter checks each file before serving its data.
-- `make native-mac` also compiles and links 163 resident functions and
-  3,390 functions across 14 overlays into an arm64 executable. The Clang
+  data files plus 20 virtual CD-DA entries. The disc adapter checks each
+  file before serving its data.
+- `make native` also compiles and links 163 resident functions and
+  3,390 functions across 14 overlays for the host CPU. The Clang
   wasm32 frontend supplies 32-bit C layouts and emits LLVM IR only.
   Generated copies under `build/native/` translate guest memory, calls,
   register conventions and inline COP2 operations. The host runs native
@@ -67,9 +104,29 @@ launcher supports local play only.
   entry retires the overlay. Initial data comes from the mounted images.
 - The compatibility layer provides guest RAM and scratchpad, software GPU
   and GTE operations, CD reads, movie decoding, events, input and partial
-  SPU playback. Cocoa presents the original framebuffer.
-- `make native-package` stages and ad hoc signs the app locally. It has
-  no external distribution signature or notarization.
+  SPU playback. SDL3 presents the original framebuffer with nearest-neighbor
+  scaling and preserves its aspect ratio. The mixer feeds 44.1 kHz stereo
+  PCM into an SDL audio stream. SDL handles device format conversion.
+
+## SPU and music playback
+
+PsyZ mixes 24 voices and the CD input at 44.1 kHz. The platform translates
+guest addresses and supplies synchronous bank transfers, a shared noise
+generator and SDL3 output. Headless replays run the same DSP without SDL
+audio. See the [implementation and SDK review](native-reuse.md).
+
+
+The original game looks up `CDDA/BGMA.DA` through `CDDA/BGMT.DA`.
+The disc adapter maps these logical files to tracks 02–21 using the
+original sector offsets. On Play, it verifies the active BIN against the
+pinned SHA-256 digest, skips the 150-sector pregap and supplies stereo
+44.1 kHz PCM directly from RAM. The largest track uses about 44 MiB.
+The mixer releases the buffer on pause or track change. No WAV is needed.
+
+The game handles playlist and fade decisions through the original CD
+callbacks. The audio device drives playback position during interactive
+play. Headless runs advance 735 stereo frames per VBlank. Music availability
+can change input replay timing.
 
 ## Reproduce the Free Style run
 
@@ -80,7 +137,7 @@ to connect pad two. A zero second mask represents an idle pad. It skips the movi
 Style, steers, jumps, times out and chooses Retry.
 
 ```sh
-make native-mac
+make native
 cat > build/native/ride-retry.txt <<'PAD'
 940 0800
 946 0
@@ -113,14 +170,21 @@ an input file to watch the unskipped opening through the title in captures.
 
 ## Verification and remaining work
 
-The following paths ran headlessly through the original menus. Finish
+The SDL3 build ran on Apple Silicon, including windowed startup,
+the music-enabled Free Style recording and a linked two-console race.
+The finish frame matched the earlier renderer byte for byte. The x86-64
+Linux and Windows builds were cross-compiled and linked, with gameplay
+verification still pending on those hosts.
+
+The following paths ran headlessly through the original menus over the
+course of the port. Finish
 times came from the game's own HUD. Steering sequences were selected
 offline and replayed through the pad interface on the packaged executable.
 No time, placement or physics values were injected.
 
 | Path | Observed result |
 | --- | --- |
-| Free Style, White Resort | Finished in 2:04.641. Reached replay and rankings. Also verified time-out, retry, rider selection and reloading FREE. |
+| Free Style, White Resort | Finished in 2:02.331 with image-backed CD audio. Reached replay and rankings. Also verified time-out, retry, rider selection and reloading FREE. |
 | Competition | Played the first event and finished the second stage in 2:28.830, seventh place, then advanced to Round 2 and reached its first-stage results. A separate retirement returned to rider selection. |
 | Split screen | VS drew both views. Steering only pad two changed the right viewport while the left remained identical. |
 | Link | Two local consoles loaded COMB and rendered the same race from separate perspectives. |
@@ -131,8 +195,9 @@ No time, placement or physics values were injected.
 Windowed startup was checked separately. Completing the championship,
 the ending, every course, challenge scoring, speaker output and physical
 controllers remain unverified. The memory card and development host
-report disconnected. Saving is unavailable. Audio includes one-shot ADPCM
-and noise. Music, movie audio, looping, envelopes and reverb remain open.
+report disconnected. Saving is unavailable. Movie audio remains open.
+The mixer supports ADPCM loops, envelopes and reverb. Their accuracy
+and the game's use of reverb have not been verified against a console.
 Movie timing, synchronous GPU completion, GTE accuracy, serial timing and
 CD interrupt timing need comparison with hardware.
 

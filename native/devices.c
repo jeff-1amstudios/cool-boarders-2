@@ -4,13 +4,20 @@
 #include "memory.h"
 #include "window.h"
 
-#include <stdbool.h>
 #include <errno.h>
+#include <limits.h>
+#include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
+
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
-#include <string.h>
+#endif
 
 extern uint32_t cb_call(uint32_t address, uint32_t a, uint32_t b, uint32_t c, uint32_t d);
 
@@ -215,38 +222,124 @@ uint32_t psx__card_clear(uint32_t channel)
     return psx_DeliverEvent(0xf0000011, 0x100);
 }
 
-/* The cable joins two independent copies of the game. The launcher
- * supplies an inherited socketpair and assigns the two handshake roles. */
-enum { SERIAL_IN = 100, SERIAL_OUT = 101 };
-static int cable = -1;
+/* The launcher passes a single endpoint of a private duplex pipe to
+ * each console. Only the guest's serial bytes travel over the connection. */
+enum { SERIAL_IN = 100, SERIAL_OUT = 101, SERIAL_TIMEOUT = 5 };
 static unsigned console_id, lines = 3;
+
+#ifdef _WIN32
+static HANDLE cable = INVALID_HANDLE_VALUE;
+
+static bool connect_serial(uintptr_t endpoint)
+{
+    HANDLE pipe = (HANDLE)endpoint;
+    DWORD mode = PIPE_READMODE_BYTE | PIPE_WAIT;
+    /* Python creates an overlapped message pipe. Read a byte stream so
+     * one guest write can be consumed by several guest reads. */
+    if (GetFileType(pipe) != FILE_TYPE_PIPE ||
+        !SetNamedPipeHandleState(pipe, &mode, NULL, NULL))
+        return false;
+    cable = pipe;
+    return true;
+}
+
+static uint32_t serial_io(uint8_t *data, uint32_t size, bool sending)
+{
+    OVERLAPPED io = {0};
+    io.hEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (!io.hEvent)
+        return 0;
+    DWORD bytes = 0;
+    BOOL ok = sending ? WriteFile(cable, data, size, &bytes, &io)
+                      : ReadFile(cable, data, size, &bytes, &io);
+    if (!ok && GetLastError() == ERROR_IO_PENDING) {
+        if (WaitForSingleObject(io.hEvent, SERIAL_TIMEOUT * 1000) == WAIT_OBJECT_0) {
+            ok = GetOverlappedResult(cable, &io, &bytes, FALSE);
+        } else {
+            /* The pending I/O still refers to this stack frame and guest
+             * buffer. Wait for cancellation before invalidating either. */
+            CancelIo(cable);
+            GetOverlappedResult(cable, &io, &bytes, TRUE);
+        }
+    }
+    CloseHandle(io.hEvent);
+    return ok ? bytes : 0;
+}
+
+static void close_serial(void)
+{
+    CloseHandle(cable);
+    cable = INVALID_HANDLE_VALUE;
+}
+#else
+static int cable = -1;
+
+static bool connect_serial(uintptr_t endpoint)
+{
+    if (endpoint > INT_MAX)
+        return false;
+    int sock = (int)endpoint;
+    struct timeval timeout = {SERIAL_TIMEOUT, 0};
+#ifdef SO_NOSIGPIPE
+    int one = 1;
+    if (setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one))
+        return false;
+#endif
+    if (setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout) ||
+        setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout))
+        return false;
+    cable = sock;
+    return true;
+}
+
+static uint32_t serial_io(uint8_t *data, uint32_t size, bool sending)
+{
+#ifdef SO_NOSIGPIPE
+    int flags = 0;
+#else
+    int flags = MSG_NOSIGNAL;
+#endif
+    ssize_t n;
+    do {
+        n = sending ? send(cable, data, size, flags) : recv(cable, data, size, 0);
+    } while (n < 0 && errno == EINTR);
+    return n > 0 ? (uint32_t)n : 0;
+}
+
+static void close_serial(void)
+{
+    close(cable);
+    cable = -1;
+}
+#endif
 
 uint32_t psx_AddCOMB(void)
 {
     const char *fd = getenv("CB2_SERIAL"), *id = getenv("CB2_CONSOLE");
-    if (!fd || !id) return 0;
-    struct timeval timeout = {5, 0};
-    int one = 1, sock = atoi(fd);
-    if (sock < 3 || (strcmp(id,"1") && strcmp(id,"2")) ||
-        setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one) ||
-        setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout) ||
-        setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout))
+    if (console_id || !fd || !id || (strcmp(id, "1") && strcmp(id, "2")))
         return 0;
-    cable = sock;
-    console_id = atoi(id);
+    char *end;
+    errno = 0;
+    unsigned long long endpoint = strtoull(fd, &end, 10);
+    if (errno || *fd < '0' || *fd > '9' || *end || endpoint < 3 ||
+        endpoint > UINTPTR_MAX || !connect_serial((uintptr_t)endpoint))
+        return 0;
+    console_id = id[0] - '0';
+    lines = 3;
     return 0;
 }
 
 uint32_t psx_DelCOMB(void)
 {
-    if (cable >= 0) close(cable);
-    cable = -1;
+    if (console_id)
+        close_serial();
+    console_id = 0;
     return 0;
 }
 
 uint32_t psx__comb_control(uint32_t command, uint32_t arg, uint32_t value)
 {
-    if (cable < 0) return 0;
+    if (!console_id) return 0;
     if (command == 1 && arg == 1) lines = value;
     if (command != 0) return 0;
     /* Active-low DSR and CTS as the two ends assert DTR and RTS. */
@@ -256,7 +349,7 @@ uint32_t psx__comb_control(uint32_t command, uint32_t arg, uint32_t value)
 
 uint32_t psx_open(uint32_t path, uint32_t mode)
 {
-    if (cable >= 0 && path && !memcmp(cb_ptr(path, 5), "sio:", 5)) {
+    if (console_id && path && !memcmp(cb_ptr(path, 5), "sio:", 5)) {
         if (mode == 1) return SERIAL_IN;
         if (mode == 2) return SERIAL_OUT;
     }
@@ -266,13 +359,11 @@ uint32_t psx_close(uint32_t fd) { (void)fd; return UINT32_MAX; }
 
 static uint32_t transfer_serial(uint32_t data, uint32_t size, bool sending)
 {
-    if (cable < 0) return UINT32_MAX;
+    if (!console_id) return UINT32_MAX;
     uint8_t *bytes = cb_ptr(data, size);
-    for (size_t done = 0; done < size;) {
-        ssize_t n = sending ? send(cable, bytes + done, size - done, 0)
-                            : recv(cable, bytes + done, size - done, 0);
-        if (n < 0 && errno == EINTR) continue;
-        if (n <= 0) {
+    for (uint32_t done = 0; done < size;) {
+        uint32_t n = serial_io(bytes + done, size - done, sending);
+        if (!n) {
             psx_DelCOMB();
             if (!sending) memset(bytes, 0, size);
             return UINT32_MAX;
@@ -299,207 +390,6 @@ uint32_t psx_format(uint32_t device) { (void)device; return 0; }
 uint32_t psx_PCcreat(uint32_t name, uint32_t mode) { return psx_open(name, mode); }
 uint32_t psx_PCread(uint32_t fd, uint32_t data, uint32_t size) { return psx_read(fd, data, size); }
 
-/* SPU RAM and the subset of voice registers used by resident one-shots.
- * AudioQueue owns decoded copies. Guest key status follows the sample
- * clock, so polling works identically without an output device. */
-enum { SPU_BYTES = 512 * 1024, VOICES = 24, ALL_VOICES = 0xffffff };
-typedef struct {
-    uint32_t start;
-    uint16_t pitch, left, right;
-    uint64_t remaining; /* source samples with 12 fractional bits */
-} Voice;
-static Voice voices[VOICES];
-static uint8_t spu_ram[SPU_BYTES];
-static uint32_t transfer, noise;
-static uint16_t master_left, master_right, spu_control;
-static bool muted;
-
-static unsigned voice_level(const Voice *v)
-{
-    return (v->left * master_left + v->right * master_right) / (2 * 0x3fff);
-}
-
-static void update_noise(void)
-{
-    unsigned level = 0;
-    if (!muted)
-        for (unsigned i = 0; i < VOICES; ++i)
-            if ((noise & (1u << i)) && voices[i].remaining)
-                level += voice_level(voices + i);
-    cb_audio_noise(spu_control >> 8, level);
-}
-
-uint32_t psx_SpuQuit(void)
-{
-    cb_audio_stop(ALL_VOICES);
-    for (unsigned i = 0; i < VOICES; ++i)
-        voices[i].remaining = 0;
-    update_noise();
-    return 0;
-}
-
-uint32_t psx_SpuStart(void)
-{
-    /* Transfers are synchronous, so no DMA handler needs registering. */
-    return 0;
-}
-
-uint32_t psx_SpuInit(void)
-{
-    psx_SpuQuit();
-    memset(voices, 0, sizeof voices);
-    memset(spu_ram, 0, sizeof spu_ram);
-    noise = transfer = 0;
-    spu_control = 0xc000;
-    master_left = master_right = 0x3fff;
-    muted = false;
-    update_noise();
-    return psx_SpuStart();
-}
-
-uint32_t psx_SpuSetMute(uint32_t mute)
-{
-    muted = mute != 0;
-    if (muted) cb_audio_stop(ALL_VOICES);
-    update_noise();
-    return muted;
-}
-
-uint32_t psx_SpuSetNoiseClock(uint32_t clock)
-{
-    /* SPUCNT bits 8..13. The SDK clamps the signed argument first. */
-    if ((int32_t)clock < 0)
-        clock = 0;
-    if (clock > 63)
-        clock = 63;
-    spu_control = (spu_control & 0xc0ffu) | (clock << 8);
-    update_noise();
-    return clock;
-}
-
-uint32_t psx_SpuSetNoiseVoice(uint32_t on, uint32_t mask)
-{
-    uint32_t previous = noise;
-    if (on == 1) noise |= mask & ALL_VOICES;
-    if (on == 0) noise &= ~mask;
-    uint32_t changed = previous ^ noise;
-    if (changed) {
-        cb_audio_stop(changed);
-        for (unsigned i = 0; i < VOICES; ++i)
-            if ((changed & (1u << i)) && voices[i].remaining)
-                voices[i].remaining = on ? UINT64_MAX : 0;
-        update_noise();
-    }
-    return noise;
-}
-
-uint32_t psx_SpuSetTransferMode(uint32_t mode) { return mode == 1; }
-uint32_t psx_SpuIsTransferCompleted(uint32_t wait) { (void)wait; return 1; }
-
-uint32_t psx_SpuSetTransferStartAddr(uint32_t address)
-{
-    transfer = address < SPU_BYTES ? (address + 7u) & ~7u : SPU_BYTES;
-    return transfer < SPU_BYTES ? transfer : 0;
-}
-
-/* The resident symbol named SpuRead at 0x8003F6B8 calls _spu_write.
- * See the reviewed SDK alias in config/sdk/portable.yaml. */
-uint32_t psx_SpuRead(uint32_t src, uint32_t size)
-{
-    if (size > SPU_BYTES - transfer) size = SPU_BYTES - transfer;
-    if (size) memcpy(spu_ram + transfer, cb_ptr(src, size), size);
-    return size;
-}
-
-uint32_t psx_SpuWritePartly(uint32_t src, uint32_t size)
-{
-    uint32_t n = psx_SpuRead(src, size);
-    transfer += n;
-    return n;
-}
-
-static uint16_t gain(uint32_t raw)
-{
-    return raw & 0x3fff;
-}
-
-uint32_t psx_SpuSetCommonAttr(uint32_t attr)
-{
-    uint32_t mask = cb_read32(attr);
-    uint32_t volume = cb_read32(attr + 4);
-    if (!mask || (mask & 1)) master_left = gain(volume);
-    if (!mask || (mask & 2)) master_right = gain(volume >> 16);
-    if (noise) update_noise();
-    return 0;
-}
-
-uint32_t psx_SpuSetVoiceAttr(uint32_t attr)
-{
-    /* Offsets within the 32-bit SpuVoiceAttr from src/sdk.h. Only the
-     * masked fields are initialized on the guest stack. */
-    uint32_t targets = cb_read32(attr);
-    uint32_t mask = cb_read32(attr + 4);
-    if (!mask) mask = UINT32_MAX;
-    for (unsigned i = 0; i < VOICES; ++i) {
-        if (!(targets & (1u << i))) continue;
-        Voice *v = &voices[i];
-        if (mask & 1) v->left = gain(cb_read32(attr + 8));
-        if (mask & 2) v->right = gain(cb_read32(attr + 8) >> 16);
-        if (mask & 0x10) v->pitch = cb_read32(attr + 20) & 0x3fff;
-        if (mask & 0x80) v->start = cb_read32(attr + 28) & ~7u;
-    }
-    if (targets & noise) update_noise();
-    return 0;
-}
-
-static void play_voice(unsigned i)
-{
-    Voice *v = &voices[i];
-    if (noise & (1u << i)) {
-        v->remaining = UINT64_MAX;
-        return;
-    }
-    if (v->start >= SPU_BYTES || !v->pitch) return;
-    /* One 16-byte ADPCM frame contains 28 samples. Do not scan past SPU
-     * RAM if a bank was incomplete, or play an unsupported loop as a cue. */
-    for (uint32_t p = v->start; p <= SPU_BYTES - 16; p += 16) {
-        uint8_t flags = spu_ram[p + 1];
-        if (flags & 2) return;
-        if (!(flags & 1)) continue;
-        uint32_t bytes = p + 16 - v->start;
-        unsigned level = voice_level(v);
-        if (muted || !cb_audio_play(i, spu_ram + v->start, bytes, v->pitch, level))
-            v->remaining = (uint64_t)(bytes / 16) * 28 * 4096;
-        return;
-    }
-}
-
-uint32_t psx_SpuSetKey(uint32_t on, uint32_t mask)
-{
-    if (!mask) return 0;
-    cb_audio_stop(mask);
-    for (unsigned i = 0; i < VOICES; ++i) {
-        if (!(mask & (1u << i))) continue;
-        voices[i].remaining = 0;
-        if (on) play_voice(i);
-    }
-    if (mask & noise) update_noise();
-    return 0;
-}
-
-uint32_t psx_SpuSetKeyOnWithAttr(uint32_t attr)
-{
-    psx_SpuSetVoiceAttr(attr);
-    return psx_SpuSetKey(1, cb_read32(attr));
-}
-
-uint32_t psx_SpuGetKeyStatus(uint32_t mask)
-{
-    for (unsigned i = 0; i < VOICES; ++i)
-        if (mask & (1u << i)) return voices[i].remaining != 0;
-    return UINT32_MAX;
-}
-
 void cb_devices_tick(void)
 {
     if (pad_running) {
@@ -507,12 +397,7 @@ void cb_devices_tick(void)
         if (!override_buttons[1]) buttons[1] = override_buttons[0] ? 0 : cb_window_buttons2();
         update_pad();
     }
-    for (unsigned i = 0; i < VOICES; ++i) {
-        if (noise & (1u << i)) continue;
-        uint32_t delta = (44100 / 60) * voices[i].pitch;
-        uint64_t left = voices[i].remaining;
-        voices[i].remaining = left > delta ? left - delta : 0;
-    }
+    cb_audio_tick();
     dispatch_pending();
 }
 

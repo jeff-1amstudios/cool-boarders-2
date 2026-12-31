@@ -10,12 +10,11 @@
 #include "native_sdk.h"
 #include "window.h"
 
-#include <errno.h>
+#include <SDL3/SDL_filesystem.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 typedef struct {
     RECT clip;
@@ -68,12 +67,8 @@ void cb_display_init(int headless)
     memset(&display, 0, sizeof display);
     display.headless = headless;
     cb_gpu_reset();
-    if (headless) {
-        if (mkdir("reports", 0755) && errno != EEXIST)
-            fail("cannot create reports");
-        if (mkdir("reports/native", 0755) && errno != EEXIST)
-            fail("cannot create reports/native");
-    }
+    if (headless && !SDL_CreateDirectory("reports/native"))
+        fail("cannot create reports/native");
 }
 
 static void present(uint32_t frame)

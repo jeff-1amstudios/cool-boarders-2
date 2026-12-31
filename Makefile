@@ -1,5 +1,6 @@
 PYTHON := tools/.venv/bin/python
 
+
 .PHONY: all verify validate progress split toolchain compiler-matrix boundary-audit target-list overlays overlay-report overlay-validate objdiff-install objdiff-prepare objdiff objdiff-report FORCE
 all: verify
 
@@ -70,33 +71,36 @@ data-list data-progress data-match:
 data-assets:
 	$(PYTHON) tools/extract_embedded.py
 
-# Apple Silicon targets use the symbol maps produced by make validate.
-.PHONY: native-audit native-platform native-mac native-headless native-run native-package
-NATIVE_FLAGS := -arch arm64 -std=c11 -O2 -g -fobjc-arc -Wall -Wextra -Inative -Ibuild/native
-NATIVE_SRC := $(filter-out native/runtime.c,$(wildcard native/*.c)) native/window.m
+# Windows virtual environments use Scripts instead of bin.
+NATIVE_PYTHON := $(if $(wildcard tools/.venv/Scripts/python.exe),tools/.venv/Scripts/python.exe,$(PYTHON))
+NATIVE_EXE := build/native/cb2$(if $(filter Windows_NT,$(OS)),.exe)
+
+# Native targets use the symbol maps produced by make validate.
+.PHONY: native-audit native-platform native native-mac native-headless native-run native-package
 
 native-platform:
-	$(PYTHON) tools/native_abi.py
-	clang $(NATIVE_FLAGS) -dynamiclib $(NATIVE_SRC) -framework AudioToolbox -framework Cocoa \
-		-framework GameController -install_name @rpath/libcb2platform.dylib -o build/native/libcb2platform.dylib
+	$(NATIVE_PYTHON) tools/native_abi.py
+	$(NATIVE_PYTHON) tools/native_build.py
 
 native-audit: native-platform
-	$(PYTHON) tools/native_abi.py --audit
-	$(PYTHON) tools/native_disc.py
+	$(NATIVE_PYTHON) tools/native_abi.py --audit
+	$(NATIVE_PYTHON) tools/native_disc.py
 
-native-mac: native-audit
-	$(PYTHON) tools/native_game.py
-	$(PYTHON) tools/native_link.py
+native-mac: native
 
-native-run: native-mac
-	build/native/cb2
+native: native-audit
+	$(NATIVE_PYTHON) tools/native_game.py
+	$(NATIVE_PYTHON) tools/native_link.py
 
-native-headless: native-mac
-	build/native/cb2 --headless --frames $(or $(FRAMES),3100) $(if $(INPUT),--input "$(INPUT)")
+native-run: native
+	$(NATIVE_EXE)
 
-native-package: native-mac
-	$(PYTHON) tools/native_package.py
+native-headless: native
+	$(NATIVE_EXE) --headless --frames $(or $(FRAMES),3100) $(if $(INPUT),--input "$(INPUT)")
+
+native-package: native
+	$(NATIVE_PYTHON) tools/native_package.py
 
 .PHONY: native-link-play
-native-link-play: native-mac
-	$(PYTHON) tools/native_pair.py
+native-link-play: native
+	$(NATIVE_PYTHON) tools/native_pair.py

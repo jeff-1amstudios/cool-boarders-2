@@ -1,11 +1,12 @@
 """Generate the platform ABI from SDK declarations only. Never transform game bodies."""
 from pathlib import Path
 import re
-import subprocess
+from native_build import platform_objects, symbols, target
 import sys
 
 OUT = Path('build/native')
-SIZES = dict(CdlLOC=4, CdlFILE=24, RECT=8, DR_TPAGE=8, SPRT=20, TILE=16,
+SIZES = dict(SpuVolume=4, SpuExtAttr=12, SpuCommonAttr=40, SpuVoiceAttr=64,
+             CdlLOC=4, CdlFILE=24, RECT=8, DR_TPAGE=8, SPRT=20, TILE=16,
              POLY_F3=20, POLY_F4=24, POLY_FT3=32, POLY_FT4=40,
              POLY_G3=28, POLY_G4=36, POLY_GT3=40, POLY_GT4=52)
 APIS = """
@@ -35,7 +36,12 @@ def generate():
         body, = re.findall(r'^struct ' + name + r' \{[^}]*\}', sdk, re.M)
         if '*' in body:
             raise ValueError(f'Review guest address layout in {name}')
-        lines.append(f'typedef {fixed(body)} {name};')
+        body = re.sub(r'\blong\b', 'int32_t', fixed(body))
+        if name.startswith('Spu'):
+            # PsyZ uses pointer-sized u_long. Preserve the game's 32-bit layout separately.
+            name = 'Guest' + name
+            body = re.sub(r'\bSpu', 'GuestSpu', body)
+        lines.append(f'typedef {body} {name};')
         lines.append(f'_Static_assert(sizeof({name}) == {size}, "{name} layout");')
     for name in APIS:
         decl, = re.findall(r'^extern [^;\n]*\b' + name + r'\([^;]*\);', sdk, re.M)
@@ -45,12 +51,11 @@ def generate():
 
 
 def audit():
-    symbols = subprocess.check_output(['nm', '-gjU', OUT / 'libcb2platform.dylib'], text=True)
-    exports = {s.removeprefix('_') for s in symbols.splitlines()}
+    exports = symbols(platform_objects(), 'T')
     missing = set(APIS) - exports
     if missing:
         raise SystemExit(f'Missing exports: {sorted(missing)}')
-    print(f'arm64 platform: {len(SIZES)} checked layouts, {len(APIS)} SDK symbols linked '
+    print(f'{target()} platform: {len(SIZES)} checked layouts, {len(APIS)} SDK symbols linked '
           '(behavior unverified)')
 
 

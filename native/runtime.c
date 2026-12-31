@@ -1,4 +1,4 @@
-/* Guest addresses are opaque integers in generated arm64 code. Only platform
+/* Guest addresses are opaque integers in generated host code. Only platform
  * accessors can turn them into host pointers. Code is always native. */
 #include "memory.h"
 #include "disc.h"
@@ -8,11 +8,10 @@
 #include "devices.h"
 #include "events.h"
 #include "cd.h"
-#include <CommonCrypto/CommonDigest.h>
+#include "digest.h"
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 #include <stdio.h>
-#include <mach-o/dyld.h>
-#include <limits.h>
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -128,9 +127,8 @@ uint32_t cb_enter(uint32_t state)
 {
     for (size_t i=1;i<sizeof images/sizeof *images;++i) {
         const Image *candidate = &images[i];
-        unsigned char digest[32];
-        CC_SHA256(cb_ptr(candidate->base,candidate->size),candidate->size,digest);
-        if (memcmp(digest,candidate->digest,32)) continue;
+        if (!cb_digest_matches(cb_ptr(candidate->base, candidate->size),
+                               candidate->size, candidate->digest)) continue;
         active = candidate;
         cb_mdec_seed(!strcmp(active->name,"MODE_SEL.BIN") ? 0x8007062c :
                      !strcmp(active->name,"ENDING.BIN") ? 0x80063270 : 0);
@@ -153,6 +151,7 @@ static void advance(void)
         read_input();
     }
     cb_devices_tick();
+    cb_cd_vblank();
     cb_cd_tick();
     if (limit && ticks >= limit) {
         printf("Stopped after %u VBlanks in %s\n",ticks,active ? active->name : "resident");
@@ -164,6 +163,7 @@ static void shutdown_platform(void)
 {
     cb_cd_destroy();
     cb_audio_destroy();
+    cb_window_close();
     cb_disc_destroy();
     cb_memory_destroy();
 }
@@ -171,17 +171,18 @@ static void shutdown_platform(void)
 int main(int argc, char **argv)
 {
     int headless = 0;
-    char binary[PATH_MAX], dir[PATH_MAX], index_path[PATH_MAX], disc_path[PATH_MAX];
-    uint32_t capacity = sizeof binary;
-    if (_NSGetExecutablePath(binary, &capacity) || !realpath(binary, dir))
-        stop("Invalid executable path");
-    *strrchr(dir, '/') = 0;
-    const char suffix[] = "/Contents/MacOS";
-    int bundled = strlen(dir) >= strlen(suffix) &&
-                  !strcmp(dir + strlen(dir) - strlen(suffix), suffix);
-    int n = snprintf(index_path,sizeof index_path,"%s/%sdisc.tsv",dir,
-                     bundled ? "../Resources/" : "");
-    if (n<0 || n>=PATH_MAX) stop("Invalid index path");
+    enum { PATH_CAP = 4096 };
+    char index_path[PATH_CAP], disc_path[PATH_CAP];
+    const char *dir = SDL_GetBasePath();
+    if (!dir) stop(SDL_GetError());
+    atexit(SDL_Quit);
+    /* SDL returns the Resources directory in a macOS app bundle and
+     * the executable directory otherwise, including a trailing separator. */
+    const char suffix[] = "/Contents/Resources/";
+    int bundled = strlen(dir) >= sizeof suffix - 1 &&
+                  !strcmp(dir + strlen(dir) - (sizeof suffix - 1), suffix);
+    int n = snprintf(index_path, sizeof index_path, "%sdisc.tsv", dir);
+    if (n < 0 || n >= PATH_CAP) stop("Invalid index path");
     const char *root=getenv("CB2_DISC"), *manifest=index_path;
     for (int i=1;i<argc;++i) {
         if (!strcmp(argv[i],"--headless")) headless = 1;
@@ -198,10 +199,15 @@ int main(int argc, char **argv)
         else return 2;
     }
     if (!root || !*root) {
-        n=snprintf(disc_path,sizeof disc_path,"%s/%sorig/disc/files",dir,
+        n=snprintf(disc_path,sizeof disc_path,"%s%sorig/disc/files",dir,
                    bundled ? "../../../../../" : "../../");
-        if (n<0 || n>=PATH_MAX) stop("Invalid extraction path");
-        if (access(disc_path,R_OK)) {
+        if (n<0 || n>=PATH_CAP) stop("Invalid extraction path");
+        /* Linux and Windows packages sit one directory below the CLI. */
+        if (!bundled && !SDL_GetPathInfo(disc_path, NULL)) {
+            n = snprintf(disc_path, sizeof disc_path, "%s../../../orig/disc/files", dir);
+            if (n < 0 || n >= PATH_CAP) stop("Invalid extraction path");
+        }
+        if (!SDL_GetPathInfo(disc_path, NULL)) {
             if (headless) stop("Provide --disc DIR for the local extraction");
             if (cb_window_choose_disc(disc_path,sizeof disc_path)) return 0;
         }

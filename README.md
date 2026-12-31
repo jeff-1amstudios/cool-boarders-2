@@ -66,12 +66,15 @@ icons, debug font and compressed movie decoder tables under ignored
 
 ## Portable SDK
 
-On Apple Silicon, run `make native-run` after the PS1 build to play the
-[Mac preview](docs/native-mac.md) using your local USA extraction.
-`make native-package` creates `build/native/Cool Boarders 2.app`.
+Run `make native-run` after the PS1 build to play the
+[SDL3 preview](docs/native-mac.md) using your local USA extraction.
+`make native-package` stages a local macOS, Linux or Windows build under
+`build/native/`. Gameplay has been exercised on Apple Silicon. Linux and
+Windows x86-64 builds have been cross-linked only.
 Free Style and Competition have verified race finishes. Split screen and
 two-console link play (`make native-link-play`) also reach gameplay.
-Saving, music and full championship verification remain open.
+Music plays directly from the local track BINs in memory. Saving, movie
+audio and full championship verification remain open.
 
 Run `make portable-sdk-progress` after a full build for the
 [native SDK tracker](docs/portable-sdk.md). It compares the APIs referenced
