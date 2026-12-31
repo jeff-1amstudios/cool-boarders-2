@@ -32,7 +32,7 @@ counted once per image where they occur.
 | --- | ---: | --- |
 | Movie decoding workspace | 2 × 69,632 | `DECDCTTAB` in ENDING and MODE_SEL. Each calls `DecDCTvlcBuild` before using the table. |
 | Camera records | 7 × 14,580 | 405 `BpCameraRecord` entries per image. The directory has 16 count/pointer pairs. The camera code checks the first and last section and uses the camera position and target. |
-| Course starts | 9 × 6,960 | Ten rows of 348 shorts. The code selects one course and steps six shorts per entry. |
+| Course starts | 9 × 6,960 | Ten courses with 58 slots each. A negative course field ends the active list. |
 | Sound banks | 9,560 + 1,056 | 66 offset arrays and 66 bank descriptors. The sound loader reads the terminal offset using the sample count. |
 | Disc lookup | 324 pointers | INIT passes the table to `func_80013AA0`. The pointers refer to 319 distinct path strings. |
 
@@ -43,6 +43,33 @@ For example, the EXE contains memory-card icon frames and `FntLoad` uses
 palette and font pixels starting at `0x8004D5F8`. These are retained as binary
 data with the other unconverted ranges. The SDK routine `RotMatrix` also reads
 the table at `0x80048C6C`.
+
+## Recovering layouts
+
+Use the code that reads and writes the data to establish its layout. Check
+the index range, stride, access widths and offsets against the next known
+object. A label can refer to a field within a record. In particular, a zero
+between two word-aligned labels can still be an array element or a field.
+A loop that always runs once gives no evidence for a second element.
+
+| Example | How to check the layout |
+| --- | --- |
+| Course starts | In BP, `0x8007315C` selects a row and `0x800731A8` walks the table. The 0x2B8 row stride fits 58 twelve-byte `RaceRespawnStart` records. The two bytes at offsets 4 and 5 have separate uses. |
+| Course colors and angles | BP passes the first RGB triple to `GsSortClear` and the second to `0x80076F64` with heading and pitch. The two tables advance by eight and four bytes respectively. VS has distinct colors and SBC1 has distinct angles. |
+| Course scaling | BP `0x8007BD9C` checks a maximum and divides by a second value. The special cases for courses 5, 6, 8 and 9 use the same second field in their respective rows. |
+| Controller bindings | BP `0x80093FE0` resets sixteen masks. `0x8007CB44` applies one of five presets to six slots. The mask names refer to the default mapping. |
+| Controller input | The EXE reader at `0x8001B320` fills four device-dependent bytes and a device ID. The second port starts 0x24 bytes later. The remaining bytes have no assigned meaning yet. |
+| Serial transfers | The EXE reads eight bytes at `0x800506A8` and consumes the last byte at `0x800506AF` as status. The transmit packet follows the same layout. |
+| Rankings | SBC1 `0x80081080` writes a player index at each rank and stores the inverse mapping eight words later. |
+| Glyph sequences | TM `0x80086DF0` measures and draws up to eleven glyphs from each cell in a 19 by 10 grid. The separate count table has the same row and column indices. |
+| Mode resources | MODE_SEL indexes six `ModeResourceRow` records by mode. Each holds up to 72 pointers. The following six shorts hold the populated counts. |
+
+The declarations describe storage as used by the matched code. The exact
+file comparison verifies initial values and placement. It cannot distinguish
+a struct from adjacent globals with the same layout or prove field names.
+Preserve unknown fields until a use establishes their meaning. Leave real
+numeric buffers as arrays, such as the word buffers passed to `StoreImage`
+and `LoadImage`.
 
 ## Source and build
 
@@ -66,7 +93,7 @@ still rely on linker aliases. Native portability is a separate task.
 
 A `// REUSE: BP.BIN:...` line in place of a definition compiles that BP
 definition at the destination address. This keeps one editable source for
-the identical course and camera tables. The directory's C pointers relocate
+identical course, camera and controller tables. The directory's C pointers relocate
 to the local records. Every destination needs its own full-file check.
 
 The independent reference build keeps the original Splat split. For the
@@ -104,6 +131,9 @@ Review successful changes before committing.
 instances. Exact bytes require a locally recorded full-file match for that
 set of definitions. A fresh checkout needs validation to populate this
 evidence. The JSON separates sections and lists retained offsets and sizes.
+Each object includes its C `declaration` and the image that owns the
+definition (`owner`), including when the local block uses `REUSE`.
+Improving a type can leave byte coverage unchanged.
 Function-owned siblings, including switch tables, have their own count.
 Uninitialized BSS and runtime-only allocations have no file bytes and stay
 outside the denominator.

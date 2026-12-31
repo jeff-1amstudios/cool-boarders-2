@@ -2,6 +2,7 @@
 #define CB2_VS_H
 
 #include "ending.h"
+#include "race_data.h"
 
 typedef struct VsSelectionStateView {
     short unknown_00[10];
@@ -973,16 +974,7 @@ typedef struct VsManualControlPlayer {
     short direction;
 } VsManualControlPlayer;
 
-typedef struct VsHudFontInit {
-    SPRT sprite;
-    DR_MODE mode;
-    short width;
-    short height;
-    int texture_x;
-    int texture_y;
-    int clut_x;
-    int clut_y;
-} VsHudFontInit;
+typedef RaceHudFont VsHudFontInit;
 
 typedef struct VsPointsSuffix {
     char text[4];

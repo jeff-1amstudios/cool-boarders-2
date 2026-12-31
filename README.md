@@ -42,9 +42,9 @@ The decomp script refreshes this snapshot after successful batch validation. Run
 ## Initialized data
 
 [Data coverage](docs/data-decomp.md) is measured separately from functions.
-The current split has **588,543 / 651,792 bytes (90.30%)** in C across
-4,329 object instances. This includes shared tables once per linked image.
-The balance is 60,376 bytes of retained binary data, 2,845 alignment bytes,
+The current split has **592,003 / 651,792 bytes (90.83%)** in C across
+4,312 object instances. This includes shared tables once per linked image.
+The balance is 56,940 bytes of retained binary data, 2,821 alignment bytes,
 and a 28-byte SDK patch template. Function-owned data accounts for another
 30,044 bytes outside this denominator.
 

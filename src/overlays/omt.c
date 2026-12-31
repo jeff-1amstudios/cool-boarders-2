@@ -1807,8 +1807,11 @@ BpMenuEntry D_800938C8[160] = {
     { -1, -1, 0 }
 };
 
-// DATA: OMT.BIN:0x80093D48 size=0x2
-short D_80093D48 = 0;
+// DATA: OMT.BIN:0x80093CC8 size=0x80
+// REUSE: BP.BIN:0x80097980
+
+// DATA: OMT.BIN:0x80093D48 size=0x40
+// REUSE: BP.BIN:0x80097A00
 
 // DATA: OMT.BIN:0x80093D88 size=0x4
 unsigned int D_80093D88 = 0;
@@ -1975,13 +1978,7 @@ int D_80095F64 = -1;
 short D_80095F68 = 0;
 
 // DATA: OMT.BIN:0x80095F6C size=0x3C
-unsigned short D_80095F6C[5][6] = {
-    { 32, 64, 16, 128, 8, 2 },
-    { 32, 128, 16, 64, 8, 2 },
-    { 16, 64, 8, 128, 32, 32 },
-    { 16, 8, 32, 64, 128, 128 },
-    { 8, 64, 16, 128, 32, 32 }
-};
+// REUSE: BP.BIN:0x80099C2C
 
 // DATA: OMT.BIN:0x80095FA8 size=0x2
 short D_80095FA8 = 0;
@@ -2006,6 +2003,9 @@ RECT D_80099930 = { 320, 268, 8, 12 };
 
 // DATA: OMT.BIN:0x80099938 size=0x4
 CVECTOR D_80099938 = { 128, 128, 128, 32 };
+
+// DATA: OMT.BIN:0x8009993C size=0x20
+// REUSE: BP.BIN:0x8009D628
 
 // DATA: OMT.BIN:0x80099960 size=0x8
 SVECTOR D_80099960 = { 0 };
@@ -2203,7 +2203,7 @@ BpCourseStartSelection D_8009AEE0 = { 0 };
 unsigned int D_8009AEE8 = 0;
 
 // DATA: OMT.BIN:0x8009AEEC size=0x48
-unsigned char D_8009AEEC[72] = { 0 };
+RacePadState race_pad_state[2] = { 0 };
 
 // DATA: OMT.BIN:0x8009AF38 size=0x4
 SPRT *D_8009AF38 = 0;

@@ -2,6 +2,7 @@
 #define CB2_OMT_H
 
 #include "main.h"
+#include "race_data.h"
 
 void func_8005AEB8(FileLoadState *state);
 
@@ -471,15 +472,7 @@ typedef struct OmtImpactPlayer {
 
 void func_800739F0(OmtImpactPlayer *player, int value, VECTOR *vector);
 
-typedef struct OmtRespawnStart {
-    short course;
-    short start;
-    unsigned char mode;
-    unsigned char unknown_05;
-    short heading;
-    short x;
-    short z;
-} OmtRespawnStart;
+typedef RaceRespawnStart OmtRespawnStart;
 
 typedef struct OmtRespawnPlayer {
     unsigned char unknown_0000[0x28];
@@ -560,16 +553,7 @@ void func_80075480(POLY_GT4 *polygon, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int display_width, int display_height);
 
-typedef struct OmtHudFontInit {
-    SPRT sprite;
-    DR_MODE mode;
-    short width;
-    short height;
-    int texture_x;
-    int texture_y;
-    int clut_x;
-    int clut_y;
-} OmtHudFontInit;
+typedef RaceHudFont OmtHudFontInit;
 
 int func_800755BC(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,

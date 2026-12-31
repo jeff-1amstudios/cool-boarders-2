@@ -1485,20 +1485,17 @@ unsigned long *D_8007CC5C = 0;
 // DATA: MAIN_SEL.BIN:0x8007CC60 size=0x4
 unsigned long *D_8007CC60 = 0;
 
-// DATA: MAIN_SEL.BIN:0x8007CC64 size=0x2
-short D_8007CC64 = 0;
+// DATA: MAIN_SEL.BIN:0x8007CC64 size=0x4
+short player_selection[2] = { 0 };
 
-// DATA: MAIN_SEL.BIN:0x8007CC68 size=0x2
-unsigned short D_8007CC68 = 0;
+// DATA: MAIN_SEL.BIN:0x8007CC68 size=0x4
+short player_variant[2] = { 0 };
 
-// DATA: MAIN_SEL.BIN:0x8007CC6C size=0x2
-short D_8007CC6C = 0;
+// DATA: MAIN_SEL.BIN:0x8007CC6C size=0x4
+short saved_selection[2] = { 0 };
 
-// DATA: MAIN_SEL.BIN:0x8007CC70 size=0x2
-short D_8007CC70 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007CC74 size=0x2
-short D_8007CC74 = 0;
+// DATA: MAIN_SEL.BIN:0x8007CC70 size=0x6
+short selection_order[3] = { 0 };
 
 // DATA: MAIN_SEL.BIN:0x8007CC78 size=0x48
 short D_8007CC78[3][4][3] = { 0 };

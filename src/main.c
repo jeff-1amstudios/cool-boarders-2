@@ -1174,26 +1174,8 @@ char D_80011A48[4] = "sio";
 // DATA: SCUS_943.58:0x8004534C size=0x2
 short D_8004534C = 0;
 
-// DATA: SCUS_943.58:0x80045350 size=0x4
-int D_80045350 = 0;
-
-// DATA: SCUS_943.58:0x80045354 size=0x4
-int D_80045354 = 0;
-
-// DATA: SCUS_943.58:0x80045358 size=0x4
-volatile int D_80045358 = 0;
-
-// DATA: SCUS_943.58:0x8004535C size=0x4
-volatile int D_8004535C = 0;
-
-// DATA: SCUS_943.58:0x80045360 size=0x4
-volatile int D_80045360 = 0;
-
-// DATA: SCUS_943.58:0x80045364 size=0x4
-int D_80045364 = 19;
-
-// DATA: SCUS_943.58:0x80045368 size=0x4
-volatile int D_80045368 = 19;
+// DATA: SCUS_943.58:0x80045350 size=0x1C
+CdReadQueueState cd_read_queue = { 0, 0, 0, 0, 0, 19, 19 };
 
 // DATA: SCUS_943.58:0x80045370 size=0x4
 int D_80045370 = 0;
@@ -1787,11 +1769,8 @@ unsigned short D_80047D10 = 0;
 // DATA: SCUS_943.58:0x80047D14 size=0x4
 int D_80047D14 = 0;
 
-// DATA: SCUS_943.58:0x80047D18 size=0x4
-int D_80047D18 = 0;
-
-// DATA: SCUS_943.58:0x80047D1C size=0x4
-int D_80047D1C = 0;
+// DATA: SCUS_943.58:0x80047D18 size=0x8
+int pad_countdown[2] = { 0 };
 
 // DATA: SCUS_943.58:0x80047D5C size=0xC
 char *demo_paths[3] = { text_80010D24, text_80010D0C, text_80010CF4 };
@@ -1832,59 +1811,11 @@ CdlLOC cd_audio_starts[26] = { 0 };
 // DATA: SCUS_943.58:0x800505D8 size=0x68
 CdlLOC cd_audio_ends[26] = { 0 };
 
-// DATA: SCUS_943.58:0x80050640 size=0x28
-int D_80050640[10] = { 0 };
+// DATA: SCUS_943.58:0x80050640 size=0x58
+CdAudioPlayback cd_playback = { 0 };
 
-// DATA: SCUS_943.58:0x80050668 size=0x8
-unsigned char cd_audio_result[8] = { 0 };
-
-// DATA: SCUS_943.58:0x80050670 size=0x4
-volatile CdlLOC cd_audio_current_pos = { 0 };
-
-// DATA: SCUS_943.58:0x80050674 size=0x4
-volatile CdlLOC cd_audio_pending_pos = { 0 };
-
-// DATA: SCUS_943.58:0x80050678 size=0x4
-CdlLOC D_80050678 = { 0 };
-
-// DATA: SCUS_943.58:0x8005067C size=0x4
-int D_8005067C = 0;
-
-// DATA: SCUS_943.58:0x80050680 size=0x4
-int D_80050680 = 0;
-
-// DATA: SCUS_943.58:0x80050684 size=0x4
-int D_80050684 = 0;
-
-// DATA: SCUS_943.58:0x80050688 size=0x4
-int D_80050688 = 0;
-
-// DATA: SCUS_943.58:0x8005068C size=0x4
-int D_8005068C = 0;
-
-// DATA: SCUS_943.58:0x80050690 size=0x4
-CdlLOC D_80050690 = { 0 };
-
-// DATA: SCUS_943.58:0x80050694 size=0x4
-int D_80050694 = 0;
-
-// DATA: SCUS_943.58:0x80050698 size=0x4
-int D_80050698 = 0;
-
-// DATA: SCUS_943.58:0x8005069C size=0x4
-int D_8005069C = 0;
-
-// DATA: SCUS_943.58:0x800506A0 size=0x7
-unsigned char D_800506A0[7] = { 0 };
-
-// DATA: SCUS_943.58:0x800506A8 size=0x7
-unsigned char D_800506A8[7] = { 0 };
-
-// DATA: SCUS_943.58:0x800506B0 size=0x4
-int D_800506B0 = 0;
-
-// DATA: SCUS_943.58:0x800506B4 size=0x4
-int D_800506B4 = 0;
+// DATA: SCUS_943.58:0x80050698 size=0x20
+SerialTransfer serial_transfer = { 0 };
 
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)

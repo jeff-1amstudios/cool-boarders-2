@@ -267,15 +267,7 @@ void func_80073374(BpRunPlayer *player, short *values, BpRunRecord *saved);
 
 void func_8007352C(BpRunScore *run);
 
-typedef struct TmRespawnStart {
-    short course;
-    short start;
-    unsigned char mode;
-    unsigned char unknown_05;
-    short heading;
-    short x;
-    short z;
-} TmRespawnStart;
+typedef RaceRespawnStart TmRespawnStart;
 
 typedef struct TmRespawnPlayer {
     unsigned char unknown_0000[0x28];

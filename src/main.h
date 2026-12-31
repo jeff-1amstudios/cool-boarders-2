@@ -64,6 +64,44 @@ typedef struct DiscFileRecord {
     unsigned long size;
 } DiscFileRecord;
 
+/* Storage views for the resident CD and serial routines. The original
+ * field labels remain available to the matched function objects. */
+typedef struct CdReadQueueState {
+    int start_vsync;
+    int requested_sector;
+    volatile int ready_callbacks;
+    volatile int errors;
+    volatile int sector_retries;
+    int last_queued;
+    volatile int current;
+} CdReadQueueState;
+
+typedef struct CdAudioPlayback {
+    int playlist[10];
+    unsigned char result[8];
+    volatile CdlLOC current;
+    volatile CdlLOC pending;
+    CdlLOC track_end;
+    int stop_sector;
+    int mode;
+    int playlist_index;
+    int fade_step;
+    int fade_volume;
+    CdlLOC resume_position;
+    int resume_mode;
+} CdAudioPlayback;
+
+typedef struct SerialPacket {
+    unsigned char payload[7];
+    unsigned char status;
+} SerialPacket;
+
+typedef struct SerialTransfer {
+    int read_fd, write_fd;
+    SerialPacket send, receive;
+    int event_countdown[2];
+} SerialTransfer;
+
 typedef struct FileReadRequest {
     char *cursor;
     char *destination;

@@ -1819,6 +1819,12 @@ SbcCourseRecord D_8008E7F8[16][10] = {
     }
 };
 
+// DATA: SBC2.BIN:0x8008EBF8 size=0x80
+// REUSE: BP.BIN:0x80097980
+
+// DATA: SBC2.BIN:0x8008EC78 size=0x40
+// REUSE: BP.BIN:0x80097A00
+
 // DATA: SBC2.BIN:0x8008ECB8 size=0x18
 SbcRouteTransition D_8008ECB8[3] = { { 61, 72, 62, 0 }, { 83, 84, -1, 0 }, { 71, 84, -1, 0 } };
 
@@ -2045,13 +2051,7 @@ int D_80090F44 = -1;
 short D_80090F48 = 0;
 
 // DATA: SBC2.BIN:0x80090F4C size=0x3C
-unsigned short D_80090F4C[5][6] = {
-    { 32, 64, 16, 128, 8, 2 },
-    { 32, 128, 16, 64, 8, 2 },
-    { 16, 64, 8, 128, 32, 32 },
-    { 16, 8, 32, 64, 128, 128 },
-    { 8, 64, 16, 128, 32, 32 }
-};
+// REUSE: BP.BIN:0x80099C2C
 
 // DATA: SBC2.BIN:0x80090F88 size=0x2
 short D_80090F88 = 0;
@@ -2070,6 +2070,9 @@ int D_80090FA4 = 0;
 
 // DATA: SBC2.BIN:0x80090FA8 size=0x4
 int D_80090FA8 = 1;
+
+// DATA: SBC2.BIN:0x80090FAC size=0x20
+// REUSE: BP.BIN:0x8009D628
 
 // DATA: SBC2.BIN:0x80090FD0 size=0x8
 SVECTOR D_80090FD0 = { 0 };
@@ -2264,7 +2267,7 @@ BpCourseStartSelection D_8009A768 = { 0, 1112760130 };
 unsigned int D_8009A770 = 0;
 
 // DATA: SBC2.BIN:0x8009A774 size=0x48
-unsigned char D_8009A774[72] = { 0 };
+RacePadState race_pad_state[2] = { 0 };
 
 // DATA: SBC2.BIN:0x8009A7C0 size=0x4
 SPRT *D_8009A7C0 = 0;
@@ -2451,6 +2454,9 @@ int D_8009B5B0 = 0;
 
 // DATA: SBC2.BIN:0x8009B5B4 size=0x4
 int D_8009B5B4 = 0;
+
+// DATA: SBC2.BIN:0x8009B5B8 size=0x1A0
+RaceHudFont race_hud_fonts[8] = { 0 };
 
 // DATA: SBC2.BIN:0x8009B758 size=0x30
 unsigned char D_8009B758[3][16] = { 0 };

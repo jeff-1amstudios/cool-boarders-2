@@ -2,6 +2,7 @@
 #define CB2_FREE_H
 
 #include "main.h"
+#include "race_data.h"
 
 void func_8005AF4C(FileLoadState *state);
 
@@ -1114,16 +1115,7 @@ typedef struct FreeHudFont {
     unsigned char unknown_24[0x10];
 } FreeHudFont;
 
-typedef struct FreeHudFontInit {
-    SPRT sprite;
-    DR_MODE mode;
-    short width;
-    short height;
-    int texture_x;
-    int texture_y;
-    int clut_x;
-    int clut_y;
-} FreeHudFontInit;
+typedef RaceHudFont FreeHudFontInit;
 
 int func_800773F0(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,

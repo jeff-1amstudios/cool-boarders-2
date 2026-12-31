@@ -2004,6 +2004,12 @@ CombCourseRecord D_80099ED8[16][10] = {
     }
 };
 
+// DATA: COMB.BIN:0x8009A2D8 size=0x80
+// REUSE: BP.BIN:0x80097980
+
+// DATA: COMB.BIN:0x8009A358 size=0x40
+// REUSE: BP.BIN:0x80097A00
+
 // DATA: COMB.BIN:0x8009A398 size=0x4
 unsigned int D_8009A398 = 0;
 
@@ -2165,13 +2171,7 @@ int D_8009C52C[11][2] = {
 short D_8009C584 = 0;
 
 // DATA: COMB.BIN:0x8009C588 size=0x3C
-unsigned short D_8009C588[5][6] = {
-    { 32, 64, 16, 128, 8, 2 },
-    { 32, 128, 16, 64, 8, 2 },
-    { 16, 64, 8, 128, 32, 32 },
-    { 16, 8, 32, 64, 128, 128 },
-    { 8, 64, 16, 128, 32, 32 }
-};
+// REUSE: BP.BIN:0x80099C2C
 
 // DATA: COMB.BIN:0x8009C5C4 size=0x2
 short D_8009C5C4 = 0;
@@ -2197,6 +2197,9 @@ RECT D_8009FF4C = { 320, 268, 8, 12 };
 // DATA: COMB.BIN:0x8009FF54 size=0x4
 CVECTOR D_8009FF54 = { 128, 128, 128, 32 };
 
+// DATA: COMB.BIN:0x8009FF58 size=0x20
+// REUSE: BP.BIN:0x8009D628
+
 // DATA: COMB.BIN:0x8009FF78 size=0x2
 short D_8009FF78 = 0;
 
@@ -2209,8 +2212,8 @@ short D_8009FF80 = 0;
 // DATA: COMB.BIN:0x8009FF84 size=0x2
 short D_8009FF84 = 0;
 
-// DATA: COMB.BIN:0x8009FF88 size=0x4
-long D_8009FF88 = 0;
+// DATA: COMB.BIN:0x8009FF88 size=0x8
+long rider_scale[2] = { 0 };
 
 // DATA: COMB.BIN:0x8009FF90 size=0x4
 int D_8009FF90 = 0;
@@ -2414,7 +2417,7 @@ BpCourseStartSelection D_800A4CB0 = { 0, 270636196 };
 unsigned int D_800A4CB8 = 0;
 
 // DATA: COMB.BIN:0x800A4CBC size=0x48
-unsigned char D_800A4CBC[72] = { 0 };
+RacePadState race_pad_state[2] = { 0 };
 
 // DATA: COMB.BIN:0x800A4D08 size=0x4
 SPRT *D_800A4D08 = 0;
@@ -2638,23 +2641,8 @@ int D_800A5B2C = 0;
 // DATA: COMB.BIN:0x800A5B30 size=0x4
 int D_800A5B30 = 0;
 
-// DATA: COMB.BIN:0x800A5B48 size=0x2
-short D_800A5B48 = 0;
-
-// DATA: COMB.BIN:0x800A5B58 size=0x2
-short D_800A5B58 = 0;
-
-// DATA: COMB.BIN:0x800A5B5C size=0x4
-int D_800A5B5C = 0;
-
-// DATA: COMB.BIN:0x800A5B60 size=0x4
-int D_800A5B60 = 0;
-
-// DATA: COMB.BIN:0x800A5B64 size=0x4
-int D_800A5B64 = 0;
-
-// DATA: COMB.BIN:0x800A5B68 size=0x4
-int D_800A5B68 = 0;
+// DATA: COMB.BIN:0x800A5B38 size=0x1A0
+RaceHudFont race_hud_fonts[8] = { 0 };
 
 // DATA: COMB.BIN:0x800A5CD8 size=0x30
 GsF_LIGHT D_800A5CD8[3] = { 0 };

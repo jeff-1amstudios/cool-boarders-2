@@ -1844,6 +1844,12 @@ FreeMenuEntry D_80097DBC[16][10] = {
     }
 };
 
+// DATA: FREE.BIN:0x800981BC size=0x80
+// REUSE: BP.BIN:0x80097980
+
+// DATA: FREE.BIN:0x8009823C size=0x40
+// REUSE: BP.BIN:0x80097A00
+
 // DATA: FREE.BIN:0x8009827C size=0x4
 unsigned int D_8009827C = 0;
 
@@ -2007,13 +2013,7 @@ int D_8009A458 = -1;
 short D_8009A45C = 0;
 
 // DATA: FREE.BIN:0x8009A460 size=0x3C
-unsigned short D_8009A460[5][6] = {
-    { 32, 64, 16, 128, 8, 2 },
-    { 32, 128, 16, 64, 8, 2 },
-    { 16, 64, 8, 128, 32, 32 },
-    { 16, 8, 32, 64, 128, 128 },
-    { 8, 64, 16, 128, 32, 32 }
-};
+// REUSE: BP.BIN:0x80099C2C
 
 // DATA: FREE.BIN:0x8009A49C size=0x2
 short D_8009A49C = 0;
@@ -2027,14 +2027,17 @@ short D_8009A4A0 = 0;
 // DATA: FREE.BIN:0x8009DD98 size=0x80
 // REUSE: BP.BIN:0x8009D564
 
+// DATA: FREE.BIN:0x8009DE1C size=0x20
+// REUSE: BP.BIN:0x8009D628
+
 // DATA: FREE.BIN:0x8009DE40 size=0x8
 SVECTOR D_8009DE40 = { 0 };
 
 // DATA: FREE.BIN:0x8009DE48 size=0x8
 SVECTOR D_8009DE48 = { 0 };
 
-// DATA: FREE.BIN:0x8009DE50 size=0x4
-long D_8009DE50 = 0;
+// DATA: FREE.BIN:0x8009DE50 size=0x8
+long rider_scale[2] = { 0 };
 
 // DATA: FREE.BIN:0x8009DE58 size=0x4
 int D_8009DE58 = 0;
@@ -2226,7 +2229,7 @@ BpCourseStartSelection D_800A2B68 = { 0 };
 unsigned int D_800A2B70 = 0;
 
 // DATA: FREE.BIN:0x800A2B74 size=0x48
-unsigned char D_800A2B74[72] = { 0 };
+RacePadState race_pad_state[2] = { 0 };
 
 // DATA: FREE.BIN:0x800A2BC0 size=0x4
 SPRT *D_800A2BC0 = 0;

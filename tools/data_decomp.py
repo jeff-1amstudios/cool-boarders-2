@@ -320,7 +320,13 @@ def attempt(image, text, owned, selected):
 
 
 def describe(objects):
-    return {k: {f: t[f] for f in ("name", "size", "kind", "offset")} for k, t in objects.items()}
+    report = {}
+    for key, obj in objects.items():
+        entry = {f: obj[f] for f in ("name", "size", "kind", "offset")}
+        entry["declaration"] = obj["definition"].partition(" = ")[0]
+        entry["owner"] = obj.get("owner", key.split(":")[0])
+        report[key] = entry
+    return report
 
 
 def main():

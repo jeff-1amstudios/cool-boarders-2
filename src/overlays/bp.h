@@ -2,6 +2,12 @@
 #define CB2_BP_H
 
 #include "main.h"
+#include "race_data.h"
+
+typedef struct BpCourseScale {
+    int maximum;
+    int divisor;
+} BpCourseScale;
 
 typedef struct BpPlayer {
     unsigned char unknown_0000[0x1F4];
@@ -1431,15 +1437,7 @@ typedef struct BpAnimationWait {
     int offset;
 } BpAnimationWait;
 
-typedef struct BpRespawnStart {
-    short course;
-    short start;
-    unsigned char mode;
-    unsigned char unknown_05;
-    short heading;
-    short x;
-    short z;
-} BpRespawnStart;
+typedef RaceRespawnStart BpRespawnStart;
 
 typedef struct BpRespawnPlayer {
     unsigned char unknown_0000[0x28];

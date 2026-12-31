@@ -1810,8 +1810,28 @@ SbcCourseRecord D_8008BEF0[16][10] = {
     }
 };
 
-// DATA: SBC1.BIN:0x8008C370 size=0x2
-short D_8008C370 = 0;
+// DATA: SBC1.BIN:0x8008C2F0 size=0x80
+// REUSE: BP.BIN:0x80097980
+
+// DATA: SBC1.BIN:0x8008C370 size=0x40
+RaceSkyAngles race_sky_angles[16] = {
+    { 0, 0 },
+    { 1251, 341 },
+    { 0, 56 },
+    { 1251, 341 },
+    { 0, 170 },
+    { 0, 0 },
+    { 0, 0 },
+    { 0, 227 },
+    { 0, 284 },
+    { 0, 227 },
+    { 0, 0 },
+    { 0, 56 },
+    { 0, 0 },
+    { 0, 170 },
+    { 0, 0 },
+    { 0, 170 }
+};
 
 // DATA: SBC1.BIN:0x8008C3B0 size=0x4
 unsigned int D_8008C3B0 = 0;
@@ -1984,13 +2004,7 @@ int D_8008E58C = -1;
 short D_8008E590 = 0;
 
 // DATA: SBC1.BIN:0x8008E594 size=0x3C
-unsigned short D_8008E594[5][6] = {
-    { 32, 64, 16, 128, 8, 2 },
-    { 32, 128, 16, 64, 8, 2 },
-    { 16, 64, 8, 128, 32, 32 },
-    { 16, 8, 32, 64, 128, 128 },
-    { 8, 64, 16, 128, 32, 32 }
-};
+// REUSE: BP.BIN:0x80099C2C
 
 // DATA: SBC1.BIN:0x8008E5D0 size=0x2
 short D_8008E5D0 = 0;
@@ -2007,17 +2021,17 @@ RECT D_8008E5E0 = { 320, 268, 8, 12 };
 // DATA: SBC1.BIN:0x8008E5E8 size=0x4
 CVECTOR D_8008E5E8 = { 128, 128, 128, 32 };
 
+// DATA: SBC1.BIN:0x8008E5EC size=0x20
+// REUSE: BP.BIN:0x8009D628
+
 // DATA: SBC1.BIN:0x8008E610 size=0x8
 SVECTOR D_8008E610 = { 0 };
 
 // DATA: SBC1.BIN:0x8008E618 size=0x8
 SVECTOR D_8008E618 = { 0 };
 
-// DATA: SBC1.BIN:0x8008E620 size=0x4
-int D_8008E620 = 0;
-
-// DATA: SBC1.BIN:0x8008E640 size=0x20
-int D_8008E640[8] = { 0 };
+// DATA: SBC1.BIN:0x8008E620 size=0x40
+SbcRankings race_rankings = { 0 };
 
 // DATA: SBC1.BIN:0x8008E660 size=0x4
 int D_8008E660 = 0;
@@ -2209,7 +2223,7 @@ BpCourseStartSelection D_8008FBD8 = { 0 };
 unsigned int D_8008FBE0 = 0;
 
 // DATA: SBC1.BIN:0x8008FBE4 size=0x48
-unsigned char D_8008FBE4[72] = { 0 };
+RacePadState race_pad_state[2] = { 0 };
 
 // DATA: SBC1.BIN:0x8008FC30 size=0x4
 SPRT *D_8008FC30 = 0;
@@ -2393,6 +2407,9 @@ int D_80090A18 = 0;
 
 // DATA: SBC1.BIN:0x80090A1C size=0x4
 int D_80090A1C = 0;
+
+// DATA: SBC1.BIN:0x80090A20 size=0x1A0
+RaceHudFont race_hud_fonts[8] = { 0 };
 
 // DATA: SBC1.BIN:0x80090BC0 size=0x30
 GsF_LIGHT D_80090BC0[3] = { 0 };

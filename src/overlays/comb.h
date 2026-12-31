@@ -2,6 +2,7 @@
 #define CB2_COMB_H
 
 #include "main.h"
+#include "race_data.h"
 
 void func_8005AEA4(FileLoadState *state);
 
@@ -1277,16 +1278,7 @@ void func_80076C2C(POLY_GT4 *polygon, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int display_width, int display_height);
 
-typedef struct CombHudFontInit {
-    SPRT sprite;
-    DR_MODE mode;
-    short width;
-    short height;
-    int texture_x;
-    int texture_y;
-    int clut_x;
-    int clut_y;
-} CombHudFontInit;
+typedef RaceHudFont CombHudFontInit;
 
 int func_80076D68(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,

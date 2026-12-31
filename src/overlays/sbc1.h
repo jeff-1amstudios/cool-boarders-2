@@ -2,6 +2,7 @@
 #define CB2_SBC1_H
 
 #include "ending.h"
+#include "race_data.h"
 
 typedef struct SbcSelectionState {
     unsigned char unknown_00[20];
@@ -362,16 +363,7 @@ typedef struct SbcResultAnimation {
     int end;
 } SbcResultAnimation;
 
-typedef struct SbcFontInit {
-    SPRT sprite;
-    DR_MODE mode;
-    short width;
-    short height;
-    int texture_x;
-    int texture_y;
-    int clut_x;
-    int clut_y;
-} SbcFontInit;
+typedef RaceHudFont SbcFontInit;
 
 typedef struct SbcPointsSuffix {
     char text[4];
@@ -391,6 +383,11 @@ typedef struct SbcRelativeVectorHeader {
 } SbcRelativeVectorHeader;
 
 void func_8007FDEC(SbcRelativeVectorHeader *data);
+
+typedef struct SbcRankings {
+    int player_by_rank[8];
+    int rank_by_player[8];
+} SbcRankings;
 
 typedef struct SbcRankingRecord {
     int count;

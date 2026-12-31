@@ -907,32 +907,11 @@ short D_80071508 = 0;
 // DATA: MODE_SEL.BIN:0x8007150C size=0x4
 POLY_FT4 *D_8007150C = 0;
 
-// DATA: MODE_SEL.BIN:0x80071510 size=0x120
-int *D_80071510[72] = { 0 };
+// DATA: MODE_SEL.BIN:0x80071510 size=0x6C0
+ModeResourceRow mode_resources[6] = { 0 };
 
-// DATA: MODE_SEL.BIN:0x80071630 size=0x120
-int *D_80071630[72] = { 0 };
-
-// DATA: MODE_SEL.BIN:0x80071750 size=0x120
-int *D_80071750[72] = { 0 };
-
-// DATA: MODE_SEL.BIN:0x80071870 size=0x120
-int *D_80071870[72] = { 0 };
-
-// DATA: MODE_SEL.BIN:0x80071990 size=0x120
-int *D_80071990[72] = { 0 };
-
-// DATA: MODE_SEL.BIN:0x80071AB0 size=0x120
-int *D_80071AB0[72] = { 0 };
-
-// DATA: MODE_SEL.BIN:0x80071BD0 size=0x2
-short D_80071BD0 = 0;
-
-// DATA: MODE_SEL.BIN:0x80071BD4 size=0x2
-short D_80071BD4 = 0;
-
-// DATA: MODE_SEL.BIN:0x80071BD8 size=0x2
-short D_80071BD8 = 0;
+// DATA: MODE_SEL.BIN:0x80071BD0 size=0xC
+short mode_resource_counts[6] = { 0 };
 
 // DATA: MODE_SEL.BIN:0x80071BE0 size=0x2
 short D_80071BE0 = 0;

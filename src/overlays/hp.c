@@ -1831,25 +1831,11 @@ BpMenuEntry D_80093370[160] = {
     { -1, 4, 0 }
 };
 
+// DATA: HP.BIN:0x80093770 size=0x80
+// REUSE: BP.BIN:0x80097980
+
 // DATA: HP.BIN:0x800937F0 size=0x40
-DVECTOR D_800937F0[16] = {
-    { 0 },
-    { 1251, 341 },
-    { 0, 56 },
-    { 1251, 341 },
-    { 0, 170 },
-    { 0 },
-    { 0, 398 },
-    { 0, 227 },
-    { 0, 284 },
-    { 0, 227 },
-    { 0 },
-    { 0, 56 },
-    { 0 },
-    { 0, 170 },
-    { 0 },
-    { 0, 170 }
-};
+// REUSE: BP.BIN:0x80097A00
 
 // DATA: HP.BIN:0x80093830 size=0x4
 unsigned int D_80093830 = 0;
@@ -2012,13 +1998,7 @@ int D_80095A84 = -1;
 short D_80095A88 = 0;
 
 // DATA: HP.BIN:0x80095A8C size=0x3C
-unsigned short D_80095A8C[5][6] = {
-    { 32, 64, 16, 128, 8, 2 },
-    { 32, 128, 16, 64, 8, 2 },
-    { 16, 64, 8, 128, 32, 32 },
-    { 16, 8, 32, 64, 128, 128 },
-    { 8, 64, 16, 128, 32, 32 }
-};
+// REUSE: BP.BIN:0x80099C2C
 
 // DATA: HP.BIN:0x80095AC8 size=0x2
 short D_80095AC8 = 0;
@@ -2037,6 +2017,9 @@ unsigned short D_80099444 = 0;
 
 // DATA: HP.BIN:0x80099448 size=0x2
 short D_80099448 = 1;
+
+// DATA: HP.BIN:0x8009944C size=0x20
+// REUSE: BP.BIN:0x8009D628
 
 // DATA: HP.BIN:0x80099470 size=0x8
 SVECTOR D_80099470 = { 0 };
@@ -2240,7 +2223,7 @@ HpCourseStartSelection D_8009AA18 = { 0 };
 unsigned int D_8009AA20 = 0;
 
 // DATA: HP.BIN:0x8009AA24 size=0x48
-unsigned char D_8009AA24[72] = { 0 };
+RacePadState race_pad_state[2] = { 0 };
 
 // DATA: HP.BIN:0x8009AA70 size=0x4
 SPRT *D_8009AA70 = 0;

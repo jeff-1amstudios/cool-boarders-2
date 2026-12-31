@@ -2,6 +2,7 @@
 #define CB2_HP_H
 
 #include "main.h"
+#include "race_data.h"
 
 typedef struct HpCleanupResource {
     unsigned char unknown_0000[0x5274];
@@ -762,16 +763,7 @@ typedef struct HpHudFont {
     unsigned char unknown_24[0x10];
 } HpHudFont;
 
-typedef struct HpHudFontInit {
-    SPRT sprite;
-    DR_MODE mode;
-    short width;
-    short height;
-    int texture_x;
-    int texture_y;
-    int clut_x;
-    int clut_y;
-} HpHudFontInit;
+typedef RaceHudFont HpHudFontInit;
 
 typedef struct HpEffectEntry {
     SVECTOR position;
