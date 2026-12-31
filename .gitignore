@@ -11,6 +11,8 @@
 !/tools/boundary_audit.py
 !/tools/c_sources.py
 !/tools/data_decomp.py
+!/tools/embedded_data.py
+!/tools/extract_embedded.py
 !/tools/compiler_matrix.py
 !/tools/compilers.lock.json
 !/tools/disc.py

@@ -949,6 +949,15 @@ extern char text_800926CC[];
 extern char text_800926C4[];
 extern char text_800926B8[];
 
+// DATA: OMT.BIN:0x80091C54 size=0x4
+// REUSE: BP.BIN:0x800958C8
+
+// DATA: OMT.BIN:0x80091C58 size=0x4
+// REUSE: BP.BIN:0x800958CC
+
+// DATA: OMT.BIN:0x80091C5C size=0x10
+// REUSE: BP.BIN:0x800958D0
+
 // DATA: OMT.BIN:0x80091C6C size=0x9
 char D_80091C6C[9] = "Continue";
 
@@ -1548,6 +1557,13 @@ OmtMenuTextures D_80093590 = {
     }
 };
 
+// DATA: OMT.BIN:0x800935B0 size=0x18
+int score_label_positions[3][2] = {
+    { 60, 48 },
+    { 40, 128 },
+    { 88, 80 }
+};
+
 // DATA: OMT.BIN:0x800935C8 size=0x8
 OmtMarkerTextures D_800935C8 = { { { 240, 64, 29629 }, { 192, 80, 29630 } } };
 
@@ -1807,6 +1823,9 @@ BpMenuEntry D_800938C8[160] = {
     { -1, -1, 0 }
 };
 
+// DATA: OMT.BIN:0x80093C88 size=0x40
+// REUSE: BP.BIN:0x80097940
+
 // DATA: OMT.BIN:0x80093CC8 size=0x80
 // REUSE: BP.BIN:0x80097980
 
@@ -1842,6 +1861,9 @@ BpRiderProfile D_80093E00[8] = {
 // DATA: OMT.BIN:0x80093E80 size=0x4
 int D_80093E80 = 0;
 
+// DATA: OMT.BIN:0x80093E84 size=0x65
+// REUSE: BP.BIN:0x80097B3C
+
 // DATA: OMT.BIN:0x80093EEC size=0x4
 int D_80093EEC = 0;
 
@@ -1860,8 +1882,45 @@ unsigned short D_80093F48[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
 // DATA: OMT.BIN:0x80093F58 size=0x14
 BpMoveAlias D_80093F58[5] = { { 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 } };
 
+// DATA: OMT.BIN:0x80093F6C size=0x4
+RaceMovePair move_alias_end = { 0, 0 };
+
+// DATA: OMT.BIN:0x80093F70 size=0x6C
+RaceMovePair move_values[27] = {
+    { -1, 13 },
+    { -1, 13 },
+    { -1, 12 },
+    { -7, 11 },
+    { -1, 10 },
+    { -1, 9 },
+    { -1, 8 },
+    { -1, 8 },
+    { -1, 7 },
+    { -1, 6 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 3 },
+    { -1, 2 },
+    { 42, 2 },
+    { 43, 2 },
+    { 44, 2 },
+    { 45, 2 },
+    { -1, 1 },
+    { -1, 0 },
+    { 37, 0 },
+    { 38, 0 },
+    { 39, 0 }
+};
+
 // DATA: OMT.BIN:0x80093FDC size=0x6
 short D_80093FDC[3] = { 37, 38, 39 };
+
+// DATA: OMT.BIN:0x80093FE4 size=0x8C
+// REUSE: BP.BIN:0x80097C9C
 
 // DATA: OMT.BIN:0x80094070 size=0x4
 int D_80094070 = 0;
@@ -1947,6 +2006,26 @@ int D_800942FC = 0;
 // DATA: OMT.BIN:0x80094300 size=0x1B30
 // REUSE: BP.BIN:0x80097FC0
 
+// DATA: OMT.BIN:0x80095E30 size=0xC0
+int course_times[16][3] = {
+    { 65000, 35000, 75000 },
+    { 50000, 50000, 85000 },
+    { 70000, 61000, 47000 },
+    { 63000, 65000, 58000 },
+    { 35000, 55000, 25000 },
+    { 65000, 60000, 75000 },
+    { 65000, 75000, 55000 },
+    { 55000, 35000, 65000 },
+    { 55000, 75000, 25000 },
+    { 45000, 45000, 15000 },
+    { 80000, 0, 0 },
+    { 80000, 0, 0 },
+    { 80000, 0, 0 },
+    { 60000, 0, 0 },
+    { 115000, 0, 0 },
+    { 80000, 0, 0 }
+};
+
 // DATA: OMT.BIN:0x80095EF0 size=0x16
 short D_80095EF0[11] = { 1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0 };
 
@@ -1956,17 +2035,8 @@ int D_80095F08 = 0;
 // DATA: OMT.BIN:0x80095F0C size=0x4
 int D_80095F0C = 0;
 
-// DATA: OMT.BIN:0x80095F3C size=0x4
-int D_80095F3C = 166;
-
-// DATA: OMT.BIN:0x80095F44 size=0x4
-int D_80095F44 = 197;
-
-// DATA: OMT.BIN:0x80095F54 size=0x4
-int D_80095F54 = 171;
-
-// DATA: OMT.BIN:0x80095F5C size=0x4
-int D_80095F5C = 100;
+// DATA: OMT.BIN:0x80095F10 size=0x50
+// REUSE: BP.BIN:0x80099BD0
 
 // DATA: OMT.BIN:0x80095F60 size=0x4
 int D_80095F60 = -1;
@@ -2288,6 +2358,9 @@ u_long D_8009B170[82] = { 0 };
 
 // DATA: OMT.BIN:0x8009B2B8 size=0x40
 u_long D_8009B2B8[16] = { 0 };
+
+// DATA: OMT.BIN:0x8009B2F8 size=0x40
+u_long pixel_buffer[16] = { 0 };
 
 // DATA: OMT.BIN:0x8009B338 size=0x8
 long D_8009B338[2] = { 0 };

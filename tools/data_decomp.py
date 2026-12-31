@@ -12,6 +12,7 @@ import tempfile
 import yaml
 
 from c_sources import DATA, ROOT, sections
+from embedded_data import assets, binary_parts, sdk_table
 
 BOOT = "SCUS_943.58"
 REPORTS = ROOT / "reports/data"
@@ -128,6 +129,10 @@ def definitions(text, config):
             [(length, body)] = [(s, b) for k, s, b in donors if k == donor]
             if int(length, 0) != size:
                 raise ValueError("Incompatible DATA donor " + donor)
+        if body.startswith("// TABLE: "):
+            decl = body.removeprefix("// TABLE: ")
+            table = decl.partition("[")[0].split()[-1]
+            body = f"{decl} = {sdk_table(table)};"
         decl, sep, value = body.partition(" = ")
         symbol = re.search(r"(\w+)(?:\[\w*\])*$", decl)
         if not symbol or not sep or not value or not size or address % 4:
@@ -234,13 +239,25 @@ def link_data(script, config, owned, recipe, compile_text, build_many):
                         raise ValueError(f"Nonzero alignment bytes at {image}+{lo:X}")
                     lines.append(". = ALIGN(4);")
                     lo = aligned
-                path = directory / f"retained_{lo:X}.bin"
-                (ROOT / path).write_bytes(binary[lo:hi])
-                target = path.with_suffix(".o")
-                subprocess.run([objcopy, "-I", "binary", "-O", "elf32-tradlittlemips",
-                                "-B", "mips", "--strip-all", path, target], cwd=ROOT, check=True)
-                retained.append(dict(offset=lo, size=hi-lo, kind=kind))
-                lines.append(f"{target}(.data);")
+                for part in binary_parts(image, base, lo, hi, kind, binary):
+                    retained.append(part)
+                    if part.get("zero_fill"):
+                        lines.append(f'. += 0x{part["size"]:X};')
+                        continue
+                    offset = part["offset"]
+                    if "padding_candidate" in part:
+                        # Preserve the exact nonzero fill without treating it as a C variable.
+                        word = int.from_bytes(binary[offset:offset+4], "little")
+                        lines.append(f"LONG(0x{word:08X});")
+                        continue
+                    path = (directory / "assets" / part["asset"] if "asset" in part else
+                            directory / f"retained_{offset:X}.bin")
+                    (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
+                    (ROOT / path).write_bytes(binary[offset:offset + part["size"]])
+                    target = path.with_suffix(path.suffix + ".o")
+                    subprocess.run([objcopy, "-I", "binary", "-O", "elf32-tradlittlemips",
+                                    "-B", "mips", "--strip-all", path, target], cwd=ROOT, check=True)
+                    lines.append(f"{target}(.data);")
                 continue
             first = group[0][1]
             owner = first["owner"]
@@ -258,6 +275,8 @@ def link_data(script, config, owned, recipe, compile_text, build_many):
             lines.append(f'ASSERT(ABSOLUTE(.) == 0x{base + group[-1][1]["end"]:X}, "bad extent {target}");')
         text = text.replace(entry, "\n        ".join(lines))
         text = re.sub(re.escape(obj) + r'\(\.\w+\);', '', text)
+    if sorted(p["asset"] for p in retained if "asset" in p) != sorted(n for _, _, n in assets(image)):
+        raise ValueError(f"Missing embedded asset in {image}")
     build_many(lambda job: compile_text(*job), jobs)
     (ROOT / directory / "retained.json").write_text(json.dumps(retained, indent=2) + "\n")
     output = script.with_suffix(".data.ld")
@@ -376,8 +395,9 @@ def main():
         counts["bytes"] = counts["data"] + counts["rodata"]
         counts["remaining"] = counts["bytes"] - counts["authored"]
         counts["alignment"] = sum((-t["size"]) % 4 for t in owned.values())
+        binary = (ROOT / "orig/disc/files" / image).read_bytes()
         retained = []
-        for _, kind, start, stop, _ in inputs(config):
+        for _, kind, start, stop, base in inputs(config):
             objects = sorted(((key, t) for key, t in owned.items() if start <= t["offset"] < stop),
                              key=lambda item: item[1]["offset"])
             for g in groups(objects, start, stop):
@@ -385,12 +405,22 @@ def main():
                     lo, hi = g
                     lo = (lo + 3) & ~3
                     if hi > lo:
-                        retained.append(dict(kind=kind, offset=lo, size=hi-lo))
+                        retained.extend(binary_parts(image, base, lo, hi, kind, binary))
+        embedded = [r for r in retained if "asset" in r]
+        zeros = [r for r in retained if r.get("zero_fill")]
+        padding = [r for r in retained if "padding_candidate" in r]
+        retained = [r for r in retained if not any(
+            key in r for key in ("asset", "zero_fill", "padding_candidate"))]
+        counts["padding_candidates"] = sum(r["size"] for r in padding)
+        counts["zero_fill"] = sum(r["size"] for r in zeros)
+        counts["assets"] = sum(r["size"] for r in embedded)
         counts["retained_binary"] = sum(r["size"] for r in retained)
-        counts["special"] = counts["remaining"] - counts["alignment"] - counts["retained_binary"]
+        counts["special"] = counts["remaining"] - sum(counts[k] for k in (
+            "alignment", "retained_binary", "assets", "zero_fill", "padding_candidates"))
         total.update(counts)
         report[image] = {"counts": dict(counts), "objects": describe(owned),
-                         "pending": describe(pending), "retained": retained}
+                         "pending": describe(pending), "retained": retained, "assets": embedded,
+                         "zero_fill": zeros, "padding_candidates": padding}
         if args.command == "list":
             for key, target in pending.items():
                 print(f'{key} {target["kind"]:6} {target["size"]:4} {target["name"]}')
@@ -405,6 +435,8 @@ def main():
                   f'{counts["bytes"]:10} {percent:6.2f} {counts["pending"]:10} {counts["tables"]:15}')
         for kind in ("data", "rodata"):
             print(f'.{kind} exact {total["exact_" + kind]:,} / {total[kind]:,} bytes')
+        print(f'Embedded assets {total["assets"]:,} bytes, zero fill {total["zero_fill"]:,} bytes')
+        print(f'Possible nonzero padding {total["padding_candidates"]:,} bytes')
         print(f'Retained binary {total["retained_binary"]:,}, alignment {total["alignment"]:,}, '
               f'special assembly data {total["special"]:,} bytes')
     print(output.relative_to(ROOT))

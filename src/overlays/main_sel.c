@@ -552,6 +552,23 @@ extern char text_8007A854[];
 extern char text_8007A85C[];
 extern char text_8007A864[];
 
+extern char menu_course_79FB0[];
+extern char menu_course_79FC0[];
+extern char menu_course_79FCC[];
+extern char menu_course_79FDC[];
+extern char menu_course_79FE8[];
+extern char menu_course_79FF4[];
+extern char menu_course_7A004[];
+extern char menu_course_7A018[];
+extern char menu_course_7A024[];
+extern char menu_course_7A034[];
+extern char menu_course_7A044[];
+extern char menu_course_7A054[];
+extern char menu_course_7A064[];
+extern char menu_course_7A074[];
+extern char menu_course_7A088[];
+extern char menu_course_7A098[];
+
 // DATA: MAIN_SEL.BIN:0x80079E48 size=0xF
 char D_80079E48[15] = "NOW LOADING...";
 
@@ -594,6 +611,54 @@ SelectionMovementTable D_80079F8C = { { 768, 1024, 1024, 1280, 1280, 1024, 768, 
 
 // DATA: MAIN_SEL.BIN:0x80079FA0 size=0xE
 SelectionHeadingExpansion D_80079FA0 = { { 0, 20, 40, 20, 16, 12, 8 } };
+
+// DATA: MAIN_SEL.BIN:0x80079FB0 size=0xF
+char menu_course_79FB0[] = "SNOWBOARD PARK";
+
+// DATA: MAIN_SEL.BIN:0x80079FC0 size=0xA
+char menu_course_79FC0[] = "HALF PIPE";
+
+// DATA: MAIN_SEL.BIN:0x80079FCC size=0xD
+char menu_course_79FCC[] = "TRICK MASTER";
+
+// DATA: MAIN_SEL.BIN:0x80079FDC size=0xC
+char menu_course_79FDC[] = "TITAN'S TOE";
+
+// DATA: MAIN_SEL.BIN:0x80079FE8 size=0x9
+char menu_course_79FE8[] = "ICE FANG";
+
+// DATA: MAIN_SEL.BIN:0x80079FF4 size=0xF
+char menu_course_79FF4[] = "STADIUM KICKER";
+
+// DATA: MAIN_SEL.BIN:0x8007A004 size=0x13
+char menu_course_7A004[] = "DIVE INTO THE CAVE";
+
+// DATA: MAIN_SEL.BIN:0x8007A018 size=0xB
+char menu_course_7A018[] = "SNOW RUINS";
+
+// DATA: MAIN_SEL.BIN:0x8007A024 size=0xE
+char menu_course_7A024[] = "WINDING RIVER";
+
+// DATA: MAIN_SEL.BIN:0x8007A034 size=0xF
+char menu_course_7A034[] = "FREEZING POINT";
+
+// DATA: MAIN_SEL.BIN:0x8007A044 size=0x10
+char menu_course_7A044[] = "PIPELINE CANYON";
+
+// DATA: MAIN_SEL.BIN:0x8007A054 size=0xD
+char menu_course_7A054[] = "TAKE IT EASY";
+
+// DATA: MAIN_SEL.BIN:0x8007A064 size=0xE
+char menu_course_7A064[] = "RAILROAD TRIP";
+
+// DATA: MAIN_SEL.BIN:0x8007A074 size=0x13
+char menu_course_7A074[] = "BEAR IN THE FOREST";
+
+// DATA: MAIN_SEL.BIN:0x8007A088 size=0x10
+char menu_course_7A088[] = "SUNSET DOWNHILL";
+
+// DATA: MAIN_SEL.BIN:0x8007A098 size=0xD
+char menu_course_7A098[] = "WHITE RESORT";
 
 // DATA: MAIN_SEL.BIN:0x8007A0A8 size=0x10
 SelectionSlideSteps D_8007A0A8 = { { 128, 256, 484, 788, 788, 484, 256, 128 } };
@@ -1158,6 +1223,20 @@ SpriteTexture D_8007AC0C = { 240, 176, 8, 12, 29690, 22 };
 // DATA: MAIN_SEL.BIN:0x8007AC18 size=0x2
 short D_8007AC18 = 15;
 
+// DATA: MAIN_SEL.BIN:0x8007AC1C size=0x34
+int menu_indices[13] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 };
+
+// DATA: MAIN_SEL.BIN:0x8007AC50 size=0x40
+char *menu_course_names[16] = {
+    menu_course_7A098, menu_course_7A088, menu_course_7A074, menu_course_7A064,
+    menu_course_7A054, menu_course_7A044, menu_course_7A034, menu_course_7A024,
+    menu_course_7A018, menu_course_7A004, menu_course_79FF4, menu_course_79FE8,
+    menu_course_79FDC, menu_course_79FCC, menu_course_79FC0, menu_course_79FB0
+};
+
+// DATA: MAIN_SEL.BIN:0x8007AC90 size=0x14
+short menu_course_values[10] = { 10, 10, 11, 11, 10, 12, 10, 11, 12, 12 };
+
 // DATA: MAIN_SEL.BIN:0x8007ACA4 size=0x2
 short D_8007ACA4 = 5;
 
@@ -1392,6 +1471,9 @@ unsigned int D_8007C180 = 0;
 // DATA: MAIN_SEL.BIN:0x8007C184 size=0x4
 POLY_FT4 *D_8007C184 = 0;
 
+// DATA: MAIN_SEL.BIN:0x8007C188 size=0x28
+unsigned long *menu_models[10] = { 0 };
+
 // DATA: MAIN_SEL.BIN:0x8007C1B0 size=0x2
 short D_8007C1B0 = 0;
 
@@ -1410,41 +1492,8 @@ GsDOBJ2 *D_8007C1C0 = 0;
 // DATA: MAIN_SEL.BIN:0x8007C1C4 size=0x4
 GsCOORDINATE2 *D_8007C1C4 = 0;
 
-// DATA: MAIN_SEL.BIN:0x8007C1F8 size=0x4
-int D_8007C1F8 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C1FC size=0x4
-int D_8007C1FC = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C200 size=0x4
-int D_8007C200 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C204 size=0x1
-unsigned char D_8007C204 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C208 size=0x4
-int D_8007C208 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C20C size=0x4
-int D_8007C20C = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C210 size=0x4
-int D_8007C210 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C214 size=0x1
-unsigned char D_8007C214 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C218 size=0x4
-int D_8007C218 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C21C size=0x4
-int D_8007C21C = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C220 size=0x4
-int D_8007C220 = 0;
-
-// DATA: MAIN_SEL.BIN:0x8007C224 size=0x1
-unsigned char D_8007C224 = 0;
+// DATA: MAIN_SEL.BIN:0x8007C1C8 size=0x1E0
+GsF_LIGHT menu_lights[10][3] = { 0 };
 
 // DATA: MAIN_SEL.BIN:0x8007C3A8 size=0x10
 VECTOR D_8007C3A8 = { 0 };

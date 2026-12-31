@@ -61,3 +61,7 @@ FORCE:
 .PHONY: data-list data-progress data-match
 data-list data-progress data-match:
 	$(PYTHON) tools/data_decomp.py $(patsubst data-%,%,$@) $(if $(IMAGE),--image $(IMAGE)) $(if $(LIMIT),--limit $(LIMIT)) $(if $(SYMBOL),--symbol $(SYMBOL))
+
+.PHONY: data-assets
+data-assets:
+	$(PYTHON) tools/extract_embedded.py

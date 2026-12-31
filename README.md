@@ -42,15 +42,18 @@ The decomp script refreshes this snapshot after successful batch validation. Run
 ## Initialized data
 
 [Data coverage](docs/data-decomp.md) is measured separately from functions.
-The current split has **592,003 / 651,792 bytes (90.83%)** in C across
-4,312 object instances. This includes shared tables once per linked image.
-The balance is 56,940 bytes of retained binary data, 2,821 alignment bytes,
-and a 28-byte SDK patch template. Function-owned data accounts for another
+The current split has **634,134 / 651,792 bytes (97.29%)** in C across
+4,758 object instances. This includes shared tables once per linked image.
+The balance is 11,712 bytes of embedded resources, 3,190 alignment bytes,
+2,480 bytes of zero fill, 248 bytes of possible nonzero padding and a
+28-byte SDK patch template. Function-owned data accounts for another
 30,044 bytes outside this denominator.
 
-Run `make data-progress` for per-image coverage and `make data-list` for
-eligible automatic matches. The remaining binary ranges and their file
-offsets are listed in `reports/data/all.json`.
+Run `make data-progress` for coverage and `make data-list` for automatic
+candidates. `reports/data/all.json` records the C declarations, assets and
+unresolved ranges per image. `make data-assets` extracts the card icons,
+debug font and compressed movie decoder tables under ignored `orig/embedded/`,
+including PNG previews and decoded tables.
 
 ## Build
 

@@ -392,6 +392,8 @@ extern char text_8006FE60[];
 extern char text_8006FE84[];
 extern char text_8006FEA8[];
 
+extern char mode_alphabet[];
+
 // DATA: MODE_SEL.BIN:0x8006FBC4 size=0xE
 ModeSelectionSequence D_8006FBC4 = { { 3, 1, 2, 4, 5, 0, 3 } };
 
@@ -433,6 +435,9 @@ ModeTitleTable D_8006FC48 = { { D_8006FC08, D_8006FC14, D_8006FC1C, D_8006FC28, 
 
 // DATA: MODE_SEL.BIN:0x8006FC60 size=0xE
 ModeSelectionSequence D_8006FC60 = { { 0, 32, 48, 32, 20, 12, 8 } };
+
+// DATA: MODE_SEL.BIN:0x8006FC70 size=0x31
+char mode_alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:;<=>[\\]^_?\377";
 
 // DATA: MODE_SEL.BIN:0x8006FCC0 size=0x3
 char D_8006FCC0[3] = "ON";
@@ -772,8 +777,47 @@ unsigned char D_8007042C[2] = "C";
 // DATA: MODE_SEL.BIN:0x80070430 size=0x2
 unsigned char D_80070430[2] = "U";
 
+// DATA: MODE_SEL.BIN:0x80070434 size=0x1A
+char mdec_message_70434[] = "MDEC_rest:bad option(%d)\n";
+
+// DATA: MODE_SEL.BIN:0x80070450 size=0xD
+char mdec_message_70450[] = "MDEC_in_sync";
+
+// DATA: MODE_SEL.BIN:0x80070460 size=0xE
+char mdec_message_70460[] = "MDEC_out_sync";
+
+// DATA: MODE_SEL.BIN:0x80070470 size=0x26
+char mdec_message_70470[] = "\t DMA=(%d,%d), ADDR=(0x%08x->0x%08x)\n";
+
+// DATA: MODE_SEL.BIN:0x80070498 size=0x35
+char mdec_message_70498[] = "\t FIFO=(%d,%d),BUSY=%d,DREQ=(%d,%d),RGB24=%d,STP=%d\n";
+
+// DATA: MODE_SEL.BIN:0x800704D0 size=0xD
+char mdec_message_704D0[] = "%s timeout:\n";
+
 // DATA: MODE_SEL.BIN:0x800704E0 size=0x2
 short D_800704E0 = -1;
+
+// DATA: MODE_SEL.BIN:0x800704E4 size=0x4
+unsigned char *name_characters = (unsigned char *)mode_alphabet;
+
+// DATA: MODE_SEL.BIN:0x800704E8 size=0x4
+// REUSE: ENDING.BIN:0x8006312C
+
+// DATA: MODE_SEL.BIN:0x800704EC size=0x40
+// REUSE: ENDING.BIN:0x80063130
+
+// DATA: MODE_SEL.BIN:0x8007052C size=0x40
+// REUSE: ENDING.BIN:0x80063170
+
+// DATA: MODE_SEL.BIN:0x8007056C size=0x4
+// REUSE: ENDING.BIN:0x800631B0
+
+// DATA: MODE_SEL.BIN:0x80070570 size=0x80
+// REUSE: ENDING.BIN:0x800631B4
+
+// DATA: MODE_SEL.BIN:0x800705F0 size=0x3C
+// REUSE: ENDING.BIN:0x80063234
 
 // DATA: MODE_SEL.BIN:0x80071440 size=0x2
 short D_80071440 = 0;

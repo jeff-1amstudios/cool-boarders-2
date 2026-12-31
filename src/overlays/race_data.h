@@ -52,4 +52,17 @@ typedef struct RaceHudFont {
     int clut_x, clut_y;
 } RaceHudFont;
 
+
+typedef struct RaceVolumeRange {
+    short first, last;
+} RaceVolumeRange;
+
+typedef struct RaceModeValue {
+    short mode, value;
+} RaceModeValue;
+
+typedef struct RaceMovePair {
+    short id, value;
+} RaceMovePair;
+
 #endif

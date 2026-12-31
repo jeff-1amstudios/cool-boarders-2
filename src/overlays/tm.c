@@ -984,6 +984,12 @@ extern char text_800928BC[];
 extern char text_800928B4[];
 extern char text_800928A8[];
 
+// DATA: TM.BIN:0x80091E54 size=0x4
+// REUSE: BP.BIN:0x800958C8
+
+// DATA: TM.BIN:0x80091E58 size=0x4
+// REUSE: BP.BIN:0x800958CC
+
 // DATA: TM.BIN:0x80091E5C size=0x10
 short D_80091E5C[4][2] = { { 2, 19 }, { 7, 5 }, { 9, 77 }, { 9, 155 } };
 
@@ -1416,6 +1422,24 @@ SpriteTexture D_800930C8 = { 128, 128, 127, 16, 29554, 21 };
 // DATA: TM.BIN:0x800930D4 size=0x4
 char D_800930D4[4] = "ces";
 
+// DATA: TM.BIN:0x800930D8 size=0x14
+int sound_pitch[5] = { 1486, 2000, 1486, 1486, 1486 };
+
+// DATA: TM.BIN:0x800930EC size=0x14
+int sound_sample[5] = { 4, 5, 6, 37, 35 };
+
+// DATA: TM.BIN:0x80093100 size=0x14
+int noise_scale[5] = { 7, 8, 8, 7, 7 };
+
+// DATA: TM.BIN:0x80093114 size=0x14
+int noise_base[5] = { 50, 56, 56, 50, 50 };
+
+// DATA: TM.BIN:0x80093128 size=0x14
+int noise_volume[5] = { 18, 5, 32, 18, 18 };
+
+// DATA: TM.BIN:0x8009313C size=0x14
+int voice_volume[5] = { 32, 64, 32, 32, 32 };
+
 // DATA: TM.BIN:0x80093150 size=0x10
 TmSteeringChances D_80093150 = { { 50, 60, 50, 30, 30, 40, 20, 70 } };
 
@@ -1802,6 +1826,9 @@ BpMenuEntry D_800939E4[16][10] = {
     }
 };
 
+// DATA: TM.BIN:0x80093DA4 size=0x40
+// REUSE: BP.BIN:0x80097940
+
 // DATA: TM.BIN:0x80093DE4 size=0x80
 // REUSE: BP.BIN:0x80097980
 
@@ -1810,6 +1837,15 @@ BpMenuEntry D_800939E4[16][10] = {
 
 // DATA: TM.BIN:0x80093EA4 size=0x4
 unsigned int D_80093EA4 = 0;
+
+// DATA: TM.BIN:0x80093EA8 size=0x28
+int course_target_times[10] = { 115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000 };
+
+// DATA: TM.BIN:0x80093ED0 size=0x30
+// REUSE: BP.BIN:0x80097A6C
+
+// DATA: TM.BIN:0x80093F00 size=0x1C
+// REUSE: BP.BIN:0x80097A9C
 
 // DATA: TM.BIN:0x80093F1C size=0x80
 BpRiderProfile D_80093F1C[8] = {
@@ -1826,17 +1862,66 @@ BpRiderProfile D_80093F1C[8] = {
 // DATA: TM.BIN:0x80093F9C size=0x4
 int D_80093F9C = 0;
 
+// DATA: TM.BIN:0x80093FA0 size=0x65
+// REUSE: BP.BIN:0x80097B3C
+
 // DATA: TM.BIN:0x80094008 size=0x4
 int D_80094008 = 0;
 
 // DATA: TM.BIN:0x8009400C size=0x4
 int D_8009400C = 0;
 
+// DATA: TM.BIN:0x80094010 size=0x34
+int trick_values[13] = { 50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 125 };
+
+// DATA: TM.BIN:0x80094044 size=0x20
+unsigned short trick_steps[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25 };
+
+// DATA: TM.BIN:0x80094064 size=0x10
+unsigned short move_points[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
+
 // DATA: TM.BIN:0x80094074 size=0x14
 BpMoveAlias D_80094074[5] = { { 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 } };
 
+// DATA: TM.BIN:0x80094088 size=0x4
+RaceMovePair move_alias_end = { 0, 0 };
+
+// DATA: TM.BIN:0x8009408C size=0x6C
+RaceMovePair move_values[27] = {
+    { 15, 13 },
+    { 12, 13 },
+    { 1, 12 },
+    { -7, 11 },
+    { 11, 10 },
+    { -1, 9 },
+    { 2, 8 },
+    { -1, 8 },
+    { -1, 7 },
+    { -1, 6 },
+    { 3, 5 },
+    { 4, 5 },
+    { 5, 5 },
+    { 6, 5 },
+    { 7, 5 },
+    { 8, 5 },
+    { -1, 3 },
+    { -1, 2 },
+    { 21, 2 },
+    { 22, 2 },
+    { 23, 2 },
+    { 24, 2 },
+    { -1, 1 },
+    { -1, 0 },
+    { 16, 0 },
+    { 17, 0 },
+    { 18, 0 }
+};
+
 // DATA: TM.BIN:0x800940F8 size=0x6
 short D_800940F8[3] = { 16, 17, 18 };
+
+// DATA: TM.BIN:0x80094100 size=0x8C
+// REUSE: BP.BIN:0x80097C9C
 
 // DATA: TM.BIN:0x8009418C size=0x4
 int D_8009418C = 0;
@@ -1919,8 +2004,34 @@ int D_80094418 = 0;
 // DATA: TM.BIN:0x8009441C size=0x1B30
 // REUSE: BP.BIN:0x80097FC0
 
+// DATA: TM.BIN:0x80095F4C size=0xC0
+int course_times[16][3] = {
+    { 65000, 35000, 75000 },
+    { 50000, 50000, 85000 },
+    { 70000, 61000, 47000 },
+    { 63000, 65000, 58000 },
+    { 35000, 55000, 25000 },
+    { 65000, 60000, 75000 },
+    { 65000, 75000, 55000 },
+    { 55000, 35000, 65000 },
+    { 55000, 75000, 25000 },
+    { 45000, 45000, 15000 },
+    { 80000, 0, 0 },
+    { 80000, 0, 0 },
+    { 80000, 0, 0 },
+    { 60000, 0, 0 },
+    { 115000, 0, 0 },
+    { 80000, 0, 0 }
+};
+
 // DATA: TM.BIN:0x8009600C size=0x2
 short D_8009600C = 1;
+
+// DATA: TM.BIN:0x80096010 size=0x8
+short selection_steps[2][2] = {
+    { 2, 12 },
+    { 0, 1 }
+};
 
 // DATA: TM.BIN:0x80096018 size=0x28
 short D_80096018[20] = { 10, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 0 };
@@ -2157,23 +2268,17 @@ TmFeedbackRequirement D_80096040[19][10] = {
     }
 };
 
+// DATA: TM.BIN:0x80096928 size=0x18
+short banner_offsets[12] = { 1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0, 0 };
+
 // DATA: TM.BIN:0x80096940 size=0x4
 int D_80096940 = 0;
 
 // DATA: TM.BIN:0x80096944 size=0x4
 int D_80096944 = 0;
 
-// DATA: TM.BIN:0x80096974 size=0x4
-int D_80096974 = 166;
-
-// DATA: TM.BIN:0x8009697C size=0x4
-int D_8009697C = 197;
-
-// DATA: TM.BIN:0x8009698C size=0x4
-int D_8009698C = 171;
-
-// DATA: TM.BIN:0x80096994 size=0x4
-int D_80096994 = 100;
+// DATA: TM.BIN:0x80096948 size=0x50
+// REUSE: BP.BIN:0x80099BD0
 
 // DATA: TM.BIN:0x80096998 size=0x4
 int D_80096998 = -1;
@@ -2783,6 +2888,9 @@ u_long D_8009CD98[82] = { 0 };
 
 // DATA: TM.BIN:0x8009CEE0 size=0x40
 u_long D_8009CEE0[16] = { 0 };
+
+// DATA: TM.BIN:0x8009CF20 size=0x40
+u_long pixel_buffer[16] = { 0 };
 
 // DATA: TM.BIN:0x8009CF60 size=0x8
 long D_8009CF60[2] = { 0 };

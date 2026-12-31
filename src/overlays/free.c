@@ -1027,6 +1027,33 @@ extern char text_80096B14[];
 extern char text_80096B20[];
 extern char text_80096B2C[];
 
+extern char trick_name_96B7C[];
+extern char trick_name_96B88[];
+extern char trick_name_96B94[];
+extern char trick_name_96BA0[];
+extern char trick_name_96BA8[];
+extern char trick_name_96BB8[];
+extern char trick_name_96BC0[];
+extern char trick_name_96BC8[];
+extern char trick_name_96BD4[];
+extern char trick_name_96BE0[];
+extern char trick_name_96BEC[];
+extern char trick_name_96BF8[];
+extern char trick_name_96C00[];
+extern char trick_name_96C08[];
+extern char trick_name_96C14[];
+extern char trick_name_96C1C[];
+extern char trick_name_96C28[];
+
+// DATA: FREE.BIN:0x80096150 size=0x4
+// REUSE: BP.BIN:0x800958C8
+
+// DATA: FREE.BIN:0x80096154 size=0x4
+// REUSE: BP.BIN:0x800958CC
+
+// DATA: FREE.BIN:0x80096158 size=0x10
+// REUSE: BP.BIN:0x800958D0
+
 // DATA: FREE.BIN:0x80096168 size=0x9
 char D_80096168[9] = "Continue";
 
@@ -1213,6 +1240,15 @@ RECT D_800969C8 = { 512, 128, 32, 32 };
 // DATA: FREE.BIN:0x800969D0 size=0x8
 RECT D_800969D0 = { 544, 128, 32, 32 };
 
+// DATA: FREE.BIN:0x800969D8 size=0xE
+// REUSE: BP.BIN:0x8009610C
+
+// DATA: FREE.BIN:0x800969E8 size=0xE
+// REUSE: BP.BIN:0x8009611C
+
+// DATA: FREE.BIN:0x800969F8 size=0x20
+// REUSE: BP.BIN:0x8009612C
+
 // DATA: FREE.BIN:0x80096A18 size=0x4
 int D_80096A18 = 1;
 
@@ -1281,6 +1317,57 @@ char D_80096B70[7] = "%s=%4d";
 
 // DATA: FREE.BIN:0x80096B78 size=0x2
 char D_80096B78[2] = " ";
+
+// DATA: FREE.BIN:0x80096B7C size=0xA
+char trick_name_96B7C[] = "Tail Grab";
+
+// DATA: FREE.BIN:0x80096B88 size=0xA
+char trick_name_96B88[] = "Nose Grab";
+
+// DATA: FREE.BIN:0x80096B94 size=0xB
+char trick_name_96B94[] = "Melancholy";
+
+// DATA: FREE.BIN:0x80096BA0 size=0x6
+char trick_name_96BA0[] = "Tweak";
+
+// DATA: FREE.BIN:0x80096BA8 size=0xE
+char trick_name_96BA8[] = "Indy Nosebone";
+
+// DATA: FREE.BIN:0x80096BB8 size=0x8
+char trick_name_96BB8[] = "Stiffie";
+
+// DATA: FREE.BIN:0x80096BC0 size=0x7
+char trick_name_96BC0[] = "Method";
+
+// DATA: FREE.BIN:0x80096BC8 size=0xA
+char trick_name_96BC8[] = "Stalefish";
+
+// DATA: FREE.BIN:0x80096BD4 size=0x9
+char trick_name_96BD4[] = "Lien Air";
+
+// DATA: FREE.BIN:0x80096BE0 size=0xA
+char trick_name_96BE0[] = "Indy Grab";
+
+// DATA: FREE.BIN:0x80096BEC size=0xA
+char trick_name_96BEC[] = "Mute Grab";
+
+// DATA: FREE.BIN:0x80096BF8 size=0x8
+char trick_name_96BF8[] = "Shuffle";
+
+// DATA: FREE.BIN:0x80096C00 size=0x7
+char trick_name_96C00[] = "Shifty";
+
+// DATA: FREE.BIN:0x80096C08 size=0xB
+char trick_name_96C08[] = "Corkscrew ";
+
+// DATA: FREE.BIN:0x80096C14 size=0x7
+char trick_name_96C14[] = "Misty ";
+
+// DATA: FREE.BIN:0x80096C1C size=0xA
+char trick_name_96C1C[] = "BackFlip ";
+
+// DATA: FREE.BIN:0x80096C28 size=0x6
+char trick_name_96C28[] = "Flip ";
 
 // DATA: FREE.BIN:0x80096C30 size=0xA
 char D_80096C30[10] = "Fakie to ";
@@ -1844,6 +1931,9 @@ FreeMenuEntry D_80097DBC[16][10] = {
     }
 };
 
+// DATA: FREE.BIN:0x8009817C size=0x40
+// REUSE: BP.BIN:0x80097940
+
 // DATA: FREE.BIN:0x800981BC size=0x80
 // REUSE: BP.BIN:0x80097980
 
@@ -1863,6 +1953,9 @@ int D_800982A8[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
 
 // DATA: FREE.BIN:0x800982D8 size=0x1C
 int D_800982D8[7] = { 1, 2, 3, 4, 5, 6, 7 };
+
+// DATA: FREE.BIN:0x800982F4 size=0x80
+// REUSE: BP.BIN:0x80097AB8
 
 // DATA: FREE.BIN:0x80098374 size=0x4
 int D_80098374 = 0;
@@ -1887,17 +1980,71 @@ int D_800983E8[13] = { 50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 
 // DATA: FREE.BIN:0x8009841C size=0x20
 short D_8009841C[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25 };
 
+// DATA: FREE.BIN:0x8009843C size=0x10
+unsigned short move_points[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
+
 // DATA: FREE.BIN:0x8009844C size=0x14
 FreeInputAlias D_8009844C[5] = { { 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 } };
 
+// DATA: FREE.BIN:0x80098460 size=0x4
+RaceMovePair move_alias_end = { 0, 0 };
+
+// DATA: FREE.BIN:0x80098464 size=0x6C
+RaceMovePair move_values[27] = {
+    { 19, 13 },
+    { 20, 13 },
+    { 1, 12 },
+    { 28, 11 },
+    { 17, 10 },
+    { 18, 9 },
+    { 2, 8 },
+    { 3, 8 },
+    { 13, 7 },
+    { 4, 6 },
+    { 5, 5 },
+    { 6, 5 },
+    { 7, 5 },
+    { 8, 5 },
+    { 9, 5 },
+    { 10, 5 },
+    { 11, 3 },
+    { 12, 2 },
+    { 34, 2 },
+    { 35, 2 },
+    { 36, 2 },
+    { 37, 2 },
+    { 15, 1 },
+    { 16, 0 },
+    { 29, 0 },
+    { 30, 0 },
+    { 31, 0 }
+};
+
 // DATA: FREE.BIN:0x800984D0 size=0x6
 short D_800984D0[3] = { 29, 30, 31 };
+
+// DATA: FREE.BIN:0x800984D8 size=0x8C
+// REUSE: BP.BIN:0x80097C9C
 
 // DATA: FREE.BIN:0x80098564 size=0x4
 int D_80098564 = 0;
 
 // DATA: FREE.BIN:0x80098568 size=0x4
 int D_80098568 = 10;
+
+// DATA: FREE.BIN:0x8009856C size=0x34
+char *grab_names[13] = {
+    trick_name_96C00, trick_name_96BF8, trick_name_96BEC, trick_name_96BE0,
+    trick_name_96BD4, trick_name_96BC8, trick_name_96BC0, trick_name_96BB8,
+    trick_name_96BA8, trick_name_96BA0, trick_name_96B94, trick_name_96B88,
+    trick_name_96B7C
+};
+
+// DATA: FREE.BIN:0x800985A0 size=0x18
+char *flip_names[6] = {
+    trick_name_96C28, trick_name_96C1C, trick_name_96C14, trick_name_96C14,
+    trick_name_96C08, trick_name_96C08
+};
 
 // DATA: FREE.BIN:0x800985B8 size=0x2
 short D_800985B8 = 0;
@@ -1985,23 +2132,17 @@ int D_8009A324[16][3] = {
     { 80000, 0, 0 }
 };
 
+// DATA: FREE.BIN:0x8009A3E4 size=0x18
+short banner_offsets[12] = { 1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0, 0 };
+
 // DATA: FREE.BIN:0x8009A3FC size=0x4
 int D_8009A3FC = 0;
 
 // DATA: FREE.BIN:0x8009A400 size=0x4
 int D_8009A400 = 0;
 
-// DATA: FREE.BIN:0x8009A430 size=0x4
-int D_8009A430 = 166;
-
-// DATA: FREE.BIN:0x8009A438 size=0x4
-int D_8009A438 = 197;
-
-// DATA: FREE.BIN:0x8009A448 size=0x4
-int D_8009A448 = 171;
-
-// DATA: FREE.BIN:0x8009A450 size=0x4
-int D_8009A450 = 100;
+// DATA: FREE.BIN:0x8009A404 size=0x50
+// REUSE: BP.BIN:0x80099BD0
 
 // DATA: FREE.BIN:0x8009A454 size=0x4
 int D_8009A454 = -1;
@@ -2050,6 +2191,9 @@ int D_8009DE60 = 0;
 
 // DATA: FREE.BIN:0x8009DE64 size=0x4
 int D_8009DE64 = 0;
+
+// DATA: FREE.BIN:0x8009DE68 size=0x8
+void *slots_9DE68[2] = { 0 };
 
 // DATA: FREE.BIN:0x8009DE70 size=0x4
 FreeSurfaceState *D_8009DE70 = 0;
@@ -2110,6 +2254,9 @@ DR_MODE D_800A291C = { 0 };
 
 // DATA: FREE.BIN:0x800A2928 size=0x4
 int D_800A2928 = 0;
+
+// DATA: FREE.BIN:0x800A292C size=0x10
+int slots_A292C[4] = { 0 };
 
 // DATA: FREE.BIN:0x800A293C size=0x4
 int D_800A293C = 0;

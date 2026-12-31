@@ -973,6 +973,20 @@ extern char text_80096268[];
 extern char text_80096260[];
 extern char text_80096254[];
 
+// DATA: BP.BIN:0x800958C8 size=0x4
+int pause_option_count = 3;
+
+// DATA: BP.BIN:0x800958CC size=0x4
+DVECTOR pause_origin = { 16, 6 };
+
+// DATA: BP.BIN:0x800958D0 size=0x10
+RaceModeValue mode_values[4] = {
+    { 2, 19 },
+    { 7, 5 },
+    { 9, 77 },
+    { 9, 155 }
+};
+
 // DATA: BP.BIN:0x800958E0 size=0x9
 char D_800958E0[9] = "Continue";
 
@@ -1159,6 +1173,15 @@ RECT D_800960FC = { 512, 128, 32, 32 };
 // DATA: BP.BIN:0x80096104 size=0x8
 RECT D_80096104 = { 544, 128, 32, 32 };
 
+// DATA: BP.BIN:0x8009610C size=0xE
+BpCourseSoundBanks odd_course_banks = { { 5, 7, 9, 11, 13, 15, 17 } };
+
+// DATA: BP.BIN:0x8009611C size=0xE
+BpCourseSoundBanks even_course_banks = { { 6, 8, 10, 12, 14, 16, 18 } };
+
+// DATA: BP.BIN:0x8009612C size=0x20
+BpModeSoundBanks mode_banks = { { 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 27, 27, 27, 64, 63, 62 } };
+
 // DATA: BP.BIN:0x8009614C size=0x4
 int D_8009614C = 1;
 
@@ -1239,6 +1262,9 @@ char D_80096298[5] = " to ";
 
 // DATA: BP.BIN:0x800962BC size=0x6
 char D_800962BC[6] = { 37, 52, 100, 127, 32, 0 };
+
+// DATA: BP.BIN:0x800962C4 size=0x8
+RECT image_rect = { 784, 451, 16, 1 };
 
 // DATA: BP.BIN:0x80096794 size=0x1E
 BpImpactTable D_80096794 = {
@@ -1781,6 +1807,26 @@ BpMenuEntry D_80097580[160] = {
     { -1, 3, 0 }
 };
 
+// DATA: BP.BIN:0x80097940 size=0x40
+RaceVolumeRange course_volume_ranges[16] = {
+    { -1, -1 },
+    { -1, -1 },
+    { 9, 20 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 },
+    { 148, 158 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 },
+    { -1, -1 }
+};
+
 // DATA: BP.BIN:0x80097980 size=0x80
 RaceCourseColors race_course_colors[16] = {
     { { 255, 255, 255, 0 }, { 33, 85, 181, 0 } },
@@ -1829,8 +1875,14 @@ int D_80097A44[10] = {
     115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000
 };
 
+// DATA: BP.BIN:0x80097A6C size=0x30
+int coordinate_indices_12[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+
+// DATA: BP.BIN:0x80097A9C size=0x1C
+int coordinate_indices_7[7] = { 1, 2, 3, 4, 5, 6, 7 };
+
 // DATA: BP.BIN:0x80097AB8 size=0x80
-BpRiderProfile D_80097AB8[8] = {
+BpRiderProfile race_rider_profiles[8] = {
     { { 0, 16, 0, 0, 0, 20, 0, 0, 200, 255, 23, 0, 6, 0, 105, 0 } },
     { { 0, 12, 0, 0, 0, 12, 0, 0, 0, 0, 11, 0, 12, 0, 113, 0 } },
     { { 0, 12, 0, 0, 0, 16, 0, 0, 234, 255, 23, 0, 6, 0, 109, 0 } },
@@ -1843,6 +1895,17 @@ BpRiderProfile D_80097AB8[8] = {
 
 // DATA: BP.BIN:0x80097B38 size=0x4
 int D_80097B38 = 0;
+
+// DATA: BP.BIN:0x80097B3C size=0x65
+unsigned char animation_sources[101] = {
+    1, 1, 2, 3, 4, 5, 6, 7, 8, 7, 9, 10, 9, 10, 7, 8,
+    9, 10, 4, 5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+    23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 4, 4, 2, 3, 4, 5,
+    6, 33, 34, 33, 9, 10, 9, 10, 33, 34, 9, 10, 4, 5, 44, 45,
+    46, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+    30, 29, 32, 31, 4, 4, 40, 41, 42, 43, 38, 39, 38, 39, 38, 39,
+    35, 36, 37, 36, 37
+};
 
 // DATA: BP.BIN:0x80097BA4 size=0x4
 int D_80097BA4 = 0;
@@ -1860,13 +1923,44 @@ unsigned short D_80097BE0[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 
 unsigned short D_80097C00[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
 
 // DATA: BP.BIN:0x80097C10 size=0x18
-BpMoveAlias D_80097C10[6] = { { 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 }, { 0 } };
+BpMoveAlias race_move_aliases[6] = { { 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 }, { 0 } };
+
+// DATA: BP.BIN:0x80097C28 size=0x6C
+RaceMovePair move_values[27] = {
+    { 19, 13 },
+    { 20, 13 },
+    { 1, 12 },
+    { 28, 11 },
+    { 17, 10 },
+    { 18, 9 },
+    { 2, 8 },
+    { 3, 8 },
+    { 13, 7 },
+    { 4, 6 },
+    { 5, 5 },
+    { 6, 5 },
+    { 7, 5 },
+    { 8, 5 },
+    { 9, 5 },
+    { 10, 5 },
+    { 11, 3 },
+    { 12, 2 },
+    { 34, 2 },
+    { 35, 2 },
+    { 36, 2 },
+    { 37, 2 },
+    { 15, 1 },
+    { 16, 0 },
+    { 29, 0 },
+    { 30, 0 },
+    { 31, 0 }
+};
 
 // DATA: BP.BIN:0x80097C94 size=0x6
 short D_80097C94[3] = { 29, 30, 31 };
 
 // DATA: BP.BIN:0x80097C9C size=0x8C
-BpRiderTuningEntry D_80097C9C[14] = {
+BpRiderTuningEntry race_rider_tuning[14] = {
     { { 104, 101, 123 }, { 100, 105, 74 }, { 80, 88, 72 }, 0 },
     { { 108, 105, 127 }, { 97, 102, 71 }, { 74, 80, 66 }, 0 },
     { { 113, 110, 132 }, { 94, 99, 67 }, { 70, 74, 62 }, 0 },
@@ -2983,6 +3077,9 @@ int D_8009D668 = 0;
 // DATA: BP.BIN:0x8009D66C size=0x4
 int D_8009D66C = 0;
 
+// DATA: BP.BIN:0x8009D670 size=0x4
+void *slots_9D670[1] = { 0 };
+
 // DATA: BP.BIN:0x8009D674 size=0x4
 void *D_8009D674 = 0;
 
@@ -2991,6 +3088,9 @@ BpRider D_8009D678[1] = { 0 };
 
 // DATA: BP.BIN:0x8009E900 size=0x28
 GsOT D_8009E900[2] = { 0 };
+
+// DATA: BP.BIN:0x8009E928 size=0x4
+void *slots_9E928[1] = { 0 };
 
 // DATA: BP.BIN:0x8009E930 size=0x4
 DVECTOR D_8009E930 = { 0 };
@@ -3375,6 +3475,9 @@ GsDOBJ2 *D_8009FA44 = 0;
 
 // DATA: BP.BIN:0x8009FA48 size=0x4
 unsigned int D_8009FA48 = 0;
+
+// DATA: BP.BIN:0x8009FA4C size=0x4
+BpPlayer *slots_9FA4C[1] = { 0 };
 
 // DATA: BP.BIN:0x8009FA50 size=0x2
 short D_8009FA50 = 0;

@@ -1027,6 +1027,15 @@ extern char text_80096418[];
 extern char text_80096410[];
 extern char text_80096404[];
 
+// DATA: VS.BIN:0x800959B0 size=0x4
+// REUSE: BP.BIN:0x800958C8
+
+// DATA: VS.BIN:0x800959B4 size=0x4
+// REUSE: BP.BIN:0x800958CC
+
+// DATA: VS.BIN:0x800959B8 size=0x10
+// REUSE: BP.BIN:0x800958D0
+
 // DATA: VS.BIN:0x800959C8 size=0x9
 char D_800959C8[9] = "Continue";
 
@@ -1447,6 +1456,12 @@ SpriteTexture D_80096C08 = { 128, 128, 127, 16, 29554, 21 };
 // DATA: VS.BIN:0x80096C14 size=0x4
 char D_80096C14[4] = "ces";
 
+// DATA: VS.BIN:0x80096C18 size=0x14
+int sound_pitch[5] = { 1486, 2000, 1486, 1486, 1486 };
+
+// DATA: VS.BIN:0x80096C2C size=0x14
+int sound_sample[5] = { 4, 5, 6, 37, 35 };
+
 // DATA: VS.BIN:0x80096C40 size=0x14
 VsSoundTable D_80096C40 = { { 7, 8, 8, 7, 7 } };
 
@@ -1860,6 +1875,9 @@ BpMenuEntry D_800975C8[160] = {
     { -1, 2, 0 }
 };
 
+// DATA: VS.BIN:0x80097988 size=0x40
+// REUSE: BP.BIN:0x80097940
+
 // DATA: VS.BIN:0x800979C8 size=0x80
 RaceCourseColors race_course_colors[16] = {
     { { 255, 255, 255, 0 }, { 33, 85, 181, 0 } },
@@ -1886,8 +1904,23 @@ RaceCourseColors race_course_colors[16] = {
 // DATA: VS.BIN:0x80097A88 size=0x4
 unsigned int D_80097A88 = 0;
 
+// DATA: VS.BIN:0x80097A8C size=0x28
+int course_target_times[10] = { 115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000 };
+
+// DATA: VS.BIN:0x80097AB4 size=0x30
+// REUSE: BP.BIN:0x80097A6C
+
+// DATA: VS.BIN:0x80097AE4 size=0x1C
+// REUSE: BP.BIN:0x80097A9C
+
+// DATA: VS.BIN:0x80097B00 size=0x80
+// REUSE: BP.BIN:0x80097AB8
+
 // DATA: VS.BIN:0x80097B80 size=0x4
 int D_80097B80 = 0;
+
+// DATA: VS.BIN:0x80097B84 size=0x65
+// REUSE: BP.BIN:0x80097B3C
 
 // DATA: VS.BIN:0x80097BEC size=0x4
 int D_80097BEC = 0;
@@ -1904,8 +1937,45 @@ unsigned short D_80097C28[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 
 // DATA: VS.BIN:0x80097C48 size=0x10
 unsigned short D_80097C48[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
 
+// DATA: VS.BIN:0x80097C58 size=0x18
+// REUSE: BP.BIN:0x80097C10
+
+// DATA: VS.BIN:0x80097C70 size=0x6C
+RaceMovePair move_values[27] = {
+    { 6, 13 },
+    { -1, 13 },
+    { 0, 12 },
+    { 14, 11 },
+    { 4, 10 },
+    { 5, 9 },
+    { 1, 8 },
+    { 2, 8 },
+    { -1, 7 },
+    { -1, 6 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 5 },
+    { -1, 3 },
+    { -1, 2 },
+    { 20, 2 },
+    { 21, 2 },
+    { 22, 2 },
+    { 23, 2 },
+    { -1, 1 },
+    { -1, 0 },
+    { 15, 0 },
+    { 16, 0 },
+    { 17, 0 }
+};
+
 // DATA: VS.BIN:0x80097CDC size=0x6
 short D_80097CDC[3] = { 15, 16, 17 };
+
+// DATA: VS.BIN:0x80097CE4 size=0x8C
+// REUSE: BP.BIN:0x80097C9C
 
 // DATA: VS.BIN:0x80097D70 size=0x4
 int D_80097D70 = 0;
@@ -2017,17 +2087,8 @@ int D_80099C08 = 0;
 // DATA: VS.BIN:0x80099C0C size=0x4
 int D_80099C0C = 0;
 
-// DATA: VS.BIN:0x80099C3C size=0x4
-int D_80099C3C = 166;
-
-// DATA: VS.BIN:0x80099C44 size=0x4
-int D_80099C44 = 197;
-
-// DATA: VS.BIN:0x80099C54 size=0x4
-int D_80099C54 = 171;
-
-// DATA: VS.BIN:0x80099C5C size=0x4
-int D_80099C5C = 100;
+// DATA: VS.BIN:0x80099C10 size=0x50
+// REUSE: BP.BIN:0x80099BD0
 
 // DATA: VS.BIN:0x80099C60 size=0x4
 int D_80099C60 = -1;
@@ -2184,6 +2245,9 @@ DR_MODE D_800A21B4 = { 0 };
 
 // DATA: VS.BIN:0x800A21C0 size=0x4
 int D_800A21C0 = 0;
+
+// DATA: VS.BIN:0x800A21C4 size=0x14
+int slots_A21C4[5] = { 0 };
 
 // DATA: VS.BIN:0x800A21D8 size=0x4
 int D_800A21D8 = 0;
@@ -2385,6 +2449,9 @@ u_long D_800A2690[82] = { 0 };
 
 // DATA: VS.BIN:0x800A27D8 size=0x40
 u_long D_800A27D8[16] = { 0 };
+
+// DATA: VS.BIN:0x800A2818 size=0x40
+u_long pixel_buffer[16] = { 0 };
 
 // DATA: VS.BIN:0x800A2858 size=0x8
 long D_800A2858[2] = { 0 };

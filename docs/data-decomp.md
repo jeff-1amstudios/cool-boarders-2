@@ -6,6 +6,7 @@ and data validation share output paths, so run one validation at a time.
 
 ```sh
 make data-progress
+make data-assets
 make data-list IMAGE=SCUS_943.58
 make data-progress IMAGE=INIT.BIN
 CB2_JOBS=8 make validate
@@ -36,13 +37,57 @@ counted once per image where they occur.
 | Sound banks | 9,560 + 1,056 | 66 offset arrays and 66 bank descriptors. The sound loader reads the terminal offset using the sample count. |
 | Disc lookup | 324 pointers | INIT passes the table to `func_80013AA0`. The pointers refer to 319 distinct path strings. |
 
-The original disc contains separate asset files. A search for complete,
-byte-identical copies of the other extracted files inside standalone data
-spans found none. This does not exclude transformed files or embedded assets.
-For example, the EXE contains memory-card icon frames and `FntLoad` uses
-palette and font pixels starting at `0x8004D5F8`. These are retained as binary
-data with the other unconverted ranges. The SDK routine `RotMatrix` also reads
-the table at `0x80048C6C`.
+## Embedded resources
+
+Run `make data-assets` after disc extraction. It verifies the pinned images
+and writes inspection copies under `orig/embedded/<image>/`. The build uses
+the same reviewed ranges in `tools/embedded_data.py` and independently
+extracts its link inputs under `build/data/<image>/assets/`. Editing a preview
+does not affect a rebuild. There are 11,712 resource bytes across three images.
+
+| Image and address | Stored bytes | Consumer and format |
+| --- | ---: | --- |
+| SCUS_943.58 `0x80010350` and `0x80010A8C` | 2 × 416 | Save and board icons. Each has a 32-byte palette and three 128-byte frames. The board writer selects just the first frame. |
+| SCUS_943.58 `0x800105A0` | 7 × 160 | Seven ghost icons, each with its own 16-color palette and one 16 × 16 frame. |
+| SCUS_943.58 `0x8004D5F8` | 2,560 | `FntLoad` calls `LoadClut2` at the base and `LoadTPage` at +0x200 with dimensions 128 × 32. |
+| ENDING.BIN `0x80063270` and MODE_SEL.BIN `0x8007062C` | 2 × 3,600 | Identical compressed seeds used by `DecDCTvlcBuild`. The input ends after 3,597 bytes and three zero bytes complete the word. |
+
+The card header writer at `SCUS_943.58:0x80018044` copies 32 palette bytes
+at +0x60 and 128 bytes per frame from +0x80 in the destination. The PNGs
+show the stored frames side by side. The original `.clut` and `.4bpp` files
+preserve the PSX palette words and packed pixels. The previews use the low
+nibble first and treat color word zero as transparent.
+
+In ENDING, `0x80062DC8` reads literal runs and overlapping back references,
+then XORs each halfword with the decoded halfword four positions earlier.
+Both `mdec_vlc.packed` files expand to the same 69,632-byte lookup table.
+The separate zero-initialized `DECDCTTAB` is the runtime destination.
+A scan found no byte-identical copies of other complete disc files in the
+standalone spans. Transformed or partial assets could still exist.
+
+## Accounting for the former binary ranges
+
+Of the 56,940 bytes previously linked as anonymous slices, 43,306 now belong
+to C objects, 10,528 to named resources, 2,480 to zero fill and 378 to normal
+alignment. Another 248 bytes have uncertain meaning. Moving the seven ghost
+icons and two more palettes from C into resources accounts for the additional
+1,184 bytes in the resource total.
+
+The 248 bytes are 62 isolated words immediately before eight-byte boundaries.
+Splat labels 53 of them as part of unreferenced padding. Six more follow the
+two controller records in BP, COMB, OMT, SBC2, TM and VS. Their values vary
+despite the shared layout. The final three are at `MODE_SEL.BIN:0x80071BDC`,
+`TM.BIN:0x8009C8B4` and `TM.BIN:0x8009D634`. The generated linker script
+preserves each reviewed word from the pinned image. These remain explicit
+`padding_candidates` in the report and count toward neither C nor assets.
+No direct references to these addresses or their labels were found in the
+matched C or the reference function assembly. An indirect reference could
+still change their interpretation.
+
+The linker also reserves uncovered ranges containing only zeros. The largest
+are 1,024 bytes between the SPU voice pitch table and key mask and 328 bytes
+at the end of the EXE. The `zero_fill` count describes stored content only.
+It makes no assumption about whether a range is used at runtime.
 
 ## Recovering layouts
 
@@ -56,6 +101,10 @@ A loop that always runs once gives no evidence for a second element.
 | --- | --- |
 | Course starts | In BP, `0x8007315C` selects a row and `0x800731A8` walks the table. The 0x2B8 row stride fits 58 twelve-byte `RaceRespawnStart` records. The two bytes at offsets 4 and 5 have separate uses. |
 | Course colors and angles | BP passes the first RGB triple to `GsSortClear` and the second to `0x80076F64` with heading and pitch. The two tables advance by eight and four bytes respectively. VS has distinct colors and SBC1 has distinct angles. |
+| Animation setup | In BP, the two coordinate lists at `0x80097A6C` and `0x80097A9C` have 12 and 7 entries. The 101 bytes at `0x80097B3C` index the animation source headers. |
+| Sound selection | BP `0x8006474C` chooses one of two seven-element course bank tables at random, then looks up the mode bank in a separate sixteen-element table. |
+| Menu lights | MAIN_SEL allocates per-model state and writes three `GsF_LIGHT` values per model. Even the special case for model 1 uses the second row of the 10 by 3 array at `0x8007C1C8`. |
+| Matrix stack | `PushMatrix` and `PopMatrix` access 20 matrices at `0x8004896C`. The error path saves the return address separately at `0x8004895C`. |
 | Course scaling | BP `0x8007BD9C` checks a maximum and divides by a second value. The special cases for courses 5, 6, 8 and 9 use the same second field in their respective rows. |
 | Controller bindings | BP `0x80093FE0` resets sixteen masks. `0x8007CB44` applies one of five presets to six slots. The mask names refer to the default mapping. |
 | Controller input | The EXE reader at `0x8001B320` fills four device-dependent bytes and a device ID. The second port starts 0x24 bytes later. The remaining bytes have no assigned meaning yet. |
@@ -96,12 +145,22 @@ definition at the destination address. This keeps one editable source for
 identical course, camera and controller tables. The directory's C pointers relocate
 to the local records. Every destination needs its own full-file check.
 
+A `// TABLE: RotationSample matrix_rotation[4096]` body names a typed
+initializer generated from a formula by `sdk_table`. No executable bytes
+are read to construct these tables. For `RotMatrix` at data address
+`0x80048C6C`, mirror 1,024 sine samples to obtain the first half turn,
+negate for the second half and shift by one quadrant for cosine. Sampling
+all 4,096 angles directly misses the repeated quadrant endpoints. The
+separate quarter sine table includes its 1,025th sample. Square root,
+inverse square root and note pitch also have independent formulas.
+
 The independent reference build keeps the original Splat split. For the
 candidate, Splat still emits ignored assembly during analysis. Ordinary
 standalone data assembly objects are excluded from the link. The build
-uses their label metadata, compiled C, and exact slices for uncovered ranges
-in `build/data/<image>/retained_*.bin`. Those slices are converted to linkable
-objects with the local MIPS objcopy. The SDK event patch template stays
+uses their label metadata, compiled C, named resources and linker fill.
+New unclassified ranges fall back to `build/data/<image>/retained_*.bin`.
+The current split needs no anonymous binary slices. Use the current linker
+script and manifest to distinguish active inputs from old build artifacts. The SDK event patch template stays
 in its special text location. Headers and MAIN_SEL's two-byte tail remain
 separate. No generated files or extracted assets belong in Git.
 
