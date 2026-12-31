@@ -1636,4 +1636,6 @@ typedef struct VsPlayerUpdateView {
     VsSpawn *spawn;
 } VsPlayerUpdateView;
 
+#include "vs_donor_types.h"
+
 #endif

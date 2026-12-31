@@ -133,8 +133,11 @@ segments:
     - c
     - func_8005F440
   - - 19076
-    - asm
-    - body_4a84
+    - c
+    - func_8005F5EC
+  - - 19756
+    - c
+    - func_8005F894
   - - 20616
     - c
     - func_8005FBF0
@@ -166,8 +169,8 @@ segments:
     - c
     - func_80060800
   - - 23772
-    - asm
-    - body_5cdc
+    - c
+    - func_80060844
   - - 23844
     - c
     - func_8006088C
@@ -238,8 +241,8 @@ segments:
     - c
     - func_80063600
   - - 36172
-    - asm
-    - body_8d4c
+    - c
+    - func_800638B4
   - - 37732
     - c
     - func_80063ECC
@@ -259,8 +262,8 @@ segments:
     - c
     - func_80064300
   - - 38896
-    - asm
-    - body_97f0
+    - c
+    - func_80064358
   - - 39708
     - c
     - func_80064684
@@ -271,8 +274,8 @@ segments:
     - c
     - func_80064BF0
   - - 41412
-    - asm
-    - body_a1c4
+    - c
+    - func_80064D2C
   - - 43388
     - c
     - func_800654E4
@@ -406,8 +409,8 @@ segments:
     - c
     - func_8006BEFC
   - - 70600
-    - asm
-    - body_113c8
+    - c
+    - func_8006BF30
   - - 70860
     - c
     - func_8006C034
@@ -433,8 +436,11 @@ segments:
     - c
     - func_8006D15C
   - - 75524
-    - asm
-    - body_12704
+    - c
+    - func_8006D26C
+  - - 78884
+    - c
+    - func_8006DF8C
   - - 79656
     - c
     - func_8006E290
@@ -664,8 +670,8 @@ segments:
     - c
     - func_800788E0
   - - 122788
-    - asm
-    - body_1dfa4
+    - c
+    - func_80078B0C
   - - 125832
     - c
     - func_800796F0
@@ -673,8 +679,8 @@ segments:
     - c
     - func_80079718
   - - 126076
-    - asm
-    - body_1ec7c
+    - c
+    - func_800797E4
   - - 127188
     - c
     - func_80079C3C
@@ -718,8 +724,8 @@ segments:
     - c
     - func_8007C0B0
   - - 137440
-    - asm
-    - body_218e0
+    - c
+    - func_8007C448
   - - 138516
     - c
     - func_8007C87C
@@ -850,8 +856,14 @@ segments:
     - c
     - func_8008751C
   - - 183332
-    - asm
-    - body_2cc24
+    - c
+    - func_8008778C
+  - - 184960
+    - c
+    - func_80087DE8
+  - - 186636
+    - c
+    - func_80088474
   - - 187756
     - c
     - func_800888D4
@@ -868,14 +880,17 @@ segments:
     - c
     - func_800892B8
   - - 190524
-    - asm
-    - body_2e83c
+    - c
+    - func_800893A4
   - - 192472
     - c
     - func_80089B40
   - - 192528
-    - asm
-    - body_2f010
+    - c
+    - func_80089B78
+  - - 195664
+    - c
+    - func_8008A7B8
   - - 197412
     - c
     - func_8008AE8C
@@ -886,8 +901,11 @@ segments:
     - c
     - func_8008B3E4
   - - 199744
-    - asm
-    - body_30c40
+    - c
+    - func_8008B7A8
+  - - 202492
+    - c
+    - func_8008C264
   - - 203044
     - c
     - func_8008C48C
@@ -895,14 +913,14 @@ segments:
     - c
     - func_8008C758
   - - 204268
-    - asm
-    - body_31dec
+    - c
+    - func_8008C954
   - - 207844
     - c
     - func_8008D74C
   - - 208392
-    - asm
-    - body_32e08
+    - c
+    - func_8008D970
   - - 209096
     - c
     - func_8008DC30
@@ -913,8 +931,8 @@ segments:
     - c
     - func_8008E02C
   - - 210580
-    - asm
-    - body_33694
+    - c
+    - func_8008E1FC
   - - 211736
     - c
     - func_8008E680
@@ -943,8 +961,20 @@ segments:
     - c
     - func_8008F9D8
   - - 217116
-    - asm
-    - body_3501c
+    - c
+    - func_8008FB84
+  - - 219968
+    - c
+    - func_800906A8
+  - - 222728
+    - c
+    - func_80091170
+  - - 224404
+    - c
+    - func_800917FC
+  - - 227236
+    - c
+    - func_8009230C
   - - 229820
     - c
     - func_80092D24
@@ -964,8 +994,8 @@ segments:
     - c
     - func_80092ECC
   - - 230512
-    - asm
-    - body_38470
+    - c
+    - func_80092FD8
   - - 231520
     - c
     - func_800933C8
@@ -1106,6 +1136,13 @@ segments:
   - - 241648
     - data
     - data_3aff0
+  - start: 241872
+    type: .rodata
+    name: func_80064358
+    linker_section_order: .data
+  - - 241896
+    - data
+    - data_3b0e8
   - start: 243380
     type: .rodata
     name: func_8006624C

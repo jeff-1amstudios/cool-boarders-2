@@ -90,11 +90,11 @@ extern void func_80060A18(VsResourceAllocation *, int);
 extern int func_80061FBC(VsResourceAllocation *, int);
 extern void func_8005E238(GsOT *, short *, void *, int, int);
 extern int func_8005E194(int, int);
-extern void func_80078B0C(GsOT *, void *, int);
-extern void func_800797E4(GsOT *, int, int, int, int, void *, int);
+extern void func_80078B0C(GsOT *ot, void *buffer, int distance);
+extern void func_800797E4(GsOT *ot, int x, int y, int z, int one, void *scratch, int different);
 extern void func_80060174(void *, void *, void *);
 extern void func_8005E9F8(GsOT *, VsResourceAllocation *, int);
-extern int func_8006BF30(GsOT *, VsResourceAllocation *, int, int);
+extern int func_8006BF30(GsOT *ot, VsDonorPlayer *player, int shift, int limit);
 extern void func_8006C034(GsOT *, int *, int, int, int, int);
 extern void func_8005EC34(GsOT *, VsResourceAllocation *);
 extern int D_800975C0;
@@ -289,7 +289,7 @@ extern unsigned short D_8009D62C;
 extern unsigned short D_8009D634;
 extern void func_8006624C(VsInputHistoryPlayer *player, int mode, int frozen);
 
-extern int func_8006DF8C(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
+extern int func_8006DF8C(VECTOR *position, int surface_index, BpSurfaceState *surface, int alternate);
 
 extern int func_8006F8F4(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
@@ -420,7 +420,7 @@ extern int D_800A22F4;
 extern int D_800A22F8[64];
 
 extern int func_80092FD8(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
-                         SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
+                  SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
 extern unsigned int func_800756F4(void);
 extern unsigned int func_800757A8(unsigned int buttons);
@@ -526,7 +526,7 @@ extern int D_80099C0C;
 extern PACKET *func_8007BA84(GsOT_TAG *, PACKET *, int, int, SpriteTexture *, int, int);
 extern PACKET *func_8007BE5C(GsOT_TAG *, PACKET *, int, int, int, int);
 extern POLY_FT4 *func_8007C0B0(GsOT_TAG *, POLY_FT4 *, int, int);
-extern PACKET *func_8007C448(GsOT_TAG *, PACKET *, int, int);
+extern POLY_FT4 *func_8007C448(unsigned long *tag, POLY_FT4 *packet, int value, int frame);
 
 extern VsResultTextures D_80096BA4;
 extern VsResultVariants D_80096BE0;
@@ -630,11 +630,11 @@ extern unsigned char *func_80012C30(u_long *ot, unsigned char *packet, RECT *tex
 extern unsigned char *func_8008751C(u_long *ot, unsigned char *packet, int value, int selection,
     int delay, int mode, int x, int y);
 extern unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, int x,
-    int y, int scale, int mode, int flags);
+                            int y, int scale, int mode, int fade);
 extern unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, int x,
-    int y, int scale, int mode, int flags);
+                            int y, int scale, int mode, int fade);
 extern unsigned char *func_80088474(u_long *ot, unsigned char *packet, int selection, int x,
-    int y, int scale, int mode, int flags);
+                            int y, int scale, int mode, int shade);
 extern DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
                                  int x, int y, int spacing);
 extern SpriteTexture D_80097110;
@@ -657,8 +657,8 @@ extern BpResultTextures D_800972AC;
 extern BpResultPositions D_80097308;
 
 extern PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
-                            int offset_x, int offset_y, int first, int last,
-                            int *value, int active, int phase);
+                      int offset_x, int offset_y, int submenu, int selection,
+                      int *value, int active, int phase);
 extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y);
 
@@ -674,7 +674,7 @@ extern PACKET *func_8008C758(GsOT_TAG *tag, PACKET *packet, int x, int y,
 extern BpMenuTextures D_80097440;
 
 extern DR_OFFSET *func_8008D970(u_long *ordering_table, void *cursor,
-                                int value, int mode, unsigned int frame);
+                        int value, int mode, unsigned int frame);
 
 extern int D_800A3270;
 extern int D_800A3274;
@@ -704,7 +704,7 @@ extern void *func_80095518(void *command, BpAnimationState *state,
 extern int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
 extern unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_800710A4(VsCoursePlayer *player, VECTOR *previous, VECTOR *position);
-extern void func_8006D26C(VsCoursePlayer *player, int fallback);
+extern int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance);
 
 extern unsigned char D_8009D750[];
 extern CVECTOR D_800959DC;
@@ -764,8 +764,8 @@ extern unsigned int func_8005BA10(unsigned int value, int mode);
 extern void func_8005BAB0(int value);
 extern void func_8005BC80(int mode);
 extern void func_800642D8(GsOT *ot, GsOT_TAG *tags, unsigned long length);
-extern void func_80064D2C(VsResourceAllocation *player, VsSurfaceState *surface, int mode,
-                          int count, int side, int option);
+extern void func_80064D2C(VsDonorPlayer *base, void *camera, int reverse,
+                   int entry_count, int side, int active);
 extern void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, int reset_position);
 extern BpMenuEntry D_800975C8[];
 extern int D_800A2180;
@@ -778,7 +778,7 @@ extern void func_8001E468(int bank, int category, int row);
 
 extern int D_80047D58[];
 extern int D_800A2274;
-extern int func_800638B4(FileLoadState *state, VsSelectionStateView *selection);
+extern int func_800638B4(FileLoadState *files, VsDonorSettings *settings);
 extern int func_8005B5A8(void);
 extern int func_80075D18(void);
 extern int func_80076A58(void);
@@ -787,7 +787,7 @@ extern void func_80065ACC(void);
 extern void func_800757B0(void);
 extern void func_800763C4(void);
 extern void func_800658B8(unsigned char *state, int alternate, int mode);
-extern void func_80064358(VsAllocationCounts *resource, VsRenderEntry *entries, int count);
+extern void func_80064358(void *data, BpRenderEntry *entries, int count);
 extern void func_80063600(short *settings, int mode, int active, int fourth);
 extern void func_80092D24(int near_limit, int distance);
 extern void func_80079718(int count);
@@ -856,9 +856,9 @@ extern int D_8005A7A8;
 extern DR_MODE D_800A2F30;
 extern short func_8008F960(short x, short y);
 extern PACKET *func_800917FC(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
-                             PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
+                      PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
 extern POLY_G3 *func_80091170(BpG3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
-                              POLY_G3 *packet, int count, int shift, GsOT *ot, BpG3Scratch *scratch);
+                       POLY_G3 *packet, int count, int shift, GsOT *ot, BpG3Scratch *scratch);
 extern PACKET *GsTMDfastF4L(TMD_P_F4 *primitive, VERT *vertices, VERT *normals, PACKET *packet,
                             int count, int shift, GsOT *ot);
 extern PACKET *GsTMDfastTF4L(TMD_P_TF4 *primitive, VERT *vertices, VERT *normals, PACKET *packet,
@@ -869,12 +869,12 @@ extern PACKET *GsTMDfastTG4L(TMD_P_TG4 *primitive, VERT *vertices, VERT *normals
                              int count, int shift, GsOT *ot);
 extern PACKET *GsTMDfastNF3(TMD_P_NF3 *primitive, VERT *vertices, PACKET *packet,
                             int count, int shift, GsOT *ot);
-extern PACKET *func_8008FB84(TMD_P_TNF3 *primitive, SVECTOR *vertices, PACKET *packet,
-                             int count, int shift, GsOT *ot, u_long *scratch);
+extern PACKET *func_8008FB84(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
+                      int count, int shift, GsOT *ot, u_long *scratch);
 extern PACKET *GsTMDfastNG3(TMD_P_NG3 *primitive, VERT *vertices, PACKET *packet,
                             int count, int shift, GsOT *ot);
-extern PACKET *func_800906A8(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *packet,
-                             int count, int shift, GsOT *ot, u_long *scratch);
+extern PACKET *func_800906A8(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
+                      int count, int shift, GsOT *ot, u_long *workspace);
 extern PACKET *GsTMDfastNF4(TMD_P_NF4 *primitive, VERT *vertices, PACKET *packet,
                             int count, int shift, GsOT *ot);
 extern PACKET *GsTMDfastTNF4(TMD_P_TNF4 *primitive, VERT *vertices, PACKET *packet,
@@ -884,7 +884,7 @@ extern PACKET *GsTMDfastNG4(TMD_P_NG4 *primitive, VERT *vertices, PACKET *packet
 extern PACKET *GsTMDfastTNG4(TMD_P_TNG4 *primitive, VERT *vertices, PACKET *packet,
                              int count, int shift, GsOT *ot);
 extern PACKET *func_8009230C(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
-                             PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
+                      PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
 
 extern VsResponseTable D_80096944;
 extern VsResponseTable D_80096964;
@@ -898,6 +898,102 @@ extern void func_80060D4C(BpMotionState *state, int *position);
 extern int func_80062B0C(VsPlayerHeadingView *player, int turn_step, int divisor);
 extern void func_80069F64(int sample_index, int category);
 extern void func_8006AA6C(BpMotionPlayer *player);
+
+
+extern int func_80074CD4(VsPlaybackResetView *player);
+extern void *D_800A3484;
+extern BpModelResources *D_800A21E8;
+extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern VsDonorResourceArchive *D_800A21FC;
+extern VsDonorGeometryHeader *D_800A21F4;
+extern unsigned long *D_800A220C;
+extern GsDOBJ2 D_800A2210;
+extern GsCOORDINATE2 D_800A2220;
+extern unsigned long *D_800A360C;
+extern short D_80097DC6;
+extern BpRecordColors D_80097128;
+extern BackgroundTextures D_80097130;
+extern unsigned char D_80097144[3];
+extern unsigned char D_80097145;
+extern unsigned int D_80057670[];
+extern unsigned char *func_8001DFCC(u_long *ot, unsigned char *packet, short x, short y,
+    short width, int height, int border, CVECTOR *color, unsigned int shade, unsigned int flags);
+extern unsigned char *func_80088EE0(unsigned long *ordering_table, unsigned char *packet,
+    int x, int y, unsigned char *text);
+extern BpRecordColors D_80097148;
+extern BackgroundTextures D_80097150;
+extern unsigned int D_80057694[];
+extern CVECTOR D_80097164;
+extern SpriteTexture D_80097168;
+extern unsigned int D_800576B8[];
+extern int D_80047D14;
+extern int func_8001DA98(unsigned int *records, unsigned int value);
+extern int func_8001DAD4(unsigned int *records, unsigned int value);
+extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
+extern short D_800570F0;
+extern unsigned int D_800A3258;
+extern char D_8009724C[18];
+extern char D_80097260[17];
+extern void func_80015E18(unsigned long voices, int sample);
+extern int func_80089B40(unsigned short bits);
+extern int func_80086DE0(int event, int selection, int value, int mode);
+extern unsigned int func_8008D74C(int mode, int value);
+extern int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
+                  int course, unsigned int *results);
+extern int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int course,
+                  unsigned int *results);
+extern SpriteTexture D_80097274;
+extern RECT D_80097280;
+extern CVECTOR D_80097288;
+extern unsigned char D_80047D6C[49];
+extern unsigned char *func_8001DB10(u_long *ot, unsigned char *packet, TriangleImage *font,
+    int x, int y, int letter, int scale, CVECTOR *color);
+extern unsigned char *func_8001DD60(u_long *ot, TILE_16 *tile, int row,
+    int column, CVECTOR *color);
+extern BpResultMenuChoices D_8009728C;
+extern short D_800570E8;
+extern void func_80060844(const unsigned char *name);
+extern DisplayTextureSet4 D_80097340;
+extern DisplayTextureSet4 D_80097368;
+extern BpMessageTextures D_80097390;
+extern BpScoreLabelPositions D_800973CC;
+extern DisplayTextureSet4 D_800973FC;
+extern BpScoreHeadingPositions D_80097424;
+extern int D_80057FE0[2][4];
+extern int D_80058004[2][4];
+extern PACKET *func_8008C264(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                      int scale, CVECTOR *color, int value);
+extern int func_8008C954(int mode);
+extern DisplayTextureSet4 D_80097460;
+extern SpriteTexture D_80097488;
+extern BpResultBarLimits D_80097494;
+extern SPRT *func_8008DC30(u_long *ordering_table, SPRT *cursor);
+extern SPRT *func_8008DD08(u_long *ordering_table, SPRT *cursor, int selection);
+extern SPRT *func_8008E02C(u_long *ordering_table, SPRT *cursor);
+extern void *func_8008E1FC(u_long *ordering_table, void *cursor, short x, short y,
+                    short width, CVECTOR *colors);
+extern BpBarHeights D_800974A8;
+
+extern CardGameRecord D_80057664[10];
+
+extern unsigned short D_800570EE;
+
+extern CardGameSettings D_800570F4;
+
+extern u_long *RCpolyFT3(POLY_FT3 *packet, DIVPOLYGON3 *divp);
+
+extern u_long *RCpolyGT3(POLY_GT3 *packet, DIVPOLYGON3 *divp);
+
+extern PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
+                            int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
+
+extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
+                            int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
+
+#include "vs_clip.h"
+#include "bp_tnf3.h"
+
 
 // FUNCTION: VS.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
@@ -1342,7 +1438,7 @@ int func_8005DB44(GsOT *ot, int player, int first, int second, int mode)
             func_8005E9F8(ot, other, i);
             if (second == 0) {
                 if (i == player) goto clear;
-                if (func_8006BF30(ot, other, depth, -32) == 0) {
+                if (func_8006BF30(ot, (void *)other, depth, -32) == 0) {
                     if (i <= player) work = markers + slot;
                     else work = markers + (i - 1) * 8;
                     angle = ratan2(*(int *)(other->unknown_00 + 0x84) - *(int *)(transform + 0x5c),
@@ -8201,7 +8297,7 @@ PACKET *func_8007B120(GsOT_TAG *tag, PACKET *packet, int score, int *counter, in
                 (timings.entries[D_80099C08].enter - frame) * 386);
             break;
         case 5:
-            packet = func_8007C448(tag, packet, D_80099C0C, frame);
+            packet = (void *)func_8007C448((void *)tag, (void *)packet, D_80099C0C, frame);
             delta = timings.entries[D_80099C08].enter - frame - 2;
             packet = func_8007BA84(tag, packet, 0, -delta * delta - 36,
                 &textures.entries[D_80099C08], (timings.entries[D_80099C08].enter - frame) * 368 + 4096, 0);
@@ -12233,7 +12329,7 @@ lean_done:
         player->acceleration_y = 0;
         player->acceleration_z = 0;
     } else {
-        func_8006D26C(player, player->fallback);
+        func_8006D26C((void *)player, player->fallback);
     }
 
     player->previous_contact = player->contact;
@@ -13255,7 +13351,7 @@ void func_8005AF34(int course, int mode, int selection, int flags, int option)
             player_mode = mode;
             if (i == 1) player_mode = -(D_80010CE4[D_800A34B8->unknown_00[5]] != 0);
         } while (0);
-        func_80064D2C(D_800A3260[i], D_8009D6C4[i], player_mode, 6, side, load_mode);
+        func_80064D2C((void *)D_800A3260[i], D_8009D6C4[i], player_mode, 6, side, load_mode);
         func_8005FD5C((VsSpawnPlayerView *)D_800A3260[i],
                       (VsSpawn *)(D_8009D6D0 + i * sizeof(*data)), 0, 0);
         i++;
@@ -13696,7 +13792,7 @@ int func_800631B4(FileLoadState *state, int mode)
     D_80097BF0 = first_option;
     D_80097BEC = second_option;
 
-    ready = func_800638B4(state, selection);
+    ready = func_800638B4(state, (void *)selection);
     ready &= func_8005B5A8();
     ready &= func_80075D18();
     ready &= func_80076A58();
@@ -13712,7 +13808,7 @@ int func_800631B4(FileLoadState *state, int mode)
     }
 
     if (ready) {
-        func_80064358(D_800A21EC, D_800A323C, D_800A21F0->count);
+        func_80064358(D_800A21EC, (void *)D_800A323C, D_800A21F0->count);
         if (mode == 0)
             mode = 4;
         else if (mode > 0) {
@@ -19227,4 +19323,4372 @@ finish_animation:
         rider->surfaces[i] =
         rider->surfaces[i - 1];
     }
+}
+// FUNCTION: VS.BIN:0x8005F5EC
+void func_8005F5EC(void)
+{
+    int entries[2];
+    int ranks[2];
+    int progress[2];
+    int i, j;
+    int course = ((VsDonorSettings *)D_800A34B8)->course;
+
+    i = 0;
+    do {
+        entries[i] = ((VsDonorPlayerRankingView *)D_800A3260[i])->entry;
+        ranks[i] = i + 1;
+        progress[i] = func_8007D718(course, ((VsDonorPlayerRankingView *)D_800A3260[i])->entry);
+        i++;
+    } while (i < 2);
+
+    i = 0;
+    do {
+        j = 0;
+        do {
+            if (i != j) {
+                int tmp;
+
+                if (progress[i] < progress[j]) {
+                    if (ranks[i] < ranks[j]) {
+                        tmp = ranks[i];
+                        ranks[i] = ranks[j];
+                        ranks[j] = tmp;
+                    }
+                } else {
+                    int entry = entries[i];
+                    int k = 0;
+
+                    if (entry == entries[j]) {
+                        VsDonorSceneModelView *start = (VsDonorSceneModelView *)D_800A323C + entry;
+                        VsDonorSceneModelView *end;
+                        long angle;
+                        long direction;
+
+                        /* Use the highest linked entry to find the course direction. */
+                        do {
+                            if (entry < start->linked_entries[k]) {
+                                entry = start->linked_entries[k];
+                            }
+                            k++;
+                        } while (k < 3);
+                        end = (VsDonorSceneModelView *)D_800A323C + entry;
+
+                        angle = ratan2(
+                            ((VsDonorPlayerRankingView *)D_800A3260[j])->x -
+                            ((VsDonorPlayerRankingView *)D_800A3260[i])->x,
+                            ((VsDonorPlayerRankingView *)D_800A3260[j])->z -
+                            ((VsDonorPlayerRankingView *)D_800A3260[i])->z);
+                        direction = ratan2(end->position[0] - start->position[0],
+                                           end->position[2] - start->position[2]);
+
+                        /* Reuse the entry index for the signed 12-bit bearing difference. */
+                        entry = (angle - direction) << 20 >> 20;
+                        if (entry < -0x400 || entry > 0x400) {
+                            if (ranks[i] > ranks[j]) {
+                                tmp = ranks[i];
+                                ranks[i] = ranks[j];
+                                ranks[j] = tmp;
+                            }
+                        } else {
+                            if (ranks[i] < ranks[j]) {
+                                tmp = ranks[i];
+                                ranks[i] = ranks[j];
+                                ranks[j] = tmp;
+                            }
+                        }
+                    }
+                }
+            }
+            j++;
+        } while (j < 2);
+        i++;
+    } while (i < 2);
+
+    i = 0;
+    do {
+        ((VsDonorPlayerHudView *)D_800A3260[i])->value_491c = ranks[i];
+        i++;
+    } while (i < 2);
+}
+
+
+// FUNCTION: VS.BIN:0x8005F894
+void func_8005F894(void)
+{
+    SVECTOR motion;
+    SVECTOR other_motion;
+    int partners[2];
+    int distance;
+    int initial_distance;
+    int unpaired;
+    int i, j;
+    VECTOR *position;
+    VECTOR *previous;
+    int angle;
+    int heading; /* Also holds vertical separation during the pair scan. */
+    int magnitude;
+    int scaled;
+    int limit;
+    VsDonorPlayerCollisionView *candidate;
+    VsDonorPlayerCollisionView *player;
+    VsDonorPlayerCollisionView *other;
+
+    /* Keep the threshold read separate from the copy used by the pair scan. */
+    initial_distance = ((volatile VsDonorPlayerCollisionView *)D_800A3260[0])->collision_distance;
+    unpaired = -1;
+    i = 1;
+    distance = initial_distance;
+    do {
+        partners[i] = unpaired;
+        i--;
+    } while (i >= 0);
+
+    for (i = 0; i < 2; i++) {
+        player = (VsDonorPlayerCollisionView *)D_800A3260[i];
+        position = &player->position;
+        previous = &player->previous_position;
+        for (j = 0; j < 2; j++) {
+            if (i != j && partners[j] < 0) {
+                other = (VsDonorPlayerCollisionView *)D_800A3260[j];
+                heading = position->vy - other->position.vy;
+                if (heading < 0) heading = -heading;
+                if (heading < distance &&
+                    func_80071794((void *)player, previous, position,
+                                  &other->position, 60)) {
+                    partners[i] = j;
+                    partners[j] = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < 2; i++) {
+        j = partners[i];
+        if (j >= 0) {
+            candidate = (VsDonorPlayerCollisionView *)D_800A3260[i];
+            if (candidate->object->value_64 < 0) {
+                player = candidate;
+                other = (VsDonorPlayerCollisionView *)D_800A3260[j];
+                motion.vx = player->position.vx - player->previous_position.vx;
+                motion.vy = player->position.vy - player->previous_position.vy;
+                motion.vz = player->position.vz - player->previous_position.vz;
+                other_motion.vx = other->position.vx - other->previous_position.vx;
+                other_motion.vy = other->position.vy - other->previous_position.vy;
+                other_motion.vz = other->position.vz - other->previous_position.vz;
+
+                heading = ratan2(motion.vx, motion.vz);
+                angle = ratan2(other_motion.vx, other_motion.vz);
+                angle = (heading - angle) << 20 >> 20;
+                if (angle > 0) {
+                    other_motion.vx = -other_motion.vx;
+                    other_motion.vy = -other_motion.vy;
+                    other_motion.vz = -other_motion.vz;
+                }
+                if (angle < 0) angle = -angle;
+                magnitude = angle <= 1024 ? angle * 90 : (2048 - angle) * 90;
+                scaled = magnitude >= 0 ? magnitude >> 10 : (magnitude + 1023) >> 10;
+                angle = scaled + player->surface->angle;
+                angle = angle < 0 ? 0 : angle;
+                limit = 90;
+                if (angle < 91) limit = angle;
+                D_800A3468 = limit;
+                func_80072648((void *)player, &motion, &other_motion, 70);
+                D_800A3468 = 0;
+
+                angle = ratan2(player->motion.vx, player->motion.vz);
+                if (player->forward_order == 0) angle = (angle - 2048) << 20 >> 20;
+                player->heading = angle;
+            }
+        }
+    }
+}
+
+
+// FUNCTION: VS.BIN:0x80060844
+void func_80060844(const unsigned char *name)
+{
+    int i = 0;
+    VsDonorPlaybackResetView *player = (VsDonorPlaybackResetView *)D_800A3260[0];
+
+    do {
+        ((VsDonorPlayerNameView *)player)->name[i] = name[i];
+        i++;
+    } while (i < 4);
+    func_80074CD4((void *)player);
+}
+
+
+// FUNCTION: VS.BIN:0x800638B4
+int func_800638B4(FileLoadState *files, VsDonorSettings *settings)
+{
+    VsDonorTextureSettingsView *choices = (VsDonorTextureSettingsView *)settings;
+    int course;
+    int i;
+    int count;
+
+    /* The single-pass scopes preserve register lifetimes during texture setup. */
+    do {
+        course = choices->course;
+    } while (0);
+
+    {
+        VsDonorTextureScratch first = {choices->character};
+        int first_texture_index = choices->texture + 4;
+        DVECTOR second_image = {0x260, 0};
+        DVECTOR second_clut = {0x300, 0x1F4};
+        VsDonorTextureScratch second = {choices->second_character};
+        int second_texture_index = choices->second_texture + 4;
+        DVECTOR first_image = {0x240, 0};
+        DVECTOR first_clut = {0x300, 0x1ED};
+        DVECTOR first_texture = {0x200, 0};
+        DVECTOR second_texture = {0x200, 0x40};
+        DVECTOR first_texture_clut = {0x300, 0x1EF};
+        DVECTOR second_texture_clut = {0x300, 0x1F6};
+        int variation = (short)(choices->variation / 3);
+        int variation2 = (short)(choices->second_variation / 3);
+        DVECTOR first_variation = {0x200, 0x80};
+        DVECTOR second_variation = {0x220, 0x80};
+        DVECTOR first_variation_clut = {0x300, 0x1F0};
+        int first_variation_index = variation + 1;
+        DVECTOR second_variation_clut = {0x300, 0x1F7};
+        RECT rect;
+        int first_flag = -(D_80010CE4[first.character] != 0);
+        int second_flag = -(D_80010CE4[choices->second_character] != 0);
+        int second_variation_index = variation2 + 1;
+        VsDonorAssetScratch asset;
+
+        asset.image = (void *)files->unknown_20[1];
+        do {
+            func_8001EFE4(asset.image, first_clut.vx, first_clut.vy, first_image.vx, first_image.vy);
+            DrawSync(0);
+            asset.image = (void *)files->unknown_20[2];
+            func_8001EFE4(asset.image, second_clut.vx, second_clut.vy, second_image.vx, second_image.vy);
+            DrawSync(0);
+            func_8001F378((void *)files->unknown_20[1]);
+            func_8001F378((void *)files->unknown_20[2]);
+            asset.archive = (void **)files->unknown_20[0];
+            files->unknown_20[1] = 0;
+            files->unknown_20[2] = 0;
+            func_8008ED00((void *)asset.archive);
+        } while (0);
+
+        if (first.character != 5) {
+            func_8001ED74(asset.archive[first_texture_index], first_texture_clut.vx,
+                         first_texture_clut.vy, first_texture.vx, first_texture.vy);
+            DrawSync(0);
+            if (first_variation_index < 4) {
+                func_8001ED74(asset.archive[first_variation_index], first_variation_clut.vx,
+                             first_variation_clut.vy, first_variation.vx, first_variation.vy);
+                DrawSync(0);
+            }
+        }
+
+        if (second.character != 5) {
+            func_8001ED74(asset.archive[second_texture_index], second_texture_clut.vx,
+                         second_texture_clut.vy, second_texture.vx, second_texture.vy);
+            DrawSync(0);
+            if (second_variation_index < 4) {
+                func_8001ED74(asset.archive[second_variation_index], second_variation_clut.vx,
+                             second_variation_clut.vy, second_variation.vx, second_variation.vy);
+                DrawSync(0);
+            }
+        }
+
+        func_8001F378((void *)files->unknown_20[0]);
+        files->unknown_20[0] = 0;
+        if (choices->texture == 0x17) {
+            rect.w = 0x100;
+            rect.h = 1;
+            rect.x = first_texture_clut.vx;
+            rect.y = first_texture_clut.vy;
+            LoadImage(&rect, (unsigned long *)0x801F1E00);
+            rect.w = 0x40;
+            rect.h = 0x40;
+            rect.x = first_texture.vx;
+            rect.y = first_texture.vy;
+            LoadImage(&rect, (unsigned long *)0x801F2000);
+        }
+        func_800658F4(first_flag, second_flag);
+    }
+
+    D_800A21F8 = (void *)files->file_14;
+    D_800A2200 = (void *)files->mode;
+    D_800A21FC = (VsDonorResourceArchive *)files->file_17;
+    func_8008ED00((void *)D_800A21FC);
+    D_800A21E4 = (void *)files->file_18;
+    func_8008ED00((void *)D_800A21E4);
+
+    /* Archive word zero is the header. The relocated pointers start at word one. */
+    D_800A21E0 = (void *)D_800A21FC;
+    if (D_800A21E0 != 0) {
+        count = ((VsDonorResourceArchive *)D_800A21E0)->count;
+        for (i = 1; i <= count; i++)
+            func_80095420(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A21E0));
+    }
+    if (D_800A21E4 != 0) {
+        count = ((VsDonorResourceArchive *)D_800A21E4)->count;
+        for (i = 1; i <= count; i++)
+            func_80095420(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A21E4));
+    }
+
+    D_800A21E8 = (BpModelResources *)files->file_13;
+    func_8008ED00((void *)D_800A21E8);
+    D_800A21EC = (void *)D_800A21E8->model;
+    D_800A21F0 = (void *)D_800A21E8->coordinates;
+    D_800A21F4 = D_800A21E8->data;
+    func_800709D4((unsigned char *)D_800A21F0, (void *)D_800A21F4);
+
+    /* Later archive entries follow the common BpModelResources prefix. */
+    D_800A220C = ((VsDonorResourceArchive *)D_800A21E8)->entries[5];
+    GsMapModelingData(D_800A220C + 1);
+    GsLinkObject4((unsigned long)(D_800A220C + 3), &D_800A2210, 0);
+    D_800A2210.coord2 = &D_800A2220;
+    D_800A2210.attribute = 0;
+    D_800A360C = ((VsDonorResourceArchive *)D_800A21E8)->entries[4];
+    GsMapModelingData(D_800A360C + 1);
+
+    switch (course) {
+    case 3:
+    case 4:
+        D_800A2270 = ((VsDonorResourceArchive *)D_800A21E8)->entries[3];
+        D_800A3484 = 0;
+        break;
+    case 9:
+        D_800A3484 = ((VsDonorResourceArchive *)D_800A21E8)->entries[3];
+        D_800A2270 = 0;
+        break;
+    case 13:
+        D_800A3484 = ((VsDonorResourceArchive *)D_800A21E8)->entries[26];
+        D_800A2270 = 0;
+        break;
+    default:
+        D_800A2270 = 0;
+        D_800A3484 = 0;
+        break;
+    }
+
+    if (D_800A2270 != 0)
+        GsMapModelingData((unsigned long *)D_800A2270 + 1);
+
+    return func_80063ECC();
+}
+
+
+// FUNCTION: VS.BIN:0x80064358
+void func_80064358(void *data, BpRenderEntry *entries, int count)
+{
+    GsDOBJ2 *object = 0;
+    BpSceneModelScratch scratch = {0};
+    BpSceneModelView *entry = (BpSceneModelView *)entries;
+    unsigned int model_count;
+    unsigned int model;
+    unsigned long *tmd;
+    unsigned long *mapping;
+    GsCOORDINATE2 *coordinate;
+    int i;
+
+    for (i = 0; i < count; entry++, i++) {
+        GsInitCoordinate2(0, &D_800A3470[i]);
+        scratch.entry = entry;
+        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_800A3470);
+        coordinate->coord.t[0] = scratch.entry->position[0];
+        coordinate->coord.t[1] = entry->position[1];
+        coordinate->coord.t[2] = entry->position[2];
+        coordinate->flg = 0;
+        entry->data_18 += (unsigned int)entry;
+        entry->data_1c += (unsigned int)entry;
+    }
+    do { mapping = (unsigned long *)data + 1; } while (0);
+    GsMapModelingData(mapping);
+    model = 0;
+    model_count = ((unsigned int *)data)[2];
+    tmd = (unsigned long *)data + 3;
+    for (; model < model_count; model++) {
+        GsLinkObject4((unsigned long)(tmd + model * 7), &D_800A3254[model], 0);
+    }
+    entry = (BpSceneModelView *)entries;
+    for (model = 0; (int)model < count; entry++, model++) {
+        for (i = 0; i < 6; i++) {
+            switch (i) {
+            case 0:
+                scratch.index = entry->objects[0].index;
+                object = &D_800A3254[scratch.index - 1];
+                entry->objects[0].object = object;
+                break;
+            case 1:
+                scratch.index = entry->objects[1].index;
+                object = &D_800A3254[scratch.index - 1];
+                if (scratch.index) entry->objects[1].object = object;
+                break;
+            case 2:
+                scratch.index = entry->objects[2].index;
+                object = &D_800A3254[scratch.index - 1];
+                if (scratch.index) entry->objects[2].object = object;
+                break;
+            case 3:
+                scratch.index = entry->objects[3].index;
+                object = &D_800A3254[scratch.index - 1];
+                if (scratch.index) entry->objects[3].object = object;
+                break;
+            case 4:
+                scratch.index = entry->objects[4].index;
+                object = &D_800A3254[scratch.index - 1];
+                if (scratch.index) entry->objects[4].object = object;
+                break;
+            case 5:
+                scratch.index = entry->objects[5].index;
+                object = &D_800A3254[scratch.index - 1];
+                if (scratch.index) entry->objects[5].object = object;
+                break;
+            }
+            if (scratch.index) {
+                object->coord2 = &D_800A3470[model];
+                object->attribute = 0;
+            }
+        }
+    }
+    if (D_80097BEC == -1) {
+        func_8006C654(((short *)D_800A34B8)[10], -1);
+        entry = (BpSceneModelView *)entries;
+        i = 0;
+        func_80074A5C();
+        func_8007FBC8(D_800A21E8);
+        for (; i < count; entry++, i++) {
+            coordinate = &D_800A3470[i];
+            coordinate->coord.t[0] = entry->position[0];
+            coordinate->coord.t[1] = entry->position[1];
+            coordinate->coord.t[2] = entry->position[2];
+            coordinate->flg = 0;
+        }
+    } else {
+        func_8006C654(((short *)D_800A34B8)[10], 0);
+    }
+}
+
+
+// FUNCTION: VS.BIN:0x80064D2C
+void func_80064D2C(VsDonorPlayer *base, void *camera, int reverse,
+                   int entry_count, int side, int active)
+{
+    VsDonorPlayerInit *player;
+    VsDonorSpawnMotion *motion;
+    BpStartOffsets x_offsets;
+    BpStartOffsets z_offsets;
+    int course;
+    int column;
+    int x;
+    short z;
+    int i;
+    int empty;
+
+    GsInitCoordinate2(0, &((VsDonorPlayerInit *)base)->coordinate);
+    player = (VsDonorPlayerInit *)base;
+    GsInitCoordinate2(&player->coordinate, &player->secondary_coordinate);
+    player->secondary_coordinate.coord.t[1] = -120;
+    player->extra_surface.y = 2048;
+    player->extra_surface.surface = -1;
+    player->secondary_coordinate.flg = 0;
+    player->extra_surface.kind = 0;
+    player->extra_surface.x = 0;
+    player->extra_surface.z = 0;
+    player->extra_surface.mode = 2;
+    player->extra_surface.height = 0;
+    player->extra_surface.word_18 = 0;
+    player->extra_surface.word_54 = 0;
+    player->extra_surface.word_50 = 0;
+    for (i = 0; i < 3; i++) {
+        player->surfaces[i].kind = 0;
+        player->surfaces[i].x = 0;
+        player->surfaces[i].y = 2048;
+        player->surfaces[i].z = 0;
+        player->surfaces[i].surface = -1;
+        player->surfaces[i].mode = 2;
+        player->surfaces[i].height = 0;
+        player->surfaces[i].word_18 = 0;
+        player->surfaces[i].word_54 = 0;
+        player->surfaces[i].word_50 = 0;
+    }
+
+    course = ((VsDonorSettings *)D_800A34B8)->course;
+    x_offsets = D_80095C50;
+    z_offsets = D_80095D10;
+    if (side != 0)
+        column = (side != -1) * 2;
+    else
+        column = 1;
+    x = x_offsets.course[course][column];
+    z = z_offsets.course[course][column];
+    if (D_80097BEC == -1)
+        x = -x;
+    func_80069CAC((void *)player, 1, x, 0, z);
+    player->surfaces[1] = player->surfaces[0];
+
+    player->coordinate.coord.t[0] = 0;
+    player->coordinate.coord.t[1] = 0;
+    player->coordinate.coord.t[2] = 0;
+    player->coordinate.flg = 0;
+    player->motion = camera;
+    D_800A3650 = 0;
+    GsInitCoordinate2(0, &((VsDonorCameraModeView *)camera)->camera_coordinate);
+    func_80060A18((void *)player, 0);
+    GsSetRefView2(&((VsDonorCameraModeView *)camera)->view);
+    func_8006088C(camera, 0, 0, 0, 0, 0);
+    motion = camera;
+    motion->camera.unknown_06 = 0;
+    motion->camera.flag = -1;
+    motion->camera.unknown_02 = motion->camera.state;
+    motion->camera.previous_state = motion->camera.state;
+    motion->camera.draw_parameter = player->surfaces[0].surface;
+    motion->value_1a8 = 0;
+    motion->value_1ac = 0;
+    motion->value_1b0 = 0;
+
+    player->value_072c = 0;
+    player->mode = 0;
+    player->value_0730 = D_800A3478;
+    player->value_0732 = D_800A3488;
+    player->parameters.kind = 0;
+    player->parameters.value_44 = 0;
+    player->parameters.value_48 = 0;
+    player->mode = func_80065E98((void *)&player->parameters, player->value_072c);
+
+    player->byte_07ac = 0;
+    player->value_07b6 = 0;
+    player->word_07b0 = -1;
+    player->value_07b8 = 1024;
+    player->value_07b4 = -1024;
+    player->value_07ba = 1024;
+    player->value_07bc = 1024;
+    player->value_07be = 0;
+    player->value_07c0 = 0;
+    player->value_07c2 = 0;
+    player->value_07c4 = 0;
+    player->value_07c6 = 0;
+    player->word_07c8 = -1;
+    player->word_07cc = -1;
+    player->word_07d0 = 0;
+    player->word_07d4 = -1;
+    player->word_07d8 = -1;
+    player->word_07e0 = -1;
+    player->word_07e4 = -1;
+    player->word_07e8 = 0;
+    player->word_07ec = -1;
+    player->word_07f0 = -1;
+    player->word_07f4 = -1;
+    player->word_07f8 = 0;
+    for (i = 0; i < 1; i++) {
+        player->slots[i].value = -1;
+        player->slots[i].duration = 30;
+        player->slots[i].timer = 0;
+    }
+    player->word_0808 = -1;
+    player->word_0814 = -1;
+    player->word_0804 = 0;
+    player->word_080c = 0;
+    player->word_0810 = 0;
+    player->word_0818 = 0;
+    player->word_081c = 0;
+    player->word_0820 = 0;
+    player->auxiliary = &D_800A2210;
+    GsInitCoordinate2(0, &D_800A2220);
+
+    player->value_0840 = 0;
+    empty = -1;
+    for (i = 11; i >= 0; i--)
+        player->values_0828[i] = empty;
+    player->value_084c = 0;
+    empty = -1;
+    for (i = 4; i >= 0; i--)
+        player->values_0842[i] = empty;
+
+    player->byte_0858 = 0;
+    player->byte_0859 = 0;
+    player->byte_0857 = 0;
+    player->byte_085a = 0;
+    player->byte_0856 = 0;
+    player->byte_085b = 0;
+    player->byte_085c = 0;
+    player->value_085e = 0;
+    player->value_0860 = 0;
+    player->value_0862 = 0;
+    player->value_0864 = 0;
+    player->word_0868 = 0;
+    player->word_086c = 0;
+    player->value_0870 = -1;
+    player->value_0872 = -1;
+    player->value_0874 = 0;
+    player->value_0876 = 0;
+    player->value_0884 = 0;
+    player->value_0878 = 0;
+    player->value_087a = -1;
+    player->word_087c = 0;
+    player->word_0880 = 0;
+    player->byte_0855 = 0;
+    player->entry_count = entry_count;
+    player->entry_index = 0;
+    player->word_088c = 0;
+
+    for (i = 0; i < 13; i++) {
+        player->moves[i].timer = 0;
+        player->moves[i].step = 0;
+        player->moves[i].complete = 0;
+    }
+    player->moves[0].timeout = 15;
+    player->moves[0].step_count = 1;
+    player->moves[0].id = 23;
+    player->moves[0].masks[0] = D_8009D642;
+    player->moves[1].timeout = 15;
+    player->moves[1].step_count = 2;
+    player->moves[1].id = 24;
+    player->moves[1].masks[0] = D_8009D642;
+    player->moves[1].masks[1] = D_8009D644;
+    player->moves[2].timeout = 15;
+    player->moves[2].step_count = 2;
+    player->moves[2].id = 25;
+    player->moves[2].masks[0] = D_8009D628;
+    player->moves[2].masks[1] = D_8009D63E;
+    player->moves[3].timeout = 15;
+    player->moves[3].step_count = 2;
+    player->moves[3].id = 26;
+    player->moves[3].masks[0] = D_8009D628;
+    player->moves[3].masks[1] = D_8009D640;
+    player->moves[4].timeout = 15;
+    player->moves[4].step_count = 2;
+    player->moves[4].id = 28;
+    player->moves[4].masks[0] = D_8009D62A;
+    player->moves[4].masks[1] = D_8009D63E;
+    player->moves[5].timeout = 15;
+    player->moves[5].step_count = 2;
+    player->moves[5].id = 29;
+    player->moves[5].masks[0] = D_8009D62A;
+    player->moves[5].masks[1] = D_8009D640;
+    player->moves[6].timeout = 15;
+    player->moves[6].step_count = 2;
+    player->moves[6].id = 27;
+    player->moves[6].masks[0] = D_8009D62A;
+    player->moves[6].masks[1] = D_8009D644;
+    player->moves[7].timeout = 15;
+    player->moves[7].step_count = 3;
+    player->moves[7].id = 30;
+    player->moves[7].masks[0] = D_8009D628;
+    player->moves[7].masks[1] = D_8009D63E;
+    player->moves[7].masks[2] = D_8009D644;
+    player->moves[8].timeout = 15;
+    player->moves[8].step_count = 3;
+    player->moves[8].id = 31;
+    player->moves[8].masks[0] = D_8009D628;
+    player->moves[8].masks[1] = D_8009D640;
+    player->moves[8].masks[2] = D_8009D644;
+    player->moves[9].timeout = 15;
+    player->moves[9].step_count = 3;
+    player->moves[9].id = 32;
+    player->moves[9].masks[0] = D_8009D62A;
+    player->moves[9].masks[1] = D_8009D63E;
+    player->moves[9].masks[2] = D_8009D642;
+    player->moves[10].timeout = 15;
+    player->moves[10].step_count = 3;
+    player->moves[10].id = 33;
+    player->moves[10].masks[0] = D_8009D62A;
+    player->moves[10].masks[1] = D_8009D63E;
+    player->moves[10].masks[2] = D_8009D644;
+    player->moves[11].timeout = 15;
+    player->moves[11].step_count = 3;
+    player->moves[11].id = 34;
+    player->moves[11].masks[0] = D_8009D628;
+    player->moves[11].masks[1] = D_8009D628;
+    player->moves[11].masks[2] = D_8009D63E;
+    player->moves[12].timeout = 15;
+    player->moves[12].step_count = 3;
+    player->moves[12].id = 35;
+    player->moves[12].masks[0] = D_8009D62A;
+    player->moves[12].masks[1] = D_8009D62A;
+    player->moves[12].masks[2] = D_8009D640;
+
+    player->entry = D_80097B00;
+    player->value_0c3c = 0;
+    player->value_0c3e = 0;
+    player->value_0c40 = -1;
+    player->value_0c42 = 0;
+    player->value_0c44 = 0;
+    player->value_0c46 = 0;
+    player->value_0c48 = 0;
+    player->value_0c4a = 0;
+    player->value_0c4c = 0;
+    player->value_0c4e = 0;
+    player->value_0c50 = 0;
+    player->value_0c52 = -1;
+    player->word_0c5c = 0;
+    if (reverse != 0)
+        player->forward_order = 42;
+    else
+        player->forward_order = 0;
+
+    player->spawn_count = 1;
+    player->word_48b8 = 0;
+    player->word_48bc = 0;
+    player->value_48c0 = 0;
+    player->word_48c4 = 0;
+    player->word_48c8 = 0;
+    player->word_48cc = 0;
+    player->word_48d4 = 0;
+    player->flags = active;
+    player->value_491a = 0;
+    player->entries = player->record.entries;
+    player->secondary_view = 0;
+    player->spawn_flags = 0;
+    player->lap = 0;
+    player->value_0cb8 = 0;
+    player->spawn = 0;
+    player->word_0c58 = player->forward_order;
+    func_80064BF0((VsDonorPlayerReset *)player, reverse);
+}
+
+
+// FUNCTION: VS.BIN:0x8006BF30
+int func_8006BF30(GsOT *ot, VsDonorPlayer *player, int shift, int limit)
+{
+    SVECTOR vertex;
+    SVECTOR projected;
+    long p, flag;
+    long depth;
+    int visible;
+
+    memset_800449E8((unsigned char *)&projected, 0, sizeof(projected));
+    projected.vx = 0;
+    projected.vy = -((VsDonorPlayerReset *)player)->word_4900;
+    projected.vz = 0;
+    vertex = projected;
+    visible = 0;
+    PushMatrix();
+    SetRotMatrix(&D_80058EE0);
+    depth = RotTransPers(&vertex, (long *)&projected, &p, &flag);
+    depth >>= shift;
+    if (flag >= 0) {
+        if (depth > limit) {
+            depth = limit;
+        }
+        p = projected.vx;
+        flag = projected.vy;
+        if (p > -180 && p < 180 && flag > -120 && flag < 150) {
+            visible = -1;
+        }
+    }
+    PopMatrix();
+    return visible;
+}
+
+
+// FUNCTION: VS.BIN:0x8006D26C
+int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance)
+{
+    VECTOR acceleration;
+    VECTOR velocity;
+    VECTOR adjusted;
+    VECTOR scaled;
+    VECTOR old_position;
+    VECTOR new_position;
+    SVECTOR step;
+    SVECTOR actual;
+    SVECTOR original;
+    SVECTOR normal;
+    VECTOR from;
+    VECTOR to;
+    VsDonorSurfaceState *previous;
+    VsDonorSurfaceState *current;
+    VsDonorSurfaceState *alternate;
+    int previous_height;
+    int saved_kind;
+    int saved_mode;
+    int result;
+    int height;
+    int scratch;
+    int sum;
+    short contact;
+    int threshold;
+    int delta;
+    long value;
+    long speed;
+    long magnitude;
+
+    acceleration = player->acceleration;
+    velocity = player->velocity;
+    previous = &player->previous_surface;
+    current = &player->surface;
+    alternate = &player->alternate_surface;
+    old_position = *(VECTOR *)&player->previous_surface.x;
+    result = 0;
+    contact = 0;
+    previous_height = previous->height;
+    saved_kind = current->kind;
+    player->acceleration.vx = 0;
+    player->acceleration.vy = 0;
+    player->acceleration.vz = 0;
+    saved_mode = player->surface.mode;
+    if (player->previous_surface.word_18 == 0) {
+        previous_height = func_8006DF8C(&old_position, player->previous_surface.surface, (void *)previous, 0);
+    }
+
+    velocity.vx += acceleration.vx / 30;
+    velocity.vy += acceleration.vy / 30;
+    velocity.vz += acceleration.vz / 30;
+    step.vx = (velocity.vx >> 4) / 30;
+    step.vy = (velocity.vy >> 4) / 30;
+    step.vz = (velocity.vz >> 4) / 30;
+    actual = step;
+    original = step;
+    /* Keep the fixed-point copy alongside the two short displacements. */
+    scaled.vx = step.vx * 16;
+    scaled.vy = step.vy * 16;
+    scaled.vz = step.vz * 16;
+    new_position.vx = old_position.vx + original.vx;
+    new_position.vy = old_position.vy + original.vy;
+    new_position.vz = old_position.vz + original.vz;
+    height = func_8006F8F4(&new_position, player->previous_surface.surface, (void *)current, 0);
+    value = -1;
+    if (player->surface.surface < 0) {
+        func_8006EE98((void *)player, &old_position, &new_position, player->previous_surface.surface, 0);
+        *current = player->previous_surface;
+        value = 0;
+    }
+    if (value != -1) {
+        goto done;
+    }
+
+    if (height < new_position.vy) {
+        contact = -1;
+        current->y += (height - new_position.vy) / 4;
+        func_8006F9E8((void *)current, &new_position);
+        height = func_8006F8F4(&new_position, current->surface, (void *)current, 0);
+        if (current->surface < 0) {
+            height = previous_height;
+            if (new_position.vy <= height) {
+                height = new_position.vy;
+            }
+            new_position = old_position;
+            *current = *previous;
+        }
+        new_position.vy = height;
+        current->y = height;
+        if (height < old_position.vy) {
+            long distance;
+            int angle;
+
+            value = original.vx * (new_position.vx - old_position.vx);
+            value += original.vy * (new_position.vy - old_position.vy);
+            value += original.vz * (new_position.vz - old_position.vz);
+            sum = original.vx * original.vx;
+            sum += original.vy * original.vy;
+            sum += original.vz * original.vz;
+            magnitude = SquareRoot0(sum);
+            scratch = new_position.vx - old_position.vx;
+            sum = scratch * scratch;
+            scratch = new_position.vy - old_position.vy;
+            sum += scratch * scratch;
+            scratch = new_position.vz - old_position.vz;
+            sum += scratch * scratch;
+            distance = SquareRoot0(sum);
+            magnitude *= distance;
+            angle = rcos(0x2AA);
+            magnitude = (magnitude >> 6) * (angle >> 6);
+            if (value < magnitude) {
+                contact = -2;
+                normal.vx = -previous->normal[2];
+                normal.vy = 0;
+                normal.vz = previous->normal[0];
+                func_80072648((void *)player, &original, &normal, 2);
+                if (((VsDonorPlayerInit *)player)->word_48b8 == -1) {
+                    ((VsDonorPlayerInit *)player)->value_48c0 = -1;
+                }
+            }
+        }
+    }
+    if (contact != -2) {
+        value = func_80070270((void *)player, (void *)previous, (void *)current);
+    } else {
+        value = 0;
+    }
+    if (value != 0 || contact == -2) {
+        *current = *previous;
+        goto done;
+    }
+
+    if (alternate->word_18 == -1) {
+        height = alternate->height;
+    }
+
+    /* Test the previous entry, then the current one. Both probes use the
+       return value that the course update ignores in its void declaration. */
+    {
+        VECTOR *source = (VECTOR *)&previous->x;
+        VECTOR *destination = (VECTOR *)&current->x;
+        int entry_index = previous->surface;
+        int hit = 0;
+
+        if (source->vx != destination->vx || source->vz != destination->vz) {
+            int i = 0;
+            short *z = &D_80097DC6;
+            short *x = (short *)((unsigned long)z - sizeof(short));
+            VsDonorSceneEntry *saved = player->location.entry;
+
+            player->location.entry = (void *)&D_800A323C[entry_index];
+            do {
+                from = *source;
+                from.vx += *x;
+                from.vz += *z;
+                to = *destination;
+                to.vx += *x;
+                to.vz += *z;
+                hit = ((int (*)(VsDonorCoursePlayer *, VECTOR *, VECTOR *, int))func_80070B6C)(
+                    player, &from, &to, height);
+                if (hit != 0) {
+                    break;
+                }
+                z = (short *)((unsigned long)z + 2 * sizeof(short));
+                x = (short *)((unsigned long)x + 2 * sizeof(short));
+                i++;
+            } while (i < 1);
+            player->location.entry = saved;
+        }
+        scratch = hit;
+    }
+    if (scratch == 0) {
+        VECTOR *source = (VECTOR *)&previous->x;
+        VECTOR *destination = (VECTOR *)&current->x;
+        int entry_index = current->surface;
+        int hit = 0;
+
+        if (source->vx != destination->vx || source->vz != destination->vz) {
+            int i = 0;
+            short *z = &D_80097DC6;
+            short *x = (short *)((unsigned long)z - sizeof(short));
+            VsDonorSceneEntry *saved = player->location.entry;
+
+            player->location.entry = (void *)&D_800A323C[entry_index];
+            do {
+                from = *source;
+                from.vx += *x;
+                from.vz += *z;
+                to = *destination;
+                to.vx += *x;
+                to.vz += *z;
+                hit = ((int (*)(VsDonorCoursePlayer *, VECTOR *, VECTOR *, int))func_80070B6C)(
+                    player, &from, &to, height);
+                if (hit != 0) {
+                    break;
+                }
+                z = (short *)((unsigned long)z + 2 * sizeof(short));
+                x = (short *)((unsigned long)x + 2 * sizeof(short));
+                i++;
+            } while (i < 1);
+            player->location.entry = saved;
+        }
+        scratch = hit;
+    }
+    if (scratch != 0) {
+        *current = *previous;
+    }
+    if (scratch != 0) {
+        goto done;
+    }
+
+    threshold = 100;
+    if (alternate->word_18 == -1) {
+        delta = height - new_position.vy;
+        if (high_clearance > 0) {
+            threshold = 250;
+        }
+        if ((unsigned int)(saved_mode - 1) < 2) {
+            if (delta <= 0) {
+                alternate->mode = 0;
+            }
+        } else if (delta <= threshold) {
+            alternate->mode = 0;
+            if (delta > 0) {
+                alternate->y = alternate->height - (delta >> 1);
+            }
+        } else {
+            alternate->mode = 2;
+        }
+        current->mode = alternate->mode;
+        new_position.vy = alternate->y;
+        if (height < new_position.vy) {
+            new_position.vy = height;
+        }
+    } else {
+        delta = height - new_position.vy;
+        if (high_clearance > 0) {
+            threshold = 250;
+        }
+        if ((unsigned int)(saved_mode - 1) < 2) {
+            if (delta <= 0) {
+                current->mode = 0;
+            }
+        } else if (delta <= threshold) {
+            current->mode = 0;
+            if (delta > 0) {
+                current->y = current->height - (delta >> 1);
+            }
+        } else {
+            current->mode = 2;
+        }
+        new_position.vy = current->y;
+    }
+
+    actual.vx = new_position.vx - old_position.vx;
+    scratch = old_position.vy;
+    actual.vy = new_position.vy - scratch;
+    actual.vz = new_position.vz - old_position.vz;
+    adjusted.vx = actual.vx == step.vx ? velocity.vx : actual.vx * 480;
+    adjusted.vy = actual.vy == step.vy ? velocity.vy : actual.vy * 480;
+    adjusted.vz = actual.vz == step.vz ? velocity.vz : actual.vz * 480;
+
+    /* Rescale the resolved velocity to preserve the original horizontal speed. */
+    scratch = velocity.vx >> 6;
+    sum = scratch * scratch;
+    scratch = velocity.vz >> 6;
+    sum += scratch * scratch;
+    value = SquareRoot12(sum);
+    scratch = adjusted.vx >> 6;
+    sum = scratch * scratch;
+    scratch = adjusted.vz >> 6;
+    sum += scratch * scratch;
+    speed = SquareRoot12(sum);
+    magnitude = speed;
+    if (speed >> 6) {
+        value >>= 6;
+        magnitude = speed >> 6;
+    }
+    if (magnitude != 0) {
+        adjusted.vx = adjusted.vx * value / magnitude;
+        adjusted.vy = adjusted.vy * value / magnitude;
+        adjusted.vz = adjusted.vz * value / magnitude;
+    } else {
+        speed = 0;
+        adjusted.vx = 0;
+        adjusted.vz = 0;
+    }
+
+    result = -1;
+    player->velocity.vx = adjusted.vx;
+    player->velocity.vy = adjusted.vy;
+    player->velocity.vz = adjusted.vz;
+    player->speed = speed;
+    current->y = new_position.vy;
+    func_800710A4((void *)player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    if (previous->surface != current->surface) {
+        player->surface.surface = current->surface;
+        player->location.entry = &D_800A323C[current->surface];
+        player->location.related[0] = player->location.entry->linked_entries[0];
+        player->location.related[1] = player->location.entry->linked_entries[1];
+        player->location.related[2] = player->location.entry->linked_entries[2];
+        player->location.x = ((int *)player->location.entry->unknown_00)[0];
+        player->location.y = ((int *)player->location.entry->unknown_00)[1];
+        player->location.z = ((int *)player->location.entry->unknown_00)[2];
+        func_800710A4((void *)player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+    }
+
+done:
+    current->kind = saved_kind;
+    current->word_18 = -1;
+    return result;
+}
+
+
+// FUNCTION: VS.BIN:0x8006DF8C
+int func_8006DF8C(VECTOR *position, int surface_index, BpSurfaceState *surface, int alternate)
+{
+    VECTOR edge;
+    VECTOR to_position;
+    VECTOR cross;
+    VECTOR world;
+    SVECTOR local;
+    int *normal;
+    SVECTOR *vertices;
+    BpSceneModelView *entry;
+    GsDOBJ2 *mesh;
+    BpModelObject *geometry;
+    int edge_index;
+    int collinear;
+    int height;
+    int hit;
+
+    world = *position;
+    entry = (BpSceneModelView *)D_800A323C + surface_index;
+    normal = surface->normal;
+    vertices = &surface->offset;
+    if (alternate == 0) {
+        mesh = entry->objects[0].object;
+        geometry = (BpModelObject *)mesh->tmd;
+    } else {
+        mesh = entry->objects[3].object;
+        geometry = 0;
+        if (mesh != 0) {
+            geometry = (BpModelObject *)mesh->tmd;
+        }
+    }
+    local.vx = world.vx - entry->position[0];
+    local.vy = world.vy - entry->position[1];
+    local.vz = world.vz - entry->position[2];
+
+    edge_index = 0;
+    if (surface_index == surface->surface) {
+        VECTOR *edge_ptr;
+        VECTOR *offset_ptr;
+        VECTOR *cross_ptr;
+        SVECTOR *vertex;
+
+        /* Duplicate the first vertex to close the triangle. */
+        vertices[3] = vertices[0];
+        collinear = 3;
+        edge_ptr = &edge;
+        offset_ptr = &to_position;
+        cross_ptr = &cross;
+        vertex = vertices;
+        edge.vy = 0;
+        to_position.vy = 0;
+
+check_edge:
+        edge.vx = vertex[1].vx - vertex->vx;
+        edge.vz = vertex[1].vz - vertex->vz;
+        to_position.vx = local.vx - vertex->vx;
+        to_position.vz = local.vz - vertex->vz;
+        SBC_OUTER_PRODUCT(edge_ptr, offset_ptr, cross_ptr);
+        if (cross.vy < 0) {
+            goto check_polygon;
+        }
+        if (cross.vy == 0 && --collinear == 0) {
+            goto check_polygon;
+        }
+        edge_index++;
+        vertex++;
+        if (edge_index < 3) {
+            goto check_edge;
+        }
+    }
+
+check_polygon:
+    if (edge_index < 3) {
+        if (geometry != 0) {
+            hit = func_8006E290(geometry, &local, surface);
+            if ((short)hit < 0) {
+                surface_index = -1;
+            }
+        } else {
+            hit = 0xFFFF;
+            surface_index = -1;
+        }
+        height = (hit >> 16) + entry->position[1];
+        surface->word_54 = (short)hit;
+    } else {
+        int ny = normal[1];
+        int nx = normal[0];
+        int nz = normal[2];
+
+        ny = ny ? ny : 1;
+        height = (nx * (vertices->vx - local.vx) + ny * vertices->vy +
+                  nz * (vertices->vz - local.vz)) / ny;
+        height += entry->position[1];
+    }
+    surface->surface = surface_index;
+    *(VECTOR *)&surface->x = world;
+    return surface->height = height;
+}
+
+
+// FUNCTION: VS.BIN:0x80078B0C
+void func_80078B0C(GsOT *ot, void *buffer, int distance)
+{
+    enum { INVALID_SXY = 0x7FFF7FFF, COLUMNS = 16 };
+    MATRIX matrix;
+    volatile MATRIX *translation;
+    SVECTOR center;
+    SVECTOR *pole;
+    long ty, tz;
+    unsigned long matrix_address;
+    long projection = 0;
+    BpRingScratch *scratch;
+    long *screen;
+    short *texture_x;
+    unsigned short *texture_u;
+    BpRingRenderState *state;
+    GsOT_TAG *tag;
+    long control;
+    volatile void *transfer;
+    SVECTOR *vertex;
+    long *screen_out;
+    volatile long *flag_out;
+    long *flag;
+    long *pole_flag;
+
+    PushMatrix();
+    if (distance > 0) {
+        projection = ReadGeomScreen();
+        GsSetProjection(distance);
+    }
+
+    /* Keep the camera rotation and remove its translation for the dome. */
+    do {
+        matrix = D_80058EE0;
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        matrix_address = (unsigned long)&matrix;
+    } while (0);
+    /* Rejoin the address halves so GCC keeps one base for the GTE loads. */
+    translation = (volatile MATRIX *)((matrix_address & 0xFFFF0000UL) |
+                                      (unsigned short)matrix_address);
+    /* Reuse the TRX temporary for FLAG. The clobbers reserve scratch registers. */
+    transfer = translation;
+    control = translation->t[0];
+    ty = translation->t[1];
+    __asm__ volatile ("ctc2 %1, $5" : "=r" (transfer) : "r" (control), "0" (transfer), "r" (&matrix)
+                      : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+    tz = ((volatile MATRIX *)transfer)->t[2];
+    __asm__ volatile ("ctc2 %0, $6" : : "r" (ty)
+                      : "$12", "$13", "memory");
+    __asm__ volatile ("ctc2 %0, $7" : : "r" (tz)
+                      : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9",
+                        "$10", "$11", "$12", "$13", "$14", "memory");
+
+    /* Project the pole. Each RTPS runs while we prepare its packet or UVs. */
+    do {
+        center.vy = -4096;
+        center.vx = center.vz = 0;
+        pole = &center;
+    } while (0);
+    __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                      : "=r" (transfer) : "0" (pole), "m" (center)
+                      : "memory");
+    texture_x = ((BpRingScratch *)buffer)->texture_x;
+    /* Keep the load address live through RTPS. Reserve a scratch output
+       while preparing the ordering table and the FLAG destination. */
+    do {
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x180001"
+                          : "=r" (flag_out) : "r" (transfer) : "$2", "$3", "memory");
+        tag = ot->org + ((1 << ot->length) - 1);
+        scratch = buffer;
+        screen = scratch->screen;
+        texture_u = scratch->texture_u;
+        state = &scratch->state;
+        state->center = INVALID_SXY;
+        state->tag = tag;
+        state->next = D_80058ACC;
+        pole_flag = &state->flag;
+    } while (0);
+    __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                      : "=r" (control), "=r" (transfer) : "1" (pole_flag) : "memory");
+    *(volatile long *)transfer = control;
+    /* Keep the original screen address and the GTE transfer copy in
+       separate operands for each SWC2. Both addresses pass through unchanged. */
+    if (state->flag >= 0) {
+        screen_out = &state->center;
+        __asm__ volatile ("swc2 $14, 0(%0)"
+                          : "=r" (transfer), "=r" (screen_out)
+                          : "0" (screen_out), "1" (screen_out) : "memory");
+    }
+
+    /* The fan defines the first ring of screen positions for the quad strips.
+       Keep the transfer address live through each projection. The tied
+       FLAG address passes through CFC2 unchanged for the C store. */
+    state->vertex = 0;
+    state->column = 0;
+    do {
+        vertex = D_800A24A0 + state->vertex;
+        __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                          : "=r" (transfer) : "0" (vertex), "m" (*vertex)
+                          : "$2", "$14", "$15", "memory");
+        screen[state->column] = INVALID_SXY;
+        __asm__ volatile ("cop2 0x180001" : : "r" (transfer) : "memory");
+        texture_x[state->column] = state->column * 47;
+        texture_u[state->column] = texture_x[state->column] & 127;
+        __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                          : "=r" (control), "=r" (transfer) : "1" (&state->flag) : "memory");
+        *(volatile long *)transfer = control;
+        if (state->flag >= 0) {
+            screen_out = &screen[state->column];
+            __asm__ volatile ("swc2 $14, 0(%0)"
+                              : "=r" (transfer), "=r" (screen_out)
+                              : "0" (screen_out), "1" (screen_out) : "memory");
+        }
+        if (state->column > 0 && state->center != INVALID_SXY &&
+            screen[state->column] != INVALID_SXY &&
+            screen[state->column - 1] != INVALID_SXY) {
+            POLY_F3 *packet = (POLY_F3 *)state->next;
+            state->next += sizeof(POLY_F3);
+            state->triangle = packet;
+            /* Copy the packed RGB word, then replace its last byte with the opcode. */
+            *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_800A24A4;
+            ((GsOT_TAG *)state->triangle)->num = 4;
+            state->triangle->code = 0x20;
+            *(long *)&state->triangle->x0 = state->center;
+            *(long *)&state->triangle->x1 = screen[state->column];
+            *(long *)&state->triangle->x2 = screen[state->column - 1];
+            ((GsOT_TAG *)state->triangle)->p = state->tag->p;
+            state->tag->p = (unsigned long)state->triangle;
+        }
+        state->vertex++;
+        state->column++;
+    } while (state->column < COLUMNS);
+    if (state->center != INVALID_SXY && screen[0] != INVALID_SXY &&
+        screen[COLUMNS - 1] != INVALID_SXY) {
+        POLY_F3 *packet = (POLY_F3 *)state->next;
+        state->next += sizeof(POLY_F3);
+        state->triangle = packet;
+        *(long *)&state->triangle->x0 = state->center;
+        *(long *)&state->triangle->x1 = screen[0];
+        *(long *)&state->triangle->x2 = screen[COLUMNS - 1];
+        *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_800A24A4;
+        ((GsOT_TAG *)state->triangle)->num = 4;
+        state->triangle->code = 0x20;
+        ((GsOT_TAG *)state->triangle)->p = state->tag->p;
+        state->tag->p = (unsigned long)state->triangle;
+    }
+
+    /* Draw two flat rings. Update the previous row in place, one column
+       behind the projection, keeping its first point for the closing quad. */
+    state->row = 1;
+    do {
+        state->column = 0;
+        do {
+            vertex = D_800A24A0 + state->vertex;
+            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                              : "=r" (transfer) : "0" (vertex), "m" (*vertex)
+                              : "$2", "$14", "$15", "memory");
+            state->current = INVALID_SXY;
+            __asm__ volatile ("nop\n\tcop2 0x180001" : : "r" (transfer) : "memory");
+            state->quad = (POLY_F4 *)state->next;
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_800A24A4;
+            ((GsOT_TAG *)state->quad)->num = 5;
+            state->quad->code = 0x28;
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=r" (control), "=r" (transfer) : "1" (&state->flag) : "memory");
+            *(volatile long *)transfer = control;
+            if (state->flag >= 0) {
+                screen_out = &state->current;
+                __asm__ volatile ("swc2 $14, 0(%0)"
+                                  : "=r" (transfer), "=r" (screen_out)
+                                  : "0" (screen_out), "1" (screen_out) : "memory");
+            }
+            if (state->column == 0) {
+                state->first = screen[0];
+            } else {
+                if (state->current != INVALID_SXY && state->previous != INVALID_SXY &&
+                    screen[state->column] != INVALID_SXY &&
+                    screen[state->column - 1] != INVALID_SXY) {
+                    state->next += sizeof(POLY_F4);
+                    *(long *)&state->quad->x0 = state->previous;
+                    *(long *)&state->quad->x1 = state->current;
+                    *(long *)&state->quad->x2 = screen[state->column - 1];
+                    *(long *)&state->quad->x3 = screen[state->column];
+                    ((GsOT_TAG *)state->quad)->p = state->tag->p;
+                    state->tag->p = (unsigned long)state->quad;
+                }
+                screen[state->column - 1] = state->previous;
+            }
+            state->previous = state->current;
+            state->vertex++;
+            state->column++;
+        } while (state->column < COLUMNS);
+        if (screen[COLUMNS - 1] != INVALID_SXY && state->first != INVALID_SXY &&
+            state->previous != INVALID_SXY && screen[0] != INVALID_SXY) {
+            POLY_F4 *packet = (POLY_F4 *)state->next;
+            state->next += sizeof(POLY_F4);
+            state->quad = packet;
+            *(long *)&state->quad->x0 = screen[COLUMNS - 1];
+            *(long *)&state->quad->x1 = state->first;
+            *(long *)&state->quad->x2 = state->previous;
+            *(long *)&state->quad->x3 = screen[0];
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_800A24A4;
+            ((GsOT_TAG *)state->quad)->num = 5;
+            state->quad->code = 0x28;
+            ((GsOT_TAG *)state->quad)->p = state->tag->p;
+            state->tag->p = (unsigned long)state->quad;
+        }
+        screen[COLUMNS - 1] = state->previous;
+        state->row++;
+    } while (state->row < 3);
+
+    /* Six textured rings use the same wraparound strip order. */
+    state->v_start = 0;
+    state->row = 1;
+    do {
+        state->column = 0;
+        state->v_end = ((state->row + 1) * 255) / 7;
+        do {
+            vertex = D_800A24A0 + state->vertex;
+            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                              : "=r" (transfer) : "0" (vertex), "m" (*vertex)
+                              : "$2", "$14", "$15", "memory");
+            state->textured = (POLY_FT4 *)state->next;
+            __asm__ volatile ("cop2 0x180001" : "=r" (flag) : "r" (transfer) : "memory");
+            ((GsOT_TAG *)state->textured)->num = 9;
+            state->textured->code = 0x2C;
+            state->textured->clut = 0x7FF0;
+            do {
+                flag = &state->flag;
+                state->current = INVALID_SXY;
+            } while (0);
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=r" (control), "=r" (transfer) : "1" (flag) : "memory");
+            *(volatile long *)transfer = control;
+            if (state->flag >= 0) {
+                screen_out = &state->current;
+                __asm__ volatile ("swc2 $14, 0(%0)"
+                                  : "=r" (transfer), "=r" (screen_out)
+                                  : "0" (screen_out), "1" (screen_out) : "memory");
+            }
+            if (state->column == 0) {
+                state->first = screen[0];
+            } else {
+                if (state->previous != INVALID_SXY && state->current != INVALID_SXY &&
+                    screen[state->column - 1] != INVALID_SXY &&
+                    screen[state->column] != INVALID_SXY) {
+                    state->next += sizeof(POLY_FT4);
+                    state->textured->r0 = state->textured->g0 = state->textured->b0 = 128;
+                    state->textured->tpage =
+                        ((((texture_x[state->column - 1] >> 1) + 640) & 0x3C0) >> 6) | 128;
+                    state->textured->u0 = state->textured->u2 = texture_u[state->column - 1];
+                    state->textured->v0 = state->textured->v1 = state->v_start;
+                    state->textured->u1 = state->textured->u3 =
+                        texture_u[state->column - 1]
+                        + texture_x[state->column] - texture_x[state->column - 1];
+                    state->textured->v2 = state->textured->v3 = state->v_end;
+                    *(long *)&state->textured->x0 = screen[state->column - 1];
+                    *(long *)&state->textured->x1 = screen[state->column];
+                    *(long *)&state->textured->x2 = state->previous;
+                    *(long *)&state->textured->x3 = state->current;
+                    ((GsOT_TAG *)state->textured)->p = state->tag->p;
+                    state->tag->p = (unsigned long)state->textured;
+                }
+                screen[state->column - 1] = state->previous;
+            }
+            state->previous = state->current;
+            state->vertex++;
+            state->column++;
+        } while (state->column < COLUMNS);
+        if (screen[COLUMNS - 1] != INVALID_SXY && state->first != INVALID_SXY &&
+            state->previous != INVALID_SXY && screen[0] != INVALID_SXY) {
+            POLY_FT4 *packet = (POLY_FT4 *)state->next;
+            state->next += sizeof(POLY_FT4);
+            state->textured = packet;
+            ((GsOT_TAG *)state->textured)->num = 9;
+            state->textured->code = 0x2C;
+            state->textured->r0 = state->textured->g0 = state->textured->b0 = 128;
+            state->textured->tpage =
+                ((((texture_x[COLUMNS - 1] >> 1) + 640) & 0x3C0) >> 6) | 128;
+            state->textured->clut = 0x7FF0;
+            state->textured->u0 = state->textured->u2 = texture_u[COLUMNS - 1];
+            state->textured->v0 = state->textured->v1 = state->v_start;
+            state->textured->u1 = state->textured->u3 =
+                texture_u[COLUMNS - 1] + (0xFF - (unsigned char)texture_x[COLUMNS - 1]);
+            state->textured->v2 = state->textured->v3 = state->v_end;
+            *(long *)&state->textured->x0 = screen[COLUMNS - 1];
+            *(long *)&state->textured->x1 = state->first;
+            *(long *)&state->textured->x2 = state->previous;
+            *(long *)&state->textured->x3 = screen[0];
+            ((GsOT_TAG *)state->textured)->p = state->tag->p;
+            state->tag->p = (unsigned long)state->textured;
+        }
+        screen[COLUMNS - 1] = state->previous;
+        state->v_start = state->v_end;
+        state->row++;
+    } while (state->row < 7);
+
+    D_80058ACC = state->next;
+    if (projection > 0) {
+        GsSetProjection(projection);
+    }
+    PopMatrix();
+}
+
+
+// FUNCTION: VS.BIN:0x800797E4
+void func_800797E4(GsOT *ot, int x, int y, int z, int one, void *scratch, int different)
+{
+    BpPointScratch *work;
+    BpRandomPoint *point;
+    MATRIX matrix;
+    volatile MATRIX *source;
+    unsigned long matrix_address;
+    long gte_value;
+    unsigned long gte_input;
+    long component;
+    volatile void *base;
+    PACKET *cursor;
+    unsigned long length;
+    unsigned long shift;
+
+    PushMatrix();
+    matrix = D_80058EE0;
+    do {
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        matrix_address = (unsigned long)&matrix;
+    } while (0);
+    /* Rejoin the address halves to keep a common base for the three GTE loads.
+     * The tied operands and clobbers reserve the transfer scratch registers. */
+    source = (volatile MATRIX *)((matrix_address & 0xFFFF0000UL) |
+                                (unsigned short)matrix_address);
+    base = source;
+    gte_value = source->t[0];
+    component = source->t[1];
+    __asm__ volatile ("ctc2 %1, $5"
+                      : "=r"(base) : "r"(gte_value), "0"(base), "r"(&matrix)
+                      : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+    gte_input = ((volatile MATRIX *)base)->t[2];
+    __asm__ volatile ("ctc2 %0, $6\n\tctc2 %1, $7"
+                      : : "r"(component), "r"(gte_input)
+                      : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13",
+                        "memory");
+
+    work = scratch;
+    do {
+        length = ot->length;
+        cursor = D_80058ACC;
+    } while (0);
+    shift = 12;
+    work->delta.vx = x;
+    work->delta.vy = y;
+    work->delta.vz = z;
+    do {
+        work->depth_shift = shift - length;
+        work->packets = cursor;
+        ((PrimitiveTag *)&work->draw_mode)->length = 1;
+    } while (0);
+    work->draw_mode.code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+        0xE1000820 : 0xE1000220;
+
+    point = D_800A3458;
+    for (work->index = 0; work->index < D_800A3244; work->index++, point++) {
+        DR_TPAGE *page;
+
+        point->position.vx -= work->delta.vx * 8;
+        point->position.vy -= work->delta.vy * 8;
+        if (!different)
+            point->position.vy += 200;
+        point->position.vz -= work->delta.vz * 8;
+
+        /* Convert the point from four fractional bits and pack X and Y for RTPS. */
+        do {
+            unsigned long address = (unsigned long)&point->position;
+
+            base = (SVECTOR *)((address & 0xFFFF0000UL) | (unsigned short)address);
+
+            gte_value = 0xFFFF0000;
+            component = ((const SVECTOR *)base)->vy;
+            gte_input = ((const SVECTOR *)base)->vx;
+            component = (unsigned long)component << 12;
+            component &= gte_value;
+
+            /* Packed Y has a zero low half. Its complement supplies the X mask. */
+            gte_input = (signed short)gte_input;
+            gte_value = (unsigned short)~component;
+            gte_input = (long)gte_input >> 4;
+            gte_input &= gte_value;
+            gte_input |= component;
+
+            component = ((const SVECTOR *)base)->vz;
+            __asm__ volatile ("mtc2 %2, $0"
+                              : "=r"(component), "=r"(base)
+                              : "r"(gte_input), "0"(component), "1"(base));
+            component >>= 4;
+            __asm__ volatile ("mtc2 %0, $1"
+                              : : "r"(component), "r"(base), "r"(gte_value) : "memory");
+        } while (0);
+        work->line = (LINE_G2 *)work->packets;
+        __asm__ volatile ("cop2 0x180001" : : : "memory"); /* RTPS */
+        ((PrimitiveTag *)work->line)->length = 4;
+        work->line->code = 0x52;
+        work->line->r0 = work->line->g0 = work->line->b0 = 0;
+
+        /* Carry the destination through the transfer and its delay slot. */
+        do {
+            __asm__ volatile ("cfc2 %1, $31\n\tnop"
+                              : "=r"(base), "=r"(gte_value) : "0"(&work->flags)
+                              : "memory");
+            *(volatile long *)base = gte_value;
+        } while (0);
+        if (work->flags >= 0) {
+            BpEffectScreen *screen = &work->screen;
+            /* The transfer uses a separate copy of the screen address. */
+            __asm__ volatile ("swc2 $14, 0(%0)"
+                              : "=r"(base), "=r"(screen) : "0"(&work->screen), "1"(&work->screen)
+                              : "memory");
+            if (point->previous_screen.packed != 0x7FFF7FFF &&
+                abs(point->previous_screen.position.vx - work->screen.position.vx) < 128 &&
+                abs(point->previous_screen.position.vy - work->screen.position.vy) < 128) {
+                /* Commit SZ3 / 4 before advancing the packet cursor. */
+                do {
+                    __asm__ volatile ("mfc2 %1, $19\n\tnop"
+                                      : "=r"(base), "=r"(gte_value) : "0"(&work->depth)
+                                      : "memory");
+                    gte_value >>= 2;
+                    *(volatile long *)base = gte_value;
+                } while (0);
+                work->packets += sizeof(LINE_G2);
+                *(unsigned int *)&work->line->x0 = point->previous_screen.packed;
+                *(unsigned int *)&work->line->x1 = work->screen.packed;
+                work->line->r1 = work->line->g1 = work->line->b1 = ~(work->depth >> 2);
+                page = (DR_TPAGE *)work->packets;
+                work->packets += sizeof(DR_TPAGE);
+                work->page = page;
+                *work->page = work->draw_mode;
+                work->tag = &ot->org[work->depth >> work->depth_shift];
+                ((PrimitiveTag *)work->line)->address = work->tag->p;
+                work->tag->p = (unsigned long)work->line;
+                ((PrimitiveTag *)work->page)->address = work->tag->p;
+                work->tag->p = (unsigned long)work->page;
+            }
+            if (!different)
+                point->previous_screen = work->screen;
+        } else {
+            point->previous_screen.packed = 0x7FFF7FFF;
+        }
+        if (different) {
+            point->position.vx += work->delta.vx * 8;
+            point->position.vy += work->delta.vy * 8;
+            point->position.vz += work->delta.vz * 8;
+        }
+    }
+    D_80058ACC = work->packets;
+    PopMatrix();
+}
+
+
+// FUNCTION: VS.BIN:0x8007C448
+POLY_FT4 *func_8007C448(unsigned long *tag, POLY_FT4 *packet, int value, int frame)
+{
+    int delay = 8;
+    int scale;
+    int x;
+    int width, height;
+    int offset_x, offset_y;
+    int bounds[4]; /* Reserved local quad workspace; no surviving accesses. */
+    POLY_FT4 *polygon;
+
+    scale = frame - delay;
+    if (scale >= 0) {
+        if (scale < 6) {
+            int remaining = 6 - scale;
+            offset_y = remaining * remaining * 2;
+            scale = remaining * 6 + 8;
+            width = (scale * 24) >> 3;
+            height = (scale * 16) >> 3;
+            offset_x = remaining * remaining * 4;
+        } else {
+            scale = 8;
+            offset_y = 0;
+            width = 24;
+            height = 16;
+            offset_x = 0;
+        }
+        polygon = packet++;
+        ((PrimitiveTag *)polygon)->length = 9;
+        polygon->code = 0x2c;
+        polygon->x0 = polygon->x2 = (offset_x += 24) - width / 2;
+        polygon->x1 = polygon->x3 = (width + 1) / 2 + offset_x;
+        polygon->y0 = polygon->y1 = (offset_y -= 24) - (height >> 1);
+        offset_y = (short)((height + 1) / 2 + offset_y);
+        polygon->y2 = polygon->y3 = offset_y;
+        polygon->u0 = polygon->u2 = 0x90;
+        polygon->u1 = polygon->u3 = 0xa8;
+        polygon->v0 = polygon->v1 = 0x2c;
+        polygon->v2 = polygon->v3 = 0x3c;
+        if (scale > 8) {
+            polygon->u1--;
+            polygon->u3--;
+            polygon->v2--;
+            polygon->v3--;
+        }
+        polygon->clut = 0x7332;
+        polygon->tpage = 0x36;
+        polygon->r0 = polygon->g0 = polygon->b0 = 128;
+        polygon->code |= 2;
+        ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+        ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+    }
+    x = 6;
+    do {
+        delay -= 2;
+        scale = frame - delay;
+        if (scale >= 0) {
+            if (scale < 6) {
+                int remaining = 6 - scale;
+                offset_y = remaining * remaining * 2;
+                scale = remaining * 6 + 8;
+                width = (scale * 12) >> 3;
+                height = (scale * 16) >> 3;
+                offset_x = x * offset_y / 12;
+            } else {
+                scale = 8;
+                offset_y = 0;
+                width = 12;
+                height = 16;
+                offset_x = 0;
+            }
+            polygon = packet++;
+            ((PrimitiveTag *)polygon)->length = 9;
+            polygon->code = 0x2c;
+            polygon->x0 = polygon->x2 = x - width / 2 + offset_x;
+            polygon->x1 = polygon->x3 = x + (width + 1) / 2 + offset_x;
+            polygon->y0 = polygon->y1 = (offset_y -= 24) - (height >> 1);
+            height = (height + 1) / 2 + offset_y;
+            polygon->y2 = polygon->y3 = height;
+            offset_x = (value % 10) * 12;
+            offset_y = offset_x + 128;
+            polygon->u0 = polygon->u2 = offset_y;
+            offset_y = offset_x + 140;
+            polygon->u1 = polygon->u3 = offset_y;
+            polygon->v0 = polygon->v1 = 0xb0;
+            polygon->v2 = polygon->v3 = 0xc0;
+            if (scale > 8) {
+                polygon->u1--;
+                polygon->u3--;
+                polygon->v2--;
+                polygon->v3--;
+            }
+            polygon->clut = 0x7332;
+            polygon->tpage = 0x36;
+            polygon->r0 = polygon->g0 = polygon->b0 = 128;
+            ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+            ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+        }
+        value /= 10;
+        x -= 12;
+    } while (value > 0);
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x8008778C
+unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, int x,
+                            int y, int scale, int mode, int fade)
+{
+    BpRecordColors colors = D_80097128;
+    CVECTOR color;
+    BackgroundTextures textures = D_80097130;
+    int pulse;
+    int draw_y;
+    int remaining;
+    int row;
+    int column_x;
+    unsigned char *label = D_80097144;
+
+    pulse = 32 - (D_80047DC0 & 31);
+    remaining = scale * 92 / 256;
+    draw_y = y + 60;
+
+    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[0], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    color = colors.entries[0];
+    if (mode) {
+        BpRecordHighlight *highlight = (BpRecordHighlight *)mode;
+        if (highlight->selected >= 0 || highlight->flags[0] ||
+            highlight->flags[1] || highlight->flags[2]) {
+            color.r += (200 - color.r) * pulse / 32;
+            color.g += (200 - color.g) * pulse / 32;
+            color.b += (200 - color.b) * pulse / 32;
+        }
+    }
+    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, draw_y, textures.entries[0].w, textures.entries[0].h,
+        3, &color, 128, 0);
+
+    draw_y += 22;
+    row = 0;
+    do {
+        /* D_80057670 addresses the first 12-byte row after the three split times. */
+        packet = func_800888D4(ot, packet, x + 24, draw_y, row,
+                    (unsigned int *)((unsigned char *)&D_80057664[selection].words[3] + row * 12),
+                    mode && row == ((BpRecordHighlight *)mode)->selected);
+        packet = (unsigned char *)func_80088CF4(ot, (SPRT *)packet, x + 52, draw_y,
+                    *(unsigned int *)((unsigned char *)D_80057670 + row * 12 +
+                                      selection * sizeof(CardGameRecord)),
+                    mode && row == ((BpRecordHighlight *)mode)->selected);
+        color = colors.entries[0];
+        if (mode && row == ((BpRecordHighlight *)mode)->selected) {
+            color.r += (255 - color.r) * fade / 255;
+            color.g += (255 - color.g) * fade / 255;
+            color.b += (255 - color.b) * fade / 255;
+        }
+        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, draw_y, 272, 16, 3, &color, 128, 0);
+        if (remaining == 0) {
+            return packet;
+        }
+        if (remaining < 22) {
+            draw_y += remaining;
+            remaining = 0;
+        } else {
+            draw_y += 22;
+            remaining -= 22;
+        }
+        row++;
+    } while (row < 3);
+
+    if (remaining < 4) {
+        draw_y += remaining;
+        remaining = 0;
+    } else {
+        draw_y += 4;
+        remaining -= 4;
+    }
+    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[1], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, draw_y, textures.entries[1].w, textures.entries[1].h,
+        3, &colors.entries[1], 128, 0);
+
+    if (remaining < 22) {
+        draw_y += remaining;
+    } else {
+        draw_y += 22;
+    }
+    column_x = x + 24;
+    row = 0;
+    do {
+        /* The second character of the label is the split number. */
+        D_80097145 = row + '1';
+        packet = func_80088EE0(ot, packet, column_x, draw_y, label);
+        column_x += 20;
+        packet = (unsigned char *)func_80088CF4(ot, (SPRT *)packet, column_x, draw_y,
+                    D_80057664[selection].words[row],
+                    mode && ((BpRecordHighlight *)mode)->flags[row] != 0);
+        column_x += 74;
+        row++;
+    } while (row < 3);
+
+    return ((BpRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
+}
+
+
+// FUNCTION: VS.BIN:0x80087DE8
+unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, int x,
+                            int y, int scale, int mode, int fade)
+{
+    BpRecordColors colors = D_80097148;
+    CVECTOR color;
+    BackgroundTextures textures = D_80097150;
+    int extra;
+    int pulse;
+    int row;
+    int remaining;
+    int current_y;
+
+    extra = ((unsigned char *)D_80057664[selection].words)[0x9e] != 0;
+    pulse = 32 - (D_80047DC0 & 31);
+    remaining = ((extra + 4) * 22 + 4) * scale / 256;
+    current_y = y + 60;
+    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, current_y, &textures.entries[0], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    color = colors.entries[0];
+    if (mode) {
+        BpScoreHighlight *highlight = (BpScoreHighlight *)mode;
+        if (highlight->row >= 0 || highlight->total) {
+            color.r += (200 - color.r) * pulse / 32;
+            color.g += (200 - color.g) * pulse / 32;
+            color.b += (200 - color.b) * pulse / 32;
+        }
+    }
+    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, current_y, textures.entries[0].w, textures.entries[0].h,
+        3, &color, 128, 0);
+
+    current_y += 22;
+    row = 0;
+    do {
+        /* D_80057694 points at the first 12-byte score row. */
+        packet = func_800888D4(ot, packet, x + 24, current_y, row,
+                    (unsigned int *)((unsigned char *)&D_80057664[selection].words[12] + row * 12),
+                    mode && row == ((BpScoreHighlight *)mode)->row);
+        packet = (unsigned char *)func_80088F68(ot, (SPRT *)packet, x + 60, current_y,
+                    *(unsigned int *)((unsigned char *)D_80057694 + row * 12 +
+                                      selection * sizeof(CardGameRecord)),
+                    mode && row == ((BpScoreHighlight *)mode)->row, 2);
+        color = colors.entries[0];
+        if (mode && row == ((BpScoreHighlight *)mode)->row) {
+            color.r += ((255 - color.r) * fade) / 255;
+            color.g += ((255 - color.g) * fade) / 255;
+            color.b += ((255 - color.b) * fade) / 255;
+        }
+        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, current_y, 272, 16, 3, &color, 128, 0);
+        if (remaining == 0) {
+            return packet;
+        }
+        if (remaining < 22) {
+            current_y += remaining;
+            remaining = 0;
+        } else {
+            current_y += 22;
+            remaining -= 22;
+        }
+        row++;
+    } while (row < 3);
+    if (remaining < 4) {
+        current_y += remaining;
+        remaining = 0;
+    } else {
+        current_y += 4;
+        remaining -= 4;
+    }
+    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, current_y, &textures.entries[1], 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = (unsigned char *)func_80088F68(ot, (SPRT *)packet, x + 120, current_y,
+                D_80057664[selection].words[30],
+                mode && ((BpScoreHighlight *)mode)->total != 0, 2);
+    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, current_y, textures.entries[1].w + 56, textures.entries[1].h,
+        3, &colors.entries[1], 128, 0);
+    for (row = 0; row < extra + 1; row++) {
+        if (remaining < 22) {
+            current_y += remaining;
+            remaining = 0;
+        } else {
+            current_y += 22;
+            remaining -= 22;
+        }
+        packet = func_80088EE0(ot, packet, x + 24, current_y,
+                    (unsigned char *)&D_80057664[selection].words[31] + row * 34);
+        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, current_y, 272, 16, 3, &colors.entries[1], 128, 0);
+    }
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x80088474
+unsigned char *func_80088474(u_long *ot, unsigned char *packet, int selection, int x,
+                            int y, int scale, int mode, int shade)
+{
+    CVECTOR base = D_80097164;
+    CVECTOR color;
+    SpriteTexture texture = D_80097168;
+    int remaining;
+    int row_y;
+    int pulse;
+    int row;
+
+    pulse = 32 - (D_80047DC0 & 31);
+    remaining = 44 * scale / 256;
+    row_y = y + 60;
+    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+        ot, (SPRT *)packet, x + 24, row_y, &texture, 128);
+    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, texture.tpage);
+    color = base;
+    if (mode && ((BpRecordSelection *)mode)->row >= 0) {
+        color.r += (200 - color.r) * pulse / 32;
+        color.g += (200 - color.g) * pulse / 32;
+        color.b += (200 - color.b) * pulse / 32;
+    }
+    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        ot, packet, x + 24, row_y, texture.w, texture.h, 3, &color, 128, 0);
+
+    row_y += 22;
+    row = 0;
+    do {
+        /* D_800576B8 points at the first 12-byte row at record offset 0x54. */
+        packet = func_800888D4(ot, packet, x + 24, row_y, row,
+                    (unsigned int *)((unsigned char *)&D_80057664[selection].words[21] + row * 12),
+                    mode && row == ((BpRecordSelection *)mode)->row);
+        packet = (unsigned char *)func_80088F68(ot, (SPRT *)packet, x + 60, row_y,
+                    *(unsigned int *)((unsigned char *)D_800576B8 + row * 12 +
+                                      selection * sizeof(CardGameRecord)),
+                    mode && row == ((BpRecordSelection *)mode)->row, 1);
+        color = base;
+        if (mode && row == ((BpRecordSelection *)mode)->row) {
+            color.r += (255 - color.r) * shade / 255;
+            color.g += (255 - color.g) * shade / 255;
+            color.b += (255 - color.b) * shade / 255;
+        }
+        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+            ot, packet, x + 24, row_y, 272, 16, 3, &color, 128, 0);
+        if (remaining == 0) {
+            return packet;
+        }
+        if (remaining < 22) {
+            row_y += remaining;
+            remaining = 0;
+        } else {
+            row_y += 22;
+            remaining -= 22;
+        }
+        row++;
+    } while (row < 3);
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x800893A4
+int func_800893A4(int event, int first, int second, int time,
+                  int total, int score, int *splits, unsigned int best,
+                  char *text_a, char *text_b)
+{
+    BpRecordResults results;
+    SelectionRecord *entry_data;
+    SelectionRecord *model;
+    BpGameRecord *record;
+    int category;
+    int unlock;
+    unsigned int unlock_value;
+    int i, j;
+    int copying;
+    int result;
+
+    unlock = -1;
+    unlock_value = 0;
+    ((unsigned char *)&D_800A3258)[0] =
+    ((unsigned char *)&D_800A3258)[1] =
+    ((unsigned char *)&D_800A3258)[2] =
+    ((unsigned char *)&D_800A3258)[3] = 0x20;
+    record = (BpGameRecord *)&D_80057664[event];
+    model = 0;
+    results.values[0] = time;
+    results.values[1] = total;
+    results.values[2] = score;
+    if (*(short *)&D_800570EE == 0 && D_800570F0 == 0) {
+        results.tables[0] = record->tables[0];
+        results.tables[1] = record->tables[1];
+        results.tables[2] = record->tables[2];
+        results.descriptions[0] = text_a;
+        results.descriptions[1] = text_b;
+        results.before[0] = func_80089B40(D_800570F4.values[10]);
+        results.before[1] = func_80089B40(D_800570F4.values[11]);
+        results.before[2] = func_80089B40(D_800570F4.values[12]);
+        results.ranks[0] = func_8001DA98(&results.tables[0]->value, time);
+        results.ranks[1] = func_8001DAD4(&results.tables[1]->value, total);
+        results.ranks[2] = func_8001DAD4(&results.tables[2]->value, score);
+        if (results.ranks[0] < 0) {
+            if (results.ranks[1] < 0) {
+                category = -1;
+                if (results.ranks[2] >= 0) category = 2;
+            } else category = 1;
+        } else category = 0;
+        if (results.ranks[0] == 0)
+            D_800570F4.values[10] |= 1 << event;
+        if (results.ranks[1] == 0)
+            D_800570F4.values[11] |= 1 << event;
+        if (results.ranks[2] == 0)
+            D_800570F4.values[12] |= 1 << event;
+        for (i = 0; i < 3; i++) {
+            if ((unsigned int)splits[i] < record->splits[i]) {
+                record->splits[i] = splits[i];
+                results.improved[i] = 1;
+                D_80047D14 = 1;
+            } else {
+                results.improved[i] = 0;
+            }
+        }
+        if (record->best < best) {
+            D_80047D14 = 1;
+            record->best = best;
+            for (i = 0; i < 2; i++) {
+                copying = 1;
+                for (j = 0; j < 34; j++) {
+                    if (copying) {
+                        record->descriptions[i][j] = results.descriptions[i][j];
+                        if (record->descriptions[i][j] == 0) {
+                            copying = 0;
+                        }
+                    } else {
+                        record->descriptions[i][j] = 0;
+                    }
+                }
+            }
+            results.improved[3] = 1;
+        } else {
+            results.improved[3] = 0;
+        }
+    } else {
+        results.ranks[0] = results.ranks[1] = results.ranks[2] = -1;
+        category = -1;
+        results.improved[0] = results.improved[1] = results.improved[2] = 0;
+        results.improved[3] = 0;
+    }
+    if (category >= 0) {
+        D_80047D14 = 1;
+        for (i = 0; i < 3; i++) {
+            if (results.ranks[i] >= 0) {
+                for (j = 2; j > results.ranks[i]; j--) {
+                    results.tables[i][j] = results.tables[i][j - 1];
+                }
+                results.tables[i][results.ranks[i]].value = results.values[i];
+                results.tables[i][results.ranks[i]].name = 0x40404040;
+                results.tables[i][results.ranks[i]].character = first;
+                results.tables[i][results.ranks[i]].option = second;
+            }
+        }
+        func_8001E968(D_8009724C, &entry_data, 0);
+        func_8001E968(D_80097260, &model, 0);
+        func_80017074(18, 2);
+        func_80015E18(0x20000, 23);
+        func_80089B78(entry_data, &results.tables[category][results.ranks[category]].name,
+                      category, event, results.values);
+        D_800A3258 = results.tables[category][results.ranks[category]].name;
+        func_8001F378(entry_data);
+        for (i = category + 1; i < 3; i++) {
+            if (results.ranks[i] >= 0) {
+                results.tables[i][results.ranks[i]].name = results.tables[category][results.ranks[category]].name;
+            }
+        }
+        func_80086DE0(1, event, category, (int)results.values);
+        results.after[0] = func_80089B40(D_800570F4.values[10]);
+        results.after[1] = func_80089B40(D_800570F4.values[11]);
+        results.after[2] = func_80089B40(D_800570F4.values[12]);
+        if ((D_800570F4.values[7] & 1) == 0 && results.before[1] == 4 && results.after[1] == 5) {
+            D_800570F4.values[7] |= 1;
+            unlock_value = func_8008D74C(0, (int)model);
+            unlock = 0;
+            D_80047D14 = 1;
+        }
+        if ((D_800570F4.values[7] & 2) == 0 && results.before[2] == 4 && results.after[2] == 5) {
+            D_800570F4.values[7] |= 2;
+            unlock_value = func_8008D74C(1, (int)model);
+            unlock = 1;
+            D_80047D14 = 1;
+        }
+        if ((D_800570F4.values[7] & 4) == 0 && results.before[0] == 4 && results.after[0] == 5) {
+            D_800570F4.values[7] |= 4;
+            unlock_value = func_8008D74C(2, (int)model);
+            unlock = 2;
+            D_80047D14 = 1;
+        }
+        if ((D_800570F4.values[6] & 64) == 0 && results.after[0] == 10 && results.after[1] == 10 && results.after[2] == 10) {
+            D_800570F4.values[6] |= 64;
+            D_80047D14 = 1;
+        }
+    } else {
+        func_80017074(18, 2);
+        func_80086DE0(0, event, 0, (int)results.values);
+    }
+    result = func_8008A7B8(unlock, model, unlock_value, event, results.values);
+    if (model) func_8001F378(model);
+    func_8001728C();
+    return result;
+}
+
+
+// FUNCTION: VS.BIN:0x80089B78
+int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
+                  int course, unsigned int *results)
+{
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    CVECTOR color;
+    unsigned char letters[4];
+    int animation[4];
+    SpriteTexture texture;
+    RECT text_texture;
+    CVECTOR text_color;
+    int scroll;
+    int flash;
+    int index;
+    int count;
+    unsigned char selected;
+    unsigned char previous_letter;
+    int finish;
+    int repeat = 0;
+    unsigned int buttons;
+    RenderBuffer *buffer;
+    unsigned int pressed;
+    int i;
+    int x, y, scale;
+    unsigned char *saved_name;
+
+    texture = D_80097274;
+    text_texture = D_80097280;
+    text_color = D_80097288;
+    func_80012868(buffers, 0x2000);
+    /* Group the two ordering-table stores with the initial name setup. */
+    do {
+        *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+        *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+        count = 0;
+        saved_name = (unsigned char *)D_800570F4.values;
+    } while (0);
+    /* The saved name occupies the first four bytes of the settings. */
+    if (saved_name[0]) {
+        selected = 47;
+        *name = *(unsigned int *)saved_name;
+    } else {
+        *name = 0x40404040;
+        selected = 0;
+    }
+
+    scroll = 0;
+    previous_letter = 0;
+    letters[0] = letters[1] = letters[2] = letters[3] = 0;
+    animation[0] = animation[1] = animation[2] = animation[3] = -1;
+    finish = -1;
+    flash = 0;
+    buttons = -1;
+    index = D_8004534C;
+
+    do {
+        unsigned int previous = buttons;
+        buttons = func_8001B320(0, 0);
+        pressed = buttons ^ (previous & buttons);
+        if (!(buttons & 0xa000)) {
+            repeat = 0;
+        }
+        if (finish < 0) {
+            if (((buttons & 0x2000) && repeat < 2) || (pressed & 0x2000)) {
+                func_80015B70(19, 128);
+                scroll = 16;
+                previous_letter = selected;
+                selected = (selected + 1) % 48;
+                repeat = repeat ? 12 : 24;
+            }
+            if (((buttons & 0x8000) && repeat < 2) || (pressed & 0x8000)) {
+                func_80015B70(19, 128);
+                scroll = -16;
+                previous_letter = selected;
+                selected = (selected + 47) % 48;
+                repeat = repeat ? 12 : 24;
+            }
+            if (pressed & 0x40) {
+                letters[count] = selected;
+                animation[count] = 16;
+                if (count == 3 || selected == 47) {
+                    finish = 17;
+                } else {
+                    for (i = count; i < 4; i++) {
+                        ((unsigned char *)name)[i] = 0x40;
+                    }
+                }
+                if (selected == 47) {
+                    func_80015B70(22, 128);
+                    flash = 32;
+                } else {
+                    func_80015B70(20, 128);
+                }
+                count++;
+            }
+        } else if (pressed & 0x800) {
+            finish = 1;
+        }
+        if ((pressed & 0x30) && count > 0 && finish < 0 && count < 4) {
+            func_80015B70(21, 128);
+            count--;
+            animation[count] = -1;
+            finish = -1;
+            ((unsigned char *)name)[count] = 0x40;
+        }
+
+        buffer = &buffers[index];
+        *(void **)buffer->unknown_78 = buffer->allocation;
+        ClearOTag(*(u_long **)buffer->unknown_70, 3);
+        *(void **)buffer->unknown_78 = func_80012950(*(u_long **)buffer->unknown_70 + 1,
+            *(SPRT **)buffer->unknown_78, 16, 16, &texture, 128);
+        *(void **)buffer->unknown_78 = func_80012B6C(*(u_long **)buffer->unknown_70 + 1,
+            *(DR_TPAGE **)buffer->unknown_78, texture.tpage);
+        *(void **)buffer->unknown_78 = func_80012C30(*(u_long **)buffer->unknown_70 + 1,
+            *(unsigned char **)buffer->unknown_78, &text_texture, 0x733e,
+            128, 24, D_80047DC4[course], &text_color, 0);
+
+        /* results points to BpRecordResults.values, followed by the three ranks. */
+        switch (category) {
+        case 0:
+            *(void **)buffer->unknown_78 = func_8008778C(*(u_long **)buffer->unknown_70 + 1,
+                *(unsigned char **)buffer->unknown_78, course, 0, 0, 256, (int)results, flash * 255 / 32);
+            break;
+        case 1:
+            *(void **)buffer->unknown_78 = func_80087DE8(*(u_long **)buffer->unknown_70 + 1,
+                *(unsigned char **)buffer->unknown_78, course, 0, 0, 256, (int)results, flash * 255 / 32);
+            break;
+        case 2:
+            *(void **)buffer->unknown_78 = func_80088474(*(u_long **)buffer->unknown_70 + 1,
+                *(unsigned char **)buffer->unknown_78, course, 0, 0, 256, (int)results, flash * 255 / 32);
+            break;
+        }
+        if (finish < 0) {
+            i = __builtin_abs((D_80047DC0 + 16) % 32 - 16);
+            switch ((unsigned short)((D_80047DC0 >> 5) % 3)) {
+            case 0:
+                color.r = i * 12;
+                color.g = i * 4;
+                color.b = i * 4;
+                break;
+            case 1:
+                color.r = i * 4;
+                color.g = i * 12;
+                color.b = i * 4;
+                break;
+            case 2:
+                color.r = i * 4;
+                color.g = i * 4;
+                color.b = i * 12;
+                break;
+            }
+            *(void **)buffer->unknown_78 = func_8001DD60(*(u_long **)buffer->unknown_70 + 2,
+                *(TILE_16 **)buffer->unknown_78, ((int *)results)[category + 3], count, &color);
+        }
+
+        i = 0;
+        if (scroll) {
+            unsigned char old_tint;
+            i = __builtin_abs(scroll);
+            if (i >= 8) color.b = (i - 8) * 12;
+            else color.b = 0;
+            old_tint = color.b;
+            color.r = i * 6;
+            color.g = color.b = old_tint;
+            *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, 160, 120, previous_letter, 4096, &color);
+            if (scroll > 0) {
+                unsigned char tint;
+                if (i <= 8) color.g = (8 - i) * 12;
+                else color.g = 0;
+                scroll--;
+                tint = color.g;
+                color.b = (16 - i) * 6;
+                color.r = color.g = tint;
+                i = scroll * scroll;
+            } else {
+                unsigned char tint;
+                if (i <= 8) color.b = (8 - i) * 12;
+                else color.b = 0;
+                scroll++;
+                tint = color.b;
+                color.g = (16 - i) * 6;
+                color.r = color.b = tint;
+                i = -scroll * scroll;
+            }
+        } else {
+            color.r = color.g = color.b = 96;
+        }
+        if (finish < 0) {
+            *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, i + 160, 120, selected, 4096, &color);
+        }
+
+        /* Move each confirmed glyph from the center to its position in the record. */
+        for (i = 0; i < 4; i++) {
+            if (animation[i] >= 0) {
+                if (letters[i] < 47) {
+                    if (i < 3) {
+                        color.r = color.g = color.b =
+                            (16 - animation[i]) * 255 / 16;
+                    } else {
+                        color.r = color.g = color.b =
+                            96 + (16 - animation[i]) * 159 / 16;
+                    }
+                    x = (i * 16 - 32) * (16 - animation[i]) / 16 + 160;
+                    y = ((((int *)results)[category + 3] + 1) * 22 - 52) * (16 - animation[i]) / 16 + 120;
+                    scale = animation[i] * 224 + 512;
+                    *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                        *(unsigned char **)buffer->unknown_78, (TriangleImage *)data,
+                        x, y, letters[i], scale, &color);
+                    if (--animation[i] == -1) {
+                        if (letters[i] < 47) {
+                            ((unsigned char *)name)[i] = D_80047D6C[letters[i]];
+                        }
+                        flash = 16;
+                        if (i == 3) {
+                            flash = 32;
+                            func_80015B70(22, 128);
+                        }
+                    }
+                } else {
+                    color.r = color.g = color.b = animation[i] * 6;
+                    scale = (16 - animation[i]) * 320 + 4096;
+                    *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                        *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, 160, 120, letters[i],
+                        scale, &color);
+                    --animation[i];
+                }
+            }
+        }
+
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(u_long **)buffer->unknown_70);
+        index = (index + 1) % 2;
+        D_80047DC0++;
+        if (finish > 0) finish--;
+        if (flash > 0) flash--;
+        if (repeat > 0) repeat--;
+    } while (finish != 0);
+
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
+    return 0;
+}
+
+
+// FUNCTION: VS.BIN:0x8008A7B8
+int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int course,
+                  unsigned int *results)
+{
+    int x = 0, y = 0;
+    RenderBuffer buffers[2];
+    u_long ordering_tables[2][3];
+    RECT font;
+    SpriteTexture texture;
+    CVECTOR color;
+    BpResultMenuChoices choices;
+    unsigned short offset[2];
+    int next_state;
+    int next_delay;
+    int alternate;
+    unsigned int previous;
+    int delay, selection, state, index;
+    unsigned int buttons, pressed;
+    int phase;
+    RenderBuffer *buffer;
+    DR_OFFSET *packet;
+
+    font = D_80097280;
+    texture = D_80097274;
+    color = D_80097288;
+    choices = D_8009728C;
+    func_80012868(buffers, 0x2000);
+    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    func_80015B70(15, 200);
+    state = 0;
+    delay = 28;
+    selection = 0;
+    index = D_8004534C;
+    buttons = -1;
+    alternate = D_800570F0 == 0;
+    do {
+        next_state = state;
+        next_delay = -1;
+        previous = buttons;
+        buttons = func_8001B320(0, 0);
+        pressed = buttons ^ (previous & buttons);
+        switch (state) {
+        case 0:
+            if (delay < 3) {
+                x = (delay - 2) * (delay - 2) - 4;
+                y = -x;
+            } else if ((phase = delay - 3) < 7) {
+                x = (delay - 7) * (delay - 7) - 16;
+                y = -x;
+            } else {
+                phase = delay - 10;
+                x = phase * -256 / 19;
+                y = phase * 240 / 19;
+            }
+            if (delay == 0) {
+                next_state = 1;
+                next_delay = -1;
+            }
+            break;
+        case 1:
+            y = 0;
+            x = 0;
+            if (pressed & 0x40) {
+                func_80015B70(18, 128);
+                if (choices.entries[selection][alternate] == state) {
+                    selection = 0;
+                    func_80060844((const unsigned char *)&D_800A3258);
+                    alternate = 0;
+                    D_800570E8 = 1;
+                } else {
+                    next_state = -1;
+                }
+            } else if ((pressed & 0x1000) && selection > 0) {
+                func_80015B70(17, 128);
+                selection--;
+            } else if ((pressed & 0x4000) && selection < alternate + 2) {
+                func_80015B70(17, 128);
+                selection++;
+            }
+            break;
+        }
+        buffer = &buffers[index];
+        *(void **)buffer->unknown_78 = buffer->allocation;
+        ClearOTag(*(u_long **)buffer->unknown_70, 3);
+        if (state == 0) {
+            if (kind >= 0) {
+                packet = (*(DR_OFFSET **)buffer->unknown_78)++;
+                offset[0] = 0;
+                if (index == 0) offset[1] = 256;
+                else offset[1] = 0;
+                SetDrawOffset(packet, offset);
+                ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address;
+                ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address = (u_long)packet;
+                packet = func_8008D970(*(u_long **)buffer->unknown_70,
+                    *(void **)buffer->unknown_78, (int)model, kind, frame);
+                *(DR_OFFSET **)buffer->unknown_78 = packet + 1;
+                offset[0] = 160;
+                if (index != 0) offset[1] = 120;
+                else offset[1] = 376;
+                SetDrawOffset(packet, offset);
+                ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address;
+                ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address = (u_long)packet;
+            } else {
+                *(SPRT **)buffer->unknown_78 = func_80012950(*(u_long **)buffer->unknown_70,
+                    *(SPRT **)buffer->unknown_78, 16, 16, &texture, 128);
+                *(DR_TPAGE **)buffer->unknown_78 = func_80012B6C(*(u_long **)buffer->unknown_70,
+                    *(DR_TPAGE **)buffer->unknown_78, texture.tpage);
+                *(unsigned char **)buffer->unknown_78 = func_80012C30(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, &font, 0x733e, 128, 24,
+                    D_80047DC4[course], &color, 0);
+                *(unsigned char **)buffer->unknown_78 = func_8008778C(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, course, 0, 0, 0, (int)results, 0);
+                *(unsigned char **)buffer->unknown_78 = func_80087DE8(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, course, 0, 48, 0, (int)results, 0);
+                *(unsigned char **)buffer->unknown_78 = func_80088474(*(u_long **)buffer->unknown_70,
+                    *(unsigned char **)buffer->unknown_78, course, 0, 96, 0, (int)results, 0);
+            }
+        }
+        *(PACKET **)buffer->unknown_78 = func_8001DE20(
+            (GsOT_TAG *)(*(u_long **)buffer->unknown_70 + 1),
+            *(PACKET **)buffer->unknown_78, x, y, 0, 0);
+        *(SPRT **)buffer->unknown_78 = func_8008AE8C(*(u_long **)buffer->unknown_70 + 2,
+            *(SPRT **)buffer->unknown_78, x, y,
+            state == 0 ? -1 : choices.entries[selection][alternate], (int *)results, alternate);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&buffer->disp);
+        PutDrawEnv(&buffer->draw);
+        DrawOTag(*(u_long **)buffer->unknown_70);
+        index = (index + 1) % 2;
+        if (delay >= 0) delay--;
+        state = next_state;
+        if (next_delay >= 0) delay = next_delay;
+        frame++;
+        D_80047DC0++;
+    } while (state >= 0);
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = index;
+    return choices.entries[selection][alternate];
+}
+
+
+// FUNCTION: VS.BIN:0x8008B7A8
+PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                      int offset_x, int offset_y, int submenu, int selection,
+                      int *value, int active, int phase)
+{
+    /* This caller passes both coordinates as full words. */
+    BpRecordDrawSprite draw_sprite = (BpRecordDrawSprite)func_80012950;
+    CVECTOR color;
+    int scores[2][4];
+    DisplayTextureSet4 main_textures;
+    DisplayTextureSet4 sub_textures;
+    BpMessageTextures labels;
+    BpScoreLabelPositions positions;
+    DisplayTextureSet4 headings;
+    BpScoreHeadingPositions heading_positions;
+    int i, j;
+    int pulse, scale;
+    int (*source)[4];
+    int row_y;
+    CVECTOR *highlight;
+    int draw_scale;
+    TILE *tile;
+
+    main_textures = D_80097340;
+    sub_textures = D_80097368;
+    labels = D_80097390;
+    positions = D_800973CC;
+    headings = D_800973FC;
+    heading_positions = D_80097424;
+
+    pulse = __builtin_abs(phase % 32 - 16);
+    scale = (pulse - 4) * 192 + 4096;
+    color.r = 128;
+    color.g = color.b = 128 - pulse * 4;
+
+    for (i = 0; i < 6; i++) {
+        packet = (PACKET *)draw_sprite(
+            (unsigned long *)tag, (SPRT *)packet,
+            positions.entries[i][0] + x + offset_x,
+            positions.entries[i][1] + offset_y, &labels.entries[i], 128);
+        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            labels.entries[i].tpage);
+    }
+    for (i = 0; i < 2; i++) {
+        packet = (PACKET *)draw_sprite(
+            (unsigned long *)tag, (SPRT *)packet,
+            heading_positions.entries[i][0] + x + offset_x,
+            heading_positions.entries[i][1] + offset_y,
+            &headings.entries[active > 0 ? i + 2 : i], 128);
+        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            headings.entries[active > 0 ? i + 2 : i].tpage);
+    }
+
+    row_y = 48;
+    if (submenu == 0) {
+        for (i = 0; i < 4; i++) {
+            packet = (PACKET *)draw_sprite(
+                (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
+                y + row_y + offset_y, &main_textures.entries[i], 128);
+            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                main_textures.entries[i].tpage);
+            if (i == selection) {
+                int marker_x = main_textures.entries[i].w / 2 + 240;
+                int marker_y = row_y + main_textures.entries[i].h / 2 - 8;
+                int spacing = phase % 16 / 2 - 22;
+
+                packet = (PACKET *)func_800892B8((unsigned long *)tag, (SPRT_16 *)packet,
+                    marker_x, marker_y, main_textures.entries[i].w - spacing);
+            }
+            row_y += 16 + main_textures.entries[i].h;
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            packet = (PACKET *)draw_sprite(
+                (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
+                y + row_y + offset_y, &sub_textures.entries[i], 128);
+            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                sub_textures.entries[i].tpage);
+            if (i == selection) {
+                int marker_x = sub_textures.entries[i].w / 2 + 240;
+                int marker_y = row_y + sub_textures.entries[i].h / 2 - 8;
+                int spacing = phase % 16 / 2 - 22;
+
+                packet = (PACKET *)func_800892B8((unsigned long *)tag, (SPRT_16 *)packet,
+                    marker_x, marker_y, sub_textures.entries[i].w - spacing);
+            }
+            row_y += 16 + sub_textures.entries[i].h;
+        }
+    }
+
+    source = D_80058004;
+    if (active == 0) {
+        /* One four-byte counter separates D_80057FE0 from D_80058004. */
+        source = (int (*)[4])((unsigned long)source - sizeof(D_80057FE0) - sizeof(int));
+    }
+    for (i = 0; i < 2; i++) {
+        scores[i][0] = source[i][0];
+        scores[i][1] = source[i][1];
+        scores[i][2] = source[i][2];
+        scores[i][3] = source[i][3];
+    }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            if (value[0] == j && value[1] == i) {
+                draw_scale = scale;
+                highlight = &color;
+            } else {
+                draw_scale = 4096;
+                highlight = 0;
+            }
+            packet = func_8008C264(tag, packet, x + (116 + i * 56) + offset_x,
+                96 + j * 26 + offset_y, draw_scale, highlight, scores[i][j]);
+        }
+    }
+
+    /* Highlight only the higher of the two column totals. */
+    i = scores[0][0] + scores[0][1] + scores[0][2] + scores[0][3];
+    j = scores[1][0] + scores[1][1] + scores[1][2] + scores[1][3];
+    packet = func_8008C264(tag, packet, x + 116 + offset_x, offset_y + 200,
+        i > j ? scale : 4096, i > j ? &color : 0, i);
+    packet = func_8008C264(tag, packet, x + 172 + offset_x, offset_y + 200,
+        j > i ? scale : 4096, j > i ? &color : 0, j);
+
+    for (i = 0; i < 4; i++) {
+        tile = (TILE *)packet;
+        packet += sizeof(TILE);
+        ((PrimitiveTag *)tile)->length = 3;
+        tile->code = 0x60;
+        tile->w = 12;
+        tile->h = 3;
+        tile->x0 = x + 148 + offset_x;
+        tile->y0 = i * 26 + 95 + offset_y;
+        tile->r0 = tile->g0 = tile->b0 = 240;
+        ((PrimitiveTag *)tile)->address = tag->p;
+        tag->p = (unsigned long)tile;
+    }
+
+    tile = (TILE *)packet;
+    packet += sizeof(TILE);
+    ((PrimitiveTag *)tile)->length = 3;
+    tile->code = 0x60;
+    tile->w = 180;
+    tile->h = 2;
+    tile->x0 = x + 20 + offset_x;
+    tile->y0 = offset_y + 187;
+    tile->r0 = tile->g0 = tile->b0 = 240;
+    ((PrimitiveTag *)tile)->address = tag->p;
+    tag->p = (unsigned long)tile;
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x8008C264
+PACKET *func_8008C264(GsOT_TAG *tag, PACKET *packet, int x, int y,
+                      int scale, CVECTOR *color, int value)
+{
+    short offset;
+    int width, height;
+    POLY_FT4 *polygon;
+    PACKET *current;
+    int digit;
+
+    if (value < 10) {
+        offset = 8;
+    } else if (value < 100) {
+        offset = 12;
+    } else {
+        offset = 16;
+        if (value > 999) {
+            value = 999;
+        }
+    }
+    offset += x;
+    width = (scale * 8) >> 12;
+    height = (scale * 16) >> 12;
+
+    do {
+        digit = value % 10;
+        value /= 10;
+        polygon = (POLY_FT4 *)packet;
+        current = packet;
+        packet += sizeof(POLY_FT4);
+
+        ((PrimitiveTag *)polygon)->length = 9;
+        polygon->code = 0x2C;
+        polygon->x0 = polygon->x2 = offset - width / 2;
+        polygon->x1 = polygon->x3 = polygon->x0 + width;
+        polygon->y0 = polygon->y1 = y - height / 2;
+        polygon->y2 = polygon->y3 = polygon->y0 + height;
+
+        polygon->u0 = polygon->u2 = digit * 8 + 80;
+        polygon->u1 = polygon->u3 = polygon->u0 + 8 - (scale > 4096 ? 1 : 0);
+        polygon->v0 = polygon->v1 = 60;
+        polygon->v2 = polygon->v3 = polygon->v0 + 16 - (scale > 4096 ? 1 : 0);
+        polygon->clut = 0x7376;
+        polygon->tpage = 0x16;
+
+        if (color == 0) {
+            polygon->r0 = polygon->g0 = polygon->b0 = 128;
+        } else {
+            polygon->r0 = color->r;
+            polygon->g0 = color->g;
+            polygon->b0 = color->b;
+        }
+
+        offset -= 8;
+        ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
+        ((PrimitiveTag *)tag)->address = (unsigned long)current;
+    } while (value > 0);
+    return packet;
+}
+
+// FUNCTION: VS.BIN:0x8008C954
+int func_8008C954(int mode)
+{
+    RenderBuffer buffers[2];
+    unsigned long tables[2][3];
+    BpMenuParticle positions[160];
+    BpMenuParticle speeds[160];
+    CVECTOR particles[160];
+    int current_buffer;
+    int i;
+    int dx;
+    int state = 0;
+    int next_state;
+    int frame;
+    int selection = 0;
+    int highlight = 0;
+    int result = -1;
+    int y = 0;
+    int logo_y;
+    int scale = 0;
+    int shake = 0;
+    int shadow = 0;
+    int age = 0;
+    unsigned int input;
+    unsigned int previous_input;
+    unsigned int pressed;
+    DisplayTextureSet4 logos = D_80097460;
+    SpriteTexture border = D_80097488;
+    int offsets[2];
+    int offset;
+    RenderBuffer *current;
+
+    offsets[0] = -32;
+    offsets[1] = 0;
+    offset = *(mode ? &offsets[1] : &offsets[0]);
+    func_80012868(buffers, 0x8000);
+    *(unsigned long **)buffers[0].unknown_70 = tables[0];
+    *(unsigned long **)buffers[1].unknown_70 = tables[1];
+
+    for (i = 0; i < 160; i++) {
+        int x = rand() % logos.entries[mode].w + 112;
+        int top;
+        int r;
+
+        positions[i].x = (x - logos.entries[mode].w / 2) * 256;
+        r = rand();
+        top = logos.entries[mode].h / 2 - 120;
+        positions[i].y = (offset - top + r % logos.entries[mode].h) * 256;
+        positions[i].size = 0x300;
+        speeds[i].x = rand() % 0x1400 - 0xA00;
+        speeds[i].y = rand() % 0x1000 - 0xC00;
+        speeds[i].size = rand() % 16 + 4;
+        particles[i].r = rand() % 0x60 - 0x80;
+        particles[i].g = rand() % 0x60 + 0x20;
+        particles[i].b = rand() % 0x60 + 0x20;
+        particles[i].cd = 1;
+    }
+
+    frame = 0;
+    input = -1;
+    current_buffer = (D_8005AB3C + 1) % 2;
+    while (result < 0) {
+        next_state = state;
+        previous_input = input;
+        input = func_800756F4();
+        input |= func_800757A8(input);
+        pressed = input ^ (previous_input & input);
+        switch (state) {
+        case 0: {
+            int elapsed = frame - 15;
+            if (elapsed >= 0) {
+                shadow = 1;
+                if (elapsed == 0) {
+                    func_80015B70(0x17, 0x80);
+                    shake = 10;
+                }
+                if (elapsed < 0x1E) {
+                    scale = 4096 - ((frame - 30) * (frame - 30) - 225) * 48;
+                }
+                if (frame > 0x2C) {
+                    func_80015B70(0x18, 0x80);
+                    next_state = 1;
+                    shake = 0xE;
+                    func_80017074(0x12, 2);
+                }
+            } else {
+                scale = -1;
+                age = -1;
+            }
+            y = 0;
+            highlight = -1;
+            break;
+        }
+        case 1:
+            if ((pressed & 0x40) != 0) {
+                func_80015B70(0x12, 0x80);
+                result = selection;
+            } else if ((pressed & 0x1000) != 0 && selection > 0) {
+                func_80015B70(0x11, 0x80);
+                selection--;
+            } else if ((pressed & 0x4000) != 0 && selection < 2) {
+                func_80015B70(0x11, 0x80);
+                selection++;
+            }
+            y = 0;
+            scale = 0x1000;
+            highlight = selection;
+            break;
+        }
+        if (shake > 0) {
+            if ((frame & 1) == 0) {
+                y -= shake;
+            } else {
+                y += shake;
+            }
+            shake--;
+        }
+        logo_y = state == 0 ? 0 : y;
+        current = &buffers[current_buffer];
+        *(PACKET **)current->unknown_78 = current->allocation;
+        ClearOTag(*(unsigned long **)current->unknown_70, 3);
+
+        if (age >= 0) {
+            int fall = age * age / 12;
+
+            for (i = 0; i < 160; i++) {
+                if (particles[i].cd) {
+                    BpMenuParticle *p = &positions[i];
+                    int radius, dy, size;
+                    int angle = p->x + p->y + p->size;
+                    int sine = rsin(angle);
+                    int cosine = rcos(angle);
+                    POLY_F3 *triangle = *(POLY_F3 **)current->unknown_78;
+
+                    *(POLY_F3 **)current->unknown_78 = triangle + 1;
+                    ((PrimitiveTag *)triangle)->length = 4;
+                    triangle->code = 0x20;
+                    dx = -sine;
+                    size = p->size;
+                    radius = -3 * size;
+                    triangle->x0 = (p->x >> 8) + (dx * radius >> 21);
+                    dy = cosine;
+                    size = p->size;
+                    radius = -3 * size;
+                    triangle->y0 = (p->y >> 8) + (dy * radius >> 21) + fall;
+                    dy = cosine - sine;
+                    radius = 2 * p->size;
+                    triangle->x1 = (p->x >> 8) + (dy * radius >> 21);
+                    dy = sine + cosine;
+                    radius = 2 * p->size;
+                    triangle->y1 = (p->y >> 8) + (dy * radius >> 21) + fall;
+                    cosine *= 2;
+                    sine *= 2;
+                    triangle->x2 = (p->x >> 8) + ((-cosine - sine) * p->size >> 21);
+                    triangle->y2 = (p->y >> 8) + ((cosine - sine) * p->size >> 21) + fall;
+                    triangle->r0 = particles[i].r;
+                    triangle->g0 = particles[i].g;
+                    triangle->b0 = particles[i].b;
+                    ((PrimitiveTag *)triangle)->address = (*(PrimitiveTag **)current->unknown_70)[2].address;
+                    (*(PrimitiveTag **)current->unknown_70)[2].address = (unsigned long)triangle;
+                    p->x += speeds[i].x;
+                    if ((unsigned int)p->x > 0x14000 ||
+                        (((p->y += speeds[i].y) >> 8) + fall > 240)) {
+                        particles[i].cd = 0;
+                    } else {
+                        p->size += speeds[i].size;
+                    }
+                }
+            }
+        }
+        if (scale > 0) {
+            int draw_y;
+            *(POLY_FT4 **)current->unknown_78 = (void *)func_8007BA84(
+                (void *)(*(unsigned long **)current->unknown_70 + 2), (void *)*(POLY_FT4 **)current->unknown_78,
+                112, offset + (draw_y = logo_y + 120), (void *)&logos.entries[mode], scale, 0);
+        }
+        if (shadow) {
+            SPRT *sprite = *(SPRT **)current->unknown_78;
+            DR_TPAGE *page;
+            int top;
+
+            *(SPRT **)current->unknown_78 = sprite + 1;
+            ((PrimitiveTag *)sprite)->length = 4;
+            sprite->code = 0x64;
+            sprite->w = logos.entries[mode].w;
+            sprite->h = logos.entries[mode].h;
+            sprite->x0 = 112 - logos.entries[mode].w / 2;
+            top = logos.entries[mode].h / 2 - 120;
+            sprite->y0 = offset - top + y;
+            sprite->u0 = logos.entries[mode].u;
+            sprite->v0 = logos.entries[mode].v;
+            sprite->clut = logos.entries[mode].clut;
+            sprite->r0 = sprite->g0 = sprite->b0 = 0;
+            ((PrimitiveTag *)sprite)->address = (*(PrimitiveTag **)current->unknown_70)[1].address;
+            (*(PrimitiveTag **)current->unknown_70)[1].address = (unsigned long)sprite;
+
+            page = (*(DR_TPAGE **)current->unknown_78)++;
+            ((PrimitiveTag *)page)->length = 1;
+            page->code[0] = 0xE1000000 | ((GetGraphType() == 1 || GetGraphType() == 2) ?
+                (logos.entries[mode].tpage & 0x27FF) : (logos.entries[mode].tpage & 0x9FF));
+            ((PrimitiveTag *)page)->address = (*(PrimitiveTag **)current->unknown_70)[1].address;
+            (*(PrimitiveTag **)current->unknown_70)[1].address = (unsigned long)page;
+        }
+        if (mode) {
+            *(SPRT **)current->unknown_78 =
+                ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+                *(unsigned long **)current->unknown_70 + 2, *(SPRT **)current->unknown_78,
+                60, y + 48, &border, 128);
+            *(DR_TPAGE **)current->unknown_78 = func_80012B6C(
+                *(unsigned long **)current->unknown_70 + 2, *(DR_TPAGE **)current->unknown_78,
+                border.tpage);
+        }
+        {
+            SPRT *sprite = *(SPRT **)current->unknown_78;
+            unsigned long *ot = *(unsigned long **)current->unknown_70 + 2;
+            int phase = D_80047DC0;
+            BpMenuTextures panels;
+            SpriteTexture *start = panels.entries;
+            SpriteTexture *texture;
+            int row_y;
+
+            panels = D_80097440;
+            row_y = 48;
+            texture = start;
+
+draw_panel:
+            {
+                sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                          func_80012950)(ot, sprite, 240, row_y + y, texture, 128);
+                sprite = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)sprite, texture->tpage);
+                if ((int)texture == highlight * 10 + (int)start) {
+                    int pulse;
+                    int y_offset;
+                    sprite = (SPRT *)func_800892B8(ot, (SPRT_16 *)sprite,
+                        (dx = texture->w / 2 + 240),
+                        row_y + texture->h / 2 + (y_offset = y - 8),
+                        texture->w - (pulse = (phase % 16) / 2 - 22));
+                }
+                {
+                    int next_y = row_y + 16;
+                    int height = texture->h;
+                    ++texture;
+                    row_y = next_y + height;
+                }
+            }
+            if ((int)texture < (int)(start + 3)) {
+                goto draw_panel;
+            }
+            *(SPRT **)current->unknown_78 = sprite;
+        }
+        *(PACKET **)current->unknown_78 = func_8001DE20(
+            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
+            *(PACKET **)current->unknown_78, 0, 0, 0, y);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&current->disp);
+        PutDrawEnv(&current->draw);
+        DrawOTag(*(unsigned long **)current->unknown_70);
+        current_buffer = (current_buffer + 1) % 2;
+        D_80047DC0++;
+        state = next_state;
+        frame++;
+        age++;
+    }
+    DrawSync(0);
+    func_8001F378(buffers[0].allocation);
+    func_8001F378(buffers[1].allocation);
+    D_8004534C = current_buffer;
+    func_8001728C();
+    return result;
+}
+
+
+// FUNCTION: VS.BIN:0x8008D970
+DR_OFFSET *func_8008D970(u_long *ordering_table, void *cursor,
+                        int value, int mode, unsigned int frame)
+{
+    BpResultBarLimits limits = D_80097494;
+    CVECTOR colors[6];
+    SVECTOR rotation;
+    SPRT *sprite;
+    DR_TPAGE *page;
+    unsigned short index;
+    unsigned short width;
+    u_long command;
+    u_long tag;
+
+    rotation.vx = 0;
+    rotation.vz = 0;
+
+    colors[0].r = 0x40;
+    colors[1].r = 0;
+    colors[0].g = 0x7f;
+    colors[1].g = 0;
+    colors[0].b = 0x7f;
+    colors[1].b = 0x7f;
+
+    colors[2].r = 0x60;
+    colors[3].r = 0;
+    colors[2].g = 0x7f;
+    colors[3].g = 0x7f;
+    colors[2].b = 0x60;
+    colors[3].b = 0;
+
+    colors[4].r = 0xc0;
+    colors[5].r = 0x7f;
+    colors[4].g = 0x40;
+    colors[5].g = 0;
+    colors[4].b = 0x40;
+    colors[5].b = 0;
+
+    rotation.vy = frame * 48;
+    sprite = (SPRT *)func_8008E680(ordering_table, cursor, (u_long *)value,
+                                  &rotation, (short)mode);
+    sprite = func_8008DC30(ordering_table, sprite);
+    sprite = func_8008DD08(ordering_table, sprite, mode);
+    cursor = func_8008E02C(ordering_table, sprite);
+
+    for (index = 0; index < 3; index++) {
+        width = (unsigned short)frame * 3 / 2;
+        if (width > limits.entries[mode][index] * 9) {
+            width = limits.entries[mode][index] * 9;
+        }
+        cursor = func_8008E1FC(ordering_table, cursor, 220,
+                              (short)(index * 46 + 112), (short)width, &colors[index * 2]);
+    }
+
+    page = cursor;
+    cursor = page + 1;
+    ((PrimitiveTag *)page)->length = 1;
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        command = 0xe1001000 | (GetTPage(0, 1, 320, 0) & 0x27ff);
+    } else {
+        command = 0xe1000400 | (GetTPage(0, 1, 320, 0) & 0x9ff);
+    }
+    tag = page->tag;
+    page->code[0] = command;
+    page->tag = (tag & 0xff000000) | (*ordering_table & 0xffffff);
+    *ordering_table = (*ordering_table & 0xff000000) | ((unsigned int)page & 0xffffff);
+    return cursor;
+}
+
+
+// FUNCTION: VS.BIN:0x8008E1FC
+void *func_8008E1FC(u_long *ordering_table, void *cursor, short x, short y,
+                    short width, CVECTOR *colors)
+{
+    BpBarHeights heights = D_800974A8;
+    short remaining;
+    short red_step, green_step, blue_step;
+    short i;
+    short stride = 1, right = 1, left = 0;
+    POLY_F4 *quad;
+
+    red_step = (colors[1].r - colors[0].r) / 10;
+    green_step = (colors[1].g - colors[0].g) / 10;
+    blue_step = (colors[1].b - colors[0].b) / 10;
+    for (i = 0; i < (short)(width / 9); i++) {
+        quad = cursor;
+        cursor = quad + 1;
+        ((u_char *)&quad->tag)[3] = 5;
+        quad->code = 0x2a;
+        quad->r0 = colors[0].r + i * red_step;
+        quad->g0 = colors[0].g + i * green_step;
+        quad->b0 = colors[0].b + i * blue_step;
+        quad->x0 = x + (left * 8 - 160) + i * stride * 9;
+        quad->y0 = y - (heights.values[i] + 120);
+        quad->x1 = x + (short)(right * 8 - 160) + i * stride * 9;
+        quad->y1 = y - (heights.values[i] + 120);
+        quad->x2 = x + (left * 8 - 160) + i * stride * 9;
+        quad->y2 = y - 120;
+        quad->x3 = x + (short)(right * 8 - 160) + i * stride * 9;
+        quad->y3 = y - 120;
+        ((PrimitiveTag *)quad)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (u_long)quad;
+    }
+    remaining = width % 9;
+    i = width / 9;
+    if (remaining != 0) {
+        quad = cursor;
+        cursor = quad + 1;
+        ((u_char *)&quad->tag)[3] = 5;
+        quad->code = 0x2a;
+        quad->r0 = colors[0].r + i * red_step;
+        quad->g0 = colors[0].g + i * green_step;
+        quad->b0 = colors[0].b + i * blue_step;
+        quad->x0 = x + (short)(left * remaining - 160) + i * stride * 9;
+        quad->y0 = y - (heights.values[i] + 120);
+        quad->x1 = x + (short)(right * remaining - 160) + i * stride * 9;
+        quad->y1 = y - (heights.values[i] + 120);
+        quad->x2 = x + (short)(left * remaining - 160) + i * stride * 9;
+        quad->y2 = y - 120;
+        quad->x3 = x + (short)(right * remaining - 160) + i * stride * 9;
+        quad->y3 = y - 120;
+        ((PrimitiveTag *)quad)->address = ((PrimitiveTag *)ordering_table)->address;
+        ((PrimitiveTag *)ordering_table)->address = (u_long)quad;
+    }
+    return cursor;
+}
+
+
+// FUNCTION: VS.BIN:0x8008FB84
+PACKET *func_8008FB84(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
+                      int count, int shift, GsOT *ot, u_long *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    DVECTOR p0, p1, p2;
+    long dp;
+    long flag;
+    long depth, z0, z1, z2, area;
+    TMD_P_TNF3 *face;
+    SVECTOR *v0, *v1, *v2;
+    GsOT_TAG *tag;
+    int result;
+    long n;
+    int i;
+
+    for (; count != 0; count--, faces++) {
+        face = faces;
+        v0 = &vertices[face->v0];
+        v1 = &vertices[face->v1];
+        v2 = &vertices[face->v2];
+        color.r = face->color.r;
+        color.g = face->color.g;
+        color.b = face->color.g; /* The source green byte is read twice. */
+        color.cd = 0x24;
+
+        /* Project into the space later occupied by the subdivision parameters. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\t"
+            "lwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\t"
+            "lwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\t"
+            "lwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r" (v0), "r" (v1), "r" (v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\t"
+            "swc2 $13, 0(%1)\n\t"
+            "swc2 $14, 0(%2)"
+            : : "r" (&((BpGT3Scratch *)scratch)->screen[0]),
+                "r" (&((BpGT3Scratch *)scratch)->screen[1]),
+                "r" (&((BpGT3Scratch *)scratch)->screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r" (&dp) : "memory");
+        {
+            volatile long *flag_out = &flag;
+            long long status;
+
+            /* Keep the pointer live through the transfer delay.
+             * Only the low word of the register pair receives FLAG. */
+            __asm__ volatile ("cfc2 %L0, $31\n\tnop"
+                              : "=&r"(status), "=r"(flag_out) : "1"(flag_out)
+                              : "$3", "$4", "$6", "$8", "$10", "memory");
+            *flag_out = (long)status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r" (&depth) : "memory");
+        __asm__ volatile (
+            "swc2 $17, 0(%0)\n\t"
+            "swc2 $18, 0(%1)\n\t"
+            "swc2 $19, 0(%2)"
+            : : "r" (&z0), "r" (&z1), "r" (&z2) : "memory");
+
+        if (depth < D_800A3240)
+            continue;
+
+        if (flag >= 0)
+            result = func_8008F9D8(&((BpGT3Scratch *)scratch)->screen[0],
+                                    &((BpGT3Scratch *)scratch)->screen[1],
+                                    &((BpGT3Scratch *)scratch)->screen[2]);
+        if (flag >= 0 && result == -1) {
+            __asm__ volatile (
+                "mtc2 %0, $12\n\t"
+                "mtc2 %2, $14\n\t"
+                "mtc2 %1, $13\n\t"
+                "nop\n\tnop\n\tcop2 0x1400006"
+                : : "r" (*(long *)&((BpGT3Scratch *)scratch)->screen[0]),
+                    "r" (*(long *)&((BpGT3Scratch *)scratch)->screen[1]),
+                    "r" (*(long *)&((BpGT3Scratch *)scratch)->screen[2]));
+            __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+            if (area <= 0)
+                continue;
+
+            depth >>= shift;
+            tag = &ot->org[depth];
+            if (D_8005AB58) {
+                /* Save the projections before reusing the workspace. */
+                p0 = ((BpGT3Scratch *)scratch)->screen[0];
+                p1 = ((BpGT3Scratch *)scratch)->screen[1];
+                p2 = ((BpGT3Scratch *)scratch)->screen[2];
+                BpSetupTNF3Division(&((BpGT3Scratch *)scratch)->division, face, &color, tag);
+                BP_TNF3_VERTEX(scratch, 0).v = *v0;
+                BP_TNF3_VERTEX(scratch, 0).uv = *(long *)&face->uv0;
+                BP_TNF3_VERTEX(scratch, 0).rgb = color;
+                BP_TNF3_VERTEX(scratch, 0).sxy = p0;
+                BP_TNF3_VERTEX(scratch, 0).z = z0;
+                BP_TNF3_VERTEX(scratch, 1).v = *v1;
+                BP_TNF3_VERTEX(scratch, 1).uv = *(long *)&face->uv1;
+                BP_TNF3_VERTEX(scratch, 1).rgb = color;
+                BP_TNF3_VERTEX(scratch, 1).sxy = p1;
+                BP_TNF3_VERTEX(scratch, 1).z = z1;
+                BP_TNF3_VERTEX(scratch, 2).v = *v2;
+                BP_TNF3_VERTEX(scratch, 2).uv = *(long *)&face->uv2;
+                BP_TNF3_VERTEX(scratch, 2).rgb = color;
+                BP_TNF3_VERTEX(scratch, 2).sxy = p2;
+                BP_TNF3_VERTEX(scratch, 2).z = z2;
+                packet = (PACKET *)RCpolyFT3((POLY_FT3 *)packet,
+                                              (DIVPOLYGON3 *)&((BpGT3Scratch *)scratch)->division);
+            } else {
+                POLY_FT3 *poly = (POLY_FT3 *)packet;
+
+                SetPolyFT3(poly);
+                *(CVECTOR *)&poly->r0 = color;
+                poly->tpage = face->tpage;
+                poly->clut = face->clut;
+                *(long *)&poly->x0 = *(long *)&((BpGT3Scratch *)scratch)->screen[0];
+                *(long *)&poly->x1 = *(long *)&((BpGT3Scratch *)scratch)->screen[1];
+                *(long *)&poly->x2 = *(long *)&((BpGT3Scratch *)scratch)->screen[2];
+                *(short *)&poly->u0 = face->uv0;
+                *(short *)&poly->u1 = face->uv1;
+                *(short *)&poly->u2 = face->uv2;
+                poly->code = 0x24;
+                ((GsOT_TAG *)packet)->p = tag->p;
+                tag->p = (u_long)packet;
+                packet += sizeof(*poly);
+            }
+            continue;
+        }
+
+        /* Oversized projections need clipping. For GTE errors, test the screen edges first. */
+        if (flag >= 0)
+            result = -1;
+        else
+            result = BpTriangleNeedsClip(((BpGT3Scratch *)scratch)->screen);
+        if (result != -1)
+            continue;
+
+        n = Clip3FTP(v0, v1, v2, &face->uv0, &face->uv1, &face->uv2, clipped);
+        if (n < 3)
+            continue;
+        __asm__ volatile (
+            "mtc2 %0, $12\n\t"
+            "mtc2 %2, $14\n\t"
+            "mtc2 %1, $13\n\t"
+            "nop\n\tnop\n\tcop2 0x1400006"
+            : : "r" (*(long *)&clipped[0]->sxy), "r" (*(long *)&clipped[1]->sxy),
+                "r" (*(long *)&clipped[2]->sxy));
+        __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+        if (area <= 0)
+            continue;
+
+        depth >>= shift;
+        tag = &ot->org[depth];
+        if (D_8005AB58) {
+            for (i = 1; i < n - 1; i++) {
+                BpSetupTNF3Division(&((BpGT3Scratch *)scratch)->division, face, &color, tag);
+                BP_TNF3_VERTEX(scratch, 0).v = clipped[i]->v;
+                BP_TNF3_VERTEX(scratch, 0).uv = *(long *)&clipped[i]->txuv;
+                BP_TNF3_VERTEX(scratch, 0).rgb = color;
+                BP_TNF3_VERTEX(scratch, 0).sxy = clipped[i]->sxy;
+                BP_TNF3_VERTEX(scratch, 0).z = clipped[i]->sxyz.vz;
+                BP_TNF3_VERTEX(scratch, 1).v = clipped[i + 1]->v;
+                BP_TNF3_VERTEX(scratch, 1).uv = *(long *)&clipped[i + 1]->txuv;
+                BP_TNF3_VERTEX(scratch, 1).rgb = color;
+                BP_TNF3_VERTEX(scratch, 1).sxy = clipped[i + 1]->sxy;
+                BP_TNF3_VERTEX(scratch, 1).z = clipped[i + 1]->sxyz.vz;
+                BP_TNF3_VERTEX(scratch, 2).v = clipped[0]->v;
+                BP_TNF3_VERTEX(scratch, 2).uv = *(long *)&clipped[0]->txuv;
+                BP_TNF3_VERTEX(scratch, 2).rgb = color;
+                BP_TNF3_VERTEX(scratch, 2).sxy = clipped[0]->sxy;
+                BP_TNF3_VERTEX(scratch, 2).z = clipped[0]->sxyz.vz;
+                packet = (PACKET *)RCpolyFT3((POLY_FT3 *)packet,
+                                              (DIVPOLYGON3 *)&((BpGT3Scratch *)scratch)->division);
+            }
+        } else {
+            for (i = 1; i < n - 1; i++) {
+                if (i < n - 2) {
+                    POLY_FT4 *poly = (POLY_FT4 *)packet;
+
+                    SetPolyFT4(poly);
+                    poly->tpage = face->tpage;
+                    poly->clut = face->clut;
+                    *(long *)&poly->x0 = *(long *)&clipped[i]->sxy;
+                    *(short *)&poly->u0 = clipped[i]->txuv;
+                    *(long *)&poly->x1 = *(long *)&clipped[i + 1]->sxy;
+                    *(short *)&poly->u1 = clipped[i + 1]->txuv;
+                    *(long *)&poly->x2 = *(long *)&clipped[0]->sxy;
+                    *(short *)&poly->u2 = clipped[0]->txuv;
+                    *(long *)&poly->x3 = *(long *)&clipped[i + 2]->sxy;
+                    *(short *)&poly->u3 = clipped[i + 2]->txuv;
+                    *(long *)&poly->r0 = *(long *)&color;
+                    poly->code = 0x2C;
+                    packet += sizeof(*poly);
+                    i++;
+                } else {
+                    POLY_FT3 *poly = (POLY_FT3 *)packet;
+
+                    SetPolyFT3(poly);
+                    poly->tpage = face->tpage;
+                    poly->clut = face->clut;
+                    *(long *)&poly->x0 = *(long *)&clipped[i]->sxy;
+                    *(short *)&poly->u0 = clipped[i]->txuv;
+                    *(long *)&poly->x1 = *(long *)&clipped[i + 1]->sxy;
+                    *(short *)&poly->u1 = clipped[i + 1]->txuv;
+                    *(long *)&poly->x2 = *(long *)&clipped[0]->sxy;
+                    *(short *)&poly->u2 = clipped[0]->txuv;
+                    *(long *)&poly->r0 = *(long *)&color;
+                    poly->code = 0x24;
+                    packet += sizeof(*poly);
+                }
+                /* The clipped path links the cursor after advancing it. */
+                ((GsOT_TAG *)packet)->p = tag->p;
+                tag->p = (u_long)packet;
+            }
+        }
+    }
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x800906A8
+PACKET *func_800906A8(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
+                      int count, int shift, GsOT *ot, u_long *workspace)
+{
+    POLY_GT3 *packet = (POLY_GT3 *)cursor;
+    BpGT3Scratch *scratch = (BpGT3Scratch *)workspace;
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    DVECTOR sxy0, sxy1, sxy2;
+    long dp, flags;
+    long otz, sz0, sz1, sz2, area;
+    SVECTOR *v0, *v1, *v2;
+    GsOT_TAG *bucket;
+    int result;
+    BpUnlitGT3Primitive *triangle, *current;
+    short first, second, third;
+    int i;
+    long n;
+
+    for (; count != 0; count--, primitive = (TMD_P_TNG3 *)((BpUnlitGT3Primitive *)primitive + 1)) {
+        triangle = (BpUnlitGT3Primitive *)primitive;
+        current = triangle;
+        v0 = &vertices[triangle->v0];
+        v1 = &vertices[triangle->v1];
+        v2 = &vertices[triangle->v2];
+        color.r = 128;
+        color.g = 128;
+        color.b = 128;
+        color.cd = 0x34;
+
+        /* RTPT projects the three vertices into the shared scratch buffer. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\t"
+            "lwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\t"
+            "lwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\t"
+            "lwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r" (v0), "r" (v1), "r" (v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\t"
+            "swc2 $13, 0(%1)\n\t"
+            "swc2 $14, 0(%2)"
+            : : "r" (&scratch->screen[0]), "r" (&scratch->screen[1]),
+                "r" (&scratch->screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r" (&dp) : "memory");
+        {
+            volatile long *dest = &flags;
+            long status;
+
+            /* Keep the FLAG address live through the transfer delay.
+             * Conservative clobbers preserve the original t4 scratch choice. */
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+            *dest = status;
+        }
+        /* AVSZ3 supplies the ordering depth. Save each vertex depth as well. */
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D" : : : "memory");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r" (&otz) : "memory");
+        __asm__ volatile (
+            "swc2 $17, 0(%0)\n\t"
+            "swc2 $18, 0(%1)\n\t"
+            "swc2 $19, 0(%2)"
+            : : "r" (&sz0), "r" (&sz1), "r" (&sz2) : "memory");
+
+        if (otz < D_800A3240) continue;
+        if (flags >= 0) {
+            result = func_8008F9D8(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
+        }
+        if (flags >= 0) {
+            if (result == -1) {
+                /* NCLIP rejects back-facing triangles. */
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\t"
+                    "mtc2 %2, $14\n\t"
+                    "mtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r" (*(long *)&scratch->screen[0]),
+                        "r" (*(long *)&scratch->screen[1]),
+                        "r" (*(long *)&scratch->screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+                if (area <= 0) continue;
+
+                otz >>= shift;
+                bucket = ot->org + otz;
+                if (D_8005AB58) {
+                    /* Division reuses the space holding the projected coordinates. */
+                    sxy0 = scratch->screen[0];
+                    sxy1 = scratch->screen[1];
+                    sxy2 = scratch->screen[2];
+                    scratch->division.level = D_8005AB58;
+                    scratch->division.width = D_80058E10;
+                    scratch->division.height = D_80058E18;
+                    scratch->division.clut = triangle->clut;
+                    scratch->division.tpage = triangle->tpage;
+                    scratch->division.color = color;
+                    scratch->division.tag = bucket;
+                    scratch->division.corners[0] = &scratch->division.vertices[0];
+                    scratch->division.corners[1] = &scratch->division.vertices[1];
+                    scratch->division.corners[2] = &scratch->division.vertices[2];
+                    scratch->division.vertices[0].v = *v0;
+                    scratch->division.vertices[0].uv = *(long *)&triangle->uv0;
+                    scratch->division.vertices[0].rgb = triangle->rgb0;
+                    scratch->division.vertices[0].sxy = sxy0;
+                    scratch->division.vertices[0].z = sz0;
+                    scratch->division.vertices[1].v = *v1;
+                    scratch->division.vertices[1].uv = *(long *)&triangle->uv1;
+                    scratch->division.vertices[1].rgb = triangle->rgb1;
+                    scratch->division.vertices[1].sxy = sxy1;
+                    scratch->division.vertices[1].z = sz1;
+                    scratch->division.vertices[2].v = *v2;
+                    scratch->division.vertices[2].uv = *(long *)&triangle->uv2;
+                    scratch->division.vertices[2].rgb = triangle->rgb2;
+                    scratch->division.vertices[2].sxy = sxy2;
+                    scratch->division.vertices[2].z = sz2;
+                    packet = (POLY_GT3 *)RCpolyGT3(packet, (DIVPOLYGON3 *)&scratch->division);
+                } else {
+                    SetPolyGT3(packet);
+                    *(CVECTOR *)&packet->r0 = triangle->rgb0;
+                    *(CVECTOR *)&packet->r1 = triangle->rgb1;
+                    *(CVECTOR *)&packet->r2 = triangle->rgb2;
+                    packet->tpage = triangle->tpage;
+                    packet->clut = triangle->clut;
+                    *(long *)&packet->x0 = *(long *)&scratch->screen[0];
+                    *(long *)&packet->x1 = *(long *)&scratch->screen[1];
+                    *(long *)&packet->x2 = *(long *)&scratch->screen[2];
+                    *(short *)&packet->u0 = triangle->uv0;
+                    *(short *)&packet->u1 = triangle->uv1;
+                    *(short *)&packet->u2 = triangle->uv2;
+                    packet->code = 0x34;
+                    ((GsOT_TAG *)packet)->p = bucket->p;
+                    bucket->p = (u_long)packet;
+                    packet++;
+                }
+                continue;
+            }
+            result = -1;
+        } else {
+            first = BpClipCode(scratch->screen[0].vx, scratch->screen[0].vy);
+            second = BpClipCode(scratch->screen[1].vx, scratch->screen[1].vy);
+            third = BpClipCode(scratch->screen[2].vx, scratch->screen[2].vy);
+            if (!first || !second || !third ||
+                ((first & 3) != (second & 3) && (first & 12) != (second & 12)) ||
+                ((second & 3) != (third & 3) && (second & 12) != (third & 12)) ||
+                ((third & 3) != (first & 3) && (third & 12) != (first & 12))) {
+                result = -1;
+            } else {
+                result = 0;
+            }
+        }
+        if (result != -1) continue;
+
+        /* Clip oversized or partially visible triangles and emit a fan. */
+        n = Clip3GTP(v0, v1, v2, &current->uv0, &current->uv1, &current->uv2,
+                     &current->rgb0, &current->rgb1, &current->rgb2, clipped);
+        if (n < 3) continue;
+        __asm__ volatile (
+            "mtc2 %0, $12\n\t"
+            "mtc2 %2, $14\n\t"
+            "mtc2 %1, $13\n\t"
+            "nop\n\tnop\n\tcop2 0x1400006"
+            : : "r" (*(long *)&clipped[0]->sxy),
+                "r" (*(long *)&clipped[1]->sxy),
+                "r" (*(long *)&clipped[2]->sxy));
+        __asm__ volatile ("swc2 $24, 0(%0)" : : "r" (&area) : "memory");
+        if (area <= 0) continue;
+
+        otz >>= shift;
+        bucket = ot->org + otz;
+        if (D_8005AB58) {
+            for (i = 1; i < n - 1; i++) {
+                scratch->division.level = D_8005AB58;
+                scratch->division.width = D_80058E10;
+                scratch->division.height = D_80058E18;
+                scratch->division.clut = triangle->clut;
+                scratch->division.tpage = triangle->tpage;
+                scratch->division.color = color;
+                scratch->division.tag = bucket;
+                scratch->division.corners[0] = &scratch->division.vertices[0];
+                scratch->division.corners[1] = &scratch->division.vertices[1];
+                scratch->division.corners[2] = &scratch->division.vertices[2];
+                scratch->division.vertices[0].v = clipped[i]->v;
+                scratch->division.vertices[0].uv = *(long *)&clipped[i]->txuv;
+                scratch->division.vertices[0].rgb = clipped[i]->rgb;
+                scratch->division.vertices[0].sxy = clipped[i]->sxy;
+                scratch->division.vertices[0].z = clipped[i]->sxyz.vz;
+                scratch->division.vertices[1].v = clipped[i + 1]->v;
+                scratch->division.vertices[1].uv = *(long *)&clipped[i + 1]->txuv;
+                scratch->division.vertices[1].rgb = clipped[i + 1]->rgb;
+                scratch->division.vertices[1].sxy = clipped[i + 1]->sxy;
+                scratch->division.vertices[1].z = clipped[i + 1]->sxyz.vz;
+                scratch->division.vertices[2].v = clipped[0]->v;
+                scratch->division.vertices[2].uv = *(long *)&clipped[0]->txuv;
+                scratch->division.vertices[2].rgb = clipped[0]->rgb;
+                scratch->division.vertices[2].sxy = clipped[0]->sxy;
+                scratch->division.vertices[2].z = clipped[0]->sxyz.vz;
+                packet = (POLY_GT3 *)RCpolyGT3(packet, (DIVPOLYGON3 *)&scratch->division);
+            }
+        } else {
+            for (i = 1; i < n - 1; i++) {
+                SetPolyGT3(packet);
+                packet->tpage = triangle->tpage;
+                packet->clut = triangle->clut;
+                *(CVECTOR *)&packet->r0 = clipped[i]->rgb;
+                *(long *)&packet->x0 = *(long *)&clipped[i]->sxy;
+                *(short *)&packet->u0 = clipped[i]->txuv;
+                *(CVECTOR *)&packet->r1 = clipped[i + 1]->rgb;
+                *(long *)&packet->x1 = *(long *)&clipped[i + 1]->sxy;
+                *(short *)&packet->u1 = clipped[i + 1]->txuv;
+                *(CVECTOR *)&packet->r2 = clipped[0]->rgb;
+                *(long *)&packet->x2 = *(long *)&clipped[0]->sxy;
+                *(short *)&packet->u2 = clipped[0]->txuv;
+                packet->code = 0x34;
+                /* The clipped path links the tag at the advanced cursor. */
+                packet++;
+                ((GsOT_TAG *)packet)->p = bucket->p;
+                bucket->p = (u_long)packet;
+            }
+        }
+    }
+    return (PACKET *)packet;
+}
+
+
+// FUNCTION: VS.BIN:0x80091170
+POLY_G3 *func_80091170(BpG3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
+                       POLY_G3 *packet, int count, int shift, GsOT *ot, BpG3Scratch *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    long p, flag, depth, z0, z1, z2, area;
+    SVECTOR *v0, *v1, *v2, *n0, *n1, *n2;
+    GsOT_TAG *tag;
+    int visible;
+    short code0, code1, code2;
+    int i, points;
+
+    while (count != 0) {
+        color.r = primitive->color.r;
+        color.g = primitive->color.g;
+        color.b = primitive->color.b;
+        color.cd = 0x30;
+
+        v0 = &vertices[primitive->v0];
+        v1 = &vertices[primitive->v1];
+        v2 = &vertices[primitive->v2];
+        n0 = &normals[primitive->n0];
+        n1 = &normals[primitive->n1];
+        n2 = &normals[primitive->n2];
+
+        /* Transform and project all three vertices. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r"(v0), "r"(v1), "r"(v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\tswc2 $13, 0(%1)\n\tswc2 $14, 0(%2)"
+            : : "r"(&scratch->screen[0]), "r"(&scratch->screen[1]),
+                "r"(&scratch->screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(&p) : "memory");
+        {
+            volatile long *dest = &flag;
+            long status;
+
+            /* Keep the FLAG destination live through the transfer delay.
+             * The conservative clobbers reproduce the original t4 scratch choice. */
+            __asm__ volatile ("cfc2 %0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "memory");
+            *dest = status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
+        __asm__ volatile (
+            "swc2 $17, 0(%0)\n\tswc2 $18, 0(%1)\n\tswc2 $19, 0(%2)"
+            : : "r"(&z0), "r"(&z1), "r"(&z2) : "memory");
+
+        if (depth >= D_800A3240) {
+            if (flag >= 0) {
+                visible = func_8008F9D8(&scratch->screen[0], &scratch->screen[1],
+                                        &scratch->screen[2]);
+            }
+            if (flag >= 0 && visible == -1) {
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r"(*(long *)&scratch->screen[0]), "r"(*(long *)&scratch->screen[1]),
+                        "r"(*(long *)&scratch->screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                if (area > 0) {
+                    depth >>= shift;
+                    tag = &ot->org[depth];
+                    SetPolyG3(packet);
+                    __asm__ volatile (
+                        "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                        "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                        "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                        : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                    __asm__ volatile (
+                        "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                        : : "r"(&color) : "memory");
+                    __asm__ volatile (
+                        "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                        : : "r"(&scratch->colors[0]), "r"(&scratch->colors[1]),
+                            "r"(&scratch->colors[2]) : "memory");
+
+                    /* Copy packed screen coordinates and colors as aligned words. */
+                    *(u_long *)&packet->x0 = *(u_long *)&scratch->screen[0];
+                    *(u_long *)&packet->x1 = *(u_long *)&scratch->screen[1];
+                    *(u_long *)&packet->x2 = *(u_long *)&scratch->screen[2];
+                    *(u_long *)&packet->r0 = *(u_long *)&scratch->colors[0];
+                    *(u_long *)&packet->r1 = *(u_long *)&scratch->colors[1];
+                    *(u_long *)&packet->r2 = *(u_long *)&scratch->colors[2];
+                    packet->code = 0x30;
+                    ((GsOT_TAG *)packet)->p = tag->p;
+                    tag->p = (u_long)packet;
+                    packet++;
+                }
+            } else {
+                if (flag >= 0) {
+                    visible = -1;
+                } else {
+                    code0 = BpClipCode(scratch->screen[0].vx, scratch->screen[0].vy);
+                    code1 = BpClipCode(scratch->screen[1].vx, scratch->screen[1].vy);
+                    code2 = BpClipCode(scratch->screen[2].vx, scratch->screen[2].vy);
+                    if (!code0 || !code1 || !code2 ||
+                        ((code0 & 3) != (code1 & 3) && (code0 & 12) != (code1 & 12)) ||
+                        ((code1 & 3) != (code2 & 3) && (code1 & 12) != (code2 & 12)) ||
+                        ((code2 & 3) != (code0 & 3) && (code2 & 12) != (code0 & 12))) {
+                        visible = -1;
+                    } else {
+                        visible = 0;
+                    }
+                }
+
+                if (visible == -1) {
+                    __asm__ volatile (
+                        "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                        "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                        "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                        : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                    __asm__ volatile (
+                        "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                        : : "r"(&color) : "memory");
+                    __asm__ volatile (
+                        "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                        : : "r"(&scratch->colors[0]), "r"(&scratch->colors[1]),
+                            "r"(&scratch->colors[2]) : "memory");
+                    points = Clip3GP(v0, v1, v2, &scratch->colors[0], &scratch->colors[1],
+                                     &scratch->colors[2], clipped);
+                    if (points >= 3) {
+                        __asm__ volatile (
+                            "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                            "nop\n\tnop\n\tcop2 0x1400006"
+                            : : "r"(*(long *)&clipped[0]->sxy), "r"(*(long *)&clipped[1]->sxy),
+                                "r"(*(long *)&clipped[2]->sxy));
+                        __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                        if (area > 0) {
+                            depth >>= shift;
+                            tag = &ot->org[depth];
+                            /* Fan the clipped polygon around its first vertex. */
+                            for (i = 1; i < points - 1; i++) {
+                                SetPolyG3(packet);
+                                *(u_long *)&packet->x0 = *(u_long *)&clipped[i]->sxy;
+                                *(u_long *)&packet->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                *(u_long *)&packet->x2 = *(u_long *)&clipped[0]->sxy;
+                                *(u_long *)&packet->r0 = *(u_long *)&clipped[i]->rgb;
+                                *(u_long *)&packet->r1 = *(u_long *)&clipped[i + 1]->rgb;
+                                *(u_long *)&packet->r2 = *(u_long *)&clipped[0]->rgb;
+                                packet->code = 0x30;
+                                ((GsOT_TAG *)packet)->p = tag->p;
+                                tag->p = (u_long)packet;
+                                packet++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        primitive++;
+        count--;
+    }
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x800917FC
+PACKET *func_800917FC(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
+                      PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    long p, flag, depth, area;
+    SVECTOR *v0, *v1, *v2, *n0, *n1, *n2;
+    BpGT3Division *div = &scratch->division;
+    DVECTOR *screen = scratch->screen;
+    GsOT_TAG *tag;
+    POLY_GT3 *tri;
+    POLY_GT4 *quad;
+    int visible;
+    short code0, code1, code2;
+    int i, points;
+
+    while (count != 0) {
+        BpGT3Primitive *face = primitive;
+
+        unsigned short v0Index = primitive->v0;
+        unsigned short v1Index = primitive->v1;
+        unsigned short v2Index = primitive->v2;
+        unsigned short n0Index = primitive->n0;
+        unsigned short n1Index = primitive->n1;
+        unsigned short n2Index = primitive->n2;
+
+        color.r = 128;
+        color.g = 128;
+        color.b = 128;
+        color.cd = 0x34;
+
+        v0 = &vertices[v0Index];
+        v1 = &vertices[v1Index];
+        v2 = &vertices[v2Index];
+        n0 = &normals[n0Index];
+        n1 = &normals[n1Index];
+        n2 = &normals[n2Index];
+
+        /* Transform and project all three vertices. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r"(v0), "r"(v1), "r"(v2) : "memory");
+        __asm__ volatile (
+            "swc2 $12, 0(%0)\n\tswc2 $13, 0(%1)\n\tswc2 $14, 0(%2)"
+            : : "r"(&screen[0]), "r"(&screen[1]),
+                "r"(&screen[2]) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(&p) : "memory");
+        {
+            volatile long *dest = &flag;
+            long long status;
+
+            /* Keep the destination live through the FLAG transfer delay.
+             * Request a register pair for alignment. Only its low word
+             * receives FLAG and only that word is stored. */
+            __asm__ volatile ("cfc2 %L0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "memory");
+            *dest = (long)status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
+
+        if (depth >= D_800A3240) {
+            if (flag >= 0) {
+                visible = func_8008F9D8(&screen[0], &screen[1], &screen[2]);
+            }
+            if (flag >= 0 && visible == -1) {
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r"(*(long *)&screen[0]), "r"(*(long *)&screen[1]),
+                        "r"(*(long *)&screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                if (area > 0) {
+                    if (D_8005AB58) {
+                        div->level = D_8005AB58;
+                        div->width = D_80058E10;
+                        div->height = D_80058E18;
+                        packet = GsTMDdivTG3L((TMD_P_TG3 *)primitive, (VERT *)vertices,
+                                              (VERT *)normals, packet, 1, shift, ot,
+                                              (DIVPOLYGON3 *)div);
+                    } else {
+                        tri = (POLY_GT3 *)packet;
+                        SetPolyGT3(tri);
+                        __asm__ volatile (
+                            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                            : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                        __asm__ volatile (
+                            "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                            : : "r"(&color) : "memory");
+                        __asm__ volatile (
+                            "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                            : : "r"(&tri->r0), "r"(&tri->r1),
+                                "r"(&tri->r2) : "memory");
+
+                        tri->tpage = primitive->tpage;
+                        tri->clut = primitive->clut;
+                        *(u_long *)&tri->x0 = *(u_long *)&screen[0];
+                        *(u_long *)&tri->x1 = *(u_long *)&screen[1];
+                        *(u_long *)&tri->x2 = *(u_long *)&screen[2];
+                        *(short *)&tri->u0 = primitive->uv0;
+                        *(short *)&tri->u1 = primitive->uv1;
+                        *(short *)&tri->u2 = primitive->uv2;
+                        tri->code = 0x34;
+                        depth >>= shift;
+                        ((GsOT_TAG *)tri)->p = ot->org[depth].p;
+                        ot->org[depth].p = (u_long)tri;
+                        packet += sizeof(POLY_GT3);
+                    }
+                }
+            } else {
+                if (flag >= 0) {
+                    visible = -1;
+                } else {
+                    code0 = BpClipCode(screen[0].vx, screen[0].vy);
+                    code1 = BpClipCode(screen[1].vx, screen[1].vy);
+                    code2 = BpClipCode(screen[2].vx, screen[2].vy);
+                    if (!code0 || !code1 || !code2 ||
+                        ((code0 & 3) != (code1 & 3) && (code0 & 12) != (code1 & 12)) ||
+                        ((code1 & 3) != (code2 & 3) && (code1 & 12) != (code2 & 12)) ||
+                        ((code2 & 3) != (code0 & 3) && (code2 & 12) != (code0 & 12))) {
+                        visible = -1;
+                    } else {
+                        visible = 0;
+                    }
+                }
+
+                if (visible == -1) {
+                    __asm__ volatile (
+                        "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+                        "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+                        "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)"
+                        : : "r"(n0), "r"(n1), "r"(n2) : "memory");
+                    __asm__ volatile (
+                        "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x118043F"
+                        : : "r"(&color) : "memory");
+                    /* Reuse the projected coordinates for the three lit colors. */
+                    __asm__ volatile (
+                        "swc2 $20, 0(%0)\n\tswc2 $21, 0(%1)\n\tswc2 $22, 0(%2)"
+                        : : "r"((CVECTOR *)&screen[0]), "r"((CVECTOR *)&screen[1]),
+                            "r"((CVECTOR *)&screen[2]) : "memory");
+                    points = Clip3GTP(v0, v1, v2, &face->uv0, &face->uv1,
+                                      &face->uv2, (CVECTOR *)&screen[0], (CVECTOR *)&screen[1],
+                                      (CVECTOR *)&screen[2], clipped);
+                    if (points >= 3) {
+                        __asm__ volatile (
+                            "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                            "nop\n\tnop\n\tcop2 0x1400006"
+                            : : "r"(*(long *)&clipped[0]->sxy), "r"(*(long *)&clipped[1]->sxy),
+                                "r"(*(long *)&clipped[2]->sxy));
+                        __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
+                        if (area > 0) {
+                            depth >>= shift;
+                            tag = &ot->org[depth];
+                            if (D_8005AB58) {
+                                for (i = 1; i < points - 1; i++) {
+                                    div->level = D_8005AB58;
+                                    div->width = D_80058E10;
+                                    div->height = D_80058E18;
+                                    div->clut = primitive->clut;
+                                    div->tpage = primitive->tpage;
+                                    div->color = color;
+                                    div->corners[0] = &div->vertices[0];
+                                    div->corners[1] = &div->vertices[1];
+                                    div->corners[2] = &div->vertices[2];
+                                    div->tag = tag;
+
+                                    div->vertices[0].v = clipped[i]->v;
+                                    div->vertices[0].uv = *(long *)&clipped[i]->txuv;
+                                    div->vertices[0].rgb = clipped[i]->rgb;
+                                    div->vertices[0].sxy = clipped[i]->sxy;
+                                    div->vertices[0].z = clipped[i]->sxyz.vz;
+
+                                    div->vertices[1].v = clipped[i + 1]->v;
+                                    div->vertices[1].uv = *(long *)&clipped[i + 1]->txuv;
+                                    div->vertices[1].rgb = clipped[i + 1]->rgb;
+                                    div->vertices[1].sxy = clipped[i + 1]->sxy;
+                                    div->vertices[1].z = clipped[i + 1]->sxyz.vz;
+
+                                    div->vertices[2].v = clipped[0]->v;
+                                    div->vertices[2].uv = *(long *)&clipped[0]->txuv;
+                                    div->vertices[2].rgb = clipped[0]->rgb;
+                                    div->vertices[2].sxy = clipped[0]->sxy;
+                                    div->vertices[2].z = clipped[0]->sxyz.vz;
+
+                                    packet = (PACKET *)RCpolyGT3((POLY_GT3 *)packet,
+                                                                  (DIVPOLYGON3 *)div);
+                                }
+                            } else {
+                                /* Emit two fan triangles as a quad where possible. */
+                                for (i = 1; i < points - 1; i++) {
+                                    if (i < points - 2) {
+                                        quad = (POLY_GT4 *)packet;
+                                        SetPolyGT4(quad);
+                                        quad->tpage = primitive->tpage;
+                                        quad->clut = primitive->clut;
+                                        *(u_long *)&quad->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(u_long *)&quad->r0 = *(u_long *)&clipped[i]->rgb;
+                                        *(short *)&quad->u0 = clipped[i]->txuv;
+                                        *(u_long *)&quad->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(u_long *)&quad->r1 = *(u_long *)&clipped[i + 1]->rgb;
+                                        *(short *)&quad->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&quad->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(u_long *)&quad->r2 = *(u_long *)&clipped[0]->rgb;
+                                        *(short *)&quad->u2 = clipped[0]->txuv;
+                                        *(u_long *)&quad->x3 = *(u_long *)&clipped[i + 2]->sxy;
+                                        *(u_long *)&quad->r3 = *(u_long *)&clipped[i + 2]->rgb;
+                                        *(short *)&quad->u3 = clipped[i + 2]->txuv;
+                                        quad->code = 0x3C;
+                                        ((GsOT_TAG *)quad)->p = tag->p;
+                                        tag->p = (u_long)quad;
+                                        packet += sizeof(POLY_GT4);
+                                        i++;
+                                    } else {
+                                        tri = (POLY_GT3 *)packet;
+                                        SetPolyGT3(tri);
+                                        tri->tpage = primitive->tpage;
+                                        tri->clut = primitive->clut;
+                                        *(u_long *)&tri->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(u_long *)&tri->r0 = *(u_long *)&clipped[i]->rgb;
+                                        *(short *)&tri->u0 = clipped[i]->txuv;
+                                        *(u_long *)&tri->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(u_long *)&tri->r1 = *(u_long *)&clipped[i + 1]->rgb;
+                                        *(short *)&tri->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&tri->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(u_long *)&tri->r2 = *(u_long *)&clipped[0]->rgb;
+                                        *(short *)&tri->u2 = clipped[0]->txuv;
+                                        tri->code = 0x34;
+                                        ((GsOT_TAG *)tri)->p = tag->p;
+                                        tag->p = (u_long)tri;
+                                        packet += sizeof(POLY_GT3);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        count--;
+        primitive++;
+    }
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x8009230C
+PACKET *func_8009230C(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
+                      PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch)
+{
+    EVECTOR *clipped[20];
+    CVECTOR color;
+    long dp, flag, depth, facing;
+    SVECTOR *v0, *v1, *v2, *normal;
+    BpGT3Division *div = &scratch->division;
+    DVECTOR *screen = scratch->screen;
+    DVECTOR *third;
+    GsOT_TAG *bucket;
+    POLY_FT3 *tri;
+    POLY_FT4 *quad;
+    int result;
+    short c0, c1, c2;
+    int i, n;
+
+    while (count != 0) {
+        BpTexturedTriangle *face = primitive;
+        unsigned short index0 = primitive->vertex0;
+        unsigned short index1 = primitive->vertex1;
+        unsigned short index2 = primitive->vertex2;
+        unsigned short normal_index = primitive->normal;
+
+        color.r = 128;
+        color.g = 128;
+        color.b = 128;
+        color.cd = 0x24;
+        v0 = vertices + index0;
+        v1 = vertices + index1;
+        v2 = vertices + index2;
+        normal = normals + normal_index;
+
+        /* Transform and project all three vertices. */
+        __asm__ volatile (
+            "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)\n\t"
+            "lwc2 $2, 0(%1)\n\tlwc2 $3, 4(%1)\n\t"
+            "lwc2 $4, 0(%2)\n\tlwc2 $5, 4(%2)\n\t"
+            "nop\n\tnop\n\tcop2 0x280030"
+            : : "r"(v0), "r"(v1), "r"(v2) : "memory");
+        third = &screen[2];
+        __asm__ volatile (
+            "swc2 $12, 0(%1)\n\tswc2 $13, 0(%2)\n\tswc2 $14, 0(%0)"
+            : "=r"(third) : "r"(screen), "r"(&screen[1]),
+                "0"(third) : "memory");
+        __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(&dp) : "memory");
+        {
+            volatile long *dest = &flag;
+            long long status;
+
+            /* Keep the FLAG destination live through the transfer delay.
+             * The conservative clobbers reproduce the original t4 scratch choice. */
+            __asm__ volatile ("cfc2 %L0, $31\n\tnop"
+                              : "=&r"(status), "=r"(dest) : "1"(dest)
+                              : "$3", "$4", "$5", "$7", "$8", "$9", "$10", "$11", "memory");
+            *dest = (long)status;
+        }
+        __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
+        __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
+
+        if (depth >= D_800A3240) {
+            if (flag >= 0) {
+                result = func_8008F9D8(screen, &screen[1], third);
+            }
+            if (flag >= 0 && result == -1) {
+                __asm__ volatile (
+                    "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                    "nop\n\tnop\n\tcop2 0x1400006"
+                    : : "r"(*(long *)&screen[0]), "r"(*(long *)&screen[1]),
+                        "r"(*(long *)&screen[2]));
+                __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&facing) : "memory");
+                if (facing > 0) {
+                    if (D_8005AB58) {
+                        div->level = D_8005AB58;
+                        div->width = D_80058E10;
+                        div->height = D_80058E18;
+                        packet = GsTMDdivTF3L((TMD_P_TF3 *)primitive, (VERT *)vertices,
+                                              (VERT *)normals, packet, 1, shift, ot,
+                                              (DIVPOLYGON3 *)div);
+                    } else {
+                        tri = (POLY_FT3 *)packet;
+                        SetPolyFT3(tri);
+                        __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                                          : : "r"(normal) : "memory");
+                        __asm__ volatile (
+                            "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041B"
+                            : : "r"(&color) : "memory");
+                        __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&tri->r0) : "memory");
+                        tri->tpage = primitive->tpage;
+                        tri->clut = primitive->clut;
+                        *(long *)&tri->x0 = *(long *)&screen[0];
+                        *(long *)&tri->x1 = *(long *)&screen[1];
+                        *(long *)&tri->x2 = *(long *)&screen[2];
+                        *(short *)&tri->u0 = primitive->uv0;
+                        *(short *)&tri->u1 = primitive->uv1;
+                        *(short *)&tri->u2 = primitive->uv2;
+                        tri->code = 0x24;
+                        depth >>= shift;
+                        ((GsOT_TAG *)tri)->p = ot->org[depth].p;
+                        ot->org[depth].p = (u_long)tri;
+                        packet += sizeof(POLY_FT3);
+                    }
+                }
+            } else {
+                if (flag >= 0) {
+                    result = -1;
+                } else {
+                    c0 = BpClipCode(screen[0].vx, screen[0].vy);
+                    c1 = BpClipCode(screen[1].vx, screen[1].vy);
+                    c2 = BpClipCode(screen[2].vx, screen[2].vy);
+                    if (!c0 || !c1 || !c2 ||
+                        ((c0 & 3) != (c1 & 3) && (c0 & 12) != (c1 & 12)) ||
+                        ((c1 & 3) != (c2 & 3) && (c1 & 12) != (c2 & 12)) ||
+                        ((c2 & 3) != (c0 & 3) && (c2 & 12) != (c0 & 12))) {
+                        result = -1;
+                    } else {
+                        result = 0;
+                    }
+                }
+
+                if (result == -1) {
+                    n = Clip3FTP(v0, v1, v2, &face->uv0, &face->uv1, &face->uv2, clipped);
+                    if (n >= 3) {
+                        __asm__ volatile (
+                            "mtc2 %0, $12\n\tmtc2 %2, $14\n\tmtc2 %1, $13\n\t"
+                            "nop\n\tnop\n\tcop2 0x1400006"
+                            : : "r"(*(long *)&clipped[0]->sxy), "r"(*(long *)&clipped[1]->sxy),
+                                "r"(*(long *)&clipped[2]->sxy));
+                        __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&facing) : "memory");
+                        if (facing > 0) {
+                            __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
+                                              : : "r"(normal) : "memory");
+                            __asm__ volatile (
+                                "lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041B"
+                                : : "r"(&color) : "memory");
+                            __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&color) : "memory");
+                            depth >>= shift;
+                            bucket = &ot->org[depth];
+                            if (D_8005AB58) {
+                                for (i = 1; i < n - 1; i++) {
+                                    div->level = D_8005AB58;
+                                    div->width = D_80058E10;
+                                    div->height = D_80058E18;
+                                    div->clut = primitive->clut;
+                                    div->tpage = primitive->tpage;
+                                    div->color = color;
+                                    div->corners[0] = &div->vertices[0];
+                                    div->corners[1] = &div->vertices[1];
+                                    div->tag = bucket;
+                                    div->corners[2] = &div->vertices[2];
+
+                                    div->vertices[0].v = clipped[i]->v;
+                                    div->vertices[0].uv = *(long *)&clipped[i]->txuv;
+                                    div->vertices[0].rgb = color;
+                                    div->vertices[0].sxy = clipped[i]->sxy;
+                                    div->vertices[0].z = clipped[i]->sxyz.vz;
+
+                                    div->vertices[1].v = clipped[i + 1]->v;
+                                    div->vertices[1].uv = *(long *)&clipped[i + 1]->txuv;
+                                    div->vertices[1].rgb = color;
+                                    div->vertices[1].sxy = clipped[i + 1]->sxy;
+                                    div->vertices[1].z = clipped[i + 1]->sxyz.vz;
+
+                                    div->vertices[2].v = clipped[0]->v;
+                                    div->vertices[2].uv = *(long *)&clipped[0]->txuv;
+                                    div->vertices[2].rgb = color;
+                                    div->vertices[2].sxy = clipped[0]->sxy;
+                                    div->vertices[2].z = clipped[0]->sxyz.vz;
+
+                                    packet = (PACKET *)RCpolyFT3((POLY_FT3 *)packet,
+                                                                  (DIVPOLYGON3 *)div);
+                                }
+                            } else {
+                                /* Emit two fan triangles as a quad where possible. */
+                                for (i = 1; i < n - 1; i++) {
+                                    if (i < n - 2) {
+                                        quad = (POLY_FT4 *)packet;
+                                        SetPolyFT4(quad);
+                                        quad->tpage = primitive->tpage;
+                                        quad->clut = primitive->clut;
+                                        *(u_long *)&quad->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(short *)&quad->u0 = clipped[i]->txuv;
+                                        *(u_long *)&quad->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(short *)&quad->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&quad->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(short *)&quad->u2 = clipped[0]->txuv;
+                                        *(u_long *)&quad->x3 = *(u_long *)&clipped[i + 2]->sxy;
+                                        *(short *)&quad->u3 = clipped[i + 2]->txuv;
+                                        *(u_long *)&quad->r0 = *(u_long *)&color;
+                                        quad->code = 0x2C;
+                                        ((GsOT_TAG *)quad)->p = bucket->p;
+                                        bucket->p = (u_long)quad;
+                                        packet += sizeof(POLY_FT4);
+                                        i++;
+                                    } else {
+                                        tri = (POLY_FT3 *)packet;
+                                        SetPolyFT3(tri);
+                                        tri->tpage = primitive->tpage;
+                                        tri->clut = primitive->clut;
+                                        *(u_long *)&tri->x0 = *(u_long *)&clipped[i]->sxy;
+                                        *(short *)&tri->u0 = clipped[i]->txuv;
+                                        *(u_long *)&tri->x1 = *(u_long *)&clipped[i + 1]->sxy;
+                                        *(short *)&tri->u1 = clipped[i + 1]->txuv;
+                                        *(u_long *)&tri->x2 = *(u_long *)&clipped[0]->sxy;
+                                        *(short *)&tri->u2 = clipped[0]->txuv;
+                                        *(u_long *)&tri->r0 = *(u_long *)&color;
+                                        tri->code = 0x24;
+                                        ((GsOT_TAG *)tri)->p = bucket->p;
+                                        bucket->p = (u_long)tri;
+                                        packet += sizeof(POLY_FT3);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        count--;
+        primitive++;
+    }
+    return packet;
+}
+
+
+// FUNCTION: VS.BIN:0x80092FD8
+int func_80092FD8(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
+                  SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection)
+{
+    SVECTOR default_max, default_min;
+    SVECTOR *upper, *lower, *point;
+    int result = 0;
+
+    if ((side_start >= 0 && side_end <= 0) || (side_start <= 0 && side_end >= 0)) {
+        if (maximum)
+            upper = maximum;
+        else {
+            upper = &default_max;
+            upper->vx = 32767;
+            upper->vy = 32767;
+            upper->vz = 32767;
+        }
+        if (minimum)
+            lower = minimum;
+        else {
+            lower = &default_min;
+            lower->vx = -32768;
+            lower->vy = -32768;
+            lower->vz = -32768;
+        }
+
+        point = intersection;
+        if (side_start && side_end) {
+            int total, largest;
+            volatile SVECTOR *dest;
+            SVECTOR *out, *lo, *hi;
+            short x, y, z;
+
+            side_start = side_start < 0 ? -side_start : side_start;
+            side_end = side_end < 0 ? -side_end : side_end;
+            largest = side_start > side_end ? side_start : side_end;
+            while (largest > 65535 && side_start > 256 && side_end > 256) {
+                side_start /= 256;
+                side_end /= 256;
+                largest = side_start > side_end ? side_start : side_end;
+            }
+            total = side_start + side_end;
+            side_start = (side_start << 12) / total;
+            side_end = (side_end << 12) / total;
+            side_start = side_start < 1 ? 1 : side_start;
+            side_end = side_end < 1 ? 1 : side_end;
+
+            /* Weight each endpoint by the opposite distance. The tied
+             * halfwords keep the same scratch registers for GPF and GPL. */
+            __asm__ volatile ("mtc2 %0,$8"
+                              : : "r"(side_end),
+                                "r"(lower), "r"(upper), "r"(point));
+            __asm__ volatile ("mtc2 %3,$9\n\tmtc2 %4,$10\n\tmtc2 %5,$11"
+                              : "=r"(x), "=r"(y), "=r"(z)
+                              : "0"(start->vx), "1"(start->vy), "2"(start->vz),
+                                "r"(lower), "r"(upper), "r"(point)
+                              : "$2", "$3", "$7", "$11");
+
+            /* Carry the pointers across both GTE delay cycles and GPF.
+             * The bounds operands and conservative clobbers constrain
+             * register allocation. These instructions leave the pointers
+             * and the bounds unchanged. */
+            __asm__ volatile ("nop"
+                              : "=r"(lo), "=r"(hi), "=r"(out), "=r"(end)
+                              : "0"(lower), "1"(upper), "2"(point), "3"(end),
+                                "m"(*lower), "m"(*upper));
+            __asm__ volatile ("nop"
+                              : "=r"(lower), "=r"(upper), "=r"(point), "=r"(end)
+                              : "0"(lo), "1"(hi), "2"(out), "3"(end),
+                                "m"(*lo), "m"(*hi));
+            __asm__ volatile ("cop2 0x198003d"
+                              : "=r"(lo), "=r"(hi), "=r"(point), "=r"(end)
+                              : "0"(lower), "1"(upper), "2"(point), "3"(end),
+                                "m"(*lower), "m"(*upper));
+
+            __asm__ volatile ("mtc2 %0,$8"
+                              : : "r"(side_start),
+                                "r"(lo), "r"(hi), "r"(point));
+            __asm__ volatile ("mtc2 %4,$9\n\tmtc2 %5,$10\n\tmtc2 %6,$11\n\t"
+                              "nop\n\tnop\n\tcop2 0x1a8003e\n\t"
+                              "mfc2 %0,$9\n\tmfc2 %1,$10\n\tmfc2 %2,$11"
+                              : "=r"(x), "=r"(y), "=r"(z), "=r"(out)
+                              : "0"(end->vx), "1"(end->vy), "2"(end->vz),
+                                "r"(lo), "r"(hi), "3"(point)
+                              : "$2", "$3", "$4", "$6", "$7", "$11");
+
+            /* Store the entire intersection before checking its bounds. */
+            dest = out;
+            dest->vx = x;
+            dest->vy = y;
+            dest->vz = z;
+            point = out;
+            upper = hi;
+            lower = lo;
+
+            if (point->vx >= lower->vx && point->vx <= upper->vx &&
+                point->vy >= lower->vy && point->vy <= upper->vy &&
+                point->vz >= lower->vz && point->vz <= upper->vz) {
+                result = -1;
+            }
+        } else if (!side_end) {
+            if (end->vx >= lower->vx && end->vx <= upper->vx &&
+                end->vy >= lower->vy && end->vy <= upper->vy &&
+                end->vz >= lower->vz && end->vz <= upper->vz) {
+                point->vx = end->vx;
+                point->vy = end->vy;
+                point->vz = end->vz;
+                result = -1;
+            }
+        } else {
+            if (start->vx >= lower->vx && start->vx <= upper->vx &&
+                start->vy >= lower->vy && start->vy <= upper->vy &&
+                start->vz >= lower->vz && start->vz <= upper->vz) {
+                point->vx = start->vx;
+                point->vy = start->vy;
+                point->vz = start->vz;
+                result = -1;
+            }
+        }
+    }
+    return result;
 }
