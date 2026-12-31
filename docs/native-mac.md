@@ -13,9 +13,9 @@ Python with the repository dependencies, `nm` or `llvm-nm`, and SDL3
 or keep additional tools in `tools/`. Set `CLANG` and `NM` if the tools
 have versioned names. Set `PKG_CONFIG_PATH` for a local SDL3 installation.
 
-Git fetches the [pinned PsyZ sources](native-reuse.md) into
-`tools/vendor/psyz` on the first native build. For offline builds, prepare
-that checkout at the revision in `config/sdk/portable.yaml` ahead of time.
+Git fetches [PsyZ and psxstack](native-reuse.md) into `tools/vendor/` on
+the first native build. For offline builds, prepare both checkouts at
+the revisions in `config/sdk/portable.yaml` ahead of time.
 The build leaves an existing checkout in place and checks its revision.
 
 The native build consumes the validated PS1 linker maps and USA extraction.
@@ -108,6 +108,32 @@ launcher supports local play only.
   scaling and preserves its aspect ratio. The mixer feeds 44.1 kHz stereo
   PCM into an SDL audio stream. SDL handles device format conversion.
 
+## Memory cards
+
+Open **Options → Auto Save** and press Cross (Z by default). The original
+game creates its save file and reads it on subsequent launches. Changes to
+settings save when leaving Options with Auto Save on.
+
+Windowed play uses a raw 128 KiB card in slot 1. The startup log prints
+the full path. SDL chooses the user directory with
+`SDL_GetPrefPath("CB2", "Cool Boarders 2")`. On macOS the usual location is
+`~/Library/Application Support/CB2/Cool Boarders 2/player1.mcd`.
+The second process in a linked pair uses `player2.mcd` in its own slot 1.
+Slot 2 is empty.
+
+- Set `CB2_CARD_DIR` to a directory to override the location or enable
+  persistence for headless replays. Headless runs default to no card.
+- Set `CB2_CARD_DIR=off` to simulate an empty slot in windowed play.
+- Set `CB2_CARD_TRACE=1` for psxstack command and BIOS event logs.
+
+Close the game before replacing a card. Back up existing saves first.
+Only missing images are initialized as formatted cards. A wrong-sized
+image stays untouched. The game handles unformatted media. Changes are
+written to a sibling `.tmp` file and renamed over the last known image.
+If a write fails or the image changed externally, the card disconnects.
+After an interrupted save, preserve any leftover temporary file separately
+before restarting.
+
 ## SPU and music playback
 
 PsyZ mixes 24 voices and the CD input at 44.1 kHz. The platform translates
@@ -190,12 +216,12 @@ No time, placement or physics values were injected.
 | Link | Two local consoles loaded COMB and rendered the same race from separate perspectives. |
 | Big Air, Trick Master, Half Pipe, Board Park | Reached gameplay in OMT, TM, HP and BP respectively. |
 | Board Edit | Changed design and palette, drew on a board and reopened it in the same session. |
-| Options and attract mode | Navigated rankings, volume and name entry. The title ran two automatic demos. |
+| Options and attract mode | Enabled Auto Save, changed BGM volume to 161 and confirmed it reloaded after restart. Navigated rankings and name entry. The title ran two automatic demos. |
 
 Windowed startup was checked separately. Completing the championship,
 the ending, every course, challenge scoring, speaker output and physical
-controllers remain unverified. The memory card and development host
-report disconnected. Saving is unavailable. Movie audio remains open.
+controllers remain unverified. The development host reports disconnected.
+Ghost and board saves remain unverified. Movie audio remains open.
 The mixer supports ADPCM loops, envelopes and reverb. Their accuracy
 and the game's use of reverb have not been verified against a console.
 Movie timing, synchronous GPU completion, GTE accuracy, serial timing and

@@ -48,6 +48,19 @@ notes:
   StartCARD: "psxstack records the started flag but does not gate card IO on it."
   StopCARD: "psxstack records the started flag but does not gate card IO on it."
 native:
+  InitCARD: {status: integrated, evidence: "native/cards.c via psxstack InitCARD"}
+  StartCARD: {status: integrated, evidence: "native/cards.c via psxstack StartCARD (sets flag only)"}
+  StopCARD: {status: integrated, evidence: "native/cards.c via psxstack StopCARD (clears flag only)"}
+  _bu_init: {status: integrated, evidence: "native/cards.c via psxstack _bu_init (trace only)"}
+  _card_clear: {status: integrated, evidence: "native/cards.c via psxstack _card_clear"}
+  _card_info: {status: integrated, evidence: "native/cards.c via psxstack _card_info"}
+  _card_load: {status: integrated, evidence: "native/cards.c via psxstack _card_load"}
+  close: {status: integrated, evidence: "native/cards.c via psxstack close"}
+  format: {status: integrated, evidence: "native/cards.c via psxstack format"}
+  lseek: {status: integrated, evidence: "native/cards.c via psxstack lseek"}
+  open: {status: integrated, evidence: "native/cards.c via psxstack open"}
+  read: {status: integrated, evidence: "native/cards.c via psxstack read"}
+  write: {status: integrated, evidence: "native/cards.c via psxstack write"}
   SpuGetKeyStatus: {status: integrated, evidence: "native/spu.c via PsyZ SpuGetKeyStatus"}
   SpuInit: {status: integrated, evidence: "native/spu.c via PsyZ reset and local register defaults"}
   SpuIsTransferCompleted: {status: integrated, evidence: "native/spu.c via synchronous completion only"}

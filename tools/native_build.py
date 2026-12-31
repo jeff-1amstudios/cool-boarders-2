@@ -33,6 +33,9 @@ def libs():
     return flags
 
 
+STACK = Path('tools/vendor/psxstack')
+CARD = OUT/'stack'
+CARD_FLAGS = [f'-I{CARD}', f'-I{STACK}/include', f'-I{STACK}/include/psxstack', f'-I{STACK}/psyq']
 PSYZ = Path('tools/vendor/psyz')
 LIBSPU = PSYZ/'decomp/src/libspu'
 CORE = PSYZ/'psyz/src/psyz'
@@ -42,16 +45,20 @@ SPU_FLAGS = ['-D__psyz', f'-I{PSYZ}/psyz/include',
              f'-I{LIBSPU}', f'-I{CORE}']
 
 
-def prepare_spu():
+def checkout(provider, path):
     import yaml
-    url = yaml.safe_load(Path('config/sdk/portable.yaml').read_text())['providers']['PsyZ']
+    url = yaml.safe_load(Path('config/sdk/portable.yaml').read_text())['providers'][provider]
     repo, pin = url.split('/blob/')
-    if not PSYZ.exists():
-        PSYZ.parent.mkdir(parents=True, exist_ok=True)
-        sp.run(['git', 'clone', '--no-checkout', repo, PSYZ], check=True)
-        sp.run(['git', '-C', PSYZ, 'checkout', '--detach', pin], check=True)
-    if sp.check_output(['git', '-C', PSYZ, 'rev-parse', 'HEAD'], text=True).strip() != pin:
-        raise SystemExit(f'Native SPU requires {PSYZ} at {pin}')
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        sp.run(['git', 'clone', '--no-checkout', repo, path], check=True)
+        sp.run(['git', '-C', path, 'checkout', '--detach', pin], check=True)
+    if sp.check_output(['git', '-C', path, 'rev-parse', 'HEAD'], text=True).strip() != pin:
+        raise SystemExit(f'Native {provider} requires {path} at {pin}')
+
+
+def prepare_spu():
+    checkout('PsyZ', PSYZ)
     DSP.mkdir(parents=True, exist_ok=True)
     # The pinned mixer stores NON but never reads it. Select the shared noise
     # source before ADSR, preserving the upstream mix, capture and reverb paths.
@@ -70,7 +77,8 @@ def prepare_spu():
 
 def platform_objects():
     return [OUT/'platform'/(p.stem+'.o') for p in sorted(Path('native').glob('*.c'))
-            if p.name != 'runtime.c'] + [DSP/(name+'.o') for name in ['psyz_spu', *UNITS]]
+            if p.name != 'runtime.c'] + [DSP/(name+'.o') for name in ['psyz_spu', *UNITS]] + [
+                CARD/'libcard.o', CARD/'libmcrd.o']
 
 
 def compile_platform():
@@ -79,9 +87,17 @@ def compile_platform():
     print('SDL', pkg('--modversion'), 'target', target())
     flags = CFLAGS + shlex.split(pkg('--cflags'))
     prepare_spu()
+    checkout('psxstack', STACK)
+    CARD.mkdir(parents=True, exist_ok=True)
+    # hooks.h declares the arena even though LIBCARD only uses supplied buffers.
+    (CARD/'psxstack_game_gen.h').write_text('#define PORT_ARENA_SIZE 0x200000\n')
     for obj in platform_objects():
-        folder = DSP if obj.stem == 'psyz_spu' else LIBSPU if obj.parent == DSP else Path('native')
+        folder = {CARD: STACK/'psyq', DSP: LIBSPU}.get(obj.parent, Path('native'))
+        if obj.stem == 'psyz_spu':
+            folder = DSP
         extra = SPU_FLAGS if obj.parent == DSP or obj.stem in ('spu', 'audio') else []
+        if obj.parent == CARD or obj.stem == 'cards':
+            extra = CARD_FLAGS
         if obj.parent == DSP:
             extra = extra + ['-Wno-shift-op-parentheses', '-Wno-unused-variable']
         sp.run([CLANG, *flags, *extra, '-c', folder/(obj.stem+'.c'), '-o', obj], check=True)

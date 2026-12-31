@@ -1,4 +1,5 @@
 #include "devices.h"
+#include "cards.h"
 
 #include "audio.h"
 #include "memory.h"
@@ -131,6 +132,8 @@ uint32_t psx_DeliverEvent(uint32_t cls, uint32_t spec)
 uint32_t psx_TestEvent(uint32_t id)
 {
     Event *e = lookup(id);
+    /* The game spins on card events without yielding to VSync. */
+    if (e && (e->cls == 0xf4000001 || e->cls == 0xf0000011)) cb_cards_tick();
     if (!e || !e->enabled || !e->pending || e->mode != 0x2000)
         return 0;
     e->pending = false;
@@ -202,24 +205,6 @@ uint32_t psx_PadRead(uint32_t id)
 {
     (void)id;
     return pad_running ? buttons[0] | ((uint32_t)buttons[1] << 16) : 0;
-}
-
-/* No memory card or development host. Card requests must
- * signal the timeout event even when no VBlank occurs during the poll. */
-uint32_t psx_InitCARD(uint32_t mode) { (void)mode; return 0; }
-uint32_t psx_StartCARD(void) { return 1; }
-uint32_t psx_StopCARD(void) { return 1; }
-uint32_t psx__bu_init(void) { return 0; }
-uint32_t psx__card_info(uint32_t channel)
-{
-    (void)channel;
-    return psx_DeliverEvent(0xf4000001, 0x100);
-}
-uint32_t psx__card_load(uint32_t channel) { return psx__card_info(channel); }
-uint32_t psx__card_clear(uint32_t channel)
-{
-    (void)channel;
-    return psx_DeliverEvent(0xf0000011, 0x100);
 }
 
 /* The launcher passes a single endpoint of a private duplex pipe to
@@ -353,9 +338,8 @@ uint32_t psx_open(uint32_t path, uint32_t mode)
         if (mode == 1) return SERIAL_IN;
         if (mode == 2) return SERIAL_OUT;
     }
-    return UINT32_MAX;
+    return cb_card_open(path, mode);
 }
-uint32_t psx_close(uint32_t fd) { (void)fd; return UINT32_MAX; }
 
 static uint32_t transfer_serial(uint32_t data, uint32_t size, bool sending)
 {
@@ -375,20 +359,12 @@ static uint32_t transfer_serial(uint32_t data, uint32_t size, bool sending)
 
 uint32_t psx_read(uint32_t fd, uint32_t data, uint32_t size)
 {
-    return fd == SERIAL_IN ? transfer_serial(data, size, false) : UINT32_MAX;
+    return fd == SERIAL_IN ? transfer_serial(data, size, false) : cb_card_read(fd, data, size);
 }
 uint32_t psx_write(uint32_t fd, uint32_t data, uint32_t size)
 {
-    return fd == SERIAL_OUT ? transfer_serial(data, size, true) : UINT32_MAX;
+    return fd == SERIAL_OUT ? transfer_serial(data, size, true) : cb_card_write(fd, data, size);
 }
-uint32_t psx_lseek(uint32_t fd, uint32_t offset, uint32_t origin)
-{
-    (void)fd; (void)offset; (void)origin;
-    return UINT32_MAX;
-}
-uint32_t psx_format(uint32_t device) { (void)device; return 0; }
-uint32_t psx_PCcreat(uint32_t name, uint32_t mode) { return psx_open(name, mode); }
-uint32_t psx_PCread(uint32_t fd, uint32_t data, uint32_t size) { return psx_read(fd, data, size); }
 
 void cb_devices_tick(void)
 {
@@ -397,9 +373,20 @@ void cb_devices_tick(void)
         if (!override_buttons[1]) buttons[1] = override_buttons[0] ? 0 : cb_window_buttons2();
         update_pad();
     }
+    cb_cards_tick();
     cb_audio_tick();
     dispatch_pending();
 }
 
 /* The development PC file service is disconnected. */
-void psx_func_80044830(uint32_t fd) { (void)psx_close(fd); }
+uint32_t psx_PCcreat(uint32_t name, uint32_t mode)
+{
+    (void)name; (void)mode;
+    return UINT32_MAX;
+}
+uint32_t psx_PCread(uint32_t fd, uint32_t data, uint32_t size)
+{
+    (void)fd; (void)data; (void)size;
+    return UINT32_MAX;
+}
+void psx_func_80044830(uint32_t fd) { (void)fd; }

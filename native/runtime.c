@@ -6,6 +6,7 @@
 #include "window.h"
 #include "display.h"
 #include "devices.h"
+#include "cards.h"
 #include "events.h"
 #include "cd.h"
 #include "digest.h"
@@ -224,6 +225,7 @@ int main(int argc, char **argv)
     if (headless || input) cb_devices_set_buttons(0);
     if (two_pads) cb_devices_set_buttons2(0);
     cb_bind(invoke,advance);
+    cb_cards_init(headless);
     cb_audio_init(headless);
     cb_display_init(headless);
     cb_main_boot_main();

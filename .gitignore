@@ -111,3 +111,7 @@
 __pycache__/
 .DS_Store
 !/tools/native_pair.py
+
+# Local memory card images and staged writes
+*.mcd
+*.mcd.tmp

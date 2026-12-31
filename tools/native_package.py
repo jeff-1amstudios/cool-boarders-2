@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import sys
-from native_build import MAC, WINDOWS, EXE, pkg, PSYZ, CORE, DSP, LIBSPU, UNITS
+from native_build import MAC, WINDOWS, EXE, pkg, PSYZ, CORE, DSP, LIBSPU, UNITS, STACK
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build/native"
@@ -14,8 +14,9 @@ NAME = "Cool Boarders 2"
 APP = BUILD / (f"{NAME}.app" if MAC else f"cb2-{sys.platform}")
 
 
-def spu_sources(folder):
+def sdk_sources(folder):
     """Ship the exact DSP source, generated adaptation and upstream notices."""
+    shutil.copyfile(STACK/"LICENSE", folder/"psxstack-LICENSE.txt")
     dest = folder / "PsyZ"
     for source in [PSYZ/"LICENSE", CORE/"LICENSE", CORE/"spu_voice.h", CORE/"spu_gauss.h",
                    PSYZ/"decomp/LICENSE", LIBSPU/"libspu_private.h", LIBSPU/"libdma.h",
@@ -44,7 +45,7 @@ def mac_bundle(staged, binary, index):
     executable = macos / binary.name
     shutil.copy(binary, executable)
     shutil.copyfile(index, resources / index.name)
-    spu_sources(resources)
+    sdk_sources(resources)
 
     # Resolve the SDL install name recorded by the user's pkg-config build.
     linked = subprocess.check_output(["otool", "-L", binary], text=True)
@@ -89,7 +90,7 @@ def main():
             mac_bundle(staged, binary, index)
         else:
             staged.mkdir()
-            spu_sources(staged)
+            sdk_sources(staged)
             shutil.copy(binary, staged / binary.name)
             shutil.copyfile(index, staged / index.name)
             if WINDOWS:

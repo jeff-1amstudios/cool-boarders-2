@@ -73,8 +73,9 @@ Run `make native-run` after the PS1 build to play the
 Windows x86-64 builds have been cross-linked only.
 Free Style and Competition have verified race finishes. Split screen and
 two-console link play (`make native-link-play`) also reach gameplay.
-Music plays directly from the local track BINs in memory. Saving, movie
-audio and full championship verification remain open.
+Music plays directly from the local track BINs in memory. Enable **Auto Save** in
+Options to use a [persistent memory card](docs/native-mac.md#memory-cards).
+Movie audio and full championship verification remain open.
 
 Run `make portable-sdk-progress` after a full build for the
 [native SDK tracker](docs/portable-sdk.md). It compares the APIs referenced

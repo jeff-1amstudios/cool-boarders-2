@@ -14,7 +14,7 @@ the build first if game sources or splits have changed.
 
 ## SDL3 integration
 
-The [SDL3 preview](native-mac.md) uses the project’s platform layer and PsyZ’s SPU.
+The [SDL3 preview](native-mac.md) uses the project’s platform layer, PsyZ’s SPU and psxstack’s memory cards.
 See the [native reuse review](native-reuse.md) for subsystem decisions.
 The arm64 link resolves 206 of the 207 names directly through `psx_`
 bindings. The PS1 compiler startup hook `__main` has no native import.
@@ -28,8 +28,9 @@ estimates third-party source coverage independently of that link.
 The first scan checked 6,529 direct game-to-SDK jumps against the original
 PS1 instructions. Across 15 images they reach 207 distinct SDK names.
 The estimates below combine the three providers with identified licenses.
-**Native verification is 0/207.** All 16 SPU bindings are recorded as
-integrated. This includes local adapters and synchronous completion.
+**Native verification is 0/207.** All 16 SPU and 13 card/file bindings are
+recorded as integrated. This includes synchronous SPU transfers and
+psxstack's partial card lifecycle calls.
 The other subsystems still need individual integration evidence in the
 catalog even where the executable links.
 
