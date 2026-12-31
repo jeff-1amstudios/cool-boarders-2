@@ -15,26 +15,26 @@ Snapshot: **31 December 2026**. Counts cover non-SDK function instances across a
 | --- | ---: | ---: | ---: |
 | `SCUS_943.58` | 163 / 163 | 100.00% | 0 |
 | `BDEDIT.BIN` | 82 / 82 | 100.00% | 0 |
-| `BP.BIN` | 334 / 345 | 96.81% | 0 |
-| `COMB.BIN` | 337 / 349 | 96.56% | 0 |
+| `BP.BIN` | 345 / 345 | 100.00% | 0 |
+| `COMB.BIN` | 349 / 349 | 100.00% | 0 |
 | `ENDING.BIN` | 44 / 44 | 100.00% | 0 |
-| `FREE.BIN` | 336 / 341 | 98.53% | 0 |
-| `HP.BIN` | 331 / 334 | 99.10% | 0 |
+| `FREE.BIN` | 341 / 341 | 100.00% | 0 |
+| `HP.BIN` | 334 / 334 | 100.00% | 0 |
 | `INIT.BIN` | 8 / 8 | 100.00% | 0 |
-| `MAIN_SEL.BIN` | 124 / 126 | 98.41% | 0 |
+| `MAIN_SEL.BIN` | 126 / 126 | 100.00% | 0 |
 | `MODE_SEL.BIN` | 94 / 94 | 100.00% | 0 |
-| `OMT.BIN` | 321 / 326 | 98.47% | 0 |
-| `SBC1.BIN` | 299 / 316 | 94.62% | 0 |
-| `SBC2.BIN` | 318 / 330 | 96.36% | 0 |
-| `TM.BIN` | 330 / 349 | 94.56% | 0 |
-| `VS.BIN` | 317 / 346 | 91.62% | 0 |
-| **Total** | **3,438 / 3,553** | **96.76%** | **0** |
+| `OMT.BIN` | 326 / 326 | 100.00% | 0 |
+| `SBC1.BIN` | 316 / 316 | 100.00% | 0 |
+| `SBC2.BIN` | 330 / 330 | 100.00% | 0 |
+| `TM.BIN` | 349 / 349 | 100.00% | 0 |
+| `VS.BIN` | 346 / 346 | 100.00% | 0 |
+| **Total** | **3,553 / 3,553** | **100.00%** | **0** |
 
 Functions are shown as matching C / total non-SDK functions; Percent is the matching C share. Matching C requires an exact full-file comparison against the pinned original. Deferred targets remain assembly and await another attempt; 0 curated holds remain outside the deferred count.
 
 The inventory contains **4,639** detected function instances, including **1,086 PsyQ entries** excluded from the table. Of these, 608 have typed `UNIMPL()` stubs. All SDK code remains in assembly. Boundaries are provisional and duplicate bodies are counted per image. Counts come from `reports/decomp/targets.json` and the persistent `reports/decomp/deferred.json`, excluding targets already covered by C.
 
-**Latest accepted-image rebuild: `TM.BIN`, `VS.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
+**Latest accepted-image rebuild: `FREE.BIN`, `OMT.BIN`, `SBC1.BIN`, `SBC2.BIN`, `TM.BIN`, `VS.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
 <!-- progress:end -->
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
