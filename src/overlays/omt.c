@@ -1,4 +1,7 @@
 #include "omt.h"
+#include "comb.h"
+
+extern void func_800887DC(CombRankingRecord *records, int *ranks);
 
 extern int func_8001F378(void *allocation);
 extern int D_800570E0;

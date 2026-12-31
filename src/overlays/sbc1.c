@@ -912,6 +912,7 @@ extern SpriteTexture D_8008BBBC;
 extern SpriteTexture D_8008BBC8;
 extern OmtResultColors D_8008BBD4;
 
+#include "sbc1_clip.h"
 #include "bp_tnf3.h"
 
 extern PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
