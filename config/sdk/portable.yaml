@@ -1,0 +1,270 @@
+# Reviewed native source evidence. Each API lists [PsyZ, PsyCross, psxstack, Remastered, PsyQ].
+# See docs/portable-sdk.md for status criteria and detailed exceptions.
+providers:
+  PsyZ: https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522
+  PsyCross: https://github.com/OpenDriver2/PsyCross/blob/20a3af486d01b494075f0e1fe3a473972f16128c
+  psxstack: https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb
+  Remastered: https://github.com/dkati/cool_boarders_2_remastered/blob/b523be6bb666c1d8f669044724689cfa2fb27f0a
+  PsyQ: https://github.com/dpchamps-vibe-city/psyq-decompilation/blob/db9b536e15d8f99f1d5aed94979d99ba81464300
+# First matching source prefix wins. Unlisted files are reference only.
+licenses:
+  PsyZ:
+    decomp/: MIT
+    psyz/src/psyz/: MPL-2.0
+    psyz/src/platform/: MPL-2.0
+  PsyCross:
+    src/: MIT
+    include/: MIT
+  psxstack:
+    psyq/: MIT
+  Remastered: {}
+  PsyQ: {}
+# Work estimates only where no licensed native body was found.
+work:
+  implement:
+    - [GsLinkObject3, GsSortObject3, ReadTMD]
+    - [GsScaleScreen, GsSetClip, GsSetFogParam, GsSetOffset, GsSetRefView2L]
+    - [GsTMDdivTF3L, GsTMDdivTG3L, GsTMDfastNF3, GsTMDfastNG3, GsTMDfastNG4]
+    - [InitClip, Clip3FP, Clip3FTP, Clip3GP, Clip3GTP, RCpolyFT3, RCpolyGT3]
+  adapt:
+    - [GsInitGraph, GsSortObject4, VectorNormal]
+    - [SpuIsTransferCompleted, _bu_init, StartCARD, StopCARD]
+  platform:
+    - [__main, PCcreat, PCread]
+    - [AddCOMB, DelCOMB, _comb_control]
+    - [ChangeClearPAD, PadStop, SendPAD, StartPAD, StopPAD]
+    - [CdFlush, StCdInterrupt, DecDCTvlcBuild]
+notes:
+  SpuRead: "0x8003F6B8 calls _spu_write at 0x8003ED20. Review as SpuWrite for bank uploads."
+  PCread: "0x80044860 receives BMP output. Remastered maps this to PCwrite. Check debug file semantics."
+  _comb_control: "Remastered names this Comb_Control and assumes a disconnected link cable."
+  bcmp: "Remastered names this Memory_Compare."
+  exit: "Remastered names this Program_End."
+  GsSortObject4: "psxstack needs populated GsFCALL4 entries and lacks subdivision handlers."
+  GsInitGraph: "Audit display initialization and GPU reset."
+  VectorNormal: "Check the void return against our long declaration. Current callers discard it."
+  SpuIsTransferCompleted: "Check both polling and blocking modes against transfer timing."
+  DecDCTvlcBuild: "A decoder with private tables may bypass the builder."
+  StartCARD: "psxstack records the started flag but does not gate card IO on it."
+  StopCARD: "psxstack records the started flag but does not gate card IO on it."
+native: {}
+review:
+  CD and streaming:
+    CdControl: [body decomp/src/libcd/sys.c#L122, body src/psx/LIBCD.C#L332, body psyq/libcd.c#L475, body port/cdrom.c#L300, asm src/libraries/libcd/38-s_016/CdControl.c]
+    CdControlB: [body decomp/src/libcd/sys.c#L130, body src/psx/LIBCD.C#L373, body psyq/libcd.c#L479, body port/cdrom.c#L306, target src/libraries/libcd/38-s_016/CdControlB.c]
+    CdControlF: [body decomp/src/libcd/sys.c#L126, body src/psx/LIBCD.C#L424, body psyq/libcd.c#L485, body port/cdrom.c#L311, target src/libraries/libcd/38-s_016/CdControlF.c]
+    CdDataCallback: [body decomp/src/libcd/sys.c#L148, body src/psx/LIBCD.C#L811, missing, missing, target src/libraries/libcd/42-s_023/CdDataCallback.c]
+    CdFlush: [stub psyz/src/psyz/libcd.c#L919, missing, missing, stub port/cdrom.c#L385, target src/libraries/libcd/30-s_008/CdFlush.c]
+    CdGetSector: [body decomp/src/libcd/sys.c#L142, body src/psx/LIBCD.C#L798, body psyq/libcd.c#L759, body port/cdrom.c#L368, missing]
+    CdInit: [body psyz/src/psyz/libcd.c#L1202, body src/psx/LIBCD.C#L770, body psyq/libcd.c#L798, stub port/cdrom.c#L188, target src/libraries/libcd/2-event/CdInit.c]
+    CdIntToPos: [body decomp/src/libcd/sys.c#L153, body src/psx/LIBCD.C#L322, body psyq/libcd.c#L251, body port/cdrom.c#L193, target src/libraries/libcd/24-s_002/CdIntToPos.c]
+    CdMix: [body decomp/src/libcd/sys.c#L137, missing, body psyq/libcd.c#L511, partial port/cdrom.c#L389, target src/libraries/libcd/39-s_020/CdMix.c]
+    CdPosToInt: [body decomp/src/libcd/sys.c#L161, body src/psx/LIBCD.C#L481, body psyq/libcd.c#L259, body port/cdrom.c#L201, target src/libraries/libcd/3-sys/CdPosToInt.c]
+    CdRead: [body psyz/src/psyz/libcd.c#L1214, body src/psx/LIBCD.C#L486, body psyq/libcd.c#L959, body port/cdrom.c#L318, target src/libraries/libcd/44-cdr_1/CdRead.c]
+    CdRead2: [body decomp/src/libcd/cdread2.c#L13, partial src/cd/PsyX_CDStream.cpp#L786, body psyq/libcd.c#L991, missing, target src/libraries/libcd/5-cdread2/CdRead2.c]
+    CdReadSync: [partial psyz/src/psyz/libcd.c#L1267, body src/psx/LIBCD.C#L512, body psyq/libcd.c#L974, partial port/cdrom.c#L346, target src/libraries/libcd/44-cdr_1/CdReadSync.c]
+    CdReadyCallback: [body decomp/src/libcd/sys.c#L94, body src/psx/LIBCD.C#L806, body psyq/libcd.c#L777, body port/cdrom.c#L353, target src/libraries/libcd/37-s_015/CdReadyCallback.c]
+    CdSearchFile: [body decomp/src/libcd/iso9660.c#L40, body src/psx/LIBCD.C#L204, body psyq/libcd.c#L911, body port/cdrom.c#L207, asm src/libraries/libcd/4-iso9660/CdSearchFile.c]
+    CdSync: [body decomp/src/libcd/sys.c#L84, partial src/psx/LIBCD.C#L572, body psyq/libcd.c#L500, partial port/cdrom.c#L378, target src/libraries/libcd/34-s_012/CdSync.c]
+    CdSyncCallback: [body decomp/src/libcd/sys.c#L88, stub src/psx/LIBCD.C#L1049, body psyq/libcd.c#L785, body port/cdrom.c#L360, target src/libraries/libcd/36-s_014/CdSyncCallback.c]
+    StCdInterrupt: [stub psyz/src/psyz/libcd.c#L1275, stub src/cd/PsyX_CDStream.cpp#L327, stub psyq/libcd.c#L1097, missing, target src/libraries/libcd/16-c_011/StCdInterrupt.c]
+    StFreeRing: [body decomp/src/libcd/c_007.c#L5, body src/cd/PsyX_CDStream.cpp#L302, body psyq/libcd.c#L1042, missing, target src/libraries/libcd/12-c_007/StFreeRing.c]
+    StGetNext: [body decomp/src/libcd/c_009.c#L5, body src/cd/PsyX_CDStream.cpp#L269, body psyq/libcd.c#L1016, missing, target src/libraries/libcd/14-c_009/StGetNext.c]
+    StSetMask: [body decomp/src/libcd/c_010.c#L5, missing, missing, missing, target src/libraries/libcd/15-c_010/StSetMask.c]
+    StSetRing: [body decomp/src/libcd/cdrom.c#L16, body src/cd/PsyX_CDStream.cpp#L225, body psyq/libcd.c#L999, missing, target src/libraries/libcd/0-cdrom/StSetRing.c]
+    StSetStream: [body decomp/src/libcd/c_005.c#L5, body src/cd/PsyX_CDStream.cpp#L258, partial psyq/libcd.c#L1006, missing, target src/libraries/libcd/10-c_005/StSetStream.c]
+    StUnSetRing: [body decomp/src/libcd/c_003.c#L6, body src/cd/PsyX_CDStream.cpp#L246, body psyq/libcd.c#L1060, missing, target src/libraries/libcd/8-c_003/StUnSetRing.c]
+  Clipping and TMD:
+    Clip3FP: [missing, missing, missing, body port/libgte.c#L860, target src/libraries/libgte/141-clipf_00/Clip3FP.c]
+    Clip3FTP: [missing, missing, missing, body port/libgte.c#L870, target src/libraries/libgte/493-clip_ft_/Clip3FTP.c]
+    Clip3GP: [missing, missing, missing, body port/libgte.c#L865, target src/libraries/libgte/490-clip_g_1/Clip3GP.c]
+    Clip3GTP: [missing, missing, missing, body port/libgte.c#L875, target src/libraries/libgte/496-clip_gt_/Clip3GTP.c]
+    InitClip: [missing, missing, missing, body port/libgte.c#L706, target src/libraries/libgte/140-clip_ini/InitClip.c]
+    OpenTMD: [body decomp/src/libgpu/tmd.c#L53, missing, missing, body port/libgs.c#L690, target src/libraries/libgpu/57-t01/OpenTMD.c]
+    RCpolyFT3: [missing, missing, missing, body port/libgte.c#L1027, missing]
+    RCpolyGT3: [missing, missing, missing, body port/libgte.c#L1028, missing]
+    ReadTMD: [missing decomp/src/libgpu/tmd.c#L59, missing, missing, body port/libgs.c#L704, target src/libraries/libgpu/57-t01/ReadTMD.c]
+  Controller and serial:
+    AddCOMB: [missing, missing, missing, stub port/bios.c#L138, target src/libraries/libcomb/0-comb/AddCOMB.c]
+    ChangeClearPAD: [stub psyz/src/psyz/libapi.c#L164, stub src/psx/LIBAPI.C#L467, stub psyq/libapi.c#L264, stub port/bios.c#L114, missing]
+    DelCOMB: [missing, missing, missing, stub port/bios.c#L139, target src/libraries/libcomb/1-comb_2/DelCOMB.c]
+    InitPAD: [body psyz/src/psyz/libapi.c#L118, stub src/psx/LIBAPI.C#L307, missing, body port/overrides.c#L35, target src/libraries/libapi/76-pad/InitPAD.c]
+    PadStop: [stub psyz/src/psyz/libetc.c#L52, stub src/psx/LIBETC.C#L91, missing, stub port/hw.c#L102, target src/libraries/libetc/1-padstop/PadStop.c]
+    SendPAD: [missing, missing, missing, stub port/overrides.c#L112, missing]
+    StartPAD: [stub psyz/src/psyz/libapi.c#L137, stub src/psx/LIBAPI.C#L313, missing, stub port/overrides.c#L44, target src/libraries/libapi/76-pad/StartPAD.c]
+    StopPAD: [stub psyz/src/psyz/libapi.c#L142, stub src/psx/LIBAPI.C#L319, missing, stub port/overrides.c#L49, missing]
+    _comb_control: [missing, missing, missing, stub port/bios.c#L140, asm src/libraries/libcomb/0-comb/_comb_control.c]
+  Development file IO:
+    PCcreat: [stub psyz/src/psyz/libsn.c#L13, stub src/psx/LIBSN.C#L45, missing, stub port/bios.c#L145, missing]
+    PCread: [stub psyz/src/psyz/libsn.c#L28, adapt src/psx/LIBSN.C#L62, missing, stub port/bios.c#L147, missing]
+  Events and timing:
+    CloseEvent: [body psyz/src/psyz/kernel.c#L377, stub src/psx/LIBAPI.C#L146, body psyq/libapi.c#L83, body port/bios.c#L87, missing]
+    EnableEvent: [body psyz/src/psyz/kernel.c#L401, stub src/psx/LIBAPI.C#L152, body psyq/libapi.c#L94, stub port/bios.c#L94, missing]
+    EnterCriticalSection: [alias psyz/src/psyz/kernel.c#L341, missing, body psyq/libapi.c#L247, body port/bios.c#L107, missing]
+    ExitCriticalSection: [alias psyz/src/psyz/kernel.c#L349, missing, body psyq/libapi.c#L255, body port/bios.c#L113, missing]
+    OpenEvent: [body psyz/src/psyz/kernel.c#L358, stub src/psx/LIBAPI.C#L140, body psyq/libapi.c#L64, body port/bios.c#L73, missing]
+    ResetCallback: [body psyz/src/psyz/kernel.c#L735, body src/psx/LIBETC.C#L24, stub psyq/libetc.c#L74, stub port/hw.c#L100, target src/libraries/libetc/3-intr/ResetCallback.c]
+    SetVideoMode: [body psyz/src/psyz/libetc.c#L56, body src/psx/LIBETC.C#L60, body psyq/libetc.c#L80, body port/libgpu.c#L280, target src/libraries/libetc/6-vmode/SetVideoMode.c]
+    StopCallback: [body psyz/src/psyz/kernel.c#L753, stub src/psx/LIBETC.C#L18, missing, stub port/hw.c#L101, target src/libraries/libetc/3-intr/StopCallback.c]
+    TestEvent: [body psyz/src/psyz/kernel.c#L405, stub src/psx/LIBAPI.C#L170, body psyq/libapi.c#L119, body port/bios.c#L95, missing]
+    VSync: [body psyz/src/psyz/libapi.c#L55, body src/psx/LIBETC.C#L31, body psyq/libetc.c#L60, body port/overrides.c#L90, target src/libraries/libetc/2-vsync/VSync.c]
+  GPU:
+    ClearImage: [body decomp/src/libgpu/sys.c#L246, body src/psx/LIBGPU.C#L26, body psyq/libgpu.c#L643, body port/libgpu.c#L74, target src/libraries/libgpu/4-sys/ClearImage.c]
+    ClearOTag: [body decomp/src/libgpu/sys.c#L294, body src/psx/LIBGPU.C#L183, body psyq/libgpu.c#L555, body port/libgpu.c#L114, target src/libraries/libgpu/4-sys/ClearOTag.c]
+    ClearOTagR: [body decomp/src/libgpu/sys.c#L313, body src/psx/LIBGPU.C#L205, body psyq/libgpu.c#L542, body port/libgpu.c#L123, target src/libraries/libgpu/4-sys/ClearOTagR.c]
+    DrawOTag: [body decomp/src/libgpu/sys.c#L334, body src/psx/LIBGPU.C#L431, body psyq/libgpu.c#L568, body port/libgpu.c#L151, target src/libraries/libgpu/4-sys/DrawOTag.c]
+    DrawPrim: [body decomp/src/libgpu/sys.c#L328, body src/psx/LIBGPU.C#L455, missing, body port/libgpu.c#L156, target src/libraries/libgpu/4-sys/DrawPrim.c]
+    DrawSync: [body decomp/src/libgpu/sys.c#L222, body src/psx/LIBGPU.C#L44, stub psyq/libgpu.c#L575, partial port/libgpu.c#L59, target src/libraries/libgpu/4-sys/DrawSync.c]
+    DrawSyncCallback: [body decomp/src/libgpu/sys.c#L202, partial src/psx/LIBGPU.C#L413, missing, stub port/libgpu.c#L57, target src/libraries/libgpu/4-sys/DrawSyncCallback.c]
+    FntFlush: [body decomp/src/libgpu/font.c#L303, body src/psx/LIBGPU.C#L656, missing, stub port/bios.c#L144, target src/libraries/libgpu/0-font/FntFlush.c]
+    FntPrint: [body decomp/src/libgpu/font.c#L434, body src/psx/LIBGPU.C#L235, missing, stub port/bios.c#L143, target src/libraries/libgpu/0-font/FntPrint.c]
+    GetClut: [body decomp/src/libgpu/prim.c#L9, body src/psx/LIBGPU.C#L419, body psyq/libgpu.c#L344, body port/libgpu.c#L316, missing]
+    GetGraphType: [body decomp/src/libgpu/sys.c#L198, missing, missing, partial port/libgpu.c#L55, missing]
+    GetTPage: [body decomp/src/libgpu/prim.c#L5, body src/psx/LIBGPU.C#L624, body psyq/libgpu.c#L340, body port/libgpu.c#L311, missing]
+    LoadImage: [body decomp/src/libgpu/sys.c#L260, body src/psx/LIBGPU.C#L64, body psyq/libgpu.c#L654, body port/libgpu.c#L80, target src/libraries/libgpu/4-sys/LoadImage.c]
+    MoveImage: [body decomp/src/libgpu/sys.c#L272, body src/psx/LIBGPU.C#L131, body psyq/libgpu.c#L700, body port/libgpu.c#L101, target src/libraries/libgpu/4-sys/MoveImage.c]
+    PutDispEnv: [body decomp/src/libgpu/sys.c#L379, body src/psx/LIBGPU.C#L270, partial psyq/libgpu.c#L303, body port/libgpu.c#L261, asm src/libraries/libgpu/4-sys/PutDispEnv.c]
+    PutDrawEnv: [body decomp/src/libgpu/sys.c#L342, body src/psx/LIBGPU.C#L323, body psyq/libgpu.c#L285, body port/libgpu.c#L242, target src/libraries/libgpu/4-sys/PutDrawEnv.c]
+    ResetGraph: [body decomp/src/libgpu/sys.c#L139, body src/psx/LIBGPU.C#L137, body psyq/libgpu.c#L582, body port/libgpu.c#L39, target src/libraries/libgpu/4-sys/ResetGraph.c]
+    SetDefDispEnv: [body decomp/src/libgpu/ext.c#L72, body src/psx/LIBGPU.C#L296, body psyq/libgpu.c#L183, body port/libgpu.c#L301, target src/libraries/libgpu/11-e04/SetDefDispEnv.c]
+    SetDefDrawEnv: [body decomp/src/libgpu/ext.c#L46, body src/psx/LIBGPU.C#L329, body psyq/libgpu.c#L205, body port/libgpu.c#L287, target src/libraries/libgpu/10-e03/SetDefDrawEnv.c]
+    SetDispMask: [body decomp/src/libgpu/sys.c#L212, body src/psx/LIBGPU.C#L227, partial psyq/libgpu.c#L600, body port/libgpu.c#L253, target src/libraries/libgpu/4-sys/SetDispMask.c]
+    SetDrawArea: [body decomp/src/libgpu/sys.c#L456, body src/psx/LIBGPU.C#L377, body psyq/libgpu.c#L475, body port/libgpu.c#L196, target src/libraries/libgpu/4-sys/SetDrawArea.c]
+    SetDrawEnv: [body decomp/src/libgpu/sys.c#L489, body src/psx/LIBGPU.C#L359, body psyq/libgpu.c#L276, body port/libgpu.c#L240, target src/libraries/libgpu/4-sys/SetDrawEnv.c]
+    SetDrawLoad: [body decomp/src/libgpu/prim.c#L69, body src/psx/LIBGPU.C#L403, missing, missing, target src/libraries/libgpu/47-p35/SetDrawLoad.c]
+    SetDrawMode: [body decomp/src/libgpu/sys.c#L483, body src/psx/LIBGPU.C#L372, body psyq/libgpu.c#L496, body port/libgpu.c#L207, target src/libraries/libgpu/53-p41/SetDrawMode.c]
+    SetDrawOffset: [body decomp/src/libgpu/sys.c#L462, missing, missing, body port/libgpu.c#L202, target src/libraries/libgpu/4-sys/SetDrawOffset.c]
+    SetDrawTPage: [body decomp/src/libgpu/prim.c#L52, body src/psx/LIBGPU.C#L408, body psyq/libgpu.c#L325, body port/libgpu.c#L331, target src/libraries/libgpu/45-p33/SetDrawTPage.c]
+    SetPolyF3: [body decomp/src/libgpu/prim.c#L30, adapt include/psx/libgpu.h#L292, body psyq/libgpu.c#L358, missing, target src/libraries/libgpu/24-p12/SetPolyF3.c]
+    SetPolyFT3: [body decomp/src/libgpu/prim.c#L31, adapt include/psx/libgpu.h#L293, body psyq/libgpu.c#L362, missing, target src/libraries/libgpu/25-p13/SetPolyFT3.c]
+    SetPolyFT4: [body decomp/src/libgpu/prim.c#L35, body src/psx/LIBGPU.C#L797, body psyq/libgpu.c#L378, body port/libgpu.c#L327, target src/libraries/libgpu/29-p17/SetPolyFT4.c]
+    SetPolyG3: [body decomp/src/libgpu/prim.c#L32, adapt include/psx/libgpu.h#L294, body psyq/libgpu.c#L366, missing, target src/libraries/libgpu/26-p14/SetPolyG3.c]
+    SetPolyGT3: [body decomp/src/libgpu/prim.c#L33, adapt include/psx/libgpu.h#L295, body psyq/libgpu.c#L370, missing, target src/libraries/libgpu/27-p15/SetPolyGT3.c]
+    SetPolyGT4: [body decomp/src/libgpu/prim.c#L37, body src/psx/LIBGPU.C#L489, body psyq/libgpu.c#L386, body port/libgpu.c#L328, target src/libraries/libgpu/31-p19/SetPolyGT4.c]
+    SetSprt: [body decomp/src/libgpu/prim.c#L40, body src/psx/LIBGPU.C#L504, body psyq/libgpu.c#L352, body port/libgpu.c#L329, target src/libraries/libgpu/34-p22/SetSprt.c]
+    SetTexWindow: [body decomp/src/libgpu/sys.c#L450, adapt include/psx/libgpu.h#L259, body psyq/libgpu.c#L482, body port/libgpu.c#L194, target src/libraries/libgpu/50-p38/SetTexWindow.c]
+    SetTile: [body decomp/src/libgpu/prim.c#L44, body src/psx/LIBGPU.C#L484, body psyq/libgpu.c#L402, missing, target src/libraries/libgpu/38-p26/SetTile.c]
+    StoreImage: [body decomp/src/libgpu/sys.c#L266, body src/psx/LIBGPU.C#L168, body psyq/libgpu.c#L669, body port/libgpu.c#L89, target src/libraries/libgpu/4-sys/StoreImage.c]
+  GTE and math:
+    ApplyMatrixLV: [body psyz/src/psyz/libgte.c#L2920, body src/psx/LIBGTE.C#L526, body psyq/libgte.c#L279, body port/libgte.c#L337, missing]
+    ApplyMatrixSV: [missing, body src/psx/LIBGTE.C#L512, body psyq/libgte.c#L202, body port/libgte.c#L364, missing]
+    InitGeom: [body psyz/src/psyz/libgte.c#L1192, body src/psx/LIBGTE.C#L42, body psyq/libgte.c#L401, body port/libgs.c#L370, missing]
+    NormalColor: [adapt psyz/src/psyz/libgte.c#L2730, body src/psx/LIBGTE.C#L178, missing, body port/libgte.c#L449, missing]
+    PopMatrix: [body psyz/src/psyz/libgte.c#L1266, body src/psx/LIBGTE.C#L107, body psyq/libgte.c#L547, body port/libgte.c#L400, missing]
+    PushMatrix: [body psyz/src/psyz/libgte.c#L1258, body src/psx/LIBGTE.C#L89, body psyq/libgte.c#L533, body port/libgte.c#L389, missing]
+    ReadGeomOffset: [body psyz/src/psyz/libgte.c#L1248, missing, missing, body port/libgte.c#L437, missing]
+    ReadGeomScreen: [body psyz/src/psyz/libgte.c#L1253, missing, missing, body port/libgte.c#L444, missing]
+    RotAverage4: [body psyz/src/psyz/libgte.c#L3017, missing, body psyq/libgte.c#L840, body port/libgte.c#L490, missing]
+    RotAverageNclip3: [body psyz/src/psyz/libgte.c#L3042, adapt include/psx/gtemac.h#L206, body psyq/libgte.c#L900, body port/libgte.c#L506, missing]
+    RotAverageNclip4: [body psyz/src/psyz/libgte.c#L3066, body src/psx/LIBGTE.C#L232, body psyq/libgte.c#L915, body port/libgte.c#L523, missing]
+    RotMatrix: [body psyz/src/psyz/libgte.c#L1453, body src/psx/LIBGTE.C#L605, body psyq/libgte.c#L597, body port/libgte.c#L294, missing]
+    RotMatrixX: [body psyz/src/psyz/libgte.c#L1496, body src/psx/LIBGTE.C#L674, missing, body port/libgte.c#L332, missing]
+    RotMatrixY: [body psyz/src/psyz/libgte.c#L1481, body src/psx/LIBGTE.C#L696, missing, body port/libgte.c#L333, missing]
+    RotMatrixZ: [body psyz/src/psyz/libgte.c#L1511, body src/psx/LIBGTE.C#L718, missing, body port/libgte.c#L334, missing]
+    RotTransPers: [body psyz/src/psyz/libgte.c#L2951, body src/psx/LIBGTE.C#L137, body psyq/libgte.c#L779, body port/libgte.c#L457, missing]
+    RotTransPers4: [body psyz/src/psyz/libgte.c#L2986, body src/psx/LIBGTE.C#L153, body psyq/libgte.c#L833, body port/libgte.c#L483, missing]
+    RotTransSV: [missing, body src/psx/LIBGTE.C#L129, missing, body port/libgte.c#L374, missing]
+    ScaleMatrix: [body psyz/src/psyz/libgte.c#L1581, body src/psx/LIBGTE.C#L871, body psyq/libgte.c#L181, body port/libgte.c#L268, missing]
+    SetRotMatrix: [body psyz/src/psyz/libgte.c#L1209, body src/psx/LIBGTE.C#L64, body psyq/libgte.c#L499, body port/libgte.c#L411, missing]
+    SetTransMatrix: [body psyz/src/psyz/libgte.c#L1221, body src/psx/LIBGTE.C#L79, body psyq/libgte.c#L513, body port/libgte.c#L415, missing]
+    SquareRoot0: [body psyz/src/psyz/libgte.c#L1423, body src/psx/LIBGTE.C#L986, body psyq/libgte.c#L359, body port/libgte.c#L176, missing]
+    SquareRoot12: [body psyz/src/psyz/libgte.c#L1426, missing, missing, body port/libgte.c#L182, missing]
+    TransMatrix: [body psyz/src/psyz/libgte.c#L1574, body src/psx/LIBGTE.C#L863, body psyq/libgte.c#L522, body port/libgte.c#L261, missing]
+    VectorNormal: [partial psyz/src/psyz/libgte.c#L3249, missing, partial psyq/libgte.c#L705, body port/libgte.c#L219, missing]
+    catan: [missing, missing, body psyq/libgte.c#L1051, body port/libgte.c#L140, target src/libraries/libgte/12-cor_06/catan.c]
+    ratan2: [body decomp/src/libgte/ratan.c#L122, body src/psx/LIBGTE.C#L939, body psyq/libgte.c#L1103, body port/libgte.c#L115, target src/libraries/libgte/223-ratan/ratan2.c]
+    rcos: [body psyz/src/psyz/libgte.c#L1435, body src/psx/LIBGTE.C#L931, body psyq/libgte.c#L74, body port/libgte.c#L93, target src/libraries/libgte/2-geo_01/rcos.c]
+    rsin: [body psyz/src/psyz/libgte.c#L1428, body src/psx/LIBGTE.C#L923, body psyq/libgte.c#L67, body port/libgte.c#L88, target src/libraries/libgte/1-geo_00/rsin.c]
+  LIBGS:
+    GsClearOt: [body psyz/src/psyz/libgs.c#L66, missing, missing, body port/libgs.c#L488, target src/libraries/libgs/61-gs_113/GsClearOt.c]
+    GsDefDispBuff: [body psyz/src/psyz/libgs.c#L109, missing, missing, body port/libgs.c#L443, target src/libraries/libgs/51-gs_103/GsDefDispBuff.c]
+    GsDrawOt: [body psyz/src/psyz/libgs.c#L160, missing, missing, body port/libgs.c#L681, target src/libraries/libgs/59-gs_111/GsDrawOt.c]
+    GsGetActiveBuff: [body decomp/src/libgs/gs_002.c#L5, missing, missing, body port/libgs.c#L497, missing]
+    GsGetLs: [missing, missing, body psyq/libgs.c#L301, body port/libgs.c#L120, target src/libraries/libgs/81-gs_134/GsGetLs.c]
+    GsGetLw: [missing, missing, body psyq/libgs.c#L296, body port/libgs.c#L115, target src/libraries/libgs/80-gs_133/GsGetLw.c]
+    GsGetLws: [missing, missing, body psyq/libgs.c#L307, body port/libgs.c#L126, target src/libraries/libgs/82-gs_135/GsGetLws.c]
+    GsInit3D: [missing, missing, body psyq/libgs_sort.c#L54, body port/libgs.c#L433, target src/libraries/libgs/52-gs_104/GsInit3D.c]
+    GsInitCoordinate2: [missing, missing, body psyq/libgs.c#L315, body port/libgs.c#L70, target src/libraries/libgs/39-matrix2/GsInitCoordinate2.c]
+    GsInitGraph: [partial psyz/src/psyz/libgs.c#L79, missing, partial psyq/libgs.c#L56, body port/libgs.c#L378, target src/libraries/libgs/24-gs_001/GsInitGraph.c]
+    GsLinkObject3: [missing, missing, missing, body port/libgs.c#L511, target src/libraries/libgs/91-pmd1/GsLinkObject3.c]
+    GsLinkObject4: [missing, missing, body psyq/libgs_sort.c#L131, body port/libgs.c#L537, asm src/libraries/libgs/93-objt/GsLinkObject4.c]
+    GsMapModelingData: [missing, missing, body psyq/libgs.c#L354, body port/libgs.c#L500, target src/libraries/libgs/53-gs_105/GsMapModelingData.c]
+    GsScaleScreen: [missing, missing, missing, body port/libgs.c#L133, target src/libraries/libgs/83-gs_136/GsScaleScreen.c]
+    GsSetAmbient: [missing, missing, body psyq/libgs.c#L179, body port/libgs.c#L325, target src/libraries/libgs/58-gs_110/GsSetAmbient.c]
+    GsSetClip: [missing, missing, missing, body port/libgs.c#L467, target src/libraries/libgs/29-gs_005/GsSetClip.c]
+    GsSetFlatLight: [missing, missing, body psyq/libgs.c#L148, body port/libgs.c#L290, target src/libraries/libgs/55-gs_107/GsSetFlatLight.c]
+    GsSetFogParam: [missing, missing, missing, body port/libgs.c#L318, target src/libraries/libgs/57-gs_109/GsSetFogParam.c]
+    GsSetLightMatrix: [missing, missing, body psyq/libgs.c#L333, body port/libgs.c#L280, asm src/libraries/libgs/42-matrix5/GsSetLightMatrix.c]
+    GsSetLightMode: [missing, missing, body psyq/libgs.c#L169, body port/libgs.c#L310, target src/libraries/libgs/56-gs_108/GsSetLightMode.c]
+    GsSetLsMatrix: [missing, missing, body psyq/libgs.c#L326, body port/libgs.c#L64, target src/libraries/libgs/41-matrix4/GsSetLsMatrix.c]
+    GsSetOffset: [missing, missing, missing, body port/libgs.c#L465, target src/libraries/libgs/28-gs_004/GsSetOffset.c]
+    GsSetProjection: [missing, missing, body psyq/libgs.c#L136, body port/libgs.c#L680, target src/libraries/libgs/54-gs_106/GsSetProjection.c]
+    GsSetRefView2: [missing, missing, body psyq/libgs.c#L402, body port/libgs.c#L208, target src/libraries/libgs/78-gs_131/GsSetRefView2.c]
+    GsSetRefView2L: [missing, missing, missing, body port/libgs.c#L249, target src/libraries/libgs/84-gs_137/GsSetRefView2L.c]
+    GsSetWorkBase: [body psyz/src/psyz/libgs.c#L130, missing, body psyq/libgs.c#L343, body port/libgs.c#L682, target src/libraries/libgs/73-gs_124/GsSetWorkBase.c]
+    GsSortClear: [body psyz/src/psyz/libgs.c#L145, missing, missing, body port/libgs.c#L472, asm src/libraries/libgs/24-gs_001/GsSortClear.c]
+    GsSortObject3: [missing, missing, missing, body port/libgs.c#L637, target src/libraries/libgs/92-pmd2/GsSortObject3.c]
+    GsSortObject4: [missing, missing, partial psyq/libgs_sort.c#L172, partial port/libgte.c#L1165, asm src/libraries/libgs/94-objt2/GsSortObject4.c]
+    GsSwapDispBuff: [body psyz/src/psyz/libgs.c#L132, missing, body psyq/libgs_sort.c#L67, body port/libgs.c#L454, target src/libraries/libgs/34-gs_010/GsSwapDispBuff.c]
+    GsTMDdivTF3L: [missing, missing, missing, body port/libgte.c#L1151, target src/libraries/libgte/152-dvft3_00/GsTMDdivTF3L.c]
+    GsTMDdivTG3L: [missing, missing, missing, body port/libgte.c#L1152, target src/libraries/libgte/162-dvgt3_00/GsTMDdivTG3L.c]
+    GsTMDfastF4L: [missing, missing, body psyq/libgs_sort.c#L655, body port/libgte.c#L679, missing]
+    GsTMDfastG4L: [missing, missing, body psyq/libgs_sort.c#L770, body port/libgte.c#L680, missing]
+    GsTMDfastNF3: [missing, missing, missing, body port/libgte.c#L673, missing]
+    GsTMDfastNF4: [missing, missing, body psyq/libgs_sort.c#L734, body port/libgte.c#L674, missing]
+    GsTMDfastNG3: [missing, missing, missing, body port/libgte.c#L675, missing]
+    GsTMDfastNG4: [missing, missing, missing, body port/libgte.c#L676, missing]
+    GsTMDfastTF4L: [missing, missing, body psyq/libgs_sort.c#L818, body port/libgte.c#L681, missing]
+    GsTMDfastTG4L: [missing, missing, body psyq/libgs_sort.c#L905, body port/libgte.c#L682, missing]
+    GsTMDfastTNF4: [missing, missing, body psyq/libgs_sort.c#L1002, body port/libgte.c#L677, missing]
+    GsTMDfastTNG4: [missing, missing, body psyq/libgs_sort.c#L1041, body port/libgte.c#L678, missing]
+  MDEC:
+    DecDCTReset: [body decomp/src/libpress/libpress.c#L63, body src/psx/LibPress.c#L408, body psyq/libpress.c#L29, missing, target src/libraries/libpress/0-libpress/DecDCTReset.c]
+    DecDCTin: [body decomp/src/libpress/libpress.c#L101, body src/psx/LibPress.c#L556, body psyq/libpress.c#L41, missing, target src/libraries/libpress/0-libpress/DecDCTin.c]
+    DecDCTout: [body decomp/src/libpress/libpress.c#L112, body src/psx/LibPress.c#L582, body psyq/libpress.c#L57, missing, target src/libraries/libpress/0-libpress/DecDCTout.c]
+    DecDCToutCallback: [body decomp/src/libpress/libpress.c#L131, body src/psx/LibPress.c#L614, body psyq/libpress.c#L81, missing, target src/libraries/libpress/0-libpress/DecDCToutCallback.c]
+    DecDCTvlc2: [adapt psyz/src/psyz/vlc.c#L199, body src/psx/LibPress.c#L446, body psyq/libpress.c#L88, missing, missing]
+    DecDCTvlcBuild: [missing, stub src/psx/LibPress.c#L550, stub psyq/libpress.c#L95, missing, target src/libraries/libpress/3-build/DecDCTvlcBuild.c]
+  Memory card and files:
+    InitCARD: [stub decomp/src/libcard/init.c#L9, stub src/psx/LIBAPI.C#L472, body psyq/libcard.c#L215, stub port/bios.c#L151, target src/libraries/libcard/15-init/InitCARD.c]
+    StartCARD: [stub decomp/src/libcard/init.c#L20, stub src/psx/LIBAPI.C#L477, partial psyq/libcard.c#L221, stub port/bios.c#L152, target src/libraries/libcard/15-init/StartCARD.c]
+    StopCARD: [stub decomp/src/libcard/init.c#L29, stub src/psx/LIBAPI.C#L483, partial psyq/libcard.c#L227, stub port/bios.c#L153, target src/libraries/libcard/15-init/StopCARD.c]
+    _bu_init: [partial psyz/src/psyz/libcard.c#L20, stub src/psx/LIBAPI.C#L489, stub psyq/libcard.c#L233, stub port/bios.c#L118, missing]
+    _card_clear: [partial decomp/src/libcard/card.c#L4, stub src/psx/LIBAPI.C#L500, body psyq/libcard.c#L247, partial port/bios.c#L155, target src/libraries/libcard/13-card/_card_clear.c]
+    _card_info: [body psyz/src/psyz/libcard.c#L93, stub src/psx/LIBAPI.C#L494, body psyq/libcard.c#L237, body port/bios.c#L119, missing]
+    _card_load: [body psyz/src/psyz/libcard.c#L95, stub src/psx/LIBAPI.C#L506, body psyq/libcard.c#L242, body port/bios.c#L124, missing]
+    close: [alias psyz/src/platform/plat_unix.c#L254, missing, body psyq/libcard.c#L375, body port/bios.c#L126, missing]
+    format: [body psyz/src/psyz/libapi.c#L190, missing, body psyq/libcard.c#L452, body port/bios.c#L135, missing]
+    lseek: [alias psyz/src/platform/plat_unix.c#L258, missing, body psyq/libcard.c#L359, body port/bios.c#L127, missing]
+    open: [alias psyz/src/platform/plat_unix.c#L186, missing, body psyq/libcard.c#L288, body port/bios.c#L125, missing]
+    read: [alias psyz/src/platform/plat_unix.c#L261, missing, body psyq/libcard.c#L351, body port/bios.c#L133, missing]
+    write: [alias psyz/src/platform/plat_unix.c#L266, missing, body psyq/libcard.c#L355, body port/bios.c#L134, missing]
+  Runtime:
+    __main: [missing, missing, missing, stub port/bios.c#L116, missing]
+    bcmp: [host, host, missing, alias port/bios.c#L57, target src/libraries/libc2/0-bcmp/bcmp.c]
+    bzero: [host, host, missing, body port/bios.c#L37, target src/libraries/libc2/2-bzero/bzero.c]
+    exit: [host, host, missing, alias port/bios.c#L115, missing]
+    memset: [host, host, missing, body port/bios.c#L48, target src/libraries/libc2/10-memset/memset.c]
+    rand: [body decomp/src/libc2/rand.c#L6, alias src/psx/RAND.C#L12, body psyq/libc2.c#L31, body port/bios.c#L65, target src/libraries/libc2/14-rand/rand.c]
+    sprintf: [host, host, missing, body port/bios.c#L161, target src/libraries/libc2/34-sprintf/sprintf.c]
+    srand: [body decomp/src/libc2/rand.c#L11, alias src/psx/RAND.C#L18, body psyq/libc2.c#L36, body port/bios.c#L70, target src/libraries/libc2/14-rand/srand.c]
+    strcat: [host, host, missing, body port/bios.c#L54, target src/libraries/libc2/15-strcat/strcat.c]
+    strcpy: [host, host, missing, body port/bios.c#L55, target src/libraries/libc2/18-strcpy/strcpy.c]
+    strlen: [host, host, missing, body port/bios.c#L56, target src/libraries/libc2/21-strlen/strlen.c]
+  SPU:
+    SpuGetKeyStatus: [body decomp/src/libspu/s_gks.c#L3, body src/psx/LIBSPU.C#L116, missing, body port/sound.c#L566, asm src/libraries/libspu/45-s_gks/SpuGetKeyStatus.c]
+    SpuInit: [body decomp/src/libspu/s_i.c#L3, body src/psx/LIBSPU.C#L84, missing, body port/sound.c#L626, asm src/libraries/libspu/5-s_i/SpuInit.c]
+    SpuIsTransferCompleted: [partial decomp/src/libspu/s_itc.c#L4, stub src/psx/LIBSPU.C#L47, missing, stub port/sound.c#L623, asm src/libraries/libspu/56-s_itc/SpuIsTransferCompleted.c]
+    SpuQuit: [body decomp/src/libspu/s_q.c#L5, body src/psx/LIBSPU.C#L101, missing, stub port/sound.c#L653, asm src/libraries/libspu/7-s_q/SpuQuit.c]
+    SpuRead: [alias decomp/src/libspu/s_w.c#L3, alias src/psx/LIBSPU.C#L12, missing, alias port/sound.c#L610, asm src/libraries/libspu/48-s_r/SpuRead.c]
+    SpuSetCommonAttr: [body decomp/src/libspu/s_sca.c#L3, partial src/psx/LIBSPU.C#L191, partial psyq/libspu.c#L116, partial port/sound.c#L581, asm src/libraries/libspu/119-s_sca/SpuSetCommonAttr.c]
+    SpuSetKey: [body decomp/src/libspu/s_sk.c#L3, body src/psx/LIBSPU.C#L111, missing, body port/sound.c#L542, asm src/libraries/libspu/44-s_sk/SpuSetKey.c]
+    SpuSetKeyOnWithAttr: [missing, body src/psx/LIBSPU.C#L126, missing, body port/sound.c#L557, target src/libraries/libspu/46-s_skowa/SpuSetKeyOnWithAttr.c]
+    SpuSetMute: [missing, body src/psx/LIBSPU.C#L132, missing, stub port/sound.c#L655, asm src/libraries/libspu/8-s_sm/SpuSetMute.c]
+    SpuSetNoiseClock: [body decomp/src/libspu/s_snc.c#L3, missing, missing, body port/sound.c#L646, asm src/libraries/libspu/25-s_snc/SpuSetNoiseClock.c]
+    SpuSetNoiseVoice: [body decomp/src/libspu/s_snv.c#L3, missing, missing, body port/sound.c#L635, asm src/libraries/libspu/23-s_snv/SpuSetNoiseVoice.c]
+    SpuSetTransferMode: [body decomp/src/libspu/s_stm.c#L3, partial src/psx/LIBSPU.C#L29, missing, stub port/sound.c#L654, asm src/libraries/libspu/53-s_stm/SpuSetTransferMode.c]
+    SpuSetTransferStartAddr: [body decomp/src/libspu/s_stsa.c#L3, body src/psx/LIBSPU.C#L42, missing, body port/sound.c#L596, asm src/libraries/libspu/51-s_stsa/SpuSetTransferStartAddr.c]
+    SpuSetVoiceAttr: [body decomp/src/libspu/s_sva.c#L3, body src/psx/LIBSPU.C#L106, partial psyq/libspu.c#L37, body port/sound.c#L550, asm src/libraries/libspu/85-s_sva/SpuSetVoiceAttr.c]
+    SpuStart: [body decomp/src/libspu/s_ini.c#L59, missing, missing, stub port/sound.c#L652, asm src/libraries/libspu/4-s_ini/SpuStart.c]
+    SpuWritePartly: [body decomp/src/libspu/s_wp.c#L3, missing, missing, body port/sound.c#L616, asm src/libraries/libspu/55-s_wp/SpuWritePartly.c]

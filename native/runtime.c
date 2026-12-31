@@ -1,0 +1,217 @@
+/* Guest addresses are opaque integers in generated arm64 code. Only platform
+ * accessors can turn them into host pointers. Code is always native. */
+#include "memory.h"
+#include "disc.h"
+#include "audio.h"
+#include "window.h"
+#include "display.h"
+#include "devices.h"
+#include "events.h"
+#include "cd.h"
+#include <CommonCrypto/CommonDigest.h>
+#include <stdio.h>
+#include <mach-o/dyld.h>
+#include <limits.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef void (*Code)(void);
+typedef struct { uint32_t address; Code code; } Binding;
+typedef struct {
+    const char *name;
+    uint32_t base, entry, size;
+    const uint8_t digest[32];
+    const Binding *bindings;
+    size_t count;
+} Image;
+
+static const Image *active;
+static uint32_t trace[512], depth, ticks, limit;
+static int verbose;
+static FILE *input;
+static uint32_t next_frame, buttons;
+
+static void read_input(void)
+{
+    int status = fscanf(input, "%u %x", &next_frame, &buttons);
+    if (status == EOF) next_frame = UINT32_MAX;
+    else if (status != 2 || buttons > 65535 || next_frame <= ticks) {
+        fprintf(stderr,"Expected increasing VBlank numbers and hexadecimal button masks\n");
+        exit(2);
+    }
+}
+
+static _Noreturn void stop(const char *reason)
+{
+    fprintf(stderr, "%s at tick %u, image %s\n", reason,ticks,active ? active->name : "resident");
+    for (unsigned i=depth; i; --i) fprintf(stderr, " %08x",trace[i-1]);
+    fputc('\n',stderr);
+    exit(1);
+}
+
+#include "registry.inc"
+
+uint32_t cb_mark(uint32_t address)
+{
+    /* A polling loop can re-enter a guest function without ever waiting
+     * for VBlank. Give pending CD interrupts time on the guest thread. */
+    static unsigned budget;
+    if (++budget == 4096) { budget = 0; cb_cd_tick(); }
+    if (depth >= 512) stop("Guest recursion limit");
+    trace[depth++] = address;
+    if (verbose && ticks >= (unsigned)(verbose-1)) fprintf(stderr, "%u %u %08x\n",ticks,depth,address);
+    return cb_stack_mark();
+}
+void cb_restore(uint32_t mark)
+{
+    cb_stack_restore(mark);
+    --depth;
+}
+uint32_t cb_alloc(uint32_t size) { return cb_stack_push(size); }
+void cb_break(void) { stop("Guest BREAK"); }
+
+/* A CPU access at physical 0 aliases KSEG0 RAM. Preserve NULL for SDK
+ * arguments, and translate it only on an actual guest load or store. */
+#define ACCESS(type, tag) \
+type cb_load_##tag(uint32_t a) { \
+    type v; memcpy(&v,cb_ptr(a ? a : CB_RAM_BASE,sizeof v),sizeof v); return v; \
+} \
+void cb_store_##tag(type v,uint32_t a) { memcpy(cb_ptr(a ? a : CB_RAM_BASE,sizeof v),&v,sizeof v); }
+ACCESS(uint8_t,i8)
+ACCESS(uint16_t,i16)
+ACCESS(uint32_t,i32)
+ACCESS(uint64_t,i64)
+ACCESS(uint32_t,ptr)
+
+void cb_copy(uint32_t dest,uint32_t src,uint32_t n,int vol)
+{
+    (void)vol;
+    if (n) memmove(cb_ptr(dest,n),cb_ptr(src,n),n);
+}
+void cb_copy_constant(uint32_t dest,const void *src,uint32_t n,int vol)
+{
+    (void)vol;
+    if (n) memcpy(cb_ptr(dest,n),src,n);
+}
+void cb_fill(uint32_t dest,uint8_t value,uint32_t n,int vol)
+{
+    (void)vol;
+    if (n) memset(cb_ptr(dest,n),value,n);
+}
+
+Code cb_resolve(uint32_t address)
+{
+    const Image *image = active && address >= active->base ? active : &images[0];
+    for (size_t i=0;i<image->count;++i)
+        if (image->bindings[i].address == address) return image->bindings[i].code;
+    fprintf(stderr,"Unknown code address %08x\n",address);
+    stop("Guest indirect call");
+}
+
+static uint32_t invoke(uint32_t address,uint32_t a,uint32_t b,uint32_t c,uint32_t d)
+{
+    typedef uint32_t (*Callback)(uint32_t,uint32_t,uint32_t,uint32_t);
+    return ((Callback)cb_resolve(address))(a,b,c,d);
+}
+
+/* Called only at the resident's overlay entry address. Identify what the
+ * original CD loader actually wrote, independently of mode and load order. */
+extern void cb_mdec_seed(uint32_t);
+uint32_t cb_enter(uint32_t state)
+{
+    for (size_t i=1;i<sizeof images/sizeof *images;++i) {
+        const Image *candidate = &images[i];
+        unsigned char digest[32];
+        CC_SHA256(cb_ptr(candidate->base,candidate->size),candidate->size,digest);
+        if (memcmp(digest,candidate->digest,32)) continue;
+        active = candidate;
+        cb_mdec_seed(!strcmp(active->name,"MODE_SEL.BIN") ? 0x8007062c :
+                     !strcmp(active->name,"ENDING.BIN") ? 0x80063270 : 0);
+        printf("tick %u: %s at %08x\n", ticks, active->name, active->entry);
+        typedef uint32_t (*Entry)(uint32_t);
+        uint32_t result = ((Entry)cb_resolve(active->entry))(state);
+        active = NULL;
+        return result;
+    }
+    stop("Loaded overlay does not match any pinned image");
+}
+
+static void advance(void)
+{
+    ++ticks;
+    if (input && ticks == next_frame) {
+        printf("tick %u: pad %04x\n",ticks,buttons);
+        cb_devices_set_buttons(buttons);
+        read_input();
+    }
+    cb_devices_tick();
+    cb_cd_tick();
+    if (limit && ticks >= limit) {
+        printf("Stopped after %u VBlanks in %s\n",ticks,active ? active->name : "resident");
+        exit(0);
+    }
+}
+
+static void shutdown_platform(void)
+{
+    cb_cd_destroy();
+    cb_audio_destroy();
+    cb_disc_destroy();
+    cb_memory_destroy();
+}
+
+int main(int argc, char **argv)
+{
+    int headless = 0;
+    char binary[PATH_MAX], dir[PATH_MAX], index_path[PATH_MAX], disc_path[PATH_MAX];
+    uint32_t capacity = sizeof binary;
+    if (_NSGetExecutablePath(binary, &capacity) || !realpath(binary, dir))
+        stop("Invalid executable path");
+    *strrchr(dir, '/') = 0;
+    const char suffix[] = "/Contents/MacOS";
+    int bundled = strlen(dir) >= strlen(suffix) &&
+                  !strcmp(dir + strlen(dir) - strlen(suffix), suffix);
+    int n = snprintf(index_path,sizeof index_path,"%s/%sdisc.tsv",dir,
+                     bundled ? "../Resources/" : "");
+    if (n<0 || n>=PATH_MAX) stop("Invalid index path");
+    const char *root=getenv("CB2_DISC"), *manifest=index_path;
+    for (int i=1;i<argc;++i) {
+        if (!strcmp(argv[i],"--headless")) headless = 1;
+        else if (!strcmp(argv[i],"--input") && i+1<argc) {
+            input=fopen(argv[++i],"r");
+            if (!input) { perror(argv[i]); return 2; }
+            read_input();
+        }
+        else if (!strcmp(argv[i],"--trace")) verbose = 1;
+        else if (!strcmp(argv[i],"--trace-from") && i+1<argc) verbose = 1+atoi(argv[++i]);
+        else if (!strcmp(argv[i],"--frames") && i+1<argc) limit = strtoul(argv[++i],NULL,10);
+        else if (!strcmp(argv[i],"--disc") && i+1<argc) root = argv[++i];
+        else if (!strcmp(argv[i],"--manifest") && i+1<argc) manifest = argv[++i];
+        else return 2;
+    }
+    if (!root || !*root) {
+        n=snprintf(disc_path,sizeof disc_path,"%s/%sorig/disc/files",dir,
+                   bundled ? "../../../../../" : "../../");
+        if (n<0 || n>=PATH_MAX) stop("Invalid extraction path");
+        if (access(disc_path,R_OK)) {
+            if (headless) stop("Provide --disc DIR for the local extraction");
+            if (cb_window_choose_disc(disc_path,sizeof disc_path)) return 0;
+        }
+        root=disc_path;
+    }
+    setbuf(stdout,NULL);
+    if (cb_memory_init() || !cb_disc_init(root,manifest)) stop("Cannot mount disc");
+    atexit(shutdown_platform);
+    uint32_t lba,size;
+    if (!cb_disc_find("SCUS_943.58",&lba,&size) || size != 0x41000 ||
+        !cb_disc_read(lba,0x800,cb_ptr(0x80010000,size-0x800),size-0x800))
+        stop("Resident image unavailable");
+    if (!headless && cb_window_open("Cool Boarders 2")) stop("Cannot open window");
+    if (headless || input) cb_devices_set_buttons(0);
+    cb_bind(invoke,advance);
+    cb_audio_init(headless);
+    cb_display_init(headless);
+    cb_main_boot_main();
+    return 0;
+}

@@ -64,6 +64,22 @@ category, source file and declaration. `make data-assets` extracts the card
 icons, debug font and compressed movie decoder tables under ignored
 `orig/embedded/`, including PNG previews and decoded tables.
 
+## Portable SDK
+
+On Apple Silicon, run `make native-run` after the PS1 build to play the
+[Mac preview](docs/native-mac.md) using your local USA extraction.
+`make native-package` creates `build/native/Cool Boarders 2.app`.
+The original menus and single-player Free Style run. Saving, music and
+full mode coverage remain open.
+
+Run `make portable-sdk-progress` after a full build for the
+[native SDK tracker](docs/portable-sdk.md). It compares the APIs referenced
+by game objects with PsyZ, PsyCross, psxstack, CB2 Remastered and the PsyQ
+decompilation. It separates licensed source candidates, stubs and reference
+material, ranks work by caller count and tracks native verification separately
+from PS1 matching. See `reports/portable-sdk/index.md` for the comparison
+and `reports/portable-sdk/inventory.json` for individual call sites.
+
 ## Build
 
 With local tools and the expected disc extraction available:

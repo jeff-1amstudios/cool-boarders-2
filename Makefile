@@ -18,6 +18,10 @@ compiler-matrix:
 target-list:
 	$(PYTHON) tools/target_queue.py
 
+.PHONY: portable-sdk-progress
+portable-sdk-progress: target-list
+	$(PYTHON) tools/portable_sdk.py
+
 progress:
 	$(PYTHON) tools/readme_progress.py
 
@@ -65,3 +69,30 @@ data-list data-progress data-match:
 .PHONY: data-assets
 data-assets:
 	$(PYTHON) tools/extract_embedded.py
+
+# Apple Silicon targets use the symbol maps produced by make validate.
+.PHONY: native-audit native-platform native-mac native-headless native-run native-package
+NATIVE_FLAGS := -arch arm64 -std=c11 -O2 -g -fobjc-arc -Wall -Wextra -Inative -Ibuild/native
+NATIVE_SRC := $(filter-out native/runtime.c,$(wildcard native/*.c)) native/window.m
+
+native-platform:
+	$(PYTHON) tools/native_abi.py
+	clang $(NATIVE_FLAGS) -dynamiclib $(NATIVE_SRC) -framework AudioToolbox -framework Cocoa \
+		-framework GameController -install_name @rpath/libcb2platform.dylib -o build/native/libcb2platform.dylib
+
+native-audit: native-platform
+	$(PYTHON) tools/native_abi.py --audit
+	$(PYTHON) tools/native_disc.py
+
+native-mac: native-audit
+	$(PYTHON) tools/native_game.py
+	$(PYTHON) tools/native_link.py
+
+native-run: native-mac
+	build/native/cb2
+
+native-headless: native-mac
+	build/native/cb2 --headless --frames $(or $(FRAMES),3100) $(if $(INPUT),--input "$(INPUT)")
+
+native-package: native-mac
+	$(PYTHON) tools/native_package.py

@@ -1,0 +1,192 @@
+"""Compile matching C through Clang's ILP32 frontend and lower guest addresses for arm64.
+
+Use the 32-bit frontend for record layouts, integer promotions and pointer
+arithmetic. No WebAssembly module is emitted or executed. Translate only
+storage, symbols, calls and stack addresses before native code generation.
+"""
+from pathlib import Path
+import re
+import json
+import subprocess as sp
+import sys
+
+from c_sources import DATA, sections
+
+OUT = Path('build/native')
+SRC = Path('src')
+IMAGES = json.loads(Path('config/overlays.json').read_text())['overlays']
+
+
+def run(args):
+    sp.run(args, check=True)
+
+
+def frontend(path):
+    image = path.stem
+    prefix, blocks = sections(path.read_text())
+    game = {k:v for k,v in blocks.items() if 'UNIMPL()' not in v}
+    from native_cop2 import PREAMBLE, adapt
+    chosen = {k:adapt(v) for k,v in game.items()}
+    if None in chosen.values(): raise ValueError("Unsupported COP2 transfer")
+    source = PREAMBLE + DATA.sub('', prefix) + ''.join(chosen.values())
+    # GCC 2 accepts postincrement of a cast lvalue. Preserve the pointee
+    # stride and postincrement in the four resident texture upload functions.
+    source = re.sub(r'\*\(\((unsigned (?:short|long)) \*\)data\)\+\+',
+                    r'*(*((\1 **)&data))++', source)
+    # Preserve pre-ANSI declarations for calls that pass unused registers.
+    for n in re.findall(r'^extern void (func_\w+)\(\);',prefix,re.M):
+        source = re.sub(r'(?<!void )\b'+n+r'\(', '((void (*)())'+n+')(',source)
+    source = source.replace('extern char *strcpy(char *destination, char *source);','')
+    c = OUT / (image + '.c')
+    ll = c.with_suffix('.ll')
+    c.write_text(source)
+    run(['clang', '-target', 'wasm32', '-S', '-emit-llvm', '-ffreestanding',
+         '-std=gnu89', '-fwrapv', '-fno-strict-aliasing', '-O0', '-w',
+         '-Wno-return-mismatch', '-Isrc', '-Isrc/overlays', str(c), '-o', str(ll)])
+    ir = ll.read_text()
+    names = re.findall(r'^define hidden .*?@(\w+)\(', ir, re.M)
+    if len(names) != len(chosen):
+        raise ValueError((image, len(names), len(chosen)))
+    mapfile = Path('build/scus_943.58.map') if image == 'main' else Path('build/overlays')/image/'overlay.map'
+    addresses = {n:int(a,16) for a,n in re.findall(r'^\s*(0x80[0-9a-fA-F]{6})\s+(\w+)(?=\s|$)', mapfile.read_text(), re.M)}
+    symbols = {n:addresses[n] for n in names}
+    assert set(symbols.values()) == {int(k.split(":")[1],16) for k in chosen}
+    print(image, len(symbols), '/', len(game), flush=True)
+    return ir, symbols, addresses, len(game)
+
+
+def layout(s):
+    return re.sub(r'\bptr\b', 'i32', s)
+
+
+def lower(image, ir, functions, addresses, resident):
+    declarations = ['declare i32 @cb_mark(i32)', 'declare void @cb_restore(i32)',
+                    'declare ptr @cb_alloc(i32)', 'declare ptr @cb_resolve(ptr)',
+                    'declare void @cb_break()']
+    for t in ('ptr','i8','i16','i32','i64'):
+        declarations += [f'declare {t} @cb_load_{t}(ptr)', f'declare void @cb_store_{t}({t}, ptr)']
+    native = {n:'cb_'+image+'_'+n for n in functions}
+    native.update({n:'cb_main_'+n for n in resident if n not in native})
+    native.setdefault('func_8005AB6C', 'cb_enter')
+    internals = set(re.findall(r'^define internal .*?@(\w+)\(', ir, re.M))
+    def symbol(m):
+        name = m[1]
+        if name.startswith('llvm.') or name in internals or '.' in name:
+            return m[0]
+        if m.string[m.end():].startswith('('):
+            return '@' + native.get(name, 'psx_'+name)
+        address = addresses.get(name)
+        if address is None and re.fullmatch(r'(?:D|func)_[0-9a-fA-F]{8}',name):
+            address = int(name.split('_')[1],16)
+        if address is None:
+            raise ValueError(f'{image}: unresolved address {name}')
+        return f'inttoptr (i32 {address} to ptr)'
+    output = []
+    for num, s in enumerate(ir.splitlines()):
+        if s.startswith(('target ', 'attributes ', '!', ';', 'source_filename')) or not s:
+            continue
+        if s.startswith('@') and ' = external ' in s:
+            continue
+        if ' = type ' in s:
+            output.append(layout(s))
+            continue
+        s = re.sub(r' #\d+|, !\w+ !\d+', '', s)
+        s = re.sub(r'\b(inbounds|nuw|nsw|noundef|nonnull) ', '', s)
+        s = re.sub(r'getelementptr (\(?)ptr,', r'getelementptr \1i32,', s)
+        s = s.replace(' x ptr]', ' x i32]')
+        name = re.match(r'define .*?@(\w+)\(',s)
+        s = re.sub(r'@([.\w]+)',symbol,s)
+        if name:
+            address = functions.get(name[1],0)
+            s += f'\n  %frame = call i32 @cb_mark(i32 {address})'
+        elif s.startswith('  ret '):
+            s = '  call void @cb_restore(i32 %frame)\n'+s
+        elif ' = alloca ' in s:
+            var, typ = s.strip().split(' = alloca ')
+            typ = layout(typ.split(', align')[0])
+            s = f'  {var} = call ptr @cb_alloc(i32 ptrtoint (ptr getelementptr ({typ}, ptr null, i32 1) to i32))'
+        elif ' = load ' in s:
+            m = re.fullmatch(r'  (%\w+) = load (?:volatile )?(\w+), ptr (.+), align \d+',s)
+            if not m: raise ValueError(s)
+            var,typ,addr=m.groups()
+            s = f'  {var} = call {typ} @cb_load_{typ}(ptr {addr})'
+        elif s.startswith('  store '):
+            m = re.fullmatch(r'  store (?:volatile )?(\w+) (.+), align \d+', s)
+            if not m: raise ValueError(s)
+            typ,args=m.groups()
+            s = f'  call void @cb_store_{typ}({typ} {args})'
+        elif '@llvm.mem' in s:
+            if s.startswith('declare'): continue
+            if '@__const.' in s:
+                s = s.replace('@llvm.memcpy.p0.p0.i32','@cb_copy_constant')
+            s = s.replace('@llvm.memcpy.p0.p0.i32','@cb_copy').replace('@llvm.memset.p0.i32','@cb_fill')
+            s = re.sub('ptr align [0-9]+ ', 'ptr ',s)
+        elif 'asm sideeffect "break 0x407"' in s:
+            s = '  call void @cb_break()'
+        elif ' asm ' in s:
+            raise ValueError(s)
+        elif 'call ' in s:
+            target = re.search(r' (%\d+)\(',s)
+            if target:
+                s = f'  %fn{num} = call ptr @cb_resolve(ptr {target[1]})\n'+s.replace(target[0],f' %fn{num}(')
+        output.append(s)
+    declarations += ['declare void @cb_copy(ptr, ptr, i32, i1)', 'declare void @cb_fill(ptr, i8, i32, i1)',
+                     'declare void @cb_copy_constant(ptr, ptr, i32, i1)']
+    # Apple arm64 packs arguments after x7 at their native width. At
+    # SDK boundaries use 32-bit slots for guest pointers on the stack.
+    text = '\n'.join(declarations + output) + '\n'
+    # Overlay callers consume $v0 from the final jal in these resident
+    # functions. Preserve it across the native guest-stack epilogue.
+    if image == 'main':
+        for addr in ('8001DE20','8001C67C','8001DB10','8001DD60'):
+            start = text.index('define hidden void @cb_main_func_'+addr+'(')
+            end = text.index('\n}', start)
+            body = text[start:end]
+            result = re.search(r'  (%\d+) = call (ptr|i32) @cb_main_func_(?:80012B6C|8001C6EC)\(.*\)\n'
+                               r'(?:  br label %\d+\n\d+: +; preds = %\d+\n)?'
+                               r'  call void @cb_restore\(i32 %frame\)\n  ret void$',body)
+            if not result or body.count('ret void') != 1:
+                raise ValueError('Review resident return ABI '+addr)
+            reg, typ = result.groups()
+            body = body.replace('hidden void', 'hidden '+typ, 1).replace('ret void',f'ret {typ} {reg}')
+            text = text[:start]+body+text[end:]
+    for symbol_name, args in re.findall(r'^declare i32 @(psx_\w+)\(([^)]*)\)',text,re.M):
+        params = args.split(', ')
+        if len(params) <= 8:
+            continue
+        if any(not arg.startswith('ptr') for arg in params):
+            raise ValueError('Review SDK stack ABI: '+symbol_name)
+        indices = range(len(params))
+        text = text.replace('@'+symbol_name+'(', '@wrap_'+symbol_name+'(')
+        text = text.replace(f'declare i32 @wrap_{symbol_name}({args})',
+                            f'declare i32 @{symbol_name}('+', '.join('i32' for i in indices)+')')
+        signature = ', '.join(f'ptr %p{i}' for i in indices)
+        text += f'define internal i32 @wrap_{symbol_name}({signature}) {{\n'
+        for i in indices:
+            text += f'  %a{i} = ptrtoint ptr %p{i} to i32\n'
+        values = ', '.join(f'i32 %a{i}' for i in indices)
+        text += f'  %r = call i32 @{symbol_name}({values})\n  ret i32 %r\n}}\n'
+    return text
+
+
+def main():
+    OUT.mkdir(exist_ok=True, parents=True)
+    index = {}
+    for name in sys.argv[1:] or ['main', *[k.split('.')[0].lower() for k in IMAGES]]:
+        path = SRC/'main.c' if name == 'main' else SRC/'overlays'/(name+'.c')
+        ir, funcs, addresses, total = frontend(path)
+        if name == 'main':
+            resident = funcs
+            base = addresses
+        lowered = lower(name,ir,funcs,base | addresses,resident)
+        out = OUT/(name+'.arm.ll')
+        if not out.exists() or out.read_text() != lowered or not (OUT/(name+'.o')).exists():
+            (OUT/(name+'.o')).unlink(missing_ok=True)
+            out.write_text(lowered)
+            run(['clang','-arch','arm64','-Wno-override-module','-O1','-c',str(out),'-o',str(OUT/(name+'.o'))])
+        index[name] = funcs
+    (OUT/'functions.json').write_text(json.dumps(index,indent=2))
+
+
+if __name__ == '__main__':
+    main()
