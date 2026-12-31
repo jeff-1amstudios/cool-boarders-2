@@ -9,6 +9,7 @@ import re
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+DATA = re.compile(r'^// DATA: (\S+) size=(0x[\da-fA-F]+)\n(// REUSE: \S+|[^\n]+? = (?:[^\n]*;|\{\n[\s\S]*?^\};))\n', re.M)
 MARKER = re.compile(r'^// FUNCTION: ([A-Za-z0-9_.]+):(0x[0-9A-Fa-f]{8})\s*$', re.M)
 
 
@@ -46,7 +47,7 @@ def function_source(text, identity):
         raise ValueError('Missing FUNCTION annotation: ' + identity)
     if 'UNIMPL()' in blocks[identity]:
         raise ValueError('Cannot compile an unimplemented function: ' + identity)
-    return shared + blocks[identity]
+    return DATA.sub('', shared) + blocks[identity]
 
 
 def unit_identity(unit, config):

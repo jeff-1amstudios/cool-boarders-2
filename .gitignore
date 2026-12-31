@@ -10,6 +10,7 @@
 !/tools/bootstrap.sh
 !/tools/boundary_audit.py
 !/tools/c_sources.py
+!/tools/data_decomp.py
 !/tools/compiler_matrix.py
 !/tools/compilers.lock.json
 !/tools/disc.py

@@ -57,3 +57,7 @@ build/src/%.o: FORCE
 	$(PYTHON) tools/rebuild.py --object $@
 
 FORCE:
+
+.PHONY: data-list data-progress data-match
+data-list data-progress data-match:
+	$(PYTHON) tools/data_decomp.py $(patsubst data-%,%,$@) $(if $(IMAGE),--image $(IMAGE)) $(if $(LIMIT),--limit $(LIMIT)) $(if $(SYMBOL),--symbol $(SYMBOL))

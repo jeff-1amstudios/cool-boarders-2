@@ -513,6 +513,1089 @@ extern char D_8007A88C[7];
 extern char D_8007A894[7];
 extern char D_8007A89C[2];
 
+extern char text_8007A448[];
+extern char text_8007A46C[];
+extern char text_8007A490[];
+extern char text_8007A4B4[];
+extern char text_8007A4D8[];
+extern char text_8007A4FC[];
+extern char text_8007A520[];
+extern char text_8007A544[];
+extern char text_8007A568[];
+extern char text_8007A58C[];
+extern char text_8007A5B0[];
+extern char text_8007A5D4[];
+extern char text_8007A6DC[];
+extern char text_8007A6EC[];
+extern char text_8007A6FC[];
+extern char text_8007A710[];
+extern char text_8007A720[];
+extern char text_8007A730[];
+extern char text_8007A740[];
+extern char text_8007A750[];
+extern char text_8007A760[];
+extern char text_8007A76C[];
+extern char text_8007A7A8[];
+extern char text_8007A7B0[];
+extern char text_8007A7B4[];
+extern char text_8007A7BC[];
+extern char text_8007A7C4[];
+extern char text_8007A7CC[];
+extern char text_8007A7D4[];
+extern char text_8007A7FC[];
+extern char text_8007A808[];
+extern char text_8007A814[];
+extern char text_8007A820[];
+extern char text_8007A82C[];
+extern char text_8007A84C[];
+extern char text_8007A854[];
+extern char text_8007A85C[];
+extern char text_8007A864[];
+
+// DATA: MAIN_SEL.BIN:0x80079E48 size=0xF
+char D_80079E48[15] = "NOW LOADING...";
+
+// DATA: MAIN_SEL.BIN:0x80079EC0 size=0x14
+MainSelBarHeights D_80079EC0 = { { 15, 16, 17, 18, 20, 22, 26, 30, 36, 42 } };
+
+// DATA: MAIN_SEL.BIN:0x80079ED4 size=0x8
+SelectionExpansion D_80079ED4 = { { 0, 4, 4, 4 } };
+
+// DATA: MAIN_SEL.BIN:0x80079EDC size=0x20
+SelectionScreenOffsets D_80079EDC = { { 16, -16, 4, -4, 3, -3, 2, -2, 2, -2, 1, -1, 1, -1, 0, 0 } };
+
+// DATA: MAIN_SEL.BIN:0x80079F20 size=0x54
+SelectionSetupTable D_80079F20 = {
+    {
+        { 6, 8, 4, 4, 6, 2 },
+        { 4, 4, 8, 1, 2, 10 },
+        { 4, 6, 4, 2, 6, 6 },
+        { 5, 6, 2, 10, 10, 2 },
+        { 8, 8, 8, 7, 10, 8 },
+        { 8, 10, 2, 10, 10, 1 },
+        { 4, 2, 10, 0, 10, 10 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x80079F74 size=0x18
+SelectionSetupPairs D_80079F74 = {
+    {
+        { 20, 112 },
+        { 20, 158 },
+        { 20, 204 },
+        { 220, 112 },
+        { 220, 158 },
+        { 220, 204 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x80079F8C size=0x14
+SelectionMovementTable D_80079F8C = { { 768, 1024, 1024, 1280, 1280, 1024, 768, 512, 256, 256 } };
+
+// DATA: MAIN_SEL.BIN:0x80079FA0 size=0xE
+SelectionHeadingExpansion D_80079FA0 = { { 0, 20, 40, 20, 16, 12, 8 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A0A8 size=0x10
+SelectionSlideSteps D_8007A0A8 = { { 128, 256, 484, 788, 788, 484, 256, 128 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A0B8 size=0x60
+SelectionModelColors D_8007A0B8 = {
+    {
+        { 96, 96, 96 },
+        { 112, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 64, 64, 80 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 },
+        { 96, 96, 96 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A164 size=0xE
+SelectionPulseOffsets D_8007A164 = { { 0, 20, 40, 20, 16, 12, 8 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A174 size=0x14
+SelectionStatTable D_8007A174 = { { 8869, 9863, 10400, 9233, 5580, 12833, 12246, 9833, 8880, 4316 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A188 size=0x14
+SelectionStatTable D_8007A188 = { { 284, 322, 496, 340, 349, 413, 498, 347, 627, 585 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A19C size=0x14
+SelectionStatTable D_8007A19C = { { 168, 231, 294, 235, 226, 308, 401, 296, 462, 302 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A1B0 size=0x3C
+SelectionTimeTable D_8007A1B0 = {
+    {
+        { 1, 55, 0 },
+        { 2, 0, 0 },
+        { 1, 53, 0 },
+        { 2, 14, 0 },
+        { 1, 11, 0 },
+        { 2, 30, 0 },
+        { 2, 8, 0 },
+        { 1, 55, 0 },
+        { 2, 6, 0 },
+        { 1, 5, 0 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A1EC size=0x4
+char D_8007A1EC[4] = "%5d";
+
+// DATA: MAIN_SEL.BIN:0x8007A1F0 size=0x8
+char D_8007A1F0[8] = "%2d.%1d";
+
+// DATA: MAIN_SEL.BIN:0x8007A1F8 size=0xE
+char D_8007A1F8[14] = "%1d'%02d'%03d";
+
+// DATA: MAIN_SEL.BIN:0x8007A208 size=0x6
+SelectionResultTable D_8007A208 = { { 333, 666, 500 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A210 size=0x6
+SelectionResultTable D_8007A210 = { { 200, 370, 480 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A218 size=0x5
+char D_8007A218[5] = "____";
+
+// DATA: MAIN_SEL.BIN:0x8007A220 size=0x4
+char D_8007A220[4] = "%3d";
+
+// DATA: MAIN_SEL.BIN:0x8007A224 size=0x4
+char D_8007A224[4] = "%2d";
+
+// DATA: MAIN_SEL.BIN:0x8007A228 size=0x6
+char D_8007A228[6] = "0.%1d";
+
+// DATA: MAIN_SEL.BIN:0x8007A230 size=0x4
+char D_8007A230[4] = "%4d";
+
+// DATA: MAIN_SEL.BIN:0x8007A234 size=0x24
+SelectionVertexTable D_8007A234 = {
+    {
+        { 0, 640, 10880 },
+        { 2048, 320, 12160 },
+        { 2048, 320, 13440 },
+        { 0, 0, 14720 },
+        { -2048, 320, 13440 },
+        { -2048, 320, 12160 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A258 size=0x48
+SelectionQuadTable D_8007A258 = {
+    {
+        { { 1, 10, 10 }, { 1, 9, 9 }, { 2, 8, 8 }, { 4, 10, 10 } },
+        { { 3, 6, 5 }, { 4, 5, 4 }, { 5, 4, 4 }, { 7, 6, 5 } },
+        { { 6, 3, 2 }, { 7, 2, 2 }, { 8, 1, 1 }, { 9, 3, 2 } }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A2A0 size=0xC
+SelectionQuadPairs D_8007A2A0 = { { { 220, 112 }, { 220, 158 }, { 220, 204 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A2AC size=0x14
+SelectionMotionWeights D_8007A2AC = { { 40, 60, 60, 80, 80, 60, 40, 30, 20, 10 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A2C0 size=0x14
+SelectionMotionWeights D_8007A2C0 = { { 6, 8, 10, 10, 13, 6, 4, 4, 2, 1 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A2D4 size=0x48
+SelectionMotionDeltas D_8007A2D4 = {
+    {
+        {
+            { -1, -1, 1 },
+            { -1, 1, -1 },
+            { 0, 0, -1 },
+            { 1, 1, -1 },
+            { 1, -1, 1 },
+            { 0, 0, 1 }
+        },
+        {
+            { 1, -1, 1 },
+            { 0, 0, 1 },
+            { -1, -1, 1 },
+            { -1, 1, -1 },
+            { 0, 0, -1 },
+            { 1, 1, -1 }
+        }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A31C size=0xE
+SelectionPulseOffsets D_8007A31C = { { 0, 20, 40, 20, 16, 12, 8 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A32C size=0x10
+SelectionCursorPositions D_8007A32C = { { { 8, 62 }, { 168, 62 }, { 8, 118 }, { 168, 118 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A33C size=0x10
+SelectionSlideSteps D_8007A33C = { { 0, 15, 30, 20, 16, 12, 8, 0 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A34C size=0x3
+char D_8007A34C[3] = "%s";
+
+// DATA: MAIN_SEL.BIN:0x8007A350 size=0x24
+SelectionOptionHeadings D_8007A350 = { { "GHOST", "RULES", "GHOST", "HANDICAP" } };
+
+// DATA: MAIN_SEL.BIN:0x8007A374 size=0x60
+SelectionOptionLabels D_8007A374 = {
+    {
+        { 79, 70, 70, 0, 0, 0, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        {
+            66, 79, 79, 83, 84, 0, 84, 73, 77, 69, 0, 0, 84, 82, 73, 67, 75, 0, 84, 79, 84, 65, 76, 0
+        },
+        {
+            76, 79, 65, 68, 0, 0, 83, 65, 86, 69, 0, 0, 82, 69, 80, 76, 65, 89, 0, 0, 0, 0, 0, 0
+        },
+        { 79, 70, 70, 0, 0, 0, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A3D4 size=0xC
+SelectionOptionFooter D_8007A3D4 = { { "DATA1", "DATA2" } };
+
+// DATA: MAIN_SEL.BIN:0x8007A3E0 size=0x8
+SelectionOptionCounts D_8007A3E0 = { { 2, 4, 3, 2 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A3E8 size=0x10
+SelectionOptionOrigins D_8007A3E8 = { { { 32, 64 }, { 192, 64 }, { 32, 120 }, { 192, 120 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A3F8 size=0x40
+SelectionOptionOffsets D_8007A3F8 = {
+    {
+        { { 12, 16 }, { 76, 16 }, { 0 }, { 0 } },
+        { { 12, 16 }, { 76, 16 }, { 12, 32 }, { 76, 32 } },
+        { { 0, 16 }, { 48, 16 }, { 96, 16 }, { 0 } },
+        { { 12, 16 }, { 76, 16 }, { 0 }, { 0 } }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A438 size=0x8
+SelectionOptionFooterOffsets D_8007A438 = { { { 0, 40 }, { 0, 64 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A440 size=0x8
+SelectionMenuCoordinates D_8007A440 = { { { 8, 158 }, { 8, 182 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A448 size=0x24
+char text_8007A448[] = "        Checking Memory Card.      ";
+
+// DATA: MAIN_SEL.BIN:0x8007A46C size=0x24
+char text_8007A46C[] = "      No Memory Card detected.     ";
+
+// DATA: MAIN_SEL.BIN:0x8007A490 size=0x24
+char text_8007A490[] = "   Memory Card is not formatted.   ";
+
+// DATA: MAIN_SEL.BIN:0x8007A4B4 size=0x24
+char text_8007A4B4[] = "Not enough Memory blocks available.";
+
+// DATA: MAIN_SEL.BIN:0x8007A4D8 size=0x24
+char text_8007A4D8[] = "       Do you wish to format?      ";
+
+// DATA: MAIN_SEL.BIN:0x8007A4FC size=0x24
+char text_8007A4FC[] = "          Now formatting!          ";
+
+// DATA: MAIN_SEL.BIN:0x8007A520 size=0x24
+char text_8007A520[] = "            Now saving!            ";
+
+// DATA: MAIN_SEL.BIN:0x8007A544 size=0x24
+char text_8007A544[] = "            Now loading!           ";
+
+// DATA: MAIN_SEL.BIN:0x8007A568 size=0x24
+char text_8007A568[] = "              No data!             ";
+
+// DATA: MAIN_SEL.BIN:0x8007A58C size=0x24
+char text_8007A58C[] = "            Card error!            ";
+
+// DATA: MAIN_SEL.BIN:0x8007A5B0 size=0x24
+char text_8007A5B0[] = "          Over Write OK?           ";
+
+// DATA: MAIN_SEL.BIN:0x8007A5D4 size=0x24
+char text_8007A5D4[] = "          Save Successful!         ";
+
+// DATA: MAIN_SEL.BIN:0x8007A5F8 size=0x30
+SelectionCardMessages D_8007A5F8 = {
+    {
+        text_8007A448, text_8007A46C, text_8007A490, text_8007A4B4, text_8007A4D8, text_8007A4FC,
+        text_8007A520, text_8007A544, text_8007A568, text_8007A58C, text_8007A5B0, text_8007A5D4
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A628 size=0x10
+char D_8007A628[16] = "   OK    CANCEL";
+
+// DATA: MAIN_SEL.BIN:0x8007A638 size=0x24
+char D_8007A638[36] = "          Hit any Button.          ";
+
+// DATA: MAIN_SEL.BIN:0x8007A6DC size=0xD
+char text_8007A6DC[] = "WHITE RESORT";
+
+// DATA: MAIN_SEL.BIN:0x8007A6EC size=0x10
+char text_8007A6EC[] = "SUNSET DOWNHILL";
+
+// DATA: MAIN_SEL.BIN:0x8007A6FC size=0x13
+char text_8007A6FC[] = "BEAR IN THE FOREST";
+
+// DATA: MAIN_SEL.BIN:0x8007A710 size=0xE
+char text_8007A710[] = "RAILROAD TRIP";
+
+// DATA: MAIN_SEL.BIN:0x8007A720 size=0xD
+char text_8007A720[] = "TAKE IT EASY";
+
+// DATA: MAIN_SEL.BIN:0x8007A730 size=0x10
+char text_8007A730[] = "PIPELINE CANYON";
+
+// DATA: MAIN_SEL.BIN:0x8007A740 size=0xF
+char text_8007A740[] = "FREEZING POINT";
+
+// DATA: MAIN_SEL.BIN:0x8007A750 size=0xE
+char text_8007A750[] = "WINDING RIVER";
+
+// DATA: MAIN_SEL.BIN:0x8007A760 size=0xB
+char text_8007A760[] = "SNOW RUINS";
+
+// DATA: MAIN_SEL.BIN:0x8007A76C size=0x13
+char text_8007A76C[] = "DIVE INTO THE CAVE";
+
+// DATA: MAIN_SEL.BIN:0x8007A780 size=0x28
+SelectionCourseNames D_8007A780 = {
+    {
+        text_8007A6DC, text_8007A6EC, text_8007A6FC, text_8007A710, text_8007A720, text_8007A730,
+        text_8007A740, text_8007A750, text_8007A760, text_8007A76C
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A7A8 size=0x6
+char text_8007A7A8[] = "YAGGI";
+
+// DATA: MAIN_SEL.BIN:0x8007A7B0 size=0x4
+char text_8007A7B0[] = "JIN";
+
+// DATA: MAIN_SEL.BIN:0x8007A7B4 size=0x6
+char text_8007A7B4[] = "CINDY";
+
+// DATA: MAIN_SEL.BIN:0x8007A7BC size=0x5
+char text_8007A7BC[] = "IRIN";
+
+// DATA: MAIN_SEL.BIN:0x8007A7C4 size=0x5
+char text_8007A7C4[] = "BOSS";
+
+// DATA: MAIN_SEL.BIN:0x8007A7CC size=0x5
+char text_8007A7CC[] = "GRAY";
+
+// DATA: MAIN_SEL.BIN:0x8007A7D4 size=0x8
+char text_8007A7D4[] = "SNOWMAN";
+
+// DATA: MAIN_SEL.BIN:0x8007A7DC size=0x20
+SelectionPlayerNames D_8007A7DC = {
+    {
+        text_8007A7A8, text_8007A7B0, text_8007A7B4, text_8007A7BC, text_8007A7C4, text_8007A7CC,
+        text_8007A7D4, 0
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A7FC size=0xA
+char text_8007A7FC[] = "FREE RIDE";
+
+// DATA: MAIN_SEL.BIN:0x8007A808 size=0xA
+char text_8007A808[] = "ALL ROUND";
+
+// DATA: MAIN_SEL.BIN:0x8007A814 size=0xA
+char text_8007A814[] = "ALPINE   ";
+
+// DATA: MAIN_SEL.BIN:0x8007A820 size=0xA
+char text_8007A820[] = "GRAY     ";
+
+// DATA: MAIN_SEL.BIN:0x8007A82C size=0xA
+char text_8007A82C[] = "SNOWMAN  ";
+
+// DATA: MAIN_SEL.BIN:0x8007A838 size=0x14
+SelectionBoardNames D_8007A838 = {
+    { text_8007A7FC, text_8007A808, text_8007A814, text_8007A820, text_8007A82C }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A84C size=0x8
+char text_8007A84C[] = "TYPE_1 ";
+
+// DATA: MAIN_SEL.BIN:0x8007A854 size=0x8
+char text_8007A854[] = "TYPE_2 ";
+
+// DATA: MAIN_SEL.BIN:0x8007A85C size=0x8
+char text_8007A85C[] = "TYPE_3 ";
+
+// DATA: MAIN_SEL.BIN:0x8007A864 size=0x8
+char text_8007A864[] = "SPECIAL";
+
+// DATA: MAIN_SEL.BIN:0x8007A86C size=0x10
+SelectionBoardTypes D_8007A86C = { { text_8007A84C, text_8007A854, text_8007A85C, text_8007A864 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A87C size=0x8
+char D_8007A87C[8] = "No Data";
+
+// DATA: MAIN_SEL.BIN:0x8007A884 size=0x7
+char D_8007A884[7] = "Course";
+
+// DATA: MAIN_SEL.BIN:0x8007A88C size=0x7
+char D_8007A88C[7] = "Player";
+
+// DATA: MAIN_SEL.BIN:0x8007A894 size=0x7
+char D_8007A894[7] = "Board ";
+
+// DATA: MAIN_SEL.BIN:0x8007A89C size=0x2
+char D_8007A89C[2] = "M";
+
+// DATA: MAIN_SEL.BIN:0x8007A8C8 size=0xA
+SpriteTexture D_8007A8C8 = { 176, 224, 80, 24, 29813, 5 };
+
+// DATA: MAIN_SEL.BIN:0x8007A8D4 size=0x8
+RECT D_8007A8D4 = { 416, 432, 8, 12 };
+
+// DATA: MAIN_SEL.BIN:0x8007A8DC size=0x4
+CVECTOR D_8007A8DC = { 128, 128, 128, 32 };
+
+// DATA: MAIN_SEL.BIN:0x8007A8E0 size=0x8
+FreeRecordColors D_8007A8E0 = { { { 0, 64, 128, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A8E8 size=0x14
+BackgroundTextures D_8007A8E8 = { { { 192, 128, 64, 16, 29811, 29 }, { 80, 176, 96, 16, 29810, 29 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A8FC size=0x3
+unsigned char D_8007A8FC[3] = "S1";
+
+// DATA: MAIN_SEL.BIN:0x8007A900 size=0x8
+FreeRecordColors D_8007A900 = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A908 size=0x14
+BackgroundTextures D_8007A908 = { { { 192, 144, 64, 16, 29811, 29 }, { 96, 176, 96, 16, 29874, 28 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007A91C size=0x4
+CVECTOR D_8007A91C = { 96, 48, 0, 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007A920 size=0xA
+SpriteTexture D_8007A920 = { 192, 160, 64, 16, 29811, 29 };
+
+// DATA: MAIN_SEL.BIN:0x8007A92C size=0x1E
+SelectionLabelTextures D_8007A92C = {
+    {
+        { 192, 128, 24, 16, 29815, 62 },
+        { 216, 128, 24, 16, 29815, 62 },
+        { 192, 144, 24, 16, 29815, 62 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A94C size=0x1C
+SelectionIconTextures D_8007A94C = {
+    {
+        { 208, 176, 29820 },
+        { 192, 176, 29819 },
+        { 240, 176, 29822 },
+        { 224, 176, 29821 },
+        { 176, 176, 29823 },
+        { 192, 176, 29872 },
+        { 208, 176, 29873 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A968 size=0xE
+SelectionIconPages D_8007A968 = { { 28, 28, 28, 28, 29, 29, 29 } };
+
+// DATA: MAIN_SEL.BIN:0x8007A978 size=0x78
+SelectionDetailTextures D_8007A978 = {
+    {
+        { 0, 128, 96, 24, 29814, 29 },
+        { 96, 128, 96, 24, 29814, 29 },
+        { 0, 152, 96, 24, 29814, 29 },
+        { 96, 152, 96, 24, 29814, 29 },
+        { 0, 128, 96, 24, 29816, 30 },
+        { 96, 128, 96, 24, 29816, 30 },
+        { 0, 152, 96, 24, 29816, 30 },
+        { 96, 152, 96, 24, 29816, 30 },
+        { 0, 128, 96, 24, 29817, 31 },
+        { 96, 128, 96, 24, 29817, 31 },
+        { 0, 152, 96, 24, 29817, 31 },
+        { 96, 152, 96, 24, 29817, 31 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007A9F0 size=0xA
+SpriteTexture D_8007A9F0 = { 216, 144, 24, 16, 29877, 30 };
+
+// DATA: MAIN_SEL.BIN:0x8007A9FC size=0x8
+SelectionCursorTextures D_8007A9FC = { { { 224, 176, 29808 }, { 240, 176, 29809 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007AA04 size=0xA
+SpriteTexture D_8007AA04 = { 176, 224, 80, 24, 29813, 5 };
+
+// DATA: MAIN_SEL.BIN:0x8007AA10 size=0x8
+RECT D_8007AA10 = { 416, 432, 8, 12 };
+
+// DATA: MAIN_SEL.BIN:0x8007AA18 size=0x4
+CVECTOR D_8007AA18 = { 128, 128, 128, 32 };
+
+// DATA: MAIN_SEL.BIN:0x8007AA1C size=0x8
+SelectionMenuColors D_8007AA1C = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007AA24 size=0x14
+BackgroundTextures D_8007AA24 = { { { 0, 176, 80, 16, 29875, 29 }, { 80, 176, 80, 16, 30004, 30 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007AA38 size=0x1E
+SelectionLabelTextures D_8007AA38 = {
+    {
+        { 192, 128, 24, 16, 29815, 62 },
+        { 216, 128, 24, 16, 29815, 62 },
+        { 192, 144, 24, 16, 29815, 62 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007AA58 size=0x1C
+SelectionIconTextures D_8007AA58 = {
+    {
+        { 208, 176, 29820 },
+        { 192, 176, 29819 },
+        { 240, 176, 29822 },
+        { 224, 176, 29821 },
+        { 176, 176, 29823 },
+        { 192, 176, 29872 },
+        { 208, 176, 29873 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007AA74 size=0xE
+SelectionIconPages D_8007AA74 = { { 28, 28, 28, 28, 29, 29, 29 } };
+
+// DATA: MAIN_SEL.BIN:0x8007AA84 size=0x78
+SelectionDetailTextures D_8007AA84 = {
+    {
+        { 0, 128, 96, 24, 29814, 29 },
+        { 96, 128, 96, 24, 29814, 29 },
+        { 0, 152, 96, 24, 29814, 29 },
+        { 96, 152, 96, 24, 29814, 29 },
+        { 0, 128, 96, 24, 29816, 30 },
+        { 96, 128, 96, 24, 29816, 30 },
+        { 0, 152, 96, 24, 29816, 30 },
+        { 96, 152, 96, 24, 29816, 30 },
+        { 0, 128, 96, 24, 29817, 31 },
+        { 96, 128, 96, 24, 29817, 31 },
+        { 0, 152, 96, 24, 29817, 31 },
+        { 96, 152, 96, 24, 29817, 31 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007AAFC size=0xA
+SpriteTexture D_8007AAFC = { 216, 144, 24, 16, 29877, 30 };
+
+// DATA: MAIN_SEL.BIN:0x8007AB08 size=0xA
+SpriteTexture D_8007AB08 = { 176, 224, 80, 24, 29813, 5 };
+
+// DATA: MAIN_SEL.BIN:0x8007AB14 size=0x8
+SelectionMenuColors D_8007AB14 = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007AB1C size=0x14
+SelectionProgressTextures D_8007AB1C = { { { 0, 176, 80, 16, 29875, 30 }, { 96, 176, 88, 16, 29874, 28 } } };
+
+// DATA: MAIN_SEL.BIN:0x8007AB30 size=0x1E
+SelectionLabelTextures D_8007AB30 = {
+    {
+        { 192, 128, 24, 16, 29815, 62 },
+        { 216, 128, 24, 16, 29815, 62 },
+        { 192, 144, 24, 16, 29815, 62 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007AB50 size=0x1C
+SelectionIconTextures D_8007AB50 = {
+    {
+        { 208, 176, 29820 },
+        { 192, 176, 29819 },
+        { 240, 176, 29822 },
+        { 224, 176, 29821 },
+        { 176, 176, 29823 },
+        { 192, 176, 29872 },
+        { 208, 176, 29873 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007AB6C size=0xE
+SelectionIconPages D_8007AB6C = { { 28, 28, 28, 28, 29, 29, 29 } };
+
+// DATA: MAIN_SEL.BIN:0x8007AB7C size=0x78
+SelectionDetailTextures D_8007AB7C = {
+    {
+        { 0, 128, 96, 24, 29814, 29 },
+        { 96, 128, 96, 24, 29814, 29 },
+        { 0, 152, 96, 24, 29814, 29 },
+        { 96, 152, 96, 24, 29814, 29 },
+        { 0, 128, 96, 24, 29816, 30 },
+        { 96, 128, 96, 24, 29816, 30 },
+        { 0, 152, 96, 24, 29816, 30 },
+        { 96, 152, 96, 24, 29816, 30 },
+        { 0, 128, 96, 24, 29817, 31 },
+        { 96, 128, 96, 24, 29817, 31 },
+        { 0, 152, 96, 24, 29817, 31 },
+        { 96, 152, 96, 24, 29817, 31 }
+    }
+};
+
+// DATA: MAIN_SEL.BIN:0x8007ABF4 size=0x8
+RECT D_8007ABF4 = { 416, 432, 8, 12 };
+
+// DATA: MAIN_SEL.BIN:0x8007ABFC size=0x4
+CVECTOR D_8007ABFC = { 128, 128, 128, 32 };
+
+// DATA: MAIN_SEL.BIN:0x8007AC00 size=0xA
+SpriteTexture D_8007AC00 = { 216, 144, 24, 16, 29877, 30 };
+
+// DATA: MAIN_SEL.BIN:0x8007AC0C size=0xA
+SpriteTexture D_8007AC0C = { 240, 176, 8, 12, 29690, 22 };
+
+// DATA: MAIN_SEL.BIN:0x8007AC18 size=0x2
+short D_8007AC18 = 15;
+
+// DATA: MAIN_SEL.BIN:0x8007ACA4 size=0x2
+short D_8007ACA4 = 5;
+
+// DATA: MAIN_SEL.BIN:0x8007ACA8 size=0x16C
+char D_8007ACA8[14][26] = {
+    "  BIG BORN  ",
+    {
+        84, 72, 69, 32, 82, 69, 68, 32, 72, 79, 84, 32, 0, 32, 32, 32, 32, 32, 32, 32, 77, 65, 77, 77,
+        65, 0
+    },
+    " LYNCH LAW  ",
+    "FAST'N LOOSE",
+    {
+        83, 65, 89, 32, 65, 32, 67, 85, 84, 32, 32, 32, 0, 32, 32, 32, 32, 32, 32, 32, 32, 82, 65, 78,
+        75, 0
+    },
+    "  MR. RAIN  ",
+    {
+        68, 73, 65, 84, 79, 77, 73, 67, 32, 32, 32, 32, 0, 32, 32, 32, 32, 32, 32, 32, 80, 79, 87, 69,
+        82, 0
+    },
+    {
+        84, 72, 65, 84, 32, 85, 32, 32, 32, 32, 32, 32, 0, 32, 32, 32, 32, 32, 32, 83, 67, 82, 69, 65,
+        77, 0
+    },
+    "   TRANZY   ",
+    "RAMBLING LOW",
+    "   RANDOM   ",
+    {
+        77, 65, 75, 69, 32, 65, 32, 32, 32, 32, 32, 32, 0, 32, 32, 67, 79, 79, 76, 32, 84, 82, 73, 67,
+        75, 0
+    },
+    " GO TEKE GO ",
+    "  Trickee   "
+};
+
+// DATA: MAIN_SEL.BIN:0x8007AE14 size=0x8
+GsOT_TAG *D_8007AE14[2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AE1C size=0x8
+PACKET *D_8007AE1C[2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AE24 size=0x2
+short D_8007AE24 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE28 size=0x2
+short D_8007AE28 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE2C size=0x4
+unsigned int D_8007AE2C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE30 size=0x4
+unsigned int D_8007AE30 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE34 size=0x4
+unsigned int D_8007AE34 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE38 size=0x4
+int D_8007AE38 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE3C size=0x2
+short D_8007AE3C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE4C size=0x1
+unsigned char D_8007AE4C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE50 size=0x1
+unsigned char D_8007AE50 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE54 size=0x2
+short D_8007AE54 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE58 size=0x4
+POLY_FT4 *D_8007AE58 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE5C size=0x4
+POLY_F4 *D_8007AE5C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE60 size=0x4
+unsigned long D_8007AE60 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AE90 size=0xC
+short D_8007AE90[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AE9C size=0xC
+short D_8007AE9C[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AEA8 size=0xC
+short D_8007AEA8[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AEB4 size=0xC
+short D_8007AEB4[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AEC0 size=0xC
+short D_8007AEC0[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AECC size=0xC
+short D_8007AECC[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AED8 size=0xC
+short D_8007AED8[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AEE4 size=0xC
+short D_8007AEE4[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AEF0 size=0x30
+SVECTOR D_8007AEF0[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AF20 size=0x4
+POLY_FT4 *D_8007AF20 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AF24 size=0x4
+POLY_FT4 *D_8007AF24 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AF28 size=0x2
+short D_8007AF28 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AF2C size=0x2
+short D_8007AF2C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AF30 size=0x2
+short D_8007AF30 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AF34 size=0x4
+POLY_FT4 *D_8007AF34 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AF38 size=0x4
+short D_8007AF38[2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AF3C size=0x8
+short D_8007AF3C[4] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AF44 size=0xC
+short D_8007AF44[6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AF50 size=0x54
+short D_8007AF50[7][6] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AFA4 size=0x18
+short D_8007AFA4[6][2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AFBC size=0x1
+unsigned char D_8007AFBC = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AFC0 size=0x1
+unsigned char D_8007AFC0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AFC4 size=0x1
+unsigned char D_8007AFC4 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AFC8 size=0x1
+unsigned char D_8007AFC8 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AFCC size=0x1
+unsigned char D_8007AFCC = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AFD0 size=0x1
+unsigned char D_8007AFD0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007AFD4 size=0x8
+RECT D_8007AFD4 = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007AFDC size=0x50
+GsCOORDINATE2 D_8007AFDC = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007B02C size=0xC
+EndingCoordinateTable D_8007B02C = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007B038 size=0x1E0
+EndingCoordinateEntry D_8007B038[30] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007B218 size=0x960
+GsCOORDINATE2 D_8007B218[30] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007BB78 size=0x4B0
+GsCOORD2PARAM D_8007BB78[30] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C028 size=0xC
+SelectionCameraPosition D_8007C028 = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C038 size=0x6
+short D_8007C038[3] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C040 size=0x1C
+short D_8007C040[7][2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C05C size=0x1C
+short D_8007C05C[7][2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C078 size=0x38
+unsigned long *D_8007C078[7][2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C0B0 size=0x30
+unsigned long *D_8007C0B0[12] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C0E0 size=0x30
+unsigned long *D_8007C0E0[12] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C110 size=0x1C
+unsigned long *D_8007C110[7] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C12C size=0x1C
+unsigned long *D_8007C12C[7] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C148 size=0x1C
+unsigned long *D_8007C148[7] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C164 size=0x4
+unsigned long *D_8007C164 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C168 size=0x2
+short D_8007C168 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C16C size=0x2
+short D_8007C16C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C170 size=0x2
+short D_8007C170 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C174 size=0x4
+unsigned int D_8007C174 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C178 size=0x4
+unsigned int D_8007C178 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C17C size=0x4
+unsigned int D_8007C17C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C180 size=0x4
+unsigned int D_8007C180 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C184 size=0x4
+POLY_FT4 *D_8007C184 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1B0 size=0x2
+short D_8007C1B0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1B4 size=0x2
+short D_8007C1B4 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1B8 size=0x2
+short D_8007C1B8 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1BC size=0x2
+unsigned short D_8007C1BC = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1C0 size=0x4
+GsDOBJ2 *D_8007C1C0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1C4 size=0x4
+GsCOORDINATE2 *D_8007C1C4 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1F8 size=0x4
+int D_8007C1F8 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C1FC size=0x4
+int D_8007C1FC = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C200 size=0x4
+int D_8007C200 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C204 size=0x1
+unsigned char D_8007C204 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C208 size=0x4
+int D_8007C208 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C20C size=0x4
+int D_8007C20C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C210 size=0x4
+int D_8007C210 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C214 size=0x1
+unsigned char D_8007C214 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C218 size=0x4
+int D_8007C218 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C21C size=0x4
+int D_8007C21C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C220 size=0x4
+int D_8007C220 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C224 size=0x1
+unsigned char D_8007C224 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007C3A8 size=0x10
+VECTOR D_8007C3A8 = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C3B8 size=0x8
+SVECTOR D_8007C3B8 = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C3C0 size=0x400
+unsigned long D_8007C3C0[256] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007C7C0 size=0x400
+unsigned long D_8007C7C0[256] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CBC0 size=0x8
+SVECTOR D_8007CBC0 = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CBC8 size=0x2
+short D_8007CBC8 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CBCC size=0x2
+short D_8007CBCC = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CBD0 size=0x4
+POLY_FT4 *D_8007CBD0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CBD4 size=0x2C
+short D_8007CBD4[22] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CC00 size=0x2
+short D_8007CC00 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC04 size=0x58
+unsigned long *D_8007CC04[22] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CC5C size=0x4
+unsigned long *D_8007CC5C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC60 size=0x4
+unsigned long *D_8007CC60 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC64 size=0x2
+short D_8007CC64 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC68 size=0x2
+unsigned short D_8007CC68 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC6C size=0x2
+short D_8007CC6C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC70 size=0x2
+short D_8007CC70 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC74 size=0x2
+short D_8007CC74 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CC78 size=0x48
+short D_8007CC78[3][4][3] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CCC0 size=0xC
+short D_8007CCC0[3][2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CCCC size=0x1
+unsigned char D_8007CCCC = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CCD0 size=0x1
+unsigned char D_8007CCD0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CCD4 size=0x1
+unsigned char D_8007CCD4 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CCD8 size=0x1
+unsigned char D_8007CCD8 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CCDC size=0x1
+unsigned char D_8007CCDC = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CCE0 size=0x1
+unsigned char D_8007CCE0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CCE4 size=0x8
+RECT D_8007CCE4 = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CCEC size=0x24
+short D_8007CCEC[6][3] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CD10 size=0x2
+short D_8007CD10 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD14 size=0x2
+short D_8007CD14 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD18 size=0x2
+short D_8007CD18 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD1C size=0x2
+short D_8007CD1C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD20 size=0x2
+short D_8007CD20 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD24 size=0x2
+short D_8007CD24 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD28 size=0x2
+short D_8007CD28 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD2C size=0x2
+short D_8007CD2C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD30 size=0x2
+short D_8007CD30 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD34 size=0x4
+POLY_FT4 *D_8007CD34 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD38 size=0x2
+short D_8007CD38 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD3C size=0x2
+short D_8007CD3C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD40 size=0x2
+short D_8007CD40 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD44 size=0x2
+short D_8007CD44 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD48 size=0x20
+SelectionCardSlotSummary D_8007CD48[2] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CD68 size=0x30
+GsF_LIGHT D_8007CD68[3] = { 0 };
+
+// DATA: MAIN_SEL.BIN:0x8007CD98 size=0x1
+unsigned char D_8007CD98 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CD9C size=0x1
+unsigned char D_8007CD9C = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CDA0 size=0x4
+int *D_8007CDA0 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CDA4 size=0x2
+short D_8007CDA4 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CDA8 size=0x2
+unsigned short D_8007CDA8 = 0;
+
+// DATA: MAIN_SEL.BIN:0x8007CDAC size=0x2
+short D_8007CDAC = 0;
+
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int func_80079E38(void)
 {

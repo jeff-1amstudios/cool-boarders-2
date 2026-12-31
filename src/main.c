@@ -528,6 +528,1364 @@ extern int func_8001E6F4(char *filename, int x, int y, int width, int height, vo
 
 extern PadCalibration pad_calibration;
 
+extern unsigned long bank_21_offsets[2];
+extern unsigned long bank_22_offsets[2];
+extern unsigned long bank_23_offsets[10];
+extern unsigned long bank_24_offsets[18];
+extern unsigned long bank_25_offsets[10];
+extern unsigned long bank_26_offsets[39];
+extern unsigned long bank_27_offsets[39];
+extern unsigned long bank_28_offsets[39];
+extern unsigned long bank_29_offsets[39];
+extern unsigned long bank_30_offsets[39];
+extern unsigned long bank_31_offsets[39];
+extern unsigned long bank_32_offsets[39];
+extern unsigned long bank_33_offsets[39];
+extern unsigned long bank_34_offsets[39];
+extern unsigned long bank_35_offsets[39];
+extern unsigned long bank_36_offsets[29];
+extern unsigned long bank_37_offsets[29];
+extern unsigned long bank_38_offsets[29];
+extern unsigned long bank_39_offsets[29];
+extern unsigned long bank_40_offsets[69];
+extern unsigned long bank_41_offsets[36];
+extern unsigned long bank_42_offsets[36];
+extern unsigned long bank_43_offsets[36];
+extern unsigned long bank_44_offsets[36];
+extern unsigned long bank_45_offsets[36];
+extern unsigned long bank_46_offsets[31];
+extern unsigned long bank_47_offsets[31];
+extern unsigned long bank_48_offsets[27];
+extern unsigned long bank_49_offsets[48];
+extern unsigned long bank_50_offsets[48];
+extern unsigned long bank_51_offsets[48];
+extern unsigned long bank_52_offsets[48];
+extern unsigned long bank_53_offsets[48];
+extern unsigned long bank_54_offsets[48];
+extern unsigned long bank_55_offsets[48];
+extern unsigned long bank_56_offsets[49];
+extern unsigned long bank_57_offsets[49];
+extern unsigned long bank_58_offsets[49];
+extern unsigned long bank_59_offsets[49];
+extern unsigned long bank_60_offsets[4];
+extern unsigned long bank_61_offsets[17];
+extern unsigned long bank_62_offsets[3];
+extern unsigned long bank_63_offsets[12];
+extern unsigned long bank_64_offsets[27];
+extern unsigned long bank_65_offsets[61];
+extern unsigned long bank_66_offsets[61];
+extern unsigned long bank_67_offsets[61];
+extern unsigned long bank_68_offsets[61];
+extern unsigned long bank_69_offsets[61];
+extern unsigned long bank_70_offsets[61];
+extern unsigned long bank_71_offsets[61];
+extern unsigned long bank_72_offsets[28];
+extern unsigned long bank_73_offsets[32];
+extern unsigned long bank_74_offsets[35];
+extern unsigned long bank_75_offsets[38];
+extern unsigned long bank_76_offsets[33];
+extern unsigned long bank_77_offsets[40];
+extern unsigned long bank_78_offsets[34];
+extern unsigned long bank_79_offsets[35];
+extern unsigned long bank_80_offsets[35];
+extern unsigned long bank_81_offsets[38];
+extern unsigned long bank_82_offsets[27];
+extern unsigned long bank_83_offsets[40];
+extern unsigned long bank_84_offsets[29];
+extern unsigned long bank_85_offsets[29];
+extern unsigned long bank_86_offsets[9];
+
+extern char text_80010D78[];
+extern char text_80010D94[];
+extern char text_80010DB0[];
+extern char text_80010DCC[];
+extern char text_80010DE8[];
+extern char text_80010E04[];
+extern char text_80010E20[];
+extern char text_80010E3C[];
+extern char text_80010E58[];
+extern char text_80010E74[];
+extern char text_80010EB8[];
+extern char text_80010ED0[];
+extern char text_80010EE8[];
+extern char text_80010F00[];
+extern char text_80010F18[];
+extern char text_80010F30[];
+extern char text_80010F48[];
+extern char text_80010F60[];
+extern char text_80010F78[];
+extern char text_80010F90[];
+extern char text_80010FD0[];
+extern char text_80010FE8[];
+extern char text_80011000[];
+extern char text_80011018[];
+extern char text_80011030[];
+extern char text_80011048[];
+extern char text_80011060[];
+extern char text_80011078[];
+extern char text_80011090[];
+extern char text_800110A8[];
+extern char text_80010D24[];
+extern char text_80010D0C[];
+extern char text_80010CF4[];
+
+// DATA: SCUS_943.58:0x80010030 size=0x3C
+char *overlay_load_addresses[15] = {
+    (char *)0x8005AB68, (char *)0x8005F790, (char *)0x80082C80,
+    (char *)0x8007CDB4, (char *)0x80063208, (char *)0x800A1DD0,
+    (char *)0x800A1DD0, (char *)0x800A1DD0, (char *)0x800A1DD0,
+    (char *)0x800A1DD0, (char *)0x800A1DD0, (char *)0x800A1DD0,
+    (char *)0x800A1DD0, (char *)0x800A1DD0, (char *)0x800A1DD0
+};
+
+// DATA: SCUS_943.58:0x8001006C size=0xC
+char init_filename[] = "\\INIT.BIN;1";
+
+// DATA: SCUS_943.58:0x80010078 size=0x38
+OverlayFileIndices overlay_file_indices = { { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 } };
+
+// DATA: SCUS_943.58:0x800100B0 size=0x38
+OverlayHeapStarts overlay_heap_starts = {
+    {
+        (char *)0x8005F790, (char *)0x80082C80, (char *)0x8007CDB4,
+        (char *)0x80063208, (char *)0x800A3660, (char *)0x80090DF0,
+        (char *)0x8009B990, (char *)0x800A3DC0, (char *)0x800A5F08,
+        (char *)0x8009C128, (char *)0x800A1DD0, (char *)0x8009BC70,
+        (char *)0x8009FEC8, (char *)0x800751F4
+    }
+};
+
+// DATA: SCUS_943.58:0x800100E8 size=0x1E
+DisplayTextureSet3 D_800100E8 = {
+    {
+        { 0, 0, 24, 24, 29872, 37 },
+        { 168, 0, 16, 24, 29873, 37 },
+        { 0, 48, 16, 24, 29874, 37 }
+    }
+};
+
+// DATA: SCUS_943.58:0x80010108 size=0x1E
+DisplayText30 D_80010108 = {
+    {
+        0, 0, 1, 16, 2, 32, 3, 48, 4, 72, 1, 88, 5, 104, 6, 120, 16, 136, 0, 152, 17, 168, 0, 184, 17,
+        200, 1, 216, 18, 232
+    }
+};
+
+// DATA: SCUS_943.58:0x80010128 size=0xA
+DisplayText10 D_80010128 = { { 0, 0, 1, 13, 2, 28, 3, 39, 4, 51 } };
+
+// DATA: SCUS_943.58:0x80010134 size=0x4
+DisplayText4 D_80010134 = { { 0, 0, 0, 13 } };
+
+// DATA: SCUS_943.58:0x80010138 size=0x28
+DisplayTextureSet4 D_80010138 = {
+    {
+        { 0, 72, 72, 16, 29875, 37 },
+        { 0, 88, 100, 16, 29876, 37 },
+        { 72, 72, 72, 16, 29877, 37 },
+        { 0, 104, 100, 16, 29878, 37 }
+    }
+};
+
+// DATA: SCUS_943.58:0x80010160 size=0x28
+DisplayTextureSet4 D_80010160 = {
+    {
+        { 100, 88, 120, 16, 29880, 37 },
+        { 144, 72, 80, 16, 29881, 37 },
+        { 100, 104, 80, 16, 29882, 37 },
+        { 0, 96, 80, 16, 29555, 54 }
+    }
+};
+
+// DATA: SCUS_943.58:0x80010188 size=0x20
+DisplayPositions D_80010188 = { { { 8, 176 }, { 48, 192 }, { 176, 176 }, { 176, 192 } } };
+
+// DATA: SCUS_943.58:0x800101A8 size=0x8
+RECT D_800101A8 = { 320, 148, 8, 12 };
+
+// DATA: SCUS_943.58:0x800101B0 size=0xA
+SpriteTexture D_800101B0 = { 128, 152, 80, 16, 29814, 37 };
+
+// DATA: SCUS_943.58:0x800101BC size=0xA
+SpriteTexture D_800101BC = { 232, 24, 24, 12, 29816, 37 };
+
+// DATA: SCUS_943.58:0x800101C8 size=0x14
+DisplayTextureSet2 D_800101C8 = { { { 128, 168, 16, 16, 29557, 5 }, { 200, 120, 16, 16, 29556, 5 } } };
+
+// DATA: SCUS_943.58:0x800101DC size=0x8
+RECT D_800101DC = { 320, 136, 8, 12 };
+
+// DATA: SCUS_943.58:0x800101E4 size=0xA
+SpriteTexture D_800101E4 = { 0, 0, 128, 160, 30000, 134 };
+
+// DATA: SCUS_943.58:0x800101F0 size=0xA
+SpriteTexture D_800101F0 = { 0, 160, 112, 80, 29936, 134 };
+
+// DATA: SCUS_943.58:0x80010200 size=0x10
+char D_80010200[16] = "\\LOAD\\LOAD.DAT;1";
+
+// DATA: SCUS_943.58:0x80010214 size=0x10
+char D_80010214[16] = "\\CDDA\\BGMA.DA;1";
+
+// DATA: SCUS_943.58:0x80010224 size=0x14
+CardResultTable card_result_table = { { 0, -1, -2, 1, -3 } };
+
+// DATA: SCUS_943.58:0x80010238 size=0x10
+CardLoadResultTable card_load_result_table = { { 0, -1, -2, 1 } };
+
+// DATA: SCUS_943.58:0x80010248 size=0x6
+char card_format_device[6] = "bu00:";
+
+// DATA: SCUS_943.58:0x80010250 size=0x8
+RECT card_message_texture = { 320, 256, 8, 12 };
+
+// DATA: SCUS_943.58:0x80010258 size=0x8
+CardMessageColors card_message_colors = { { 128, 128, 128, 32 }, { 128, 64, 64, 32 } };
+
+// DATA: SCUS_943.58:0x80010270 size=0x10
+unsigned char card_missing_text[16] = "No Memory Card!";
+
+// DATA: SCUS_943.58:0x80010280 size=0x21
+unsigned char card_changed_text[33] = "Another Memory Card Is Inserted.";
+
+// DATA: SCUS_943.58:0x800102A4 size=0xD
+unsigned char card_write_error_text[13] = "Write Error!";
+
+// DATA: SCUS_943.58:0x800102B4 size=0xE
+unsigned char card_not_saved_text[14] = "Did Not Save.";
+
+// DATA: SCUS_943.58:0x800102C4 size=0xF
+unsigned char card_save_off_text[15] = "Auto Save Off.";
+
+// DATA: SCUS_943.58:0x800102D4 size=0x11
+unsigned char card_saved_text[17] = "Save Successful.";
+
+// DATA: SCUS_943.58:0x800102E8 size=0x17
+char card_save_filename[23] = "bu00:BASCUS-94358SAVE0";
+
+// DATA: SCUS_943.58:0x80010300 size=0x9
+unsigned char card_save_signature[9] = "CB2ASAVE";
+
+// DATA: SCUS_943.58:0x8001030C size=0x41
+CardSaveTitle card_save_title = {
+    {
+        -126, 98, -126, 110, -126, 110, -126, 107, -127, 64, -126, 97, -126, 110, -126, 96, -126, 113,
+        -126, 99, -126, 100, -126, 113, -126, 114, -127, 64, -126, 81, -127, 64, -127, 64, -127, 64,
+        -126, 114, -126, -103, -126, -109, -126, -108, -126, -123, -126, -115, -127, 64, -126, 99,
+        -126, -127, -126, -108, -126, -127, -127, 64, -127, 64, -127, 64, 0
+    }
+};
+
+// DATA: SCUS_943.58:0x80010350 size=0x20
+CardSavePalette card_save_palette = {
+    {
+        255, 127, 198, 24, 206, 57, 115, 78, 247, 94, 57, 103, 108, 45, 95, 66, 95, 41, 54, 49, 63,
+        111, 112, 53, 242, 65, 158, 86, 249, 65, 33, 4
+    }
+};
+
+// DATA: SCUS_943.58:0x800104F0 size=0x17
+char card_load_filename[23] = "bu00:BASCUS-94358SAVE0";
+
+// DATA: SCUS_943.58:0x80010508 size=0x9
+unsigned char card_load_signature[9] = "CB2ASAVE";
+
+// DATA: SCUS_943.58:0x80010514 size=0x17
+char card_extra_load_filename[23] = "bu00:BASCUS-94358SAVE0";
+
+// DATA: SCUS_943.58:0x8001052C size=0x9
+unsigned char card_extra_load_signature[9] = "CB2ASAVE";
+
+// DATA: SCUS_943.58:0x80010538 size=0x18
+CardGhostFilename card_ghost_filename = { "bu00:BASCUS-94358GHOSTn" };
+
+// DATA: SCUS_943.58:0x80010550 size=0x9
+unsigned char card_ghost_signature[9] = "GHOSTDAT";
+
+// DATA: SCUS_943.58:0x8001055C size=0x41
+CardSaveTitle card_ghost_title = {
+    {
+        -126, 98, -126, 110, -126, 110, -126, 107, -127, 64, -126, 97, -126, 110, -126, 96, -126, 113,
+        -126, 99, -126, 100, -126, 113, -126, 114, -127, 64, -126, 81, -127, 64, -127, 64, -127, 64,
+        -126, 102, -126, -120, -126, -113, -126, -109, -126, -108, -127, 64, -126, 99, -126, -127,
+        -126, -108, -126, -127, -127, 64, -126, 79, -127, 64, -127, 64, 0
+    }
+};
+
+// DATA: SCUS_943.58:0x800105A0 size=0x20
+CardSavePalette card_ghost_palette_0 = {
+    {
+        255, 127, 140, 49, 92, 8, 53, 17, 220, 74, 75, 37, 24, 34, 214, 25, 25, 95, 133, 12, 147, 17,
+        20, 46, 150, 62, 189, 115, 148, 78, 33, 4
+    }
+};
+
+// DATA: SCUS_943.58:0x800105C0 size=0x80
+CardGhostFrame card_ghost_frame_0 = {
+    {
+        255, 255, 255, 95, 21, 245, 255, 255, 255, 255, 31, 216, 13, 221, 91, 255, 255, 159, 142, 13,
+        0, 0, 128, 249, 255, 31, 8, 208, 128, 216, 221, 249, 255, 229, 238, 238, 225, 221, 141, 241,
+        255, 21, 232, 225, 238, 142, 208, 241, 255, 229, 204, 81, 190, 187, 141, 241, 255, 69, 68, 4,
+        116, 171, 140, 241, 255, 69, 212, 208, 116, 170, 234, 249, 255, 73, 77, 64, 118, 170, 27, 255,
+        255, 105, 6, 64, 166, 187, 249, 255, 255, 201, 68, 118, 119, 100, 81, 255, 255, 105, 171, 170,
+        199, 136, 208, 249, 255, 255, 159, 119, 71, 221, 208, 68, 255, 255, 229, 167, 140, 216, 68,
+        68, 255, 159, 221, 118, 136, 46, 34, 34
+    }
+};
+
+// DATA: SCUS_943.58:0x80010640 size=0x20
+CardSavePalette card_ghost_palette_1 = {
+    {
+        255, 127, 173, 53, 124, 111, 180, 0, 57, 1, 48, 13, 247, 29, 89, 42, 185, 66, 212, 21, 166, 8,
+        107, 41, 41, 33, 213, 90, 81, 74, 0, 0
+    }
+};
+
+// DATA: SCUS_943.58:0x80010660 size=0x80
+CardGhostFrame card_ghost_frame_1 = {
+    {
+        0, 0, 161, 190, 170, 238, 1, 0, 0, 208, 220, 237, 237, 222, 27, 0, 0, 18, 193, 204, 209, 177,
+        174, 13, 0, 206, 188, 172, 202, 161, 187, 13, 32, 204, 170, 165, 85, 172, 26, 14, 208, 204,
+        170, 134, 135, 82, 28, 1, 224, 202, 154, 119, 119, 226, 186, 43, 16, 170, 90, 102, 118, 120,
+        170, 218, 192, 170, 197, 90, 85, 170, 165, 234, 192, 170, 85, 89, 153, 22, 85, 218, 176, 170,
+        101, 87, 141, 216, 169, 42, 208, 204, 106, 88, 2, 32, 171, 1, 32, 170, 106, 150, 39, 152, 170,
+        209, 224, 170, 83, 153, 142, 55, 163, 219, 208, 57, 163, 149, 119, 53, 67, 43, 98, 52, 51,
+        149, 94, 86, 67, 132
+    }
+};
+
+// DATA: SCUS_943.58:0x800106E0 size=0x20
+CardSavePalette card_ghost_palette_2 = {
+    {
+        255, 127, 92, 103, 244, 49, 118, 70, 184, 78, 53, 58, 177, 41, 242, 49, 190, 115, 143, 37, 45,
+        21, 249, 82, 118, 69, 23, 48, 177, 44, 33, 4
+    }
+};
+
+// DATA: SCUS_943.58:0x80010700 size=0x80
+CardGhostFrame card_ghost_frame_2 = {
+    {
+        0, 0, 16, 11, 59, 27, 0, 0, 0, 16, 165, 139, 165, 186, 8, 0, 0, 152, 169, 132, 136, 136, 179,
+        0, 128, 165, 165, 170, 167, 170, 106, 8, 16, 106, 115, 151, 102, 118, 85, 11, 128, 170, 87,
+        68, 115, 119, 84, 11, 128, 170, 105, 150, 170, 170, 150, 1, 0, 167, 170, 170, 170, 170, 154,
+        0, 0, 171, 170, 154, 100, 119, 106, 0, 0, 152, 159, 147, 129, 17, 121, 0, 0, 80, 90, 88, 4, 0,
+        55, 0, 0, 64, 90, 176, 133, 0, 27, 0, 0, 0, 103, 177, 53, 129, 1, 0, 0, 0, 176, 69, 34, 177,
+        1, 0, 0, 0, 0, 84, 139, 49, 28, 17, 0, 128, 193, 174, 53, 21, 220, 221
+    }
+};
+
+// DATA: SCUS_943.58:0x80010780 size=0x20
+CardSavePalette card_ghost_palette_3 = {
+    {
+        255, 127, 216, 82, 209, 45, 77, 29, 168, 8, 151, 66, 52, 54, 143, 33, 233, 16, 11, 17, 84, 62,
+        59, 87, 157, 107, 133, 4, 66, 4, 0, 0
+    }
+};
+
+// DATA: SCUS_943.58:0x800107A0 size=0x80
+CardGhostFrame card_ghost_frame_3 = {
+    {
+        238, 238, 222, 103, 21, 82, 81, 33, 238, 158, 162, 188, 91, 117, 185, 192, 238, 186, 103, 12,
+        97, 50, 56, 86, 40, 43, 41, 203, 118, 71, 137, 83, 81, 145, 34, 170, 97, 130, 121, 182, 99,
+        54, 187, 203, 204, 172, 120, 11, 51, 211, 202, 171, 170, 34, 105, 11, 40, 45, 113, 57, 39,
+        114, 40, 85, 35, 93, 16, 39, 39, 34, 41, 34, 41, 89, 203, 107, 118, 18, 166, 102, 41, 34, 38,
+        181, 187, 12, 97, 85, 148, 103, 34, 182, 0, 0, 123, 85, 148, 99, 181, 91, 0, 0, 49, 181, 152,
+        105, 202, 28, 203, 12, 113, 182, 148, 36, 82, 92, 181, 204, 26, 83, 120, 34, 214, 86, 177,
+        160, 181, 211
+    }
+};
+
+// DATA: SCUS_943.58:0x80010820 size=0x20
+CardSavePalette card_ghost_palette_4 = {
+    {
+        255, 127, 191, 111, 175, 45, 176, 41, 20, 50, 77, 29, 9, 29, 152, 62, 59, 91, 150, 70, 51, 58,
+        158, 99, 249, 78, 60, 79, 199, 16, 33, 4
+    }
+};
+
+// DATA: SCUS_943.58:0x80010840 size=0x80
+CardGhostFrame card_ghost_frame_4 = {
+    {
+        47, 116, 132, 177, 136, 152, 71, 228, 46, 71, 119, 164, 170, 119, 119, 106, 86, 12, 177, 77,
+        195, 187, 177, 99, 78, 120, 35, 119, 116, 52, 132, 103, 78, 101, 146, 90, 53, 41, 102, 84, 94,
+        38, 28, 43, 194, 129, 98, 102, 162, 162, 184, 33, 134, 177, 169, 42, 74, 136, 129, 98, 38,
+        140, 177, 74, 115, 184, 120, 202, 171, 199, 184, 73, 67, 17, 216, 157, 156, 141, 1, 55, 83,
+        137, 177, 84, 69, 189, 203, 51, 167, 178, 209, 199, 153, 183, 161, 146, 134, 204, 204, 221,
+        221, 125, 204, 40, 47, 187, 221, 125, 201, 219, 189, 247, 239, 219, 221, 51, 51, 215, 189,
+        242, 255, 138, 153, 169, 148, 153, 204, 254
+    }
+};
+
+// DATA: SCUS_943.58:0x800108C0 size=0x20
+CardSavePalette card_ghost_palette_5 = {
+    {
+        255, 127, 66, 8, 132, 16, 74, 41, 49, 70, 239, 57, 6, 29, 89, 107, 253, 127, 139, 49, 244, 94,
+        145, 82, 217, 123, 117, 111, 12, 66, 33, 4
+    }
+};
+
+// DATA: SCUS_943.58:0x800108E0 size=0x80
+CardGhostFrame card_ghost_frame_5 = {
+    {
+        255, 255, 81, 122, 183, 246, 255, 255, 255, 111, 7, 0, 0, 88, 255, 255, 255, 161, 0, 171, 119,
+        184, 243, 255, 255, 163, 112, 174, 74, 160, 99, 255, 255, 169, 160, 203, 188, 215, 153, 255,
+        31, 217, 112, 205, 220, 136, 158, 255, 255, 132, 128, 189, 218, 128, 107, 255, 255, 54, 121,
+        237, 171, 149, 105, 255, 255, 18, 97, 233, 46, 47, 100, 255, 255, 178, 149, 229, 75, 116, 251,
+        255, 255, 79, 160, 221, 141, 216, 246, 255, 255, 47, 74, 221, 204, 154, 255, 255, 255, 255,
+        227, 205, 220, 25, 255, 255, 255, 255, 145, 202, 168, 242, 255, 255, 255, 255, 31, 132, 72,
+        255, 255, 255, 255, 255, 31, 100, 83, 255, 255, 255
+    }
+};
+
+// DATA: SCUS_943.58:0x80010960 size=0x20
+CardSavePalette card_ghost_palette_6 = {
+    {
+        255, 127, 132, 16, 198, 24, 115, 78, 247, 94, 57, 103, 108, 45, 86, 74, 89, 41, 154, 16, 221,
+        123, 112, 53, 242, 65, 122, 86, 249, 65, 33, 4
+    }
+};
+
+// DATA: SCUS_943.58:0x80010980 size=0x80
+CardGhostFrame card_ghost_frame_6 = {
+    {
+        0, 0, 0, 160, 51, 164, 0, 0, 0, 0, 0, 48, 221, 61, 0, 0, 0, 0, 0, 64, 119, 205, 0, 0, 0, 0,
+        64, 52, 188, 203, 4, 0, 0, 160, 83, 10, 90, 195, 204, 165, 0, 53, 0, 160, 0, 48, 123, 103, 0,
+        43, 170, 90, 170, 176, 177, 215, 0, 98, 90, 85, 85, 58, 177, 204, 80, 163, 116, 238, 126, 164,
+        197, 61, 80, 228, 153, 153, 153, 137, 197, 75, 80, 136, 232, 152, 232, 136, 201, 10, 160, 230,
+        238, 142, 238, 238, 72, 0, 0, 228, 238, 238, 238, 222, 12, 0, 0, 48, 67, 119, 71, 196, 5, 0,
+        0, 58, 102, 51, 179, 98, 0, 0, 0, 203, 98, 52, 108, 31, 166, 0
+    }
+};
+
+// DATA: SCUS_943.58:0x80010A00 size=0x18
+CardGhostFilename card_ghost_read_filename = { "bu00:BASCUS-94358GHOSTn" };
+
+// DATA: SCUS_943.58:0x80010A18 size=0x9
+unsigned char card_ghost_read_signature[9] = "GHOSTDAT";
+
+// DATA: SCUS_943.58:0x80010A24 size=0x18
+CardGhostFilename card_board_filename = { "bu00:BASCUS-94358BOARDn" };
+
+// DATA: SCUS_943.58:0x80010A3C size=0x9
+unsigned char card_board_signature[9] = "ORGBOARD";
+
+// DATA: SCUS_943.58:0x80010A48 size=0x41
+CardSaveTitle card_board_title = {
+    {
+        -126, 98, -126, 110, -126, 110, -126, 107, -127, 64, -126, 97, -126, 110, -126, 96, -126, 113,
+        -126, 99, -126, 100, -126, 113, -126, 114, -127, 64, -126, 81, -127, 64, -126, 110, -126,
+        -110, -126, -119, -126, -121, -126, -119, -126, -114, -126, -127, -126, -116, -127, 64, -126,
+        97, -126, -113, -126, -127, -126, -110, -126, -124, -127, 64, -127, 64, 0
+    }
+};
+
+// DATA: SCUS_943.58:0x80010A8C size=0x20
+CardSavePalette card_board_palette = {
+    {
+        255, 127, 89, 2, 208, 54, 255, 111, 179, 47, 127, 7, 108, 45, 159, 74, 95, 41, 212, 40, 177,
+        24, 112, 53, 151, 127, 255, 67, 225, 125, 33, 4
+    }
+};
+
+// DATA: SCUS_943.58:0x80010C2C size=0x18
+CardGhostFilename card_board_read_filename = { "bu00:BASCUS-94358BOARDn" };
+
+// DATA: SCUS_943.58:0x80010C44 size=0x9
+unsigned char card_board_read_signature[9] = "ORGBOARD";
+
+// DATA: SCUS_943.58:0x80010C50 size=0x5
+char sio_filename[5] = "sio:";
+
+// DATA: SCUS_943.58:0x80010C58 size=0x14
+ModeAssetFileIndices mode_asset_file_indices = { { 100, 101, 102, 103, 104, 105, 106, 107, 108, 109 } };
+
+// DATA: SCUS_943.58:0x80010C94 size=0x10
+AssetFileIndices asset_file_indices_0 = { { 112, 116, 120, 124, 0, 0, 0, 0 } };
+
+// DATA: SCUS_943.58:0x80010CA4 size=0x10
+AssetFileIndices asset_file_indices_1 = { { 113, 117, 121, 125, 128, 131, 134, 137 } };
+
+// DATA: SCUS_943.58:0x80010CB4 size=0x10
+AssetFileIndices asset_file_indices_2 = { { 114, 118, 122, 126, 129, 132, 135, 138 } };
+
+// DATA: SCUS_943.58:0x80010CC4 size=0x10
+AssetFileIndices asset_file_indices_3 = { { 115, 119, 123, 127, 130, 133, 136, 139 } };
+
+// DATA: SCUS_943.58:0x80010CF4 size=0x17
+char text_80010CF4[] = "\\DATA\\DEMO\\DEMO2.DEM;1";
+
+// DATA: SCUS_943.58:0x80010D0C size=0x17
+char text_80010D0C[] = "\\DATA\\DEMO\\DEMO1.DEM;1";
+
+// DATA: SCUS_943.58:0x80010D24 size=0x17
+char text_80010D24[] = "\\DATA\\DEMO\\DEMO0.DEM;1";
+
+// DATA: SCUS_943.58:0x80010D3C size=0x14
+ModeAssetFileIndices course_selection_indices = { { 0, 0, 1, 1, 0, 2, 0, 1, 2, 2 } };
+
+// DATA: SCUS_943.58:0x80010D78 size=0x1C
+char text_80010D78[] = "\\DATA\\CRSFBD\\OM\\SBC00.FBD;1";
+
+// DATA: SCUS_943.58:0x80010D94 size=0x1C
+char text_80010D94[] = "\\DATA\\CRSFBD\\OM\\SBC01.FBD;1";
+
+// DATA: SCUS_943.58:0x80010DB0 size=0x1C
+char text_80010DB0[] = "\\DATA\\CRSFBD\\OM\\SBC02.FBD;1";
+
+// DATA: SCUS_943.58:0x80010DCC size=0x1C
+char text_80010DCC[] = "\\DATA\\CRSFBD\\OM\\SBC03.FBD;1";
+
+// DATA: SCUS_943.58:0x80010DE8 size=0x1C
+char text_80010DE8[] = "\\DATA\\CRSFBD\\OM\\SBC04.FBD;1";
+
+// DATA: SCUS_943.58:0x80010E04 size=0x1C
+char text_80010E04[] = "\\DATA\\CRSFBD\\OM\\SBC05.FBD;1";
+
+// DATA: SCUS_943.58:0x80010E20 size=0x1C
+char text_80010E20[] = "\\DATA\\CRSFBD\\OM\\SBC06.FBD;1";
+
+// DATA: SCUS_943.58:0x80010E3C size=0x1C
+char text_80010E3C[] = "\\DATA\\CRSFBD\\OM\\SBC07.FBD;1";
+
+// DATA: SCUS_943.58:0x80010E58 size=0x1C
+char text_80010E58[] = "\\DATA\\CRSFBD\\OM\\SBC08.FBD;1";
+
+// DATA: SCUS_943.58:0x80010E74 size=0x1C
+char text_80010E74[] = "\\DATA\\CRSFBD\\OM\\SBC09.FBD;1";
+
+// DATA: SCUS_943.58:0x80010E90 size=0x28
+CourseAssetPaths course_board_paths = {
+    {
+        text_80010D78, text_80010D94, text_80010DB0, text_80010DCC, text_80010DE8, text_80010E04,
+        text_80010E20, text_80010E3C, text_80010E58, text_80010E74
+    }
+};
+
+// DATA: SCUS_943.58:0x80010EB8 size=0x17
+char text_80010EB8[] = "\\DATA\\CRSFBD\\AS3.FBD;1";
+
+// DATA: SCUS_943.58:0x80010ED0 size=0x17
+char text_80010ED0[] = "\\DATA\\CRSFBD\\SS1.FBD;1";
+
+// DATA: SCUS_943.58:0x80010EE8 size=0x17
+char text_80010EE8[] = "\\DATA\\CRSFBD\\KS1.FBD;1";
+
+// DATA: SCUS_943.58:0x80010F00 size=0x17
+char text_80010F00[] = "\\DATA\\CRSFBD\\CS1.FBD;1";
+
+// DATA: SCUS_943.58:0x80010F18 size=0x17
+char text_80010F18[] = "\\DATA\\CRSFBD\\SS2.FBD;1";
+
+// DATA: SCUS_943.58:0x80010F30 size=0x17
+char text_80010F30[] = "\\DATA\\CRSFBD\\CS2.FBD;1";
+
+// DATA: SCUS_943.58:0x80010F48 size=0x17
+char text_80010F48[] = "\\DATA\\CRSFBD\\AS2.FBD;1";
+
+// DATA: SCUS_943.58:0x80010F60 size=0x17
+char text_80010F60[] = "\\DATA\\CRSFBD\\AS4.FBD;1";
+
+// DATA: SCUS_943.58:0x80010F78 size=0x17
+char text_80010F78[] = "\\DATA\\CRSFBD\\AS1.FBD;1";
+
+// DATA: SCUS_943.58:0x80010F90 size=0x17
+char text_80010F90[] = "\\DATA\\CRSFBD\\AS5.FBD;1";
+
+// DATA: SCUS_943.58:0x80010FA8 size=0x28
+CourseAssetPaths course_paths = {
+    {
+        text_80010EB8, text_80010ED0, text_80010EE8, text_80010F00, text_80010F18, text_80010F30,
+        text_80010F48, text_80010F60, text_80010F78, text_80010F90
+    }
+};
+
+// DATA: SCUS_943.58:0x80010FD0 size=0x18
+char text_80010FD0[] = "\\DATA\\LOAD\\LOAD01.DAT;1";
+
+// DATA: SCUS_943.58:0x80010FE8 size=0x18
+char text_80010FE8[] = "\\DATA\\LOAD\\LOAD02.DAT;1";
+
+// DATA: SCUS_943.58:0x80011000 size=0x18
+char text_80011000[] = "\\DATA\\LOAD\\LOAD03.DAT;1";
+
+// DATA: SCUS_943.58:0x80011018 size=0x18
+char text_80011018[] = "\\DATA\\LOAD\\LOAD04.DAT;1";
+
+// DATA: SCUS_943.58:0x80011030 size=0x18
+char text_80011030[] = "\\DATA\\LOAD\\LOAD05.DAT;1";
+
+// DATA: SCUS_943.58:0x80011048 size=0x18
+char text_80011048[] = "\\DATA\\LOAD\\LOAD07.DAT;1";
+
+// DATA: SCUS_943.58:0x80011060 size=0x18
+char text_80011060[] = "\\DATA\\LOAD\\LOAD06.DAT;1";
+
+// DATA: SCUS_943.58:0x80011078 size=0x18
+char text_80011078[] = "\\DATA\\LOAD\\LOAD08.DAT;1";
+
+// DATA: SCUS_943.58:0x80011090 size=0x18
+char text_80011090[] = "\\DATA\\LOAD\\LOAD09.DAT;1";
+
+// DATA: SCUS_943.58:0x800110A8 size=0x18
+char text_800110A8[] = "\\DATA\\LOAD\\LOAD10.DAT;1";
+
+// DATA: SCUS_943.58:0x800110C0 size=0x28
+CourseAssetPaths course_loading_paths = {
+    {
+        text_80010FD0, text_80010FE8, text_80011000, text_80011018, text_80011030, text_80011048,
+        text_80011060, text_80011078, text_80011090, text_800110A8
+    }
+};
+
+// DATA: SCUS_943.58:0x800110E8 size=0x18
+CourseFileIndices course_file_indices = { { 156, 157, 158, 159, 160, 161 } };
+
+// DATA: SCUS_943.58:0x80011100 size=0x10
+CourseAltFileIndices course_alt_file_indices = { { 140, 141, 142, 143 } };
+
+// DATA: SCUS_943.58:0x80011110 size=0x8
+RECT course_board_rect = { 768, 467, 256, 2 };
+
+// DATA: SCUS_943.58:0x80011118 size=0x8
+RECT course_rect = { 768, 460, 256, 51 };
+
+// DATA: SCUS_943.58:0x80011120 size=0x1C
+char course_board_effect_path[28] = "\\DATA\\EFFECT\\EFCT_SBC.FBD;1";
+
+// DATA: SCUS_943.58:0x8001113C size=0x1B
+char course_effect_path[27] = "\\DATA\\EFFECT\\EFCT_S1.FBD;1";
+
+// DATA: SCUS_943.58:0x80011158 size=0x1C
+PlayerFileIndices player_file_indices = { { 156, 157, 158, 159, 160, 161, 162 } };
+
+// DATA: SCUS_943.58:0x80011174 size=0x14
+PlayerAltFileIndices player_alt_file_indices = { { 170, 171, 172, 173, 174 } };
+
+// DATA: SCUS_943.58:0x80011258 size=0x4
+CVECTOR D_80011258 = { 64, 64, 64, 0 };
+
+// DATA: SCUS_943.58:0x8001125C size=0x14
+BackgroundTextures D_8001125C = { { { 120, 192, 64, 48, 29564, 22 }, { 184, 192, 64, 48, 29565, 22 } } };
+
+// DATA: SCUS_943.58:0x80011A48 size=0x4
+char D_80011A48[4] = "sio";
+
+// DATA: SCUS_943.58:0x8004534C size=0x2
+short D_8004534C = 0;
+
+// DATA: SCUS_943.58:0x80045350 size=0x4
+int D_80045350 = 0;
+
+// DATA: SCUS_943.58:0x80045354 size=0x4
+int D_80045354 = 0;
+
+// DATA: SCUS_943.58:0x80045358 size=0x4
+volatile int D_80045358 = 0;
+
+// DATA: SCUS_943.58:0x8004535C size=0x4
+volatile int D_8004535C = 0;
+
+// DATA: SCUS_943.58:0x80045360 size=0x4
+volatile int D_80045360 = 0;
+
+// DATA: SCUS_943.58:0x80045364 size=0x4
+int D_80045364 = 19;
+
+// DATA: SCUS_943.58:0x80045368 size=0x4
+volatile int D_80045368 = 19;
+
+// DATA: SCUS_943.58:0x80045370 size=0x4
+int D_80045370 = 0;
+
+// DATA: SCUS_943.58:0x80045374 size=0x8
+unsigned long bank_21_offsets[2] = { 0x0, 0x7790 };
+
+// DATA: SCUS_943.58:0x8004537C size=0x8
+unsigned long bank_22_offsets[2] = { 0x0, 0x673e0 };
+
+// DATA: SCUS_943.58:0x80045384 size=0x28
+unsigned long bank_23_offsets[10] = { 0x0, 0x950, 0x1120, 0x2d80, 0x39c0, 0x4dc0, 0x6050, 0x70a0, 0x8490, 0x48df0 };
+
+// DATA: SCUS_943.58:0x800453AC size=0x48
+unsigned long bank_24_offsets[18] = {
+    0x0, 0x6f20, 0x84d0, 0xbb40, 0xe1f0, 0x10590, 0x121d0, 0x143d0, 0x17780, 0x19490, 0x1adc0,
+    0x1c730, 0x1f400, 0x20c50, 0x245b0, 0x26ab0, 0x29790, 0x2ac90
+};
+
+// DATA: SCUS_943.58:0x800453F4 size=0x28
+unsigned long bank_25_offsets[10] = { 0x0, 0x950, 0x1120, 0x2d80, 0x39c0, 0x4dc0, 0x6050, 0x70a0, 0x8490, 0x1d050 };
+
+// DATA: SCUS_943.58:0x8004541C size=0x9C
+unsigned long bank_26_offsets[39] = {
+    0x0, 0x24a0, 0x2f40, 0x3a40, 0x7390, 0x9c30, 0xc400, 0xf840, 0x12030, 0x14c60, 0x17260,
+    0x19280, 0x1a6b0, 0x1bca0, 0x1da40, 0x1f810, 0x222e0, 0x24750, 0x261d0, 0x28100, 0x29480,
+    0x2c5f0, 0x2fe40, 0x32280, 0x33530, 0x34700, 0x35920, 0x365b0, 0x36ee0, 0x37a30, 0x380c0,
+    0x38880, 0x39190, 0x39620, 0x39980, 0x399b0, 0x39de0, 0x3a200, 0x3a8a0
+};
+
+// DATA: SCUS_943.58:0x800454B8 size=0x9C
+unsigned long bank_27_offsets[39] = {
+    0x0, 0x2930, 0x33d0, 0x3ed0, 0x7820, 0xa0c0, 0xc890, 0xfcd0, 0x124c0, 0x150f0, 0x176f0,
+    0x19710, 0x1ab40, 0x1c130, 0x1ded0, 0x1fca0, 0x22770, 0x24be0, 0x26660, 0x28590, 0x29910,
+    0x2c890, 0x300e0, 0x32520, 0x337d0, 0x349a0, 0x35bc0, 0x36850, 0x37180, 0x37cd0, 0x38360,
+    0x38b20, 0x39430, 0x398c0, 0x39c20, 0x39c50, 0x3a080, 0x3a4a0, 0x3ab40
+};
+
+// DATA: SCUS_943.58:0x80045554 size=0x9C
+unsigned long bank_28_offsets[39] = {
+    0x0, 0x24a0, 0x2f40, 0x3a40, 0x7390, 0x9c30, 0xc400, 0xf840, 0x12030, 0x14c60, 0x17260,
+    0x19280, 0x1a6b0, 0x1bca0, 0x1da40, 0x1f810, 0x222e0, 0x24750, 0x261d0, 0x28100, 0x29480,
+    0x2c5f0, 0x2fe40, 0x32280, 0x33530, 0x34700, 0x35920, 0x36060, 0x36a40, 0x37800, 0x38190,
+    0x38920, 0x39690, 0x39c90, 0x3a020, 0x3a870, 0x3abd0, 0x3af40, 0x3b790
+};
+
+// DATA: SCUS_943.58:0x800455F0 size=0x9C
+unsigned long bank_29_offsets[39] = {
+    0x0, 0x2930, 0x33d0, 0x3ed0, 0x7820, 0xa0c0, 0xc890, 0xfcd0, 0x124c0, 0x150f0, 0x176f0,
+    0x19710, 0x1ab40, 0x1c130, 0x1ded0, 0x1fca0, 0x22770, 0x24be0, 0x26660, 0x28590, 0x29910,
+    0x2c890, 0x300e0, 0x32520, 0x337d0, 0x349a0, 0x35bc0, 0x36300, 0x36ce0, 0x37aa0, 0x38430,
+    0x38bc0, 0x39930, 0x39f30, 0x3a2c0, 0x3ab10, 0x3ae70, 0x3b1e0, 0x3ba30
+};
+
+// DATA: SCUS_943.58:0x8004568C size=0x9C
+unsigned long bank_30_offsets[39] = {
+    0x0, 0x24a0, 0x2f40, 0x3a40, 0x7390, 0x9c30, 0xc400, 0xf840, 0x12030, 0x14c60, 0x17260,
+    0x19280, 0x1a6b0, 0x1bca0, 0x1da40, 0x1f810, 0x222e0, 0x24750, 0x261d0, 0x28100, 0x29480,
+    0x2c5f0, 0x2fe40, 0x32280, 0x33530, 0x34700, 0x35920, 0x368b0, 0x37520, 0x38690, 0x38e20,
+    0x39630, 0x3a320, 0x3a970, 0x3b010, 0x3b040, 0x3b350, 0x3b7a0, 0x3be40
+};
+
+// DATA: SCUS_943.58:0x80045728 size=0x9C
+unsigned long bank_31_offsets[39] = {
+    0x0, 0x2930, 0x33d0, 0x3ed0, 0x7820, 0xa0c0, 0xc890, 0xfcd0, 0x124c0, 0x150f0, 0x176f0,
+    0x19710, 0x1ab40, 0x1c130, 0x1ded0, 0x1fca0, 0x22770, 0x24be0, 0x26660, 0x28590, 0x29910,
+    0x2c890, 0x300e0, 0x32520, 0x337d0, 0x349a0, 0x35bc0, 0x36b50, 0x377c0, 0x38930, 0x390c0,
+    0x398d0, 0x3a5c0, 0x3ac10, 0x3b2b0, 0x3b2e0, 0x3b5f0, 0x3ba40, 0x3c0e0
+};
+
+// DATA: SCUS_943.58:0x800457C4 size=0x9C
+unsigned long bank_32_offsets[39] = {
+    0x0, 0x24a0, 0x2f40, 0x3a40, 0x7390, 0x9c30, 0xc400, 0xf840, 0x12030, 0x14c60, 0x17260,
+    0x19280, 0x1a6b0, 0x1bca0, 0x1da40, 0x1f810, 0x222e0, 0x24750, 0x261d0, 0x28100, 0x29480,
+    0x2c5f0, 0x2fe40, 0x32280, 0x33530, 0x34700, 0x35920, 0x36020, 0x36b40, 0x381d0, 0x38c60,
+    0x39730, 0x39fe0, 0x3a710, 0x3af30, 0x3af60, 0x3b250, 0x3b8d0, 0x3bee0
+};
+
+// DATA: SCUS_943.58:0x80045860 size=0x9C
+unsigned long bank_33_offsets[39] = {
+    0x0, 0x2930, 0x33d0, 0x3ed0, 0x7820, 0xa0c0, 0xc890, 0xfcd0, 0x124c0, 0x150f0, 0x176f0,
+    0x19710, 0x1ab40, 0x1c130, 0x1ded0, 0x1fca0, 0x22770, 0x24be0, 0x26660, 0x28590, 0x29910,
+    0x2c890, 0x300e0, 0x32520, 0x337d0, 0x349a0, 0x35bc0, 0x362c0, 0x36de0, 0x38470, 0x38f00,
+    0x399d0, 0x3a280, 0x3a9b0, 0x3b1d0, 0x3b200, 0x3b4f0, 0x3bb70, 0x3c180
+};
+
+// DATA: SCUS_943.58:0x800458FC size=0x9C
+unsigned long bank_34_offsets[39] = {
+    0x0, 0x24a0, 0x2f40, 0x3a40, 0x7390, 0x9c30, 0xc400, 0xf840, 0x12030, 0x14c60, 0x17260,
+    0x19280, 0x1a6b0, 0x1bca0, 0x1da40, 0x1f810, 0x222e0, 0x24750, 0x261d0, 0x28100, 0x29480,
+    0x2c5f0, 0x2fe40, 0x32280, 0x33530, 0x34700, 0x35920, 0x36c30, 0x37cc0, 0x38cc0, 0x39380,
+    0x39930, 0x3a3d0, 0x3a770, 0x3acf0, 0x3ad20, 0x3b0c0, 0x3b580, 0x3bae0
+};
+
+// DATA: SCUS_943.58:0x80045998 size=0x9C
+unsigned long bank_35_offsets[39] = {
+    0x0, 0x2930, 0x33d0, 0x3ed0, 0x7820, 0xa0c0, 0xc890, 0xfcd0, 0x124c0, 0x150f0, 0x176f0,
+    0x19710, 0x1ab40, 0x1c130, 0x1ded0, 0x1fca0, 0x22770, 0x24be0, 0x26660, 0x28590, 0x29910,
+    0x2c890, 0x300e0, 0x32520, 0x337d0, 0x349a0, 0x35bc0, 0x36ed0, 0x37f60, 0x38f60, 0x39620,
+    0x39bd0, 0x3a670, 0x3aa10, 0x3af90, 0x3afc0, 0x3b360, 0x3b820, 0x3bd80
+};
+
+// DATA: SCUS_943.58:0x80045A34 size=0x74
+unsigned long bank_36_offsets[29] = {
+    0x0, 0x24a0, 0x2f40, 0x3a40, 0x7390, 0x9c30, 0xc400, 0xf840, 0x12030, 0x14c60, 0x17260,
+    0x19280, 0x1a6b0, 0x1bca0, 0x1da40, 0x1f810, 0x222e0, 0x24750, 0x261d0, 0x28100, 0x29480,
+    0x2c5f0, 0x2fe40, 0x32280, 0x33530, 0x34700, 0x35920, 0x364b0, 0x37640
+};
+
+// DATA: SCUS_943.58:0x80045AA8 size=0x74
+unsigned long bank_37_offsets[29] = {
+    0x0, 0x2930, 0x33d0, 0x3ed0, 0x7820, 0xa0c0, 0xc890, 0xfcd0, 0x124c0, 0x150f0, 0x176f0,
+    0x19710, 0x1ab40, 0x1c130, 0x1ded0, 0x1fca0, 0x22770, 0x24be0, 0x26660, 0x28590, 0x29910,
+    0x2c890, 0x300e0, 0x32520, 0x337d0, 0x349a0, 0x35bc0, 0x36750, 0x378e0
+};
+
+// DATA: SCUS_943.58:0x80045B1C size=0x74
+unsigned long bank_38_offsets[29] = {
+    0x0, 0x24a0, 0x2f40, 0x3a40, 0x7390, 0x9c30, 0xc400, 0xf840, 0x12030, 0x14c60, 0x17260,
+    0x19280, 0x1a6b0, 0x1bca0, 0x1da40, 0x1f810, 0x222e0, 0x24750, 0x261d0, 0x28100, 0x29480,
+    0x2c5f0, 0x2fe40, 0x32280, 0x33530, 0x34700, 0x35920, 0x360c0, 0x367a0
+};
+
+// DATA: SCUS_943.58:0x80045B90 size=0x74
+unsigned long bank_39_offsets[29] = {
+    0x0, 0x2930, 0x33d0, 0x3ed0, 0x7820, 0xa0c0, 0xc890, 0xfcd0, 0x124c0, 0x150f0, 0x176f0,
+    0x19710, 0x1ab40, 0x1c130, 0x1ded0, 0x1fca0, 0x22770, 0x24be0, 0x26660, 0x28590, 0x29910,
+    0x2c890, 0x300e0, 0x32520, 0x337d0, 0x349a0, 0x35bc0, 0x36360, 0x36a40
+};
+
+// DATA: SCUS_943.58:0x80045C04 size=0x114
+unsigned long bank_40_offsets[69] = {
+    0x0, 0xaa0, 0x15a0, 0x4980, 0x6750, 0x81d0, 0xa100, 0xb480, 0xcad0, 0xd570, 0xe310, 0xf570,
+    0x100c0, 0x11290, 0x124b0, 0x13000, 0x13690, 0x13e50, 0x14760, 0x14bf0, 0x14f50, 0x14f80,
+    0x153b0, 0x157d0, 0x15e70, 0x16c30, 0x175c0, 0x17d50, 0x18ac0, 0x190c0, 0x19450, 0x19480,
+    0x197e0, 0x19b50, 0x1a3a0, 0x1b510, 0x1bca0, 0x1c4b0, 0x1d1a0, 0x1d7f0, 0x1de90, 0x1dec0,
+    0x1e1d0, 0x1e620, 0x1ecc0, 0x20350, 0x20de0, 0x218b0, 0x22160, 0x22890, 0x230b0, 0x230e0,
+    0x233d0, 0x23a50, 0x24060, 0x25060, 0x25720, 0x25cd0, 0x26770, 0x26b10, 0x27090, 0x270c0,
+    0x27460, 0x27920, 0x27e80, 0x28a10, 0x29ba0, 0x2a340, 0x2aa20
+};
+
+// DATA: SCUS_943.58:0x80045D18 size=0x90
+unsigned long bank_41_offsets[36] = {
+    0x0, 0x24a0, 0x4dd0, 0x5870, 0x6370, 0x9750, 0xbff0, 0xe7c0, 0x11c00, 0x143f0, 0x17020,
+    0x19620, 0x1b640, 0x1ca70, 0x1e060, 0x1fe00, 0x21bd0, 0x246a0, 0x26b10, 0x28590, 0x2a4c0,
+    0x2b840, 0x2ce90, 0x2d930, 0x2e6d0, 0x2f930, 0x30480, 0x31650, 0x32870, 0x333c0, 0x33a50,
+    0x34210, 0x34b20, 0x34fb0, 0x35310, 0x35340
+};
+
+// DATA: SCUS_943.58:0x80045DA8 size=0x90
+unsigned long bank_42_offsets[36] = {
+    0x0, 0x24a0, 0x4dd0, 0x5870, 0x6370, 0x9750, 0xbff0, 0xe7c0, 0x11c00, 0x143f0, 0x17020,
+    0x19620, 0x1b640, 0x1ca70, 0x1e060, 0x1fe00, 0x21bd0, 0x246a0, 0x26b10, 0x28590, 0x2a4c0,
+    0x2b840, 0x2ce90, 0x2d930, 0x2e6d0, 0x2f930, 0x30480, 0x31650, 0x32870, 0x33630, 0x33fc0,
+    0x34750, 0x354c0, 0x35ac0, 0x35e50, 0x366a0
+};
+
+// DATA: SCUS_943.58:0x80045E38 size=0x90
+unsigned long bank_43_offsets[36] = {
+    0x0, 0x24a0, 0x4dd0, 0x5870, 0x6370, 0x9750, 0xbff0, 0xe7c0, 0x11c00, 0x143f0, 0x17020,
+    0x19620, 0x1b640, 0x1ca70, 0x1e060, 0x1fe00, 0x21bd0, 0x246a0, 0x26b10, 0x28590, 0x2a4c0,
+    0x2b840, 0x2ce90, 0x2d930, 0x2e6d0, 0x2f930, 0x30480, 0x31650, 0x32870, 0x339e0, 0x34170,
+    0x34980, 0x35670, 0x35cc0, 0x36360, 0x36390
+};
+
+// DATA: SCUS_943.58:0x80045EC8 size=0x90
+unsigned long bank_44_offsets[36] = {
+    0x0, 0x24a0, 0x4dd0, 0x5870, 0x6370, 0x9750, 0xbff0, 0xe7c0, 0x11c00, 0x143f0, 0x17020,
+    0x19620, 0x1b640, 0x1ca70, 0x1e060, 0x1fe00, 0x21bd0, 0x246a0, 0x26b10, 0x28590, 0x2a4c0,
+    0x2b840, 0x2ce90, 0x2d930, 0x2e6d0, 0x2f930, 0x30480, 0x31650, 0x32870, 0x33f00, 0x34990,
+    0x35460, 0x35d10, 0x36440, 0x36c60, 0x36c90
+};
+
+// DATA: SCUS_943.58:0x80045F58 size=0x90
+unsigned long bank_45_offsets[36] = {
+    0x0, 0x24a0, 0x4dd0, 0x5870, 0x6370, 0x9750, 0xbff0, 0xe7c0, 0x11c00, 0x143f0, 0x17020,
+    0x19620, 0x1b640, 0x1ca70, 0x1e060, 0x1fe00, 0x21bd0, 0x246a0, 0x26b10, 0x28590, 0x2a4c0,
+    0x2b840, 0x2ce90, 0x2d930, 0x2e6d0, 0x2f930, 0x30480, 0x31650, 0x32870, 0x33870, 0x33f30,
+    0x344e0, 0x34f80, 0x35320, 0x358a0, 0x358d0
+};
+
+// DATA: SCUS_943.58:0x80045FE8 size=0x7C
+unsigned long bank_46_offsets[31] = {
+    0x0, 0x24a0, 0x4dd0, 0x5870, 0x6370, 0x9750, 0xbff0, 0xe7c0, 0x11c00, 0x143f0, 0x17020,
+    0x19620, 0x1b640, 0x1ca70, 0x1e060, 0x1fe00, 0x21bd0, 0x246a0, 0x26b10, 0x28590, 0x2a4c0,
+    0x2b840, 0x2ce90, 0x2d930, 0x2e6d0, 0x2f930, 0x30480, 0x31650, 0x32870, 0x33400, 0x34590
+};
+
+// DATA: SCUS_943.58:0x80046064 size=0x7C
+unsigned long bank_47_offsets[31] = {
+    0x0, 0x24a0, 0x4dd0, 0x5870, 0x6370, 0x9750, 0xbff0, 0xe7c0, 0x11c00, 0x143f0, 0x17020,
+    0x19620, 0x1b640, 0x1ca70, 0x1e060, 0x1fe00, 0x21bd0, 0x246a0, 0x26b10, 0x28590, 0x2a4c0,
+    0x2b840, 0x2ce90, 0x2d930, 0x2e6d0, 0x2f930, 0x30480, 0x31650, 0x32870, 0x32f50, 0x336f0
+};
+
+// DATA: SCUS_943.58:0x800460E0 size=0x6C
+unsigned long bank_48_offsets[27] = {
+    0x0, 0xb80, 0xf80, 0x20c0, 0x3620, 0x7690, 0x82d0, 0x8300, 0x8330, 0xae20, 0xae50, 0xb7c0,
+    0xc100, 0x20cc0, 0x2ae30, 0x32350, 0x348d0, 0x35060, 0x35820, 0x36c10, 0x377b0, 0x383f0,
+    0x387b0, 0x39cf0, 0x39d20, 0x39d50, 0x3be20
+};
+
+// DATA: SCUS_943.58:0x8004614C size=0xC0
+unsigned long bank_49_offsets[48] = {
+    0x0, 0x30, 0x60, 0x90, 0xc0, 0xf0, 0x120, 0x150, 0x180, 0x1b0, 0x1e0, 0x210, 0x240, 0x270,
+    0x1810, 0x2cf0, 0x3f00, 0x6a20, 0x7e10, 0x9390, 0xa640, 0xb8f0, 0xc710, 0xda00, 0xead0,
+    0xfc20, 0x12060, 0x138f0, 0x153b0, 0x16d30, 0x18600, 0x19d90, 0x1bc10, 0x1d7c0, 0x1e450,
+    0x1ed80, 0x1fc30, 0x209e0, 0x21070, 0x21830, 0x22140, 0x225d0, 0x22930, 0x22960, 0x22d90,
+    0x231b0, 0x23850, 0x24b00
+};
+
+// DATA: SCUS_943.58:0x8004620C size=0xC0
+unsigned long bank_50_offsets[48] = {
+    0x0, 0x30, 0x60, 0x90, 0xc0, 0xf0, 0x120, 0x150, 0x180, 0x1b0, 0x1e0, 0x210, 0x240, 0x270,
+    0x1810, 0x2cf0, 0x3f00, 0x6a20, 0x7e10, 0x9390, 0xa640, 0xb8f0, 0xc710, 0xda00, 0xead0,
+    0xfc20, 0x12060, 0x138f0, 0x153b0, 0x16d30, 0x18600, 0x19d90, 0x1bc10, 0x1d7c0, 0x1df00,
+    0x1e8e0, 0x1f130, 0x1f980, 0x20310, 0x20aa0, 0x21810, 0x21e10, 0x221a0, 0x221d0, 0x22530,
+    0x228a0, 0x230f0, 0x243a0
+};
+
+// DATA: SCUS_943.58:0x800462CC size=0xC0
+unsigned long bank_51_offsets[48] = {
+    0x0, 0x30, 0x60, 0x90, 0xc0, 0xf0, 0x120, 0x150, 0x180, 0x1b0, 0x1e0, 0x210, 0x240, 0x270,
+    0x1810, 0x2cf0, 0x3f00, 0x6a20, 0x7e10, 0x9390, 0xa640, 0xb8f0, 0xc710, 0xda00, 0xead0,
+    0xfc20, 0x12060, 0x138f0, 0x153b0, 0x16d30, 0x18600, 0x19d90, 0x1bc10, 0x1d7c0, 0x1e750,
+    0x1f3c0, 0x20300, 0x21160, 0x218f0, 0x22100, 0x22df0, 0x23440, 0x23ae0, 0x23b10, 0x23e20,
+    0x24270, 0x24910, 0x25bc0
+};
+
+// DATA: SCUS_943.58:0x8004638C size=0xC0
+unsigned long bank_52_offsets[48] = {
+    0x0, 0x30, 0x60, 0x90, 0xc0, 0xf0, 0x120, 0x150, 0x180, 0x1b0, 0x1e0, 0x210, 0x240, 0x270,
+    0x1810, 0x2cf0, 0x3f00, 0x6a20, 0x7e10, 0x9390, 0xa640, 0xb8f0, 0xc710, 0xda00, 0xead0,
+    0xfc20, 0x12060, 0x138f0, 0x153b0, 0x16d30, 0x18600, 0x19d90, 0x1bc10, 0x1d7c0, 0x1de90,
+    0x1e9b0, 0x1fc50, 0x20af0, 0x21580, 0x22050, 0x22900, 0x23030, 0x23850, 0x23ae0, 0x23dd0,
+    0x24450, 0x24a60, 0x25d10
+};
+
+// DATA: SCUS_943.58:0x8004644C size=0xC0
+unsigned long bank_53_offsets[48] = {
+    0x0, 0xa30, 0x18a0, 0x29b0, 0x3c30, 0x4eb0, 0x6120, 0x72f0, 0x8420, 0x9510, 0xa6a0, 0xb8d0,
+    0xd450, 0xf140, 0x106e0, 0x11bc0, 0x12dd0, 0x158f0, 0x16ce0, 0x18260, 0x19510, 0x1a7c0,
+    0x1b5e0, 0x1c8d0, 0x1d9a0, 0x1eaf0, 0x20f30, 0x227c0, 0x24280, 0x25c00, 0x274d0, 0x28c60,
+    0x2aae0, 0x2c690, 0x2d9a0, 0x2ea30, 0x2fa80, 0x30410, 0x30ad0, 0x31080, 0x31b20, 0x31ec0,
+    0x32440, 0x32470, 0x32810, 0x32cd0, 0x33230, 0x344e0
+};
+
+// DATA: SCUS_943.58:0x8004650C size=0xC0
+unsigned long bank_54_offsets[48] = {
+    0x0, 0xa30, 0x18a0, 0x29b0, 0x3c30, 0x4eb0, 0x6120, 0x72f0, 0x8420, 0x9510, 0xa6a0, 0xb8d0,
+    0xd450, 0xf140, 0x106e0, 0x11bc0, 0x12dd0, 0x158f0, 0x16ce0, 0x18260, 0x19510, 0x1a7c0,
+    0x1b5e0, 0x1c8d0, 0x1d9a0, 0x1eaf0, 0x20f30, 0x227c0, 0x24280, 0x25c00, 0x274d0, 0x28c60,
+    0x2aae0, 0x2c690, 0x2d220, 0x2e3b0, 0x2e3e0, 0x2e410, 0x2e440, 0x2e470, 0x2e4a0, 0x2e4d0,
+    0x2e500, 0x2e530, 0x2e560, 0x2e590, 0x2e5c0, 0x2f870
+};
+
+// DATA: SCUS_943.58:0x800465CC size=0xC0
+unsigned long bank_55_offsets[48] = {
+    0x0, 0xa30, 0x18a0, 0x29b0, 0x3c30, 0x4eb0, 0x6120, 0x72f0, 0x8420, 0x9510, 0xa6a0, 0xb8d0,
+    0xd450, 0xf140, 0x106e0, 0x11bc0, 0x12dd0, 0x158f0, 0x16ce0, 0x18260, 0x19510, 0x1a7c0,
+    0x1b5e0, 0x1c8d0, 0x1d9a0, 0x1eaf0, 0x20f30, 0x227c0, 0x24280, 0x25c00, 0x274d0, 0x28c60,
+    0x2aae0, 0x2c690, 0x2ce30, 0x2d510, 0x2d540, 0x2d570, 0x2d5a0, 0x2d5d0, 0x2d600, 0x2d630,
+    0x2d660, 0x2d690, 0x2d6c0, 0x2d6f0, 0x2d720, 0x2e9d0
+};
+
+// DATA: SCUS_943.58:0x8004668C size=0xC4
+unsigned long bank_56_offsets[49] = {
+    0x0, 0xaa0, 0x15a0, 0x29d0, 0x3fc0, 0x5d60, 0x7b30, 0xa600, 0xca70, 0xe4f0, 0x10420, 0x117a0,
+    0x11f70, 0x12bf0, 0x15760, 0x17390, 0x19c90, 0x1b240, 0x1d6d0, 0x1e930, 0x1fc70, 0x207c0,
+    0x22370, 0x24110, 0x24f00, 0x25f90, 0x26f60, 0x288a0, 0x2a700, 0x2c3f0, 0x2d9c0, 0x2f4c0,
+    0x30690, 0x318b0, 0x32e70, 0x33b00, 0x34430, 0x352e0, 0x36090, 0x36be0, 0x37270, 0x37a30,
+    0x38340, 0x387d0, 0x38b30, 0x38b60, 0x38f90, 0x393b0, 0x39a50
+};
+
+// DATA: SCUS_943.58:0x80046750 size=0xC4
+unsigned long bank_57_offsets[49] = {
+    0x0, 0xaa0, 0x15a0, 0x29d0, 0x3fc0, 0x5d60, 0x7b30, 0xa600, 0xca70, 0xe4f0, 0x10420, 0x117a0,
+    0x11f70, 0x12bf0, 0x15760, 0x17390, 0x19c90, 0x1b240, 0x1d6d0, 0x1e930, 0x1fc70, 0x207c0,
+    0x22370, 0x24110, 0x24f00, 0x25f90, 0x26f60, 0x288a0, 0x2a700, 0x2c3f0, 0x2d9c0, 0x2f4c0,
+    0x30690, 0x318b0, 0x32e70, 0x335b0, 0x33f90, 0x347e0, 0x35030, 0x35df0, 0x36780, 0x36f10,
+    0x37c80, 0x38280, 0x38610, 0x38640, 0x389a0, 0x38d10, 0x39560
+};
+
+// DATA: SCUS_943.58:0x80046814 size=0xC4
+unsigned long bank_58_offsets[49] = {
+    0x0, 0xaa0, 0x15a0, 0x29d0, 0x3fc0, 0x5d60, 0x7b30, 0xa600, 0xca70, 0xe4f0, 0x10420, 0x117a0,
+    0x11f70, 0x12bf0, 0x15760, 0x17390, 0x19c90, 0x1b240, 0x1d6d0, 0x1e930, 0x1fc70, 0x207c0,
+    0x22370, 0x24110, 0x24f00, 0x25f90, 0x26f60, 0x288a0, 0x2a700, 0x2c3f0, 0x2d9c0, 0x2f4c0,
+    0x30690, 0x318b0, 0x32e70, 0x33e00, 0x34a70, 0x359b0, 0x36810, 0x37980, 0x38110, 0x38920,
+    0x39610, 0x39c60, 0x3a300, 0x3a330, 0x3a640, 0x3aa90, 0x3b130
+};
+
+// DATA: SCUS_943.58:0x800468D8 size=0xC4
+unsigned long bank_59_offsets[49] = {
+    0x0, 0xaa0, 0x15a0, 0x29d0, 0x3fc0, 0x5d60, 0x7b30, 0xa600, 0xca70, 0xe4f0, 0x10420, 0x117a0,
+    0x11f70, 0x12bf0, 0x15760, 0x17390, 0x19c90, 0x1b240, 0x1d6d0, 0x1e930, 0x1fc70, 0x207c0,
+    0x22370, 0x24110, 0x24f00, 0x25f90, 0x26f60, 0x288a0, 0x2a700, 0x2c3f0, 0x2d9c0, 0x2f4c0,
+    0x30690, 0x318b0, 0x32e70, 0x33570, 0x34090, 0x35330, 0x361d0, 0x37860, 0x382f0, 0x38dc0,
+    0x39670, 0x39da0, 0x3a5c0, 0x3a5f0, 0x3a8e0, 0x3af60, 0x3b570
+};
+
+// DATA: SCUS_943.58:0x8004699C size=0x10
+unsigned long bank_60_offsets[4] = { 0x0, 0x7c0, 0x1400, 0x4c270 };
+
+// DATA: SCUS_943.58:0x800469AC size=0x44
+unsigned long bank_61_offsets[17] = {
+    0x0, 0x16b0, 0x2aa0, 0x4020, 0x52d0, 0x6580, 0x73a0, 0x8690, 0x9760, 0xa8b0, 0xc290, 0xdee0,
+    0xf2e0, 0x10c60, 0x144b0, 0x171b0, 0x19370
+};
+
+// DATA: SCUS_943.58:0x800469F0 size=0xC
+unsigned long bank_62_offsets[3] = { 0x0, 0xf470, 0x195e0 };
+
+// DATA: SCUS_943.58:0x800469FC size=0x30
+unsigned long bank_63_offsets[12] = {
+    0x0, 0x2a50, 0x45b0, 0x6a80, 0x8f50, 0xa340, 0xb810, 0xcbd0, 0xed10, 0x10730, 0x13060, 0x14dc0
+};
+
+// DATA: SCUS_943.58:0x80046A2C size=0xF4
+unsigned long bank_65_offsets[61] = {
+    0x0, 0x1be0, 0x2c30, 0x36d0, 0x4170, 0x5fd0, 0x6bc0, 0x77a0, 0x8290, 0x8c30, 0x9ab0, 0xa280,
+    0xa970, 0xb7b0, 0xc440, 0xcdb0, 0xd510, 0xe160, 0xe9c0, 0xf790, 0x10020, 0x10b70, 0x117e0,
+    0x121c0, 0x13030, 0x13e00, 0x14da0, 0x16040, 0x17260, 0x18720, 0x19270, 0x19e30, 0x1ab00,
+    0x1baa0, 0x1c3f0, 0x1d240, 0x1db90, 0x1e4b0, 0x1fa90, 0x20d90, 0x22810, 0x23e00, 0x25020,
+    0x25da0, 0x27f00, 0x2a260, 0x2b430, 0x2c650, 0x2d2e0, 0x2dc10, 0x2e2a0, 0x2ea60, 0x2f370,
+    0x2f800, 0x2fb60, 0x2fb90, 0x300d0, 0x31b50, 0x32a00, 0x337b0, 0x34a60
+};
+
+// DATA: SCUS_943.58:0x80046B20 size=0xF4
+unsigned long bank_66_offsets[61] = {
+    0x0, 0x1be0, 0x26a0, 0x3140, 0x3be0, 0x5a40, 0x6630, 0x7210, 0x7d00, 0x86a0, 0x9520, 0x9cf0,
+    0xa3e0, 0xb220, 0xbeb0, 0xc820, 0xcf80, 0xdbd0, 0xe430, 0xf200, 0xfa90, 0x105e0, 0x11250,
+    0x11c30, 0x12aa0, 0x13870, 0x14810, 0x15ab0, 0x16cd0, 0x18190, 0x18ce0, 0x198a0, 0x1a570,
+    0x1b510, 0x1be60, 0x1ccb0, 0x1d600, 0x1df20, 0x1f500, 0x20800, 0x22280, 0x23870, 0x24a90,
+    0x25810, 0x27970, 0x29cd0, 0x2aea0, 0x2c0c0, 0x2c800, 0x2d1e0, 0x2db70, 0x2e300, 0x2f070,
+    0x2f670, 0x2fa00, 0x2fa30, 0x2ff70, 0x319f0, 0x32240, 0x32bd0, 0x33e80
+};
+
+// DATA: SCUS_943.58:0x80046C14 size=0xF4
+unsigned long bank_67_offsets[61] = {
+    0x0, 0x1be0, 0x2a30, 0x34d0, 0x3f70, 0x5dd0, 0x69c0, 0x75a0, 0x8090, 0x8a30, 0x98b0, 0xa080,
+    0xa770, 0xb5b0, 0xc240, 0xcbb0, 0xd310, 0xdf60, 0xe7c0, 0xf590, 0xfe20, 0x10970, 0x115e0,
+    0x11fc0, 0x12e30, 0x13c00, 0x14ba0, 0x15e40, 0x17060, 0x18520, 0x19070, 0x19c30, 0x1a900,
+    0x1b8a0, 0x1c1f0, 0x1d040, 0x1d990, 0x1e2b0, 0x1f890, 0x20b90, 0x22610, 0x23c00, 0x24e20,
+    0x25ba0, 0x27d00, 0x2a060, 0x2b230, 0x2c450, 0x2d3e0, 0x2e050, 0x2e7e0, 0x2eff0, 0x2fce0,
+    0x30330, 0x309d0, 0x30a00, 0x30f40, 0x329c0, 0x33900, 0x34760, 0x35a10
+};
+
+// DATA: SCUS_943.58:0x80046D08 size=0xF4
+unsigned long bank_68_offsets[61] = {
+    0x0, 0x1be0, 0x2a30, 0x34d0, 0x3f70, 0x5dd0, 0x69c0, 0x75a0, 0x8090, 0x8a30, 0x98b0, 0xa080,
+    0xa770, 0xb5b0, 0xc240, 0xcbb0, 0xd310, 0xdf60, 0xe7c0, 0xf590, 0xfe20, 0x10970, 0x115e0,
+    0x11fc0, 0x12e30, 0x13c00, 0x14ba0, 0x15e40, 0x17060, 0x18520, 0x19070, 0x19c30, 0x1a900,
+    0x1b8a0, 0x1c1f0, 0x1d040, 0x1d990, 0x1e2b0, 0x1f890, 0x20b90, 0x22610, 0x23c00, 0x24e20,
+    0x25ba0, 0x27d00, 0x2a060, 0x2b230, 0x2c450, 0x2cb50, 0x2d220, 0x2dcb0, 0x2e780, 0x2f030,
+    0x2f760, 0x2ff80, 0x2ffb0, 0x304f0, 0x31f70, 0x33210, 0x340b0, 0x35360
+};
+
+// DATA: SCUS_943.58:0x80046DFC size=0xF4
+unsigned long bank_69_offsets[61] = {
+    0x0, 0x1be0, 0x27a0, 0x3240, 0x3ce0, 0x5b40, 0x6730, 0x7310, 0x7e00, 0x87a0, 0x9620, 0x9df0,
+    0xa4e0, 0xb320, 0xbfb0, 0xc920, 0xd080, 0xdcd0, 0xe530, 0xf300, 0xfb90, 0x106e0, 0x11350,
+    0x11d30, 0x12ba0, 0x13970, 0x14910, 0x15bb0, 0x16dd0, 0x18290, 0x18de0, 0x199a0, 0x1a670,
+    0x1b610, 0x1bf60, 0x1cdb0, 0x1d700, 0x1e020, 0x1f600, 0x20900, 0x22380, 0x23970, 0x24b90,
+    0x25910, 0x27a70, 0x29dd0, 0x2afa0, 0x2c1c0, 0x2d4d0, 0x2e560, 0x2ec20, 0x2f1d0, 0x2fc70,
+    0x30010, 0x30590, 0x305c0, 0x30b00, 0x32580, 0x335d0, 0x33f60, 0x35210
+};
+
+// DATA: SCUS_943.58:0x80046EF0 size=0xF4
+unsigned long bank_70_offsets[61] = {
+    0x0, 0x1be0, 0x27d0, 0x3270, 0x3d10, 0x5b70, 0x6760, 0x7340, 0x7e30, 0x87d0, 0x9650, 0x9e20,
+    0xa510, 0xb350, 0xbfe0, 0xc950, 0xd0b0, 0xdd00, 0xe560, 0xf330, 0xfbc0, 0x10710, 0x11380,
+    0x11d60, 0x12bd0, 0x139a0, 0x14940, 0x15be0, 0x16e00, 0x182c0, 0x18e10, 0x199d0, 0x1a6a0,
+    0x1b640, 0x1bf90, 0x1cde0, 0x1d730, 0x1e050, 0x1f630, 0x20930, 0x223b0, 0x239a0, 0x24bc0,
+    0x25940, 0x27aa0, 0x29e00, 0x2afd0, 0x2c1f0, 0x2cd80, 0x2df10, 0x2df40, 0x2df70, 0x2dfa0,
+    0x2dfd0, 0x2e000, 0x2e030, 0x2e570, 0x2fff0, 0x30020, 0x30050, 0x31300
+};
+
+// DATA: SCUS_943.58:0x80046FE4 size=0xF4
+unsigned long bank_71_offsets[61] = {
+    0x0, 0x1be0, 0x2c30, 0x36d0, 0x4170, 0x5fd0, 0x6bc0, 0x77a0, 0x8290, 0x8c30, 0x9ab0, 0xa280,
+    0xa970, 0xb7b0, 0xc440, 0xcdb0, 0xd510, 0xe160, 0xe9c0, 0xf790, 0x10020, 0x10b70, 0x117e0,
+    0x121c0, 0x13030, 0x13e00, 0x14da0, 0x16040, 0x17260, 0x18720, 0x19270, 0x19e30, 0x1ab00,
+    0x1baa0, 0x1c3f0, 0x1d240, 0x1db90, 0x1e4b0, 0x1fa90, 0x20d90, 0x22810, 0x23e00, 0x25020,
+    0x25da0, 0x27f00, 0x2a260, 0x2b430, 0x2c650, 0x2cdf0, 0x2d4d0, 0x2d500, 0x2d530, 0x2d560,
+    0x2d590, 0x2d5c0, 0x2d5f0, 0x2db30, 0x2f5b0, 0x2f5e0, 0x2f610, 0x308c0
+};
+
+// DATA: SCUS_943.58:0x800470D8 size=0x80
+unsigned long bank_73_offsets[32] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x32550, 0x32580, 0x325b0, 0x325e0, 0x32fb0
+};
+
+// DATA: SCUS_943.58:0x80047158 size=0x84
+unsigned long bank_76_offsets[33] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x35190, 0x351c0, 0x351f0, 0x35220, 0x36760,
+    0x37ca0
+};
+
+// DATA: SCUS_943.58:0x800471DC size=0x8C
+unsigned long bank_74_offsets[35] = {
+    0x0, 0xb80, 0xbb0, 0x1cf0, 0x3260, 0x72d0, 0x7300, 0x7330, 0x9350, 0xc970, 0xc9a0, 0xd310,
+    0xdc50, 0xe410, 0x18580, 0x1faa0, 0x22020, 0x227b0, 0x22f70, 0x24360, 0x24f00, 0x25b40,
+    0x25f00, 0x27440, 0x29650, 0x2b930, 0x2da00, 0x2da30, 0x2da60, 0x2da90, 0x2dac0, 0x2f000,
+    0x30540, 0x326d0, 0x34980
+};
+
+// DATA: SCUS_943.58:0x80047268 size=0x98
+unsigned long bank_75_offsets[38] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x32550, 0x32580, 0x325b0, 0x325e0, 0x32610,
+    0x32640, 0x32670, 0x326a0, 0x34e40, 0x38eb0, 0x39a30
+};
+
+// DATA: SCUS_943.58:0x80047300 size=0xA0
+unsigned long bank_77_offsets[40] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x32550, 0x32580, 0x325b0, 0x325e0, 0x339f0,
+    0x33a20, 0x33a50, 0x33a80, 0x33ab0, 0x3be40, 0x3c920, 0x40280, 0x414c0
+};
+
+// DATA: SCUS_943.58:0x800473A0 size=0x8C
+unsigned long bank_80_offsets[35] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x35190, 0x351c0, 0x351f0, 0x35220, 0x36d10,
+    0x39870, 0x3dfd0, 0x3e000
+};
+
+// DATA: SCUS_943.58:0x8004742C size=0x88
+unsigned long bank_78_offsets[34] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x32550, 0x32580, 0x325b0, 0x325e0, 0x33b20,
+    0x35060, 0x365a0
+};
+
+// DATA: SCUS_943.58:0x800474B4 size=0x70
+unsigned long bank_72_offsets[28] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x35190
+};
+
+// DATA: SCUS_943.58:0x80047524 size=0x8C
+unsigned long bank_79_offsets[35] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x35190, 0x351c0, 0x351f0, 0x35220, 0x36760,
+    0x37ca0, 0x37cd0, 0x39f80
+};
+
+// DATA: SCUS_943.58:0x800475B0 size=0x98
+unsigned long bank_81_offsets[38] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x35190, 0x351c0, 0x351f0, 0x35220, 0x35250,
+    0x35280, 0x365c0, 0x38870, 0x388a0, 0x3c910, 0x3d490
+};
+
+// DATA: SCUS_943.58:0x80047648 size=0x6C
+unsigned long bank_64_offsets[27] = {
+    0x0, 0x1540, 0x1fe0, 0x2ae0, 0x3d00, 0x4f20, 0x6140, 0x7360, 0x8580, 0x9750, 0xa970, 0xc740,
+    0xdb50, 0xe5a0, 0xfb60, 0x107d0, 0x123c0, 0x12a50, 0x13210, 0x13b20, 0x13fb0, 0x14310,
+    0x14340, 0x14770, 0x14b90, 0x15230, 0x164e0
+};
+
+// DATA: SCUS_943.58:0x800476B4 size=0x74
+unsigned long bank_84_offsets[29] = {
+    0x0, 0x1240, 0x1640, 0x2780, 0x3ce0, 0x7620, 0x8260, 0x8290, 0xad80, 0xadb0, 0xb720, 0xc060,
+    0x20c20, 0x20c50, 0x2adc0, 0x322e0, 0x34860, 0x34ff0, 0x357b0, 0x36ba0, 0x37740, 0x38380,
+    0x38740, 0x39c80, 0x39cb0, 0x39ce0, 0x3bdb0, 0x42380, 0x42be0
+};
+
+// DATA: SCUS_943.58:0x80047728 size=0x6C
+unsigned long bank_82_offsets[27] = {
+    0x0, 0xb80, 0xf80, 0x20c0, 0x3620, 0x7690, 0x82d0, 0x8300, 0x8330, 0xae20, 0xae50, 0xb7c0,
+    0xc100, 0x20cc0, 0x2ae30, 0x32350, 0x348d0, 0x35060, 0x35820, 0x36c10, 0x377b0, 0x383f0,
+    0x387b0, 0x39cf0, 0x39d20, 0x39d50, 0x3be20
+};
+
+// DATA: SCUS_943.58:0x80047794 size=0xA0
+unsigned long bank_83_offsets[40] = {
+    0x0, 0xb80, 0x1700, 0x2840, 0x3db0, 0x7e20, 0xbe90, 0xbec0, 0xdee0, 0x11500, 0x11530, 0x11ea0,
+    0x127e0, 0x13830, 0x1d9a0, 0x24ec0, 0x24ef0, 0x25680, 0x25e40, 0x27230, 0x28e80, 0x2a6a0,
+    0x2a6d0, 0x2a700, 0x2a730, 0x2a760, 0x2c830, 0x2c860, 0x2c890, 0x2c8c0, 0x2dcd0, 0x2f210,
+    0x30750, 0x30780, 0x307b0, 0x307e0, 0x38b70, 0x39bf0, 0x41f80, 0x43590
+};
+
+// DATA: SCUS_943.58:0x80047834 size=0x74
+unsigned long bank_85_offsets[29] = {
+    0x0, 0xb80, 0x1dc0, 0x2f00, 0x4470, 0x84e0, 0xbe20, 0xbe50, 0xde70, 0x11490, 0x114c0, 0x11e30,
+    0x12770, 0x12f30, 0x1d0a0, 0x245c0, 0x26b40, 0x272d0, 0x27a90, 0x28e80, 0x29a20, 0x2a660,
+    0x2aa20, 0x2bf60, 0x2e170, 0x30450, 0x32520, 0x3c940, 0x3d990
+};
+
+// DATA: SCUS_943.58:0x800478A8 size=0x24
+unsigned long bank_86_offsets[9] = { 0x0, 0x7c0, 0x1bb0, 0x2750, 0x3390, 0x3750, 0x4c90, 0x5ce0, 0x6620 };
+
+// DATA: SCUS_943.58:0x800478D0 size=0x2
+unsigned short D_800478D0 = 0;
+
+// DATA: SCUS_943.58:0x800478D4 size=0x420
+volatile SoundBankFileRecord sound_banks[66] = {
+    { 21, bank_21_offsets, 1, 4096 },
+    { 22, bank_22_offsets, 1, 4096 },
+    { 23, bank_23_offsets, 9, 1486 },
+    { 24, bank_24_offsets, 17, 1486 },
+    { 25, bank_25_offsets, 9, 1486 },
+    { 26, bank_26_offsets, 38, 557 },
+    { 27, bank_27_offsets, 38, 557 },
+    { 28, bank_28_offsets, 38, 557 },
+    { 29, bank_29_offsets, 38, 557 },
+    { 30, bank_30_offsets, 38, 557 },
+    { 31, bank_31_offsets, 38, 557 },
+    { 32, bank_32_offsets, 38, 557 },
+    { 33, bank_33_offsets, 38, 557 },
+    { 34, bank_34_offsets, 38, 557 },
+    { 35, bank_35_offsets, 38, 557 },
+    { 36, bank_36_offsets, 28, 557 },
+    { 37, bank_37_offsets, 28, 557 },
+    { 38, bank_38_offsets, 28, 557 },
+    { 39, bank_39_offsets, 28, 557 },
+    { 40, bank_40_offsets, 68, 557 },
+    { 41, bank_41_offsets, 35, 557 },
+    { 42, bank_42_offsets, 35, 557 },
+    { 43, bank_43_offsets, 35, 557 },
+    { 44, bank_44_offsets, 35, 557 },
+    { 45, bank_45_offsets, 35, 557 },
+    { 46, bank_46_offsets, 30, 557 },
+    { 47, bank_47_offsets, 30, 557 },
+    { 48, bank_48_offsets, 26, 1486 },
+    { 49, bank_49_offsets, 47, 557 },
+    { 50, bank_50_offsets, 47, 557 },
+    { 51, bank_51_offsets, 47, 557 },
+    { 52, bank_52_offsets, 47, 557 },
+    { 53, bank_53_offsets, 47, 557 },
+    { 54, bank_54_offsets, 47, 557 },
+    { 55, bank_55_offsets, 47, 557 },
+    { 56, bank_56_offsets, 48, 557 },
+    { 57, bank_57_offsets, 48, 557 },
+    { 58, bank_58_offsets, 48, 557 },
+    { 59, bank_59_offsets, 48, 557 },
+    { 60, bank_60_offsets, 3, 1486 },
+    { 61, bank_61_offsets, 16, 557 },
+    { 62, bank_62_offsets, 2, 1486 },
+    { 63, bank_63_offsets, 11, 1486 },
+    { 64, bank_64_offsets, 26, 557 },
+    { 65, bank_65_offsets, 60, 557 },
+    { 66, bank_66_offsets, 60, 557 },
+    { 67, bank_67_offsets, 60, 557 },
+    { 68, bank_68_offsets, 60, 557 },
+    { 69, bank_69_offsets, 60, 557 },
+    { 70, bank_70_offsets, 60, 557 },
+    { 71, bank_71_offsets, 60, 557 },
+    { 72, bank_72_offsets, 27, 1486 },
+    { 73, bank_73_offsets, 31, 1486 },
+    { 74, bank_74_offsets, 34, 1486 },
+    { 75, bank_75_offsets, 37, 1486 },
+    { 76, bank_76_offsets, 32, 1486 },
+    { 77, bank_77_offsets, 39, 1486 },
+    { 78, bank_78_offsets, 33, 1486 },
+    { 79, bank_79_offsets, 34, 1486 },
+    { 80, bank_80_offsets, 34, 1486 },
+    { 81, bank_81_offsets, 37, 1486 },
+    { 82, bank_82_offsets, 26, 1486 },
+    { 83, bank_83_offsets, 39, 1486 },
+    { 84, bank_84_offsets, 28, 1486 },
+    { 85, bank_85_offsets, 28, 1486 },
+    { 86, bank_86_offsets, 8, 1486 }
+};
+
+// DATA: SCUS_943.58:0x80047CF4 size=0x4
+void *D_80047CF4 = 0;
+
+// DATA: SCUS_943.58:0x80047CF8 size=0x14
+short D_80047CF8[10] = { 4, 5, 6, 7, 8, 10, 9, 11, 12, 13 };
+
+// DATA: SCUS_943.58:0x80047D0C size=0x4
+int D_80047D0C = 1;
+
+// DATA: SCUS_943.58:0x80047D10 size=0x2
+unsigned short D_80047D10 = 0;
+
+// DATA: SCUS_943.58:0x80047D14 size=0x4
+int D_80047D14 = 0;
+
+// DATA: SCUS_943.58:0x80047D18 size=0x4
+int D_80047D18 = 0;
+
+// DATA: SCUS_943.58:0x80047D1C size=0x4
+int D_80047D1C = 0;
+
+// DATA: SCUS_943.58:0x80047D5C size=0xC
+char *demo_paths[3] = { text_80010D24, text_80010D0C, text_80010CF4 };
+
+// DATA: SCUS_943.58:0x80047D68 size=0x4
+int demo_index = 0;
+
+// DATA: SCUS_943.58:0x80047DC0 size=0x2
+unsigned short D_80047DC0 = 0;
+
+// DATA: SCUS_943.58:0x8004862C size=0x4
+void *D_8004862C = 0;
+
+// DATA: SCUS_943.58:0x8004F3B4 size=0x4
+int D_8004F3B4 = 0;
+
+// DATA: SCUS_943.58:0x8004F3E8 size=0x12
+short D_8004F3E8[9] = { -1, 0, 256, -1, 512, -1, -1, -1, 768 };
+
+// DATA: SCUS_943.58:0x8004F3FC size=0x8
+short D_8004F3FC[4] = { 1, 2, 4, 8 };
+
+// DATA: SCUS_943.58:0x8004F45C size=0x4
+long D_8004F45C = 0;
+
+// DATA: SCUS_943.58:0x8004F8C4 size=0x4
+int D_8004F8C4 = 0;
+
+// DATA: SCUS_943.58:0x8004F904 size=0x4
+volatile unsigned long D_8004F904 = 0;
+
+// DATA: SCUS_943.58:0x800502E8 size=0x280
+FileReadRequest D_800502E8[20] = { 0 };
+
+// DATA: SCUS_943.58:0x80050570 size=0x68
+CdlLOC cd_audio_starts[26] = { 0 };
+
+// DATA: SCUS_943.58:0x800505D8 size=0x68
+CdlLOC cd_audio_ends[26] = { 0 };
+
+// DATA: SCUS_943.58:0x80050640 size=0x28
+int D_80050640[10] = { 0 };
+
+// DATA: SCUS_943.58:0x80050668 size=0x8
+unsigned char cd_audio_result[8] = { 0 };
+
+// DATA: SCUS_943.58:0x80050670 size=0x4
+volatile CdlLOC cd_audio_current_pos = { 0 };
+
+// DATA: SCUS_943.58:0x80050674 size=0x4
+volatile CdlLOC cd_audio_pending_pos = { 0 };
+
+// DATA: SCUS_943.58:0x80050678 size=0x4
+CdlLOC D_80050678 = { 0 };
+
+// DATA: SCUS_943.58:0x8005067C size=0x4
+int D_8005067C = 0;
+
+// DATA: SCUS_943.58:0x80050680 size=0x4
+int D_80050680 = 0;
+
+// DATA: SCUS_943.58:0x80050684 size=0x4
+int D_80050684 = 0;
+
+// DATA: SCUS_943.58:0x80050688 size=0x4
+int D_80050688 = 0;
+
+// DATA: SCUS_943.58:0x8005068C size=0x4
+int D_8005068C = 0;
+
+// DATA: SCUS_943.58:0x80050690 size=0x4
+CdlLOC D_80050690 = { 0 };
+
+// DATA: SCUS_943.58:0x80050694 size=0x4
+int D_80050694 = 0;
+
+// DATA: SCUS_943.58:0x80050698 size=0x4
+int D_80050698 = 0;
+
+// DATA: SCUS_943.58:0x8005069C size=0x4
+int D_8005069C = 0;
+
+// DATA: SCUS_943.58:0x800506A0 size=0x7
+unsigned char D_800506A0[7] = { 0 };
+
+// DATA: SCUS_943.58:0x800506A8 size=0x7
+unsigned char D_800506A8[7] = { 0 };
+
+// DATA: SCUS_943.58:0x800506B0 size=0x4
+int D_800506B0 = 0;
+
+// DATA: SCUS_943.58:0x800506B4 size=0x4
+int D_800506B4 = 0;
+
 // FUNCTION: SCUS_943.58:0x800121B8
 void boot_main(void)
 {

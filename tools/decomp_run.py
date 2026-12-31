@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 from decomp_backlog import key, slug, source_dir, source_file, coverage
-from c_sources import sections, function_source, header_path
+from c_sources import DATA, sections, function_source, header_path
 from decomp_runtime import DEFAULT_AGENT_TOKENS, usage
 
 SUPPORT_MODEL = 'gpt-6.1-sol'
@@ -708,6 +708,9 @@ def review_source(root, paths, entry, symbol, *, checkpoint=False):
             # Keep all other syntax/embedding checks on the unmodified source.
             # Only the initialized-array review uses these explicit approvals.
             shared, blocks = sections(text)
+            # DATA blocks are separate translation units. Function workers
+            # cannot add or edit them (review_shared_extension below).
+            shared = DATA.sub('', shared)
             for identity, block in blocks.items():
                 approved = REVIEWED_STACK_ARRAYS.get(identity)
                 if (approved and path == root / approved['source']
@@ -761,6 +764,8 @@ def review_shared_extension(before, after, *, selected_symbol=None, selected_sou
     Return the existing globals whose declarations changed. The supervisor also
     requires feedback evidence for these names before full-file validation.
     """
+    if DATA.findall(before) != DATA.findall(after):
+        raise Rejected('Data initializers cannot change during function matching')
     for symbol in ([selected_symbol] if isinstance(selected_symbol, str) else selected_symbol or []):
         # The selected definition may need corrected argument types, including
         # when reusing a donor. Its callers are still checked by full-file

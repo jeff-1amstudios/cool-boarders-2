@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from rebuild import ROOT, PREFIX, absolute_symbols_script, compile_c, reference, run
+from rebuild import ROOT, PREFIX, build_many, absolute_symbols_script, compile_c, reference, run
 from overlay_rebuild import prepare_objdiff_units
 from c_sources import source_path
 
@@ -98,10 +98,13 @@ def main():
              "conf.load([Path('build/objdiff/splat.yaml')]); file_presets.write_all_files()"])
         script = directory / "reference.ld"
         objects = list(dict.fromkeys(re.findall(r"([^\s()]+\.o)\(", script.read_text())))
-        for name in objects:
+
+        def assemble(name):
             run([str(PREFIX) + "as", "-EL", "-march=r3000", "-mtune=r3000", "-mabi=32",
                  "-G0", "-no-pad-sections", "-I", "build/include", "-o", name,
                  Path(name).with_suffix(".s")])
+
+        build_many(assemble, objects)
         run([str(PREFIX) + "ld", "-EL", "-e", "_start", "-T", script,
              "-T", absolute_symbols_script(),
              "-T", "config/sdk/resident.ld",
@@ -112,13 +115,14 @@ def main():
         if binary.read_bytes() != expected:
             raise RuntimeError("Original-disassembly objdiff reference rebuild differs from the pinned EXE")
         recipe = json.loads((ROOT / "config/compiler.json").read_text())
-        for name in names:
-            if args.unit and name != args.unit:
-                continue
+
+        def prepare_unit(name):
             base = f"build/src/{name}.o"
-            compile_c(base, recipe)
-            units.append({"name": name, "target_path": f"build/objdiff/target/{name}.o",
-                          "base_path": base, "metadata": {"source_path": str(source_path(name))}})
+            compile_c(base, recipe, boot_config)
+            return {"name": name, "target_path": f"build/objdiff/target/{name}.o",
+                          "base_path": base, "metadata": {"source_path": str(source_path(name))}}
+
+        units.extend(build_many(prepare_unit, (n for n in names if not args.unit or n == args.unit)))
     if args.image != "SCUS_943.58":
         units.extend(prepare_objdiff_units(args.image, args.unit))
     if args.unit and not any(u["name"] == args.unit for u in units):

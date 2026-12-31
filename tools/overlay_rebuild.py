@@ -11,7 +11,8 @@ import sys
 
 import yaml
 
-from rebuild import ROOT, PREFIX, compile_c, run
+import data_decomp
+from rebuild import ROOT, PREFIX, build_many, compile_c, compile_text, run
 from c_sources import source_path
 from overlays import load
 
@@ -104,6 +105,8 @@ def split(name, item, *, reference=False):
         path = ROOT / directory / "splat.yaml"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(yaml.safe_dump(config, sort_keys=False))
+    else:
+        config["data_objects"] = data_decomp.prepare(config)
     directory = ROOT / "reports/overlay-rebuild" / slug(name)
     directory.mkdir(parents=True, exist_ok=True)
     log = directory / ("reference-split.log" if reference else "split.log")
@@ -120,17 +123,19 @@ def build_objects(config, recipe, *, reference=False):
     options = config["options"]
     script = ROOT / options["ld_script_path"]
     objects = list(dict.fromkeys(re.findall(r"([^\s()]+\.o)\(", script.read_text())))
-    sources = []
-    for name in objects:
+    replaced = set() if reference else {row[0] for row in data_decomp.inputs(config)}
+
+    def build(name):
         path = Path(name)
         (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
         if not reference and path.parts[:2] == ("build", "src"):
             compile_c(name, recipe, config)
-            sources.append(source_path(path.relative_to("build/src").with_suffix('')).as_posix())
+            return source_path(path.relative_to("build/src").with_suffix('')).as_posix()
         else:
             source = path.with_suffix(".s") if reference else path.relative_to("build").with_suffix(".s")
             run([str(PREFIX) + "as", *ASM_FLAGS, "-o", name, source])
-    return sources
+
+    return list(filter(None, build_many(build, (o for o in objects if o not in replaced))))
 
 
 def link(config, output):
@@ -165,15 +170,21 @@ def rebuild_image(name, item):
     recipe_path = item.get("compiler_config", "config/compiler.json")
     recipe = json.loads((ROOT / recipe_path).read_text())
     sources = build_objects(config, recipe)
+    options = config["options"]
+    options["ld_script_path"] = str(data_decomp.link_data(
+        ROOT / options["ld_script_path"], config, config["data_objects"], recipe, compile_text, build_many))
     link(config, output)
     expected = (ROOT / "orig/disc/files" / name).read_bytes()
     # Recheck after the build too; never accept a changed reference.
     if hashlib.sha256(expected).hexdigest() != item["sha256"]:
         raise RuntimeError("Overlay reference changed during build: " + name)
+    comparison = compare(expected, output.read_bytes())
+    if comparison["identical"]:
+        data_decomp.evidence(name, config["data_objects"], record=True)
     return {"image": name, "original": "orig/disc/files/" + name,
             "rebuilt": output.relative_to(ROOT).as_posix(), "load_address": item["load_address"],
-            **compare(expected, output.read_bytes()), "c_sources": sources,
-            "compiler_config": recipe_path,
+            **comparison, "c_sources": sources,
+            "compiler_config": recipe_path, "data_objects": list(config["data_objects"]),
             "scope": "Full raw BIN, including header word, retained assembly and data. "
                      "Initial code/data boundaries are provisional; SDK recognition is not reconstructed C."}
 
@@ -225,14 +236,15 @@ def prepare_objdiff_units(image=None, unit_name=None):
             raise RuntimeError("Assembly-only objdiff reference differs from pinned overlay: " + name)
         split(name, item)
         recipe = json.loads((ROOT / item.get("compiler_config", "config/compiler.json")).read_text())
-        for unit in names:
-            if unit_name and unit.as_posix() != unit_name:
-                continue
+
+        def prepare_unit(unit):
             base = Path("build/src") / unit.with_suffix(".o")
             target = Path(reference["options"]["asm_path"]) / unit.with_suffix(".o")
             compile_c(base, recipe, original_config)
-            units.append({"name": unit.as_posix(), "target_path": target.as_posix(), "base_path": base.as_posix(),
-                          "metadata": {"source_path": source_path(unit).as_posix()}})
+            return {"name": unit.as_posix(), "target_path": target.as_posix(), "base_path": base.as_posix(),
+                          "metadata": {"source_path": source_path(unit).as_posix()}}
+
+        units.extend(build_many(prepare_unit, (u for u in names if not unit_name or u.as_posix() == unit_name)))
     return units
 
 

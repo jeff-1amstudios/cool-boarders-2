@@ -39,6 +39,19 @@ The inventory contains **4,639** detected function instances, including **1,086 
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
 
+## Initialized data
+
+[Data coverage](docs/data-decomp.md) is measured separately from functions.
+The current split has **588,543 / 651,792 bytes (90.30%)** in C across
+4,329 object instances. This includes shared tables once per linked image.
+The balance is 60,376 bytes of retained binary data, 2,845 alignment bytes,
+and a 28-byte SDK patch template. Function-owned data accounts for another
+30,044 bytes outside this denominator.
+
+Run `make data-progress` for per-image coverage and `make data-list` for
+eligible automatic matches. The remaining binary ranges and their file
+offsets are listed in `reports/data/all.json`.
+
 ## Build
 
 With local tools and the expected disc extraction available:

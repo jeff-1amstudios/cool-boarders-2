@@ -1,16 +1,31 @@
 #!/usr/bin/env python3
 """Split, compile/assemble, link and byte-compare the USA boot executable."""
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import os
 import argparse
 import hashlib
 import json
 import re
 import subprocess
 import sys
+
+import yaml
+
+import data_decomp
 from c_sources import object_source, source_path
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = ROOT / "tools/toolchain/bin/mipsel-linux-gnu-"
+
+
+def build_many(action, items):
+    """Map independent files in stable order, serial unless explicitly enabled."""
+    jobs = int(os.environ.get("CB2_JOBS", "1"))
+    if jobs == 1:
+        return list(map(action, items))
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        return list(pool.map(action, items))
 
 
 def run(arguments, *, input_text=None, output_path=None):
@@ -53,8 +68,11 @@ def compile_c(name, recipe, config=None):
     relative = Path(name).relative_to("build")
     if relative.parts[0] != "src" or ".." in relative.parts:
         raise ValueError(f"Not a C object path: {name}")
+    compile_text(name, recipe, *object_source(name, config))
+
+
+def compile_text(name, recipe, authored, text):
     compiler = ROOT / "tools/compilers" / recipe["compiler"]
-    authored, text = object_source(name, config)
     (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
     source = ROOT / Path(name).with_suffix(".c")
     source.write_text(text)
@@ -80,7 +98,10 @@ def main():
     if args.object:
         compile_c(args.object, recipe)
         return
-    run([sys.executable, "tools/psyq_split.py", "scus_943.58.yaml"])
+    path = ROOT / "scus_943.58.yaml"
+    config = yaml.safe_load(path.read_text())
+    owned = data_decomp.prepare(config)
+    run([sys.executable, "tools/psyq_split.py", path])
     # Obtain tool-provided macro headers from the pinned Splat installation;
     # they are generated dependencies, not files to vendor in the repository.
     run([sys.executable, "-c",
@@ -88,18 +109,22 @@ def main():
          "conf.load([Path('scus_943.58.yaml')]); file_presets.write_all_files()"])
     script = ROOT / "build/scus_943.58.ld"
     objects = list(dict.fromkeys(re.findall(r"\b(build/[^\s()]+\.o)\(", script.read_text())))
-    c_sources = []
-    for name in objects:
+    replaced = {row[0] for row in data_decomp.inputs(config)}
+
+    def build(name):
         relative = Path(name).relative_to("build")
         (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
         if relative.parts[0] == "src":
             source = source_path(relative.relative_to('src').with_suffix(''))
-            compile_c(name, recipe)
-            c_sources.append(str(source))
+            compile_c(name, recipe, config)
+            return str(source)
         else:
             source = relative.with_suffix(".s")
             run([str(PREFIX) + "as", "-EL", "-march=r3000", "-mtune=r3000", "-mabi=32",
                  "-G0", "-no-pad-sections", "-I", "build/include", "-o", name, source])
+
+    c_sources = list(filter(None, build_many(build, (o for o in objects if o not in replaced))))
+    script = data_decomp.link_data(script, config, owned, recipe, compile_text, build_many)
     run([str(PREFIX) + "ld", "-EL", "-e", "_start", "-T", script,
          "-T", absolute_symbols_script(),
          "-T", "config/sdk/resident.ld",
@@ -119,14 +144,16 @@ def main():
         "identical": target == actual, "different_bytes": difference_count,
         "first_different_offsets": [f"0x{x:X}" for x in differences[:32]],
         "c_sources": list(dict.fromkeys(c_sources)),
-        "c_objects": len(c_sources),
+        "c_objects": len(c_sources), "data_objects": list(owned),
         "compiler_recipe": recipe,
         "scope": f"Whole boot executable with {len(c_sources)} independently compiled C functions in {len(set(c_sources))} source files; remaining executable code retained as assembly",
     }
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports/boot-rebuild.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
-    if target != actual:
+    if target == actual:
+        data_decomp.evidence(data_decomp.BOOT, owned, record=True)
+    else:
         sys.exit(1)
 
 

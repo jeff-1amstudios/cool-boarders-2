@@ -158,6 +158,142 @@ extern char D_80062FBC[17];
 #include "bp.h"
 extern MATRIX D_80058EE0;
 
+// DATA: ENDING.BIN:0x80062EB0 size=0xE
+char D_80062EB0[14] = { 72, 115, 121, 110, 99, 32, 61, 32, 37, 48, 51, 100, 10, 0 };
+
+// DATA: ENDING.BIN:0x80062EC0 size=0x12
+char D_80062EC0[18] = { 77, 97, 120, 32, 72, 115, 121, 110, 99, 32, 61, 32, 37, 48, 51, 100, 10, 0 };
+
+// DATA: ENDING.BIN:0x80062ED4 size=0xD
+char D_80062ED4[13] = { 87, 97, 105, 116, 32, 61, 32, 37, 48, 50, 100, 10, 0 };
+
+// DATA: ENDING.BIN:0x80062EE4 size=0x8
+EndingImageColumns D_80062EE4 = { { 512, 576, 384, 448 } };
+
+// DATA: ENDING.BIN:0x80062EEC size=0x30
+EndingPositions D_80062EEC = {
+    { { -32, -336, -4688, 0 }, { 224, -304, -4768, 0 }, { -292, -352, -4784, 0 } }
+};
+
+// DATA: ENDING.BIN:0x80062F1C size=0x30
+EndingPositions D_80062F1C = {
+    { { -48, -576, -5088, 0 }, { 224, -480, -5024, 0 }, { -292, -472, -4992, 0 } }
+};
+
+// DATA: ENDING.BIN:0x80062F4C size=0xC
+char D_80062F4C[12] = " HARD MODE ";
+
+// DATA: ENDING.BIN:0x80062F58 size=0xC
+char D_80062F58[12] = "MIRROR MODE";
+
+// DATA: ENDING.BIN:0x80062F64 size=0xC
+char D_80062F64[12] = "BOOST  MODE";
+
+// DATA: ENDING.BIN:0x80062F70 size=0xC
+EndingModeNames D_80062F70 = { { D_80062F4C, D_80062F58, D_80062F64 } };
+
+// DATA: ENDING.BIN:0x80062F7C size=0x11
+char D_80062F7C[17] = "NICE SHREADING!!";
+
+// DATA: ENDING.BIN:0x80062F90 size=0x1E
+char D_80062F90[30] = "NOW TAKE IT TO THE NEXT LEVEL";
+
+// DATA: ENDING.BIN:0x80062FB0 size=0xC
+char D_80062FB0[12] = "Now saving!";
+
+// DATA: ENDING.BIN:0x80062FBC size=0x11
+char D_80062FBC[17] = "Save Successful!";
+
+// DATA: ENDING.BIN:0x80062FD0 size=0x12
+EndingValueWeights D_80062FD0 = { { 0, 9, 7, 5, 4, 3, 2, 1, 0 } };
+
+// DATA: ENDING.BIN:0x80062FE4 size=0x12
+EndingLabelGlyphs D_80062FE4 = { { { 1, 0, 6 }, { 3, 0, 6 }, { 2, 0, 6 } } };
+
+// DATA: ENDING.BIN:0x80062FF8 size=0x6
+EndingLabelCounts D_80062FF8 = { { 3, 3, 3 } };
+
+// DATA: ENDING.BIN:0x80063028 size=0xC
+EndingFileChoices D_80063028 = { { 14, 16, 17 } };
+
+// DATA: ENDING.BIN:0x80063034 size=0xC
+EndingFileChoices D_80063034 = { { 1978, 1422, 4197 } };
+
+// DATA: ENDING.BIN:0x800630EC size=0x40
+unsigned long D_800630EC[16] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
+
+// DATA: ENDING.BIN:0x80064080 size=0x8
+GsOT_TAG *D_80064080[2] = { 0 };
+
+// DATA: ENDING.BIN:0x80064088 size=0x8
+PACKET *D_80064088[2] = { 0 };
+
+// DATA: ENDING.BIN:0x80064090 size=0x2
+short D_80064090 = 0;
+
+// DATA: ENDING.BIN:0x80064094 size=0x2
+short D_80064094 = 0;
+
+// DATA: ENDING.BIN:0x80064098 size=0x2
+short D_80064098 = 0;
+
+// DATA: ENDING.BIN:0x8006409C size=0x4
+int D_8006409C = 0;
+
+// DATA: ENDING.BIN:0x800640A0 size=0x4
+int D_800640A0 = 0;
+
+// DATA: ENDING.BIN:0x800640A4 size=0x4
+int D_800640A4 = 0;
+
+// DATA: ENDING.BIN:0x800640A8 size=0x4
+unsigned int D_800640A8 = 0;
+
+// DATA: ENDING.BIN:0x800640AC size=0x30
+GsF_LIGHT D_800640AC[3] = { 0 };
+
+// DATA: ENDING.BIN:0x800640E0 size=0x30
+GsF_LIGHT D_800640E0[3] = { 0 };
+
+// DATA: ENDING.BIN:0x80064110 size=0x4
+SVECTOR *D_80064110 = 0;
+
+// DATA: ENDING.BIN:0x80064118 size=0x30
+GsF_LIGHT D_80064118[3] = { 0 };
+
+// DATA: ENDING.BIN:0x80064148 size=0x4
+int D_80064148 = 0;
+
+// DATA: ENDING.BIN:0x8006414C size=0x4
+int D_8006414C = 0;
+
+// DATA: ENDING.BIN:0x80064150 size=0x38
+EndingMovieState D_80064150 = { 0 };
+
+// DATA: ENDING.BIN:0x80064188 size=0x11000
+DECDCTTAB D_80064188 = { 0 };
+
+// DATA: ENDING.BIN:0x80075188 size=0x4
+int D_80075188 = 0;
+
+// DATA: ENDING.BIN:0x8007518C size=0x4
+int D_8007518C = 0;
+
+// DATA: ENDING.BIN:0x80075190 size=0x2
+short D_80075190 = 0;
+
+// DATA: ENDING.BIN:0x80075198 size=0x50
+GsCOORDINATE2 D_80075198 = { 0 };
+
+// DATA: ENDING.BIN:0x800751E8 size=0x2
+short D_800751E8 = 0;
+
+// DATA: ENDING.BIN:0x800751EC size=0x2
+short D_800751EC = 0;
+
+// DATA: ENDING.BIN:0x800751F0 size=0x2
+short D_800751F0 = 0;
+
 // FUNCTION: ENDING.BIN:0x8005AB6C
 int func_8005AB6C(FileLoadState *state)
 {

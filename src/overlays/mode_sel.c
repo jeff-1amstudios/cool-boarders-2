@@ -377,6 +377,620 @@ extern ModeEntryIcons D_800702A0;
 extern ModeEntryPages D_800702BC;
 extern ModeEntryExtras D_800702CC;
 
+extern char text_8006FCD4[];
+extern char text_8006FCF8[];
+extern char text_8006FD1C[];
+extern char text_8006FD40[];
+extern char text_8006FD64[];
+extern char text_8006FD88[];
+extern char text_8006FDAC[];
+extern char text_8006FDD0[];
+extern char text_8006FDF4[];
+extern char text_8006FE18[];
+extern char text_8006FE3C[];
+extern char text_8006FE60[];
+extern char text_8006FE84[];
+extern char text_8006FEA8[];
+
+// DATA: MODE_SEL.BIN:0x8006FBC4 size=0xE
+ModeSelectionSequence D_8006FBC4 = { { 3, 1, 2, 4, 5, 0, 3 } };
+
+// DATA: MODE_SEL.BIN:0x8006FBD4 size=0x24
+ModeButtonSequence D_8006FBD4 = {
+    {
+        { 16384, 8, 0 },
+        { 4096, 8, 0 },
+        { 16384, 2, 0 },
+        { 4096, 2, 0 },
+        { 4096, 4096, 8 },
+        { 16384, 16384, 2 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x8006FBF8 size=0xE
+ModeSelectionSequence D_8006FBF8 = { { 3, 0, 4, 5, 2, 1, 3 } };
+
+// DATA: MODE_SEL.BIN:0x8006FC08 size=0xC
+char D_8006FC08[12] = "COMPETITION";
+
+// DATA: MODE_SEL.BIN:0x8006FC14 size=0x8
+char D_8006FC14[8] = "BIG AIR";
+
+// DATA: MODE_SEL.BIN:0x8006FC1C size=0xA
+char D_8006FC1C[10] = "HALF PIPE";
+
+// DATA: MODE_SEL.BIN:0x8006FC28 size=0xB
+char D_8006FC28[11] = "FREE STYLE";
+
+// DATA: MODE_SEL.BIN:0x8006FC34 size=0xB
+char D_8006FC34[11] = "BOARD PARK";
+
+// DATA: MODE_SEL.BIN:0x8006FC40 size=0x8
+char D_8006FC40[8] = "OPTIONS";
+
+// DATA: MODE_SEL.BIN:0x8006FC48 size=0x18
+ModeTitleTable D_8006FC48 = { { D_8006FC08, D_8006FC14, D_8006FC1C, D_8006FC28, D_8006FC34, D_8006FC40 } };
+
+// DATA: MODE_SEL.BIN:0x8006FC60 size=0xE
+ModeSelectionSequence D_8006FC60 = { { 0, 32, 48, 32, 20, 12, 8 } };
+
+// DATA: MODE_SEL.BIN:0x8006FCC0 size=0x3
+char D_8006FCC0[3] = "ON";
+
+// DATA: MODE_SEL.BIN:0x8006FCC4 size=0x4
+char D_8006FCC4[4] = "OFF";
+
+// DATA: MODE_SEL.BIN:0x8006FCC8 size=0x5
+char D_8006FCC8[5] = "Exit";
+
+// DATA: MODE_SEL.BIN:0x8006FCD0 size=0x4
+char D_8006FCD0[4] = "%3d";
+
+// DATA: MODE_SEL.BIN:0x8006FCD4 size=0x24
+char text_8006FCD4[] = "        Checking Memory Card.      ";
+
+// DATA: MODE_SEL.BIN:0x8006FCF8 size=0x24
+char text_8006FCF8[] = "      No Memory Card detected.     ";
+
+// DATA: MODE_SEL.BIN:0x8006FD1C size=0x24
+char text_8006FD1C[] = "   Memory Card is not formatted.   ";
+
+// DATA: MODE_SEL.BIN:0x8006FD40 size=0x24
+char text_8006FD40[] = "Not enough Memory blocks available.";
+
+// DATA: MODE_SEL.BIN:0x8006FD64 size=0x24
+char text_8006FD64[] = "       Do you wish to format?      ";
+
+// DATA: MODE_SEL.BIN:0x8006FD88 size=0x24
+char text_8006FD88[] = "          Now formatting!          ";
+
+// DATA: MODE_SEL.BIN:0x8006FDAC size=0x24
+char text_8006FDAC[] = "            Now saving!            ";
+
+// DATA: MODE_SEL.BIN:0x8006FDD0 size=0x24
+char text_8006FDD0[] = "            Now loading!           ";
+
+// DATA: MODE_SEL.BIN:0x8006FDF4 size=0x24
+char text_8006FDF4[] = "              No data!             ";
+
+// DATA: MODE_SEL.BIN:0x8006FE18 size=0x24
+char text_8006FE18[] = "            Card error!            ";
+
+// DATA: MODE_SEL.BIN:0x8006FE3C size=0x24
+char text_8006FE3C[] = "           Overwrite OK?           ";
+
+// DATA: MODE_SEL.BIN:0x8006FE60 size=0x24
+char text_8006FE60[] = "    Memory Card has been changed   ";
+
+// DATA: MODE_SEL.BIN:0x8006FE84 size=0x24
+char text_8006FE84[] = "           Did not save!           ";
+
+// DATA: MODE_SEL.BIN:0x8006FEA8 size=0x24
+char text_8006FEA8[] = "         Save Successful!          ";
+
+// DATA: MODE_SEL.BIN:0x8006FECC size=0x38
+ModeCardMessages D_8006FECC = {
+    {
+        text_8006FCD4, text_8006FCF8, text_8006FD1C, text_8006FD40, text_8006FD64, text_8006FD88,
+        text_8006FDAC, text_8006FDD0, text_8006FDF4, text_8006FE18, text_8006FE3C, text_8006FE60,
+        text_8006FE84, text_8006FEA8
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x8006FF04 size=0x10
+char D_8006FF04[16] = "   OK    CANCEL";
+
+// DATA: MODE_SEL.BIN:0x8006FF14 size=0x10
+char D_8006FF14[16] = "Hit any Button.";
+
+// DATA: MODE_SEL.BIN:0x8006FFB8 size=0x1F
+char D_8006FFB8[31] = "Press X Button or Start Button";
+
+// DATA: MODE_SEL.BIN:0x8006FFD8 size=0xC
+EndingFileChoices D_8006FFD8 = { { 14, 16, 17 } };
+
+// DATA: MODE_SEL.BIN:0x8006FFE4 size=0xC
+EndingFileChoices D_8006FFE4 = { { 1978, 1422, 4197 } };
+
+// DATA: MODE_SEL.BIN:0x8006FFF0 size=0xA
+SpriteTexture D_8006FFF0 = { 160, 144, 80, 24, 29683, 8 };
+
+// DATA: MODE_SEL.BIN:0x8006FFFC size=0x8
+RECT D_8006FFFC = { 512, 48, 8, 12 };
+
+// DATA: MODE_SEL.BIN:0x80070004 size=0x4
+CVECTOR D_80070004 = { 128, 128, 128, 32 };
+
+// DATA: MODE_SEL.BIN:0x80070008 size=0x14
+ModePageArrows D_80070008 = { { { 240, 160, 16, 16, 29747, 8 }, { 240, 144, 16, 16, 29747, 8 } } };
+
+// DATA: MODE_SEL.BIN:0x8007001C size=0x8
+FreeRecordColors D_8007001C = { { { 0, 64, 128, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MODE_SEL.BIN:0x80070024 size=0x14
+BackgroundTextures D_80070024 = { { { 128, 112, 64, 16, 29684, 8 }, { 80, 128, 96, 16, 29685, 8 } } };
+
+// DATA: MODE_SEL.BIN:0x80070038 size=0x3
+unsigned char D_80070038[3] = "S1";
+
+// DATA: MODE_SEL.BIN:0x8007003C size=0x8
+FreeRecordColors D_8007003C = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MODE_SEL.BIN:0x80070044 size=0x14
+BackgroundTextures D_80070044 = { { { 192, 112, 64, 16, 29684, 8 }, { 128, 80, 96, 16, 29685, 8 } } };
+
+// DATA: MODE_SEL.BIN:0x80070058 size=0x4
+CVECTOR D_80070058 = { 96, 48, 0, 0 };
+
+// DATA: MODE_SEL.BIN:0x8007005C size=0xA
+SpriteTexture D_8007005C = { 0, 144, 64, 16, 29684, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070068 size=0x1E
+ModeEntryLabels D_80070068 = {
+    {
+        { 64, 144, 24, 16, 29686, 40 },
+        { 88, 144, 24, 16, 29686, 40 },
+        { 112, 144, 24, 16, 29686, 40 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x80070088 size=0x1C
+ModeEntryIcons D_80070088 = {
+    {
+        { 240, 48, 29691 },
+        { 224, 48, 29690 },
+        { 240, 64, 29693 },
+        { 224, 64, 29692 },
+        { 224, 80, 29694 },
+        { 240, 80, 29695 },
+        { 208, 96, 29744 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x800700A4 size=0xE
+ModeEntryPages D_800700A4 = { { 8, 8, 8, 8, 8, 8, 8 } };
+
+// DATA: MODE_SEL.BIN:0x800700B4 size=0x78
+ModeEntryExtras D_800700B4 = {
+    {
+        { 0, 0, 96, 24, 29682, 9 },
+        { 96, 0, 96, 24, 29682, 9 },
+        { 0, 24, 96, 24, 29682, 9 },
+        { 96, 24, 96, 24, 29682, 9 },
+        { 0, 48, 96, 24, 29745, 9 },
+        { 96, 48, 96, 24, 29745, 9 },
+        { 0, 72, 96, 24, 29745, 9 },
+        { 96, 72, 96, 24, 29745, 9 },
+        { 0, 96, 96, 24, 29746, 9 },
+        { 96, 96, 96, 24, 29746, 9 },
+        { 0, 120, 96, 24, 29746, 9 },
+        { 96, 120, 96, 24, 29746, 9 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x8007012C size=0xA
+SpriteTexture D_8007012C = { 136, 144, 24, 16, 29750, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070138 size=0x8
+ModePairIcons D_80070138 = { { { 224, 96, 29629 }, { 240, 96, 29630 } } };
+
+// DATA: MODE_SEL.BIN:0x80070140 size=0xA
+SpriteTexture D_80070140 = { 160, 144, 80, 24, 29683, 8 };
+
+// DATA: MODE_SEL.BIN:0x8007014C size=0x8
+RECT D_8007014C = { 512, 48, 8, 12 };
+
+// DATA: MODE_SEL.BIN:0x80070154 size=0x4
+CVECTOR D_80070154 = { 128, 128, 128, 32 };
+
+// DATA: MODE_SEL.BIN:0x80070158 size=0x14
+ModePageArrows D_80070158 = { { { 240, 160, 16, 16, 29747, 8 }, { 240, 144, 16, 16, 29747, 8 } } };
+
+// DATA: MODE_SEL.BIN:0x8007016C size=0x8
+ModeMenuColors D_8007016C = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MODE_SEL.BIN:0x80070174 size=0x14
+BackgroundTextures D_80070174 = { { { 128, 96, 80, 16, 29684, 8 }, { 40, 160, 80, 16, 29425, 8 } } };
+
+// DATA: MODE_SEL.BIN:0x80070188 size=0x1E
+ModeEntryLabels D_80070188 = {
+    {
+        { 64, 144, 24, 16, 29686, 40 },
+        { 88, 144, 24, 16, 29686, 40 },
+        { 112, 144, 24, 16, 29686, 40 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x800701A8 size=0x1C
+ModeEntryIcons D_800701A8 = {
+    {
+        { 240, 48, 29691 },
+        { 224, 48, 29690 },
+        { 240, 64, 29693 },
+        { 224, 64, 29692 },
+        { 224, 80, 29694 },
+        { 240, 80, 29695 },
+        { 208, 96, 29744 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x800701C4 size=0xE
+ModeEntryPages D_800701C4 = { { 8, 8, 8, 8, 8, 8, 8 } };
+
+// DATA: MODE_SEL.BIN:0x800701D4 size=0x78
+ModeEntryExtras D_800701D4 = {
+    {
+        { 0, 0, 96, 24, 29682, 9 },
+        { 96, 0, 96, 24, 29682, 9 },
+        { 0, 24, 96, 24, 29682, 9 },
+        { 96, 24, 96, 24, 29682, 9 },
+        { 0, 48, 96, 24, 29745, 9 },
+        { 96, 48, 96, 24, 29745, 9 },
+        { 0, 72, 96, 24, 29745, 9 },
+        { 96, 72, 96, 24, 29745, 9 },
+        { 0, 96, 96, 24, 29746, 9 },
+        { 96, 96, 96, 24, 29746, 9 },
+        { 0, 120, 96, 24, 29746, 9 },
+        { 96, 120, 96, 24, 29746, 9 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x8007024C size=0xA
+SpriteTexture D_8007024C = { 136, 144, 24, 16, 29750, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070258 size=0xA
+SpriteTexture D_80070258 = { 160, 144, 80, 24, 29683, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070264 size=0x8
+ModeMenuColors D_80070264 = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MODE_SEL.BIN:0x8007026C size=0x14
+ModeProgressTextures D_8007026C = { { { 0, 128, 80, 16, 29684, 8 }, { 128, 80, 88, 16, 29685, 8 } } };
+
+// DATA: MODE_SEL.BIN:0x80070280 size=0x1E
+ModeEntryLabels D_80070280 = {
+    {
+        { 64, 144, 24, 16, 29686, 40 },
+        { 88, 144, 24, 16, 29686, 40 },
+        { 112, 144, 24, 16, 29686, 40 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x800702A0 size=0x1C
+ModeEntryIcons D_800702A0 = {
+    {
+        { 240, 48, 29691 },
+        { 224, 48, 29690 },
+        { 240, 64, 29693 },
+        { 224, 64, 29692 },
+        { 224, 80, 29694 },
+        { 240, 80, 29695 },
+        { 208, 96, 29744 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x800702BC size=0xE
+ModeEntryPages D_800702BC = { { 8, 8, 8, 8, 8, 8, 8 } };
+
+// DATA: MODE_SEL.BIN:0x800702CC size=0x78
+ModeEntryExtras D_800702CC = {
+    {
+        { 0, 0, 96, 24, 29682, 9 },
+        { 96, 0, 96, 24, 29682, 9 },
+        { 0, 24, 96, 24, 29682, 9 },
+        { 96, 24, 96, 24, 29682, 9 },
+        { 0, 48, 96, 24, 29745, 9 },
+        { 96, 48, 96, 24, 29745, 9 },
+        { 0, 72, 96, 24, 29745, 9 },
+        { 96, 72, 96, 24, 29745, 9 },
+        { 0, 96, 96, 24, 29746, 9 },
+        { 96, 96, 96, 24, 29746, 9 },
+        { 0, 120, 96, 24, 29746, 9 },
+        { 96, 120, 96, 24, 29746, 9 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x80070344 size=0x8
+RECT D_80070344 = { 512, 48, 8, 12 };
+
+// DATA: MODE_SEL.BIN:0x8007034C size=0x4
+CVECTOR D_8007034C = { 128, 128, 128, 32 };
+
+// DATA: MODE_SEL.BIN:0x80070350 size=0xA
+SpriteTexture D_80070350 = { 136, 144, 24, 16, 29750, 8 };
+
+// DATA: MODE_SEL.BIN:0x8007035C size=0xA
+SpriteTexture D_8007035C = { 112, 48, 8, 12, 29502, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070368 size=0xA
+SpriteTexture D_80070368 = { 160, 144, 80, 24, 29683, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070374 size=0x8
+ModeMenuColors D_80070374 = { { { 128, 48, 128, 0 }, { 64, 64, 64, 0 } } };
+
+// DATA: MODE_SEL.BIN:0x8007037C size=0xA
+SpriteTexture D_8007037C = { 112, 192, 112, 16, 29948, 27 };
+
+// DATA: MODE_SEL.BIN:0x80070388 size=0x1E
+ModeEntryLabels D_80070388 = {
+    {
+        { 64, 144, 24, 16, 29686, 40 },
+        { 88, 144, 24, 16, 29686, 40 },
+        { 112, 144, 24, 16, 29686, 40 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x800703A8 size=0x6E
+ModeStripTextures D_800703A8 = {
+    {
+        { 0, 192, 64, 16, 29945, 27 },
+        { 0, 240, 64, 16, 29943, 27 },
+        { 64, 240, 64, 16, 29944, 27 },
+        { 0, 176, 64, 16, 29887, 27 },
+        { 64, 176, 64, 16, 29936, 27 },
+        { 128, 176, 64, 16, 29937, 27 },
+        { 192, 176, 64, 16, 29938, 27 },
+        { 128, 208, 64, 16, 29939, 27 },
+        { 192, 208, 64, 16, 29940, 27 },
+        { 128, 224, 64, 16, 29941, 27 },
+        { 192, 224, 64, 16, 29942, 27 }
+    }
+};
+
+// DATA: MODE_SEL.BIN:0x80070418 size=0x8
+RECT D_80070418 = { 704, 464, 8, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070420 size=0x8
+RECT D_80070420 = { 704, 472, 8, 8 };
+
+// DATA: MODE_SEL.BIN:0x80070428 size=0x4
+CVECTOR D_80070428 = { 128, 128, 128, 32 };
+
+// DATA: MODE_SEL.BIN:0x8007042C size=0x2
+unsigned char D_8007042C[2] = "C";
+
+// DATA: MODE_SEL.BIN:0x80070430 size=0x2
+unsigned char D_80070430[2] = "U";
+
+// DATA: MODE_SEL.BIN:0x800704E0 size=0x2
+short D_800704E0 = -1;
+
+// DATA: MODE_SEL.BIN:0x80071440 size=0x2
+short D_80071440 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071444 size=0x2
+short D_80071444 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071448 size=0x2
+short D_80071448 = 0;
+
+// DATA: MODE_SEL.BIN:0x8007144C size=0x10
+short D_8007144C[8] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x8007145C size=0x2
+short D_8007145C = 0;
+
+// DATA: MODE_SEL.BIN:0x80071460 size=0x2
+short D_80071460 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071464 size=0x2
+short D_80071464 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071468 size=0x2
+short D_80071468 = 0;
+
+// DATA: MODE_SEL.BIN:0x8007146C size=0x2
+short D_8007146C = 0;
+
+// DATA: MODE_SEL.BIN:0x80071470 size=0x2
+short D_80071470 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071474 size=0x10
+short D_80071474[8] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071484 size=0x2
+short D_80071484 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071488 size=0x8
+GsOT_TAG *D_80071488[2] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071490 size=0x8
+PACKET *D_80071490[2] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071498 size=0x2
+short D_80071498 = 0;
+
+// DATA: MODE_SEL.BIN:0x8007149C size=0x2
+short D_8007149C = 0;
+
+// DATA: MODE_SEL.BIN:0x800714A0 size=0x2
+short D_800714A0 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714A4 size=0x4
+int D_800714A4 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714A8 size=0x4
+int D_800714A8 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714AC size=0x4
+int D_800714AC = 0;
+
+// DATA: MODE_SEL.BIN:0x800714B0 size=0x4
+int D_800714B0 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714B4 size=0x2
+short D_800714B4 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714B8 size=0x1
+unsigned char D_800714B8 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714BC size=0x1
+unsigned char D_800714BC = 0;
+
+// DATA: MODE_SEL.BIN:0x800714C0 size=0x2
+short D_800714C0 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714C4 size=0x2
+short D_800714C4 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714C8 size=0x2
+short D_800714C8[1] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x800714CC size=0x2
+short D_800714CC[1] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x800714D0 size=0x2
+short D_800714D0 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714D4 size=0x2
+short D_800714D4[1] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x800714D8 size=0x2
+short D_800714D8[1] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x800714DC size=0x2
+short D_800714DC = 0;
+
+// DATA: MODE_SEL.BIN:0x800714E0 size=0x2
+short D_800714E0 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714E4 size=0x2
+short D_800714E4 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714E8 size=0x2
+short D_800714E8[1] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x800714EC size=0x2
+short D_800714EC[1] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x800714F0 size=0x2
+short D_800714F0 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714F4 size=0x2
+short D_800714F4 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714F8 size=0x2
+short D_800714F8 = 0;
+
+// DATA: MODE_SEL.BIN:0x800714FC size=0x2
+short D_800714FC = 0;
+
+// DATA: MODE_SEL.BIN:0x80071500 size=0x2
+short D_80071500 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071504 size=0x2
+short D_80071504 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071508 size=0x2
+short D_80071508 = 0;
+
+// DATA: MODE_SEL.BIN:0x8007150C size=0x4
+POLY_FT4 *D_8007150C = 0;
+
+// DATA: MODE_SEL.BIN:0x80071510 size=0x120
+int *D_80071510[72] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071630 size=0x120
+int *D_80071630[72] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071750 size=0x120
+int *D_80071750[72] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071870 size=0x120
+int *D_80071870[72] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071990 size=0x120
+int *D_80071990[72] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071AB0 size=0x120
+int *D_80071AB0[72] = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071BD0 size=0x2
+short D_80071BD0 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BD4 size=0x2
+short D_80071BD4 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BD8 size=0x2
+short D_80071BD8 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BE0 size=0x2
+short D_80071BE0 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BE4 size=0x2
+short D_80071BE4 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BE8 size=0x2
+short D_80071BE8 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BEC size=0x2
+short D_80071BEC = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BF0 size=0x2
+short D_80071BF0 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BF4 size=0x4
+POLY_FT4 *D_80071BF4 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BF8 size=0x4
+int D_80071BF8 = 0;
+
+// DATA: MODE_SEL.BIN:0x80071BFC size=0x4
+int D_80071BFC = 0;
+
+// DATA: MODE_SEL.BIN:0x80071C00 size=0x38
+EndingMovieState D_80071C00 = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80071C38 size=0x11000
+DECDCTTAB D_80071C38 = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80082C38 size=0x4
+int D_80082C38 = 0;
+
+// DATA: MODE_SEL.BIN:0x80082C3C size=0x4
+int D_80082C3C = 0;
+
+// DATA: MODE_SEL.BIN:0x80082C40 size=0x1
+unsigned char D_80082C40 = 0;
+
+// DATA: MODE_SEL.BIN:0x80082C44 size=0x1
+unsigned char D_80082C44 = 0;
+
+// DATA: MODE_SEL.BIN:0x80082C48 size=0x1A
+CardGameSettings D_80082C48 = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80082C68 size=0xA
+CardAudioSettings D_80082C68 = { 0 };
+
+// DATA: MODE_SEL.BIN:0x80082C74 size=0x2
+unsigned short D_80082C74 = 0;
+
+// DATA: MODE_SEL.BIN:0x80082C78 size=0x2
+unsigned short D_80082C78 = 0;
+
+// DATA: MODE_SEL.BIN:0x80082C7C size=0x2
+unsigned short D_80082C7C = 0;
+
 // FUNCTION: MODE_SEL.BIN:0x8005B3C8
 int func_8005B3C8(short selection)
 {

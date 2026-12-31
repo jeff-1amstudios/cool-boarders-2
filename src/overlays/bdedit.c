@@ -245,6 +245,302 @@ extern unsigned char *func_8005F7E8(unsigned long *ot, unsigned char *packet);
 extern unsigned char *func_8005F058(unsigned long *ot, unsigned char *packet,
                                   int x, int y, int w, int h, CVECTOR *color, int flags);
 
+extern unsigned char text_80063130[];
+extern unsigned char text_8006313C[];
+extern unsigned char text_80063148[];
+extern unsigned char text_8006315C[];
+extern unsigned char text_80062B88[];
+extern unsigned char text_80062B94[];
+extern unsigned char text_80062BA0[];
+extern unsigned char text_80062BAC[];
+extern unsigned char text_80062BBC[];
+extern unsigned char text_80062BC8[];
+extern unsigned char text_80062BD0[];
+extern unsigned char text_80062BD8[];
+extern unsigned char text_80062BDC[];
+
+// DATA: BDEDIT.BIN:0x80062B88 size=0x9
+unsigned char text_80062B88[] = "Pen Mode";
+
+// DATA: BDEDIT.BIN:0x80062B94 size=0xA
+unsigned char text_80062B94[] = "Line Mode";
+
+// DATA: BDEDIT.BIN:0x80062BA0 size=0x9
+unsigned char text_80062BA0[] = "Box Mode";
+
+// DATA: BDEDIT.BIN:0x80062BAC size=0xD
+unsigned char text_80062BAC[] = "Boxfill Mode";
+
+// DATA: BDEDIT.BIN:0x80062BBC size=0xB
+unsigned char text_80062BBC[] = "Paint Mode";
+
+// DATA: BDEDIT.BIN:0x80062BC8 size=0x5
+unsigned char text_80062BC8[] = "Load";
+
+// DATA: BDEDIT.BIN:0x80062BD0 size=0x5
+unsigned char text_80062BD0[] = "Save";
+
+// DATA: BDEDIT.BIN:0x80062BD8 size=0x4
+unsigned char text_80062BD8[] = "New";
+
+// DATA: BDEDIT.BIN:0x80062BDC size=0x5
+unsigned char text_80062BDC[] = "Exit";
+
+// DATA: BDEDIT.BIN:0x80062BE4 size=0x24
+BdEditToolLabels D_80062BE4 = {
+    {
+        text_80062B88, text_80062B94, text_80062BA0, text_80062BAC, text_80062BBC, text_80062BC8,
+        text_80062BD0, text_80062BD8, text_80062BDC
+    }
+};
+
+// DATA: BDEDIT.BIN:0x80062C44 size=0x10
+char D_80062C44[16] = "No Memory Card.";
+
+// DATA: BDEDIT.BIN:0x80062C54 size=0x1E
+char D_80062C54[30] = "Memory Card Is Not Formatted.";
+
+// DATA: BDEDIT.BIN:0x80062C74 size=0x13
+char D_80062C74[19] = "Memory Card Error.";
+
+// DATA: BDEDIT.BIN:0x80062C88 size=0x21
+char D_80062C88[33] = {
+    79, 118, 101, 114, 119, 114, 105, 116, 101, 32, 66, 111, 97, 114, 100, 32, 68, 97, 116, 97,
+    63, 32, 40, 1, 89, 101, 115, 47, 2, 78, 111, 41, 0
+};
+
+// DATA: BDEDIT.BIN:0x80062CAC size=0x1C
+char D_80062CAC[28] = {
+    83, 97, 118, 101, 32, 66, 111, 97, 114, 100, 32, 68, 97, 116, 97, 63, 32, 40, 1, 89, 101, 115,
+    47, 2, 78, 111, 41, 0
+};
+
+// DATA: BDEDIT.BIN:0x80062CC8 size=0xE
+char D_80062CC8[14] = "Now Saving...";
+
+// DATA: BDEDIT.BIN:0x80062CD8 size=0x11
+char D_80062CD8[17] = "Save Successful.";
+
+// DATA: BDEDIT.BIN:0x80062CEC size=0x22
+char D_80062CEC[34] = "Not Enough Memory Blocks To Save.";
+
+// DATA: BDEDIT.BIN:0x80062D10 size=0xD
+char D_80062D10[13] = "Data Error!!";
+
+// DATA: BDEDIT.BIN:0x80062D20 size=0x8
+char D_80062D20[8] = "Error!!";
+
+// DATA: BDEDIT.BIN:0x80062D28 size=0x1E
+char D_80062D28[30] = {
+    70, 111, 114, 109, 97, 116, 32, 77, 101, 109, 111, 114, 121, 32, 67, 97, 114, 100, 63, 40, 1,
+    89, 101, 115, 47, 2, 78, 111, 41, 0
+};
+
+// DATA: BDEDIT.BIN:0x80062D48 size=0x12
+char D_80062D48[18] = "Now Formatting...";
+
+// DATA: BDEDIT.BIN:0x80062D5C size=0x10
+char D_80062D5C[16] = "Did Not Format.";
+
+// DATA: BDEDIT.BIN:0x80062D6C size=0xE
+char D_80062D6C[14] = "Format Error!";
+
+// DATA: BDEDIT.BIN:0x80062DC4 size=0xF
+char bdedit_now_loading[15] = "Now Loading...";
+
+// DATA: BDEDIT.BIN:0x80062DD4 size=0x11
+char bdedit_load_successful[17] = "Load Successful.";
+
+// DATA: BDEDIT.BIN:0x80062DE8 size=0x9
+char bdedit_no_data[9] = "No Data.";
+
+// DATA: BDEDIT.BIN:0x80062E10 size=0x4
+CVECTOR D_80062E10 = { 32, 32, 96, 0 };
+
+// DATA: BDEDIT.BIN:0x80062E14 size=0x4
+CVECTOR D_80062E14 = { 128, 128, 128, 0 };
+
+// DATA: BDEDIT.BIN:0x80062E18 size=0x8
+BdEditPixelMasks D_80062E18 = { { 65535, 65280, 255, 0 } };
+
+// DATA: BDEDIT.BIN:0x80062E20 size=0x8
+BdEditPixelMasks D_80062E20 = { { 0, 255, 65280, 65535 } };
+
+// DATA: BDEDIT.BIN:0x80062E28 size=0x1E
+BdEditTextureChoices D_80062E28 = {
+    {
+        { 0, 32, 128, 32, 29490, 5 },
+        { 128, 32, 128, 32, 29490, 5 },
+        { 0, 96, 128, 32, 29490, 5 }
+    }
+};
+
+// DATA: BDEDIT.BIN:0x80062E48 size=0xA
+SpriteTexture D_80062E48 = { 0, 0, 128, 32, 32240, 140 };
+
+// DATA: BDEDIT.BIN:0x80062E6C size=0x4
+CVECTOR D_80062E6C = { 32, 32, 32, 0 };
+
+// DATA: BDEDIT.BIN:0x80062E70 size=0xB4
+BdEditMenuTextures D_80062E70 = {
+    {
+        { { 0, 0, 24, 15, 29488, 5 }, { 24, 0, 24, 15, 29488, 5 } },
+        { { 48, 0, 24, 15, 29488, 5 }, { 72, 0, 24, 15, 29488, 5 } },
+        { { 96, 0, 24, 15, 29488, 5 }, { 120, 0, 24, 15, 29488, 5 } },
+        { { 144, 0, 24, 15, 29488, 5 }, { 168, 0, 24, 15, 29488, 5 } },
+        { { 192, 0, 24, 15, 29488, 5 }, { 216, 0, 24, 15, 29488, 5 } },
+        { { 48, 16, 24, 15, 29488, 5 }, { 72, 16, 24, 15, 29488, 5 } },
+        { { 96, 16, 24, 15, 29488, 5 }, { 120, 16, 24, 15, 29488, 5 } },
+        { { 0, 160, 24, 15, 29488, 5 }, { 24, 160, 24, 15, 29488, 5 } },
+        { { 144, 16, 24, 15, 29488, 5 }, { 168, 16, 24, 15, 29488, 5 } }
+    }
+};
+
+// DATA: BDEDIT.BIN:0x80062F24 size=0x16
+char D_80062F24[22] = "Checking Memory Card.";
+
+// DATA: BDEDIT.BIN:0x80062F3C size=0x1C
+char D_80062F3C[28] = {
+    76, 111, 97, 100, 32, 66, 111, 97, 114, 100, 32, 68, 97, 116, 97, 63, 32, 40, 1, 89, 101, 115,
+    47, 2, 78, 111, 41, 0
+};
+
+// DATA: BDEDIT.BIN:0x80062F58 size=0x1B
+char D_80062F58[27] = {
+    69, 100, 105, 116, 32, 78, 101, 119, 32, 66, 111, 97, 114, 100, 63, 32, 40, 1, 89, 101, 115,
+    47, 2, 78, 111, 41, 0
+};
+
+// DATA: BDEDIT.BIN:0x80062F74 size=0x11
+char D_80062F74[17] = { 69, 120, 105, 116, 63, 32, 40, 1, 89, 101, 115, 47, 2, 78, 111, 41, 0 };
+
+// DATA: BDEDIT.BIN:0x80062FC4 size=0x64
+BdEditHitRegions D_80062FC4 = {
+    {
+        { 106, 266, 63, 191, 1 },
+        { 24, 88, 68, 132, 2 },
+        { 26, 86, 136, 168, 3 },
+        { 32, 288, 24, 56, 4 },
+        { 278, 302, 63, 198, 5 }
+    }
+};
+
+// DATA: BDEDIT.BIN:0x80063028 size=0x8
+RECT D_80063028 = { 352, 104, 8, 8 };
+
+// DATA: BDEDIT.BIN:0x80063030 size=0x32
+BdEditFrameTextures D_80063030 = {
+    {
+        { 216, 24, 16, 8, 29489, 5 },
+        { 80, 160, 32, 8, 29489, 5 },
+        { 240, 0, 16, 8, 29489, 5 },
+        { 232, 24, 24, 8, 29489, 5 },
+        { 224, 16, 32, 8, 29489, 5 }
+    }
+};
+
+// DATA: BDEDIT.BIN:0x80063064 size=0x14
+BackgroundTextures D_80063064 = { { { 192, 16, 16, 8, 29489, 5 }, { 208, 16, 16, 8, 29489, 5 } } };
+
+// DATA: BDEDIT.BIN:0x80063078 size=0x28
+BdEditFramePositions D_80063078 = { { { 110, 55 }, { 20, 55 }, { 88, 15 }, { 212, 15 }, { 20, 192 } } };
+
+// DATA: BDEDIT.BIN:0x800630A0 size=0x10
+BdEditCapPositions D_800630A0 = { { { 23, 48 }, { 286, 48 } } };
+
+// DATA: BDEDIT.BIN:0x800630B0 size=0x18
+BdEditMaskPositions D_800630B0 = { { { 320, 32 }, { 352, 32 }, { 320, 96 } } };
+
+// DATA: BDEDIT.BIN:0x800630C8 size=0x11
+char D_800630C8[17] = "\\EDIT\\EDIT.FBD;1";
+
+// DATA: BDEDIT.BIN:0x800630DC size=0x13
+char D_800630DC[19] = "\\EDIT\\DESIGN.FBD;1";
+
+// DATA: BDEDIT.BIN:0x800630F0 size=0x8
+RECT D_800630F0 = { 320, 188, 8, 12 };
+
+// DATA: BDEDIT.BIN:0x800630F8 size=0xC
+BdEditMenuColors D_800630F8 = { { { 64, 64, 32, 32 }, { 128, 128, 64, 32 }, { 96, 64, 160, 32 } } };
+
+// DATA: BDEDIT.BIN:0x80063104 size=0xC
+BdEditMenuColors D_80063104 = { { { 56, 56, 56, 32 }, { 128, 128, 128, 32 }, { 128, 128, 128, 32 } } };
+
+// DATA: BDEDIT.BIN:0x80063110 size=0x20
+BdEditBoardPositions D_80063110 = { { { 116, 42 }, { 120, 78 }, { 64, 114 }, { 116, 200 } } };
+
+// DATA: BDEDIT.BIN:0x80063130 size=0xC
+unsigned char text_80063130[] = "BOARD STYLE";
+
+// DATA: BDEDIT.BIN:0x8006313C size=0xB
+unsigned char text_8006313C[] = "BOARD TYPE";
+
+// DATA: BDEDIT.BIN:0x80063148 size=0x12
+unsigned char text_80063148[] = "BOARD BASE DESIGN";
+
+// DATA: BDEDIT.BIN:0x8006315C size=0xC
+unsigned char text_8006315C[] = "EDIT START!";
+
+// DATA: BDEDIT.BIN:0x80063168 size=0x10
+BdEditBoardLabels D_80063168 = { { text_80063130, text_8006313C, text_80063148, text_8006315C } };
+
+// DATA: BDEDIT.BIN:0x80063178 size=0x1E
+BdEditTextureChoices D_80063178 = {
+    {
+        { 0, 32, 128, 64, 29490, 5 },
+        { 128, 32, 128, 64, 29490, 5 },
+        { 0, 96, 128, 64, 29490, 5 }
+    }
+};
+
+// DATA: BDEDIT.BIN:0x80063198 size=0x11
+unsigned char D_80063198[17] = "SELECT NEW BOARD";
+
+// DATA: BDEDIT.BIN:0x800631AC size=0xB
+unsigned char D_800631AC[11] = "Free Style";
+
+// DATA: BDEDIT.BIN:0x800631B8 size=0xB
+unsigned char D_800631B8[11] = "All_Around";
+
+// DATA: BDEDIT.BIN:0x800631C4 size=0x7
+unsigned char D_800631C4[7] = "Alpine";
+
+// DATA: BDEDIT.BIN:0x800631CC size=0x7
+unsigned char D_800631CC[7] = "Type_1";
+
+// DATA: BDEDIT.BIN:0x800631D4 size=0x7
+unsigned char D_800631D4[7] = "Type_2";
+
+// DATA: BDEDIT.BIN:0x800631DC size=0x7
+unsigned char D_800631DC[7] = "Type_3";
+
+// DATA: BDEDIT.BIN:0x800631E4 size=0x4
+unsigned char D_800631E4[4] = "No.";
+
+// DATA: BDEDIT.BIN:0x800631E8 size=0x2
+short D_800631E8 = 0;
+
+// DATA: BDEDIT.BIN:0x800631EC size=0x2
+short D_800631EC = 0;
+
+// DATA: BDEDIT.BIN:0x800631F0 size=0x4
+int D_800631F0 = 0;
+
+// DATA: BDEDIT.BIN:0x800631F4 size=0x4
+int D_800631F4 = 0;
+
+// DATA: BDEDIT.BIN:0x800631F8 size=0x4
+int D_800631F8 = 0;
+
+// DATA: BDEDIT.BIN:0x800631FC size=0x4
+int D_800631FC = 0;
+
+// DATA: BDEDIT.BIN:0x80063200 size=0x4
+int D_80063200 = 0;
+
+// DATA: BDEDIT.BIN:0x80063204 size=0x4
+int D_80063204 = 0;
+
 // FUNCTION: BDEDIT.BIN:0x8005AC10
 int func_8005AC10(void)
 {
