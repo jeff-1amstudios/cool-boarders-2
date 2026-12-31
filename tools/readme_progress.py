@@ -13,6 +13,38 @@ START = '<!-- progress:start -->'
 END = '<!-- progress:end -->'
 
 
+def data_snapshot(text):
+    """Refresh the independent data table after an all-image validation."""
+    start = '<!-- data-progress:start -->'
+    end = '<!-- data-progress:end -->'
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise RuntimeError("README must contain exactly one data progress marker pair")
+    subprocess.run(["make", "data-progress"], cwd=ROOT, check=True)
+    report = json.loads((ROOT / "reports/data/all.json").read_text())
+    lines = [
+        "| Owner | C objects | Exact C / standalone bytes | C coverage | Embedded resources |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    totals = report["totals"]
+    for name, values in (("Game", report["by_category"]["game"]),
+                         ("PsyQ SDK", report["by_category"]["sdk"]), ("Combined", totals)):
+        if values["exact"] != values["authored"]:
+            raise RuntimeError("Missing full-file evidence for " + name)
+        percent = 100 * values["exact"] / values["bytes"] if values["bytes"] else 0
+        lines.append(f'| {name} | {values["objects"]:,} | {values["exact"]:,} / '
+                     f'{values["bytes"]:,} | {percent:.2f}% | {values["assets"]:,} |')
+    lines.extend(["", f'Other storage includes {totals["alignment"]:,} alignment bytes, '
+                  f'{totals["zero_fill"]:,} bytes of zero fill, '
+                  f'{totals["padding_candidates"]:,} bytes of possible nonzero padding, '
+                  f'{totals["special"]:,} bytes of special assembly data and '
+                  f'{totals["retained_binary"]:,} unclassified binary bytes.',
+                  f'Function-owned data accounts for another {totals["tables"]:,} bytes '
+                  'outside these totals.'])
+    before, rest = text.split(start)
+    _, after = rest.split(end)
+    return before + start + '\n' + '\n'.join(lines) + '\n' + end + after
+
+
 def update(*, validation_reports=None):
     """Use scoped supervisor evidence, or require all-image reports for manual use."""
     path = ROOT / 'README.md'
@@ -73,6 +105,8 @@ def update(*, validation_reports=None):
               'This includes retained assembly and data, so it measures build reproducibility separately from C decomp. '
               'The compiler recipe remains provisional.']
     updated = before + START + '\n' + '\n'.join(lines) + '\n' + END + after
+    if validation_reports is None:
+        updated = data_snapshot(updated)
     if updated != text:
         path.write_text(updated)
     print(f'README progress: {len(matching):,} matching, {len(deferred):,} deferred, {total:,} total')

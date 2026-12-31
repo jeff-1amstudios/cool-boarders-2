@@ -25,6 +25,31 @@ def source(image):
     return ROOT / ("src/main.c" if image == BOOT else f"src/overlays/{image[:-4].lower()}.c")
 
 
+# Half-open address intervals in each image. These are reviewed library
+# allocations, not all objects with SDK types. See docs/data-decomp.md.
+SDK_RANGES = {
+    BOOT: (
+        (0x80011270, 0x800120F4),  # library strings and dispatch tables
+        (0x8003D0B8, 0x8003D0D4),  # event patch template in text
+        (0x80047DF8, 0x800502E8),  # resident tables, drivers and library state
+        (0x800506B8, 0x80050800),  # file-backed start of FntOpen text storage
+    ),
+    "ENDING.BIN": ((0x80063040, 0x800630EC), (0x8006312C, 0x80064080)),
+    "MODE_SEL.BIN": ((0x80070434, 0x800704E0), (0x800704E8, 0x80071440)),
+}
+
+
+def sdk_bytes(image, start, end):
+    return sum(max(0, min(end, hi) - max(start, lo))
+               for lo, hi in SDK_RANGES.get(image, ()))
+
+
+def data_source(image, category):
+    if category == "game":
+        return source(image)
+    return ROOT / "src/sdk_data" / (source(image).stem + ".inc")
+
+
 def spans(config):
     segments = config["segments"]
     for segment, following in zip(segments, segments[1:]):
@@ -88,6 +113,8 @@ def inventory(config, text):
             if not start <= offset < stop or not size or "absolute:True" in attrs or "type:func" in attrs:
                 continue
             end = (offset + size + 3) & ~3
+            if sdk_bytes(image, address, base + end):
+                continue
             if offset % 4 or end > stop or any(binary[offset+size:end]):
                 continue
             if any(other < base + end and other + max(length, 1) > address
@@ -106,26 +133,40 @@ def inventory(config, text):
             if value:
                 key = f"{image}:0x{address:08X}"
                 targets[key] = dict(name=name, kind=kind, offset=offset, end=end, size=size,
-                                    definition=value)
+                                    definition=value, category="game")
     return counts, dict(sorted(targets.items()))
 
 
 def definitions(text, config):
     """Read typed objects. A shared table is compiled in each destination image."""
-    shared, _ = sections(text)
     result = {}
-    for key, extent, body in DATA.findall(shared):
+    read_definitions(text, config, "game", result)
+    image = config["name"]
+    if image in SDK_RANGES:
+        read_definitions(data_source(image, "sdk").read_text(), config, "sdk", result)
+    return result
+
+
+def read_definitions(text, config, category, result):
+    shared, blocks = sections(text)
+    entries = DATA.findall(shared)
+    if text.count("// DATA:") != len(entries) or (category == "sdk" and blocks):
+        raise ValueError("Malformed DATA or misplaced function in " + config["name"])
+    for key, extent, body in entries:
         image, raw = key.split(":")
         if image != config["name"] or key in result:
             raise ValueError("Invalid DATA identity: " + key)
         address, size = int(raw, 16), int(extent, 0)
+        expected = size if category == "sdk" else 0
+        if sdk_bytes(image, address, address + size) != expected:
+            raise ValueError(f"DATA outside {category} ownership: {key}")
         owner = image
         if body.startswith("// REUSE: "):
             donor = body.removeprefix("// REUSE: ")
             owner = donor.split(":")[0]
             if not re.fullmatch(r"[A-Z0-9_]+\.BIN", owner):
                 raise ValueError("Invalid DATA donor " + donor)
-            donors = DATA.findall(sections(source(owner).read_text())[0])
+            donors = DATA.findall(sections(data_source(owner, category).read_text())[0])
             [(length, body)] = [(s, b) for k, s, b in donors if k == donor]
             if int(length, 0) != size:
                 raise ValueError("Incompatible DATA donor " + donor)
@@ -142,13 +183,10 @@ def definitions(text, config):
             if (kind in ("data", "rodata") and start <= off and off + size <= stop
                     and isinstance(segment["subsegments"][index], list)):
                 result[key] = dict(name=symbol[1], offset=off, size=size, end=off+size,
-                                   kind=kind, definition=body, owner=owner)
+                                   kind=kind, definition=body, owner=owner, category=category)
                 break
         else:
             raise ValueError("DATA outside standalone data: " + key)
-    if text.count("// DATA:") != len(result):
-        raise ValueError("Malformed DATA block or DATA after first function")
-    return result
 
 
 def prepare(config):
@@ -193,7 +231,8 @@ def groups(objects, start, stop):
     for key, t in objects:
         if t["offset"] < cursor:
             raise ValueError("Overlapping DATA at " + key)
-        if run and (t["offset"] != cursor or t["owner"] != run[0][1]["owner"]):
+        if run and (t["offset"] != cursor or t["owner"] != run[0][1]["owner"]
+                    or t["category"] != run[0][1]["category"]):
             yield run
             run = []
         if cursor < t["offset"]:
@@ -204,6 +243,18 @@ def groups(objects, start, stop):
         yield run
     if cursor < stop:
         yield (cursor, stop)
+
+
+def uncovered(image, base, start, stop, kind, binary):
+    """Keep gap and asset accounting on the same boundaries as the link."""
+    cuts = {start, stop}
+    for interval in SDK_RANGES.get(image, ()):
+        cuts.update(a - base for a in interval if start < a - base < stop)
+    edges = sorted(cuts)
+    for lo, hi in zip(edges, edges[1:]):
+        category = "sdk" if sdk_bytes(image, base + lo, base + hi) else "game"
+        for part in binary_parts(image, base, lo, hi, kind, binary):
+            yield dict(part, category=category)
 
 
 def link_data(script, config, owned, recipe, compile_text, build_many):
@@ -239,7 +290,7 @@ def link_data(script, config, owned, recipe, compile_text, build_many):
                         raise ValueError(f"Nonzero alignment bytes at {image}+{lo:X}")
                     lines.append(". = ALIGN(4);")
                     lo = aligned
-                for part in binary_parts(image, base, lo, hi, kind, binary):
+                for part in uncovered(image, base, lo, hi, kind, binary):
                     retained.append(part)
                     if part.get("zero_fill"):
                         lines.append(f'. += 0x{part["size"]:X};')
@@ -260,15 +311,16 @@ def link_data(script, config, owned, recipe, compile_text, build_many):
                     lines.append(f"{target}(.data);")
                 continue
             first = group[0][1]
-            owner = first["owner"]
-            if owner not in prefixes:
-                prefixes[owner] = DATA.sub("", sections(source(owner).read_text())[0])
-            target = directory / f'globals_{first["offset"]:X}.o'
-            unit = [prefixes[owner]]
+            path = data_source(first["owner"], first["category"])
+            if path not in prefixes:
+                prefixes[path] = DATA.sub("", sections(path.read_text())[0])
+            stem = "sdk" if first["category"] == "sdk" else "globals"
+            target = directory / f'{stem}_{first["offset"]:X}.o'
+            unit = [prefixes[path]]
             for key, t in group:
                 unit.extend([t["definition"], f'typedef char check_{t["name"]}'
                              f'[(sizeof({t["name"]}) == {t["size"]}) ? 1 : -1];'])
-            jobs.append((str(target), recipe, source(owner), "\n".join(unit) + "\n"))
+            jobs.append((str(target), recipe, path, "\n".join(unit) + "\n"))
             lines.append(f"{target}(.data);")
             for key, t in group:
                 lines.append(f'ASSERT(ABSOLUTE({t["name"]}) == {key.split(":")[1]}, "bad address {key}");')
@@ -292,7 +344,7 @@ def insert(text, selected):
 
 def fingerprint(owned):
     return hashlib.sha256(json.dumps({
-        k: {field: v[field] for field in ("name", "kind", "offset", "size", "definition")}
+        k: {field: v[field] for field in ("name", "kind", "offset", "size", "definition", "category")}
         for k, v in owned.items()
     }, sort_keys=True).encode()).hexdigest()
 
@@ -344,8 +396,82 @@ def describe(objects):
         entry = {f: obj[f] for f in ("name", "size", "kind", "offset")}
         entry["declaration"] = obj["definition"].partition(" = ")[0]
         entry["owner"] = obj.get("owner", key.split(":")[0])
+        entry["category"] = obj["category"]
+        entry["source"] = str(data_source(entry["owner"], obj["category"]).relative_to(ROOT))
         report[key] = entry
     return report
+
+
+def coverage(config, owned, pending):
+    image = config["name"]
+    verified = evidence(image, owned)
+    binary = (ROOT / "orig/disc/files" / image).read_bytes()
+    parts = {"retained": [], "assets": [], "zero_fill": [], "padding_candidates": []}
+    categories = {"game": Counter(), "sdk": Counter()}
+    for segment, index, kind, start, stop in spans(config):
+        if kind.startswith("."):
+            continue  # Siblings of function objects have their own inventory.
+        base = segment["vram"] - segment["start"]
+        sdk = sdk_bytes(image, base + start, base + stop)
+        for category, size in (("sdk", sdk), ("game", stop - start - sdk)):
+            categories[category][kind] += size
+            if isinstance(segment["subsegments"][index], dict):
+                categories[category]["special"] += size
+
+    for _, kind, start, stop, base in inputs(config):
+        objects = sorted(((key, t) for key, t in owned.items() if start <= t["offset"] < stop),
+                         key=lambda item: item[1]["offset"])
+        for group in groups(objects, start, stop):
+            if not isinstance(group, tuple):
+                continue
+            lo, hi = group
+            lo = (lo + 3) & ~3
+            if hi <= lo:
+                continue
+            for part in uncovered(image, base, lo, hi, kind, binary):
+                if "asset" in part:
+                    bucket = "assets"
+                elif "padding_candidate" in part:
+                    bucket = "padding_candidates"
+                elif "zero_fill" in part:
+                    bucket = "zero_fill"
+                else:
+                    bucket = "retained"
+                parts[bucket].append(part)
+
+    for category, counts in categories.items():
+        objects = [t for t in owned.values() if t["category"] == category]
+        counts["objects"] = len(objects)
+        counts["pending"] = len(pending) if category == "game" else 0
+        for kind in ("data", "rodata"):
+            counts["authored_" + kind] = sum(t["size"] for t in objects if t["kind"] == kind)
+            counts["exact_" + kind] = counts["authored_" + kind] if verified else 0
+        counts["authored"] = counts["authored_data"] + counts["authored_rodata"]
+        counts["exact"] = counts["authored"] if verified else 0
+        counts["bytes"] = counts["data"] + counts["rodata"]
+        counts["remaining"] = counts["bytes"] - counts["authored"]
+        counts["alignment"] = sum((-t["size"]) % 4 for t in objects)
+        for bucket, entries in parts.items():
+            field = "retained_binary" if bucket == "retained" else bucket
+            counts[field] = sum(r["size"] for r in entries if r["category"] == category)
+        counts.setdefault("special", 0)
+        if counts["remaining"] != sum(counts[k] for k in (
+                "special", "alignment", "retained_binary", "assets", "zero_fill", "padding_candidates")):
+            raise ValueError(f"Unbalanced {category} data in {image}")
+    return categories, parts
+
+
+def print_progress(report, totals):
+    for category, label in (("game", "Game"), ("sdk", "PsyQ SDK")):
+        print(f"{label} standalone data")
+        print("Image          Objects  Authored   Exact / Data bytes     %   Assets   Eligible")
+        rows = [(n, v["by_category"][category]) for n, v in report.items()]
+        for name, counts in rows + [("Total", totals[category])]:
+            if not counts["bytes"] and name != "Total":
+                continue
+            percent = f'{100 * counts["exact"] / counts["bytes"]:.2f}' if counts["bytes"] else "-"
+            print(f'{name:14} {counts["objects"]:7} {counts["authored"]:9} {counts["exact"]:7} / '
+                  f'{counts["bytes"]:10} {percent:>6} {counts["assets"]:8} {counts["pending"]:10}')
 
 
 def main():
@@ -365,6 +491,7 @@ def main():
         parser.error("Specify IMAGE and a positive LIMIT")
     report = {}
     total = Counter()
+    totals = {"game": Counter(), "sdk": Counter()}
     for image in names:
         if args.image and args.image != image:
             continue
@@ -384,55 +511,24 @@ def main():
             owned.update(selected)
             for key in selected:
                 del pending[key]
-        verified = evidence(image, owned)
-        counts["objects"] = len(owned)
-        counts["pending"] = len(pending)
-        for kind in ("data", "rodata"):
-            counts["authored_" + kind] = sum(t["size"] for t in owned.values() if t["kind"] == kind)
-            counts["exact_" + kind] = counts["authored_" + kind] if verified else 0
-        counts["authored"] = counts["authored_data"] + counts["authored_rodata"]
-        counts["exact"] = counts["authored"] if verified else 0
-        counts["bytes"] = counts["data"] + counts["rodata"]
-        counts["remaining"] = counts["bytes"] - counts["authored"]
-        counts["alignment"] = sum((-t["size"]) % 4 for t in owned.values())
-        binary = (ROOT / "orig/disc/files" / image).read_bytes()
-        retained = []
-        for _, kind, start, stop, base in inputs(config):
-            objects = sorted(((key, t) for key, t in owned.items() if start <= t["offset"] < stop),
-                             key=lambda item: item[1]["offset"])
-            for g in groups(objects, start, stop):
-                if isinstance(g, tuple):
-                    lo, hi = g
-                    lo = (lo + 3) & ~3
-                    if hi > lo:
-                        retained.extend(binary_parts(image, base, lo, hi, kind, binary))
-        embedded = [r for r in retained if "asset" in r]
-        zeros = [r for r in retained if r.get("zero_fill")]
-        padding = [r for r in retained if "padding_candidate" in r]
-        retained = [r for r in retained if not any(
-            key in r for key in ("asset", "zero_fill", "padding_candidate"))]
-        counts["padding_candidates"] = sum(r["size"] for r in padding)
-        counts["zero_fill"] = sum(r["size"] for r in zeros)
-        counts["assets"] = sum(r["size"] for r in embedded)
-        counts["retained_binary"] = sum(r["size"] for r in retained)
-        counts["special"] = counts["remaining"] - sum(counts[k] for k in (
-            "alignment", "retained_binary", "assets", "zero_fill", "padding_candidates"))
+        categories, parts = coverage(config, owned, pending)
+        counts = Counter(tables=counts["tables"])
+        for category, values in categories.items():
+            counts.update(values)
+            totals[category].update(values)
         total.update(counts)
-        report[image] = {"counts": dict(counts), "objects": describe(owned),
-                         "pending": describe(pending), "retained": retained, "assets": embedded,
-                         "zero_fill": zeros, "padding_candidates": padding}
+        report[image] = dict(counts=counts, by_category=categories, objects=describe(owned),
+                             pending=describe(pending), **parts)
         if args.command == "list":
             for key, target in pending.items():
                 print(f'{key} {target["kind"]:6} {target["size"]:4} {target["name"]}')
     REPORTS.mkdir(parents=True, exist_ok=True)
     output = REPORTS / ((args.image or "all") + ".json")
-    output.write_text(json.dumps(dict(images=report, totals=dict(total)), indent=2) + "\n")
+    output.write_text(json.dumps(dict(images=report, totals=total, by_category=totals), indent=2) + "\n")
     if args.command != "list":
-        print("Image          Objects  Authored   Exact / Data bytes     %   Eligible  Function-owned")
-        for name, counts in [(n, Counter(v["counts"])) for n, v in report.items()] + [("Total", total)]:
-            percent = 100 * counts["exact"] / counts["bytes"] if counts["bytes"] else 0
-            print(f'{name:14} {counts["objects"]:7} {counts["authored"]:9} {counts["exact"]:7} / '
-                  f'{counts["bytes"]:10} {percent:6.2f} {counts["pending"]:10} {counts["tables"]:15}')
+        print_progress(report, totals)
+        print(f'Combined exact C {total["exact"]:,} / {total["bytes"]:,} bytes. '
+              f'Function-owned data tracked separately: {total["tables"]:,} bytes')
         for kind in ("data", "rodata"):
             print(f'.{kind} exact {total["exact_" + kind]:,} / {total[kind]:,} bytes')
         print(f'Embedded assets {total["assets"]:,} bytes, zero fill {total["zero_fill"]:,} bytes')

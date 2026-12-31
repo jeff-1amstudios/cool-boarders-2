@@ -16,6 +16,43 @@ The optional `CB2_JOBS` sets the number of independent compiler and assembler
 jobs. The default is one. Run a scoped `make validate IMAGE=...` for changes to
 one image and the full command for shared tables or build changes.
 
+## Game and PsyQ ownership
+
+`make data-progress` shows game coverage first and a separate PsyQ table.
+Both use exact C bytes divided by all standalone storage for that owner.
+Assets, alignment, zero fill, padding candidates and the event patch stay
+in the denominator. This percentage measures C coverage. Linked assets and
+the SDK patch can be byte-exact without being C. Shared tables count per
+destination. Function-owned data stays in the independent function inventory.
+
+The reviewed `SDK_RANGES` in `tools/data_decomp.py` use half-open virtual
+address intervals qualified by image. The automatic game matcher skips
+these ranges. The build rejects an object that crosses an ownership boundary
+or appears in the wrong source. When revising ownership, update the ranges
+and move the corresponding definitions together.
+
+| Image | PsyQ ranges, end excluded | Evidence |
+| --- | --- | --- |
+| SCUS_943.58 | `0x80011270–0x800120F4` | `FntPrint` reads the hex digits at the start. Library diagnostics and dispatch tables follow, including the SIO, SPU and CD routines. |
+| SCUS_943.58 | `0x8003D0B8–0x8003D0D4` | The SDK event patch template stays in its original text section. |
+| SCUS_943.58 | `0x80047DF8–0x800502E8` | The sine table follows the game's course names. The resident library state ends before the game's 20 file-read requests. |
+| SCUS_943.58 | `0x800506B8–0x80050800` | `FntOpen` uses this base for stream text. Only the first 328 bytes are file-backed. |
+| ENDING.BIN | `0x80063040–0x800630EC`, `0x8006312C–0x80064080` | The MDEC diagnostics and decoding tables surround the game's model index table. |
+| MODE_SEL.BIN | `0x80070434–0x800704E0`, `0x800704E8–0x80071440` | The same library surrounds two game objects including the name-entry alphabet pointer. The final four zero bytes after the packed seed are counted with this library range. |
+
+Classify by who supplies the storage. The game allocates the two
+`DECDCTTAB` workspaces and passes them to `DecDCTvlcBuild`. Their combined
+139,264 bytes remain game-owned. The compressed input, decoder constants
+and messages belong to the SDK. Likewise the card icons belong to the game
+and the built-in debug font belongs to the SDK. SDK types in game objects
+or calls into library code alone do not establish library ownership.
+
+In `reports/data/all.json`, `by_category.game` and `by_category.sdk` contain
+the totals and appear under each image as well. The combined `totals` and
+per-image `counts` remain available. The full `make progress` refreshes
+the README from verified data. Scoped function batches leave the data
+snapshot alone.
+
 ## What is in the files?
 
 The current split has 651,792 standalone data bytes. The original 671,328-byte
@@ -122,7 +159,12 @@ and `LoadImage`.
 
 ## Source and build
 
-A definition in the image's C file has an image-qualified address and the
+Game definitions live in the image's C file. PsyQ definitions live in
+`src/sdk_data/main.inc`, `ending.inc` and `mode_sel.inc`, with library storage
+types in `src/sdk_data/psyq_data.h`. The data builder reads these fragments
+directly. They are never included into the game functions.
+
+Each definition has an image-qualified address and the
 object's byte size, excluding alignment. Keep it after the shared declarations
 and before the first function. For example,
 
@@ -133,7 +175,7 @@ char init_filename[] = "\\INIT.BIN;1";
 
 The build removes the data blocks when compiling functions. It groups
 contiguous initializers into independent translation units, including the
-image's normal header and declarations. The compiler checks each `sizeof`.
+owning source's header and declarations. The compiler checks each `sizeof`.
 The generated linker script checks each address and the end of each group.
 The linker supplies zero alignment bytes. Original aliases and alternate
 views inside structures remain available through Splat's data labels.
@@ -190,8 +232,9 @@ Review successful changes before committing.
 instances. Exact bytes require a locally recorded full-file match for that
 set of definitions. A fresh checkout needs validation to populate this
 evidence. The JSON separates sections and lists retained offsets and sizes.
-Each object includes its C `declaration` and the image that owns the
-definition (`owner`), including when the local block uses `REUSE`.
+Each object includes its C `declaration`, ownership `category` and defining
+`source` path. The `owner` field names the donor image for `REUSE` and
+the local image otherwise.
 Improving a type can leave byte coverage unchanged.
 Function-owned siblings, including switch tables, have their own count.
 Uninitialized BSS and runtime-only allocations have no file bytes and stay

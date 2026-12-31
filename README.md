@@ -34,26 +34,35 @@ Functions are shown as matching C / total non-SDK functions; Percent is the matc
 
 The inventory contains **4,639** detected function instances, including **1,086 PsyQ entries** excluded from the table. Of these, 608 have typed `UNIMPL()` stubs. All SDK code remains in assembly. Boundaries are provisional and duplicate bodies are counted per image. Counts come from `reports/decomp/targets.json` and the persistent `reports/decomp/deferred.json`, excluding targets already covered by C.
 
-**Latest accepted-image rebuild: `FREE.BIN`, `OMT.BIN`, `SBC1.BIN`, `SBC2.BIN`, `TM.BIN`, `VS.BIN` exact.** This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
+**Binary rebuild: 15 files exact (100%).** Latest results: `reports/boot-rebuild.json` and `reports/overlay-rebuild.json`. This includes retained assembly and data, so it measures build reproducibility separately from C decomp. The compiler recipe remains provisional.
 <!-- progress:end -->
 
 The decomp script refreshes this snapshot after successful batch validation. Run `make progress` to validate and refresh it manually. Review and commit the updated README before starting another batch.
 
 ## Initialized data
 
-[Data coverage](docs/data-decomp.md) is measured separately from functions.
-The current split has **634,134 / 651,792 bytes (97.29%)** in C across
-4,758 object instances. This includes shared tables once per linked image.
-The balance is 11,712 bytes of embedded resources, 3,190 alignment bytes,
-2,480 bytes of zero fill, 248 bytes of possible nonzero padding and a
-28-byte SDK patch template. Function-owned data accounts for another
-30,044 bytes outside this denominator.
+[Data coverage](docs/data-decomp.md) separates game storage from PsyQ library
+storage. Shared definitions count once per linked image. The percentages
+include embedded resources in the denominator.
 
-Run `make data-progress` for coverage and `make data-list` for automatic
-candidates. `reports/data/all.json` records the C declarations, assets and
-unresolved ranges per image. `make data-assets` extracts the card icons,
-debug font and compressed movie decoder tables under ignored `orig/embedded/`,
-including PNG previews and decoded tables.
+<!-- data-progress:start -->
+| Owner | C objects | Exact C / standalone bytes | C coverage | Embedded resources |
+| --- | ---: | ---: | ---: | ---: |
+| Game | 4,483 | 599,478 / 605,492 | 99.01% | 1,952 |
+| PsyQ SDK | 275 | 34,656 / 46,300 | 74.85% | 9,760 |
+| Combined | 4,758 | 634,134 / 651,792 | 97.29% | 11,712 |
+
+Other storage includes 3,190 alignment bytes, 2,480 bytes of zero fill, 248 bytes of possible nonzero padding, 28 bytes of special assembly data and 0 unclassified binary bytes.
+Function-owned data accounts for another 30,044 bytes outside these totals.
+<!-- data-progress:end -->
+
+Run `make data-progress` for per-image coverage or `make progress` to
+validate all images and refresh both README tables. `make data-list` only
+offers game data candidates. Library definitions live in
+[`src/sdk_data/`](src/sdk_data/). `reports/data/all.json` lists each object's
+category, source file and declaration. `make data-assets` extracts the card
+icons, debug font and compressed movie decoder tables under ignored
+`orig/embedded/`, including PNG previews and decoded tables.
 
 ## Build
 

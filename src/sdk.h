@@ -11,6 +11,8 @@
  * to the containing image. Names without archive prototypes are omitted.
  */
 
+typedef void (*PsyQCallback)();
+
 typedef unsigned char   undefined;
 
 typedef struct VECTOR VECTOR, *PVECTOR;
