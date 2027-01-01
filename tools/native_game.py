@@ -71,7 +71,8 @@ def frontend(path):
     c.write_text(source)
     run([CLANG, '-target', 'wasm32', '-S', '-emit-llvm', '-ffreestanding',
          '-std=gnu89', '-fwrapv', '-fno-strict-aliasing', '-O0', '-w',
-         '-Wno-return-mismatch', '-Isrc', '-Isrc/overlays', str(c), '-o', str(ll)])
+         '-Wno-return-mismatch', '-Wno-error=incompatible-pointer-types',
+         '-Isrc', '-Isrc/overlays', str(c), '-o', str(ll)])
     ir = ll.read_text()
     names = re.findall(r'^define hidden .*?@(\w+)\(', ir, re.M)
     if len(names) != len(chosen):
