@@ -68,7 +68,7 @@ icons, debug font and compressed movie decoder tables under ignored
 
 The recovered game C runs on a 64-bit host with the original menus, loader,
 race logic and 32-bit guest memory layout. SDL3 provides the window, input
-and audio output; psxstack now supplies both the SPU and memory cards.
+and audio output; psxstack supplies the software GPU, SPU and memory cards.
 PsyZ has been removed from the runtime and packaging. Native progress is
 separate from the exact PS1 binary rebuild above.
 
@@ -104,6 +104,11 @@ is still unverified. Movie audio, a complete championship, physical
 controllers, and ghost/board save coverage remain open. See the
 [native build, controls and verification guide](docs/native-mac.md).
 
+The graphics backend now uses psxstack's software GPU. The previous local
+rasterizer has been removed; game code, GTE and model processing are
+unchanged. See [the migration comparisons](docs/graphics-backends.md),
+including the documented oversized-triangle behavior.
+
 ## Runtime dependencies and attribution
 
 These are the native C runtime dependencies. Game assets come from your own
@@ -112,7 +117,7 @@ comparison repositories are development tools, not native runtime dependencies.
 
 | Dependency | Runtime use | Attribution / license |
 | --- | --- | --- |
-| [psxstack](https://github.com/gascarcella/psxstack/tree/40071978ec43f76757a5e7fc5c89ee680bccd3bb) | SPU core/DSP, selected LIBSPU wrappers, LIBCARD and LIBMCRD. Pinned at `40071978ec43`. | Copyright © 2026 Gabriel Scarcella; [MIT](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/LICENSE). Packages include `psxstack-LICENSE.txt`. |
+| [psxstack](https://github.com/gascarcella/psxstack/tree/40071978ec43f76757a5e7fc5c89ee680bccd3bb) | SPU core/DSP, selected LIBSPU wrappers, LIBCARD, LIBMCRD and the software GPU. Pinned at `40071978ec43`. | Copyright © 2026 Gabriel Scarcella; [MIT](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/LICENSE). Packages include `psxstack-LICENSE.txt`. |
 | [SDL3](https://www.libsdl.org/) | Window, presentation, keyboard/gamepads, timing, folder selection and audio output. Requires 3.2+; the current macOS build uses 3.4.16. | Copyright © 1997–2026 Sam Lantinga and SDL contributors; [zlib license](docs/licenses/SDL3.txt). Packages include `SDL3-LICENSE.txt`; macOS and Windows also bundle SDL3. |
 | [CommonCrypto](https://github.com/apple-oss-distributions/CommonCrypto) — macOS | SHA-256 verification of local disc data and overlays. | Apple system component supplied with macOS; no separate crypto library is bundled. |
 | [Windows CNG](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-portal) — Windows | SHA-256 through `bcrypt`. | Microsoft Windows system component. |

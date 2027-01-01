@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import sys
-from native_build import MAC, WINDOWS, EXE, pkg, STACK, SPU_BACKEND
+from native_build import MAC, WINDOWS, EXE, pkg, STACK, SPU_BACKEND, GPU_BACKEND
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build/native"
@@ -19,6 +19,7 @@ def sdk_sources(folder):
     shutil.copyfile(STACK/"LICENSE", folder/"psxstack-LICENSE.txt")
     shutil.copyfile(ROOT/"docs/licenses/SDL3.txt", folder/"SDL3-LICENSE.txt")
     (folder/"audio-backend.txt").write_text(SPU_BACKEND + "\n")
+    (folder/"graphics-backend.txt").write_text(GPU_BACKEND + "\n")
 
 
 def mac_bundle(staged, binary, index):

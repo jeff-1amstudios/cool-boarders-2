@@ -1,7 +1,7 @@
 """Build native bindings and explicit traps for unported SDK calls."""
 import json
 from pathlib import Path
-from native_build import CLANG, EXE, CFLAGS, platform_objects, symbols, pkg, libs, SPU_BACKEND
+from native_build import CLANG, EXE, CFLAGS, platform_objects, symbols, pkg, libs, SPU_BACKEND, GPU_BACKEND
 import shlex
 import subprocess as sp
 
@@ -48,6 +48,7 @@ def main():
     report.mkdir(parents=True, exist_ok=True)
     progress = {
         'audio_backend': SPU_BACKEND,
+        'graphics_backend': GPU_BACKEND,
         'compiled_functions': {k:len(v) for k,v in functions.items()},
         'platform_imports': sorted(imports),
         'unsupported_imports': missing,

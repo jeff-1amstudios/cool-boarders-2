@@ -13,6 +13,7 @@ MAC = sys.platform == 'darwin'
 EXE = OUT / ('cb2.exe' if WINDOWS else 'cb2')
 CLANG = os.environ.get('CLANG', 'clang')
 SPU_BACKEND = 'psxstack'
+GPU_BACKEND = 'psxstack'
 NM = os.environ.get('NM') or shutil.which('llvm-nm') or 'nm'
 CFLAGS = ['-std=c11', '-Wall', '-Wextra', '-g', '-O2', '-fno-strict-aliasing',
           '-fwrapv', '-Inative', '-Ibuild/native']
@@ -39,6 +40,7 @@ CARD = OUT/'stack'
 CARD_FLAGS = [f'-I{CARD}', f'-I{STACK}/include', f'-I{STACK}/include/psxstack', f'-I{STACK}/psyq']
 STACK_AUDIO = Path('tools/build/psxstack-audio')
 STACK_DSP = OUT/'stack-audio'
+STACK_GPU = OUT/'stack-gpu'
 
 
 def checkout(provider, path):
@@ -61,6 +63,7 @@ def prepare_stack_spu():
     selected = [n for n in names if n.startswith('include/') or
                 (n.startswith('psyq/') and n.endswith('.h')) or n in
                 ('runtime/spu.c', 'runtime/spu_dsp.c', 'runtime/spu_internal.h', 'psyq/libspu.c')]
+    selected.append('psyq/gpu.c')
     for name in selected:
         dest = STACK_AUDIO/name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -84,17 +87,19 @@ def stack_spu_flags():
 def platform_objects():
     return [OUT/'platform'/(p.stem+'.o') for p in sorted(Path('native').glob('*.c'))
             if p.name != 'runtime.c'] + [STACK_DSP/(name+'.o')
-                for name in ('spu', 'spu_dsp', 'libspu')] + [CARD/'libcard.o', CARD/'libmcrd.o']
+                for name in ('spu', 'spu_dsp', 'libspu')] + [
+                    CARD/'libcard.o', CARD/'libmcrd.o', STACK_GPU/'gpu.o']
 
 
 def compile_platform():
     (OUT/'platform').mkdir(parents=True, exist_ok=True)
     pkg('--atleast-version=3.2.0')
-    print('SDL', pkg('--modversion'), 'target', target(), 'SPU', SPU_BACKEND)
+    print('SDL', pkg('--modversion'), 'target', target(), 'SPU', SPU_BACKEND, 'GPU', GPU_BACKEND)
     flags = CFLAGS + shlex.split(pkg('--cflags'))
     checkout('psxstack', STACK)
     prepare_stack_spu()
     CARD.mkdir(parents=True, exist_ok=True)
+    STACK_GPU.mkdir(parents=True, exist_ok=True)
     (CARD/'psxstack_game_gen.h').write_text('#define PORT_ARENA_SIZE 0x200000\n')
     for obj in platform_objects():
         folder, extra = Path('native'), []
@@ -103,7 +108,9 @@ def compile_platform():
             extra = stack_spu_flags()
         elif obj.parent == CARD:
             folder, extra = STACK/'psyq', CARD_FLAGS
-        elif obj.stem == 'spu':
+        elif obj.parent == STACK_GPU:
+            folder, extra = STACK_AUDIO/'psyq', [*stack_spu_flags(), '-DPC_PORT']
+        elif obj.stem in ('spu', 'gpu'):
             extra = stack_spu_flags()
         elif obj.stem == 'cards':
             extra = CARD_FLAGS

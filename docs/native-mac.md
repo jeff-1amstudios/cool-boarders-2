@@ -108,6 +108,14 @@ launcher supports local play only.
   scaling and preserves its aspect ratio. The mixer feeds 44.1 kHz stereo
   PCM into an SDL audio stream. SDL handles device format conversion.
 
+## Graphics backends
+
+psxstack's software GPU is the sole graphics backend, selected by ordinary
+`make native-run` and `make native-package`. Game code, GTE/model processing
+and SDL3 presentation are unchanged. See [graphics migration comparisons](graphics-backends.md)
+for the recorded results and the hardware polygon-size rule affecting
+some close-up geometry.
+
 ## Memory cards
 
 Open **Options → Auto Save** and press Cross (Z by default). The original

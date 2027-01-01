@@ -6,6 +6,7 @@
 
 #define CB_SCREEN_WIDTH 320
 #define CB_SCREEN_HEIGHT 240
+const char *cb_gpu_name(void);
 
 /* A 320 x 240 display window into 1024 x 512 words of VRAM. */
 void cb_gpu_reset(void);

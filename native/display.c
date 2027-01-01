@@ -64,6 +64,7 @@ static void fail(const char *what)
 
 void cb_display_init(int headless)
 {
+    fprintf(stderr, "Graphics backend: %s\n", cb_gpu_name());
     memset(&display, 0, sizeof display);
     display.headless = headless;
     cb_gpu_reset();
